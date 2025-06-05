@@ -240,7 +240,7 @@ return {
 		},
 
 		['WEAPON_FLASHLIGHT'] = {
-			label = 'Flashlight',
+			label = 'Lommelykt',
 			weight = 125,
 			durability = 0.1,
 		},
@@ -439,7 +439,7 @@ return {
 		},
 
 		['WEAPON_NIGHTSTICK'] = {
-			label = 'Nightstick',
+			label = 'Batong',
 			weight = 1000,
 			durability = 0.1,
 		},
@@ -540,7 +540,7 @@ return {
 		},
 
 		['WEAPON_SMG'] = {
-			label = 'SMG',
+			label = 'SMG [PD]',
 			weight = 3084,
 			durability = 0.8,
 			ammoname = 'ammo-9',
@@ -621,7 +621,7 @@ return {
 		},
 
 		['WEAPON_STUNGUN'] = {
-			label = 'Tazer',
+			label = 'Taser',
 			weight = 227,
 			durability = 0.1,
 			caliber = 'Taser AFID',
@@ -681,7 +681,7 @@ return {
         -- Fluffymods weapons
 
 		['WEAPON_GLOCK19'] = {
-			label = 'Glock 19',
+			label = 'Glock 19 [PD]',
 			weight = 465,
 			durability = 0.1,
 			ammoname = 'ammo-9',
@@ -689,7 +689,7 @@ return {
 		},
 
 		['WEAPON_FN509'] = {
-			label = 'FN-509',
+			label = 'FN-509 [PD]',
 			weight = 465,
 			durability = 0.1,
 			ammoname = 'ammo-9',
@@ -697,25 +697,25 @@ return {
 		},
 
 		['WEAPON_FM42'] = {
-			label = 'AR15',
+			label = 'FM42 [PD]',
 			weight = 465,
 			durability = 0.1,
-			ammoname = 'ammo-9',
+			ammoname = 'ammo-rifle',
 			caliber = '9x19mm Parabellum',
 		},
 
 		['WEAPON_FM41'] = {
-			label = 'AR15',
+			label = 'FM41 [PD]',
 			weight = 465,
 			durability = 0.1,
-			ammoname = 'ammo-9',
+			ammoname = 'ammo-rifle',
 			caliber = '9x19mm Parabellum',
 		},
 	},
 
 	Components = {
 		['at_flashlight'] = {
-			label = 'Tactical Flashlight',
+			label = 'Våpenlykt',
 			weight = 120,
 			type = 'flashlight',
 			client = {
@@ -747,7 +747,7 @@ return {
 		},
 
 		['at_suppressor_heavy'] = {
-			label = 'Tactical Suppressor',
+			label = 'Suppressor',
 			weight = 280,
 			type = 'muzzle',
 			client = {
@@ -982,7 +982,7 @@ return {
 		},
 
 		['at_scope_small'] = {
-			label = 'Small Scope',
+			label = 'Lite Sikte',
 			type = 'sight',
 			weight = 280,
 			client = {
@@ -1085,7 +1085,7 @@ return {
 		},
 
 		['at_muzzle_tactical'] = {
-			label = 'Tactical Muzzle',
+			label = 'Muzzle',
 			type = 'muzzle',
 			weight = 80,
 			client = {

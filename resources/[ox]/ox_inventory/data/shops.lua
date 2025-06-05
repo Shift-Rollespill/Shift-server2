@@ -293,22 +293,45 @@ return {
 	},
 
 	PoliceArmoury = {
-		name = 'Utstyrslager',
-		groups = shared.police,
-	    inventory = {
-			{ name = 'ammo-9', price = 5, },
-			{ name = 'ammo-rifle', price = 5, },
-			{ name = 'WEAPON_FLASHLIGHT', price = 200 },
-			{ name = 'WEAPON_NIGHTSTICK', price = 100 },
-			{ name = 'WEAPON_PISTOL', price = 500, metadata = { registered = true, serial = 'POL' }, license = 'weapon' },
-			{ name = 'WEAPON_CARBINERIFLE', price = 1000, metadata = { registered = true, serial = 'POL' }, license = 'weapon', grade = 3 },
-			{ name = 'WEAPON_STUNGUN', price = 500, metadata = { registered = true, serial = 'POL'} }
-		}, locations = {
-			vec3(481.06, -1006.22, 29.69),
-		}, targets = {
-			{ ped = 's_m_y_armymech_01', loc = vec3(481.06, -1006.22, 29.69), length = 0.5, width = 3.0, heading = 60.8977, minZ = 20.5, maxZ = 20.0, distance = 6 },
-		}
-	},
+        name = 'Politiets Utstyrslager',
+        groups = shared.police,
+        inventory = {
+            { name = 'ammo-9', price = 20, grade = 1 },
+            { name = 'ammo-45', price = 40, grade = 1 },
+            { name = 'ammo-rifle', price = 50, grade = 4 },
+            { name = 'handcuffs', price = 500 }, -- Håndjern
+            { name = 'WEAPON_FLASHLIGHT', price = 1000 },
+            { name = 'WEAPON_NIGHTSTICK', price = 100 },
+            { name = 'WEAPON_STUNGUN', price = 100, metadata = { registered = true, serial = 'POL'} },
+            { name = 'WEAPON_FN509', price = 2000, metadata = { registered = true, serial = 'POL' }, license = 'weapon', grade = 2 },
+			{ name = 'WEAPON_GLOCK19', price = 1000, metadata = { registered = true, serial = 'POL' }, license = 'weapon', grade = 1 },
+            { name = 'WEAPON_FM42', price = 25000, metadata = { registered = true, serial = 'POL' }, license = 'weapon', grade = 5 },
+			{ name = 'WEAPON_FM41', price = 25000, metadata = { registered = true, serial = 'POL' }, license = 'weapon', grade = 6 },
+            { name = 'WEAPON_SMG', price = 7500, metadata = { registered = true, serial = 'POL' }, license = 'weapon', grade = 2 },
+            { name = 'at_suppressor_heavy', price = 2500, grade = 5 },     -- Tung suppressor
+            { name = 'WEAPON_BZGAS', price = 500, grade = 5 }, -- Tåregass
+            { name = 'at_flashlight', price = 2000, license = 'weapon', grade = 1 },
+            { name = 'at_scope_small', price = 2000, license = 'weapon', grade = 1 },
+            { name = 'empty_evidence_bag', price = 50},
+            { name = 'radio', price = 500 },
+            { name = 'binoculars', price = 1000},
+            { name = 'diving_gear', price = 2100 },
+            { name = 'diving_fill', price = 100 },
+            { name = 'breathalyzer', price = 1200 },
+            { name = 'nikon', price = 3400 },
+            { name = 'gsrtestkit', price = 160 },
+            { name = 'dnatestkit', price = 360 },
+            { name = 'drugtestkit', price = 360 },
+            { name = 'fingerprintreader', price = 1000 },
+            { name = 'fingerprintkit', price = 550 },
+            { name = 'fingerprinttape', price = 50 },
+            { name = 'microfibercloth', price = 50 },
+        }, locations = {
+            vec3(481.06, -1006.22, 29.69),
+        }, targets = {
+            { ped = 's_m_y_armymech_01', loc = vec3(481.06, -1006.22, 29.69), length = 0.5, width = 3.0, heading = 47.43, minZ = 30.5, maxZ = 32.0, distance = 6 },
+        }
+    },
 
 	Medicine = {
 		name = 'Medicine Cabinet',
@@ -318,7 +341,7 @@ return {
 		blip = {
 			id = 403, colour = 69, scale = 0.8
 		}, inventory = {
-			{ name = 'medikit', price = 26 },
+			{ name = 'medikit', price = 26 },           
 			{ name = 'bandage', price = 5 }
 		}, locations = {
 			vec3(306.3687, -601.5139, 43.28406)
@@ -529,12 +552,13 @@ DigitalDen = {
 			{ name = 'yfold_black', price = 4750 },
             { name = 'radio', price = 750 },
 			{ name = 'radiocell', price = 455 },
-			{ name = 'jammer', price = 450 },
         }, locations = {
-            vec3(-2925.78, 6243.04, 9.6)
+            vec3(-2925.78, 6243.04, 9.6),
+			vec3(-1232.1, -1439.55, 3.37)
         }
 		  , targets = {
          { ped = 'u_m_y_guido_01', loc = vector3(-2925.78, 6243.04, 8.6), length = 0.6, width = 0.5, heading = 227.0362, minZ = 3.373, maxZ = 4, distance = 4.0 },
+		 { ped = 'u_m_y_guido_01', loc = vector3(-1232.1, -1439.55, 3.37), length = 0.6, width = 0.5, heading = 227.0362, minZ = 3.373, maxZ = 4, distance = 4.0 },
         }
     },
 
