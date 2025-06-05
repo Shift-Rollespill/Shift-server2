@@ -1,0 +1,15 @@
+<?xml version="1.0"?>
+<timecycle_modifier_data version="1.000000">
+    <modifier name="amb_rox_14_warehouse_firefield_int_01" numMods="10" userFlags="0">
+        <light_natural_push>-1.000 0.000</light_natural_push>
+        <ped_light_col_r>0.500 0.000</ped_light_col_r>
+        <ped_light_col_g>0.680 0.000</ped_light_col_g>
+        <ped_light_col_b>1.000 0.000</ped_light_col_b>
+        <ped_light_mult>0.000 0.940</ped_light_mult>
+        <light_amb_occ_mult_ped>1.000 0.000</light_amb_occ_mult_ped>
+        <postfx_exposure>-1.500 0.000</postfx_exposure>
+        <postfx_bright_pass_thresh_width>0.333 0.000</postfx_bright_pass_thresh_width>
+        <postfx_bright_pass_thresh>1.000 0.000</postfx_bright_pass_thresh>
+        <postfx_intensity_bloom>0.015 0.000</postfx_intensity_bloom>
+    </modifier>
+</timecycle_modifier_data>
