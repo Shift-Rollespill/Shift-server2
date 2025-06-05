@@ -1,0 +1,20 @@
+return {
+    maxWantedLevel = 0,
+    enabledServices = {
+        [1] = true,    -- PoliceAutomobile
+        [2] = true,    -- PoliceHelicopter
+        [3] = true,    -- FireDepartment
+        [4] = true,    -- SwatAutomobile
+        [5] = true,    -- AmbulanceDepartment
+        [6] = true,    -- PoliceRiders
+        [7] = true,    -- PoliceVehicleRequest
+        [8] = true,     -- PoliceRoadBlock
+        [9] = true,    -- PoliceAutomobileWaitPulledOver
+        [10] = true,   -- PoliceAutomobileWaitCruising
+        [11] = true,   -- Gangs
+        [12] = true,   -- SwatHelicopter
+        [13] = true,   -- PoliceBoat
+        [14] = true,   -- ArmyVehicle
+        [15] = true    -- BikerBackup
+    },
+}
