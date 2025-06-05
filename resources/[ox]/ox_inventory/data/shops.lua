@@ -558,7 +558,7 @@ DigitalDen = {
         }
 		  , targets = {
          { ped = 'u_m_y_guido_01', loc = vector3(-2925.78, 6243.04, 8.6), length = 0.6, width = 0.5, heading = 227.0362, minZ = 3.373, maxZ = 4, distance = 4.0 },
-		 { ped = 'u_m_y_guido_01', loc = vector3(-1232.1, -1439.55, 3.37), length = 0.6, width = 0.5, heading = 227.0362, minZ = 3.373, maxZ = 4, distance = 4.0 },
+		 { ped = 'u_m_y_guido_01', loc = vector3(-1232.1, -1439.55, 3.37), length = 0.6, width = 0.5, heading = 218.38, minZ = 3.373, maxZ = 4, distance = 4.0 },
         }
     },
 
