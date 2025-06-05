@@ -508,6 +508,34 @@ Mechanicshop2 = {
 	}, targets = {
 		{ ped = 'mp_m_waremech_01', loc = vec3(940.42, -1551.5, 29.74), length = 0.5, width = 3.0, heading = 220.8977, minZ = 20.5, maxZ = 20.0, distance = 6 },
 },
-}
+},
+
+DigitalDen = {
+        name = 'Elektronikk Butikk',
+        inventory = {
+            { name = 'yphone_natural', price = 1750 },
+            { name = 'yphone_black', price = 1750 },
+            { name = 'yphone_white', price = 1750 },
+            { name = 'yphone_blue', price = 1750 },
+            { name = 'yflip_mint', price = 1750 },
+            { name = 'yflip_gold', price = 1750 },
+            { name = 'yflip_graphite', price = 1750 },
+            { name = 'yflip_lavender', price = 1750 },
+			{ name = 'y24_black', price = 1750 },
+			{ name = 'y24_silver', price = 1750 },
+			{ name = 'y24_violet', price = 1750 },
+			{ name = 'y24_yellow', price = 1750 },
+			{ name = 'yphone_fold_black', price = 4750 },
+			{ name = 'yfold_black', price = 4750 },
+            { name = 'radio', price = 750 },
+			{ name = 'radiocell', price = 455 },
+			{ name = 'jammer', price = 450 },
+        }, locations = {
+            vec3(-2925.78, 6243.04, 9.6)
+        }
+		  , targets = {
+         { ped = 'u_m_y_guido_01', loc = vector3(-2925.78, 6243.04, 8.6), length = 0.6, width = 0.5, heading = 227.0362, minZ = 3.373, maxZ = 4, distance = 4.0 },
+        }
+    },
 
 }
