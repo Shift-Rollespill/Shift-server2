@@ -1,0 +1,2938 @@
+return {
+['sandwich'] = {
+    label = 'Smørbrød',
+    weight = 350,
+    stack = true,
+    close = true,
+    description = "Et enkelt smørbrød for en enkel dag",
+    client = {
+        status = { hunger = 200000 },
+        anim = { dict = 'mp_player_inteat@burger', clip = 'mp_player_int_eat_burger_fp' },
+        prop = { model = 'prop_sandwich_01', 
+        pos = vec3(0.05, -0.02, -0.03), rot = vec3(150.0, 340.0, 170.0) },
+        usetime = 7500,
+    },
+},
+
+
+['burger'] = {
+    label = 'Hamburger',
+    weight = 350,
+    stack = true,
+    close = true,
+    description = "En testhamburger du kan spise",
+    client = {
+        status = { hunger = 330000 },
+        anim = { dict = 'mp_player_inteat@burger', clip = 'mp_player_int_eat_burger_fp' },
+        prop = { model = 'prop_cs_burger_01',
+        pos = vec3(0.05, -0.02, -0.03), rot = vec3(150.0, 340.0, 170.0) },
+        usetime = 7500,
+    },
+},
+
+['burger_chs'] = {
+    label = 'Cheeseburger',
+    weight = 350,
+    stack = true,
+    close = true,
+    description = "En testhamburger du kan spise, med ost",
+    client = {
+        status = { hunger = 330000 },
+        anim = { dict = 'mp_player_inteat@burger', clip = 'mp_player_int_eat_burger_fp' },
+        prop = { model = 'prop_cs_burger_01',
+        pos = vec3(0.05, -0.02, -0.03), rot = vec3(150.0, 340.0, 170.0) },
+        usetime = 7500,
+    },
+},
+
+['burger_chsbcn'] = {
+    label = 'Bacon Cheeseburger',
+    weight = 350,
+    stack = true,
+    close = true,
+    description = "En testhamburger du kan spise, med ost og bacon",
+    client = {
+        status = { hunger = 330000 },
+        anim = { dict = 'mp_player_inteat@burger', clip = 'mp_player_int_eat_burger_fp' },
+        prop = { model = 'prop_cs_burger_01',
+        pos = vec3(0.05, -0.02, -0.03), rot = vec3(150.0, 340.0, 170.0) },
+        usetime = 7500,
+    },
+},
+
+['hotdog'] = {
+    label = 'Pølse i brød',
+    weight = 350,
+    stack = true,
+    close = true,
+    description = "Ikke laget med ekte hunder eller kjøtt",
+    client = {
+        status = { hunger = 330000 },
+        anim = { dict = 'mp_player_inteat@burger', clip = 'mp_player_int_eat_burger_fp' },
+        prop = { model = 'prop_cs_hotdog_01',
+        pos = vec3(0.06, -0.01, -0.03), rot = vec3(60.0, -90.0, 0.0) },
+        usetime = 7500,
+    },
+},
+
+['noodles'] = {
+    label = 'Thainudler',
+    weight = 350,
+    stack = true,
+    close = true,
+    description = "นี่คือบะหมี่", -- Oversatt: "Dette er nudler"
+    client = {
+        status = { hunger = 230000 },
+        anim = { dict = 'mp_player_intdrink', clip = 'loop_bottle' },
+        prop = { model = 'v_ret_fh_noodle',
+        pos = vec3(-0.03, 0.01, 0.05),
+        rot = vec3(0.0, 0.0, -40.0) },
+        usetime = 7500,
+    },
+},
+
+['fr_fries'] = {
+    label = 'Pommes frites',
+    weight = 350,
+    stack = true,
+    close = true,
+    description = "Ribbesmakende chips, laget med ekte treflis",
+    client = {
+        status = { hunger = 180000 },
+        anim = { dict = 'mp_player_intdrink', clip = 'loop_bottle' },
+        prop = { model = 'prop_food_chips',
+        pos = vec3(-0.01, 0.0, -0.02), rot = vec3(0.0, 0.0, -45.0) },
+        usetime = 5000,
+    },
+},
+
+['pizza_pep'] = {
+    label = 'Pepperonipizza',
+    weight = 350,
+    stack = true,
+    close = true,
+    description = "Hvem la ost på min pepperoni?",
+    client = {
+        status = { hunger = 330000 },
+        anim = { dict = 'mp_player_inteat@burger', clip = 'mp_player_int_eat_burger_fp' },
+        prop = { model = 'knjgh_pizzaslice5',
+        pos = vec3(0.0500, -0.0300, -0.0700),
+        rot = vec3(300.0, -10.0, 160.0),
+        bone = 60309 },
+        usetime = 7500,
+    },
+},
+
+['pizza_chs'] = {
+    label = 'Ostepizza',
+    weight = 350,
+    stack = true,
+    close = true,
+    description = "Er det nok ost? Nei",
+    client = {
+        status = { hunger = 330000 },
+        anim = { dict = 'mp_player_inteat@burger', clip = 'mp_player_int_eat_burger_fp' },
+        prop = { model = 'knjgh_pizzaslice4',
+        pos = vec3(0.0500, -0.0300, -0.0700),
+        rot = vec3(300.0, -10.0, 160.0),
+        bone = 60309 },
+        usetime = 7500,
+    },
+},
+
+['pizza_msh'] = {
+    label = 'Soppizza',
+    weight = 350,
+    stack = true,
+    close = true,
+    description = "Sopp på pizzaen? Hvem kom på dette?",
+    client = {
+        status = { hunger = 330000 },
+        anim = { dict = 'mp_player_inteat@burger', clip = 'mp_player_int_eat_burger_fp' },
+        prop = { model = 'knjgh_pizzaslice3',
+        pos = vec3(0.0500, -0.0300, -0.0700),
+        rot = vec3(300.0, -10.0, 160.0),
+        bone = 60309 },
+        usetime = 7500,
+    },
+},
+
+['pizza_mgt'] = {
+    label = 'Margheritapizza',
+    weight = 350,
+    stack = true,
+    close = true,
+    description = "Jeg vet, jeg trodde også det var alkoholpizza",
+    client = {
+        status = { hunger = 330000 },
+        anim = { dict = 'mp_player_inteat@burger', clip = 'mp_player_int_eat_burger_fp' },
+        prop = { model = 'knjgh_pizzaslice2',
+        pos = vec3(0.0500, -0.0300, -0.0700),
+        rot = vec3(300.0, -10.0, 160.0),
+        bone = 60309 },
+        usetime = 7500,
+    },
+},
+
+['pizza_dmt'] = {
+    label = 'Dobbel kjøttpizza',
+    weight = 350,
+    stack = true,
+    close = true,
+    description = "Når én type kjøtt ikke er nok, og tre er for mye",
+    client = {
+        status = { hunger = 330000 },
+        anim = { dict = 'mp_player_inteat@burger', clip = 'mp_player_int_eat_burger_fp' },
+        prop = { model = 'knjgh_pizzaslice1',
+        pos = vec3(0.0500, -0.0300, -0.0700),
+        rot = vec3(300.0, -10.0, 160.0),
+        bone = 60309 },
+        usetime = 7500,
+    },
+},
+
+
+----------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------
+---------------------------------------------------------------------------------------------------- 
+-- FOOD: Snacks
+
+
+['phatc_rib'] = {
+    label = 'Phat Chips: Ribs',
+    weight = 350,
+    stack = true,
+    close = true,
+    description = "Ribbesmak chips, laget med ekte treflis",
+    client = {
+        status = { hunger = 120000 },
+        anim = { dict = 'mp_player_intdrink', clip = 'loop_bottle' },
+        prop = { model = 'ng_proc_food_chips01b', 
+        pos = vec3(0.0, 0.08, 0.05), rot = vec3(90.0, 0.0, -45.0) },
+        usetime = 5000,
+    },
+},
+
+['phatc_bch'] = {
+    label = 'Phat Chips: Big Cheese',
+    weight = 350,
+    stack = true,
+    close = true,
+    description = "Ostesmak chips, laget med ekte rotter",
+    client = {
+        status = { hunger = 120000 },
+        anim = { dict = 'mp_player_intdrink', clip = 'loop_bottle' },
+        prop = { model = 'ng_proc_food_chips01a', 
+        pos = vec3(0.0, 0.08, 0.05), rot = vec3(90.0, 0.0, -45.0) },
+        usetime = 5000,
+    },
+},
+
+['ps_qs'] = {
+    label = 'P\'s & Q\'s',
+    weight = 350,
+    stack = true,
+    close = true,
+    description = "Godteri som får tunga di til å gå brrrr",
+    client = {
+        status = { hunger = 100000 },
+        anim = { dict = 'mp_player_intdrink', clip = 'loop_bottle' },
+        prop = { model = 'prop_candy_pqs', 
+        pos = vec3(0.0, 0.02, 0.05), rot = vec3(90.0, 0.0, -45.0) },
+        usetime = 5000,
+    },
+},
+
+['apple'] = {
+    label = 'Eple',
+    weight = 350,
+    stack = true,
+    close = true,
+    description = "Ja, fra trærne kommer disse eplene",
+    client = {
+        status = { hunger = 90000 },
+        anim = { dict = 'mp_player_inteat@burger', clip = 'mp_player_int_eat_burger_fp' },
+        prop = { model = 'sf_prop_sf_apple_01a', 
+        pos = vec3(0.03, -0.02, -0.03), rot = vec3(300.0, 340.0, 170.0) },
+        usetime = 3000,
+    },
+},
+
+['banana'] = {
+    label = 'Banan',
+    weight = 350,
+    stack = true,
+    close = true,
+    description = "b a n a n a n a n a n a",
+    client = {
+        status = { hunger = 90000 },
+        anim = { dict = 'mp_player_inteat@burger', clip = 'mp_player_int_eat_burger_fp' },
+        prop = { model = 'v_res_tre_banana', 
+        pos = vec3(0.05, -0.02, 0.01), rot = vec3(270.0, 90.0, 0.0) },
+        usetime = 3000,
+    },
+},
+
+-- Desserter
+
+['donut_chc'] = {
+    label = 'Sjokoladedonut',
+    weight = 350,
+    stack = true,
+    close = true,
+    description = "Mmmmm, referanse",
+    client = {
+        status = { hunger = 150000 },
+        anim = { dict = 'mp_player_inteat@burger', clip = 'mp_player_int_eat_burger_fp' },
+        prop = { model = 'bzzz_foodpack_donut002', 
+        bone = 18905,
+        pos = vec3(0.13, 0.050, 0.020), 
+        rot = vec3(-50.0, 100.0, 270.0) },
+        usetime = 7500,
+    },
+},
+
+['donut_sby'] = {
+    label = 'Jordbærdonut',
+    weight = 350,
+    stack = true,
+    close = true,
+    description = "Mmmmm, referanse",
+    client = {
+        status = { hunger = 150000 },
+        anim = { dict = 'mp_player_inteat@burger', clip = 'mp_player_int_eat_burger_fp' },
+        prop = { model = 'bzzz_foodpack_donut001', 
+        bone = 18905,
+        pos = vec3(0.13, 0.050, 0.020), 
+        rot = vec3(-50.0, 100.0, 270.0) },
+        usetime = 7500,
+    },
+},
+
+['smore'] = {
+    label = 'Smore',
+    weight = 350,
+    stack = true,
+    close = true,
+    description = "Mmmmm, referanse",
+    client = {
+        status = { hunger = 90000 },
+        anim = { dict = 'mp_player_inteat@burger', clip = 'mp_player_int_eat_burger_fp' },
+        prop = { model = 'bzzz_food_dessert_a', 
+        bone = 18905,
+        pos = vec3(0.15, 0.03, 0.03), 
+        rot = vec3(-42.0, -36.0, 0.0) },
+        usetime = 7500,
+    },
+},
+
+['icecream_chr'] = {
+    label = 'Kirsebæriskrem',
+    weight = 350,
+    stack = true,
+    close = true,
+    description = "Hjernen din fryser, ja",
+    client = {
+        status = { hunger = 50000 },
+        anim = { dict = 'mp_player_inteat@burger', clip = 'mp_player_int_eat_burger_fp' },
+        prop = { model = 'bzzz_icecream_cherry', 
+        bone = 18905,
+        pos = vec3(0.14, 0.03, 0.01), 
+        rot = vec3(85.0, 70.0, -203.0) },
+        usetime = 7500,
+    },
+},
+
+['icecream_chc'] = {
+    label = 'Sjokoladeiskrem',
+    weight = 350,
+    stack = true,
+    close = true,
+    description = "Hjernen din fryser, ja",
+    client = {
+        status = { hunger = 50000 },
+        anim = { dict = 'mp_player_inteat@burger', clip = 'mp_player_int_eat_burger_fp' },
+        prop = { model = 'bzzz_icecream_chocolate', 
+        bone = 18905,
+        pos = vec3(0.14, 0.03, 0.01), 
+        rot = vec3(85.0, 70.0, -203.0) },
+        usetime = 7500,
+    },
+},
+
+['icecream_lmn'] = {
+    label = 'Sitroniskrem',
+    weight = 350,
+    stack = true,
+    close = true,
+    description = "Hjernen din fryser, ja",
+    client = {
+        status = { hunger = 50000 },
+        anim = { dict = 'mp_player_inteat@burger', clip = 'mp_player_int_eat_burger_fp' },
+        prop = { model = 'bzzz_icecream_lemon', 
+        bone = 18905,
+        pos = vec3(0.14, 0.03, 0.01), 
+        rot = vec3(85.0, 70.0, -203.0) },
+        usetime = 7500,
+    },
+},
+
+['icecream_pso'] = {
+    label = 'Pistasjis',
+    weight = 350,
+    stack = true,
+    close = true,
+    description = "Hjernen din fryser, ja",
+    client = {
+        status = { hunger = 50000 },
+        anim = { dict = 'mp_player_inteat@burger', clip = 'mp_player_int_eat_burger_fp' },
+        prop = { model = 'bzzz_icecream_pistachio', 
+        bone = 18905,
+        pos = vec3(0.14, 0.03, 0.01), 
+        rot = vec3(85.0, 70.0, -203.0) },
+        usetime = 7500,
+    },
+},
+
+['icecream_rpy'] = {
+    label = 'Bringebæris',
+    weight = 350,
+    stack = true,
+    close = true,
+    description = "Hjernen din fryser, ja",
+    client = {
+        status = { hunger = 50000 },
+        anim = { dict = 'mp_player_inteat@burger', clip = 'mp_player_int_eat_burger_fp' },
+        prop = { model = 'bzzz_icecream_raspberry', 
+        bone = 18905,
+        pos = vec3(0.14, 0.03, 0.01), 
+        rot = vec3(85.0, 70.0, -203.0) },
+        usetime = 7500,
+    },
+},
+
+['icecream_ckd'] = {
+    label = 'Cookie Dough Iskrem',
+    weight = 350,
+    stack = true,
+    close = true,
+    description = "Hjernen din fryser, ja",
+    client = {
+        status = { hunger = 50000 },
+        anim = { dict = 'mp_player_inteat@burger', clip = 'mp_player_int_eat_burger_fp' },
+        prop = { model = 'bzzz_icecream_stracciatella', 
+        bone = 18905,
+        pos = vec3(0.14, 0.03, 0.01), 
+        rot = vec3(85.0, 70.0, -203.0) },
+        usetime = 7500,
+    },
+},
+
+['icecream_sby'] = {
+    label = 'Jordbæris',
+    weight = 350,
+    stack = true,
+    close = true,
+    description = "Hjernen din fryser, ja",
+    client = {
+        status = { hunger = 50000 },
+        anim = { dict = 'mp_player_inteat@burger', clip = 'mp_player_int_eat_burger_fp' },
+        prop = { model = 'bzzz_icecream_strawberry', 
+        bone = 18905,
+        pos = vec3(0.14, 0.03, 0.01), 
+        rot = vec3(85.0, 70.0, -203.0) },
+        usetime = 7500,
+    },
+},
+
+['icecream_vna'] = {
+    label = 'Vaniljeiskrem',
+    weight = 350,
+    stack = true,
+    close = true,
+    description = "Hjernen din fryser, ja",
+    client = {
+        status = { hunger = 50000 },
+        anim = { dict = 'mp_player_inteat@burger', clip = 'mp_player_int_eat_burger_fp' },
+        prop = { model = 'bzzz_icecream_walnut', 
+        bone = 18905,
+        pos = vec3(0.14, 0.03, 0.01), 
+        rot = vec3(85.0, 70.0, -203.0) },
+        usetime = 7500,
+    },
+},
+
+
+
+
+
+----------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------
+---------------------------------------------------------------------------------------------------- 
+-- DRINKS: General
+
+['water'] = { -- Carbonized syrup is good for the soul
+    label = 'Imsdal',
+    weight = 350,
+    stack = true,
+    close = true,
+    description = "Godt norsk vann",
+    client = {
+        status = { thirst = 330000 },
+        anim = { dict = 'mp_player_intdrink', clip = 'loop_bottle' },
+        prop = { model = 'vw_prop_casino_water_bottle_01a', 
+        pos = vec3(0.008, 0.0, -0.05), rot = vec3(0.0, 0.0, -40.0) },
+        usetime = 7500,
+    },
+},
+
+['milk'] = { -- melk, melk, melk
+    label = 'Melkekartong',
+    weight = 350,
+    stack = true,
+    close = true,
+    description = "Du trenger sterke bein for kriminalitet",
+    client = {
+        status = { thirst = 330000 },
+        anim = { dict = 'mp_player_intdrink', clip = 'loop_bottle' },
+        prop = { model = 'v_res_tt_milk', 
+        bone = 18905,
+        pos = vec3(0.10, 0.008, 0.070), 
+        rot = vec3(240.0, -60.0, 0.0) },
+        usetime = 7500,
+    },
+},
+
+-- KAFFER
+
+['coffee_black'] = { -- Karbonisert sirup er godt for sjelen
+    label = 'Svart kaffe',
+    weight = 350,
+    stack = true,
+    close = true,
+    description = "Så svart som fargesirkelen tillater",
+    client = {
+        status = { thirst = 280000 },
+        anim = { dict = 'mp_player_intdrink', clip = 'loop_bottle' },
+        prop = { model = 'ng_proc_coffee_01a', 
+        pos = vec3(0.008, 0.0, -0.05), rot = vec3(0.0, 0.0, -40.0) },
+        usetime = 7500,
+    },
+},
+
+['coffee_mocha'] = { -- Karbonisert sirup er godt for sjelen
+    label = 'Mocha',
+    weight = 350,
+    stack = true,
+    close = true,
+    description = "Hva er egentlig en mocha?",
+    client = {
+        status = { thirst = 280000 },
+        anim = { dict = 'mp_player_intdrink', clip = 'loop_bottle' },
+        prop = { model = 'ng_proc_coffee_01a', 
+        pos = vec3(0.008, 0.0, -0.05), rot = vec3(0.0, 0.0, -40.0) },
+        usetime = 7500,
+    },
+},
+
+['coffee_cpcno'] = { -- Karbonisert sirup er godt for sjelen
+    label = 'Cappuccino',
+    weight = 350,
+    stack = true,
+    close = true,
+    description = "Dette kan kanskje vekke deg litt",
+    client = {
+        status = { thirst = 280000 },
+        anim = { dict = 'mp_player_intdrink', clip = 'loop_bottle' },
+        prop = { model = 'ng_proc_coffee_01a', 
+        pos = vec3(0.008, 0.0, -0.05), rot = vec3(0.0, 0.0, -40.0) },
+        usetime = 7500,
+    },
+},
+
+['coffee_amrcno'] = { -- Karbonisert sirup er godt for sjelen
+    label = 'Americano',
+    weight = 350,
+    stack = true,
+    close = true,
+    description = "Amerikansk kaffe, med en o",
+    client = {
+        status = { thirst = 280000 },
+        anim = { dict = 'mp_player_intdrink', clip = 'loop_bottle' },
+        prop = { model = 'ng_proc_coffee_01a', 
+        pos = vec3(0.008, 0.0, -0.05), rot = vec3(0.0, 0.0, -40.0) },
+        usetime = 7500,
+    },
+},
+
+-- BRUS
+
+['ecola'] = { -- Karbonisert sirup er godt for sjelen
+    label = 'eCola',
+    weight = 350,
+    stack = true,
+    close = true,
+    description = "Hei, det er brus i kokainen min",
+    client = {
+        status = { thirst = 210000 },
+        anim = { dict = 'mp_player_intdrink', clip = 'loop_bottle' },
+        prop = { model = 'prop_ecola_can', 
+        pos = vec3(0.0, 0.0, 0.0), rot = vec3(0.0, 0.0, 130.0) },
+        usetime = 5000,
+    },
+},
+
+['sprunk'] = { -- Karbonisert sirup er godt for sjelen
+    label = 'Sprunk',
+    weight = 350,
+    stack = true,
+    close = true,
+    description = "Det smaker som om vann slo deg i halsen",
+    client = {
+        status = { thirst = 210000 },
+        anim = { dict = 'mp_player_intdrink', clip = 'loop_bottle' },
+        prop = { model = 'ng_proc_sodacan_01b', 
+        pos = vec3(0.005, -0.001, 0.08), rot = vec3(0.0, 0.0, 160.0) },
+        usetime = 5000,
+    },
+},
+
+['orangotang'] = { -- Karbonisert sirup er godt for sjelen
+    label = 'Orang-o-tang',
+    weight = 350,
+    stack = true,
+    close = true,
+    description = "Jeg visste ikke engang at folk ville ha dette",
+    client = {
+        status = { thirst = 210000 },
+        anim = { dict = 'mp_player_intdrink', clip = 'loop_bottle' },
+        prop = { model = 'prop_orang_can_01', 
+        pos = vec3(0.0, 0.0, 0.0), rot = vec3(0.0, 0.0, 130.0) },
+        usetime = 5000,
+    },
+},
+
+['ejunk'] = { -- Å drikke for mye av dette vil nok ikke drepe deg. Tror jeg.
+    label = 'Junk Energy',
+    weight = 350,
+    stack = true,
+    close = true,
+    description = "Å drikke for mye av dette vil nok ikke drepe deg. Tror jeg.",
+    client = {
+        status = { thirst = 210000 },
+        anim = { dict = 'mp_player_intdrink', clip = 'loop_bottle' },
+        prop = { model = 'sf_prop_sf_can_01a', 
+        pos = vec3(0.025, 0.010, 0.05), rot = vec3(5.0, 5.0, -180.5) },
+        usetime = 5000,
+    },
+},
+
+----------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------
+-- ALKOHOL: Øl
+['rancho_beer'] = { -- Godt gammelt importert øl fra Mexico
+    label = 'Cerbesa Barracho',
+    weight = 290,
+    stack = true,
+    close = true,
+    description = "Godt gammelt importert øl fra Mexico",
+    client = {
+        status = { drunk = 120000 },
+        anim = { dict = 'mp_player_intdrink', clip = 'loop_bottle' },
+        prop = { model = 'prop_beer_bottle', 
+        pos = vec3(0.02, -0.01, -0.14), rot = vec3(1.0, 5.0, -182.5) },
+        usetime = 7500,
+    },
+},
+
+['dusche_beer'] = { -- Godt gammelt importert øl fra Tyskland
+    label = 'Dusche Beer',
+    weight = 290,
+    stack = true,
+    close = true,
+    description = "Godt gammelt importert øl fra Tyskland",
+    client = {
+        status = { drunk = 120000 },
+        anim = { dict = 'mp_player_intdrink', clip = 'loop_bottle' },
+        prop = { model = 'prop_beerdusche', 
+        pos = vec3(0.01, -0.01, -0.12), rot = vec3(5.0, 5.0, -180.5) },
+        usetime = 7500,
+    },
+},
+
+['blarny_beer'] = { -- Godt gammelt importert stout fra Irland
+    label = 'Blarny\'s Stout',
+    weight = 290,
+    stack = true,
+    close = true,
+    description = "Godt gammelt importert stout fra Irland",
+    client = {
+        status = { drunk = 120000 },
+        anim = { dict = 'mp_player_intdrink', clip = 'loop_bottle' },
+        prop = { model = 'prop_beer_blr', 
+        pos = vec3(0.01, -0.02, -0.15), rot = vec3(5.0, 5.0, -180.5) },
+        usetime = 7500,
+    },
+},
+
+['patriot_beer'] = { -- Godt gammelt hjemmelaget øl fra bryggeriet
+    label = 'Patriot Beer',
+    weight = 290,
+    stack = true,
+    close = true,
+    description = "Godt gammelt hjemmelaget øl fra bryggeriet",
+    client = {
+        status = { drunk = 120000 },
+        anim = { dict = 'mp_player_intdrink', clip = 'loop_bottle' },
+        prop = { model = 'prop_beer_patriot', 
+        pos = vec3(0.01, -0.02, -0.15), rot = vec3(5.0, 5.0, -180.5) },
+        usetime = 7500,
+    },
+},
+
+
+
+
+
+
+
+----------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------
+---------------------------------------------------------------------------------------------------- 
+-- ALCOHOL: Bottles
+['bb_bourgeoix'] = {
+    label = 'Flaske med Bourgeoix Cognac',
+    weight = 290,
+    stack = true,
+    close = true,
+    description = "Som whiskey, men mer ouch",
+    client = {
+        status = { drunk = 450000 },
+        anim = { dict = 'mp_player_intdrink', clip = 'loop_bottle' },
+        prop = { model = 'prop_bottle_cognac',
+        pos = vec3(0.02, -0.01, -0.14), rot = vec3(1.0, 5.0, -182.5) },
+        usetime = 7500,
+    },
+},
+
+['bb_cariaque'] = {
+    label = 'Flaske med Cariaque Bourbon',
+    weight = 290,
+    stack = true,
+    close = true,
+    description = "Som whiskey, men mer ouch",
+    client = {
+        status = { drunk = 450000 },
+        anim = { dict = 'mp_player_intdrink', clip = 'loop_bottle' },
+        prop = { model = 'prop_bottle_brandy',
+        pos = vec3(0.02, -0.01, -0.14), rot = vec3(1.0, 5.0, -182.5) },
+        usetime = 7500,
+    },
+},
+
+['cb_bleuterd'] = {
+    label = 'Flaske med Bleuter\'d Champagne',
+    weight = 290,
+    stack = true,
+    close = true,
+    description = "For de fine anledningene",
+    client = {
+        status = { drunk = 450000 },
+        anim = { dict = 'mp_player_intdrink', clip = 'loop_bottle' },
+        prop = { model = 'prop_champ_01b',
+        pos = vec3(0.02, -0.01, -0.14), rot = vec3(1.0, 5.0, -182.5) },
+        usetime = 7500,
+    },
+},
+
+['rb_ragga'] = {
+    label = 'Flaske med Ragga Rum',
+    weight = 290,
+    stack = true,
+    close = true,
+    description = "En pirats drikk for meg",
+    client = {
+        status = { drunk = 450000 },
+        anim = { dict = 'mp_player_intdrink', clip = 'loop_bottle' },
+        prop = { model = 'prop_rum_bottle',
+        pos = vec3(0.02, -0.01, -0.14), rot = vec3(1.0, 5.0, -182.5) },
+        usetime = 7500,
+    },
+},
+
+['tb_tequilya'] = {
+    label = 'Flaske med Tequilya Tequila',
+    weight = 290,
+    stack = true,
+    close = true,
+    description = "For ekstra kick, tilsett slangegift",
+    client = {
+        status = { drunk = 450000 },
+        anim = { dict = 'mp_player_intdrink', clip = 'loop_bottle' },
+        prop = { model = 'prop_tequila_bottle',
+        pos = vec3(0.02, -0.01, -0.14), rot = vec3(1.0, 5.0, -182.5) },
+        usetime = 7500,
+    },
+},
+
+['vb_nogo'] = {
+    label = 'Flaske med Nogo Vodka',
+    weight = 290,
+    stack = true,
+    close = true,
+    description = "Kald som fjellene i Sibir",
+    client = {
+        status = { drunk = 450000 },
+        anim = { dict = 'mp_player_intdrink', clip = 'loop_bottle' },
+        prop = { model = 'prop_vodka_bottle',
+        pos = vec3(0.02, -0.01, -0.14), rot = vec3(1.0, 5.0, -182.5) },
+        usetime = 7500,
+    },
+},
+
+['wb_mount'] = {
+    label = 'Flaske med Mount Whiskey',
+    weight = 290,
+    stack = true,
+    close = true,
+    description = "Cowboyens valg for å bli full",
+    client = {
+        status = { drunk = 450000 },
+        anim = { dict = 'mp_player_intdrink', clip = 'loop_bottle' },
+        prop = { model = 'prop_cs_whiskey_bottle',
+        pos = vec3(0.02, -0.01, -0.14), rot = vec3(1.0, 5.0, -182.5) },
+        usetime = 7500,
+    },
+},
+
+['wb_richards'] = {
+    label = 'Flaske med Richard\'s Whiskey',
+    weight = 290,
+    stack = true,
+    close = true,
+    description = "For de sofistikerte smaksløkene du tydelig har",
+    client = {
+        status = { drunk = 450000 },
+        anim = { dict = 'mp_player_intdrink', clip = 'loop_bottle' },
+        prop = { model = 'prop_bottle_richard',
+        pos = vec3(0.02, -0.01, -0.14), rot = vec3(1.0, 5.0, -182.5) },
+        usetime = 7500,
+    },
+},
+
+----------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------
+-- ALKOHOL: Glass
+
+['bg_bourgeiox'] = {
+    label = 'Glass med Bourgeoix Cognac',
+    weight = 290,
+    stack = true,
+    close = true,
+    description = "Som whiskey, men mer ouch",
+    client = {
+        status = { drunk = 70000 },
+        anim = { dict = 'amb@world_human_drinking@coffee@male@idle_a', clip = 'idle_c' },
+        prop = { model = 'prop_drink_whisky',
+        pos = vec3(0.16, -0.02, -0.06),
+        rot = vec3(270.00, 0.00, 0.00),
+        bone = 57005},
+        usetime = 12000,
+    },
+},
+
+['bg_cariaque'] = {
+    label = 'Glass med Cariaque Bourbon',
+    weight = 290,
+    stack = true,
+    close = true,
+    description = "Som whiskey, men mer ouch",
+    client = {
+        status = { drunk = 70000 },
+        anim = { dict = 'amb@world_human_drinking@coffee@male@idle_a', clip = 'idle_c' },
+        prop = { model = 'prop_drink_whisky',
+        pos = vec3(0.16, -0.02, -0.06),
+        rot = vec3(270.00, 0.00, 0.00),
+        bone = 57005},
+        usetime = 12000,
+    },
+},
+
+['bs_bourgeiox'] = {
+    label = 'Shot med Bourgeoix Cognac',
+    weight = 290,
+    stack = true,
+    close = true,
+    description = "Som whiskey, men mer ouch",
+    client = {
+        status = { drunk = 120000 },
+        anim = { dict = 'mp_player_intdrink', clip = 'loop_bottle' },
+        prop = { model = 'p_cs_shot_glass_2_s',
+        pos = vec3(0.02, -0.01, 0.08),
+        rot = vec3(1.0, 5.0, -182.5) },
+        usetime = 2000,
+    },
+},
+
+['bs_cariaque'] = {
+    label = 'Shot med Cariaque Bourbon',
+    weight = 290,
+    stack = true,
+    close = true,
+    description = "Som whiskey, men mer ouch",
+    client = {
+        status = { drunk = 120000 },
+        anim = { dict = 'mp_player_intdrink', clip = 'loop_bottle' },
+        prop = { model = 'p_cs_shot_glass_2_s',
+        pos = vec3(0.02, -0.01, 0.08),
+        rot = vec3(1.0, 5.0, -182.5) },
+        usetime = 2000,
+    },
+},
+
+['cg_bleuterd'] = {
+    label = 'Glass med Bleuter\'d Champagne',
+    weight = 290,
+    stack = true,
+    close = true,
+    description = "Som whiskey, men mer ouch",
+    client = {
+        status = { drunk = 70000 },
+        anim = { dict = 'amb@world_human_drinking@coffee@male@idle_a', clip = 'idle_c' },
+        prop = { model = 'prop_drink_champ',
+        pos = vec3(0.16, -0.19, -0.06),
+        rot = vec3(270.00, 0.00, 0.00),
+        bone = 57005},
+        usetime = 12000,
+    },
+},
+
+['tg_martini'] = {
+    label = 'Martini',
+    weight = 290,
+    stack = true,
+    close = true,
+    description = "Som whiskey, men mer ouch",
+    client = {
+        status = { drunk = 120000 },
+        anim = { dict = 'amb@world_human_drinking@coffee@male@idle_a', clip = 'idle_c' },
+        prop = { model = 'prop_tequila',
+        pos = vec3(0.16, -0.12, -0.06),
+        rot = vec3(280.00, 90.00, 0.00),
+        bone = 57005},
+        usetime = 12000,
+    },
+},
+
+['tg_sunrise'] = {
+    label = 'Tequilya Sunrise',
+    weight = 290,
+    stack = true,
+    close = true,
+    description = "Som whiskey, men mer ouch",
+    client = {
+        status = { drunk = 120000 },
+        anim = { dict = 'amb@world_human_drinking@coffee@male@idle_a', clip = 'idle_c' },
+        prop = { model = 'prop_tequsunrise',
+        pos = vec3(0.16, -0.1, -0.05),
+        rot = vec3(270.00, 0.00, 0.00),
+        bone = 57005},
+        usetime = 12000,
+    },
+},
+
+['tg_tequilya'] = {
+    label = 'Glass med Tequilya',
+    weight = 290,
+    stack = true,
+    close = true,
+    description = "Som whiskey, men mer ouch",
+    client = {
+        status = { drunk = 70000 },
+        anim = { dict = 'amb@world_human_drinking@coffee@male@idle_a', clip = 'idle_c' },
+        prop = { model = 'prop_drink_whisky',
+        pos = vec3(0.16, -0.02, -0.06),
+        rot = vec3(270.00, 0.00, 0.00),
+        bone = 57005},
+        usetime = 12000
+    },
+},
+
+['ts_tequilya'] = {
+    label = 'Shot med Tequilya',
+    weight = 290,
+    stack = true,
+    close = true,
+    description = "Som whiskey, men mer ouch",
+    client = {
+        status = { drunk = 120000 },
+        anim = { dict = 'mp_player_intdrink', clip = 'loop_bottle' },
+        prop = { model = 'p_cs_shot_glass_2_s', 
+        pos = vec3(0.02, -0.01, 0.08), 
+        rot = vec3(1.0, 5.0, -182.5) },
+        usetime = 2000,
+    },
+},
+
+['vg_nogo'] = {
+    label = 'Glass med Nogo Vodka',
+    weight = 290,
+    stack = true,
+    close = true,
+    description = "Som whiskey, men mer ouch",
+    client = {
+        status = { drunk = 70000 },
+        anim = { dict = 'amb@world_human_drinking@coffee@male@idle_a', clip = 'idle_c' },
+        prop = { model = 'prop_drink_whisky', 
+        pos = vec3(0.16, -0.02, -0.06), 
+        rot = vec3(270.00, 0.00, 0.00),
+        bone = 57005},
+        usetime = 12000,
+    },
+},
+
+['vs_nogo'] = {
+    label = 'Shot med Nogo Vodka',
+    weight = 290,
+    stack = true,
+    close = true,
+    description = "Som whiskey, men mer ouch",
+    client = {
+        status = { drunk = 120000 },
+        anim = { dict = 'mp_player_intdrink', clip = 'loop_bottle' },
+        prop = { model = 'p_cs_shot_glass_2_s', 
+        pos = vec3(0.02, -0.01, 0.08), 
+        rot = vec3(1.0, 5.0, -182.5) },
+        usetime = 2000,
+    },
+},
+
+['wg_mount'] = {
+    label = 'Glass med Mount Whiskey',
+    weight = 290,
+    stack = true,
+    close = true,
+    description = "Som whiskey, men mer ouch",
+    client = {
+        status = { drunk = 70000 },
+        anim = { dict = 'amb@world_human_drinking@coffee@male@idle_a', clip = 'idle_c' },
+        prop = { model = 'prop_drink_whisky', 
+        pos = vec3(0.16, -0.02, -0.06), 
+        rot = vec3(270.00, 0.00, 0.00),
+        bone = 57005},
+        usetime = 12000,
+    },
+},
+
+['wg_richards'] = {
+    label = 'Glass med Richard\'s Whiskey',
+    weight = 290,
+    stack = true,
+    close = true,
+    description = "Som whiskey, men mer ouch",
+    client = {
+        status = { drunk = 70000 },
+        anim = { dict = 'amb@world_human_drinking@coffee@male@idle_a', clip = 'idle_c' },
+        prop = { model = 'prop_drink_whisky', 
+        pos = vec3(0.16, -0.02, -0.06), 
+        rot = vec3(270.00, 0.00, 0.00),
+        bone = 57005},
+        usetime = 12000,
+    },
+},
+
+['ws_mount'] = {
+    label = 'Shot med Mount Whiskey',
+    weight = 290,
+    stack = true,
+    close = true,
+    description = "Som whiskey, men mer ouch",
+    client = {
+        status = { drunk = 120000 },
+        anim = { dict = 'mp_player_intdrink', clip = 'loop_bottle' },
+        prop = { model = 'p_cs_shot_glass_2_s', 
+        pos = vec3(0.02, -0.01, 0.08), 
+        rot = vec3(1.0, 5.0, -182.5) },
+        usetime = 2000,
+    },
+},
+
+['ws_richards'] = {
+    label = 'Shot med Richard\'s Whiskey',
+    weight = 290,
+    stack = true,
+    close = true,
+    description = "Som whiskey, men mer ouch",
+    client = {
+        status = { drunk = 120000 },
+        anim = { dict = 'mp_player_intdrink', clip = 'loop_bottle' },
+        prop = { model = 'p_cs_shot_glass_2_s', 
+        pos = vec3(0.02, -0.01, 0.08), 
+        rot = vec3(1.0, 5.0, -182.5) },
+        usetime = 2000,
+    },
+},
+
+
+['box_rancho_beer'] = {
+    label = 'Eske med Rancho Beer',
+    weight = 8500,
+    description = "Åh, jeg elsker øl",
+},
+
+['box_dusche_beer'] = {
+    label = 'Eske med Dusche Beer',
+    weight = 8500,
+    description = "Åh, jeg elsker øl",
+},
+
+['box_blarny_beer'] = {
+    label = 'Eske med Blarny\'s Stout',
+    weight = 8500,
+    description = "Åh, jeg elsker øl",
+},
+
+['box_patriot_beer'] = {
+    label = 'Eske med Patriot Beer',
+    weight = 8500,
+    description = "Åh, jeg elsker øl",
+},
+
+['box_bourgeoix_liquor'] = {
+    label = 'Eske med Bourgeoix Cognac',
+    weight = 8500,
+    description = "Åh, jeg elsker sprit",
+},
+
+['box_cariaque_liquor'] = {
+    label = 'Eske med Cariaque Bourbon',
+    weight = 8500,
+    description = "Åh, jeg elsker sprit",
+},
+
+['box_bleuterd_liquor'] = {
+    label = 'Eske med Bleuter\'d Champagne',
+    weight = 8500,
+    description = "Åh, jeg elsker sprit",
+},
+
+['box_ragga_liquor'] = {
+    label = 'Eske med Ragga Rum',
+    weight = 8500,
+    description = "Åh, jeg elsker sprit",
+},
+
+['box_tequilya_liquor'] = {
+    label = 'Eske med Tequilya Tequila',
+    weight = 8500,
+    description = "Åh, jeg elsker sprit",
+},
+
+['box_nogo_liquor'] = {
+    label = 'Eske med Nogo Vodka',
+    weight = 8500,
+    description = "Åh, jeg elsker sprit",
+},
+
+['box_mount_liquor'] = {
+    label = 'Eske med Mount Whiskey',
+    weight = 8500,
+    description = "Åh, jeg elsker sprit",
+},
+
+['box_richards_liquor'] = {
+    label = 'Eske med Richard\'s Whiskey',
+    weight = 8500,
+    description = "Åh, jeg elsker sprit",
+},
+
+
+
+
+
+
+
+
+
+----------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------
+---------------------------------------------------------------------------------------------------- 
+-- USABLES: Pizza boxes
+['box_pizza_chs'] = {
+    label = 'Ostepizzaboks',
+    weight = 3500,
+    description = "En boks full av osteaktig godhet, kompis",
+    client = {
+        anim = { dict = 'anim@heists@box_carry@', clip = 'idle', flag = 49 },
+        prop = { model = 'bzzz_pizzahut_box_a',
+        pos = vec3(0.010, -0.100, -0.159),
+        rot = vec3(20.000, 0.000, 0.000),
+        bone = 28422 },
+        disable = { move = false, car = false, combat = false },
+        usetime = 5000,
+    }
+},
+
+['box_pizza_pep'] = {
+    label = 'Pepperonipizzaboks',
+    weight = 3500,
+    description = "En boks full av osteaktig godhet, kompis",
+    client = {
+        anim = { dict = 'anim@heists@box_carry@', clip = 'idle', flag = 49 },
+        prop = { model = 'bzzz_pizzahut_box_a',
+        pos = vec3(0.010, -0.100, -0.159),
+        rot = vec3(20.000, 0.000, 0.000),
+        bone = 28422 },
+        disable = { move = false, car = false, combat = false },
+        usetime = 5000,
+    }
+},
+
+['box_pizza_msh'] = {
+    label = 'Sopp-pizzaboks',
+    weight = 3500,
+    description = "En boks full av osteaktig godhet, kompis",
+    client = {
+        anim = { dict = 'anim@heists@box_carry@', clip = 'idle', flag = 49 },
+        prop = { model = 'bzzz_pizzahut_box_a',
+        pos = vec3(0.010, -0.100, -0.159),
+        rot = vec3(20.000, 0.000, 0.000),
+        bone = 28422 },
+        disable = { move = false, car = false, combat = false },
+        usetime = 5000,
+    }
+},
+
+['box_pizza_mgt'] = {
+    label = 'Margherita-pizzaboks',
+    weight = 3500,
+    description = "En boks full av osteaktig godhet, kompis",
+    client = {
+        anim = { dict = 'anim@heists@box_carry@', clip = 'idle', flag = 49 },
+        prop = { model = 'bzzz_pizzahut_box_a',
+        pos = vec3(0.010, -0.100, -0.159),
+        rot = vec3(20.000, 0.000, 0.000),
+        bone = 28422 },
+        disable = { move = false, car = false, combat = false },
+        usetime = 5000,
+    }
+},
+
+['box_pizza_dmt'] = {
+    label = 'Dobbel kjøttpizzaboks',
+    weight = 3500,
+    description = "En boks full av osteaktig godhet, kompis",
+    client = {
+        anim = { dict = 'anim@heists@box_carry@', clip = 'idle', flag = 49 },
+        prop = { model = 'bzzz_pizzahut_box_a',
+        pos = vec3(0.010, -0.100, -0.159),
+        rot = vec3(20.000, 0.000, 0.000),
+        bone = 28422 },
+        disable = { move = false, car = false, combat = false },
+        usetime = 5000,
+    }
+},
+
+----------------------------------------------------------------------------------------------------
+
+['box_ammo_22'] = {
+    label = 'Ammunisjonskasse: 5.56x45 (x30)',
+    weight = 5000,
+    consume = 0,
+    description = "En eske med ting som gjør problemer borte",
+},
+
+['box_ammo_38'] = {
+    label = 'Ammunisjonskasse: 7.62x39 (x30)',
+    weight = 5000,
+    consume = 0,
+    description = "En eske med ting som gjør problemer borte",
+},
+
+['box_ammo_44'] = {
+    label = 'Ammunisjonskasse: 12 Gauge (x30)',
+    weight = 5000,
+    consume = 0,
+    description = "En eske med ting som gjør problemer borte",
+},
+
+['box_ammo_45'] = {
+    label = 'Ammunisjonskasse: 7.62x51 (x30)',
+    weight = 5000,
+    consume = 0,
+    description = "En eske med ting som gjør problemer borte",
+},
+
+['box_ammo_50'] = {
+    label = 'Ammunisjonskasse: 5.56x45 (x30)',
+    weight = 5000,
+    consume = 0,
+    description = "En eske med ting som gjør problemer borte",
+},
+
+['box_ammo_9'] = {
+    label = 'Ammunisjonskasse: 7.62x39 (x30)',
+    weight = 5000,
+    consume = 0,
+    description = "En eske med ting som gjør problemer borte",
+},
+
+['box_ammo_556m'] = {
+    label = 'Ammunisjonskasse: 5.56x45 (x60)',
+    weight = 5000,
+    consume = 0,
+    description = "En eske med ting som gjør problemer borte",
+},
+
+['box_ammo_762m'] = {
+    label = 'Ammunisjonskasse: 7.62x39 (x60)',
+    weight = 5000,
+    consume = 0,
+    description = "En eske med ting som gjør problemer borte",
+},
+
+['box_ammo_12g'] = {
+    label = 'Ammunisjonskasse: 12 Gauge (x30)',
+    weight = 5000,
+    consume = 0,
+    description = "En eske med ting som gjør problemer borte",
+},
+
+['box_ammo_76251m'] = {
+    label = 'Ammunisjonskasse: 7.62x51 (x20)',
+    weight = 5000,
+    consume = 0,
+    description = "En eske med ting som gjør problemer borte",
+},
+
+----------------------------------------------------------------------------------------------------
+
+['dingus'] = {
+    label = 'Dingus',
+    weight = 6969,
+    consume = 0,
+    description = "Åh mann, for en dingus, bare se på den",
+},
+
+['phone'] = {
+    label = 'Telefon',
+    weight = 190,
+    stack = false,
+    consume = 0,
+    client = {
+        add = function(total)
+            if total > 0 then
+                pcall(function() return exports.npwd:setPhoneDisabled(false) end)
+            end
+        end,
+
+        remove = function(total)
+            if total < 1 then
+                pcall(function() return exports.npwd:setPhoneDisabled(true) end)
+            end
+        end
+    }
+},
+
+['clothing_bag'] = {
+    label = 'Klesbag',
+    weight = 3250,
+    description = "For å bytte antrekk på farten",
+    stack = false,
+    consume = 1,
+},
+
+['wallet'] = {
+    label = 'Lommebok',
+    weight = 115,
+    description = "Hvis du mister denne, blir du lei deg",
+},
+
+['bandage'] = {
+    label = 'Bandasje',
+    weight = 115,
+    consume = 1,
+    description = "Ja, dette vil definitivt lege det skuddsåret",
+},
+
+['medkit'] = {
+    label = 'Førstehjelpsskrin',
+    weight = 1500,
+    consume = 1,
+    description = "For de store smertene og ting",
+},
+
+['cig_69brand'] = {
+    label = 'Pakke med 69Brand-sigaretter',
+    weight = 250,
+    stack = false,
+    consume = 0.08,
+    description = "Bra for lungene dine",
+},
+
+['cig_redwood'] = {
+    label = 'Pakke med Redwood-sigaretter',
+    weight = 250,
+    stack = false,
+    consume = 0.08,
+    description = "Bra for lungene dine",
+},
+
+['cig_debonaire'] = {
+    label = 'Pakke med Debonaire-sigaretter',
+    weight = 250,
+    stack = false,
+    consume = 0.08,
+    description = "Bra for lungene dine",
+},
+
+['cigar'] = {
+    label = 'Sigar',
+    weight = 115,
+    description = "Disse er virkelig ikke bra for deg, men faen ta det",
+},
+
+['vape'] = {
+    label = 'Vape',
+    weight = 115,
+    description = "Vape-nash, smaker som skuffelse",
+    consume = 0,
+    degrade = 60,
+},
+
+['armor_l1'] = {
+    label = 'Lett ballistisk vest',
+    weight = 3000,
+    stack = false,
+    description = "Kuler gjør litt mindre vondt med denne",
+},
+
+['armor_l2'] = {
+    label = 'Medium ballistisk vest',
+    weight = 4000,
+    stack = false,
+    description = "Kuler gjør mye mindre vondt med denne",
+},
+
+['armor_l3'] = {
+    label = 'Tung ballistisk vest',
+    weight = 4500,
+    stack = false,
+    description = "Behold de ekstra kulene for personlig vest-stil",
+},
+
+['parachute'] = {
+    label = 'Fallskjerm',
+    weight = 3000,
+    stack = false,
+    description = "For din egen skyld, håper den åpner på siste sekund",
+    client = {
+        anim = { dict = 'clothingshirt', clip = 'try_shirt_positive_d' },
+        usetime = 1500
+    }
+},
+
+['lockpick'] = {
+    label = 'Lockpick',
+    weight = 115,
+    description = "Moderne problemer krever smarte løsninger",
+},
+
+['money'] = {
+    label = 'Kontanter',
+    weight = 0.05,
+    description = "Roten til alt ondt og betaleren av husleie",
+},
+
+['black_money'] = {
+    label = 'Markerte sedler',
+    weight = 0.05,
+    description = "Hvis du ikke vasker disse, kan du ikke bruke dem. Og du lukter vondt",
+},
+
+
+
+
+
+
+
+
+
+
+
+
+----------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------
+---------------------------------------------------------------------------------------------------- 
+-- LEO: Tools
+['armor_leo'] = { 
+    label = 'LEO Kulevest',
+    weight = 4500,
+    stack = false,
+    description = "Den er ikke blå eller fancy, men den er bedre enn standardutgaven",
+},
+
+['handcuffs'] = { 
+    label = 'håndjern',
+    weight = 2000,
+    stack = true,
+    description = "Ikke engang en magiker kan slå stål",
+},
+
+['riotshield'] = { 
+    label = 'LEO Riot Shield',
+    weight = 4500,
+    stack = false,
+    description = "Jeg tror den stopper kuler, men jeg vet den ser kul ut",
+},
+
+['bomb_exps'] = {
+    label = 'I.E.D.',
+    weight = 8500,
+    description = "En improvisert eksplosiv enhet. I en pose",
+    consume = 1,
+    stack = false,
+    close = true,
+},
+
+['bomb_gas'] = {
+    label = 'I.G.D.',
+    weight = 8500,
+    description = "En improvisert eksplosiv gassenhet. I en pose",
+    consume = 1,
+    stack = false,
+    close = true,
+},
+
+['vehkit_repair'] = { 
+    label = 'Bilreparasjonssett',
+    weight = 2500,
+    consume = 1,
+    description = "Et pålitelig sett for å fikse selv de verste bulkene",
+},
+
+['vehkit_clean'] = { 
+    label = 'Bilrensesett',
+    weight = 2500,
+    consume = 1,
+    description = "Et pålitelig sett for å fikse selv de verste bulkene",
+},
+
+['divegear'] = { 
+    label = 'Dykkingsutstyr',
+    weight = 1500,
+    consume = 0,
+    description = "Jeg kan holde pusten lenger enn deg",
+},
+
+['weed_sativa'] = {
+    label = '85 gram Amnesia Haze',
+    consume = 0.267,
+    weight = 85,
+    description = "Jeg ser etter en oppkvikker",
+},
+
+['weed_indica'] = {
+    label = '85 gram Afghan Kush',
+    consume = 0.267,
+    weight = 85,
+    description = "Vekk meg om hundre år",
+},
+
+['weed_hybrid'] = {
+    label = '85 gram White Widow',
+    consume = 0.267,
+    weight = 85,
+    description = "Jeg vet ikke helt, men dette her funker",
+},
+
+['crack_cocaine'] = {
+    label = 'Kokain',
+    consume = 0.267,
+    weight = 85,
+    description = "Visste du at kokain også kan være piller? Det visste du nok ikke",
+},
+
+['crack_rocks'] = {
+    label = 'Crack',
+    consume = 0.267,
+    weight = 85,
+    description = "Den er ikke så blå som vi liker, men den funker",
+},
+
+['pill_ecstasy'] = {
+    label = 'Ecstasy',
+    consume = 0.267,
+    weight = 85,
+    description = "Er jeg den eneste som ser hattmannen?",
+},
+
+['pill_molly'] = {
+    label = 'Molly',
+    consume = 0.267,
+    weight = 85,
+    description = "Hvis jeg noen gang tok narkotika, ville ikke molly vært på lista",
+},
+
+['badge_fib'] = {
+    label = 'FIB Merke',
+    weight = 444,
+    consume = 0,
+    description = "Kun for offisiell bruk av FIB-agenter",
+    client = {
+        anim = { dict = 'paper_1_rcm_alt1-8', clip = 'player_one_dual-8', flag = 49 },
+        prop = { model = 'prop_fibb_badge', 
+        pos = vec3(0.13, 0.023, -0.04), rot = vec3(-90.0, -180.0, 300.0), bone = 28422 },
+        disable = { move = false, car = false, combat = false },
+        usetime = 5000,
+    }
+},
+
+['badge_bcso'] = {
+    label = 'BCSO Merke',
+    weight = 444,
+    consume = 0,
+    description = "Kun for offisiell bruk av FIB-agenter",
+    client = {
+        anim = { dict = 'paper_1_rcm_alt1-8', clip = 'player_one_dual-8', flag = 49 },
+        prop = { model = 'prop_bcso_badge', 
+        pos = vec3(0.13, 0.023, -0.04), rot = vec3(-90.0, -180.0, 300.0), bone = 28422 },
+        disable = { move = false, car = false, combat = false },
+        usetime = 5000,
+    }
+},
+
+['badge_lssd'] = {
+    label = 'LSSD Merke',
+    weight = 444,
+    consume = 0,
+    description = "Kun for offisiell bruk av FIB-agenter",
+    client = {
+        anim = { dict = 'paper_1_rcm_alt1-8', clip = 'player_one_dual-8', flag = 49 },
+        prop = { model = 'prop_lssd_badge', 
+        pos = vec3(0.13, 0.023, -0.04), rot = vec3(-90.0, -180.0, 300.0), bone = 28422 },
+        disable = { move = false, car = false, combat = false },
+        usetime = 5000,
+    }
+},
+
+['badge_lspd'] = {
+    label = 'Politibevis',
+    weight = 444,
+    consume = 0,
+    description = "Kun for offisiell bruk av Politi-betjenter",
+    client = {
+        anim = { dict = 'paper_1_rcm_alt1-8', clip = 'player_one_dual-8', flag = 49 },
+        prop = { model = 'prop_lspd_badge', 
+        pos = vec3(0.13, 0.023, -0.04), rot = vec3(-90.0, -180.0, 300.0), bone = 28422 },
+        disable = { move = false, car = false, combat = false },
+        usetime = 5000,
+    }
+},
+
+['mre_1'] = { 
+    label = 'MRE-001',
+    weight = 3500,
+    stack = false,
+    close = false,
+    description = "Inneholder: Hovedrett, Tilbehør, Brød, Dessert",
+},
+
+['mre_chilimac'] = { 
+    label = 'MRE - Chili Mac',
+    weight = 1250,
+    stack = true,
+    close = true,
+    description = "Måltid klart til å spise",
+    client = {
+        status = { hunger = 250000 },
+        anim = { dict = 'mp_player_intdrink', clip = 'loop_bottle' },
+        prop = { model = 'v_res_fa_tincorn', 
+        pos = vec3(-0.01, -0.01, 0.01), rot = vec3(1.0, 5.0, -182.5) },
+        usetime = 7500,
+    },
+},
+
+['mre_beefstew'] = { 
+    label = 'MRE - Biffgryte',
+    weight = 1250,
+    stack = true,
+    close = true,
+    description = "Måltid klart til å spise",
+    client = {
+        status = { hunger = 250000 },
+        anim = { dict = 'mp_player_intdrink', clip = 'loop_bottle' },
+        prop = { model = 'v_res_fa_tincorn', 
+        pos = vec3(-0.01, -0.01, 0.01), rot = vec3(1.0, 5.0, -182.5) },
+        usetime = 7500,
+    },
+},
+
+['mre_chkenchilada'] = { 
+    label = 'MRE - Kylling Enchiladas',
+    weight = 1250,
+    stack = true,
+    close = true,
+    description = "Måltid klart til å spise",
+    client = {
+        status = { hunger = 250000 },
+        anim = { dict = 'mp_player_intdrink', clip = 'loop_bottle' },
+        prop = { model = 'v_res_fa_tincorn', 
+        pos = vec3(-0.01, -0.01, 0.01), rot = vec3(1.0, 5.0, -182.5) },
+        usetime = 7500,
+    },
+},
+
+['mre_veggieomelet'] = { 
+    label = 'MRE - Vegetaromelett',
+    weight = 1250,
+    stack = true,
+    close = true,
+    description = "Måltid klart til å spise",
+    client = {
+        status = { hunger = 250000 },
+        anim = { dict = 'mp_player_intdrink', clip = 'loop_bottle' },
+        prop = { model = 'v_res_fa_tincorn', 
+        pos = vec3(-0.01, -0.01, 0.01), rot = vec3(1.0, 5.0, -182.5) },
+        usetime = 7500,
+    },
+},
+
+['mre_chknking'] = { 
+    label = 'MRE - Kylling a la king',
+    weight = 1250,
+    stack = true,
+    close = true,
+    description = "Måltid klart til å spise",
+    client = {
+        status = { hunger = 250000 },
+        anim = { dict = 'mp_player_intdrink', clip = 'loop_bottle' },
+        prop = { model = 'v_res_fa_tincorn', 
+        pos = vec3(-0.01, -0.01, 0.01), rot = vec3(1.0, 5.0, -182.5) },
+        usetime = 7500,
+    },
+},
+
+['mre_tmsoup'] = { 
+    label = 'MRE Tomatsuppe',
+    weight = 1250,
+    stack = true,
+    close = true,
+    description = "Standard militært tilbehørssuppe",
+    client = {
+        status = { hunger = 250000 },
+        anim = { dict = 'mp_player_intdrink', clip = 'loop_bottle' },
+        prop = { model = 'v_res_fa_tintomsoup', 
+        pos = vec3(-0.01, -0.01, 0.01), rot = vec3(1.0, 5.0, -182.5) },
+        usetime = 7500,
+    },
+},
+
+['mre_corn'] = { 
+    label = 'MRE Hermetisk Mais',
+    weight = 1250,
+    stack = true,
+    close = true,
+    description = "Standard militært tilbehør",
+    client = {
+        status = { hunger = 250000 },
+        anim = { dict = 'mp_player_intdrink', clip = 'loop_bottle' },
+        prop = { model = 'v_res_fa_tincorn', 
+        pos = vec3(-0.01, -0.01, 0.01), rot = vec3(1.0, 5.0, -182.5) },
+        usetime = 7500,
+    },
+},
+
+['mre_bread'] = { 
+    label = 'MRE Brød',
+    weight = 1250,
+    stack = true,
+    close = true,
+    description = "Standard militært brød",
+    client = {
+        status = { hunger = 250000 },
+        anim = { dict = 'mp_player_inteat@burger', clip = 'mp_player_int_eat_burger_fp' },
+        prop = { model = 'v_res_fa_bread03', 
+        bone = 18905,
+        pos = vec3(0.14, 0.03, 0.01), 
+        rot = vec3(85.0, 70.0, -203.0) },
+        usetime = 7500,
+    },
+},
+
+
+
+
+
+
+
+
+
+----------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------
+---------------------------------------------------------------------------------------------------- 
+-- TICKETS: mba events
+['mbaticket_lux'] = { 
+    label = 'MBA-billett: Luksus',
+    weight = 500,
+    stack = false,
+    degrade = 2,
+    consume = 1,
+    description = "VIP-lounge med kjøkken og bar",
+},
+
+['mbaticket_dlx'] = { 
+    label = 'MBA-billett: Delux',
+    weight = 500,
+    stack = false,
+    degrade = 2,
+    consume = 1,
+    description = "Sitt i øvre område for bedre utsikt",
+},
+
+['mbaticket_std'] = { 
+    label = 'MBA-billett: Standard',
+    weight = 500,
+    stack = false,
+    degrade = 2,
+    consume = 1,
+    description = "Standard sitteplasser nær arenaen",
+},
+
+['bag_blackmoney'] = { 
+    label = 'Markerte sedler',
+    weight = 5000,
+    stack = false,
+    description = "De kunne trengt en vask eller to",
+},
+
+['drill_thermal'] = { 
+    label = 'Termisk drill',
+    weight = 20000,
+    stack = false,
+    description = "Dette er en stor sak",
+},
+
+['hack_tablet'] = { 
+    label = 'Hacking-nettbrett',
+    weight = 1200,
+    stack = false,
+    description = "Kraften til nettet i håndflaten min",
+},
+
+['scard_fleeca'] = { 
+    label = 'Fleeca sikkerhetskort',
+    weight = 350,
+    stack = false,
+    description = "Holdes av Fleeca Banks ledere",
+},
+
+['lstradingcard'] = {
+    label = 'L.S. Lore-kort',
+    weight = 10,
+    consume = 0,
+    server = {
+        export = 'mi_utils.lstradingcard',
+    }
+},
+
+['lscardbook_black'] = {
+    label = 'Svart kortholder',
+    weight = 500,
+    consume = 0,
+},
+
+['lscardbook_blue'] = {
+    label = 'Blå kortholder',
+    weight = 500,
+    consume = 0,
+},
+
+['lscardbook_green'] = {
+    label = 'Grønn kortholder',
+    weight = 500,
+    consume = 0,
+},
+
+['lscardbook_yellow'] = {
+    label = 'Gul kortholder',
+    weight = 500,
+    consume = 0,
+},
+
+['joint'] = {
+    label = 'Joint',
+    weight = 200,
+},
+
+['rolling_paper'] = {
+    label = 'Rullingspapir',
+    weight = 0,
+},
+
+['empty_weed_bag'] = {
+    label = 'Tom weed-pose',
+    weight = 0,
+},
+
+['firstaid'] = {
+    label = 'Førstehjelp',
+    weight = 2500,
+},
+
+['ifaks'] = {
+    label = 'Individuelt førstehjelpssett',
+    weight = 2500,
+},
+
+['painkillers'] = {
+    label = 'Smertestillende',
+    weight = 400,
+},
+
+['firework1'] = {
+    label = '2Brothers',
+    weight = 1000,
+},
+
+['firework2'] = {
+    label = 'Poppelers',
+    weight = 1000,
+},
+
+['firework3'] = {
+    label = 'WipeOut',
+    weight = 1000,
+},
+
+['firework4'] = {
+    label = 'Weeping Willow',
+    weight = 1000,
+},
+
+['steel'] = {
+    label = 'Stål',
+    weight = 100,
+},
+
+['rubber'] = {
+    label = 'Gummi',
+    weight = 100,
+},
+
+['metalscrap'] = {
+    label = 'Metallskrap',
+    weight = 100,
+},
+
+['iron'] = {
+    label = 'Jern',
+    weight = 100,
+},
+
+['copper'] = {
+    label = 'Kobber',
+    weight = 100,
+},
+
+['aluminium'] = {
+    label = 'Aluminium',
+    weight = 100,
+},
+
+['plastic'] = {
+    label = 'Plast',
+    weight = 100,
+},
+
+['glass'] = {
+    label = 'Glass',
+    weight = 100,
+},
+
+['gatecrack'] = {
+    label = 'Portåpner',
+    weight = 1000,
+},
+
+['cryptostick'] = {
+    label = 'Krypto-stick',
+    weight = 100,
+},
+
+['trojan_usb'] = {
+    label = 'Trojan USB',
+    weight = 100,
+},
+
+['toaster'] = {
+    label = 'Brødrister',
+    weight = 5000,
+},
+
+['small_tv'] = {
+    label = 'Liten TV',
+    weight = 100,
+},
+
+['security_card_01'] = {
+    label = 'Sikkerhetskort A',
+    weight = 100,
+},
+
+['security_card_02'] = {
+    label = 'Sikkerhetskort B',
+    weight = 100,
+},
+
+['drill'] = {
+    label = 'Drill',
+    weight = 5000,
+},
+
+['thermite'] = {
+    label = 'Termitt',
+    weight = 1000,
+},
+
+['diving_gear'] = {
+    label = 'Dykkeutstyr',
+    weight = 30000,
+},
+
+['diving_fill'] = {
+    label = 'Dykketank',
+    weight = 3000,
+},
+
+['antipatharia_coral'] = {
+    label = 'Antipatharia',
+    weight = 1000,
+},
+
+['dendrogyra_coral'] = {
+    label = 'Dendrogyra',
+    weight = 1000,
+},
+
+['jerry_can'] = {
+    label = 'Bensinkanne',
+    weight = 3000,
+},
+
+['nitrous'] = {
+    label = 'Lystgass',
+    weight = 1000,
+},
+
+['wine'] = {
+    label = 'Vin',
+    weight = 500,
+},
+
+['grape'] = {
+    label = 'Druer',
+    weight = 10,
+},
+
+['grapejuice'] = {
+    label = 'Drujuice',
+    weight = 200,
+},
+
+['coffee'] = {
+    label = 'Kaffe',
+    weight = 200,
+},
+
+['vodka'] = {
+    label = 'Vodka',
+    weight = 500,
+},
+
+['whiskey'] = {
+    label = 'Whiskey',
+    weight = 200,
+},
+
+['beer'] = {
+    label = 'Øl',
+    weight = 200,
+},
+
+    ['walking_stick'] = {
+        label = 'Gåstav',
+        weight = 1000,
+    },
+    
+    ['lighter'] = {
+        label = 'Lighter',
+        weight = 200,
+    },
+    
+    ['binoculars'] = {
+        label = 'Kikkert',
+        weight = 800,
+    },
+    
+    ['harness'] = {
+        label = 'Racing Sele',
+        weight = 200,
+    },
+
+    ['filled_evidence_bag'] = {
+        consume = 0.0,
+        label = 'Innsamlet Bevis',
+        weight = 0,
+        stack = false,
+        description = 'Dette er politi-bevis.',
+        server = {export = 'r14-evidence.filled_evidence_bag'},
+    },
+    
+    ['empty_evidence_bag'] = {
+        consume = 0.0,
+        label = 'Tom Bevispose',
+        weight = 0,
+        stack = true,
+        description = 'Dette er en bevispose.',
+    },
+    
+    ['nikon'] = {
+        consume = 0.0,
+        label = 'Nikoff G600',
+        weight = 500,
+        stack = false,
+        description = 'Tatt på fersken i 4K',
+        server = {export = 'r14-evidence.nikon'},
+    },
+    
+    ['sdcard'] = {
+        consume = 0.0,
+        label = 'SD-Kort',
+        weight = 100,
+        stack = false,
+        description = 'Folk bruker fortsatt disse??',
+        server = {export = 'r14-evidence.sdcard'},
+    },
+    
+    ['gsrtestkit'] = {
+        consume = 0.0,
+        label = 'GSR Felt-Testsett',
+        weight = 100,
+        stack = true,
+        close = true,
+        description = "Et GSR testsett for feltbruk med flere teststrimler",
+        server = {export = 'r14-evidence.gsrtestkit'},
+    },
+    
+    ['dnatestkit'] = {
+        consume = 0.0,
+        label = 'DNA Feltprøve-Sett',
+        weight = 100,
+        stack = true,
+        close = true,
+        description = "Et DNA testsett for feltbruk med flere prøverør og bomullspinner",
+        server = {export = 'r14-evidence.dnatestkit'},
+    },
+    
+    ['drugtestkit'] = {
+        consume = 0.0,
+        label = 'Narkotikatestsett',
+        weight = 100,
+        stack = true,
+        description = 'Et munnbasert multipanel narkotikatestsett – akkurat som pappa eller sjefen din ville brukt... men for politiet.',
+        server = {export = 'r14-evidence.drugtestkit'},
+    },
+    
+    ['breathalyzer'] = {
+        consume = 0.0,
+        label = 'Alkotest',
+        weight = 200,
+        stack = true,
+        close = true,
+        description = "En WiWang-alkotester fra 2000-tallet, inngravert med Eiendom til LSPD",
+        server = {export = 'r14-evidence.breathalyzer'},
+    },
+    
+    ['fingerprintreader'] = {
+        consume = 0.0,
+        label = 'Pro Tech XFR8001',
+        weight = 200,
+        stack = false,
+        close = true,
+        description = "En Pro Tech mobil fingeravtrykksleser som ser godt brukt ut, og den er for øyeblikket låst til fransk språk.",
+        server = {export = 'r14-evidence.fingerprintreader'},
+    },
+    
+    ['accesstool'] = {
+        consume = 0.0,
+        label = 'Tilgangsverktøy',
+        weight = 200,
+        stack = false,
+        description = 'Koble deg til med et tilgangsverktøy.',
+        server = {export = 'r14-evidence.accesstool'},
+    },
+    
+    ['fingerprintkit'] = {
+        consume = 0.0,
+        label = 'Fingeravtrykkssett',
+        weight = 1000,
+        stack = true,
+        close = true,
+        description = "Et lite sett med pulver, kjemikalier og børste for å hente frem fingeravtrykk",
+    },
+    
+    ['mikrosil'] = {
+        consume = 0.0,
+        label = 'Mikrosil',
+        weight = 200,
+        stack = true,
+        close = true,
+        description = "To tuber med silikonmateriale for å hente fingeravtrykk fra ujevne overflater",
+    },
+    
+    ['fingerprinttape'] = {
+        consume = 0.0,
+        label = 'Fingeravtrykkstape',
+        weight = 200,
+        stack = true,
+        close = true,
+        description = "Ekstra klar tape for å hente fingeravtrykk fra glatte, ikke-porøse overflater",
+    },
+    
+    ['blox'] = {
+        consume = 0.0,
+        label = 'Blox Multioverflate',
+        weight = 200,
+        stack = true,
+        close = true,
+        description = 'Dreper alt!',
+    },
+    
+    ['microfibercloth'] = {
+        consume = 0.0,
+        label = 'Mikrofiberklut',
+        weight = 200,
+        stack = true,
+        description = 'Polyester, men myk',
+        server = {export = 'r14-evidence.microfibercloth'},
+        allowArmed = true,
+    },
+    
+    ['topdress'] = {
+		label 		= 'Top Dress',
+		description = 'YOUR_DESCRIPTION',
+		weight 		= 100,
+		stack 		= true,
+		close 		= true,
+		client = {
+			anim = { dict = 'clothingshirt', clip = 'try_shirt_positive_d', flag = 51 },
+			usetime = 1200,
+		}
+	},
+  ['jacket'] = {
+		label 		= 'Jacket',
+		description = 'YOUR_DESCRIPTION',
+		weight 		= 100,
+		stack 		= true,
+		close 		= true,
+		client = {
+			anim = { dict = 'clothingshirt', clip = 'try_shirt_positive_d', flag = 51 },
+			usetime = 1200,
+		}
+	},
+  ['trousers'] = {
+		label 		= 'Trousers',
+		description = 'YOUR_DESCRIPTION',
+		weight 		= 100,
+		stack 		= true,
+		close 		= true,
+		client = {
+			anim = { dict = 're@construction', clip = 'out_of_breath', flag = 51 },
+			usetime = 1200,
+		}
+	},
+  ['shoes'] = {
+		label 		= 'Shoes',
+		description = 'YOUR_DESCRIPTION',
+		weight 		= 100,
+		stack 		= true,
+		close 		= true,
+		client = {
+			anim = { dict = 'random@domestic', clip = 'pickup_low', flag = 0 },
+			usetime = 1200,
+		}
+	},
+  ['hat'] = {
+		label 		= 'Hat',
+		description = 'YOUR_DESCRIPTION',
+		weight 		= 100,
+		stack 		= true,
+		close 		= true,
+		client = {
+			anim = { dict = 'missheist_agency2ahelmet', clip = 'take_off_helmet_stand', flag = 51 },
+			usetime = 1200,
+		}
+	},
+  ['glasses'] = {
+		label 		= 'Glasses',
+		description = 'YOUR_DESCRIPTION',
+		weight 		= 100,
+		stack 		= true,
+		close 		= true,
+		client = {
+			anim = { dict = 'clothingspecs', clip = 'take_off', flag = 51 },
+			usetime = 1200,
+		}
+	},
+  ['earaccess'] = {
+		label 		= 'Ear Accessories',
+		description = 'YOUR_DESCRIPTION',
+		weight 		= 100,
+		stack 		= true,
+		close 		= true,
+		client = {
+			anim = { dict = 'mp_cp_stolen_tut', clip = 'b_think', flag = 51 },
+			usetime = 1200,
+		}
+	},
+  ['chain'] = {
+		label 		= 'Torso Accessories',
+		description = 'Torso Accessories',
+		weight 		= 100,
+		stack 		= true,
+		close 		= true,
+		client = {
+			anim = { dict = 'clothingtie', clip = 'try_tie_positive_a', flag = 51 },
+			usetime = 2500,
+		}
+	},
+  ['watch'] = {
+		label 		= 'Watch',
+		description = 'Watch',
+		weight 		= 100,
+		stack 		= true,
+		close 		= true,
+		client = {
+			anim = { dict = 'nmt_3_rcm-10', clip = 'cs_nigel_dual-10', flag = 51 },
+			usetime = 900,
+		}
+	},
+
+    -- Jg mechanic Items
+  ["engine_oil"] = {
+    label = "Engine Oil",
+    weight = 1000,
+  },
+  ["tyre_replacement"] = {
+    label = "Tyre Replacement",
+    weight = 1000,
+  },
+  ["clutch_replacement"] = {
+    label = "Clutch Replacement",
+    weight = 1000,
+  },
+  ["air_filter"] = {
+    label = "Air Filter",
+    weight = 100,
+  },
+  ["spark_plug"] = {
+    label = "Spark Plug",
+    weight = 1000,
+  },
+  ["brakepad_replacement"] = {
+    label = "Brakepad Replacement",
+    weight = 1000,
+  },
+  ["suspension_parts"] = {
+    label = "Suspension Parts",
+    weight = 1000,
+  },
+  -- Engine Items
+  ["i4_engine"] = {
+    label = "I4 Engine",
+    weight = 1000,
+  },
+  ["v6_engine"] = {
+    label = "V6 Engine",
+    weight = 1000,
+  },
+  ["v8_engine"] = {
+    label = "V8 Engine",
+    weight = 1000,
+  },
+  ["v12_engine"] = {
+    label = "V12 Engine",
+    weight = 1000,
+  },
+  ["turbocharger"] = {
+    label = "Turbocharger",
+    weight = 1000,
+  },
+  -- Electric Engines
+  ["ev_motor"] = {
+    label = "EV Motor",
+    weight = 1000,
+  },
+  ["ev_battery"] = {
+    label = "EV Battery",
+    weight = 1000,
+  },
+  ["ev_coolant"] = {
+    label = "EV Coolant",
+    weight = 1000,
+  },
+  -- Drivetrain Items
+  ["awd_drivetrain"] = {
+    label = "AWD Drivetrain",
+    weight = 1000,
+  },
+  ["rwd_drivetrain"] = {
+    label = "RWD Drivetrain",
+    weight = 1000,
+  },
+  ["fwd_drivetrain"] = {
+    label = "FWD Drivetrain",
+    weight = 1000,
+  },
+  -- Tuning Items
+  ["slick_tyres"] = {
+    label = "Slick Tyres",
+    weight = 1000,
+  },
+  ["semi_slick_tyres"] = {
+    label = "Semi Slick Tyres",
+    weight = 1000,
+  },
+  ["offroad_tyres"] = {
+    label = "Offroad Tyres",
+    weight = 1000,
+  },
+  ["drift_tuning_kit"] = {
+    label = "Drift Tuning Kit",
+    weight = 1000,
+  },
+  ["ceramic_brakes"] = {
+    label = "Ceramic Brakes",
+    weight = 1000,
+  },
+  -- Cosmetic Items
+  ["lighting_controller"] = {
+    label = "Lighting Controller",
+    weight = 100,
+    client = {
+      event = "jg-mechanic:client:show-lighting-controller",
+    }
+  },
+  ["stancing_kit"] = {
+    label = "Stancer Kit",
+    weight = 100,
+    client = {
+      event = "jg-mechanic:client:show-stancer-kit",
+    }
+  },
+  ["cosmetic_part"] = {
+    label = "Cosmetic Parts",
+    weight = 100,
+  },
+  ["respray_kit"] = {
+    label = "Respray Kit",
+    weight = 1000,
+  },
+  ["vehicle_wheels"] = {
+    label = "Vehicle Wheels Set",
+    weight = 1000,
+  },
+  ["tyre_smoke_kit"] = {
+    label = "Tyre Smoke Kit",
+    weight = 1000,
+  },
+  ["bulletproof_tyres"] = {
+    label = "Bulletproof Tyres",
+    weight = 1000,
+  },
+  ["extras_kit"] = {
+    label = "Extras Kit",
+    weight = 1000,
+  },
+  -- Nitrous & Cleaning Items
+  ["nitrous_bottle"] = {
+    label = "Nitrous Bottle",
+    weight = 1000,
+    client = {
+      event = "jg-mechanic:client:use-nitrous-bottle",
+    }
+  },
+  ["empty_nitrous_bottle"] = {
+    label = "Empty Nitrous Bottle",
+    weight = 1000,
+  },
+  ["nitrous_install_kit"] = {
+    label = "Nitrous Install Kit",
+    weight = 1000,
+  },
+  ["cleaning_kit"] = {
+    label = "Cleaning Kit",
+    weight = 1000,
+    client = {
+      event = "jg-mechanic:client:clean-vehicle",
+    }
+  },
+  ["repair_kit"] = {
+    label = "Repair Kit",
+    weight = 1000,
+    client = {
+      event = "jg-mechanic:client:repair-vehicle",
+    }
+  },
+  ["duct_tape"] = {
+    label = "Duct Tape",
+    weight = 1000,
+    client = {
+      event = "jg-mechanic:client:use-duct-tape",
+    }
+  },
+  -- Performance Item
+  ["performance_part"] = {
+    label = "Performance Parts",
+    weight = 1000,
+  },
+  -- Mechanic Tablet Item
+  ["mechanic_tablet"] = {
+    label = "Mechanic Tablet",
+    weight = 1000,
+    client = {
+      event = "jg-mechanic:client:use-tablet",
+    }
+  },
+  -- Gearbox
+  ["manual_gearbox"] = {
+    label = "Manual Gearbox",
+    weight = 1000,
+  },
+  
+  ["phone"] = {
+    label = "Phone",
+    weight = 100,
+    stack = false,
+    consume = 0,
+    client = {
+        export = "yseries.UsePhoneItem",
+        remove = function()
+            TriggerEvent("yseries:phone-item-removed")
+        end,
+        add = function()
+            TriggerEvent("yseries:phone-item-added")
+        end
+    }
+},
+["yphone"] = {
+    label = "YPhone",
+    weight = 100,
+    stack = false,
+    consume = 0,
+    client = {
+        export = "yseries.UsePhoneItem",
+        remove = function()
+            TriggerEvent("yseries:phone-item-removed")
+        end,
+        add = function()
+            TriggerEvent("yseries:phone-item-added")
+        end
+    }
+},
+['yflip_gold'] = {
+    label = 'yFlip (gull)',
+    weight = 200,
+    stack = false,
+    consume = 0,
+    client = {
+        export = "yseries.UsePhoneItem",
+        remove = function()
+            TriggerEvent("yseries:phone-item-removed")
+        end,
+        add = function()
+            TriggerEvent("yseries:phone-item-added")
+        end
+    },
+},
+['yflip_graphite'] = {
+    label = 'yFlip (grafitt)',
+    weight = 200,
+    stack = false,
+    consume = 0,
+    client = {
+        export = "yseries.UsePhoneItem",
+        remove = function()
+            TriggerEvent("yseries:phone-item-removed")
+        end,
+        add = function()
+            TriggerEvent("yseries:phone-item-added")
+        end
+    },
+},
+['yflip_lavender'] = {
+    label = 'yFlip (lavendel)',
+    weight = 200,
+    stack = false,
+    consume = 0,
+    client = {
+        export = "yseries.UsePhoneItem",
+        remove = function()
+            TriggerEvent("yseries:phone-item-removed")
+        end,
+        add = function()
+            TriggerEvent("yseries:phone-item-added")
+        end
+    },
+},
+['yflip_mint'] = {
+    label = 'yFlip (mint)',
+    weight = 200,
+    stack = false,
+    consume = 0,
+    client = {
+        export = "yseries.UsePhoneItem",
+        remove = function()
+            TriggerEvent("yseries:phone-item-removed")
+        end,
+        add = function()
+            TriggerEvent("yseries:phone-item-added")
+        end
+    },
+},
+
+['y24_black'] = {
+    label = 'Y24 (sort)',
+    weight = 200,
+    stack = false,
+    consume = 0,
+    client = {
+        export = "yseries.UsePhoneItem",
+        remove = function()
+            TriggerEvent("yseries:phone-item-removed")
+        end,
+        add = function()
+            TriggerEvent("yseries:phone-item-added")
+        end
+    },
+},
+['y24_silver'] = {
+    label = 'Y24 (sølv)',
+    weight = 200,
+    stack = false,
+    consume = 0,
+    client = {
+        export = "yseries.UsePhoneItem",
+        remove = function()
+            TriggerEvent("yseries:phone-item-removed")
+        end,
+        add = function()
+            TriggerEvent("yseries:phone-item-added")
+        end
+    },
+},
+['y24_violet'] = {
+    label = 'Y24 (fiolett)',
+    weight = 200,
+    stack = false,
+    consume = 0,
+    client = {
+        export = "yseries.UsePhoneItem",
+        remove = function()
+            TriggerEvent("yseries:phone-item-removed")
+        end,
+        add = function()
+            TriggerEvent("yseries:phone-item-added")
+        end
+    },
+},
+['y24_yellow'] = {
+    label = 'Y24 (gul)',
+    weight = 200,
+    stack = false,
+    consume = 0,
+    client = {
+        export = "yseries.UsePhoneItem",
+        remove = function()
+            TriggerEvent("yseries:phone-item-removed")
+        end,
+        add = function()
+            TriggerEvent("yseries:phone-item-added")
+        end
+    },
+},
+
+["yfold_black"] = {
+    label = "YFold (sort)",
+    weight = 200,
+    stack = false,
+    consume = 0,
+    client = {
+        export = "yseries.UsePhoneItem",
+        remove = function()
+            TriggerEvent("yseries:phone-item-removed")
+        end,
+        add = function()
+            TriggerEvent("yseries:phone-item-added")
+        end
+    },
+},
+
+["yphone_fold_black"] = {
+    label = "YPhone Fold (sort)",
+    weight = 200,
+    stack = false,
+    consume = 0,
+    client = {
+        export = "yseries.UsePhoneItem",
+        remove = function()
+            TriggerEvent("yseries:phone-item-removed")
+        end,
+        add = function()
+            TriggerEvent("yseries:phone-item-added")
+        end
+    },
+},
+
+['yphone_black'] = {
+    label = 'yPhone (sort)',
+    weight = 200,
+    stack = false,
+    consume = 0,
+    client = {
+        export = "yseries.UsePhoneItem",
+        remove = function()
+            TriggerEvent("yseries:phone-item-removed")
+        end,
+        add = function()
+            TriggerEvent("yseries:phone-item-added")
+        end
+    },
+},
+['yphone_blue'] = {
+    label = 'yPhone (blå)',
+    weight = 200,
+    stack = false,
+    consume = 0,
+    client = {
+        export = "yseries.UsePhoneItem",
+        remove = function()
+            TriggerEvent("yseries:phone-item-removed")
+        end,
+        add = function()
+            TriggerEvent("yseries:phone-item-added")
+        end
+    },
+},
+['yphone_natural'] = {
+    label = 'yPhone (nøytral)',
+    weight = 200,
+    stack = false,
+    consume = 0,
+    client = {
+        export = "yseries.UsePhoneItem",
+        remove = function()
+            TriggerEvent("yseries:phone-item-removed")
+        end,
+        add = function()
+            TriggerEvent("yseries:phone-item-added")
+        end
+    },
+},
+['yphone_white'] = {
+    label = 'yPhone (hvit)',
+    weight = 200,
+    stack = false,
+    consume = 0,
+    client = {
+        export = "yseries.UsePhoneItem",
+        remove = function()
+            TriggerEvent("yseries:phone-item-removed")
+        end,
+        add = function()
+            TriggerEvent("yseries:phone-item-added")
+        end
+    },
+},
+
+['ys_sim_card'] = {
+    label = 'Sim kort',
+    stack = false,
+    weight = 10,
+    consume = 0,
+},
+
+-- Ambulanse
+	-- Helsetjenesten
+	['medikit'] = { 
+        label = 'Medikit',
+        weight = 165,
+        stack = true,
+        close = true,
+    },
+    ['medbag'] = {
+        label = 'Medical Bag',
+        weight = 165,
+        stack = false,
+        close = true,
+    },
+    
+    ['tweezers'] = {
+        label = 'Tweezers',
+        weight = 2,
+        stack = true,
+        close = true,
+    },
+    
+    ['suturekit'] = {
+        label = 'Suture Kit',
+        weight = 15,
+        stack = true,
+        close = true,
+    },
+    
+    ['icepack'] = {
+        label = 'Ice Pack',
+        weight = 29,
+        stack = true,
+        close = true,
+    },
+    
+    ['burncream'] = {
+        label = 'Burn Cream',
+        weight = 19,
+        stack = true,
+        close = true,
+    },
+    
+    ['defib'] = {
+        label = 'Defibrillator',
+        weight = 225,
+        stack = false,
+        close = true,
+    },
+    
+    ['sedative'] = {
+        label = 'Sedative',
+        weight = 15,
+        stack = true,
+        close = true,
+    },
+    
+    ['morphine30'] = {
+        label = 'Morphine 30MG',
+        weight = 2,
+        stack = true,
+        close = true,
+    },
+    
+    ['morphine15'] = {
+        label = 'Morphine 15MG',
+        weight = 2,
+        stack = true,
+        close = true,
+    },
+    
+    ['perc30'] = {
+        label = 'Percocet 30MG',
+        weight = 2,
+        stack = true,
+        close = true,
+    },
+    
+    ['perc10'] = {
+        label = 'Percocet 10MG',
+        weight = 2,
+        stack = true,
+        close = true,
+    },
+    
+    ['perc5'] = {
+        label = 'Percocet 5MG',
+        weight = 2,
+        stack = true,
+        close = true,
+    },
+    
+    ['vic10'] = {
+        label = 'Vicodin 10MG',
+        weight = 2,
+        stack = true,
+        close = true,
+    },
+    
+    ['vic5'] = {
+        label = 'Vicodin 5MG',
+        weight = 2,
+        stack = true,
+        close = true,
+    },
+    
+    ['recoveredbullet'] = {
+        label = 'Recovered Bullet',
+        weight = 1,
+        stack = true,
+        close = false,
+    },
+
+    -- Utility Kitchen
+["fries"] = {
+    label = "Fries",
+    weight = 1,
+    stack = true,
+},
+["sunflower_oil"] = {
+    label = "Sunflower Oil",
+    weight = 1,
+    stack = true,
+},
+["patty"] = {
+    label = "Patty",
+    weight = 1,
+    stack = true,
+},
+
+["lettuce"] = {
+    label = "Lettuce",
+    weight = 1,
+    stack = true,
+},
+["tomato"] = {
+    label = "Tomato",
+    weight = 1,
+    stack = true,
+},
+["cheddar"] = {
+    label = "Cheddar",
+    weight = 1,
+    stack = true,
+},
+["pickle"] = {
+    label = "Pickle",
+    weight = 1,
+    stack = true,
+},
+["onion"] = {
+    label = "Onion",
+    weight = 1,
+    stack = true,
+},
+["bacon"] = {
+    label = "Bacon",
+    weight = 1,
+    stack = true,
+},
+["hamburger"] = {
+    label = "Hamburger",
+    weight = 1,
+    stack = true,
+},
+["frozen_fries"] = {
+    label = "Frozen Fries",
+    weight = 1,
+    stack = true,
+},
+}
