@@ -1,0 +1,175 @@
+<?xml version="1.0" encoding="UTF - 8"?>
+
+<CWeaponModelInfo__InitDataList>
+	<InitDatas>
+		<Item>
+			<modelName>fn509_supp_01</modelName>
+			<txdName>fn509_suppressors</txdName>
+			<ptfxAssetName>NULL</ptfxAssetName>
+			<lodDist value="200"/>
+		</Item>			
+		<Item>
+			<modelName>fn509_supp_02</modelName>
+			<txdName>fn509_suppressors</txdName>
+			<ptfxAssetName>NULL</ptfxAssetName>
+			<lodDist value="200"/>
+		</Item>		
+		<Item>
+			<modelName>fn509_supp_03</modelName>
+			<txdName>fn509_suppressors</txdName>
+			<ptfxAssetName>NULL</ptfxAssetName>
+			<lodDist value="200"/>
+		</Item>		
+		<Item>
+			<modelName>fn509_supp_04</modelName>
+			<txdName>fn509_suppressors</txdName>
+			<ptfxAssetName>NULL</ptfxAssetName>
+			<lodDist value="200"/>
+		</Item>		
+		<Item>
+			<modelName>fn509_supp_05</modelName>
+			<txdName>fn509_suppressors</txdName>
+			<ptfxAssetName>NULL</ptfxAssetName>
+			<lodDist value="200"/>
+		</Item>				
+		<Item>
+			<modelName>fn509_scope_01</modelName>
+			<txdName>fn509_scopes</txdName>
+			<ptfxAssetName>NULL</ptfxAssetName>
+			<lodDist value="200"/>
+		</Item>		
+		<Item>
+			<modelName>fn509_scope_02</modelName>
+			<txdName>fn509_scopes</txdName>
+			<ptfxAssetName>NULL</ptfxAssetName>
+			<lodDist value="200"/>
+		</Item>		
+		<Item>
+			<modelName>fn509_scope_03</modelName>
+			<txdName>fn509_scopes</txdName>
+			<ptfxAssetName>NULL</ptfxAssetName>
+			<lodDist value="200"/>
+		</Item>				
+		<Item>
+			<modelName>fn509_flsh_01</modelName>
+			<txdName>fn509_flashlights</txdName>
+			<ptfxAssetName>NULL</ptfxAssetName>
+			<lodDist value="200"/>
+		</Item>	
+		<Item>
+			<modelName>fn509_flsh_02</modelName>
+			<txdName>fn509_flashlights</txdName>
+			<ptfxAssetName>NULL</ptfxAssetName>
+			<lodDist value="200"/>
+		</Item>	
+		<Item>
+			<modelName>fn509_flsh_03</modelName>
+			<txdName>fn509_flashlights</txdName>
+			<ptfxAssetName>NULL</ptfxAssetName>
+			<lodDist value="200"/>
+		</Item>	
+		<Item>
+			<modelName>fn509_flsh_04</modelName>
+			<txdName>fn509_flashlights</txdName>
+			<ptfxAssetName>NULL</ptfxAssetName>
+			<lodDist value="200"/>
+		</Item>	
+		<Item>
+			<modelName>fn509_flsh_05</modelName>
+			<txdName>fn509_flashlights</txdName>
+			<ptfxAssetName>NULL</ptfxAssetName>
+			<lodDist value="200"/>
+		</Item>			
+		<Item>
+			<modelName>fn509_frame_01</modelName>
+			<txdName>fn509_frame_01</txdName>
+			<ptfxAssetName>NULL</ptfxAssetName>
+			<lodDist value="200"/>
+		</Item>
+		<Item>
+			<modelName>fn509_frame_02</modelName>
+			<txdName>fn509_frame_02</txdName>
+			<ptfxAssetName>NULL</ptfxAssetName>
+			<lodDist value="200"/>
+		</Item>
+		<Item>
+			<modelName>fn509_frame_03</modelName>
+			<txdName>fn509_frame_03</txdName>
+			<ptfxAssetName>NULL</ptfxAssetName>
+			<lodDist value="200"/>
+		</Item>
+		<Item>
+			<modelName>fn509_frame_04</modelName>
+			<txdName>fn509_frame_04</txdName>
+			<ptfxAssetName>NULL</ptfxAssetName>
+			<lodDist value="200"/>
+		</Item>
+		<Item>
+			<modelName>fn509_frame_05</modelName>
+			<txdName>fn509_frame_05</txdName>
+			<ptfxAssetName>NULL</ptfxAssetName>
+			<lodDist value="200"/>
+		</Item>
+		<Item>
+			<modelName>fn509_frame_06</modelName>
+			<txdName>fn509_frame_06</txdName>
+			<ptfxAssetName>NULL</ptfxAssetName>
+			<lodDist value="200"/>
+		</Item>		
+		<Item>
+			<modelName>fn509_frame_07</modelName>
+			<txdName>fn509_frame_07</txdName>
+			<ptfxAssetName>NULL</ptfxAssetName>
+			<lodDist value="200"/>
+		</Item>	
+		<Item>
+			<modelName>fn509_frame_08</modelName>
+			<txdName>fn509_frame_08</txdName>
+			<ptfxAssetName>NULL</ptfxAssetName>
+			<lodDist value="200"/>
+		</Item>	
+		<Item>
+			<modelName>fn509_frame_09</modelName>
+			<txdName>fn509_frame_09</txdName>
+			<ptfxAssetName>NULL</ptfxAssetName>
+			<lodDist value="200"/>
+		</Item>	
+		<Item>
+			<modelName>fn509_frame_10</modelName>
+			<txdName>fn509_frame_10</txdName>
+			<ptfxAssetName>NULL</ptfxAssetName>
+			<lodDist value="200"/>
+		</Item>	
+		<Item>
+			<modelName>fn509_frame_11</modelName>
+			<txdName>fn509_frame_11</txdName>
+			<ptfxAssetName>NULL</ptfxAssetName>
+			<lodDist value="200"/>
+		</Item>			
+		<Item>
+			<modelName>fn509_frame_06</modelName>
+			<txdName>fn509_frame_06</txdName>
+			<ptfxAssetName>NULL</ptfxAssetName>
+			<lodDist value="200"/>
+		</Item>			
+		<Item>
+			<modelName>fn509_clip_02</modelName>
+			<txdName>fn509_clips</txdName>
+			<ptfxAssetName>NULL</ptfxAssetName>
+			<lodDist value="200"/>
+		</Item>
+		<Item>
+			<modelName>fn509_clip_01</modelName>
+			<txdName>fn509_clips</txdName>
+			<ptfxAssetName>NULL</ptfxAssetName>
+			<lodDist value="200"/>
+		</Item>
+		<Item>
+			<modelName>fn509</modelName>
+			<txdName>fn509</txdName>
+			<ptfxAssetName>NULL</ptfxAssetName>
+			<lodDist value="200"/>
+		</Item>
+	</InitDatas>
+</CWeaponModelInfo__InitDataList>
+
