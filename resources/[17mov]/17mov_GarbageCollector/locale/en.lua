@@ -1,0 +1,57 @@
+Locale["en"] = {
+    ["Lobby.Player.MemberKicked"] = "Du sparket %s ut av gruppa",
+    ["Lobby.Player.Quit"] = "Du har forlatt laget",
+    ["Lobby.Player.CantExit"] = "Du kan ikke forlate lobbyen mens du jobber. Avslutt jobben først.",
+    ["Lobby.Player.AlreadyHost"] = "Denne spilleren leder allerede sitt lag.",
+    ["Lobby.Player.AlreadyInTeam"] = "Denne spilleren tilhører allerede et annet lag.",
+    ["Lobby.Player.AlreadyGotInvite"] = "Denne spilleren har allerede en aktiv invitasjon fra noen.",
+    ["Lobby.Player.AlreadyInvited"] = "Du har allerede sendt en aktiv invitasjon til laget.",
+    ["Lobby.Player.Declined"] = "Invitasjonen din ble avslått.",
+    ["Lobby.Player.Accepted"] = "Invitasjonen din ble akseptert!",
+    ["Lobby.Player.InviteError"] = "Det oppstod et problem med å bli med i laget. Prøv igjen senere.",
+    ["Lobby.Player.Kicked"] = "Du har blitt sparket ut av søppellaget!",
+    ["Lobby.Player.NewBoss"] = "Den forrige lederen har forlatt serveren. Du er nå lagleder.",
+
+    ["Lobby.StartJob.AlreadyWorking"] = "Fullfør den forrige oppgaven først.",
+    ["Lobby.StartJob.NobodyNearby"] = "Det er ingen i nærheten",
+    ["Lobby.StartJob.CantInvite"] = "Du må fullføre jobben før du kan invitere flere",
+    ["Lobby.StartJob.InviteSent"] = "Invitasjon sendt!",
+    ["Lobby.StartJob.SpawnpointBusy"] = "Bilen kan ikke spawnes, plassen er opptatt",
+    ["Lobby.StartJob.PartyFull"] = "Kunne ikke sende invitasjon, gruppen din er full",
+    ["Lobby.StartJob.MemberRequired"] = "Denne jobben krever minst ett lagmedlem",
+    ["Lobby.StartJob.NoItem"] = "Du eller noen på laget ditt mangler nødvendig utstyr for å starte arbeidet",
+    ["Lobby.StartJob.NoRequiredJob"] = "Ikke alle på laget har riktig jobb",
+    ["Lobby.StartJob.Cooldown"] = "%s kan ikke starte jobben nå (nedkjøling: %s)",
+
+    ["Lobby.EndJob.NoPermission"] = "Kun gruppelederen kan gjøre dette!",
+    ["Lobby.EndJob.DoEverything"] = "Du må ha 100 % progresjon før du avslutter jobben",
+    ["Lobby.EndJob.NotDriver"] = "Du må være sjåfør for å avslutte jobben",
+
+    ["Lobby.Reward.InvalidPerect"] = "Utbetalingsprosenten må være mellom 0 og 100",
+    ["Lobby.Reward.TooMuchPerect"] = "Den totale prosentandelen for alle utbetalinger overstiger 100 %",
+
+    ["Job.Gameplay.SearchDumpster"] = "Søk i søppelkassen",
+    ["Job.Gameplay.Pick"] = "Plukk opp søppelet",
+    ["Job.Gameplay.Throw"] = "Kast søppelet",
+    ["Job.Gameplay.Put"] = "Legg søppelet inn",
+    ["Job.Gameplay.VehicleFull"] = "Søppelbilen er allerede full!",
+    ["Job.Gameplay.InvalidPosition"] = "Stå bak bilen, takk",
+    ["Job.Gameplay.InvalidVehicle"] = "Dette er ikke din bil",
+
+    ["Job.Gameplay.Exploit"] = "Du kan ikke plukke opp en pose når noen står i nærheten",
+    ["Job.Gameplay.Reward"] = "Du har mottatt en utbetaling på $ %s",
+    ["Job.Gameplay.RewardPenalty"] = "Du har betalt en bot på $ %s",
+    ["Job.Gameplay.Tutorial"] = "Jobben din er å samle søppel rundt i byen. Du kan plukke opp poser fra bakken eller hente dem fra søppelkasser. Etter at du har samlet en pose, legg den i søppelbilen. Du kan avslutte jobben når som helst – bare returner til basen og parker bilen for å avslutte vakten. Utbetalingen avhenger av hvor mange poser du har samlet. Merk at noen poser kan vises annerledes for forskjellige spillere.",
+    ["Job.Gameplay.EndStageTutorial"] = "For å avslutte jobben må du tømme søppelbilen. Rygg bilen inn i den røde markøren på tømmestasjonen. Når bilen er riktig plassert, blir markøren grønn og du kan starte tømmingen.",
+
+    ["Job.Blip.Label"] = "Søppeljobb",
+    ["Job.Markers.DutyToggle"] = "Trykk ~INPUT_CONTEXT~ for å ~y~starte/avslutte~s~ arbeidet.",
+    ["Job.Markers.FinishJob"] = "Trykk ~INPUT_CONTEXT~ for å ~y~avslutte~s~ arbeidet.",
+    ["Job.Markers.UnloadVehicle"] = "Trykk ~INPUT_CONTEXT~ for å ~y~tømme~s~ bilen.",
+
+    ["Job.Time.Hours"] = "t",
+    ["Job.Time.Minutes"] = "m",
+    ["Job.Time.Seconds"] = "s",
+
+    ["Command.MarkerInteraction.Description"] = "[GarbageCollector] Markørinteraksjon",
+}
