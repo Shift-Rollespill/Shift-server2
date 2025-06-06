@@ -699,6 +699,6 @@ Config.PlayerTransferBlacklist = {
 
 Config.AutoRunSQL = true
 Config.ReturnToPreviousRoutingBucket = false
-Config.HideWatermark = true
+Config.HideWatermark = false
 Config.__v3Config = true
 Config.Debug = false
