@@ -100,30 +100,75 @@ RegisterNetEvent('police:client:PutInVehicle', function()
     end
 end)
 
----Check for closest player within distance or 2.5 units
----@param distance number?
----@return number? playerId
----@return number? playerPed
-local function getClosestPlayer(distance)
-    local coords = GetEntityCoords(cache.ped)
-    local player, playerPed = lib.getClosestPlayer(coords, distance or 2.5)
-    if not player then
-        return exports.qbx_core:Notify(locale('error.none_nearby'), 'error')
-    end
 
-    return player, playerPed
-end
+
+-- ---Check for closest player within distance or 2.5 units
+-- ---@param distance number?
+-- ---@return number? playerId
+-- ---@return number? playerPed
+-- local function getClosestPlayer(distance)
+--     local coords = GetEntityCoords(cache.ped)
+--     local player, playerPed = lib.getClosestPlayer(coords, distance or 2.5)
+--     if not player then
+--         return exports.qbx_core:Notify(locale('error.none_nearby'), 'error')
+--     end
+
+--     return player, playerPed
+-- end
+
+-- RegisterNetEvent('police:client:SearchPlayer', function()
+--     local player, distance = QBCore.Functions.GetClosestPlayer()
+--     if not player then return end
+--     local playerId = GetPlayerServerId(player)
+--     exports.ox_inventory:openNearbyInventory()
+--     TriggerServerEvent('police:server:SearchPlayer', playerId)
+-- end)
 
 RegisterNetEvent('police:client:SearchPlayer', function()
-    local player = getClosestPlayer()
-    if not player then return end
-    local playerId = GetPlayerServerId(player)
-    exports.ox_inventory:openNearbyInventory()
-    TriggerServerEvent('police:server:SearchPlayer', playerId)
+    local player, distance = QBCore.Functions.GetClosestPlayer()
+    if player ~= -1 and distance < 2.5 then
+        local playerId = GetPlayerServerId(player)
+
+        -- Spill "picklock" animasjon
+        ExecuteCommand("e picklock")
+
+        -- Be den andre spilleren gjøre "handsup"
+        TriggerServerEvent('police:server:SearchAnim', playerId)
+
+        if lib.progressBar({
+            duration = 10000,
+            label = 'Søker person...',
+            position = 'bottom',
+            useWhileDead = false,
+            canCancel = true,
+            disable = {
+                car = true,
+                move = true,
+                combat = true,
+            },
+        }) then 
+            ExecuteCommand("e c") -- Stopp animasjon
+
+            local otherPed = GetPlayerPed(player)
+            if not DoesEntityExist(otherPed) or #(GetEntityCoords(cache.ped) - GetEntityCoords(otherPed)) > 3.0 then return end
+
+            exports.ox_inventory:openInventory('player', playerId)
+            TriggerServerEvent("police:server:SearchPlayer", playerId)
+        else
+            ExecuteCommand("e c") -- Avbrutt
+        end
+    else
+        QBCore.Functions.Notify("Ingen spillere i nærheten", "error")
+    end
 end)
 
+RegisterNetEvent('police:client:SearchAnim', function()
+    ExecuteCommand("e handsup")
+end)
+
+
 RegisterNetEvent('police:client:SeizeCash', function()
-    local player = getClosestPlayer()
+    local player, distance = QBCore.Functions.GetClosestPlayer()
     if not player then return end
     local playerId = GetPlayerServerId(player)
     TriggerServerEvent('police:server:SeizeCash', playerId)
@@ -176,7 +221,7 @@ RegisterNetEvent('police:client:RobPlayer', function()
 end)
 
 RegisterNetEvent('police:client:JailPlayer', function()
-    local player = getClosestPlayer()
+    local player, distance = QBCore.Functions.GetClosestPlayer()
     if not player then return end
     local playerId = GetPlayerServerId(player)
     local dialog = lib.inputDialog(locale('info.jail_time_input'), {
@@ -190,7 +235,7 @@ RegisterNetEvent('police:client:JailPlayer', function()
 end)
 
 RegisterNetEvent('police:client:BillPlayer', function()
-    local player = getClosestPlayer()
+    local player, distance = QBCore.Functions.GetClosestPlayer()
     if not player then return end
     local playerId = GetPlayerServerId(player)
     local dialog = lib.inputDialog(locale('info.bill'), {
@@ -204,7 +249,7 @@ RegisterNetEvent('police:client:BillPlayer', function()
 end)
 
 local function triggerIfHandsFree(eventName)
-    local player = getClosestPlayer()
+    local player, distance = QBCore.Functions.GetClosestPlayer()
     if not player then return end
     local playerId = GetPlayerServerId(player)
     if QBX.PlayerData.metadata.ishandcuffed or IsEscorted then return end

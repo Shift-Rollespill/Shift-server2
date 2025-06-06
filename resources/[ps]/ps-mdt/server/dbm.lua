@@ -60,16 +60,10 @@ function GetBulletins(JobType)
 	return MySQL.query.await('SELECT * FROM `mdt_bulletin` WHERE `jobtype` = ? LIMIT 10', { JobType })
 end
 
-function GetPlayerProperties(cid)
-    local properties = exports.nolag_properties:GetAllProperties(cid, "citizen")
-
-    if properties and #properties > 0 then
-        return properties
-    end
-
-    return {}
+function GetPlayerProperties(cid, cb)
+	local result =  MySQL.query.await('SELECT houselocations.label, houselocations.coords FROM player_houses INNER JOIN houselocations ON player_houses.house = houselocations.name where player_houses.citizenid = ?', {cid})
+	return result
 end
-
 
 function GetPlayerDataById(id)
     local Player = QBCore.Functions.GetPlayerByCitizenId(id)

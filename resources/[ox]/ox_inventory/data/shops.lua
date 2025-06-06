@@ -202,12 +202,42 @@ return {
 		blip = {
 			id = 402, colour = 69, scale = 0.8
 		}, inventory = {
-			{ name = 'lockpick', price = 10 }
+		{ name = 'lockpick', price = 50},
+		{ name = 'advancedlockpick', price = 250},
+		{ name = 'fitbit', price = 1000},
+		{ name = 'diving_fill', price = 5000},
+		{ name = 'diving_gear', price = 1250},
+		-- { name = 'firework2', price = 4000},
+		-- { name = 'firework1', price = 4000},
+		-- { name = 'firework4', price = 4000},
+		-- { name = 'firework3', price = 4000},
+		{ name = 'jerrycan', price = 650},
+		{ name = 'binoculars', price = 300},
+		-- { name = 'repair_kit', price = 1200},
+		-- { name = 'backpack', price = 500},
+		{ name = 'kq_outfitbag', price = 1500},
+		{ name = 'kq_tow_rope', price = 2800},
+		{ name = 'kq_winch', price = 3200},
+		{ name = 'trowel', price = 100},
+		{ name = 'fertilizer', price = 159},
+		{ name = 'water_can', price = 64},
+		{ name = 'drill', price = 2990},
 		}, locations = {
 			vec3(2748.0, 3473.0, 55.67),
 			vec3(342.99, -1298.26, 32.51)
 		}, targets = {
-			{ loc = vec3(2746.8, 3473.13, 55.67), length = 0.6, width = 3.0, heading = 65.0, minZ = 55.0, maxZ = 56.8, distance = 3.0 }
+			{
+                ped = 'mp_m_waremech_01',
+                scenario = 'WORLD_HUMAN_STAND_IMPATIENT_UPRIGHT_FACILITY',
+                loc = vec3(46.7, -1749.63, 28.63),
+                heading = 46.62,
+            },
+						{
+                ped = 'mp_m_waremech_01',
+                scenario = 'WORLD_HUMAN_STAND_IMPATIENT_UPRIGHT_FACILITY',
+                loc = vec3(2748.22, 3472.64, 54.67),
+                heading = 245.93,
+            },
 		}
 	},
 
@@ -302,11 +332,11 @@ return {
             { name = 'handcuffs', price = 500 }, -- Håndjern
             { name = 'WEAPON_FLASHLIGHT', price = 1000 },
             { name = 'WEAPON_NIGHTSTICK', price = 100 },
-            { name = 'WEAPON_STUNGUN', price = 100, metadata = { registered = true, serial = 'POL'} },
+            { name = 'WEAPON_STUNGUN', price = 700, metadata = { registered = true, serial = 'POL'} },
             { name = 'WEAPON_FN509', price = 2000, metadata = { registered = true, serial = 'POL' }, license = 'weapon', grade = 2 },
 			{ name = 'WEAPON_GLOCK19', price = 1000, metadata = { registered = true, serial = 'POL' }, license = 'weapon', grade = 1 },
             { name = 'WEAPON_FM42', price = 25000, metadata = { registered = true, serial = 'POL' }, license = 'weapon', grade = 5 },
-			{ name = 'WEAPON_FM41', price = 25000, metadata = { registered = true, serial = 'POL' }, license = 'weapon', grade = 6 },
+			{ name = 'WEAPON_CARBINERIFLE_MK2', price = 25000, metadata = { registered = true, serial = 'POL' }, license = 'weapon', grade = 6 },
             { name = 'WEAPON_SMG', price = 7500, metadata = { registered = true, serial = 'POL' }, license = 'weapon', grade = 2 },
             { name = 'at_suppressor_heavy', price = 2500, grade = 5 },     -- Tung suppressor
             { name = 'WEAPON_BZGAS', price = 500, grade = 5 }, -- Tåregass

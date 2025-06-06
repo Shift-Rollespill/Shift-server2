@@ -343,16 +343,36 @@ RegisterNetEvent('police:server:FlaggedPlateTriggered', function(radar, plate, s
     end
 end)
 
-RegisterNetEvent('police:server:SearchPlayer', function(targetSrc)
-    local src = source
-    if isTargetTooFar(src, targetSrc) then return end
+-- RegisterNetEvent('police:server:SearchPlayer', function(targetSrc)
+--     local src = source
+--     if isTargetTooFar(src, targetSrc) then return end
 
-    local targetPlayer = exports.qbx_core:GetPlayer(targetSrc)
-    if not targetPlayer then return end
+--     local targetPlayer = exports.qbx_core:GetPlayer(targetSrc)
+--     if not targetPlayer then return end
 
-    exports.qbx_core:Notify(src, locale('info.searched_success'), 'inform')
-    exports.qbx_core:Notify(targetPlayer.PlayerData.source, locale('info.being_searched'), 'inform')
+--     exports.qbx_core:Notify(src, locale('info.searched_success'), 'inform')
+--     exports.qbx_core:Notify(targetPlayer.PlayerData.source, locale('info.being_searched'), 'inform')
+-- end)
+
+RegisterServerEvent('police:server:SearchAnim', function(targetId)
+    if targetId then
+        TriggerClientEvent('police:client:SearchAnim', targetId)
+    end
 end)
+
+RegisterServerEvent('police:server:SearchPlayer', function(targetId)
+    local src = source
+    if targetId then
+        print(("Spiller %s søker spiller %s"):format(src, targetId))
+
+        TriggerClientEvent('ox_lib:notify', src, {
+            title = 'Søk utført',
+            description = 'Du søkte gjennom spilleren.',
+            type = 'success'
+        })
+    end
+end)
+
 
 RegisterNetEvent('police:server:SeizeCash', function(targetSrc)
     local src = source

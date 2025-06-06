@@ -2,364 +2,364 @@ Locales["en"] = {
     UI = {
         modal = {
             save = {
-                title = "Save customization",
-                description = "You will remain ugly"
+                title = "Lagre tilpasning",
+                description = "VIL DU VIRKELIG VÆRE SÅ STYGG?"
             },
             exit = {
-                title = "Exit customization",
-                description = "No changes will be saved"
+                title = "Avslutt tilpasning",
+                description = "Ingen endringer vil bli lagret"
             },
-            accept = "Yes",
-            decline = "No"
+            accept = "Ja",
+            decline = "Nei"
         },
         ped = {
             title = "Ped",
-            model = "Model"
+            model = "Modell"
         },
         headBlend = {
-            title = "Inheritance",
+            title = "Arv",
             shape = {
-                title = "Face",
-                firstOption = "Father",
-                secondOption = "Mother",
-                mix = "Mix"
+                title = "Ansikt",
+                firstOption = "Far",
+                secondOption = "Mor",
+                mix = "Bland"
             },
             skin = {
-                title = "Skin",
-                firstOption = "Father",
-                secondOption = "Mother",
-                mix = "Mix"
+                title = "Hud",
+                firstOption = "Far",
+                secondOption = "Mor",
+                mix = "Bland"
             },
             race = {
-                title = "Race",
-                shape = "Shape",
-                skin = "Skin",
-                mix = "Mix"
+                title = "rase",
+                shape = "Form",
+                skin = "Hud",
+                mix = "Bland"
             }
         },
         faceFeatures = {
-            title = "Face Features",
+            title = "Ansiktsfunksjoner",
             nose = {
-                title = "Nose",
-                width = "Width",
-                height = "Height",
-                size = "Size",
-                boneHeight = "Bone height",
-                boneTwist = "Bone twist",
-                peakHeight = "Peak height"
+                title = "Nese",
+                width = "Bredde",
+                height = "Høyde",
+                size = "Størrelse",
+                boneHeight = "Benhøyde",
+                boneTwist = "Bein vri",
+                peakHeight = "Topp høyde"
             },
             eyebrows = {
                 title = "Eyebrows",
-                height = "Height",
-                depth = "Depth"
+                height = "Høyde",
+                depth = "Dybde"
             },
             cheeks = {
-                title = "Cheeks",
-                boneHeight = "Bone height",
-                boneWidth = "Bone width",
-                width = "Width"
+                title = "Kinn",
+                boneHeight = "Benhøyde",
+                boneWidth = "Benbredde",
+                width = "Bredde"
             },
             eyesAndMouth = {
-                title = "Eyes and Mouth",
-                eyesOpening = "Eyes opening",
-                lipsThickness = "Lip thickness"
+                title = "Øyne og munn",
+                eyesOpening = "Øyne som åpner seg",
+                lipsThickness = "Leppetykkelse"
             },
             jaw = {
-                title = "Jaw",
-                width = "Width",
-                size = "Size"
+                title = "Kjeve",
+                width = "Bredde",
+                size = "Størrelse"
             },
             chin = {
-                title = "Chin",
-                lowering = "Lowering",
-                length = "Length",
-                size = "Size",
-                hole = "Hole size"
+                title = "Hake",
+                lowering = "Senking",
+                length = "Lengde",
+                size = "Størrelse",
+                hole = "Hullstørrelse"
             },
             neck = {
-                title = "Neck",
-                thickness = "Thickness"
+                title = "Nakke",
+                thickness = "Tykkelse"
             }
         },
         headOverlays = {
-            title = "Appearance",
+            title = "Utseende",
             hair = {
-                title = "Hair",
-                style = "Style",
-                color = "Color",
-                highlight = "Highlight",
-                texture = "Texture",
+                title = "Hår",
+                style = "Stil",
+                color = "Farge",
+                highlight = "Fremheve",
+                texture = "Tekstur",
                 fade = "Fade"
             },
-            opacity = "Opacity",
-            style = "Style",
-            color = "Color",
-            secondColor = "Secondary Color",
-            blemishes = "Blemishes",
-            beard = "Beard",
+            opacity = "Opasitet",
+            style = "Stil",
+            color = "Farge",
+            secondColor = "Sekundær farge",
+            blemishes = "Skavanker",
+            beard = "Skjegg",
             eyebrows = "Eyebrows",
-            ageing = "Ageing",
-            makeUp = "Make up",
-            blush = "Blush",
-            complexion = "Complexion",
-            sunDamage = "Sun damage",
-            lipstick = "Lipstick",
-            moleAndFreckles = "Mole and Freckles",
-            chestHair = "Chest hair",
-            bodyBlemishes = "Body blemishes",
-            eyeColor = "Eye color"
+            ageing = "Aldring",
+            makeUp = "Sminke",
+            blush = "Rødme",
+            complexion = "Hudfarge",
+            sunDamage = "Solskader",
+            lipstick = "Leppestift",
+            moleAndFreckles = "Føflekk og fregner",
+            chestHair = "Brysthår",
+            bodyBlemishes = "Kroppsflekker",
+            eyeColor = "Øyenfarge"
         },
         components = {
-            title = "Clothes",
-            drawable = "Drawable",
-            texture = "Texture",
-            mask = "Mask",
-            upperBody = "Hands",
-            lowerBody = "Legs",
-            bags = "Bags and parachute",
-            shoes = "Shoes",
-            scarfAndChains = "Scarf and chains",
-            shirt = "Shirt",
-            bodyArmor = "Body armor",
-            decals = "Decals",
-            jackets = "Jackets",
-            head = "Head"
+            title = "Klær",
+            drawable = "Type",
+            texture = "Variant",
+            mask = "Maske",
+            upperBody = "Armer / Hansker",
+            lowerBody = "Bukser",
+            bags = "Bagger",
+            shoes = "Sko",
+            scarfAndChains = "Tilbehør",
+            shirt = "T-Skjorte",
+            bodyArmor = "Vester",
+            decals = "Dekaler",
+            jackets = "Jakker",
+            head = "Hode"
         },
         props = {
             title = "Props",
-            drawable = "Drawable",
-            texture = "Texture",
-            hats = "Hats and helmets",
-            glasses = "Glasses",
-            ear = "Ear",
-            watches = "Watches",
-            bracelets = "Bracelets"
+            drawable = "Tegnbar",
+            texture = "Tekstur",
+            hats = "Hatter",
+            glasses = "Briller",
+            ear = "Øre tilbehør",
+            watches = "Klokker",
+            bracelets = "Armbånd"
         },
         tattoos = {
-            title = "Tattoos",
+            title = "Tatoveringer",
             items = {
                 ZONE_TORSO = "Torso",
-                ZONE_HEAD = "Head",
-                ZONE_LEFT_ARM = "Left arm",
-                ZONE_RIGHT_ARM = "Right arm",
-                ZONE_LEFT_LEG = "Left leg",
-                ZONE_RIGHT_LEG = "Right leg"
+                ZONE_HEAD = "Hode",
+                ZONE_LEFT_ARM = "Venstre arm",
+                ZONE_RIGHT_ARM = "Høyre arm",
+                ZONE_LEFT_LEG = "Venstre ben",
+                ZONE_RIGHT_LEG = "Høyre ben"
             },
             apply = "Apply",
-            delete = "Remove",
-            deleteAll = "Remove all Tattoos",
-            opacity = "Opacity"
+            delete = "Fjern",
+            deleteAll = "Fjern alle tatoveringer",
+            opacity = "Opasitet"
         }
     },
     outfitManagement = {
         title = "Outfit Management",
-        jobText = "Manage outfits for Job",
-        gangText = "Manage outfits for Gang"
+        jobText = "Administrer antrekk for Job",
+        gangText = "Administrer antrekk for gjengen"
     },
     cancelled = {
-        title = "Cancelled Customization",
-        description = "Customization not saved"
+        title = "Kansellert tilpasning",
+        description = "Tilpasningen er ikke lagret"
     },
     outfits = {
         import = {
-            title = "Enter outfit code",
-            menuTitle = "Import Outfit",
-            description = "Import an outfit from a sharing code",
+            title = "Skriv inn antrekkskode",
+            menuTitle = "Importer antrekk",
+            description = "Importer et antrekk fra en delingskode",
             name = {
-                label = "Name the Outfit",
-                placeholder = "A nice outfit",
-                default = "Imported Outfit"
+                label = "Gi navn til antrekket",
+                placeholder = "Et fint antrekk",
+                default = "Importert antrekk"
             },
             code = {
-                label = "Outfit Code"
+                label = "Antrekkskode"
             },
             success = {
-                title = "Outfit Imported",
-                description = "You can now change to the outfit using the outfit menu"
+                title = "Antrekk importert",
+                description = "Du kan nå bytte til antrekket ved å bruke antrekksmenyen"
             },
             failure = {
-                title = "Import Failure",
-                description = "Invalid outfit code"
+                title = "Importfeil",
+                description = "Ugyldig antrekkskode"
             }
         },
         generate = {
-            title = "Generate Outfit Code",
-            description = "Generate an outfit code for sharing",
+            title = "Generer antrekkskode",
+            description = "Generer en antrekkskode for deling",
             failure = {
-                title = "Something went wrong",
+                title = "Noe gikk galt",
                 description = "Code generation failed for the outfit"
             },
             success = {
-                title = "Outfit Code Generated",
-                description = "Here is your outfit code"
+                title = "Antrekkskode generert",
+                description = "Her er antrekkskoden din"
             }
         },
         save = {
-            menuTitle = "Save current Outfit",
-            menuDescription = "Save your current outfit as %s outfit",
-            description = "Save your current outfit",
-            title = "Name your outfit",
-            managementTitle = "Management Outfit Details",
+            menuTitle = "Lagre gjeldende antrekk",
+            menuDescription = "Lagre ditt nåværende antrekk som %s antrekk",
+            description = "Lagre ditt nåværende antrekk",
+            title = "Gi navn til antrekket ditt",
+            managementTitle = "Management Antrekksdetaljer",
             name = {
-                label = "Outfit Name",
-                placeholder = "Very cool outfit"
+                label = "Antrekksnavn",
+                placeholder = "Veldig kult antrekk"
             },
             gender = {
-                label = "Gender",
-                male = "Male",
-                female = "Female"
+                label = "Kjønn",
+                male = "Mann",
+                female = "Hunn"
             },
             rank = {
-                label = "Minimum Rank"
+                label = "Minimumsrangering"
             },
             failure = {
-                title = "Save Failed",
-                description = "Outfit with this name already exists"
+                title = "Lagring mislyktes",
+                description = "Antrekk med dette navnet finnes allerede"
             },
             success = {
-                title = "Success",
-                description = "Outfit %s has been saved"
+                title = "Suksess",
+                description = "Antrekket %s har blitt lagret"
             }
         },
         update = {
-            title = "Update Outfit",
-            description = "Save your current clothing to an existing outfit",
+            title = "Oppdater antrekk",
+            description = "Lagre dine nåværende klær til et eksisterende antrekk",
             failure = {
-                title = "Update Failed",
-                description = "That outfit does not exist"
+                title = "Oppdatering mislyktes",
+                description = "Det antrekket eksisterer ikke"
             },
             success = {
-                title = "Success",
-                description = "Outfit %s has been updated"
+                title = "Suksess",
+                description = "Antrekket %s har blitt oppdatert"
             }
         },
         change = {
-            title = "Change Outfit",
-            description = "Pick from any of your currently saved %s outfits",
-            pDescription = "Pick from any of your currently saved outfits",
+            title = "Bytt antrekk",
+            description = "Velg fra et av dine lagrede %s-antrekk",
+            pDescription = "Velg fra hvilket som helst av dine lagrede antrekk",
             failure = {
-                title = "Something went wrong",
-                description = "The outfit that you're trying to change to, does not have a base appearance",
+                title = "Noe gikk galt",
+                description = "Antrekket du prøver å bytte til, har ikke et baseutseende",
             }
         },
         delete = {
-            title = "Delete Outfit",
-            description = "Delete a saved %s outfit",
-            mDescription = "Delete any of your saved outfits",
+            title = "Slett antrekk",
+            description = "Slett et lagret %s antrekk",
+            mDescription = "Slett alle dine lagrede antrekk",
             item = {
-                title = 'Delete "%s"',
-                description = "Model: %s%s"
+                title = 'Slett "%s"',
+                description = "Modell: %s%s"
             },
             success = {
-                title = "Success",
-                description = "Outfit Deleted"
+                title = "Suksess",
+                description = "Antrekk slettet"
             }
         },
         manage = {
-            title = "👔 | Manage %s Outfits"
+            title = "👔 | Få til %s Outfits"
         }
     },
     jobOutfits = {
-        title = "Work Outfits",
-        description = "Pick from any of your work outfits"
+        title = "Arbeidsantrekk",
+        description = "Velg blant alle arbeidsantrekkene dine"
     },
     menu = {
-        returnTitle = "Return",
-        title = "Clothing Room",
-        outfitsTitle = "Player Outfits",
-        clothingShopTitle = "Clothing Shop",
-        barberShopTitle = "Barber Shop",
-        tattooShopTitle = "Tattoo Shop",
-        surgeonShopTitle = "Surgeon Shop"
+        returnTitle = "Komme tilbake",
+        title = "Klesrom",
+        outfitsTitle = "Spillerantrekk",
+        clothingShopTitle = "Klesbutikk",
+        barberShopTitle = "Frisør",
+        tattooShopTitle = "Tatoveringsbutikk",
+        surgeonShopTitle = "Kirurgbutikk"
     },
     clothing = {
-        title = "Buy Clothing - $%d",
-        titleNoPrice = "Change Clothing",
+        title = "Kjøp klær - $%d",
+        titleNoPrice = "Bytt klær",
         options = {
-            title = "👔 | Clothing Store Options",
-            description = "Pick from a wide range of items to wear"
+            title = "👔 | Klesbutikkalternativer",
+            description = "Velg fra et bredt utvalg av gjenstander å ha på seg"
         },
         outfits = {
-            title = "👔 | Outfit Options",
+            title = "👔 | Antrekksalternativer",
             civilian = {
-                title = "Civilian Outfit",
-                description = "Put on your clothes"
+                title = "Sivilt antrekk",
+                description = "Ta på deg klærne dine"
             }
         }
     },
     commands = {
         reloadskin = {
-            title = "Reloads your character",
+            title = "Laster inn karakteren din på nytt",
             failure = {
-                title = "Error",
-                description = "You cannot use reloadskin right now"
+                title = "Feil",
+                description = "Du kan ikke bruke reloadskin akkurat nå"
             }
         },
         clearstuckprops = {
-            title = "Removes all the props attached to the entity",
+            title = "Fjerner alle rekvisitter knyttet til enheten",
             failure = {
-                title = "Error",
-                description = "You cannot use clearstuckprops right now"
+                title = "Feil",
+                description = "Du kan ikke bruke clearstuckprops akkurat nå"
             }
         },
         pedmenu = {
-            title = "Open / Give Clothing Menu",
+            title = "Åpne / Gi klær-menyen",
             failure = {
-                title = "Error",
-                description = "Player not online"
+                title = "Feil",
+                description = "Spiller ikke online"
             }
         },
         joboutfits = {
-            title = "Opens Job Outfits Menu"
+            title = "Åpner Job Outfits Menu"
         },
         gangoutfits = {
-            title = "Opens Gang Outfits Menu"
+            title = "Åpner Gang Outfits Menu"
         },
         bossmanagedoutfits = {
-            title = "Opens Boss Managed Outfits Menu"
+            title = "Åpner Boss Managed Outfits Menu"
         }
     },
     textUI = {
-        clothing = "Clothing Store - Price: $%d",
-        barber = "Barber - Price: $%d",
-        tattoo = "Tattoo Shop - Price: $%d",
-        surgeon = "Plastic Surgeon - Price: $%d",
-        clothingRoom = "Clothing Room",
-        playerOutfitRoom = "Outfits"
+        clothing = "Klesbutikk - Pris: $%d",
+        barber = "Frisør - Pris: $%d",
+        tattoo = "Tatoveringsbutikk - Pris: $%d",
+        surgeon = "Plastikkirurg - Pris: $%d",
+        clothingRoom = "Klesrom",
+        playerOutfitRoom = "Antrekk"
     },
     migrate = {
         success = {
-            title = "Success",
-            description = "Migration finished. %s skins migrated",
-            descriptionSingle = "Migrated Skin"
+            title = "Suksess",
+            description = "Migrering fullført. %s skall migrert",
+            descriptionSingle = "Migrert hud"
         },
         skip = {
-            title = "Information",
-            description = "Skipped skin"
+            title = "Informasjon",
+            description = "Hoppet over hud"
         },
         typeError = {
-            title = "Error",
-            description = "Invalid type"
+            title = "Feil",
+            description = "Ugyldig type"
         }
     },
     purchase = {
         tattoo = {
             success = {
-                title = "Success",
+                title = "Suksess",
                 description = "Purchased %s tattoo for %s$"
             },
             failure = {
-                title = "Tattoo apply failed",
-                description = "You don't have enough money!"
+                title = "Tatovering mislyktes",
+                description = "Du har ikke nok penger!"
             }
         },
         store = {
             success = {
-                title = "Success",
+                title = "Suksess",
                 description = "Gave $%s to %s!"
             },
             failure = {
-                title = "Exploit!",
+                title = "Utnytte!",
                 description = "You didn't have enough money! Tried to exploit the system!"
             }
         }

@@ -52,18 +52,18 @@ const DojJobs = {
 }
 
 const MONTH_NAMES = [
-  "januar",
-  "februar",
-  "mars",
-  "april",
-  "May",
-  "juni",
-  "juli",
-  "august",
-  "september",
-  "oktober",
-  "november",
-  "desember",
+  "Januar",
+  "Februar",
+  "Mars",
+  "April",
+  "Mai",
+  "Juni",
+  "Juli",
+  "August",
+  "September",
+  "Oktober",
+  "November",
+  "Desember",
 ];
 
 function getFormattedDate(date, prefomattedDate = false, hideYear = false) {
@@ -89,10 +89,16 @@ function getFormattedDate(date, prefomattedDate = false, hideYear = false) {
 }
 
 var quotes = [
-  'Sikt, skyt, drep! ',
-  'Skytt først, tenk etter på!',
-  'Leser noen disse egentlig?',
-  'Ikke gjør som en Roger Lien!',
+  'Sikt, skytt, drep. Tenk etterpå!',
+  'Advokaten er ingen fiende, men hvertfall ikke på vår side!',
+  'Hvem sa at brannvesenet ikke var en fiende, men en alliert',
+  'Aldri gjør som en Lien',
+  'Vi kom for sent - igjen..',
+  'Hvis du er tom for ammo, bruk ordene dine.',
+  'Det finnes bare et kriminelt avskum i denne byen. Deg!',
+  'Ikke alle helter bruker kappe, noen bruker vernesko og refleksvest',
+  'Dommeren sa "du er fri" men ikke påtale!',
+  'Han sa han kunne fly helikopter.. det sa fjellveggen også.'
 ]
 
 function randomizeQuote() {

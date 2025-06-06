@@ -2,9 +2,9 @@ Config = {}
 
 Config.Debug = false
 
-Config.ClothingCost = 100
-Config.BarberCost = 100
-Config.TattooCost = 100
+Config.ClothingCost = 0
+Config.BarberCost = 500
+Config.TattooCost = 700
 Config.SurgeonCost = 100
 
 Config.ChargePerTattoo = true -- Charge players per tattoo. Config.TattooCost will become the cost of 1 tattoo. The cost can be overridden by adding `cost` key in shared/tattoos.lua for specific tattoos
@@ -14,7 +14,7 @@ Config.RCoreTattoosCompatibility = false
 
 Config.AsynchronousLoading = false -- Change this to false if you want the NUI data to load before displaying the appearance UI
 
-Config.UseTarget = false
+Config.UseTarget = true
 
 Config.TextUIOptions = {
     position = "left-center"
@@ -24,22 +24,22 @@ Config.NotifyOptions = {
     position = "top-right"
 }
 
-Config.OutfitCodeLength = 10
+Config.OutfitCodeLength = 7
 
 Config.UseRadialMenu = false
 Config.UseOxRadial = false -- Set to true to use ox_lib radial menu, both this and UseRadialMenu must be true 
 
-Config.EnablePedsForShops = true
+Config.EnablePedsForShops = false
 Config.EnablePedsForClothingRooms = true
-Config.EnablePedsForPlayerOutfitRooms = true
+Config.EnablePedsForPlayerOutfitRooms = false
 
 Config.EnablePedMenu = true
 Config.PedMenuGroup = "group.admin"
 
 Config.EnableJobOutfitsCommand = false -- Enables /joboutfits and /gangoutfits commands
 
-Config.ShowNearestShopOnly = false
-Config.HideRadar = false -- Hides the minimap while the appearance menu is open
+Config.ShowNearestShopOnly = true
+Config.HideRadar = true -- Hides the minimap while the appearance menu is open
 Config.NearestShopBlipUpdateDelay = 10000
 
 Config.InvincibleDuringCustomization = true
@@ -62,16 +62,16 @@ Config.NewCharacterSections = {
 
 Config.GenderBasedOnPed = true
 
-Config.AlwaysKeepProps = false
+Config.AlwaysKeepProps = true
 
 Config.PersistUniforms = false -- Keeps Job / Gang Outfits on player reconnects / logout
-Config.OnDutyOnlyClothingRooms = false -- Set to `true` to make the clothing rooms accessible only to players who are On Duty
+Config.OnDutyOnlyClothingRooms = true -- Set to `true` to make the clothing rooms accessible only to players who are On Duty
 
 Config.BossManagedOutfits = false -- Allows Job / Gang bosses to manage their own job / gang outfits
 
 Config.ReloadSkinCooldown = 5000
 
-Config.AutomaticFade = false -- Enables automatic fading and hides the Fade section from Hair
+Config.AutomaticFade = true -- Enables automatic fading and hides the Fade section from Hair
 
 Config.DisableComponents = {
     Masks = false,
@@ -99,25 +99,25 @@ Config.Aces = {} -- list of ace permissions used for blacklisting
 
 Config.Blips = {
     ["clothing"] = {
-        Show = false,
+        Show = true,
         Sprite = 366,
         Color = 47,
         Scale = 0.7,
-        Name = "Clothing Store",
+        Name = "Klesbutikk",
     },
     ["barber"] = {
-        Show = false,
+        Show = true,
         Sprite = 71,
         Color = 0,
         Scale = 0.7,
-        Name = "Barber",
+        Name = "Frisør",
     },
     ["tattoo"] = {
-        Show = false,
+        Show = true,
         Sprite = 75,
         Color = 4,
         Scale = 0.7,
-        Name = "Tattoo Shop",
+        Name = "tatoveringssjappe",
     },
     ["surgeon"] = {
         Show = false,
@@ -133,21 +133,21 @@ Config.TargetConfig = {
         model = "s_f_m_shop_high",
         scenario = "WORLD_HUMAN_STAND_MOBILE",
         icon = "fas fa-tshirt",
-        label = "Open Clothing Store",
+        label = "Klesbutikk",
         distance = 3
     },
     ["barber"] = {
         model = "s_m_m_hairdress_01",
         scenario = "WORLD_HUMAN_STAND_MOBILE",
         icon = "fas fa-scissors",
-        label = "Open Barber Shop",
+        label = "Frisør",
         distance = 3
     },
     ["tattoo"] = {
         model = "u_m_y_tattoo_01",
         scenario = "WORLD_HUMAN_STAND_MOBILE",
         icon = "fas fa-pen",
-        label = "Open Tattoo Shop",
+        label = "Tatovering",
         distance = 3
     },
     ["surgeon"] = {
@@ -161,14 +161,14 @@ Config.TargetConfig = {
         model = "mp_g_m_pros_01",
         scenario = "WORLD_HUMAN_STAND_MOBILE",
         icon = "fas fa-sign-in-alt",
-        label = "Open Job / Gang Clothes Menu",
+        label = "Jobb / Gjeng klær",
         distance = 3
     },
     ["playeroutfitroom"] = {
         model = "mp_g_m_pros_01",
         scenario = "WORLD_HUMAN_STAND_MOBILE",
         icon = "fas fa-sign-in-alt",
-        label = "Open Outfits Menu",
+        label = "Garderobe",
         distance = 3
     },
 }
@@ -541,10 +541,25 @@ Config.Stores = {
             vector3(-294.1501159668, 6203.2700195312, 31.49)
         }
     },
-    {
-        type = "surgeon",
-        coords = vector4(298.78, -572.81, 43.26, 114.27),
-        size = vector3(4, 4, 4),
+    -- {
+    --     type = "surgeon",
+    --     coords = vector4(298.78, -572.81, 43.26, 114.27),
+    --     size = vector3(4, 4, 4),
+    --     rotation = 45,
+    --     usePoly = false,
+    --     points = {
+    --         vector3(298.84417724609, -572.92205810547, 43.26),
+    --         vector3(296.39556884766, -575.65942382812, 43.26),
+    --         vector3(293.56317138672, -572.60675048828, 43.26),
+    --         vector3(296.28656005859, -570.330078125, 43.26)
+    --     }
+    -- },
+
+
+--[[        {
+        type = "clothing",
+        coords = vector4(467.93, -1004.11, 30.69, 187.5),
+        size = vector3(2, 1, 2),
         rotation = 45,
         usePoly = false,
         points = {
@@ -553,15 +568,17 @@ Config.Stores = {
             vector3(293.56317138672, -572.60675048828, 43.26),
             vector3(296.28656005859, -570.330078125, 43.26)
         }
-    }
+    }]]
 }
 
 
 Config.ClothingRooms = {
     {
         job = "police",
-        coords = vector4(454.91, -990.89, 30.69, 193.4),
-        size = vector3(4, 4, 4),
+        targetModel = "s_m_y_cop_01", -- overrides the target ped configured for the group
+        targetScenario = "", -- overrides the target scenario configure for the group
+        coords = vec4(474.01, -1007.31, 30.69, 74.16),
+        size = vector3(4, 42, 2),
         rotation = 45,
         usePoly = false,
         points = {
@@ -580,10 +597,10 @@ Config.ClothingRooms = {
 
 Config.PlayerOutfitRooms = {
     -- Sample outfit room config
---[[    {
+    {
         job = "police",
-        coords = vector4(287.28, -573.41, 43.16, 79.61),
-        size = vector3(4, 4, 4),
+        coords = vec4(467.99, -1005.21, 30.69, 357.57),
+        size = vector3(2, 1, 2),
         rotation = 45,
         usePoly = false,
         points = {
@@ -593,9 +610,8 @@ Config.PlayerOutfitRooms = {
             vector3(289.0, -574.75, 43.16)
         },
         citizenIDs = {
-            "BHH65156"
         }
-    }]]--
+    }
 }
 
 Config.Outfits = {

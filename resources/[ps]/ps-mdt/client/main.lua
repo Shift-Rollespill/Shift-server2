@@ -86,7 +86,7 @@ end)
 ------------------------------------------
 --====================================================================================\
 
-RegisterKeyMapping('mdt', 'Open Police MDT', 'keyboard', 'k')
+RegisterKeyMapping('mdt', 'Åpne mdten', 'keyboard', 'k')
 
 RegisterCommand('mdt', function()
     local plyPed = PlayerPedId()
@@ -102,7 +102,7 @@ RegisterCommand('mdt', function()
 end, false)
 
 Citizen.CreateThread(function()
-    TriggerEvent('chat:addSuggestion', '/mdt', 'Open the emergency services MDT', {})
+    TriggerEvent('chat:addSuggestion', '/mdt', 'Åpne mdt for nødetater', {})
 end)
 
 local function doAnimation()

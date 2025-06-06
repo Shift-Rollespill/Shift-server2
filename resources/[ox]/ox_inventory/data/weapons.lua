@@ -625,6 +625,9 @@ return {
 			weight = 227,
 			durability = 0.1,
 			caliber = 'Taser AFID',
+			metadata = {
+                rarity = 'police'
+            }
 		},
 
 		['WEAPON_AUTOSHOTGUN'] = {
