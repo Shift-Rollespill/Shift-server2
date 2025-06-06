@@ -16,21 +16,21 @@ local calls = {}
 -- https://docs.fivemerr.com/integrations/mdt-scripts/ps-mdt
 -- Images for mug shots will be uploaded here and will not expire.
 local FivemerrMugShot = 'https://api.fivemerr.com/v1/media/images'
-local FivemerrApiKey = '8e6160da0e74d7d976fdd7780aa34d8d'
+local FivemerrApiKey = 'YOUR API KEY HERE'
 
 --------------------------------
 -- NOT RECOMMENDED. WE RECOMMEND USING Fivemerr.
 -- SET YOUR WEHBOOKS IN HERE
 -- Images for mug shots will be uploaded here. Add a Discord webhook. 
-local MugShotWebhook = 'https://discord.com/api/webhooks/1363241182007922708/HTX7n5uEl0Ial0s2GbZdepyBuwDE29JqKWok3F1Nk7NHJdpjznyIRd23QzLckkvCGlZi'
+local MugShotWebhook = ''
 
 -- Clock-in notifications for duty. Add a Discord webhook.
 -- Command /mdtleaderboard, will display top players per clock-in hours.
-local ClockinWebhook = 'https://discord.com/api/webhooks/1363241308797403347/El06NrOOFyTvWRUSX64bFNjfEBBwOP5pwCvRGuqZim6bXpsGZzNpbNH0-DkTh0XCIh5s'
+local ClockinWebhook = ''
 
 -- Incident and Incident editting. Add a Discord webhook.
 -- Incident Author, Title, and Report will display in webhook post.
-local IncidentWebhook = 'https://discord.com/api/webhooks/1363241435658321964/2sh-KxdYYeeduNZs0z3kyy_J-iDF80f2HGsa7e2mPY9MmHuZppXZFxsrfvSfyKptbSRu'
+local IncidentWebhook = ''
 --------------------------------
 
 QBCore.Functions.CreateCallback('ps-mdt:server:MugShotWebhook', function(source, cb)
@@ -401,7 +401,7 @@ QBCore.Functions.CreateCallback('mdt:server:GetProfileData', function(source, cb
 	local job, grade = UnpackJob(target.job)
 
 	if Config.UsingPsHousing and not Config.UsingDefaultQBApartments then
-		local propertyData = exports.nolag_properties:GetAllProperties(target.citizenid)
+		local propertyData = GetPlayerPropertiesByCitizenId(target.citizenid)
 		if propertyData and next(propertyData) then
 			local apartmentList = {}
 			for i, property in ipairs(propertyData) do
@@ -419,39 +419,20 @@ QBCore.Functions.CreateCallback('mdt:server:GetProfileData', function(source, cb
 			TriggerClientEvent("QBCore:Notify", src, 'The citizen does not have a property.', 'error')
 			print('The citizen does not have a property. Set Config.UsingPsHousing to false.')
 		end	
-elseif Config.UsingNoLagProperties then
-			local properties = exports.nolag_properties:GetAllProperties(target.citizenid)
-			
-			if properties and next(properties) then
-				local propertyList = {}
-		
-				for _, property in ipairs(properties) do
-					table.insert(propertyList, property.name .. ' (#' .. property.id .. ')')
-				end
-		
-				if #propertyList > 0 then
-					local propertyData = table.concat(propertyList, ', ')
-					TriggerClientEvent("QBCore:Notify", src, 'Citizen owns: ' .. propertyData, 'success')
-				else
-					TriggerClientEvent("QBCore:Notify", src, 'The citizen does not own any properties.', 'error')
-					print('No properties found for the citizen.')
-				end
-			else
-				TriggerClientEvent("QBCore:Notify", src, 'The citizen does not own any properties.', 'error')
-				print('No properties found for the citizen.')
-			end
-		
     elseif Config.UsingDefaultQBApartments then
-		local property = exports.nolag_properties:GetAllProperties(target.citizenid, "user")
-	
-		if apartmentId and #apartmentId > 0 then
-			local apartmentData = apartmentId[1].label .. ' (' .. apartmentId[1].name .. ')'
-		else
-			TriggerClientEvent("QBCore:Notify", src, 'The citizen does not have an apartment.', 'error')
-			print('The citizen does not have an apartment. Set Config.UsingDefaultQBApartments to false.')
-		end
-	end
-	
+        apartmentData = GetPlayerApartment(target.citizenid)
+        if apartmentData then
+            if apartmentData[1] then
+                apartmentData = apartmentData[1].label .. ' (' ..apartmentData[1].name..')'
+            else
+                TriggerClientEvent("QBCore:Notify", src, 'The citizen does not have an apartment.', 'error')
+                print('The citizen does not have an apartment. Set Config.UsingDefaultQBApartments to false.')
+            end
+        else
+            TriggerClientEvent("QBCore:Notify", src, 'The citizen does not have an apartment.', 'error')
+            print('The citizen does not have an apartment. Set Config.UsingDefaultQBApartments to false.')
+        end
+    end
 
 	local person = {
 		cid = target.citizenid,
@@ -523,13 +504,13 @@ elseif Config.UsingNoLagProperties then
 		if Config.UsingPsHousing and not Config.UsingDefaultQBApartments then
     		local Coords = {}
     		local Houses = {}
-		local propertyData = exports.nolag_properties:GetAllProperties(target.citizenid)
+		local propertyData = GetPlayerPropertiesByCitizenId(target.citizenid)
     		for k, v in pairs(propertyData) do
 				if not v.apartment then
     		    	Coords[#Coords + 1] = {
     		    	    coords = json.decode(v["door_data"]),
     		    	    street = v["street"],
-    		    	    propertyid = v["properties_owners"],
+    		    	    propertyid = v["property_id"],
     		    	}
 				end
     		end
@@ -2080,17 +2061,6 @@ function format_time(time)
 end
 
 function GetPlayerPropertiesByCitizenId(citizenid)
-    local properties = exports.nolag_properties:GetAllProperties(citizenid, "citizen")
-
-    if properties and #properties > 0 then
-        return properties
-    end
-
-    return {}
-end
-
-
---[[function GetPlayerPropertiesByCitizenId(citizenid)
     local properties = {}
 
     local result = MySQL.Sync.fetchAll("SELECT * FROM properties WHERE owner_citizenid = @citizenid", {
@@ -2104,7 +2074,7 @@ end
     end
 
     return properties
-end]]
+end
 
 function generateMessageFromResult(result)
     local author = result[1].author
