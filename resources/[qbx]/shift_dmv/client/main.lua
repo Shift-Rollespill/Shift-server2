@@ -17,10 +17,10 @@ function StopTheoryTest(success)
 	SendNUIMessage({ openQuestion = false })
 	SetNuiFocus(false)
 	if success then
-		QBCore.Functions.Notify("Passed Theory Test, Start your practical test!", "success", 5000)
+		QBCore.Functions.Notify("Bestått teoriprøven, start oppkjøringen!", "success", 5000)
 		StartDriveTest()
 	else
-		QBCore.Functions.Notify("Failed Theory Test", "error")
+		QBCore.Functions.Notify("Strøket på teoriprøven", "error")
 	end
 end
 
@@ -57,9 +57,9 @@ end
 function StopDriveTest(success)
 	if success then
 		lib.callback.await('gg-drivingschool:server:GetLicense')
-		QBCore.Functions.Notify("Passed Driving Test", "success")
+		QBCore.Functions.Notify("Bestått oppkjøring", "success")
 	else
-		QBCore.Functions.Notify("Failed Driving Test", "error")
+		QBCore.Functions.Notify("Strøket på oppkjøringen", "error")
 	end
 	CurrentTest, CurrentTestType = nil, nil
 end
@@ -86,14 +86,14 @@ end)
 -- Create Blips
 CreateThread(function()
 	local blip = AddBlipForCoord(Config.Zones.DMVSchool.Pos.x, Config.Zones.DMVSchool.Pos.y, Config.Zones.DMVSchool.Pos.z)
-	SetBlipSprite(blip, 616)
+	SetBlipSprite(blip, 380)
 	SetBlipDisplay(blip, 4)
-	SetBlipScale(blip, 1.0)
-	SetBlipColour(blip, 3)
+	SetBlipScale(blip, 0.7)
+	SetBlipColour(blip, 1)
 	SetBlipAsShortRange(blip, true)
 
 	BeginTextCommandSetBlipName("STRING")
-	AddTextComponentString('Driving School')
+	AddTextComponentString('Statens Vegvesen')
 	EndTextCommandSetBlipName(blip)
 end)
 
@@ -125,7 +125,7 @@ RegisterNetEvent('drivingtest:start', function()
     end
 
     if hasItem then
-        QBCore.Functions.Notify("You already have a license!", "error")
+        QBCore.Functions.Notify("Du har allerede førerkort!", "error")
     else
         lib.callback.await('gg-drivingschool:payment')
     end
@@ -195,7 +195,7 @@ CreateThread(function()
 						if not IsAboveSpeedLimit then
 							DriveErrors = DriveErrors + 1
 							IsAboveSpeedLimit = true
-							QBCore.Functions.Notify("Driving Too Fast", "error")
+							QBCore.Functions.Notify("Kjører for fort", "error")
 							QBCore.Functions.Notify("Mistakes - " .. DriveErrors .. " / " .. Config.MaxErrors, "error")
 						end
 					end
@@ -208,7 +208,7 @@ CreateThread(function()
 				local health = GetEntityHealth(vehicle)
 				if health < LastVehicleHealth then
 					DriveErrors = DriveErrors + 1
-					QBCore.Functions.Notify("You damaged vehicle", "error")
+					QBCore.Functions.Notify("Du skadet kjøretøyet", "error")
 					LastVehicleHealth = health
 					Wait(1500) -- avoid stacking faults
 				end
@@ -222,7 +222,7 @@ end)
 
 CreateThread(function()
 	-- Starter Ped
-	local startmodel = `cs_priest`
+	local startmodel = `cs_carbuyer`
 	RequestModel(startmodel)
 	while not HasModelLoaded(startmodel) do Wait(10) end
 	local START_PED = CreatePed(0, startmodel, Config.startingped.x, Config.startingped.y, Config.startingped.z-1.0, Config.startingped.w, false, false)
@@ -239,7 +239,7 @@ CreateThread(function()
 	                type = "client",
 	                event = "drivingtest:start",
 	                icon = "fas fa-archive",
-	                label = "Start Driving Test",
+	                label = "Ta teori prøven",
 	            },
 			},
 			distance = 2.0
@@ -250,7 +250,7 @@ CreateThread(function()
                 type = "client",
 	            event = "drivingtest:start",
 	            icon = "fas fa-archive",
-	            label = "Start Driving Test",
+	            label = "Ta teori prøven",
             },
         })
 	elseif Config.Target == 'interact' then 
@@ -264,7 +264,7 @@ CreateThread(function()
             offset = vec3(0.0, 0.0, 0.0),
             options = {
                 {
-                    label = 'Start Driving Test',
+                    label = 'Ta teori prøven',
                     action = function()
                         TriggerEvent('drivingtest:start')
                     end,

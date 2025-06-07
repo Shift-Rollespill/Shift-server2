@@ -6,8 +6,8 @@ Config.Framework = 'qb-core'    -- your framework name here
 Config.Inventory = 'ox'         -- your inventory script here 'qb' - for 'qb-inventory' | 'ox' - for'ox_inventory'
 Config.Target = 'ox'            -- your target script name here 'qb' - for 'qb-target' | 'ox' - for 'ox_target' | 'interact' for world interaction
 
-Config.startingped = vector4(240.38, -1379.77, 33.74, 140.28)
-Config.MaxErrors       = 5
+Config.startingped = vector4(-1085.95, -1267.83, 5.77, 210.99)
+Config.MaxErrors       = 3
 Config.SpeedMultiplier =  3.6
 
 Config.SpeedLimits = {
@@ -18,11 +18,11 @@ Config.SpeedLimits = {
 
 Config.Vehicles = 'blista'
 Config.FuelScript = 'ox_fuel'
-Config.TestCost = 1000
+Config.TestCost = 10000
 
-Config.Zones = {
-	DMVSchool = {
-		Pos   = {x = 237.28, y = -1383.67, z = 33.03}
+Config.Zones = {              
+	DMVSchool = {                         
+		Pos   = {x = -1089.34, y = -1273.59, z = 5.76}
 	},
 }
 

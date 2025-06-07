@@ -86,11 +86,11 @@ window.addEventListener('message', function (event) {
 
 // Handle Button Presses
 $(".btnQuestion").click(function () {
-	$.post('http://GG-Drivingschool/question', JSON.stringify({}));
+	$.post('http://shift_dmv/question', JSON.stringify({}));
 });
 
 $(".btnClose").click(function () {
-	$.post('http://GG-Drivingschool/close', JSON.stringify({}));
+	$.post('http://shift_dmv/close', JSON.stringify({}));
 	userAnswer = [];
 	goodAnswer = [];
 	questionUsed = [];
@@ -98,7 +98,7 @@ $(".btnClose").click(function () {
 });
 
 $(".btnKick").click(function () {
-	$.post('http://GG-Drivingschool/kick', JSON.stringify({}));
+	$.post('http://shift_dmv/kick', JSON.stringify({}));
 	userAnswer = [];
 	goodAnswer = [];
 	questionUsed = [];
@@ -137,13 +137,13 @@ $("#question-form").submit(function (e) {
 });
 
 // Update the text inside the <h1> tag with the ID 'drivingSchoolTitle'
-document.getElementById("drivingSchoolTitle").innerText = "DRIVING SCHOOL";
-document.getElementById("drivingSchoolTitle2").innerText = "© _GreenGhost";
+document.getElementById("drivingSchoolTitle").innerText = "STATENS VEGVESEN";
+document.getElementById("drivingSchoolTitle2").innerText = "";
 
 // Listen for ESC key press
 $(document).keydown(function(event) {
     if (event.keyCode === 27) { // ESC key
-        $.post('http://GG-Drivingschool/kick', JSON.stringify({}));
+        $.post('http://shift_dmv/kick', JSON.stringify({}));
         userAnswer = [];
         goodAnswer = [];
         questionUsed = [];
