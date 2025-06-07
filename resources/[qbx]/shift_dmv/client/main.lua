@@ -24,15 +24,15 @@ function StopTheoryTest(success)
 	end
 end
 
-function StartDriveTest()
-	local coords = { x = 231.36, y = -1394.49, z = 30.5, h = 239.94 }
-	local plate = "TSTDRIVE" .. math.random(1111, 9999)
+function StartDriveTest()      
+	local coords = { x = -1069.53, y = -1250.93, z = 5.13, h = 120.59 }
+	local plate = "SV"
 
 	QBCore.Functions.SpawnVehicle(Config.Vehicles, function(vehicle)
 		SetVehicleNumberPlateText(vehicle, plate)
 		SetEntityHeading(vehicle, coords.h)
 
-		if Config.FuelScript == 'ox_fuel' then
+		if Config.FuelScript == 'cdn-fuel' then
 			Entity(vehicle).state.fuel = 100 -- Don't change this. Change it in the  Defaults to ox fuel if not set in the config
 		else
 			exports[Config.FuelScript]:SetFuel(vehicle, 100.0)
@@ -115,7 +115,7 @@ CreateThread(function()
 end)
 
 RegisterNetEvent('drivingtest:start', function()
-    local hasItem = false
+    local hasItem = true
 
     if Config.Inventory == 'ox' then
         local count = exports.ox_inventory:Search('count', 'driver_license')
@@ -196,7 +196,7 @@ CreateThread(function()
 							DriveErrors = DriveErrors + 1
 							IsAboveSpeedLimit = true
 							QBCore.Functions.Notify("Kjører for fort", "error")
-							QBCore.Functions.Notify("Mistakes - " .. DriveErrors .. " / " .. Config.MaxErrors, "error")
+							QBCore.Functions.Notify("Antall feil: " .. DriveErrors .. " / " .. Config.MaxErrors, "error")
 						end
 					end
 				end

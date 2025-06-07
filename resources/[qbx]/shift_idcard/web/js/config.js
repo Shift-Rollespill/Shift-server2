@@ -17,7 +17,7 @@ const config = {
         'driver_license': {
             header: 'Driver License',
             background: '#febbbb',
-            backgroundImage: 'https://i.ibb.co/vxvGzg1/card.png',
+            backgroundImage: 'https://r2.fivemanage.com/dVfWqCEJEihssDYYSSiAq/card.png',
             prop: 'prop_franklin_dl',
         },
         'weaponlicense': {
