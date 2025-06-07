@@ -557,9 +557,80 @@ Mechanicshop2 = {
 		
 
 	}, locations = {
-		vec3(943.41, -1550.64, 31.63),
+		vec3(257.75, -1814.94, 25.85),
 	}, targets = {
-		{ ped = 'mp_m_waremech_01', loc = vec3(940.42, -1551.5, 29.74), length = 0.5, width = 3.0, heading = 220.8977, minZ = 20.5, maxZ = 20.0, distance = 6 },
+		{ ped = 'mp_m_waremech_01', loc = vec3(257.75, -1814.94, 25.85), length = 0.5, width = 3.0, heading = 273.95, minZ = 20.5, maxZ = 20.0, distance = 6 },
+},
+},
+
+Mechanicshop3 = {
+	name = 'Mekaniker utstyr',
+	groups = {
+		['mechanic3'] = 0
+	},
+	inventory = {
+		{ name = 'engine_oil', price = 0 },
+		{ name = 'tyre_replacement', price = 0 },
+		{ name = 'clutch_replacement', price = 0 },
+		{ name = 'air_filter', price = 0 },
+		{ name = 'spark_plug', price = 0 },
+		{ name = 'brakepad_replacement', price = 0 },
+		{ name = 'suspension_parts', price = 0 },
+		
+		-- Engine Items
+		{ name = 'i4_engine', price = 0 },
+		{ name = 'v6_engine', price = 0 },
+		{ name = 'v8_engine', price = 0 },
+		{ name = 'v12_engine', price = 0 },
+		{ name = 'turbocharger', price = 0 },
+		
+		-- Electric Engines
+		{ name = 'ev_motor', price = 0 },
+		{ name = 'ev_battery', price = 0 },
+		{ name = 'ev_coolant', price = 0 },
+		
+		-- Drivetrain Items
+		{ name = 'awd_drivetrain', price = 0 },
+		{ name = 'rwd_drivetrain', price = 0 },
+		{ name = 'fwd_drivetrain', price = 0 },
+		
+		-- Tuning Items
+		{ name = 'slick_tyres', price = 0 },
+		{ name = 'semi_slick_tyres', price = 0 },
+		{ name = 'offroad_tyres', price = 0 },
+		{ name = 'drift_tuning_kit', price = 0 },
+		{ name = 'ceramic_brakes', price = 0 },
+		
+		-- Cosmetic Items
+		{ name = 'lighting_controller', price = 0 },
+		{ name = 'stancing_kit', price = 0 },
+		{ name = 'cosmetic_part', price = 0 },
+		{ name = 'respray_kit', price = 0 },
+		{ name = 'vehicle_wheels', price = 0 },
+		{ name = 'tyre_smoke_kit', price = 0 },
+		{ name = 'bulletproof_tyres', price = 0 },
+		{ name = 'extras_kit', price = 0 },
+		
+		-- Nitrous & Cleaning Items
+		{ name = 'nitrous_bottle', price = 0 },
+		{ name = 'empty_nitrous_bottle', price = 0 },
+		{ name = 'nitrous_install_kit', price = 0 },
+		{ name = 'cleaning_kit', price = 0 },
+		{ name = 'repair_kit', price = 0 },
+		{ name = 'duct_tape', price = 0 },
+		
+		-- Performance Item
+		{ name = 'performance_part', price = 0 },
+		
+		-- Mechanic Tablet Item
+		{ name = 'mechanic_tablet', price = 0 },
+		
+		
+
+	}, locations = {
+		vec3(2518.63, 2633.27, 36.95),
+	}, targets = {
+		{ ped = 'mp_m_waremech_01', loc = vec3(2518.63, 2633.27, 36.95), length = 0.5, width = 3.0, heading = 259.81, minZ = 20.5, maxZ = 20.0, distance = 6 },
 },
 },
 
