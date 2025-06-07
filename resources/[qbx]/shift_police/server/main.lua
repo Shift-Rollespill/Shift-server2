@@ -102,7 +102,7 @@ lib.callback.register('police:GetImpoundedVehicles', function()
     return FetchImpoundedVehicles()
 end)
 
-lib.callback.register('qbx_policejob:server:spawnVehicle', function(source, model, coords, plate, giveKeys, vehId)
+lib.callback.register('qbx_police:server:spawnVehicle', function(source, model, coords, plate, giveKeys, vehId)
     local netId, veh = qbx.spawnVehicle({
         model = model,
         spawnSource = coords,
@@ -112,7 +112,7 @@ lib.callback.register('qbx_policejob:server:spawnVehicle', function(source, mode
     if not netId or netId == 0 or not veh or veh == 0 then return end
 
     SetVehicleNumberPlateText(veh, plate)
-    if giveKeys == true then exports.qbx_vehiclekeys:GiveKeys(source, veh) end
+    if giveKeys == true then exports.shift_vehiclekeys:GiveKeys(source, veh) end
 
     if vehId then Entity(veh).state.vehicleid = vehId end
     return netId

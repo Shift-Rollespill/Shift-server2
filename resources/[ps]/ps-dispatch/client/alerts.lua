@@ -786,3 +786,23 @@ local function SignRobbery()
     TriggerServerEvent('ps-dispatch:server:notify', dispatchData)
 end
 exports('SignRobbery', SignRobbery)
+
+local function mrpdmessage()
+    local coords = GetEntityCoords(cache.ped)
+
+    local dispatchData = {
+        message = locale('mrpdmessage'),
+        codeName = 'mrpdmessage',
+        code = '1',
+        icon = 'fa-solid fa-building-shield',
+        priority = 2,
+        coords = coords,
+        gender = GetPlayerGender(),
+        street = GetStreetAndZone(coords),
+        alertTime = nil,
+        jobs = { 'leo'}
+    }
+
+    TriggerServerEvent('ps-dispatch:server:notify', dispatchData)
+end
+exports('mrpdmessage', mrpdmessage)

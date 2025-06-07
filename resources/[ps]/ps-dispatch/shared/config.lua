@@ -431,6 +431,17 @@ Config.Blips = {
         sound2 = 'GTAO_FM_Events_Soundset',
         offset = true,
         flash = false
+    },
+    ['mrpdmessage'] = {
+        radius = 0,
+        sprite = 280,
+        color = 3,
+        scale = 1.0,
+        length = 2,
+        sound = 'Lose_1st',
+        sound2 = 'GTAO_FM_Events_Soundset',
+        offset = false,
+        flash = false
     }
 }
 

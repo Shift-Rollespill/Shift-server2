@@ -26,6 +26,9 @@ return {
     weapon_carbinerifle  = {
         slot = 1,
     },
+        weapon_carbinerifle_mk2  = {
+        slot = 1,
+    },
 
     weapon_advancedrifle = {
         slot = 1,
@@ -39,6 +42,9 @@ return {
     },
     weapon_smg = {
         slot = 5,
+    },
+    weapon_stungun = {
+        slot = 4,
     },
 
     -- tier7 / 6
