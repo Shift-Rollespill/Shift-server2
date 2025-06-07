@@ -227,7 +227,7 @@ Config.MechanicLocations = {
     }
   },
 
-  Pitstop = {
+  Hayes Auto = {
     type = "owned",
     job = "mechanic2",
     jobManagementRanks = {4},
@@ -235,12 +235,12 @@ Config.MechanicLocations = {
     commission = 0, -- %, 10 = 10%
     locations = {
       {
-        coords = vector3(939.12, -1567.19, 30.16),
+        coords = vec3(267.2, -1811.26, 26.84),
         size = 6.5,
         showBlip = true,
       },
       {
-        coords = vector3(948.05, -1567.39, 30.16),
+        coords = vec3(267.2, -1811.26, 26.84),
         size = 3.0,
         showBlip = false,
         employeeOnly = false,
