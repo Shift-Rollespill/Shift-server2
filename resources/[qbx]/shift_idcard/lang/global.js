@@ -1,8 +1,8 @@
 export const Global = {
-    lang_header: 'Los Santos',
-    lang_lastname: 'Last Name',
-    lang_firstname: 'First Name',
-    lang_dob: 'Dob',
-    lang_sex: 'Sex',
-    lang_nat: 'Nationality',
+    lang_header: '',
+    lang_lastname: 'Etternavn',
+    lang_firstname: 'Fornavn',
+    lang_dob: 'Fødselsdato',
+    lang_sex: 'Kjønn',
+    lang_nat: 'Nasjonalitet',
 };
