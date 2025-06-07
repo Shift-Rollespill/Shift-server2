@@ -11,14 +11,14 @@ return {
         ---@type VehicleConfig
         default = {
             noLock = false,
-            spawnLockedIfParked = 0.75,
-            spawnLockedIfDriven = 0.75,
+            spawnLockedIfParked = 0.90,
+            spawnLockedIfDriven = 0.10,
             carjackingImmune = false,
             lockpickImmune = false,
             shared = false,
-            removeNormalLockpickChance = 0.4,
+            removeNormalLockpickChance = 0.8,
             removeAdvancedLockpickChance = 0.2,
-            findKeysChance = 0.5,
+            findKeysChance = 0.7,
         },
         ---@type table<VehicleClass, VehicleConfig>
         classes = {
