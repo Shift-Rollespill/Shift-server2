@@ -227,7 +227,7 @@ Config.MechanicLocations = {
     }
   },
 
-  Hayes Auto = {
+  HayesAuto = {
     type = "owned",
     job = "mechanic2",
     jobManagementRanks = {4},
