@@ -387,7 +387,7 @@ return {
         },
 	},
     ['mechanic2'] = {
-        label = 'Pitstop Garage',
+        label = 'Hayes Auto',
         type = 'hayes',
 		defaultDuty = true,
 		offDutyPay = false,
