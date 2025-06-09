@@ -1,21 +1,39 @@
 return {
 	{
-		coords = vec3(452.3, -991.4, 30.7),
+		coords = vec3(461.73, -1004.87, 30.69),
 		target = {
-			loc = vec3(451.25, -994.28, 30.69),
-			length = 1.2,
-			width = 5.6,
+			loc = vec3(461.73, -1004.87, 30.69),
+			length = 4.2,
+			width = 0.2,
 			heading = 0,
-			minZ = 29.49,
-			maxZ = 32.09,
-			label = 'Open personal locker'
+  minZ = 27.69,
+  maxZ = 31.69,
+			label = 'Åpne personlig lager'
 		},
 		name = 'policelocker',
-		label = 'Personal locker',
+		label = 'Personlig lager',
 		owner = true,
 		slots = 70,
 		weight = 70000,
 		groups = shared.police
+	},
+	{
+		coords = vec3(844.98, -1286.56, 28.24),
+		target = {
+			loc = vec3(844.98, -1286.56, 28.24),
+			length = 2.0,
+			width = 0.2,
+			heading = 1,
+  minZ = 25.24,
+  maxZ = 29.24,
+			label = 'Åpne personlig lager'
+		},
+		name = 'policelocker',
+		label = 'Personlig lager',
+		owner = true,
+		slots = 70,
+		weight = 70000,
+		groups = {['kripos'] = 0}
 	},
 
 	{

@@ -2111,7 +2111,7 @@ return {
         weight = 0,
         stack = false,
         description = 'Dette er politi-bevis.',
-        server = {export = 'r14-evidence.filled_evidence_bag'},
+        server = {export = 'shift_evidence.filled_evidence_bag'},
     },
     
     ['empty_evidence_bag'] = {
@@ -2128,7 +2128,7 @@ return {
         weight = 500,
         stack = false,
         description = 'Tatt på fersken i 4K',
-        server = {export = 'r14-evidence.nikon'},
+        server = {export = 'shift_evidence.nikon'},
     },
     
     ['sdcard'] = {
@@ -2137,7 +2137,7 @@ return {
         weight = 100,
         stack = false,
         description = 'Folk bruker fortsatt disse??',
-        server = {export = 'r14-evidence.sdcard'},
+        server = {export = 'shift_evidence.sdcard'},
     },
     
     ['gsrtestkit'] = {
@@ -2147,7 +2147,7 @@ return {
         stack = true,
         close = true,
         description = "Et GSR testsett for feltbruk med flere teststrimler",
-        server = {export = 'r14-evidence.gsrtestkit'},
+        server = {export = 'shift_evidence.gsrtestkit'},
     },
     
     ['dnatestkit'] = {
@@ -2157,7 +2157,7 @@ return {
         stack = true,
         close = true,
         description = "Et DNA testsett for feltbruk med flere prøverør og bomullspinner",
-        server = {export = 'r14-evidence.dnatestkit'},
+        server = {export = 'shift_evidence.dnatestkit'},
     },
     
     ['drugtestkit'] = {
@@ -2166,7 +2166,7 @@ return {
         weight = 100,
         stack = true,
         description = 'Et munnbasert multipanel narkotikatestsett – akkurat som pappa eller sjefen din ville brukt... men for politiet.',
-        server = {export = 'r14-evidence.drugtestkit'},
+        server = {export = 'shift_evidence.drugtestkit'},
     },
     
     ['breathalyzer'] = {
@@ -2176,7 +2176,7 @@ return {
         stack = true,
         close = true,
         description = "En WiWang-alkotester fra 2000-tallet, inngravert med Eiendom til LSPD",
-        server = {export = 'r14-evidence.breathalyzer'},
+        server = {export = 'shift_evidence.breathalyzer'},
     },
     
     ['fingerprintreader'] = {
@@ -2186,7 +2186,7 @@ return {
         stack = false,
         close = true,
         description = "En Pro Tech mobil fingeravtrykksleser som ser godt brukt ut, og den er for øyeblikket låst til fransk språk.",
-        server = {export = 'r14-evidence.fingerprintreader'},
+        server = {export = 'shift_evidence.fingerprintreader'},
     },
     
     ['accesstool'] = {
@@ -2195,7 +2195,7 @@ return {
         weight = 200,
         stack = false,
         description = 'Koble deg til med et tilgangsverktøy.',
-        server = {export = 'r14-evidence.accesstool'},
+        server = {export = 'shift_evidence.accesstool'},
     },
     
     ['fingerprintkit'] = {
@@ -2240,7 +2240,7 @@ return {
         weight = 200,
         stack = true,
         description = 'Polyester, men myk',
-        server = {export = 'r14-evidence.microfibercloth'},
+        server = {export = 'shift_evidence.microfibercloth'},
         allowArmed = true,
     },
     

@@ -149,7 +149,7 @@ function UpdateAllLicenses(identifier, incomingLicenses)
         result = json.decode(result)
 
         result.licences = result.licences or {
-            ['driver'] = true,
+            ['driver'] = false,
             ['business'] = false,
             ['weapon'] = false,
             ['pilot'] = false

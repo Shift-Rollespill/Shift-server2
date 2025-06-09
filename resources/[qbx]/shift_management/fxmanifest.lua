@@ -1,31 +1,22 @@
 fx_version 'cerulean'
 game 'gta5'
-
-description 'qbx_management'
-repository 'https://github.com/Qbox-project/qbx_management'
-version '1.3.3'
-
-ox_lib 'locale'
+lua54 'yes'
+author 'Kakarot'
+description 'Employee management system allowing players to hire/fire other players'
+version '2.1.2'
 
 shared_scripts {
-    '@ox_lib/init.lua',
+    '@qb-core/shared/locale.lua',
+    'locales/en.lua',
+    'locales/*.lua',
+    'config.lua',
 }
 
 client_scripts {
-    '@qbx_core/modules/playerdata.lua',
-    'client/main.lua',
+    'client/*.lua'
 }
 
 server_scripts {
     '@oxmysql/lib/MySQL.lua',
-    'server/main.lua',
-    'server/storage.lua',
+    'server/*.lua'
 }
-
-files {
-    'config/client.lua',
-    'locales/*.json',
-}
-
-lua54 'yes'
-use_experimental_fxv2_oal 'yes'

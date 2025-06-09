@@ -161,7 +161,7 @@ Config.EvidenceCleanup = {
 
 Config.Consume = {
     GSR = false, -- set this to true if you want GSR tests to be consumed upon use
-    DNA = false, -- set this to true if you want DNA tests to be consumed upon use
+    DNA = true, -- set this to true if you want DNA tests to be consumed upon use
     AccessTool = 20, -- set to a number of uses if desired, if not set to false for no usage limit
 }
 
@@ -209,7 +209,7 @@ regalonefour.github.io to insert the appropriate event triggers into your consum
 
 Config.Breathalyzer = {
     Enabled = true, -- set this to true if you want to use the breathalyzer events contained in this script (may require additional setup if not using qb-smallresources)
-    UsingESX = true, -- set this to true if you are using ESX and want to use the native ESX.setPlayerStatus function to set BAC
+    UsingESX = false, -- set this to true if you are using ESX and want to use the native ESX.setPlayerStatus function to set BAC
     EventTriggers = {
         [1] = {event = 'hypothetical_consumables:server:consumedrink', type = 'server', alocholArgPos = 2, alocholArgSubField = 'item', alcoholArgValue = 'margarita', cidArgPos = nil},
     },
@@ -304,39 +304,39 @@ in our city:
 --]]------------------------------------------
 
 Config.Camera = {
-    [1] = {Path = 'LOCAL STORAGE'}, -- do not remove the default upload, this serves as local storage for the camera to save onto the camera item/sd card WITHOUT uploading it
-    [2] = {Path = 'NIKOFF IMAGE SPACE', Password = nil}, -- this is a public webhook/image space for civilians to use the camera for, not required but recommended
-    [3] = {Path = 'SA_NSS/GENERAL/', Password = nil, Auth = 'LEO'}, 
-    [4] = {Path = 'SA_NSS/DRUGTASKFORCE/', Password = 'password123', Auth = 'LEO'},
-    [5] = {Path = 'SA_NSS/INVESTIGATIONS/', Password = 'password1234', Auth = 'LEO'},
-    [6] = {Path = 'SA_NSS/MEDICAL/', Password = 'password123', Auth = 'EMS'},
-    [7] = {Path = 'WEAZEL_NSS/BREAKING', Password = 'thetruth', Job = 'reporter'}, -- this is a private webhook for the reporter job, you can make job-specific webhooks using this method
+    [1] = {Path = 'LOKAL LAGRING'}, -- do not remove the default upload, this serves as local storage for the camera to save onto the camera item/sd card WITHOUT uploading it
+    [2] = {Path = 'NIKOFF OFFENTLIG', Password = nil}, -- this is a public webhook/image space for civilians to use the camera for, not required but recommended
+    [3] = {Path = 'SA_NSS/GENERALL/', Password = nil, Auth = 'LEO'}, 
+    [4] = {Path = 'SA_NSS/KRIPOS/', Password = 'passwordkilo', Auth = 'LEO'},
+    [5] = {Path = 'SA_NSS/SPESIALENHETEN/', Password = 'passwordspes', Auth = 'LEO'},
+    [6] = {Path = 'SA_NSS/HELSE/', Password = 'passwordhelse', Auth = 'EMS'},
+    [7] = {Path = 'WEAZEL_NSS/NYHETER', Password = 'thetruth', Job = 'reporter'}, -- this is a private webhook for the reporter job, you can make job-specific webhooks using this method
 }
 
 Config.Notification = {
-    ClutterReminder = 'You notice the car is trash of full and clutter.',
-    Clipboard = 'Copied %s to clipboard', -- requires one %s for copied text
-    NoTarget = 'No one nearby!',
-    Evading = "They're evading, breh!", -- suspect attempting to flee a test/investigation 
-    NoEvidence = 'Did not discover any evidence in %s', -- requires one %s for plate
-    Bleed = 'Blood trickles from your wound as you feel weaker',
-    CancelEvidenceClear = "Couldn't even do this right?",
-    Unlock = "Vehicle has been unlocked!",
-    IncorrectJob = 'This is for emergency services only',
-    Overweight = "You do not have space in your pockets to carry this evidence!",
-    NoBag = "You do not have an evidence bag to collect this with!",
-    NoTamper = "You notice nothing out of the ordinary about %s", -- requires one %s for plate
-    CantBleed = 'You cannot do this so soon, please wait',
-    LeftFingerprint = 'You press your finger against the exterior of the vehicle and leave a fingerprint',
-    Gloves = 'This person seems to be wearing gloves',
-    GottenGloves = 'This person seems to be wearing gloves now???',
-    NoWeapon = 'You do not seem to be holding a weapon',
-    CleanWeapon = 'You clean the weapon to the best of your ability...',
-    WipeWeapon = 'You wipe down the weapon as best as you can...',
-    WipedDownArea = 'You wiped down the area as best as you could...',
-    UploadedToMDT = 'Image uploaded to Report %s', -- requires one %s for the report number
-    UploadedToImageSpace = 'Image uploaded to %s', -- requires one %s for the image space name
-    DidNotFindReport = 'Incident # does not exist, please try again.' -- for when upload to MDT fails to find an incident number
+    ClutterReminder = 'Du burde rydde i kjøretøyet',
+    Clipboard = '%s er kopert til utklippstavlen', -- requires one %s for copied text
+    NoTarget = 'Det er ingen i nærheten',
+    Evading = "Personen forsøker å stikke av", -- suspect attempting to flee a test/investigation 
+    NoEvidence = 'Du oppdaget ingen bevis i %s', -- requires one %s for plate
+    Bleed = 'Du har aktive blødninger',
+    CancelEvidenceClear = "Klarer du ikke føre beviser?",
+    Unlock = "Kjøretøyet har blitt låst opp",
+    IncorrectJob = 'Kun tilgjengelig for nødetatene',
+    Overweight = "Du har ikke plass til flere beviser",
+    NoBag = "Du har ingen bevisposer",
+    NoTamper = "Du merker ingenting unormalt med %s", -- requires one %s for plate
+    CantBleed = 'Du blør ikke',
+    LeftFingerprint = 'Du har lagt igjen et fingeravtrykk',
+    Gloves = 'Personen har hansker på',
+    GottenGloves = 'Personen har fått hansker',
+    NoWeapon = 'Du holder ikke et våpen',
+    CleanWeapon = 'Du renser våpenet',
+    WipeWeapon = 'Du tørker våpenet',
+    WipedDownArea = 'Du tørker området',
+    UploadedToMDT = 'Bildet er lastet opp til rapport %s', -- requires one %s for the report number
+    UploadedToImageSpace = 'Bildet er lastet opp til %s', -- requires one %s for the image space name
+    DidNotFindReport = 'Rapport nummeret eksisterer ikke, prøv igjen.' -- for when upload to MDT fails to find an incident number
 }
 
 -- this is the table used to preform job checking functions, if you are using a custom name or 
@@ -398,46 +398,46 @@ Config.AuthorizedJobs = {
 -- labels
 
 Config.ImpactLabels = {
-    [1950175060] = "Pistol Caliber",
-    [1820140472] = "Pistol Caliber",
-    [218444191] = "Rifle Caliber",
-    [1788949567] = "Rifle Caliber",
-    [`ammo_stungun`] = "Taser Prongs",
-    [-1878508229] = "Shotgun Shell",
-    [1285032059] = "High-Caliber Rifle Round",
-    [`weapon_musket`] = "Musket Ball?",
+    [1950175060] = "Pistolkaliber",
+    [1820140472] = "Pistolkaliber",
+    [218444191] = "Riflekaliber",
+    [1788949567] = "Riflekaliber",
+    [`ammo_stungun`] = "Taser tapper",
+    [-1878508229] = "Hagleskall",
+    [1285032059] = "Rifle runde med høy kaliber",
+    [`weapon_musket`] = "Musketball?",
 }
 
 Config.StatusList = {
-    ['fight'] = 'Bruising on hands',
-    ['widepupils'] = 'Pupils dialated',
-    ['redeyes'] = 'Red eyes',
-    ['weedsmell'] = 'Smells of weed',
-    ['gunpowder'] = 'Smells of gunpowder',
-    ['chemicals'] = 'Smells of chemicals',
-    ['heavybreath'] = 'Breathing heavily',
-    ['sweat'] = 'Profusely sweating',
-    ['handbleed'] = 'Blood on hands',
-    ['confused'] = 'Dazed and confused',
-    ['alcohol'] = 'Smells of alcohol',
-    ['heavyalcohol'] = 'Smells heavily of alcohol',
-    ['bloody'] = 'Covered in blood',
-    ['blox'] = 'Smells of bleach'
+    ['fight'] = 'Sår på knokler',
+    ['widepupils'] = 'Øyene utvidet',
+    ['redeyes'] = 'Røde øyne',
+    ['weedsmell'] = 'Lukt som marijuana',
+    ['gunpowder'] = 'Lukt av krutt',
+    ['chemicals'] = 'Lukt av kjemikalier',
+    ['heavybreath'] = 'Puster tungt',
+    ['sweat'] = 'Voldsomt svette',
+    ['handbleed'] = 'Blod på hendene',
+    ['confused'] = 'Blendet og forvirret',
+    ['alcohol'] = 'Lukt av alkohol',
+    ['heavyalcohol'] = 'Lukter tungt av alkohol',
+    ['bloody'] = 'Dekket av blod',
+    ['blox'] = 'Lukter av blekemiddel'
 }
 
 Config.CarStatusList = {
-    ['widepupils'] = 'have dialated pupils',
-    ['redeyes'] = 'have red eyes',
-    ['weedsmell'] = 'smell of weed',
-    ['gunpowder'] = 'smell of gunpowder',
-    ['chemicals'] = 'smell of chemicals',
-    ['heavybreath'] = 'be breathing heavily',
-    ['sweat'] = 'be profusely sweating',
-    ['confused'] = 'be dazed and confused',
-    ['alcohol'] = 'smell of alcohol',
-    ['heavyalcohol'] = 'smell heavily of alcohol',
-    ['bloody'] = 'are covered in blood',
-    ['blox'] = 'smell of bleach'
+    ['widepupils'] = 'har utvideded puppiller',
+    ['redeyes'] = 'have røde øyne',
+    ['weedsmell'] = 'lukter som marijuana',
+    ['gunpowder'] = 'lukter som krutt',
+    ['chemicals'] = 'lukter som kjemikalier',
+    ['heavybreath'] = 'puster veldig tungt',
+    ['sweat'] = 'svetter kraftig',
+    ['confused'] = 'ser forvirret og blendet ut',
+    ['alcohol'] = 'lukter som alkohol',
+    ['heavyalcohol'] = 'kraftig lukt av alkohol',
+    ['bloody'] = 'er dekket med blod',
+    ['blox'] = 'lukter som blekemiddel'
 }
 
 --[[---------- custom frisk table ----------
@@ -1011,26 +1011,26 @@ Config.CarWash = {
     Settings = {
         usePoly = true, -- will use polyzone to create car washes, false it will distance check
         use3Dtext = false, -- will use 3D world text to draw carwash
-        useQBdrawtext = true, -- will use built in QB draw text function
-        useOXdrawtext = false, -- will use ox_lib text UI
-        Price = 20,
-        Label3D = '~g~E ~w~- Use Car Wash',
-        Label2D = '[E] - Use Car Wash',
+        useQBdrawtext = false, -- will use built in QB draw text function
+        useOXdrawtext = true, -- will use ox_lib text UI
+        Price = 2000,
+        Label3D = '~g~E ~w~Vask kjøretøyet',
+        Label2D = '[E] Vask kjøretøyet',
         debugPoly = false, -- set to true if you want to draw polyzones 
     },
     Blip = {
         Sprite = 100,
         Scale = 0.75,
         Color = 37,  
-        Name = 'Automatic Touchless Carwash', 
+        Name = 'Automatisk Bilvask', 
     },
     Interior = {
-        Label = 'Vehicle Detailing',
-        Description = 'Get a suck & buff!',
+        Label = 'Innvendig bilvask',
+        Description = 'Vi suger deg på innsiden!',
     },
     Exterior = {
-        Label = 'Vehicle Cleaning',
-        Description = 'Get a wash & wax!',
+        Label = 'Utvendlig bilvask',
+        Description = 'Få en vask og voks!',
     },
     Locations = {
         [1] = {

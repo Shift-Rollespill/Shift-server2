@@ -1,10 +1,30 @@
-![qbx_management](https://github.com/Qbox-project/qbx_management/assets/22198949/97380b5b-3954-4aa5-8b67-d73ffc99237f)
+# qb-management
+- Manage employees online or offline!
+- Access a personal boss level stash!
+- Allows for multiple boss menu locations!
 
-# qbx_management
-Business and gang management menu for Qbox
+## Dependencies
+- [qb-core](https://github.com/qbcore-framework/qb-core)
+- [qb-smallresources](https://github.com/qbcore-framework/qb-smallresources) (For the Logs)
+- [qb-input](https://github.com/qbcore-framework/qb-input)
+- [qb-menu](https://github.com/qbcore-framework/qb-menu)
+- [qb-inventory](https://github.com/qbcore-framework/qb-inventory)
+- [qb-clothing](https://github.com/qbcore-framework/qb-clothing)
 
-## Features
-- Customizable business and gang menu locations
-- View current employees and gang members
-- Hire, fire, promote, and demote both online and offline employees and gang members
-- Logging the hiring and firing of employees and gang members
+# License
+
+    QBCore Framework
+    Copyright (C) 2021 Joshua Eger
+
+    This program is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with this program.  If not, see <https://www.gnu.org/licenses/>
