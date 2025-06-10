@@ -16,7 +16,7 @@ files {
 
 ui_page 'client/html/index.html'
 
-shared_scripts {'shared/functions/sh_fn.lua', 'shared/config.lua', 'shared/config_locations.lua', 'shared/config_framework.lua', 'shared/config_usersettings.lua', 'shared/translations.lua', '@qbx_properties/client/apartmentselect.lua'}
+shared_scripts {'shared/functions/sh_fn.lua', 'shared/config.lua', 'shared/config_locations.lua', 'shared/config_framework.lua', 'shared/config_usersettings.lua', 'shared/translations.lua', '@shift_properties/client/apartmentselect.lua'}
 client_scripts {'client/framework/*.lua', 'client/functions/*.lua', 'client/cl_main.lua', 'client/cl_baseevents.lua', 'client/cl_identity.lua',  'client/cl_worker.lua',  'client/cl_config.lua'}
 server_scripts {
     '@oxmysql/lib/MySQL.lua',

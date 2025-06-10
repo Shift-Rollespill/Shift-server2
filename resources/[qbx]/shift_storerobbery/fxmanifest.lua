@@ -1,31 +1,37 @@
 fx_version 'cerulean'
+lua54 'yes'
 game 'gta5'
+author 'iamlation'
+version '1.5.0'
 
-description 'qbx_storerobbery'
-repository 'https://github.com/Qbox-project/qbx_storerobbery'
-version '1.0.0'
+client_scripts {
+    'config/client.lua',
+    'bridge/client.lua',
+    'client/*.lua'
+}
 
-ox_lib 'locale'
+server_scripts {
+    'config/server.lua',
+    'bridge/server.lua',
+    'server/*.lua'
+}
 
 shared_scripts {
+    'config/shared.lua',
+    'config/icons.lua',
+    'data/*.lua',
     '@ox_lib/init.lua',
-    '@qbx_core/modules/lib.lua',
 }
-
-client_script 'client/main.lua'
-server_script 'server/main.lua'
-
-ui_page 'html/index.html'
 
 files {
-    'locales/*.json',
-    'config/client.lua',
-    'config/shared.lua',
-    'html/index.html',
-    'html/script.js',
-    'html/style.css',
-    'html/reset.css'
+    'locales/*.json'
 }
 
-lua54 'yes'
-use_experimental_fxv2_oal 'yes'
+dependencies {
+	'ox_lib'
+}
+
+ox_libs {
+    'locale',
+    'math'
+}

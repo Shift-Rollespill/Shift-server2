@@ -6,13 +6,13 @@ return {
     starterItems = { -- Character starting items
         { name = 'phone', amount = 1 },
         { name = 'id_card', amount = 1, metadata = function(source)
-                assert(GetResourceState('qbx_idcard') == 'started', 'qbx_idcard resource not found. Required to give an id_card as a starting item')
-                return exports.qbx_idcard:GetMetaLicense(source, {'id_card'})
+                assert(GetResourceState('shift_idcard') == 'started', 'qbx_idcard resource not found. Required to give an id_card as a starting item')
+                return exports.shift_idcard:GetMetaLicense(source, {'id_card'})
             end
         },
         { name = 'driver_license', amount = 1, metadata = function(source)
-                assert(GetResourceState('qbx_idcard') == 'started', 'qbx_idcard resource not found. Required to give an id_card as a starting item')
-                return exports.qbx_idcard:GetMetaLicense(source, {'driver_license'})
+                assert(GetResourceState('shift_idcard') == 'started', 'qbx_idcard resource not found. Required to give an id_card as a starting item')
+                return exports.shift_idcard:GetMetaLicense(source, {'driver_license'})
             end
         },
     }

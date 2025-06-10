@@ -1,123 +1,206 @@
 return {
-    minimumCops = 0,
-    notEnoughCopsNotify = true,
+
+    -- 🔎 Looking for more high quality scripts?
+    -- 🛒 Shop Now: https://lationscripts.com
+    -- 💬 Join Discord: https://discord.gg/9EbY4nM5uu
+    -- 😢 How dare you leave this option false?!
+    YouFoundTheBestScripts = false,
+
+    ----------------------------------------------
+    --        🛠️ Setup the basics below
+    ----------------------------------------------
+
+    setup = {
+        -- Use only if needed, directed by support or know what you're doing
+        -- Notice: enabling debug features will significantly increase resmon
+        -- And should always be disabled in production
+        debug = false,
+        -- Set your interaction system below
+        -- Available options are: 'ox_target', 'qb-target', 'interact' & 'custom'
+        -- 'custom' needs to be added to client/functions.lua
+        interact = 'ox_target',
+        -- Set your notification system below
+        -- Available options are: 'ox_lib', 'esx', 'qb', 'okok', 'sd-notify', 'wasabi_notify', 'mythic_notify' & 'custom'
+        -- 'custom' needs to be added to client/functions.lua
+        notify = 'ox_lib',
+        -- Set your progress bar system below
+        -- Available options are: 'ox_lib', 'qbcore' & 'custom'
+        -- 'custom' needs to be added to client/functions.lua
+        -- Any custom progress bar must also support animations
+        progress = 'ox_lib',
+        -- Do you want to be notified via server console if an update is available?
+        -- True if yes, false if no
+        version = false,
+        -- Once a store robbery has succesfully started a cooldown begins
+        -- This is per-player and not a global cooldown (cooldown is in seconds)
+        cooldown = 1200,
+        -- By default, the player-based cooldowns are overridden by this global cooldown
+        -- This will prevent robberies at all stores by any player until the cooldown expires
+        -- If you prefer a more flexible player-based cooldown option, just disable global
+        -- The duration variable here is also in seconds like above
+        global = { enable = true, duration = 600 }
+    },
+
+    ----------------------------------------------
+    --        👮 Setup police options
+    ----------------------------------------------
+
+    police = {
+        -- How many police must be online in order to start a robbery?
+        count = 0,
+        -- Add your police job(s) below
+        jobs = { 'police', 'sheriff' },
+        -- Set your dispatch system
+        -- Available options: 'cd_dispatch', 'ps-dispatch', 'qs-dispatch'
+        -- 'core_dispatch', 'rcore_dispatch', aty_dispatch', 'op-dispatch',
+        -- 'origen_police', 'emergencydispatch' & 'custom' option
+        dispatch = 'ps-dispatch',
+        -- Risk is a feature you can enable that will increase the players
+        -- Reward payout based on the number of police online during the robbery!
+        -- Do you want to enable the risk feature?
+        risk = true,
+        -- If risk = true, percent is how much the reward payout increases
+        -- In percentage for EVERY cop online. If percent = 10 and there are
+        -- 3 police online, the reward payout will increase 30%
+        percent = 20
+    },
+
+    ----------------------------------------------
+    --        🏪 Setup register robbery
+    ----------------------------------------------
+
     registers = {
-        [1] = {coords = vec3(-706.08, -915.42, 19.21), robbed = false, time = 0, safeKey = 1, camId = 1},
-        [2] = {coords = vec3(-706.16, -913.5, 19.21), robbed = false, time = 0, safeKey = 1, camId = 1},
-        [3] = {coords = vec3(24.47, -1344.99, 29.49), robbed = false, time = 0, safeKey = 2, camId = 3},
-        [4] = {coords = vec3(24.45, -1347.37, 29.49), robbed = false, time = 0, safeKey = 2, camId = 3},
-        [5] = {coords = vec3(-47.24, -1757.65, 29.53), robbed = false, time = 0, safeKey = 3, camId = 5},
-        [6] = {coords = vec3(-48.58, -1759.21, 29.59), robbed = false, time = 0, safeKey = 3, camId = 5},
-        [7] = {coords = vec3(1165.05, -324.49, 69.2), robbed = false, time = 0, safeKey = 4, camId = 7},
-        [8] = {coords = vec3(1164.7, -322.58, 69.2), robbed = false, time = 0, safeKey = 4, camId = 7},
-        [9] = {coords = vec3(373.14, 328.62, 103.56), robbed = false, time = 0, safeKey = 5, camId = 9},
-        [10] = {coords = vec3(372.57, 326.42, 103.56), robbed = false, time = 0, safeKey = 5, camId = 9},
-        [11] = {coords = vec3(-1818.9, 792.9, 138.08), robbed = false, time = 0, safeKey = 6, camId = 11},
-        [12] = {coords = vec3(-1820.17, 794.28, 138.08), robbed = false, time = 0, safeKey = 6, camId = 11},
-        [13] = {coords = vec3(2554.86, 381.21, 108.62), robbed = false, time = 0, safeKey = 7, camId = 13},
-        [14] = {coords = vec3(2557.23, 381.23, 108.62), robbed = false, time = 0, safeKey = 7, camId = 13},
-        [15] = {coords = vec3(2676.02, 3280.52, 55.24), robbed = false, time = 0, safeKey = 8, camId = 15},
-        [16] = {coords = vec3(2678.07, 3279.39, 55.24), robbed = false, time = 0, safeKey = 8, camId = 15},
-        [17] = {coords = vec3(1958.96, 3741.98, 32.34), robbed = false, time = 0, safeKey = 9, camId = 17},
-        [18] = {coords = vec3(1960.13, 3740.0, 32.34), robbed = false, time = 0, safeKey = 9, camId = 17},
-        [19] = {coords = vec3(549.42, 2669.06, 42.15), robbed = false, time = 0, safeKey = 10, camId = 19},
-        [20] = {coords = vec3(549.05, 2671.39, 42.15), robbed = false, time = 0, safeKey = 10, camId = 19},
-        [21] = {coords = vec3(1728.86, 6417.26, 35.03), robbed = false, time = 0, safeKey = 11, camId = 21},
-        [22] = {coords = vec3(1727.85, 6415.14, 35.03), robbed = false, time = 0, safeKey = 11, camId = 21},
-        [23] = {coords = vec3(1696.67, 4924.37, 42.06), robbed = false, time = 0, safeKey = 12, camId = 23},
-        [24] = {coords = vec3(1698.28, 4923.32, 42.06), robbed = false, time = 0, safeKey = 12, camId = 23},
-        [25] = {coords = vec3(-3244.56, 1000.14, 12.83), robbed = false, time = 0, safeKey = 13, camId = 25},
-        [26] = {coords = vec3(-3242.24, 999.98, 12.83), robbed = false, time = 0, safeKey = 13, camId = 25},
-        [27] = {coords = vec3(-3041.14, 583.87, 7.9), robbed = false, time = 0, safeKey = 14, camId = 27},
-        [28] = {coords = vec3(-3038.92, 584.5, 7.9), robbed = false, time = 0, safeKey = 14, camId = 27},
-        [29] = {coords = vec3(-1222.03, -908.32, 12.32), robbed = false, time = 0, safeKey = 16, camId = 29},
-        [30] = {coords = vec3(-1486.26, -378.0, 40.16), robbed = false, time = 0, safeKey = 17, camId = 30},
-        [31] = {coords = vec3(1134.15, -982.53, 46.41), robbed = false, time = 0, safeKey = 18, camId = 31},
-        [32] = {coords = vec3(1165.9, 2710.81, 38.15), robbed = false, time = 0, safeKey = 19, camId = 32},
-        [33] = {coords = vec3(-2966.46, 390.89, 15.04), robbed = false, time = 0, safeKey = 21, camId = 33},
+        -- Set the required item name below needed to rob a cash register
+        item = 'lockpick',
+        -- Customize the minigame (skillcheck) difficulty below
+        minigame = {
+            -- Set the skillcheck difficulty levels below
+            -- You can set 'easy', 'medium' or 'hard' in any order
+            -- And in any amount/quantity - Learn more about the skillcheck
+            -- Here: https://overextended.dev/ox_lib/Modules/Interface/Client/skillcheck
+            difficulty = { 'easy', 'medium', 'medium', 'hard', 'easy','easy', },
+            -- The 'inputs' are the keys that will be used for the skillcheck
+            -- Minigame and can be set to any key or keys of your choice
+            inputs = { 'W', 'A', 'S', 'D' }
+        },
+        -- After a successful register robbery, what item(s) do you want to reward?
+        -- { item = 'some_item', min = 1, max = 1, chance = 100, metadata = { ['key'] = value } }
+        -- The metadata table is optional
+        -- The 'item' can also be an account, such as 'cash' or 'bank'
+        reward = {
+            { item = 'cash', min = 5750, max = 10250, chance = 100 },
+            -- { item = 'markedbills', min = 1, max = 1, chance = 100, metadata = { ['worth'] = math.random(750, 1250) } }
+            -- Add or remove items as you wish following the same format
+        },
+        -- If a player fails to successfully lockpick the register
+        -- There is a chance that their lockpick will break. In percentage,
+        -- What chance do you want their lockpick to break? To never break, set 0
+        -- To break every time, set 100
+        breakChance = 70,
+        -- After a player succesfully robs a register, there is this "noteChance" they
+        -- "Find" the safe's PIN "under the register" and can skip the computer hacking
+        -- Step if found. In percentage, what chance do they have to find this note?
+        noteChance = 10
+    },
 
+    ----------------------------------------------
+    --        🖥️ Setup computer hacking
+    ----------------------------------------------
 
-        -- Gabz MLOs
-        --[[[1] = {coords = vec3(-706.08, -915.42, 19.21), robbed = false, time = 0, safeKey = 1, camId = 1},
-        [2] = {coords = vec3(-706.16, -913.5, 19.21), robbed = false, time = 0, safeKey = 1, camId = 1},
-        [3] = {coords = vec3(24.47, -1344.99, 29.49), robbed = false, time = 0, safeKey = 2, camId = 3},
-        [4] = {coords = vec3(24.45, -1347.37, 29.49), robbed = false, time = 0, safeKey = 2, camId = 3},
-        [5] = {coords = vec3(-47.24, -1757.65, 29.53), robbed = false, time = 0, safeKey = 3, camId = 5},
-        [6] = {coords = vec3(-48.58, -1759.21, 29.59), robbed = false, time = 0, safeKey = 3, camId = 5},
-        [7] = {coords = vec3(1165.05, -324.49, 69.2), robbed = false, time = 0, safeKey = 4, camId = 7},
-        [8] = {coords = vec3(1164.7, -322.58, 69.2), robbed = false, time = 0, safeKey = 4, camId = 7},
-        [9] = {coords = vec3(373.14, 328.62, 103.56), robbed = false, time = 0, safeKey = 5, camId = 9},
-        [10] = {coords = vec3(372.57, 326.42, 103.56), robbed = false, time = 0, safeKey = 5, camId = 9},
-        [11] = {coords = vec3(-1818.9, 792.9, 138.08), robbed = false, time = 0, safeKey = 6, camId = 11},
-        [12] = {coords = vec3(-1820.17, 794.28, 138.08), robbed = false, time = 0, safeKey = 6, camId = 11},
-        [13] = {coords = vec3(2554.86, 381.21, 108.62), robbed = false, time = 0, safeKey = 7, camId = 13},
-        [14] = {coords = vec3(2557.23, 381.23, 108.62), robbed = false, time = 0, safeKey = 7, camId = 13},
-        [15] = {coords = vec3(2676.02, 3280.52, 55.24), robbed = false, time = 0, safeKey = 8, camId = 15},
-        [16] = {coords = vec3(2678.07, 3279.39, 55.24), robbed = false, time = 0, safeKey = 8, camId = 15},
-        [17] = {coords = vec3(1958.96, 3741.98, 32.34), robbed = false, time = 0, safeKey = 9, camId = 17},
-        [18] = {coords = vec3(1960.13, 3740.0, 32.34), robbed = false, time = 0, safeKey = 9, camId = 17},
-        [19] = {coords = vec3(549.42, 2669.06, 42.15), robbed = false, time = 0, safeKey = 10, camId = 19},
-        [20] = {coords = vec3(549.05, 2671.39, 42.15), robbed = false, time = 0, safeKey = 10, camId = 19},
-        [21] = {coords = vec3(1728.86, 6417.26, 35.03), robbed = false, time = 0, safeKey = 11, camId = 21},
-        [22] = {coords = vec3(1727.85, 6415.14, 35.03), robbed = false, time = 0, safeKey = 11, camId = 21},
-        [23] = {coords = vec3(1696.67, 4924.37, 42.06), robbed = false, time = 0, safeKey = 12, camId = 23},
-        [24] = {coords = vec3(1698.28, 4923.32, 42.06), robbed = false, time = 0, safeKey = 12, camId = 23},
-        [25] = {coords = vec3(-3244.56, 1000.14, 12.83), robbed = false, time = 0, safeKey = 13, camId = 25},
-        [26] = {coords = vec3(-3242.24, 999.98, 12.83), robbed = false, time = 0, safeKey = 13, camId = 25},
-        [27] = {coords = vec3(-3041.14, 583.87, 7.9), robbed = false, time = 0, safeKey = 14, camId = 27},
-        [28] = {coords = vec3(-3038.92, 584.5, 7.9), robbed = false, time = 0, safeKey = 14, camId = 27},
-        [29] = {coords = vec3(160.52, 6641.74, 31.6), robbed = false, time = 0, safeKey = 15, camId = 29},
-        [30] = {coords = vec3(162.16, 6643.22, 31.6), robbed = false, time = 0, safeKey = 15, camId = 29},
-        [31] = {coords = vec3(-1222.03, -908.32, 12.32), robbed = false, time = 0, safeKey = 16, camId = 31},
-        [32] = {coords = vec3(-1486.26, -378.0, 40.16), robbed = false, time = 0, safeKey = 17, camId = 32},
-        [33] = {coords = vec3(1134.15, -982.53, 46.41), robbed = false, time = 0, safeKey = 18, camId = 33},
-        [34] = {coords = vec3(1165.9, 2710.81, 38.15), robbed = false, time = 0, safeKey = 19, camId = 34},
-        [35] = {coords = vec3(-161.07, 6321.23, 31.5), robbed = false, time = 0, safeKey = 20, camId = 35},
-        [36] = {coords = vec3(-2966.46, 390.89, 15.04), robbed = false, time = 0, safeKey = 21, camId = 36},]]--
-   },
+    computers = {
+        -- When a player is attempting to hack the computer how many
+        -- Attempts do you want to allow? By default, after 3 failed attempts
+        -- The robbery will end and not proceed any further
+        maxAttempts = 3,
+        -- Do you want to enable the questionnaire hack? If true, this will replace
+        -- The skillcheck hack with a series of questions the player must answer correctly
+        questionnaire = true,
+        -- Customize the minigame (skillcheck) difficulty below
+        minigame = {
+            -- Set the skillcheck difficulty levels below
+            -- You can set 'easy', 'medium' or 'hard' in any order
+            -- And in any amount/quantity - Learn more about the skillcheck
+            -- Here: https://overextended.dev/ox_lib/Modules/Interface/Client/skillcheck
+            difficulty = { 'easy', 'medium', 'medium', 'hard', 'medium','easy', },
+            -- The 'inputs' are the keys that will be used for the skillcheck
+            -- Minigame and can be set to any key or keys of your choice
+            inputs = { 'W', 'A', 'S', 'D' }
+        },
+    },
+
+    ----------------------------------------------
+    --        🔐 Setup safe robbery
+    ----------------------------------------------
 
     safes = {
-        [1] = {coords = vec3(-709.74, -904.15, 19.21), type = "keypad", robbed = false, camId = 2},
-        [2] = {coords = vec3(31.19, -1339.27, 29.5), type = "keypad", robbed = false, camId = 4},
-        [3] = {coords = vec3(28.15, -1339.23, 29.5), type = "keypad", robbed = false, camId = 6},
-        [4] = {coords = vec3(1159.46, -314.05, 69.2), type = "keypad", robbed = false, camId = 8},
-        [5] = {coords = vec3(378.11, 333.36, 103.57), type = "keypad", robbed = false, camId = 10},
-        [6] = {coords = vec3(-1829.27, 798.76, 138.19), type = "keypad", robbed = false, camId = 12},
-        [7] = {coords = vec3(2549.33, 384.88, 108.62), type = "keypad", robbed = false, camId = 14},
-        [8] = {coords = vec3(2672.69, 3286.63, 55.24), type = "keypad", robbed = false, camId = 16},
-        [9] = {coords = vec3(1959.21, 3748.83, 32.34), type = "keypad", robbed = false, camId = 18},
-        [10] = {coords = vec3(546.56, 2662.8, 42.16), type = "keypad", robbed = false, camId = 20},
-        [11] = {coords = vec3(1734.74, 6420.83, 35.04), type = "keypad", robbed = false, camId = 22},
-        [12] = {coords = vec3(1707.9, 4920.49, 42.06), type = "keypad", robbed = false, camId = 24},
-        [13] = {coords = vec3(-3250.09, 1004.46, 12.83), type = "keypad", robbed = false, camId = 26},
-        [14] = {coords = vec3(-3047.88, 585.64, 7.91), type = "keypad", robbed = false, camId = 28},
-        [15] = {coords = vec3(-1220.85, -916.05, 11.329), type = "padlock", robbed = false, camId = 31},
-        [16] = {coords = vec3(-1478.94, -375.5, 39.16), type = "padlock", robbed = false, camId = 32},
-        [17] = {coords = vec3(1126.77, -980.1, 45.41), type = "padlock", robbed = false, camId = 33},
-        [18] = {coords = vec3(1169.31, 2717.79, 37.15), type = "padlock", robbed = false, camId = 34},
-        [19] = {coords = vec3(-2959.64, 387.08, 14.04), type = "padlock", robbed = false, camId = 36},
+        -- When a player is attempting to hack the safe (inputting the PIN) how
+        -- Many attempts do you want to allow? By default, after 3 failed attempts
+        -- The robbery will end and not proceed (they will not be rewarded)
+        maxAttempts = 3,
+        -- After a successful register robbery, what item(s) do you want to reward?
+        -- { item = 'some_item', min = 1, max = 1, chance = 100, metadata = { ['key'] = value } }
+        -- The metadata table is optional
+        -- The 'item' can also be an account, such as 'cash' or 'bank'
+        reward = {
+            { item = 'cash', min = 7000, max = 15000, chance = 100 },
+            -- { item = 'markedbills', min = 1, max = 1, chance = 100, metadata = { ['worth'] = math.random(2000, 7000) } }
+            -- Add or remove items as you wish following the same format
+        },
+    },
 
-        -- Gabz MLOs
-        --[[[1] = {coords = vec3(-709.74, -904.15, 19.21), type = "keypad", robbed = false, camId = 2},
-        [2] = {coords = vec3(31.19, -1339.27, 29.5), type = "keypad", robbed = false, camId = 4},
-        [3] = {coords = vec3(-43.43, -1748.3, 29.42), type = "keypad", robbed = false, camId = 6},
-        [4] = {coords = vec3(1159.46, -314.05, 69.2), type = "keypad", robbed = false, camId = 8},
-        [5] = {coords = vec3(381.06, 332.62, 103.57), type = "keypad", robbed = false, camId = 10},
-        [6] = {coords = vec3(-1829.27, 798.76, 138.19), type = "keypad", robbed = false, camId = 12},
-        [7] = {coords = vec3(2549.4, 387.85, 108.62), type = "keypad", robbed = false, camId = 14},
-        [8] = {coords = vec3(2672.69, 3286.63, 55.24), type = "keypad", robbed = false, camId = 16},
-        [9] = {coords = vec3(1961.84, 3750.26, 32.34), type = "keypad", robbed = false, camId = 18},
-        [10] = {coords = vec3(543.77, 2662.53, 42.16), type = "keypad", robbed = false, camId = 20},
-        [11] = {coords = vec3(1737.45, 6419.45, 35.04), type = "keypad", robbed = false, camId = 22},
-        [12] = {coords = vec3(1707.9, 4920.49, 42.06), type = "keypad", robbed = false, camId = 24},
-        [13] = {coords = vec3(-3249.72, 1007.37, 12.83), type = "keypad", robbed = false, camId = 26},
-        [14] = {coords = vec3(-3048.55, 588.52, 7.91), type = "keypad", robbed = false, camId = 28},
-        [15] = {coords = vec3(170.95, 6642.54, 31.7), type = "keypad", robbed = false, camId = 30},
-        [16] = {coords = vec3(-1220.85, -916.05, 11.329), type = "padlock", robbed = false, camId = 31},
-        [17] = {coords = vec3(-1478.94, -375.5, 39.16), type = "padlock", robbed = false, camId = 32},
-        [18] = {coords = vec3(1126.77, -980.1, 45.41), type = "padlock", robbed = false, camId = 33},
-        [19] = {coords = vec3(1169.31, 2717.79, 37.15), type = "padlock", robbed = false, camId = 34},
-        [20] = {coords = vec3(-168.4, 6318.71, 30.59), type = "padlock", robbed = false, camId = 35},
-        [21] = {coords = vec3(-2959.64, 387.08, 14.04), type = "padlock", robbed = false, camId = 36},]]--
+    ----------------------------------------------
+    --     ❓ Setup optional questionnaire
+    ----------------------------------------------
+
+    questionnaire = {
+        questions = {
+            [1] = {
+                type = 'input',
+                label = 'Question #1',
+                description = 'What is a PSU?',
+                icon = 'fas fa-bolt',
+                required = true
+            },
+            [2] = {
+                type = 'input',
+                label = 'Question #2',
+                description = 'What does "HTTPS" stand for?',
+                icon = 'fas fa-lock',
+                required = true
+            },
+            [3] = {
+                type = 'input',
+                label = 'Question #3',
+                description = 'What is a GPU?',
+                icon = 'fas fa-desktop',
+                required = true
+            },
+            [4] = {
+                type = 'select',
+                label = 'Question #4',
+                description = 'What does CTRL + A do?',
+                icon = 'fas fa-keyboard',
+                required = true,
+                options = {
+                    { value = 1, label = 'Copy text' },
+                    { value = 2, label = 'Paste text' },
+                    { value = 3, label = 'Select all' },
+                    { value = 4, label = 'Print page' },
+                }
+            },
+            -- Add more questions here, following the same format as above
+            -- Be sure to increment the numbers correctly, [5], [6], etc
+        },
+        -- All the answers to the above questions must be placed here
+        -- Put the answers in the same order the questions are above
+        -- The answer to question [3] above should be [3] here as well
+        -- Note: answers to type = 'select' should be the value numer
+        answers = {
+            [1] = 'power supply unit',
+            [2] = 'hypertext transfer protocol secure',
+            [3] = 'graphics processing unit',
+            [4] = 3
+        }
     }
+
 }

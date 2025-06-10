@@ -85,9 +85,9 @@ AddEventHandler('onResourceStart', function(resourceName)
 end)
 
 exports.ox_inventory:displayMetadata({
-    firstname = 'Firstname',
-    lastname = 'Lastname',
-    nationality = 'Nationality',
-    birthdate = 'Birthdate',
+    firstname = 'Navn',
+    lastname = 'Errernavn',
+    nationality = 'nasjonalitet',
+    birthdate = 'Bursdag',
     citizenid = 'eID'
 })

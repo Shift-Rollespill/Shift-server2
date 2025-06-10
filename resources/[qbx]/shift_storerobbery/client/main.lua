@@ -1,278 +1,290 @@
-local config = require 'config.client'
-local sharedConfig = require 'config.shared'
-local isUsingAdvanced
-local openingRegister
-local currentCombination
+-- Initialize config(s)
+local sh_config = require 'config.shared'
+local cl_config = require 'config.client'
+local icons = require 'config.icons'
 
-local function startLockpick(bool)
-    SetNuiFocus(bool, bool)
-    SendNUIMessage({
-        action = "ui",
-        toggle = bool,
-    })
-    SetCursorLocation(0.5, 0.2)
-end
+-- Initialize variables to track active locations
+local activeRegister, activeComputer, activeSafe = false, false, false
 
-local function openingRegisterHandler(lockpickTime)
-    openingRegister = true
-    lib.playAnim(cache.ped, 'veh@break_in@0h@p_m_one@', 'low_force_entry_ds', 3.0, 3.0, -1, 16, 0, false, false, false)
-    CreateThread(function()
-        while openingRegister do
-            lib.playAnim(cache.ped, 'veh@break_in@0h@p_m_one@', 'low_force_entry_ds', 3.0, 3.0, -1, 16, 0, false, false, false)
-            Wait(2000)
-            lockpickTime = lockpickTime - 2000
-            TriggerServerEvent('qbx_storerobbery:server:registerOpened', false)
-            TriggerServerEvent('hud:server:GainStress', math.random(1, 3))
-            if lockpickTime <= 0 then
-                openingRegister = false
-                StopAnimTask(cache.ped, 'veh@break_in@0h@p_m_one@', 'low_force_entry_ds', 1.0)
-            end
-        end
-    end)
-end
+-- Initialize variables to store code & pin
+local safePin
 
-local function safeAnim()
-    lib.requestAnimDict('amb@prop_human_bum_bin@idle_b')
-    TaskPlayAnim(cache.ped, 'amb@prop_human_bum_bin@idle_b', 'idle_d', 8.0, 8.0, -1, 50, 0, false, false, false)
-    Wait(2500)
-    TaskPlayAnim(cache.ped, 'amb@prop_human_bum_bin@idle_b', 'exit', 8.0, 8.0, -1, 50, 0, false, false, false)
-    RemoveAnimDict('amb@prop_human_bum_bin@idle_b')
-end
+-- Initialize variables to track failed attempts
+local wrongPIN, failedHack = 0, 0
 
-local function checkInteractStatus(register)
-    if sharedConfig.registers[register].robbed then
-        return false
-    end
+-- Initialize table to build questionnaire if applicable
+local questionData = {}
 
-    local leoCount = lib.callback.await('qbx_storerobbery:server:leoCount', false)
-    if leoCount > sharedConfig.minimumCops then
-        return true
-    end
-
-    return false
-end
-
-local function alertPolice()
-    local hours = GetClockHours()
-    local chance = config.policeAlertChance
-
-    if qbx.isWearingGloves() or hours >= 1 and hours <= 6 then
-        chance = config.policeNightAlertChance
-    end
-
-    if math.random() <= chance then
-        TriggerServerEvent('police:server:policeAlert')
-    end
-end
-
-local function dropFingerprint()
-    if qbx.isWearingGloves() then return end
-    if config.fingerprintChance > math.random(0, 100) then
-        local coords = GetEntityCoords(cache.ped)
-        TriggerServerEvent('evidence:server:CreateFingerDrop', coords)
-    end
-end
-
-RegisterNetEvent('qbx_storerobbery:client:initRegisterAttempt', function(isAdvanced)
-    isUsingAdvanced = isAdvanced
-    startLockpick(true)
-end)
-
-RegisterNetEvent('qbx_storerobbery:client:initSafeAttempt', function(closestSafeIndex, combination)
-    currentCombination = combination
-    if sharedConfig.safes[closestSafeIndex].type == 'keypad' then
-        SendNUIMessage({
-            action = 'openKeypad',
-        })
-        SetNuiFocus(true, true)
-    else
-        TriggerEvent('SafeCracker:StartMinigame', currentCombination)
-    end
-end)
-
-RegisterNetEvent('SafeCracker:EndMinigame', function(hasWon)
-    if hasWon then
-        TriggerServerEvent('qbx_storerobbery:server:safeCracked')
-        safeAnim()
-    else
-        TriggerServerEvent('qbx_storerobbery:server:failedSafeCracking')
-    end
-end)
-
-RegisterNetEvent('qbx_storerobbery:client:updatedRobbables', function(registers, safes)
-    sharedConfig.registers = registers
-    sharedConfig.safes = safes
-end)
-
-lib.callback.register('qbx_storerobbery:client:getAlertChance', function()
-    local chance = config.policeAlertChance
-    if GetClockHours() >= 1 and GetClockHours() <= 6 then
-        chance = config.policeNightAlertChance
-    end
-    return chance
-end)
-
-RegisterNUICallback('success', function(_, cb)
-    startLockpick(false)
-    openingRegisterHandler(config.openRegisterTime)
-    alertPolice()
-    if lib.progressBar({
-        duration = config.openRegisterTime,
-        label = locale('text.emptying_the_register'),
-        useWhileDead = false,
-        canCancel = true,
-        disable = {
-            move = true,
-            car = true,
-            mouse = false,
-            combat = true
+-- Build the input dialog for questionnaire if applicable
+if sh_config.computers.questionnaire then
+    for _, question in ipairs(sh_config.questionnaire.questions) do
+        questionData[#questionData + 1] = {
+            type = question.type,
+            label = question.label,
+            description = question.description,
+            icon = question.icon,
+            required = question.required
         }
-    }) then -- if completed
-        openingRegister = false
-        TriggerServerEvent('qbx_storerobbery:server:registerOpened', true)
-    else -- if canceled
-        openingRegister = false
-        TriggerServerEvent('qbx_storerobbery:server:registerCanceled')
-        exports.qbx_core:Notify(locale('error.process_canceled'), 'error')
-    end
-    cb('ok')
-end)
-
-RegisterNUICallback('fail', function(_, cb)
-    startLockpick(false)
-    dropFingerprint()
-    alertPolice()
-    TriggerServerEvent('qbx_storerobbery:server:registerFailed', isUsingAdvanced)
-    cb('ok')
-end)
-
-RegisterNUICallback('exit', function(_, cb)
-    startLockpick(false)
-    TriggerServerEvent('qbx_storerobbery:server:registerExited')
-    cb('ok')
-end)
-
-RegisterNUICallback('padLockClose', function(_, cb)
-    SetNuiFocus(false, false)
-    TriggerServerEvent('qbx_storerobbery:server:failedSafeCracking')
-    cb('ok')
-end)
-
-RegisterNUICallback('combinationFail', function(_, cb)
-    local soundId = GetSoundId()
-    PlaySound(soundId, 'Place_Prop_Fail', 'DLC_Dmod_Prop_Editor_Sounds', false, 0, true)
-    ReleaseSoundId(soundId)
-    cb('ok')
-end)
-
-RegisterNUICallback('tryCombination', function(data, cb)
-    SetNuiFocus(false, false)
-    if tonumber(data.combination) == currentCombination then
-        TriggerServerEvent('qbx_storerobbery:server:safeCracked')
-        SendNUIMessage({
-            action = "closeKeypad",
-            error = false
-        })
-        safeAnim()
-    else
-        TriggerServerEvent('qbx_storerobbery:server:failedSafeCracking')
-        SendNUIMessage({
-            action = "closeKeypad",
-            error = true
-        })
-    end
-    cb('ok')
-end)
-
-local function createRegisters()
-    CreateThread(function()
-        for k, v in pairs(sharedConfig.registers) do
-            exports.ox_target:addBoxZone({
-                coords = v.coords,
-                size = vec3(1.5, 1.5, 1.5),
-                rotation = 0.0,
-                debug = config.debugPoly,
-                options = {
-                    {
-                        name = k..'_register',
-                        icon = 'cash-register',
-                        label = 'Open Register',
-                        canInteract = function()
-                            return checkInteractStatus(k)
-                        end,
-                        serverEvent = 'qbx_storerobbery:server:checkStatus',
-                    }
-                }
-            })
+        if question.type == 'select' then
+            questionData[#questionData].options = question.options
         end
-    end)
+    end
 end
 
-AddEventHandler('onClientResourceStart', function(resource)
-    if resource ~= cache.resource then return end
-    createRegisters()
-end)
-
--- Update so that the target doesnt show also
-CreateThread(function()
-    local hasShownText
-    while true do
-        local coords = GetEntityCoords(cache.ped)
-        local time = 800
-        local nearby = false
-        for i = 1, #sharedConfig.registers do
-            if #(coords - sharedConfig.registers[i].coords) <= 1.4 and sharedConfig.registers[i].robbed then
-                time = 0
-                nearby = true
-                if config.useDrawText then
-                    if not hasShownText then
-                        hasShownText = true
-                        lib.showTextUI(locale('text.register_empty'), {position = 'left-center'})
-                        exports['qbx-core']:DrawText()
-                    end
-                else
-                    qbx.drawText3d({text = locale('text.register_empty'), coords = sharedConfig.registers[i].coords})
-                end
+-- Used to check if the answers submitted are correct
+--- @param answers table
+local function AreAnswersCorrect(answers)
+    for question, answer in ipairs(sh_config.questionnaire.answers) do
+        local submitted_answer = answers[question]
+        if sh_config.questionnaire.questions[question].type == 'select' then
+            if tonumber(submitted_answer) ~= answer then
+                return false
+            end
+        else
+            if string.lower(submitted_answer) ~= string.lower(answer) then
+                return false
             end
         end
-        if not nearby and hasShownText then
-            hasShownText = false
-            lib.hideTextUI()
-        end
-        Wait(time)
     end
-end)
+    return true
+end
 
-CreateThread(function()
-    local hasShownText
-    while true do
-        local coords = GetEntityCoords(cache.ped)
-        local time = 800
-        local nearby = false
-        local text
-        for i = 1, #sharedConfig.safes do
-            if #(coords - sharedConfig.safes[i].coords) <= 1.4 then
-                time = 0
-                nearby = true
-                if sharedConfig.safes[i].robbed then
-                    text = locale('text.safe_opened')
-                else
-                    text = locale('text.try_combination')
-                    if IsControlJustPressed(0, 38) then
-                        TriggerServerEvent('qbx_storerobbery:server:trySafe')
-                    end
-                end
-                if config.useDrawText then
-                    if not hasShownText then
-                        hasShownText = true
-                        lib.showTextUI(text, {position = 'left-center'})
-                    end
-                else
-                    qbx.drawText3d({text = text, coords = sharedConfig.safes[i].coords})
-                end
+-- Function to start the initial robbery process
+local function InitiateRegisterRobbery()
+    local canStart = lib.callback.await('lation_247robbery:StartRobbery', false)
+    if not canStart then activeRegister = false return end
+    local dict, anim = cl_config.anims.lockpick.dict, cl_config.anims.lockpick.clip
+    lib.requestAnimDict(dict)
+    while not HasAnimDictLoaded(dict) do Wait(0) end
+    TaskPlayAnim(cache.ped, dict, anim, 8.0, 8.0, -1, 51, 1.0, false, false, false)
+    local skillcheck = Minigame(sh_config.registers.minigame)
+    ClearPedTasks(cache.ped)
+    if not skillcheck then
+        TriggerServerEvent('lation_247robbery:DoesLockpickBreak')
+        activeRegister = false
+        return
+    end
+    local coords = GetEntityCoords(cache.ped)
+    local data = {
+        coords = coords,
+        street = GetStreetNameFromHashKey(GetStreetNameAtCoord(coords.x, coords.y, coords.z))
+    }
+    PoliceDispatch(data)
+    if ProgressBar(cl_config.anims.register) then
+        local codeChance = math.random(100)
+        if codeChance <= sh_config.registers.noteChance then
+            local generatedCode = math.random(1111, 9999)
+            if safePin then safePin = nil end
+            safePin = generatedCode
+            local note = lib.alertDialog({
+                header = locale('alerts.note.header'),
+                content = locale('alerts.note.content', safePin),
+                centered = true,
+                cancel = false,
+            })
+            if note == 'confirm' then
+                activeSafe = true
+                TriggerServerEvent('lation_247robbery:CompleteRegisterRobbery')
             end
+        else
+            activeComputer = true
+            TriggerServerEvent('lation_247robbery:CompleteRegisterRobbery')
         end
-        if not nearby and hasShownText then hasShownText = false lib.hideTextUI() end
-        Wait(time)
+    else
+        activeRegister = false
+        ShowNotification(locale('notify.cancel-rob'), 'error')
+    end
+end
+
+-- Function to handle hacking the computer if required
+local function InitiateComputerHack()
+    activeComputer = false -- Deactive target
+    if failedHack >= sh_config.computers.maxAttempts then
+        activeRegister = false
+        activeComputer = false
+        failedHack = 0
+        ShowNotification(locale('notify.failed-limit'), 'error')
+        TriggerServerEvent('lation_247robbery:FailedRobbery')
+        return
+    end
+    local dict, anim = cl_config.anims.hackPC.dict, cl_config.anims.hackPC.clip
+    lib.requestAnimDict(dict)
+    while not HasAnimDictLoaded(dict) do Wait(0) end
+    TaskPlayAnim(cache.ped, dict, anim, 8.0, 8.0, -1, 1, 1, false, false, false)
+    if sh_config.computers.questionnaire then
+        local questions = lib.inputDialog(locale('inputs.questions.header'), questionData)
+        if not questions then
+            activeComputer = true
+            ClearPedTasks(cache.ped)
+            return
+        end
+        if AreAnswersCorrect(questions) then
+            failedHack = 0
+            ClearPedTasks(cache.ped)
+            local generatedCode = math.random(1111, 9999)
+            if safePin then safePin = nil end
+            safePin = generatedCode
+            lib.alertDialog({
+                header = locale('alerts.hack.header'),
+                content = locale('alerts.hack.content', safePin),
+                centered = true,
+                cancel = false
+            })
+            activeSafe = true
+        else
+            ClearPedTasks(cache.ped)
+            activeComputer = true
+            failedHack = failedHack + 1
+            ShowNotification(locale('notify.failed-hack'), 'error')
+        end
+    else
+        local skillcheck = Minigame(sh_config.computers.minigame)
+        if not skillcheck then
+            ClearPedTasks(cache.ped)
+            activeComputer = true
+            failedHack = failedHack + 1
+            ShowNotification(locale('notify.failed-hack'), 'error')
+            return
+        end
+        failedHack = 0
+        ClearPedTasks(cache.ped)
+        local generatedCode = math.random(1111, 9999)
+        if safePin then safePin = nil end
+        safePin = generatedCode
+        lib.alertDialog({
+            header = locale('alerts.hack.header'),
+            content = locale('alerts.hack.content', safePin),
+            centered = true,
+            cancel = false
+        })
+        activeSafe = true
+    end
+end
+
+-- Function to handle the safe robbery
+local function InitiateSafeRobbery()
+    activeSafe = false
+    if wrongPIN >= sh_config.safes.maxAttempts then
+        activeRegister = false
+        activeSafe = false
+        wrongPIN = 0
+        ShowNotification(locale('notify.failed-limit'), 'error')
+        TriggerServerEvent('lation_247robbery:FailedRobbery')
+        return
+    end
+    local inputCode = lib.inputDialog(locale('inputs.safe.header'), {
+        {
+            type = 'input',
+            label = locale('inputs.safe.label'),
+            description = locale('inputs.safe.desc'),
+            placeholder = locale('inputs.safe.placeholder'),
+            icon = icons.safe_pin,
+            required = true
+        }
+    })
+    if not inputCode then activeSafe = true return end
+    local convertedCode = tonumber(inputCode[1])
+    if convertedCode ~= safePin then
+        wrongPIN = wrongPIN + 1
+        activeSafe = true
+        ShowNotification(locale('notify.wrong-pin'), 'error')
+    elseif convertedCode == safePin then
+        activeSafe = false
+        wrongPIN = 0
+        if ProgressBar(cl_config.anims.safe) then
+            activeRegister = false
+            TriggerServerEvent('lation_247robbery:CompleteSafeRobbery')
+            safePin = nil
+        else
+            activeSafe = true
+        end
+    end
+end
+
+-- Create interactions
+AddEventHandler('lation_247robbery:onPlayerLoaded', function()
+    local gabz = GetResourceState('cfx-gabz-247') == 'started'
+    local fm = GetResourceState('cfx-fm-supermarkets') == 'started'
+    local coords = gabz and require 'data.gabz' or fm and require 'data.fmshop' or require 'data.default'
+    for key, coord in pairs(coords.registers) do
+        local data = {
+            name = 'cash_register' ..key,
+            coords = coord,
+            radius = 0.35,
+            debug = sh_config.setup.debug,
+            options = {
+                {
+                    label = locale('target.register'),
+                    icon = icons.register,
+                    iconColor = icons.register_color,
+                    canInteract = function()
+                        if not activeRegister then
+                            return true
+                        end
+                        return false
+                    end,
+                    action = function()
+                        activeRegister = true
+                        InitiateRegisterRobbery()
+                    end,
+                    onSelect = function()
+                        activeRegister = true
+                        InitiateRegisterRobbery()
+                    end,
+                    distance = 2
+                }
+            }
+        }
+        AddCircleZone(data)
+    end
+    for key, coord in pairs(coords.computers) do
+        local data = {
+            name = 'computer' ..key,
+            coords = coord,
+            radius = 0.35,
+            debug = sh_config.setup.debug,
+            options = {
+                {
+                    label = locale('target.computer'),
+                    icon = icons.computer,
+                    iconColor = icons.computer_color,
+                    canInteract = function()
+                        if activeComputer then
+                            return true
+                        end
+                        return false
+                    end,
+                    action = InitiateComputerHack,
+                    onSelect = InitiateComputerHack,
+                    distance = 2
+                }
+            }
+        }
+        AddCircleZone(data)
+    end
+    for key, coord in pairs(coords.safes) do
+        local data = {
+            name = 'safe' ..key,
+            coords = coord,
+            radius = 0.45,
+            debug = sh_config.setup.debug,
+            options = {
+                {
+                    label = locale('target.safe'),
+                    icon = icons.safe,
+                    iconColor = icons.safe_color,
+                    canInteract = function()
+                        if activeSafe then
+                            return true
+                        end
+                        return false
+                    end,
+                    action = InitiateSafeRobbery,
+                    onSelect = InitiateSafeRobbery,
+                    distance = 2
+                }
+            }
+        }
+        AddCircleZone(data)
     end
 end)

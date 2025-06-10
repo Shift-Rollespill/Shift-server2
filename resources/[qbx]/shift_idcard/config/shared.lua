@@ -3,7 +3,7 @@ return {
     idCardSettings = {
         closeKey = 'Backspace',
         autoClose = {
-            status = false, -- or true
+            status = true, -- or true
             time = 3000
         }
     },

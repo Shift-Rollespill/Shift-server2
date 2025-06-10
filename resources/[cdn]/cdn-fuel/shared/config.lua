@@ -230,17 +230,17 @@ Config.AirAndWaterVehicleFueling = {
         [1] = {
             ['PolyZone'] = {
                 ['coords'] = {
-                    vector2(439.96, -973.0),
-                    vector2(458.09, -973.04),
-                    vector2(458.26, -989.47),
-                    vector2(439.58, -989.94),
+                    vector2(475.54, -975.19),
+                    vector2(488.77, -975.83),
+                    vector2(488.31, -990.8),
+                    vector2(473.35, -991.18),
                 },
                 ['minmax'] = {
                     ['min'] = 40,
                     ['max'] = 50.0
                 },
             },
-            ['draw_text'] = "[G] Refuel Helicopter",
+            ['draw_text'] = "[G] Fyll drivstoff",
             ['type'] = 'air',
             ['whitelist'] = {
                 ['enabled'] = true,
@@ -251,7 +251,7 @@ Config.AirAndWaterVehicleFueling = {
             },
             ['prop'] = {
                 ['model'] = 'prop_gas_pump_1d',
-                ['coords'] = vector4(442.08, -977.15, 42.69, 269.52),
+                ['coords'] = vector4(473.58, -981.35, 40.01, 267.88),
             }
         },
         -- Pillbox Hospital
@@ -272,7 +272,7 @@ Config.AirAndWaterVehicleFueling = {
                     ['max'] = 78.50
                 },
             },
-            ['draw_text'] = "[G] Refuel Helicopter",
+            ['draw_text'] = "[G] Fyll drivstoff",
             ['type'] = 'air',
             ['whitelist'] = {
                 ['enabled'] = true,
@@ -300,7 +300,7 @@ Config.AirAndWaterVehicleFueling = {
                     ['max'] = 50.50
                 },
             },
-            ['draw_text'] = "[G] Refuel Helicopter",
+            ['draw_text'] = "[G] Fyll drivstoff",
             ['type'] = 'air',
             ['whitelist'] = {
                 ['enabled'] = true,
@@ -328,7 +328,7 @@ Config.AirAndWaterVehicleFueling = {
                     ['max'] = 19.50
                 },
             },
-            ['draw_text'] = "[G] Refuel Aircraft",
+            ['draw_text'] = "[G] Fyll flyet",
             ['type'] = 'air',
             ['whitelist'] = {
                 ['enabled'] = false,
@@ -356,7 +356,7 @@ Config.AirAndWaterVehicleFueling = {
                     ['max'] = 19.50
                 },
             },
-            ['draw_text'] = "[G] Refuel Aircraft",
+            ['draw_text'] = "[G] Fyll flyet",
             ['type'] = 'air',
             ['whitelist'] = {
                 ['enabled'] = false,
@@ -384,7 +384,7 @@ Config.AirAndWaterVehicleFueling = {
                     ['max'] = 10.50
                 },
             },
-            ['draw_text'] = "[G] Refuel Aircraft",
+            ['draw_text'] = "[G] Fyll flyet",
             ['type'] = 'air',
             ['whitelist'] = {
                 ['enabled'] = false,
@@ -412,7 +412,7 @@ Config.AirAndWaterVehicleFueling = {
                     ['max'] = 10.50
                 },
             },
-            ['draw_text'] = "[G] Refuel Aircraft",
+            ['draw_text'] = "[G] Fyll flyet",
             ['type'] = 'air',
             ['whitelist'] = {
                 ['enabled'] = false,
@@ -468,7 +468,7 @@ Config.AirAndWaterVehicleFueling = {
                     ['max'] = 37.50
                 },
             },
-            ['draw_text'] = "[G] Refuel Aircraft",
+            ['draw_text'] = "[G] Fyll flyet",
             ['type'] = 'air',
             ['whitelist'] = {
                 ['enabled'] = true,
@@ -496,7 +496,7 @@ Config.AirAndWaterVehicleFueling = {
                     ['max'] = 37.50
                 },
             },
-            ['draw_text'] = "[G] Refuel Aircraft",
+            ['draw_text'] = "[G] Fyll flyet",
             ['type'] = 'air',
             ['whitelist'] = {
                 ['enabled'] = true,
@@ -524,7 +524,7 @@ Config.AirAndWaterVehicleFueling = {
                     ['max'] = 47.50
                 },
             },
-            ['draw_text'] = "[G] Refuel Aircraft",
+            ['draw_text'] = "[G] Fyll flyet",
             ['type'] = 'air',
             ['whitelist'] = {
                 ['enabled'] = false,
@@ -584,7 +584,7 @@ Config.AirAndWaterVehicleFueling = {
                     ['max'] = 42.50
                 },
             },
-            ['draw_text'] = "[G] Refuel Helicopter",
+            ['draw_text'] = "[G] Fyll drivstoff",
             ['type'] = 'air',
             ['whitelist'] = {
                 ['enabled'] = true,
@@ -616,7 +616,7 @@ Config.AirAndWaterVehicleFueling = {
                     ['max'] = 10.50
                 },
             },
-            ['draw_text'] = "[G] Refuel Helicopter",
+            ['draw_text'] = "[G] Fyll drivstoff",
             ['type'] = 'air',
             ['whitelist'] = {
                 ['enabled'] = false,
@@ -644,7 +644,7 @@ Config.AirAndWaterVehicleFueling = {
                     ['max'] = 18.50
                 },
             },
-            ['draw_text'] = "[G] Refuel Helicopter",
+            ['draw_text'] = "[G] Fyll drivstoff",
             ['type'] = 'air',
             ['whitelist'] = {
                 ['enabled'] = false,
@@ -672,7 +672,7 @@ Config.AirAndWaterVehicleFueling = {
                     ['max'] = 18.50
                 },
             },
-            ['draw_text'] = "[G] Refuel Helicopter",
+            ['draw_text'] = "[G] Fyll drivstoff",
             ['type'] = 'air',
             ['whitelist'] = {
                 ['enabled'] = false,
@@ -700,7 +700,7 @@ Config.AirAndWaterVehicleFueling = {
                     ['max'] = 47.50
                 },
             },
-            ['draw_text'] = "[G] Refuel Helicopter",
+            ['draw_text'] = "[G] Fyll drivstoff",
             ['type'] = 'air',
             ['whitelist'] = {
                 ['enabled'] = false,
@@ -729,7 +729,7 @@ Config.AirAndWaterVehicleFueling = {
                     ['max'] = 47.50
                 },
             },
-            ['draw_text'] = "[G] Refuel Aircraft",
+            ['draw_text'] = "[G] Fyll flyet",
             ['type'] = 'air',
             ['whitelist'] = {
                 ['enabled'] = false,
@@ -762,7 +762,7 @@ Config.AirAndWaterVehicleFueling = {
         --             ['max'] = 38.67
         --         },
         --     },
-        --     ['draw_text'] = "[G] Refuel Aircraft",
+        --     ['draw_text'] = "[G] Fyll flyet",
         --     ['type'] = 'air',
         --     ['whitelist'] = {
         --         ['enabled'] = false,

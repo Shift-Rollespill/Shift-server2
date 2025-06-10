@@ -14,7 +14,7 @@ Config.Music = {
 
 Config.Commands = {
     ['logout'] = {
-        use = false,
+        use = true,
         commandName = 'logout',
     },
     ['setcharacterslots'] = {
