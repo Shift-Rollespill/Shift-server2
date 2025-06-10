@@ -418,6 +418,38 @@ return {
             },
         },
 	},
+    ['mechanic3'] = {
+        label = 'Rex Diner & Auto',
+        type = 'hayes',
+		defaultDuty = true,
+		offDutyPay = false,
+		grades = {
+            [0] = {
+                name = 'Lærling',
+                payment = 1575
+            },
+			[1] = {
+                name = 'Mekaniker',
+                payment = 2250
+            },
+			[2] = {
+                name = 'Erfaren mekaniker',
+                payment = 2800
+            },
+			[4] = {
+                name = 'Daglig leder',
+                isboss = true,
+                bankAuth = true,
+                payment = 3600
+            },
+			[5] = {
+                name = 'Eier',
+				isboss = true,
+                bankAuth = true,
+                payment = 4000
+            },
+        },
+	},
     ['judge'] = {
         label = 'Honorary',
         defaultDuty = true,
