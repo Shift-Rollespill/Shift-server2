@@ -33,3 +33,21 @@ end
 ConfigIdentity.Bars = function(state)
     Cinematics.Show(state)
 end
+
+ConfigIdentity.PlayerRegistered = function(data, cb)
+    local src = source
+    local ped = PlayerPedId()
+    local PlayerData = QBCore.Functions.GetPlayerData()
+    data.charIndex = ConfigIdentity.GetAwaitingID()
+    Identity.RegisterNewPlayer(data, function(received)
+        Entity.Vars['currentID'] = received.id
+        ConfigIdentity.ShowAnim(data.firstname..' '..data.lastname, data.gender, function()
+            Client.BlackScreen(false, true)
+            TriggerEvent('ZSX_Multicharacter:Listener:CharacterCreated', data)
+            cb(true)
+            Identity.AwaitingID = false
+            TriggerServerEvent("ps-housing:server:createNewApartment", "Opium Nights")
+            TriggerServerEvent('ZSX_Multicharacter:newproperty')
+        end, true)
+    end)
+end

@@ -297,7 +297,7 @@ lib.callback.register('qbx_admin:server:spawnVehicle', function(source, model)
         warp = true,
     })
 
-    exports.qbx_vehiclekeys:GiveKeys(source, vehicle)
+    exports.shift_vehiclekeys:GiveKeys(source, vehicle)
     return netId
 end)
 
