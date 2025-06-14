@@ -275,7 +275,7 @@ RegisterNetEvent("police_lobby:client:showReportList", function(contextOptions)
 
     lib.registerContext({
         id = "police_reports_context",
-        title = "Klagerapporter",
+        title = "Anmeldelser",
         options = contextOptions
     })
 

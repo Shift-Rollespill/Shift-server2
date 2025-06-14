@@ -134,3 +134,18 @@ elseif FrameworkSelected == 'ESX' then
         },
     })
 end
+
+RegisterNetEvent('ZSX_Multicharacter:newproperty')
+AddEventHandler('ZSX_Multicharacter:newproperty', function(aptLabel)
+    local src = source
+    local Player = QBCore.Functions.GetPlayer(src)
+    if Player then
+        local insideMeta = Player.PlayerData.metadata["inside"]
+        if insideMeta.property_id ~= nil then
+            local property_id = insideMeta.property_id
+            TriggerEvent('ps-housing:server:enterProperty', tostring(property_id))
+        end
+    else
+        print("Error: Player not found for source " .. tostring(src))
+    end
+end)
