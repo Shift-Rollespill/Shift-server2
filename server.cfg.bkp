@@ -99,7 +99,8 @@ ensure [rahe]
 ensure [jg]
 ensure [utility]
 ensure [fluffymods]
-ensure [movement]
+ensure [17mov]
+ensure [lunar]
 
 
 

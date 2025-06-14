@@ -219,8 +219,8 @@ return {
 		{ name = 'kq_tow_rope', price = 2800},
 		{ name = 'kq_winch', price = 3200},
 		{ name = 'trowel', price = 100},
-		{ name = 'fertilizer', price = 159},
-		{ name = 'water_can', price = 64},
+		{ name = 'fertilizer', price = 129},
+		{ name = 'water_can', price = 79},
 		{ name = 'drill', price = 2990},
 		}, locations = {
 			vec3(2748.0, 3473.0, 55.67),

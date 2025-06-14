@@ -2992,5 +2992,136 @@ return {
         close = true,
         description = "Your Description",
         client = {image = 'lawyerpass.png'}
+    }, 
+    -- lunar
+    
+    ['coke_bag'] = {
+        label = 'Pose med kokain',
+        description = "10 gram kokain",
+        weight = 10,
+        stack = true
     },
+    
+    ['coke'] = {
+        label = 'Kokain',
+        description = "Rent kokain",
+        weight = 1,
+        stack = true
+    },
+    
+    ['coke_leaf'] = {
+        label = 'Kokablad',
+        weight = 1,
+        stack = true
+    },
+    
+    ['empty_bag'] = {
+        label = 'Tom pose',
+        description = "Kanskje nyttig for å pakke ting?",
+        weight = 1,
+        stack = true
+    },
+    
+    ['fertilizer'] = {
+        label = 'Gjødsel',
+        description = "God plantegjødsel",
+        weight = 500,
+        stack = true
+    },
+    
+    ['ammonia'] = {
+        label = 'Ammoniakk',
+        weight = 100,
+        stack = true
+    },
+    
+    ['chemicals'] = {
+        label = 'Kjemikalier',
+        weight = 100,
+        stack = true
+    },
+    
+    ['meth_bag'] = {
+        label = 'Pose med metamfetamin',
+        description = "10 gram metamfetamin",
+        weight = 10,
+        stack = true
+    },
+    
+    ['meth'] = {
+        label = 'Metamfetamin',
+        description = "Ren metamfetamin",
+        weight = 1,
+        stack = true
+    },
+    
+    ['weed_bag'] = {
+        label = 'Pose med marihuana',
+        description = "10 gram marihuana",
+        weight = 10,
+        stack = true
+    },
+    
+    ['weed_seed'] = {
+        label = 'Marihuanafrø',
+        description = "Frø til marihuanaplante",
+        weight = 5,
+        stack = true
+    },
+    
+    ['weed'] = {
+        label = 'Marihuana',
+        description = "Marihuana",
+        weight = 1,
+        stack = true
+    },
+    
+    ['weed_joint'] = {
+        label = 'Marihuanarøyk',
+        weight = 1,
+        stack = true
+    },
+    
+    ['weed_papers'] = {
+        label = 'Rullepapir',
+        weight = 1,
+        stack = true
+    },
+    
+    ['trowel'] = {
+        label = 'Håndspade',
+        weight = 200,
+        stack = true
+    },
+    
+    ['water_can'] = {
+        label = 'Vannkanne',
+        weight = 1000,
+        stack = true
+    },
+    
+    ['plastic_bag'] = {
+        label = 'Plastpose',
+        weight = 1,
+        stack = true
+    },
+    
+    ['meth_table'] = {
+        label = 'Metamfetaminskrivebord',
+        weight = 5000,
+        stack = false
+    },
+    
+    ['poppy_plant'] = {
+        label = 'Valmueplante',
+        weight = 100,
+        stack = true
+    },
+    
+    ['heroin_bag'] = {
+        label = 'Pose med heroin',
+        weight = 10,
+        stack = true
+    },
+    
 }
