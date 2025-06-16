@@ -1,7 +1,7 @@
 local QBCore = exports['qb-core']:GetCoreObject() 
 
 Config = {}
-
+Config.DebugMode = true
 Config.Framework = 'qb-core'    -- your framework name here
 Config.Inventory = 'ox'         -- your inventory script here 'qb' - for 'qb-inventory' | 'ox' - for'ox_inventory'
 Config.Target = 'ox'            -- your target script name here 'qb' - for 'qb-target' | 'ox' - for 'ox_target' | 'interact' for world interaction
@@ -9,14 +9,20 @@ Config.Target = 'ox'            -- your target script name here 'qb' - for 'qb-t
 Config.startingped = vector4(-1085.95, -1267.83, 5.77, 210.99)
 Config.MaxErrors       = 6
 Config.SpeedMultiplier =  3.6
+Config.PlateText = "PRØVE" -- Skilttekst for oppkjøringskjøretøy
 
 Config.SpeedLimits = {
 	residence = 85,
 	town      = 85,
-	freeway   = 115
+	freeway   = 125
 }
 
-Config.Vehicles = 'sultan'
+Config.VehicleByLicense = {
+    b = 'blista',         -- Bil
+    a = 'bati',           -- Motorsykkel
+    d = 'bus'             -- Buss
+}
+
 Config.FuelScript = 'cdn-fuel'
 Config.TestCost = 10000 
 
@@ -120,7 +126,7 @@ Config.CheckPoints = {
 			setCurrentZoneType('freeway')
 
 			--DrawMissionText('hway_time', Config.SpeedLimits['freeway'], 2500)
-			QBCore.Functions.Notify('Nå starter motorveidelen av oppkjøringen, fartgrensen er 110 km/t', "success", 3500)
+			QBCore.Functions.Notify('Nå starter motorveidelen av oppkjøringen, fartgrensen er 120 km/t', "success", 3500)
 			PlaySound(-1, 'RACE_PLACED', 'HUD_AWARDS', false, 0, true)
 			FreezeEntityPosition(vehicle, true)
 			Citizen.Wait(3000)

@@ -70,6 +70,7 @@ ensure ox_lib
 ensure qbx_core
 ensure ox_target
 ensure [ox]
+ensure ms-itemclothes
 ensure wasabi_bridge
 ensure [qbx]
 ensure [standalone]
@@ -100,6 +101,7 @@ ensure [jg]
 ensure [utility]
 ensure [fluffymods]
 ensure [17mov]
+ensure lunar_bridge
 ensure [lunar]
 
 

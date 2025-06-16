@@ -1,5 +1,13 @@
 local QBCore = exports['qb-core']:GetCoreObject()
 
+function table.contains(tbl, val)
+    for _, v in pairs(tbl) do
+        if v == val then return true end
+    end
+    return false
+end
+
+
 AddEventHandler('onResourceStart', function(resource)
     if resource ~= GetCurrentResourceName() then return end
 
@@ -133,3 +141,58 @@ RegisterServerEvent("police_lobby:getInterviews", function()
         TriggerClientEvent("police_lobby:client:showInterviews", src, options)
     end)
 end)
+
+-- === Kjøp av lisens: Førerkort / ID-kort / Våpenlisens ===
+RegisterServerEvent('police_lobby:buyLicense', function(itemType, paymentMethod)
+    local src = source
+    local Player = QBCore.Functions.GetPlayer(src)
+    if not Player then return end
+
+    local itemLabels = Config.LicenseLabels
+    local prices = Config.LicensePrices
+    local allowedMethods = Config.AllowedPaymentMethods
+
+    if not itemLabels[itemType] or not prices[itemType] then
+        print("[buyLicense] ❌ Ugyldig lisens forespurt:", itemType)
+        return
+    end
+
+    if not paymentMethod or not table.contains(allowedMethods, paymentMethod) then
+        print("[buyLicense] ❌ Ugyldig betalingsmetode:", paymentMethod)
+        return
+    end
+
+    -- 🔎 Har spilleren allerede lisensen?
+    local count = exports.ox_inventory:Search(src, 'count', itemType)
+    if count > 0 then
+        TriggerClientEvent('ox_lib:notify', src, {
+            title = "Lisenser",
+            description = ("Du har allerede %s."):format(itemLabels[itemType]),
+            type = "error"
+        })
+        return
+    end
+
+    local price = prices[itemType]
+    local currentBalance = Player.Functions.GetMoney(paymentMethod)
+
+    if currentBalance < price then
+        TriggerClientEvent('ox_lib:notify', src, {
+            title = "Lisenser",
+            description = ("Du har ikke nok penger (%s kr kreves)."):format(price, paymentMethod),
+            type = "error"
+        })
+        return
+    end
+
+    -- 💰 Trekk penger og legg til lisens
+    Player.Functions.RemoveMoney(paymentMethod, price, "license-purchase")
+    exports.ox_inventory:AddItem(src, itemType, 1)
+
+    TriggerClientEvent('ox_lib:notify', src, {
+        title = "Lisenser",
+        description = ("Du kjøpte %s for %s kr."):format(itemLabels[itemType], price, paymentMethod),
+        type = "success"
+    })
+end)
+

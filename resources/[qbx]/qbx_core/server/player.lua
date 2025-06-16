@@ -643,8 +643,12 @@ function CheckPlayerData(source, playerData)
     }
     playerData.metadata.licences = playerData.metadata.licences or {
         id = true,
-        driver = true,
+        teori = false,
+        A = false,
+        B = false,
+        D = false,
         weapon = false,
+        Heli = false
     }
     playerData.metadata.inside = playerData.metadata.inside or {
         house = nil,

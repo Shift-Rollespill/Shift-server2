@@ -122,6 +122,7 @@ function InitializeCharacter(gender, onSubmit, onCancel)
         end
         Framework.CachePed()
         TriggerServerEvent("illenium-appearance:server:ResetRoutingBucket")
+        TriggerEvent("ms-itemclothes:illeniumCharCreated")
     end, config)
 end
 

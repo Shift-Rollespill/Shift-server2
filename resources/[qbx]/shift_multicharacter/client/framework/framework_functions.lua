@@ -89,9 +89,11 @@ Framework.OpenSkinMenu = function(gender)
         exports['illenium-appearance']:startPlayerCustomization(function (skin)
             if skin then
                 TriggerServerEvent('ZSX_Multicharacter:Save:Appereance', skin)
+                TriggerEvent("ms-itemclothes:illeniumCharCreated")
             else
                 local data = exports['illenium-appearance']:getPedAppearance(PlayerPedId())
                 TriggerServerEvent('ZSX_Multicharacter:Save:Appereance', data)
+                TriggerEvent("ms-itemclothes:illeniumCharCreated")
             end
             if UserInterfaceActive then
                 exports[ZSX_UI]:HideUI(false)

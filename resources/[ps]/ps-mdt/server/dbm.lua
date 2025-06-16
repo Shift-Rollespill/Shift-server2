@@ -108,10 +108,13 @@ function GetPlayerLicenses(identifier)
                 return metadata["licences"]
             else
                 return {
-                    ['driver'] = false,
-                    ['business'] = false,
+                    ['A'] = false,
+                    ['B'] = false,
+                    ['D'] = false,
+                    ['Heli'] = false,
+                    ['Teori'] = false,
                     ['weapon'] = false,
-                    ['pilot'] = false
+                    ['id'] = false,
                 }
             end
         end
@@ -149,10 +152,13 @@ function UpdateAllLicenses(identifier, incomingLicenses)
         result = json.decode(result)
 
         result.licences = result.licences or {
-            ['driver'] = false,
-            ['business'] = false,
+            ['A'] = false,
+            ['B'] = false,
+            ['D'] = false,
+            ['Heli'] = false,
+            ['Teori'] = false,
             ['weapon'] = false,
-            ['pilot'] = false
+            ['id'] = false,
         }
 
         for k, _ in pairs(incomingLicenses) do

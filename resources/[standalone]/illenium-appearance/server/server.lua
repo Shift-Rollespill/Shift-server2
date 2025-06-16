@@ -174,6 +174,7 @@ RegisterServerEvent("illenium-appearance:server:chargeCustomer", function(shopTy
     local src = source
     local money = getMoneyForShop(shopType)
     if Framework.RemoveMoney(src, "cash", money) then
+        TriggerClientEvent("ms-itemclothes:illeniumOnShopExit", src, shopType)
         lib.notify(src, {
             title = _L("purchase.store.success.title"),
             description = string.format(_L("purchase.store.success.description"), money, shopType),

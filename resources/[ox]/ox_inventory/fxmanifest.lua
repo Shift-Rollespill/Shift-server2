@@ -33,15 +33,17 @@ client_script 'init.lua'
 ui_page 'web/build/index.html'
 
 files {
-    'client.lua',
-    'server.lua',
-    'locales/*.json',
-    'web/build/index.html',
-    'web/build/assets/*.js',
-    'web/build/assets/*.css',
-    'web/images/*.png',
-    'modules/**/shared.lua',
-    'modules/**/client.lua',
-    'modules/bridge/**/client.lua',
-    'data/*.lua',
+	"client.lua",
+	"server.lua",
+	"locales/*.json",
+	"web/build/index.html",
+	"web/build/assets/*.js",
+	"web/build/assets/*.css",
+	"web/build/assets/*.svg",
+	"web/build/assets/*.png",
+	"web/images/*.png",
+	"modules/**/shared.lua",
+	"modules/**/client.lua",
+	"modules/bridge/**/client.lua",
+	"data/*.lua",
 }

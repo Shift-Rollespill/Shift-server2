@@ -2243,106 +2243,6 @@ return {
         server = {export = 'shift_evidence.microfibercloth'},
         allowArmed = true,
     },
-    
-    ['topdress'] = {
-		label 		= 'Top Dress',
-		description = 'YOUR_DESCRIPTION',
-		weight 		= 100,
-		stack 		= true,
-		close 		= true,
-		client = {
-			anim = { dict = 'clothingshirt', clip = 'try_shirt_positive_d', flag = 51 },
-			usetime = 1200,
-		}
-	},
-  ['jacket'] = {
-		label 		= 'Jacket',
-		description = 'YOUR_DESCRIPTION',
-		weight 		= 100,
-		stack 		= true,
-		close 		= true,
-		client = {
-			anim = { dict = 'clothingshirt', clip = 'try_shirt_positive_d', flag = 51 },
-			usetime = 1200,
-		}
-	},
-  ['trousers'] = {
-		label 		= 'Trousers',
-		description = 'YOUR_DESCRIPTION',
-		weight 		= 100,
-		stack 		= true,
-		close 		= true,
-		client = {
-			anim = { dict = 're@construction', clip = 'out_of_breath', flag = 51 },
-			usetime = 1200,
-		}
-	},
-  ['shoes'] = {
-		label 		= 'Shoes',
-		description = 'YOUR_DESCRIPTION',
-		weight 		= 100,
-		stack 		= true,
-		close 		= true,
-		client = {
-			anim = { dict = 'random@domestic', clip = 'pickup_low', flag = 0 },
-			usetime = 1200,
-		}
-	},
-  ['hat'] = {
-		label 		= 'Hat',
-		description = 'YOUR_DESCRIPTION',
-		weight 		= 100,
-		stack 		= true,
-		close 		= true,
-		client = {
-			anim = { dict = 'missheist_agency2ahelmet', clip = 'take_off_helmet_stand', flag = 51 },
-			usetime = 1200,
-		}
-	},
-  ['glasses'] = {
-		label 		= 'Glasses',
-		description = 'YOUR_DESCRIPTION',
-		weight 		= 100,
-		stack 		= true,
-		close 		= true,
-		client = {
-			anim = { dict = 'clothingspecs', clip = 'take_off', flag = 51 },
-			usetime = 1200,
-		}
-	},
-  ['earaccess'] = {
-		label 		= 'Ear Accessories',
-		description = 'YOUR_DESCRIPTION',
-		weight 		= 100,
-		stack 		= true,
-		close 		= true,
-		client = {
-			anim = { dict = 'mp_cp_stolen_tut', clip = 'b_think', flag = 51 },
-			usetime = 1200,
-		}
-	},
-  ['chain'] = {
-		label 		= 'Torso Accessories',
-		description = 'Torso Accessories',
-		weight 		= 100,
-		stack 		= true,
-		close 		= true,
-		client = {
-			anim = { dict = 'clothingtie', clip = 'try_tie_positive_a', flag = 51 },
-			usetime = 2500,
-		}
-	},
-  ['watch'] = {
-		label 		= 'Watch',
-		description = 'Watch',
-		weight 		= 100,
-		stack 		= true,
-		close 		= true,
-		client = {
-			anim = { dict = 'nmt_3_rcm-10', clip = 'cs_nigel_dual-10', flag = 51 },
-			usetime = 900,
-		}
-	},
 
     -- Jg mechanic Items
   ["engine_oil"] = {
@@ -3124,4 +3024,97 @@ return {
         stack = true
     },
     
+
+    -- MS Item clothes
+    ["mask"] = {
+		label = "Maske",
+        description = "",
+		weight = 100,
+		stack = false,
+	},
+
+	["decals"] = {
+		label = "Tilbehør",
+        description = "",
+		weight = 100,
+		stack = false,
+	},
+
+	["hat"] = {
+		label = "Hatt",
+        description = "",
+		weight = 100,
+		stack = false,
+	},
+
+	["earrings"] = {
+		label = "Øredobber",
+        description = "",
+		weight = 100,
+		stack = false,
+	},
+
+	["glasses"] = {
+		label = "Briller",
+        description = "",
+		weight = 100,
+		stack = false,
+	},
+
+	["chain"] = {
+		label = "Kjede",
+        description = "",
+		weight = 100,
+		stack = false,
+	},
+
+	["bodyarmor"] = {
+		label = "Vest",
+        description = "",
+		weight = 100,
+		stack = false,
+	},
+
+	["bracelet"] = {
+		label = "Armbond",
+        description = "",
+		weight = 100,
+		stack = false,
+	},
+
+	["watch"] = {
+		label = "Klokke",
+        description = "",
+		weight = 100,
+		stack = false,
+	},
+
+	["bag"] = {
+		label = "Bagg",
+        description = "",
+		weight = 100,
+		stack = false,
+	},
+
+	["pants"] = {
+		label = "Bukse",
+        description = "",
+		weight = 100,
+		stack = false,
+	},
+
+	["shoes"] = {
+		label = "Sko",
+        description = "",
+		weight = 100,
+		stack = false,
+	},
+
+	["upper_body"] = {
+		label = "Skjorte",
+        description = "",
+		weight = 100,
+		stack = false,
+	},
+
 }

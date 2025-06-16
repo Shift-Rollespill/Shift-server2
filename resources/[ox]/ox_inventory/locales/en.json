@@ -88,5 +88,9 @@
   "crafting_item": "Lager %s",
   "crafting_bench": "Håndverksbenk",
   "open_crafting_bench": "Åpne håndverksbemk",
-  "not_enough_durability": "%s har ikke nok holdbarhet"
+  "not_enough_durability": "%s har ikke nok holdbarhet",
+  "title_main_inventory": "Lommer",
+  "title_secondary_inventory": "bakken",
+  "title_hotslots": "Hotslots",
+  "description_hotslots": "Press the corresponding number on your keyboard to use a slot.",
 }

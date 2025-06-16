@@ -4,7 +4,7 @@ var tableauQuestion = [
           propositionB : "90 km/t",
           propositionC : "110 km/t",
           propositionD : "120 km/t",
-          reponse : "C"
+          reponse : "D"
 	},
 
 	  {   question : "Hva er fartsgrensen i byen: __ km/t",

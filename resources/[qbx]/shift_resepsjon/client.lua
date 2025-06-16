@@ -4,30 +4,130 @@ local currentPed = nil
 local openedFromPed = false
 local isMenuOpen = false
 
+--- Sørger for å stoppe kontrollfrys og kamera ved meny-lukk
 lib.onClose = function(id)
     isMenuOpen = false
-    closeCam() -- Valgfritt: kun hvis du vil at cam avsluttes også
+    closeCam()
+end
+
+--- Sjekker om spilleren har en lisens basert på metadata
+---@param licenseType string F.eks. 'weapon' eller 'id'
+---@return boolean
+function hasMetadataLicense(licenseType)
+    local playerData = QBCore.Functions.GetPlayerData()
+    local licences = playerData.metadata and playerData.metadata.licences
+    return licences and licences[licenseType] == true
 end
 
 
--- === Kontrollfrys-funksjon ===
+--- Håndterer lisenskjøp med alle nødvendige sjekker
+---@param itemType string Itemnavn i inventory
+---@param label string Visningsnavn
+function handleLicensePurchase(itemType, label)
+    local player = QBCore.Functions.GetPlayerData()
+    local licences = player.metadata and player.metadata.licences or {}
+    local itemExists = exports.ox_inventory:Search('slots', itemType)
+    local hasItem = itemExists and #itemExists > 0
+
+    -- ❌ Dobbel-ID-kort
+    if itemType == "id_card" and hasItem then
+        lib.notify({
+            title = "Lisenser",
+            description = "Du har allerede et ID-kort.",
+            type = "error"
+        })
+        isMenuOpen = false
+        closeCam()
+        return
+    end
+
+    -- ❌ Mangler metadata for våpenlisens
+    if itemType == "weapon_license" and licences.weapon ~= true then
+        lib.notify({
+            title = "Lisenser",
+            description = "Du mangler våpenlisens godkjent i systemet.",
+            type = "error"
+        })
+        isMenuOpen = false
+        closeCam()
+        return
+    end
+
+    -- 💵 Sjekk penger før dialog
+    local price = Config.LicensePrices[itemType]
+    local cash = player.money and player.money.cash or 0
+    local bank = player.money and player.money.bank or 0
+
+    if cash < price and bank < price then
+        lib.notify({
+            title = "Lisenser",
+            description = ("Du har ikke nok penger (%s kr kreves)."):format(price),
+            type = "error"
+        })
+        isMenuOpen = false
+        closeCam()
+        return
+    end
+
+    -- 💳 Velg betalingsmåte
+    local choice = lib.alertDialog({
+        header = 'Velg betalingsmåte',
+        content = 'Hvordan vil du betale?',
+        centered = true,
+        cancel = true,
+        labels = {
+            confirm = 'Kontanter',
+            cancel = 'Kort'
+        }
+    })
+
+    if not choice then
+        lib.notify({ title = 'Avbrutt', type = 'error' })
+        return
+    end
+
+    local confirmed = lib.alertDialog({
+        header = 'Bekreft kjøp',
+        content = ('Er du sikker på at du vil kjøpe %s?'):format(label),
+        centered = true,
+        cancel = true
+    })
+
+    if not confirmed then
+        lib.notify({ title = 'Kjøp avbrutt', type = 'error' })
+        return
+    end
+
+    -- 📤 Send til server
+    TriggerServerEvent('police_lobby:buyLicense', itemType, choice == 'confirm' and 'cash' or 'bank')
+
+    isMenuOpen = false
+    closeCam()
+end
+
+
+local freezeThread
+
 function freezePlayerControls()
-    CreateThread(function()
+    if freezeThread then return end
+    freezeThread = CreateThread(function()
         while isMenuOpen do
-            DisableControlAction(0, 1, true) -- Look left/right
-            DisableControlAction(0, 2, true) -- Look up/down
-            DisableControlAction(0, 30, true) -- Move left/right
-            DisableControlAction(0, 31, true) -- Move forward/back
-            DisableControlAction(0, 21, true) -- Sprint
-            DisableControlAction(0, 24, true) -- Attack
-            DisableControlAction(0, 25, true) -- Aim
-            DisableControlAction(0, 22, true) -- Jump
-            DisableControlAction(0, 44, true) -- Cover
-            DisableControlAction(0, 37, true) -- Select weapon
+            DisableControlAction(0, 1, true)
+            DisableControlAction(0, 2, true)
+            DisableControlAction(0, 30, true)
+            DisableControlAction(0, 31, true)
+            DisableControlAction(0, 21, true)
+            DisableControlAction(0, 24, true)
+            DisableControlAction(0, 25, true)
+            DisableControlAction(0, 22, true)
+            DisableControlAction(0, 44, true)
+            DisableControlAction(0, 37, true)
             Wait(0)
         end
+        freezeThread = nil
     end)
 end
+
 
 -- === Ped-spawn ===
 CreateThread(function()
@@ -153,6 +253,44 @@ function showLobbyMenu(data)
                     TriggerServerEvent("police_lobby:getInterviews")
                 end
             },
+            {
+                title = "Kjøp lisenser",
+                icon = "id-card",
+                onSelect = function()
+                    ---@type table[] Menyvalg alltid synlig
+                    local options = {
+                        {
+                            title = "Kjøp ID-kort",
+                            icon = "id-card",
+                            onSelect = function()
+                                handleLicensePurchase("id_card", "førerkortet")
+                            end
+                        },
+                        {
+                            title = "Kjøp Våpenlisens",
+                            icon = "gun",
+                            onSelect = function()
+                                handleLicensePurchase("weapon_license", "våpenlisens")
+                            end
+                        },
+                        {
+                            title = "Tilbake",
+                            icon = "arrow-left",
+                            onSelect = function()
+                                showLobbyMenu(data)
+                            end
+                        }
+                    }
+            
+                    lib.registerContext({
+                        id = "license_purchase_menu",
+                        title = "Lisenskontor",
+                        options = options
+                    })
+            
+                    lib.showContext("license_purchase_menu")
+                end
+            },                                                      
             {
                 title = "Tilkall betjent",
                 icon = "bell",
