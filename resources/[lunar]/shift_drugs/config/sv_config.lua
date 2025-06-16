@@ -19,7 +19,7 @@ Config.Weed = {
 	},
 	Gardener = {
 		Label = 'Gardener',
-		Coords = vector4(-1146.5197, -201.7171, 37.9796, 194.4409),
+		Coords = vector4(1875.84, 4978.38, 53.52, 167.15),
 		Blip = {
 			Text = 'Gardener',
 			Sprite  = 480,
@@ -235,7 +235,7 @@ Config.Meth = {
 	},
 	Chemist = {
 		Label = 'Chemist',
-		Coords = vector4(213.8155, -1835.3658, 27.5606, 322.3721),
+		Coords = vector4(497.36, -639.23, 25.04, 348.0),
 		Blip = {
 			Text = 'Chemist',
 			Sprite  = 480,
