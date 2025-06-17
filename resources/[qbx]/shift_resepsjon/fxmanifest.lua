@@ -1,8 +1,8 @@
 lua54("yes")
 fx_version 'cerulean'
 game 'gta5'
+description 'Politiresepsjon laget for shift'
 
-description 'Politilobby med PED, kamera og meny'
 
 shared_scripts { '@ox_lib/init.lua', 'config.lua' }
 client_scripts { 'client.lua' }

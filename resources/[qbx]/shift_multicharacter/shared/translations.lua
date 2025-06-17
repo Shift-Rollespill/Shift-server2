@@ -1,9 +1,10 @@
 Translations = {}
 Translations.InfoText = {
-    ['preparing_z_coords'] = 'Preparing safe coords',
-    ['preparing_heading'] = 'Preparing heading',
-    ['preparing_new_coords'] = 'Preparing new coords',
-    ['clothing_timer_text'] = 'Find a convenient place to dress your character.'
+    ['preparing_z_coords'] = 'Forbereder sikre koordinater',
+    ['preparing_heading'] = 'Forbereder retning',
+    ['preparing_new_coords'] = 'Forbereder nye koordinater',
+    ['clothing_timer_text'] = 'Finn et passende sted for å kle på karakteren din.'
+
 }
 
 --[[
