@@ -10,7 +10,7 @@ local function spawnDealers()
         local entity
 
         if spawnType == "none" then
-            print("🚫 Skipper spawning av " .. dealer.name)
+            -- print("🚫 Skipper spawning av " .. dealer.name)
         else
             lib.requestModel(model)
 
@@ -25,7 +25,7 @@ local function spawnDealers()
             end
 
             if entity and DoesEntityExist(entity) then
-                print("✅ Entity spawnet for: " .. dealer.name)
+                -- print("✅ Entity spawnet for: " .. dealer.name)
                 table.insert(pedDealers, {
                     entity = entity,
                     entityType = spawnType,
@@ -34,8 +34,8 @@ local function spawnDealers()
                     spawnCoords = dealer.spawnCoords,
                     key = dealer.key
                 })
-            else
-                print("❌ FEIL: Klarte ikke å spawne " .. dealer.name)
+            -- else
+            --     print("❌ FEIL: Klarte ikke å spawne " .. dealer.name)
             end
         end
     end
@@ -74,9 +74,6 @@ local function registerDealerTargets()
     end
 end
 
-
-
--- 🌐 Player loaded event
 RegisterNetEvent('QBCore:Client:OnPlayerLoaded', function()
     CreateThread(function()
         Wait(5000)
@@ -84,7 +81,6 @@ RegisterNetEvent('QBCore:Client:OnPlayerLoaded', function()
     end)
 end)
 
--- 🌐 Script startet etter at spilleren er logget inn
 CreateThread(function()
     Wait(5000)
     local Player = QBCore.Functions.GetPlayerData()
@@ -93,14 +89,12 @@ CreateThread(function()
     end
 end)
 
--- 📜 Åpner bilforhandler-meny
 RegisterNetEvent("custom:openDealerMenu", function(data)
     local spawnCoords = data.args.spawnCoords
     local dealerKey = data.args.dealerKey
     openDealerMenu(spawnCoords, dealerKey)
 end)
 
--- 📋 Viser meny for kjøretøy som matcher dealer
 function openDealerMenu(spawnCoords, dealerKey)
     local options = {}
     local Player = QBCore.Functions.GetPlayerData()
@@ -153,7 +147,7 @@ function buyVehicle(vehicle, spawnCoords)
 end
 
 RegisterNetEvent("custom:spawnPurchasedVehicle", function(model, plate, coords)
-    print("🚗 Spawner kjøretøy på:", coords.x, coords.y, coords.z, coords.w)
+    -- print("🚗 Spawner kjøretøy på:", coords.x, coords.y, coords.z, coords.w)
     lib.requestModel(model)
 
     local veh = CreateVehicle(joaat(model), coords.x, coords.y, coords.z, coords.w, true, false)

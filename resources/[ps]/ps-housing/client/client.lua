@@ -19,19 +19,27 @@ end)
 
 function InitialiseProperties(properties)
     if loaded then return end
+
     Debug("Initialising properties")
+
     PlayerData = QBCore.Functions.GetPlayerData()
 
+    -- Lag apartment-instansene
     for k, v in pairs(Config.Apartments) do
         ApartmentsTable[k] = Apartment:new(v)
     end
 
-	if not properties then
-    	properties = lib.callback.await('ps-housing:server:requestProperties')
-	end
-	
+    -- Hent properties hvis det ikke er sendt inn
+    if not properties then
+        properties = lib.callback.await('ps-housing:server:requestProperties')
+    end
+
+
+    -- Valider og bruk property-data
     for k, v in pairs(properties) do
-        createProperty(v.propertyData)
+        if type(v) == "table" and v.propertyData then
+            createProperty(v.propertyData)
+        end
     end
 
     TriggerEvent("ps-housing:client:initialisedProperties")
@@ -39,6 +47,7 @@ function InitialiseProperties(properties)
     Debug("Initialised properties")
     loaded = true
 end
+
 AddEventHandler("QBCore:Client:OnPlayerLoaded", InitialiseProperties)
 RegisterNetEvent('ps-housing:client:initialiseProperties', InitialiseProperties)
 

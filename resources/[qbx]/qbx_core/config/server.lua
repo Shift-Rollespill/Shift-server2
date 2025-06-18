@@ -7,7 +7,7 @@ return {
         ---@type Money
         moneyTypes = { cash = 500, bank = 5000, crypto = 0 }, -- type = startamount - Add or remove money types for your server (for ex. blackmoney = 0), remember once added it will not be removed from the database!
         dontAllowMinus = { 'cash', 'crypto' }, -- Money that is not allowed going in minus
-        paycheckTimeout = 10, -- The time in minutes that it will give the paycheck
+        paycheckTimeout = 40, -- The time in minutes that it will give the paycheck
         paycheckSociety = false -- If true paycheck will come from the society account that the player is employed at
     },
 
@@ -117,8 +117,28 @@ return {
     ---Paycheck function
     ---@param player Player Player object
     ---@param payment number Payment amount
-    sendPaycheck = function (player, payment)
-        player.Functions.AddMoney('bank', payment)
-        Notify(player.PlayerData.source, locale('info.received_paycheck', payment))
+    sendPaycheck = function(player, payment)
+        local citizenid = player.citizenid or (player.PlayerData and player.PlayerData.citizenid)
+        if not citizenid then
+            print('⚠️ [shift_lonn] Klarte ikke hente citizenid for spiller.')
+            return
+        end
+    
+        citizenid = string.upper(citizenid)
+    
+        local skatt = exports.shift_lonn:GetPlayerSkatt(citizenid)
+        local netto = math.floor(payment - (payment * (skatt / 100)))
+    
+        -- Legg til lønn
+        exports.shift_lonn:AddToPaycheck(citizenid, netto)
+    
+        -- Hent ny saldo
+        local saldo = exports.shift_lonn:GetPaycheck(citizenid)
+    
+        -- Din ønskede tekst:
+        local melding = ('Du fikk %s Kr, etter %.2f%% i skatt har du %s kr på lønningskontoret!'):format(payment, skatt, saldo)
+    
+        exports.qbx_core:Notify(player.PlayerData.source or player.source, melding, 'success', 15000)
     end,
+    
 }

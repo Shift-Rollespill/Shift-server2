@@ -1,9 +1,17 @@
-description 'chat management stuff'
+fx_version 'adamant'
+game 'gta5'
 
-ui_page 'html/index.html'
+author "MT"
+description 'MT-Chat Enhanced for qb-core'
+version '1.0.1'
 
-client_script 'cl_chat.lua'
-server_script 'sv_chat.lua'
+ui_page "html/index.html"
+
+client_script "cl_chat.lua"
+
+server_scripts {
+	'sv_chat.lua'
+}
 
 files {
     'html/index.html',
@@ -22,4 +30,4 @@ files {
     'html/vendor/fonts/LatoLight.woff2',
     'html/vendor/fonts/LatoBold.woff2',
     'html/vendor/fonts/LatoBold2.woff2',
-  }
+}

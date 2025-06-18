@@ -1,4 +1,6 @@
 @import url('https://use.fontawesome.com/releases/v5.6.3/css/all.css');
+/* import poppins from google font API */
+@import url('https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap');
 .color-0{color: #ffffff;}
 .color-1{color: #ff4444;}
 .color-2{color: #99cc00;}
@@ -7,11 +9,10 @@
 .color-5{color: #33b5e5;}
 .color-6{color: #aa66cc;}
 .color-8{color: #cc0000;}
-.color-9{color: #0099cc;}
-    src: url("../BarlowCondensed.ttf");
+.color-9{color: #cc0068;}
 
 * {
-  font-family: 'Arial', sans-serif;
+  font-family: 'Poppins', sans-serif !important;
   margin: 0;
   padding: 0;
   font-size: 0.9rem;
@@ -26,7 +27,7 @@ em {
 }
 
 #app {
-  font-family: 'Arial', sans-serif;
+  font-family: 'Poppins', sans-serif !important;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   color: white;
@@ -38,8 +39,10 @@ em {
   left: 15px;
   width: 32vw;
   height: 20vh;
+  border-radius: 1.5em;
   background-color: rgba(255, 255, 255, 0);
   top: 5vh;
+  -webkit-animation-duration: 2s;
 }
 
 .chat-messages {
@@ -50,35 +53,47 @@ em {
   display: flex;
   flex-flow: row;
   flex-wrap: wrap;
+  border-radius: 1.5em;
 }
 
 
 .chat-input {
   font-size: 0.9rem;
   position: absolute;
-  top: 22.7vh;
-  left: 16.5px;
-  width: 29.7vw;
+  top: 27vh;
+  left: 15px;
+  width: 28vw;
   box-sizing: border-box;
 }
 
+.chat-holder {
+  display: flex;
+}
+.chat-pill {
+  background-color: #101010;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  border-radius: 0.5em 0 0 0.5em;
+  padding: 0 2% 0 2%;
+}
+
 textarea {
-  font-family: 'Arial', sans-serif !important;
-  font-size: 1.1rem;
+  font-family: 'Roboto', sans-serif!important;
+  font-size: 14px;
   display: block;
   box-sizing: border-box;
-  padding: 4.5px;
-  padding-left: 27px;
+  padding: 0.65vw;
   color: #ffffff;
-  background-color: #2f3640b6;
+  background-color: #000000b6;
   width: 80%;
-  min-height: 3vh;
-  max-height: 3vh;
-  border: 1px solid #333b46;
-  border-radius: 5px;
+  min-height: 4.3vh;
+  max-height: 4.3vh;
+  border: 1px solid #000000b6;
   overflow: hidden;
   text-overflow: ellipsis;
   resize: none;
+  border-radius: 0 0.5em 0.5em 0;
 }
 
 textarea:focus, input:focus {
@@ -91,47 +106,50 @@ textarea:focus, input:focus {
 
 .suggestions {
   list-style-type: none;
-  padding-bottom: 5px;
-  padding-left: 12px;
-  font-size: 1.1rem;
+  padding: 10px;
+  margin-left: 33px;
+  padding-left: 20px;
+  font-size: 0.9rem;
   box-sizing: border-box;
   color: white;
-  background-color: #2f3640b6;
-  border: 1px solid #333b46;
-  border-radius: 5px;
+  background-color: #000000b6;
+  border: 1px solid #000000b6;
   width: 80%;
-}
-
-.prefix {
-  position: absolute;
-  margin-top: 5.5px;
-  left: 8px;
+  border-bottom-left-radius: 5px;
+  border-bottom-right-radius: 5px;
 }
 
 .help {
-  margin-bottom: -10px;
-  color: #b0bbbd;
+  margin-top: -10px;
+  color: #ffffffe7;
 }
 
 .disabled {
   margin-top: -10px;
-  color: #b0bbbd;
+  color: #ffffff93;
 }
 
 .suggestion {
-  margin-bottom: 15px;
+  margin-bottom: 5px;
+  color: #ffffffec;
 }
 
 .chat-message {
+  margin: 0.25vw;
   display: inline-block !important;
   padding: 0.65vw;
-  margin: 0.1vw;
-  border-radius: 5px;
-  background-color: #222831de;
+  background-color: rgba(19, 19, 19, 0.826);
+  border: 1px solid #000000b6;
   width: fit-content;
   max-width: 100%;
   overflow: hidden;
   word-break: break-word;
+}
+
+.box {
+  display: flex;
+  justify-content: center;
+  align-items: center;
 }
 
 .chat-message-body {
@@ -139,38 +157,33 @@ textarea:focus, input:focus {
 }
 
 .chat-message.advert {
-  background-color: rgba(47, 92, 115, 0.85);
+  background-color: rgba(0, 0, 0, 0.8);
 }
 
 .warning {
-  background-color: rgba(255, 136, 0, 0.85);
+  background-color: rgba(255, 136, 0, 0.8);
 }
 
 .normal {
-  background-color: rgba(47, 114, 181, 0.85);
+  background-color: rgba(0, 0, 0, 0.9);
 }
 
 .error {
-  background-color: rgba(191, 36, 36, 0.85);
+  background-color: rgba(191, 36, 36, 0.9);
 }
 
 .chat-message.system {
-  background-color: rgba(190, 97, 18, 0.85);
+  background-color: rgb(67, 57, 111);
 }
 
 .chat-message.emergency {
-  background-color: rgba(163, 62, 48, 0.85);
+  background-color: rgba(224, 50, 50, 0.8);
 }
 
 .chat-message.nonemergency {
-  background-color: rgba(112, 25, 25, 0.85);
+  background-color: rgba(112, 25, 25, 0.8);
 }
 
 .chat-message.report {
-  background-color: rgba(86, 173, 10, 0.85);
-}
-
-.ltx {
-  background-color: #222831de;
-  border-left: .4vh solid #00d599;
+  background-color: rgba(86, 173, 10, 0.8);
 }

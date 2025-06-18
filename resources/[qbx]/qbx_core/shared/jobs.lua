@@ -20,36 +20,36 @@ return {
         grades = {
             [0] = {
                 name = 'PHS-student',
-                payment = 750
+                payment = 1250
             },
 			[1] = {
                 name = 'Politibetjent 1',
-                payment = 1000
+                payment = 1700
             },
 			[2] = {
                 name = 'Politibetjent 2',
-                payment = 1250
+                payment = 2250
             },
 			[3] = {
                 name = 'Politibetjent 3',
-                payment = 1500
+                payment = 2700
             },
             [4] = {
                 name = 'Politiførstebetjent',
-                payment = 1750
+                payment = 3000
             },
             [5] = {
                 name = 'Politioverbetjent',
-                payment = 2000
+                payment = 3250
             },
             [6] = {
                 name = 'Politistasjonssjef',
                 isboss = true,
-                payment = 2250
+                payment = 3500
             },
             [7] = {
                 name = 'Politifullmektig',
-                payment = 2500
+                payment = 3800
             },
             [8] = {
                 name = 'Politiadvokat',
@@ -58,42 +58,42 @@ return {
             [9] = {
                 name = 'Politiinspektør',
                 isboss = true,
-                payment = 2900
+                payment = 4000
             },
             [10] = {
                 name = 'Driftsenhetsleder',
                 bankAuth = true,
                 isboss = true,
-                payment = 3000
+                payment = 4200
             },
             [11] = {
                 name = 'Visepolitimester',
                 bankAuth = true,
                 isboss = true,
-                payment = 3100
+                payment = 4500
             },
             [12] = {
                 name = 'Politimester',
                 bankAuth = true,
                 isboss = true,
-                payment = 3200
+                payment = 5100
             },
             [13] = {
                 name = 'Ass. politidirektør',
                 isboss = true,
                 bankAuth = true,
-                payment = 3350
+                payment = 5350
             },
             [14] = {
                 name = 'Politidirektør',
                 isboss = true,
                 bankAuth = true,
-                payment = 3400
+                payment = 5600
             },
             [15] = {
                 name = 'Spesialenheten',
                 isboss = true,
-                payment = 3200
+                payment = 5100
             },
         },
     },
@@ -165,45 +165,45 @@ return {
 		grades = {
             [0] = {
                 name = 'Student',
-                payment = 1000
+                payment = 1200
             },
 			[1] = {
                 name = 'Lærling',
-                payment = 1250
+                payment = 1750
             },
 			[2] = {
                 name = 'Lærling 2',
-                payment = 1500
+                payment = 2200
             },
             [3] = {
                 name = 'Ambulansearbeider',
-                payment = 1750
+                payment = 2750
             },
             [4] = {
                 name = 'Paramedic',
-                payment = 2000
+                payment = 3000
             },
             [5] = {
                 name = 'Legestudent',
-                payment = 2100
+                payment = 3200
             },
             [6] = {
                 name = 'Lege',
-                payment = 2200
+                payment = 3400
             },
             [7] = {
                 name = 'Overlege',
-                payment = 2350
+                payment = 3750
             },
             [8] = {
                 name = 'Avdelingsleder',
-                payment = 2500,
+                payment = 4000,
                 bankAuth = true,
                 isboss = true
             },
             [9] = {
                 name = 'Helseinspektør',
-                payment = 2750,
+                payment = 4250,
                 isboss = true,
                 bankAuth = true,
             },
@@ -211,13 +211,13 @@ return {
                 name = 'Ass. helsedirektør',
                 isboss = true,
                 bankAuth = true,
-                payment = 3000
+                payment = 4500
             },
             [11] = {
                 name = 'Helsedirektør',
                 bankAuth = true,
                 isboss = true,
-                payment = 3250
+                payment = 5000
             },
         },
 	},
@@ -228,31 +228,31 @@ return {
 		grades = {
             [0] = {
                 name = 'Lærling',
-                payment = 1200
+                payment = 1500
             },
 			[1] = {
                 name = 'Selger',
-                payment = 1500
+                payment = 1800
             },
 			[2] = {
                 name = 'Salgsleder',
-                payment = 1750
+                payment = 2250
             },
 			[3] = {
                 name = 'Eiendomsmegler',
-                payment = 2000
+                payment = 2700
             },
 			[4] = {
                 name = 'Daglig leder',
                 bankAuth = true,
 				isboss = true,
-                payment = 2500
+                payment = 3000
             },
             [5] = {
                 name = 'Sjef',
                 bankAuth = true,
 				isboss = true,
-                payment = 2800
+                payment = 3800
             },
         },
 	},

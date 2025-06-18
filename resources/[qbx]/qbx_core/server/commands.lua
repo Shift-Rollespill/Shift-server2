@@ -331,7 +331,7 @@ lib.addCommand('setgang', {
     assert(success, json.encode(errorResult))
 end)
 
-lib.addCommand('ooc', {
+lib.addCommand('uak', {
     help = locale('command.ooc.help')
 }, function(source, args)
     local message = table.concat(args, ' ')
@@ -342,38 +342,107 @@ lib.addCommand('ooc', {
     local playerCoords = GetEntityCoords(GetPlayerPed(source))
     for _, v in pairs(players) do
         if v == source then
-            exports.chat:addMessage(v --[[@as Source]], {
-                color = { 0, 0, 255},
+            TriggerClientEvent('chat:addMessage', v, {
+                color = { 0, 0, 255 },
                 multiline = true,
-                args = {('OOC | %s'):format(GetPlayerName(source)), message}
+                args = { ('UAK | %s'):format(GetPlayerName(source)), message }
             })
         elseif #(playerCoords - GetEntityCoords(GetPlayerPed(v))) < 20.0 then
-            exports.chat:addMessage(v --[[@as Source]], {
-                color = { 0, 0, 255},
+            TriggerClientEvent('chat:addMessage', v, {
+                color = { 0, 0, 255 },
                 multiline = true,
-                args = {('OOC | %s'):format(GetPlayerName(source)), message}
+                args = { ('UAK | %s'):format(GetPlayerName(source)), message }
             })
-        elseif IsPlayerAceAllowed(v --[[@as string]], 'admin') then
-            if IsOptin(v --[[@as Source]]) then
-                exports.chat:addMessage(v--[[@as Source]], {
-                    color = { 0, 0, 255},
+        elseif IsPlayerAceAllowed(v, 'admin') then
+            if IsOptin(v) then
+                TriggerClientEvent('chat:addMessage', v, {
+                    color = { 0, 0, 255 },
                     multiline = true,
-                    args = {('Proximity OOC | %s'):format(GetPlayerName(source)), message}
+                    args = { ('UAK | %s'):format(GetPlayerName(source)), message }
                 })
+
                 logger.log({
                     source = 'qbx_core',
-                    webhook  = 'ooc',
+                    webhook = 'ooc',
                     event = 'OOC',
                     color = 'white',
                     tags = config.logging.role,
-                    message = ('**%s** (CitizenID: %s | ID: %s) **Message:** %s'):format(GetPlayerName(source), player.PlayerData.citizenid, source, message)
+                    message = ('**%s** (CitizenID: %s | ID: %s) **Message:** %s'):format(
+                        GetPlayerName(source),
+                        player.PlayerData.citizenid,
+                        source,
+                        message
+                    )
                 })
             end
         end
     end
 end)
 
-lib.addCommand('me', {
+lib.addCommand('luak', {
+    help = 'Send en lokal uak melding (10 meter)'
+}, function(source, args)
+    local message = table.concat(args, ' ')
+    local players = GetPlayers()
+    local player = GetPlayer(source)
+    if not player then return end
+
+    local playerCoords = GetEntityCoords(GetPlayerPed(source))
+    for _, v in pairs(players) do
+        if v == source or #(playerCoords - GetEntityCoords(GetPlayerPed(v))) < 10.0 then
+            TriggerClientEvent('chat:addMessage', v, {
+                color = { 180, 130, 255 },
+                multiline = true,
+                args = { ('LUAK | %s'):format(GetPlayerName(source)), message }
+            })
+        elseif IsPlayerAceAllowed(v, 'admin') then
+            if IsOptin(v) then
+                TriggerClientEvent('chat:addMessage', v, {
+                    color = { 180, 130, 255 },
+                    multiline = true,
+                    args = { ('LUAK | %s'):format(GetPlayerName(source)), message }
+                })
+
+                logger.log({
+                    source = 'qbx_core',
+                    webhook = 'ooc',
+                    event = 'LUAK',
+                    color = 'purple',
+                    tags = config.logging.role,
+                    message = ('**%s** (CitizenID: %s | ID: %s) **LUAK:** %s'):format(
+                        GetPlayerName(source),
+                        player.PlayerData.citizenid,
+                        source,
+                        message
+                    )
+                })
+            end
+        end
+    end
+end)
+
+
+lib.addCommand('clearchat', {
+    help = 'Tømmer chatten for alle spillere (admin only)',
+}, function(source)
+    if not IsPlayerAceAllowed(source, 'command.clearchat') then
+        TriggerClientEvent('chat:addMessage', source, {
+            color = { 255, 0, 0 },
+            args = { 'System', 'Du har ikke tillatelse til å bruke denne kommandoen.' }
+        })
+        return
+    end
+
+    TriggerClientEvent('chat:clear', -1)
+
+    TriggerClientEvent('chat:addMessage', -1, {
+        color = { 255, 255, 255 },
+        args = { 'System', 'Chatten ble ryddet av en administrator.' }
+    })
+end)
+
+
+lib.addCommand('meg', {
     help = locale('command.me.help'),
     params = {
         { name = locale('command.me.params.message.name'), help = locale('command.me.params.message.help'), type = 'string' }

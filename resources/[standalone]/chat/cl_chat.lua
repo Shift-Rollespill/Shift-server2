@@ -226,6 +226,11 @@ Citizen.CreateThread(function()
           shouldHide = shouldBeHidden
         })
       end
+
+      RegisterCommand('limpar', function(source, args)
+        TriggerEvent('chat:clear')
+    end, false)
+
     end
   end
 end)

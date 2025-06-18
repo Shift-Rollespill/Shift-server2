@@ -54,7 +54,6 @@ RegisterNetEvent("custom:attemptPurchase", function(vehicle, spawnCoords)
                 description = ("Du kjøpte en %s med skilt %s for %s kr!"):format(vehicle.label, plate, vehicle.price)
             })
 
-            -- Send til klient for spawning
             TriggerClientEvent("custom:spawnPurchasedVehicle", src, vehicle.vehicle, plate, spawnCoords)
         else
             TriggerClientEvent('ox_lib:notify', src, {

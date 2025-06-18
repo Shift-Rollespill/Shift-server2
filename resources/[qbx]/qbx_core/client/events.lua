@@ -1,24 +1,30 @@
 -- Player load and unload handling
-RegisterNetEvent('QBCore:Client:OnPlayerLoaded', function()
-    ShutdownLoadingScreenNui()
-    QBX.IsLoggedIn = true
+-- RegisterNetEvent('QBCore:Client:OnPlayerLoaded', function()
+--     ShutdownLoadingScreenNui()
+--     QBX.IsLoggedIn = true
 
-    if GlobalState.PVPEnabled then
-        SetCanAttackFriendly(cache.ped, true, false)
-        NetworkSetFriendlyFireOption(true)
-    end
+--     if GlobalState.PVPEnabled then
+--         SetCanAttackFriendly(cache.ped, true, false)
+--         NetworkSetFriendlyFireOption(true)
+--     end
 
-    NetworkEndTutorialSession()
+--     NetworkEndTutorialSession()
 
-    while NetworkIsInTutorialSession() do
-        Wait(0)
-    end
+--     while NetworkIsInTutorialSession() do
+--         Wait(0)
+--     end
 
-    local motd = GetConvar('qbx:motd', '')
-    if motd ~= '' then
-        exports.chat:addMessage({ template = motd })
-    end
-end)
+--     local motd = GetConvar('qbx:motd', '')
+--     if motd ~= '' then
+--         -- Bruk denne hvis du fortsatt bruker CFX chat resource
+--         TriggerEvent('chat:addMessage', {
+--             args = { 'MOTD', motd }
+--         })
+
+--         -- Alternativ: Bruk ox_lib notify (anbefalt)
+--         -- lib.notify({ title = 'Velkommen', description = motd, type = 'inform' })
+--     end
+-- end)
 
 ---@param val PlayerData
 RegisterNetEvent('QBCore:Player:SetPlayerData', function(val)

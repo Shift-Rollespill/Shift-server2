@@ -21,8 +21,6 @@ local function setSearchLabelState(isAllowed)
 end
 
 local function findKeys(vehicleModel, vehicleClass, vehicle)
-    local hotwireTime = math.random(config.minKeysSearchTime, config.maxKeysSearchTime)
-
     local anim = config.anims.searchKeys.model[vehicleModel]
         or config.anims.searchKeys.model[vehicleClass]
         or config.anims.searchKeys.default
@@ -36,28 +34,22 @@ local function findKeys(vehicleModel, vehicleClass, vehicle)
             Wait(100)
         end
     end)
-    if lib.progressCircle({
-        duration = hotwireTime,
-        label = locale('progress.searching_keys'),
-        position = 'bottom',
-        useWhileDead = false,
-        canCancel = true,
-        anim = anim,
-        disable = {
-            move = true,
-            car = true,
-            combat = true,
-        }
-    }) then
-        searchingForKeys = false
-        local success = lib.callback.await('qbx_vehiclekeys:server:findKeys', false, VehToNet(vehicle))
-        if not success then
+
+    -- Start the lockpicking minigame
+    local success = lib.skillCheck({"easy", "medium", "hard"}, {"w", "a", "s", "d"})
+    searchingForKeys = false
+
+    if success then
+        local foundKeys = lib.callback.await('qbx_vehiclekeys:server:findKeys', false, VehToNet(vehicle))
+        if not foundKeys then
             TriggerServerEvent('hud:server:GainStress', math.random(1, 4))
             exports.qbx_core:Notify(locale("notify.failed_keys"), 'error')
         end
-        return success
+        return foundKeys
+    else
+        exports.qbx_core:Notify(locale("notify.lockpick_failed"), 'error')
+        TriggerServerEvent('hud:server:GainStress', math.random(2, 6))
     end
-    searchingForKeys = false
 end
 
 local searchKeysKeybind = lib.addKeybind({

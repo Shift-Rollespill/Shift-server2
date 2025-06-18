@@ -1,20 +1,10 @@
-
-
-
-
-
-
-
-
-
-
 fx_version 'cerulean'
 game 'gta5'
 
 lua54 'yes'
 
 author 'Sandeeer'
-description 'Bilkjøp laget for LTX og eget'
+description 'Bilkjøp for bedrifter'
 version '1.0.0'
 
 
