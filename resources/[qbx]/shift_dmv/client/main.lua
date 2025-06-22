@@ -31,6 +31,21 @@ function StopTheoryTest(success)
     end
 end
 
+-- Create Blips
+CreateThread(function()
+	local blip = AddBlipForCoord(Config.Zones.DMVSchool.Pos.x, Config.Zones.DMVSchool.Pos.y, Config.Zones.DMVSchool.Pos.z)
+	SetBlipSprite(blip, 380)
+	SetBlipDisplay(blip, 4)
+	SetBlipScale(blip, 0.7)
+	SetBlipColour(blip, 1) -- Endret fra 0.8 til 0 (heltall)
+	SetBlipAsShortRange(blip, true)
+
+	BeginTextCommandSetBlipName("STRING")
+	AddTextComponentString('Statens vegvesen')
+	EndTextCommandSetBlipName(blip)
+end)
+
+
 CreateThread(function()
     while true do
         if CurrentTest == 'theory' then
@@ -76,7 +91,7 @@ function StartDriveTest(class)
     local testType = class or 'b'
     local model = Config.VehicleByLicense[testType] or Config.VehicleByLicense['b']
     local coords = { x = -1069.53, y = -1250.93, z = 5.13, h = 120.59 }
-    local plate = "SV"
+    local plate = Config.PlateText .. math.random(10000, 99999)
 
     QBCore.Functions.SpawnVehicle(model, function(vehicle)
         SetVehicleNumberPlateText(vehicle, plate)
@@ -128,48 +143,86 @@ function ConfirmAndStartAdvancedTest(class, cost)
 end
 
 CreateThread(function()
-    while true do
-        if CurrentTest == 'drive' then
-            local ped = PlayerPedId()
-            local coords = GetEntityCoords(ped)
-            local nextPoint = CurrentCheckPoint + 1
-            local checkpoint = Config.CheckPoints[nextPoint]
+	while true do
+		if CurrentTest == 'drive' then
+			local playerPed = PlayerPedId()
+			local coords = GetEntityCoords(playerPed)
+			local nextCheckPoint = CurrentCheckPoint + 1
 
-            if not checkpoint then
-                if DoesBlipExist(CurrentBlip) then RemoveBlip(CurrentBlip) end
-                StopDriveTest(DriveErrors < Config.MaxErrors)
-                return
-            end
+			if not Config.CheckPoints[nextCheckPoint] then
+				if DoesBlipExist(CurrentBlip) then
+					RemoveBlip(CurrentBlip)
+				end
+				CurrentTest = nil
+				QBCore.Functions.Notify("Driving Test Complete", "error")
+				StopDriveTest(DriveErrors < Config.MaxErrors)
+			else
+				if CurrentCheckPoint ~= LastCheckPoint then
+					if DoesBlipExist(CurrentBlip) then
+						RemoveBlip(CurrentBlip)
+					end
+					CurrentBlip = AddBlipForCoord(Config.CheckPoints[nextCheckPoint].Pos.x, Config.CheckPoints[nextCheckPoint].Pos.y, Config.CheckPoints[nextCheckPoint].Pos.z)
+					SetBlipRoute(CurrentBlip, 1)
+					LastCheckPoint = CurrentCheckPoint
+				end
 
-            local pos = vector3(checkpoint.Pos.x, checkpoint.Pos.y, checkpoint.Pos.z)
+				local distance = GetDistanceBetweenCoords(coords, Config.CheckPoints[nextCheckPoint].Pos.x, Config.CheckPoints[nextCheckPoint].Pos.y, Config.CheckPoints[nextCheckPoint].Pos.z, true)
 
-            if CurrentCheckPoint ~= LastCheckPoint then
-                if DoesBlipExist(CurrentBlip) then RemoveBlip(CurrentBlip) end
-                CurrentBlip = AddBlipForCoord(pos)
-                SetBlipRoute(CurrentBlip, true)
-                LastCheckPoint = CurrentCheckPoint
-            end
+				if distance <= 100.0 then
+					DrawMarker(1, Config.CheckPoints[nextCheckPoint].Pos.x, Config.CheckPoints[nextCheckPoint].Pos.y, Config.CheckPoints[nextCheckPoint].Pos.z, 0.0, 0.0, 0.0, 0, 0.0, 0.0, 1.5, 1.5, 1.5, 102, 204, 102, 100, false, true, 2, false, false, false, false)
+				end
 
-            local dist = #(coords - pos)
-
-            -- ✅ VIS MARKØR
-            if dist <= 100.0 then
-                DrawMarker(1, pos.x, pos.y, pos.z - 1.0, 0.0, 0.0, 0.0, 0, 0.0, 0.0, 1.5, 1.5, 1.5, 0, 255, 0, 100, false, true, 2, false, false, false, false)
-            end
-
-            -- ✅ UTFØR HANDLING NÅR DU NÆRMER DEG
-            if dist < 3.0 then
-                checkpoint.Action(ped, CurrentVehicle, SetCurrentZoneType)
-                CurrentCheckPoint = CurrentCheckPoint + 1
-            end
-
-            Wait(0)
-        else
-            Wait(500)
-        end
-    end
+				if distance <= 3.0 then
+					Config.CheckPoints[nextCheckPoint].Action(playerPed, CurrentVehicle, SetCurrentZoneType)
+					CurrentCheckPoint = CurrentCheckPoint + 1
+				end
+			end
+			Wait(0)
+		else
+			Wait(500)
+		end
+	end
 end)
 
+CreateThread(function()
+	while true do
+		if CurrentTest == 'drive' then
+			local playerPed = PlayerPedId()
+			if IsPedInAnyVehicle(playerPed, false) then
+				local vehicle = GetVehiclePedIsIn(playerPed, false)
+				local speed = GetEntitySpeed(vehicle) * Config.SpeedMultiplier
+				local tooMuchSpeed = false
+
+				for k, v in pairs(Config.SpeedLimits) do
+					if CurrentZoneType == k and speed > v then
+						tooMuchSpeed = true
+						if not IsAboveSpeedLimit then
+							DriveErrors = DriveErrors + 1
+							IsAboveSpeedLimit = true
+							QBCore.Functions.Notify("Rolig på pedalen!", "error")
+							QBCore.Functions.Notify("Feil - " .. DriveErrors .. " / " .. Config.MaxErrors, "error")
+						end
+					end
+				end
+
+				if not tooMuchSpeed then
+					IsAboveSpeedLimit = false
+				end
+
+				local health = GetEntityHealth(vehicle)
+				if health < LastVehicleHealth then
+					DriveErrors = DriveErrors + 1
+					QBCore.Functions.Notify("Ikke kræsj så mye!", "error")
+					LastVehicleHealth = health
+					Wait(1500) -- avoid stacking faults
+				end
+			end
+			Wait(10)
+		else
+			Wait(500)
+		end
+	end
+end)
 
 -- KJØRETEST STOPP
 function StopDriveTest(success)

@@ -24,6 +24,8 @@ end
 ---@param itemType string Itemnavn i inventory
 ---@param label string Visningsnavn
 function handleLicensePurchase(itemType, label)
+    if isMenuOpen then return end
+isMenuOpen = true
     local player = QBCore.Functions.GetPlayerData()
     local licences = player.metadata and player.metadata.licences or {}
     local itemExists = exports.ox_inventory:Search('slots', itemType)
@@ -42,7 +44,7 @@ function handleLicensePurchase(itemType, label)
     end
 
     -- ❌ Mangler metadata for våpenlisens
-    if itemType == "weapon_license" and licences.weapon ~= true then
+    if itemType == "weaponlicense" and licences.weapon ~= true then
         lib.notify({
             title = "Lisenser",
             description = "Du mangler våpenlisens godkjent i systemet.",
@@ -52,6 +54,18 @@ function handleLicensePurchase(itemType, label)
         closeCam()
         return
     end
+
+    if itemType == "lawyerpass" and licences.lawyer ~= true then
+        lib.notify({
+            title = "Lisenser",
+            description = "Du mangler godkjenning som advokat i systemet.",
+            type = "error"
+        })
+        isMenuOpen = false
+        closeCam()
+        return
+    end
+    
 
     -- 💵 Sjekk penger før dialog
     local price = Config.LicensePrices[itemType]
@@ -207,12 +221,25 @@ function showIntroText(data)
     end)
 end
 
+local lastDispatchCall = 0
+local DISPATCH_COOLDOWN = 5 * 60 * 1000  -- 5 minutter i millisekunder
 
--- === NPC-meny ===
 function showLobbyMenu(data)
+    lib.hideTextUI()
     openedFromPed = true
     isMenuOpen = true
     freezePlayerControls()
+
+    local currentTime = GetGameTimer()
+    local secondsRemaining = (lastDispatchCall + DISPATCH_COOLDOWN) - currentTime
+    local isCooldown = secondsRemaining > 0
+    local cooldownText = nil
+
+    if isCooldown then
+        local minutes = math.floor(secondsRemaining / 1000 / 60)
+        local seconds = math.floor((secondsRemaining / 1000) % 60)
+        cooldownText = ("Tilgjengelig igjen om %d min %02d sek."):format(minutes, seconds)
+    end
 
     lib.registerContext({
         id = "police_menu_" .. data.locationId,
@@ -257,22 +284,28 @@ function showLobbyMenu(data)
                 title = "Kjøp lisenser",
                 icon = "id-card",
                 onSelect = function()
-                    ---@type table[] Menyvalg alltid synlig
                     local options = {
                         {
                             title = "Kjøp ID-kort",
                             icon = "id-card",
                             onSelect = function()
-                                handleLicensePurchase("id_card", "førerkortet")
+                                handleLicensePurchase("id_card", "idkort")
                             end
                         },
                         {
                             title = "Kjøp Våpenlisens",
                             icon = "gun",
                             onSelect = function()
-                                handleLicensePurchase("weapon_license", "våpenlisens")
+                                handleLicensePurchase("weaponlicense", "våpenlisens")
                             end
                         },
+                        {
+                            title = "Kjøp Advokatlisens",
+                            icon = "balance-scale",
+                            onSelect = function()
+                                handleLicensePurchase("lawyerpass", "advokatlisens")
+                            end
+                        },                        
                         {
                             title = "Tilbake",
                             icon = "arrow-left",
@@ -281,25 +314,51 @@ function showLobbyMenu(data)
                             end
                         }
                     }
-            
+
                     lib.registerContext({
                         id = "license_purchase_menu",
                         title = "Lisenskontor",
                         options = options
                     })
-            
+
                     lib.showContext("license_purchase_menu")
                 end
-            },                                                      
+            },
+
             {
                 title = "Tilkall betjent",
                 icon = "bell",
+                description = cooldownText,
+                disabled = isCooldown,
                 onSelect = function()
+                    local currentTime = GetGameTimer()
+                    local secondsRemaining = (lastDispatchCall + DISPATCH_COOLDOWN) - currentTime
+
+                    if secondsRemaining > 0 then
+                        local minutes = math.floor(secondsRemaining / 1000 / 60)
+                        local seconds = math.floor((secondsRemaining / 1000) % 60)
+
+                        lib.notify({
+                            title = "Vennligst vent",
+                            description = ("Du kan tilkalle betjent igjen om %d min %02d sek."):format(minutes, seconds),
+                            type = "error"
+                        })
+                        return
+                    end
+
+                    lastDispatchCall = currentTime
                     exports['ps-dispatch']:mrpdmessage()
                     isMenuOpen = false
                     closeCam()
+
+                    lib.notify({
+                        title = "Betjent tilkalt",
+                        description = "En betjent er varslet og vil komme så snart som mulig.",
+                        type = "inform"
+                    })
                 end
             },
+
             {
                 title = "Lukk",
                 icon = "xmark",
@@ -352,43 +411,56 @@ CreateThread(function()
                                     TriggerServerEvent("police_lobby:getInterviews")
                                 end
                             },
-{
-    title = "Legg til intervju",
-    icon = "plus",
-    onSelect = function()
-        local input = lib.inputDialog("Nytt intervju", {
-            { type = "input", label = "Dato (DD.MM)", required = true },
-            { type = "input", label = "Klokkeslett (HH:MM)", required = true },
-            { type = "input", label = "Sted", required = true }
-        })
-
-        if not input then return end
-
-        local day, month = input[1]:match("^(%d%d?)%.(%d%d?)$")
-        if not (day and month) then
-            lib.notify({ title = "Feil", description = "Dato må være i format DD.MM", type = "error" })
-            return
-        end
-
-        local formattedDate = string.format("%02d-%02d", tonumber(month), tonumber(day))
-
-        local hours, minutes = input[2]:match("^(%d%d?):(%d%d)$")
-        if not (hours and minutes) then
-            lib.notify({ title = "Feil", description = "Klokkeslett må være i format HH:MM", type = "error" })
-            return
-        end
-
-        local formattedTime = string.format("%02d:%02d", tonumber(hours), tonumber(minutes))
-
-        TriggerServerEvent("police_lobby:addInterview", {
-            date = formattedDate,
-            time = formattedTime,
-            location = input[3]
-        })
-
-        lib.notify({ title = "Intervju lagt til", type = "success" })
-    end
-} 
+                            {
+                                title = "Legg til intervju",
+                                icon = "plus",
+                                onSelect = function()
+                                    local input = lib.inputDialog("Nytt intervju", {
+                                        { type = "input", label = "Dato (DD.MM)", required = true },
+                                        { type = "input", label = "Klokkeslett (TT:MM)", required = true },
+                                        { type = "input", label = "Sted", required = true }
+                                    })
+                            
+                                    if not input then return end
+                            
+                                    -- Valider dato
+                                    local day, month = input[1]:match("^(%d%d?)%.(%d%d?)$")
+                                    day, month = tonumber(day), tonumber(month)
+                                    if not (day and month and day >= 1 and day <= 31 and month >= 1 and month <= 12) then
+                                        lib.notify({
+                                            title = "Ugyldig dato",
+                                            description = "Bruk formatet DD.MM – f.eks. 24.06",
+                                            type = "error"
+                                        })
+                                        return
+                                    end
+                            
+                                    -- Valider klokkeslett
+                                    local hours, minutes = input[2]:match("^(%d%d?):(%d%d)$")
+                                    hours, minutes = tonumber(hours), tonumber(minutes)
+                                    if not (hours and minutes and hours >= 0 and hours <= 23 and minutes >= 0 and minutes <= 59) then
+                                        lib.notify({
+                                            title = "Ugyldig klokkeslett",
+                                            description = "Bruk formatet TT:MM – f.eks. 14:30",
+                                            type = "error"
+                                        })
+                                        return
+                                    end
+                            
+                                    -- Send til server
+                                    local formattedDate = string.format("%02d.%02d", day, month)
+                                    local formattedTime = string.format("%02d:%02d", hours, minutes)
+                                    local location = input[3]
+                            
+                                    TriggerServerEvent("police_lobby:addInterview", {
+                                        date = formattedDate,
+                                        time = formattedTime,
+                                        location = location
+                                    })
+                            
+                                    lib.notify({ title = "Intervju lagt til", type = "success" })
+                                end
+                            }                             
                         }
                     })
 
@@ -455,35 +527,30 @@ RegisterNetEvent("police_lobby:client:showReportDetails", function(report)
 end)
 
 -- === Intervju-tider ===
-RegisterNetEvent("police_lobby:client:showInterviews", function(options)
-    if not options or #options == 0 then
-        lib.registerContext({
-            id = "interview_empty",
-            title = "Intervju-tider",
-            options = {
-                {
-                    title = "Ingen planlagte intervjuer",
-                    icon = "xmark",
-                    readOnly = true
-                },
-                {
-                    title = "Tilbake",
-                    icon = "arrow-left",
-                    onSelect = function()
-                        isMenuOpen = true
-                        if openedFromPed and currentPed then
-                            showLobbyMenu(currentPed)
-                        else
-                            lib.showContext("police_terminal_menu")
-                        end
-                    end
-                }
+RegisterNetEvent("police_lobby:client:showInterviews", function(interviewData)
+    local options = {}
+
+    if not interviewData or #interviewData == 0 then
+        options[#options+1] = {
+            title = "Ingen planlagte intervjuer",
+            icon = "circle-xmark",
+            readOnly = true
+        }
+    else
+        for _, interview in ipairs(interviewData) do
+            local date = interview.date or "Ukjent"
+            local time = interview.time or "Ukjent"
+            local location = interview.location or "Ukjent"
+
+            options[#options+1] = {
+                title = ("%s kl %s"):format(date, time),
+                description = location,
+                icon = "calendar"
             }
-        })
-        return lib.showContext("interview_empty")
+        end
     end
 
-    table.insert(options, {
+    options[#options+1] = {
         title = "Tilbake",
         icon = "arrow-left",
         onSelect = function()
@@ -494,7 +561,8 @@ RegisterNetEvent("police_lobby:client:showInterviews", function(options)
                 lib.showContext("police_terminal_menu")
             end
         end
-    })
+    }
+    
 
     lib.registerContext({
         id = "interview_list",

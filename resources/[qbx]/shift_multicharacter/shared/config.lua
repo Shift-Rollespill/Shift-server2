@@ -39,13 +39,13 @@ Config.UI = {
     ['delete_character'] = true,
 }
 
-Config.ServerLogo = 'https://r2.fivemanage.com/9fHGnEBEfnR89IeQ0njaD/Vector4.png'
+Config.ServerLogo = 'https://r2.fivemanage.com/1ONxPdw7nMs2ysdjtMV7Z/ShiftHvitlogo.png'
 
 Config.CanSwapLocationOnLogout = false -- [DEF. true] [BOOLEAN] Will user have access to swapping locations when using logout command.
 
 Config.Buckets = {}
 Config.Buckets.MulticharacterID = 1000 -- [DEF. 1000] [INT] What bucket identifier should be set while inside multicharacter.
-Config.Buckets.PopulationEnabled = false -- [DEF. false] [BOOLEAN] Should population be enabled inside multicharacter?
+Config.Buckets.PopulationEnabled = true -- [DEF. false] [BOOLEAN] Should population be enabled inside multicharacter?
 Config.Buckets.DefaultId = 0 --[DEF. 0] [INT] What bucket identifier should be set when user will select character.
 
 Config.Effects = {
@@ -67,12 +67,12 @@ Config.ClothingTimer = 15000 -- [INT] How much time does user have to wait to op
 
 Config.StarterItems = {
     {
-        item = 'bread',
-        amount = 3
+        item = 'cash',
+        amount = 25000
     }, 
     {
         item = 'water',
-        amount = 3
+        amount = 5
     },
 }
 

@@ -1,9 +1,9 @@
 Config = {}
 
-Config.LicensePrices = {
-    drivers_license = 2500,      
+Config.LicensePrices = {      
     id_card = 1500,              
-    weapon_license = 10000       
+    weaponlicense = 10000,
+    lawyerpass = 2000,       
 }
 
 Config.AllowedPaymentMethods = {
@@ -12,10 +12,12 @@ Config.AllowedPaymentMethods = {
 }
 
 Config.LicenseLabels = {
-    drivers_license = "Førerkort",
     id_card = "ID-kort",
-    weapon_license = "Våpenlisens"
+    weaponlicense = "Våpenlisens",
+    lawyerpass = "Advokatlisens"
 }
+
+
 
 Config.BossAccess = {
     job = "police"

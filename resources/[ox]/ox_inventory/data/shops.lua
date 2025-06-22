@@ -204,9 +204,9 @@ return {
 		}, inventory = {
 		{ name = 'lockpick', price = 50},
 		{ name = 'advancedlockpick', price = 250},
-		{ name = 'fitbit', price = 1000},
 		{ name = 'diving_fill', price = 5000},
 		{ name = 'diving_gear', price = 1250},
+		{ name = 'plastic_bag', price = 1250},
 		-- { name = 'firework2', price = 4000},
 		-- { name = 'firework1', price = 4000},
 		-- { name = 'firework4', price = 4000},

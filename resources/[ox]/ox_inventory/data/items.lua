@@ -2862,36 +2862,36 @@ return {
 -- ID card and driver license
 
     ['id_card'] = {
-        label = 'ID Card',
+        label = 'ID Kort',
         weight = 0,
         stack = false,
         close = true,
-        description = "Your Description",
-        client = {image = 'idcard.png'}
+        description = "",
+        client = {image = 'id_card.png'}
     },
     ['driver_license'] = {
-        label = 'Drivers License',
+        label = 'Førerkort',
         weight = 0,
         stack = false,
         close = true,
-        description = "Your Description",
-        client = {image = 'driverlicense.png'}
+        description = "",
+        client = {image = 'driver_license.png'}
     },
     ['weaponlicense'] = {
-        label = 'Weapon License',
+        label = 'Våpen Lisens',
         weight = 0,
         stack = false,
         close = true,
-        description = "Your Description",
+        description = "",
         client = {image = 'weaponlicense.png'}
     },
     ['lawyerpass'] = {
-        label = 'Lawyer Pass',
+        label = 'Advokatbevilling',
         weight = 0,
         stack = false,
         close = true,
-        description = "Your Description",
-        client = {image = 'lawyerpass.png'}
+        description = "",
+        client = {image = 'advokatbevilling.png'}
     }, 
     -- lunar
     
@@ -3116,5 +3116,143 @@ return {
 		weight = 100,
 		stack = false,
 	},
+
+-- wasabi juvel ran
+
+['rembrandt'] = {
+    label = 'Rembrandt',
+    weight = 5,
+    stack = true,
+    close = true,
+    description = 'Rembrandt',
+},
+['ruby_diamond'] = {
+    label = 'Rubin-diamant',
+    weight = 5,
+    stack = true,
+    close = true,
+    description = 'Rubin-diamant',
+},
+['van_gogh'] = {
+    label = 'Van Gogh',
+    weight = 5,
+    stack = true,
+    close = true,
+    description = 'Van Gogh',
+},
+['safe_cracker'] = {
+    label = 'Verdiskapbryter',
+    weight = 25,
+    stack = false,
+    close = true,
+    description = 'Verdiskapbryter',
+},
+['glass_cutter'] = {
+    label = 'Glasskutter',
+    weight = 25,
+    stack = false,
+    close = true,
+    description = 'Glasskutter',
+},
+['diamond_necklace'] = {
+    label = 'Diamanthalskjede',
+    weight = 5,
+    stack = true,
+    close = true,
+    description = 'Diamanthalskjede',
+},
+['usb_stick'] = {
+    label = 'USB',
+    weight = 5,
+    stack = true,
+    close = true,
+    description = 'USB',
+},
+['thermite_bomb'] = {
+    label = 'Termittbombe',
+    weight = 5,
+    stack = true,
+    close = true,
+    description = 'Termittbombe',
+},
+['c4_bomb'] = {
+    label = 'C4 Bombe',
+    weight = 5,
+    stack = true,
+    close = true,
+    description = 'C4 Bombe',
+},
+['drill'] = {
+    label = 'Bor',
+    weight = 5,
+    stack = true,
+    close = true,
+    description = 'Fin drill',
+},
+['diamond_watch'] = {
+    label = 'Diamantklokke',
+    weight = 20,
+    stack = true,
+    close = true,
+    description = 'Diamantklokke',
+},
+['silver_watch'] = {
+    label = 'Sølvklokke',
+    weight = 20,
+    stack = true,
+    close = true,
+    description = 'Sølvklokke',
+},
+['diamond_ring'] = {
+    label = 'Diamantring',
+    weight = 10,
+    stack = true,
+    close = true,
+    description = 'Diamantring',
+},
+['golden_ring'] = {
+    label = 'Gullring',
+    weight = 10,
+    stack = true,
+    close = true,
+    description = 'Gullring',
+},
+['silver_ring'] = {
+    label = 'Sølvring',
+    weight = 10,
+    stack = true,
+    close = true,
+    description = 'Sølvring',
+},
+
+-- TGG Banking
+['debitcard_personal'] = {
+    label = 'Brukskort',
+    stack = false,
+    weight = 10,
+    consume = 0,
+    client = {
+        export = "shift_banking.UseCardOnAtm"
+    }
+},
+['debitcard_shared'] = {
+    label = 'Delings Kort',
+    stack = false,
+    weight = 10,
+    consume = 0,
+    client = {
+        export = "shift_banking.UseCardOnAtm"
+    }
+},
+['debitcard_business'] = {
+    label = 'Business Kort',
+    stack = false,
+    weight = 10,
+    consume = 0,
+    client = {
+        export = "shift_banking.UseCardOnAtm"
+    }
+},
+
 
 }

@@ -1,7 +1,7 @@
 local QBCore = exports['qb-core']:GetCoreObject() 
 
 Config = {}
-Config.DebugMode = true
+Config.DebugMode = false
 Config.Framework = 'qb-core'    -- your framework name here
 Config.Inventory = 'ox'         -- your inventory script here 'qb' - for 'qb-inventory' | 'ox' - for'ox_inventory'
 Config.Target = 'ox'            -- your target script name here 'qb' - for 'qb-target' | 'ox' - for 'ox_target' | 'interact' for world interaction
@@ -9,7 +9,7 @@ Config.Target = 'ox'            -- your target script name here 'qb' - for 'qb-t
 Config.startingped = vector4(-1085.95, -1267.83, 5.77, 210.99)
 Config.MaxErrors       = 6
 Config.SpeedMultiplier =  3.6
-Config.PlateText = "PRØVE" -- Skilttekst for oppkjøringskjøretøy
+Config.PlateText = "SV" -- Skilttekst for oppkjøringskjøretøy
 
 Config.SpeedLimits = {
 	residence = 85,

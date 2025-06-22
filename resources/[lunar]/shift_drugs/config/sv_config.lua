@@ -8,31 +8,31 @@ Config.Target = 'ox_target' --['ox_target'/'qtarget'/'qb-target'/false]
 Config.Weed = {
 	IllegalSeller = {
 		Label = 'Illegal Seller',
-		Coords = vector4(839.5461, 2176.7793, 52.2887, 149.1956),
+		Coords = vector4(385.94, 419.41, 144.26, 86.74),
 		Blip = false,
 		Ped = `s_m_y_dealer_01`,
 		Items = {
 			{ name = 'weed_seed', price = 1250, account = 'money', icon = 'seedling' },
-			{ name = 'plastic_bag', price = 40, account = 'money', icon = 'sheet-plastic' },
+			-- { name = 'plastic_bag', price = 40, account = 'money', icon = 'sheet-plastic' },
 			{ name = 'meth_table', price = 150000, account = 'money', icon = 'flask-vial' },
 		}
 	},
-	Gardener = {
-		Label = 'Gardener',
-		Coords = vector4(1875.84, 4978.38, 53.52, 167.15),
-		Blip = {
-			Text = 'Gardener',
-			Sprite  = 480,
-			Scale   = 0.75,
-			Colour  = 21
-		},
-		Ped = `s_m_m_gardener_01`,
-		Items = {
-			{ name = 'water_can', price = 10, account = 'money', icon = 'droplet' },
-			{ name = 'fertilizer', price = 10, account = 'money', icon = 'mound' },
-			{ name = 'trowel', price = 500, account = 'money', icon = 'trowel' }
-		}
-	},
+	 Gardener = {
+	 	Label = 'Gardener',
+	 	Coords = vector4(5479.6, 10089.76, -2.37, 0.0),
+	 	Blip = {
+	 		Text = 'Gardener',
+	 		Sprite  = 480,
+	 		Scale   = 0.75,
+	 		Colour  = 21
+	 	},
+	 	Ped = `s_m_m_gardener_01`,
+	 	Items = {
+	 		{ name = 'water_can', price = 10, account = 'money', icon = 'droplet' },
+	 		{ name = 'fertilizer', price = 10, account = 'money', icon = 'mound' },
+	 		{ name = 'trowel', price = 500, account = 'money', icon = 'trowel' }
+	 	}
+	 },
 	PapersItem = 'weed_papers',
 	JointItem = 'weed_joint',
 	Planting = {
@@ -122,10 +122,10 @@ Config.Cocaine = {
 	Processing = {
 		{
 			Radius = 1.5,
-			Prompt = 'Make cocaine',
+			Prompt = 'Lag cocaine',
 			Icon = 'hand',
 			Progress = {
-				Message = 'Making cocaine...',
+				Message = 'Lager cocaine...',
 				Duration = 7500
 			},
 			Animation = {
@@ -138,7 +138,7 @@ Config.Cocaine = {
 			GiveItems = {
 				{ name = 'coke', min = 1, max = 5 }
 			},
-			ErrorMessage = 'You need coca leafs.',
+			ErrorMessage = 'Du trenger coca blader.',
 			ForceVisible = false, -- Force visible when outside of the lab
 			Locations = {
 				vector3(1090.3375, -3195.6648, -39.1302),
@@ -148,10 +148,10 @@ Config.Cocaine = {
 		},
 		{
 			Radius = 1.5,
-			Prompt = 'Package cocaine',
+			Prompt = 'Pakker cocaine',
 			Icon = 'hand',
 			Progress = {
-				Message = 'Packaging cocaine...',
+				Message = 'Pakker cocaine...',
 				Duration = 12500
 			},
 			Animation = {
@@ -164,7 +164,7 @@ Config.Cocaine = {
 			GiveItems = {
 				{ name = 'coke_bag', count = 1 }
 			},
-			ErrorMessage = 'You need 10 grams of cocaine.',
+			ErrorMessage = 'Du trenger 10 gram av cocaine.',
 			ForceVisible = false, -- Force visible when outside of the lab
 			Locations = {
 				vector3(1100.3899, -3199.4888, -39.1922),
@@ -181,10 +181,10 @@ Config.Meth = {
 	Processing = {
 		{
 			Radius = 1.5,
-			Prompt = 'Cook meth',
+			Prompt = 'Kok meth',
 			Icon = 'flask-vial',
 			Progress = {
-				Message = 'Cooking meth...',
+				Message = 'Koker meth...',
 				Duration = 7500
 			},
 			Animation = {
@@ -199,7 +199,7 @@ Config.Meth = {
 				--{ name, count?, min?, max? } count or min and max have to defined
 				{ name = 'meth', min = 1, max = 8 }
 			},
-			ErrorMessage = 'You need ammonia and chemicals.',
+			ErrorMessage = 'Du trenger ammonia og chemicals.',
 			ForceVisible = false, -- Force visible when outside of the lab
 			Locations = {
 				vector3(1005.7476, -3200.9053, -38.2096),
@@ -208,10 +208,10 @@ Config.Meth = {
 		},
 		{
 			Radius = 1.5,
-			Prompt = 'Package meth',
+			Prompt = 'Pakker meth',
 			Icon = 'hand',
 			Progress = {
-				Message = 'Packaging meth...',
+				Message = 'Pakker meth...',
 				Duration = 5000
 			},
 			Animation = {
@@ -224,7 +224,7 @@ Config.Meth = {
 			GiveItems = {
 				{ name = 'meth_bag', count = 1 }
 			},
-			ErrorMessage = 'You need 10 grams of meth.',
+			ErrorMessage = 'Du trenger 10 gram meth.',
 			ForceVisible = false, -- Force visible when outside of the lab
 			Locations = {
 				vector3(1012.1431, -3194.0732, -39.1922),
@@ -236,15 +236,15 @@ Config.Meth = {
 	Chemist = {
 		Label = 'Chemist',
 		Coords = vector4(497.36, -639.23, 25.04, 348.0),
-		Blip = {
-			Text = 'Chemist',
-			Sprite  = 480,
-			Scale   = 0.75,
-			Colour  = 15
-		},
+		-- Blip = {
+		-- 	Text = 'Chemist',
+		-- 	Sprite  = 480,
+		-- 	Scale   = 0.75,
+		-- 	Colour  = 15
+		-- },
 		Ped = `s_m_m_doctor_01`,
 		Items = {
-			{ name = 'ammonia', price = 499, account = 'money', icon = 'vial' },
+			{ name = 'ammonia', price = 699, account = 'money', icon = 'vial' },
 			{ name = 'chemicals', price = 999, account = 'money', icon = 'vial' }
 		}
 	},
@@ -268,7 +268,7 @@ Config.Meth = {
 			{ name = 'meth', min = 1, max = 5 }
 		},
 		Progress = {
-			Message = 'Cooking meth...',
+			Message = 'Koker meth...',
 			Duration = 10000
 		},
 		Animation = {
@@ -298,10 +298,10 @@ Config.Heroin = {
 	Processing = {
 		{
 			Radius = 1.5,
-			Prompt = 'Cook heroin',
+			Prompt = 'Kok heroin',
 			Icon = 'flask-vial',
 			Progress = {
-				Message = 'Cooking heroin...',
+				Message = 'Koker heroin...',
 				Duration = 7500
 			},
 			Animation = {
@@ -316,7 +316,7 @@ Config.Heroin = {
 				--{ name, count?, min?, max? } count or min and max have to defined
 				{ name = 'heroin_bag', count = 1 }
 			},
-			ErrorMessage = 'You need ammonia and poppy plant.',
+			ErrorMessage = 'Du ternger ammonia og en poppy plante.',
 			Locations = {
 				vector3(1391.3687, 3605.7266, 38.7758),
 			}
@@ -325,7 +325,7 @@ Config.Heroin = {
 }
 
 Config.Selling = {
-	Command = 'dealer', -- You can set this to nil and use the event 'lunar_drugs:dealer' in some other script
+	Command = nil, -- You can set this to nil and use the event 'lunar_drugs:dealer' in some other script
 	MinPolice = 0,
 	Zones = {
 		{
@@ -414,7 +414,7 @@ Config.DoorSales = {
 --You can add your own effects here
 Config.UsableDrugs = {
 	['weed_joint'] = {
-		Progress = 'You\'re enjoying a joint...',
+		Progress = 'Røyker joint...',
 		Animation = { --ox_lib progress animation table
 			scenario = 'WORLD_HUMAN_SMOKING_POT'
 		},

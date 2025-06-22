@@ -8,7 +8,7 @@ lib.callback.register('gg-drivingschool:payment', function(source)
     local Player = QBCore.Functions.GetPlayer(source)
     if not Player then return end
 
-    if Player.Functions.RemoveMoney('bank', Config.TestCost) then
+    if Player.Functions.RemoveMoney('cash', Config.TestCost) then
         TriggerClientEvent('gg-drivingschool:paymentSuccess', source)
     else
         TriggerClientEvent('QBCore:Notify', source, "Ikke nok penger", "error")
@@ -17,7 +17,7 @@ end)
 
 lib.callback.register('drivingschool:canAfford', function(source, cost)
     local Player = QBCore.Functions.GetPlayer(source)
-    return Player and Player.PlayerData.money.bank >= cost
+    return Player and Player.PlayerData.money.cash >= cost
 end)
 
 lib.callback.register('drivingschool:setTeoriPassed', function(source)
@@ -26,10 +26,28 @@ lib.callback.register('drivingschool:setTeoriPassed', function(source)
 
     local meta = Player.PlayerData.metadata
     meta.licences = meta.licences or {}
-    meta.licences.teori = true
+
+    -- ✅ Gi teori og B-lisens samtidig
+    local newLicenseGiven = false
+    if not meta.licences.teori then
+        meta.licences.teori = true
+        newLicenseGiven = true
+    end
+
+    if not meta.licences.b then
+        meta.licences.b = true
+        newLicenseGiven = true
+    end
+
     Player.Functions.SetMetaData('licences', meta.licences)
+
+    if newLicenseGiven then
+        TriggerClientEvent('QBCore:Notify', source, 'Teori og klasse B bestått!', 'success')
+    end
+
     return true
 end)
+
 
 RegisterNetEvent('gg-drivingschool:setTheoryPassed', function()
     local src = source
@@ -99,7 +117,7 @@ lib.callback.register('gg-drivingschool:server:ReplaceLicense', function(source,
     local Player = QBCore.Functions.GetPlayer(source)
     if not Player then return false end
 
-    if not Player.Functions.RemoveMoney('bank', 700) then return false end
+    if not Player.Functions.RemoveMoney('cash', 700) then return false end
 
     local inventory = exports.ox_inventory:Search(source, 'slots', 'driver_license')
 for _, item in pairs(inventory or {}) do
@@ -139,7 +157,7 @@ lib.callback.register('drivingschool:payAndSetLicense', function(source, class, 
         return false
     end
 
-    if not Player.Functions.RemoveMoney('bank', cost) then
+    if not Player.Functions.RemoveMoney('cash', cost) then
         TriggerClientEvent('QBCore:Notify', source, "Ikke nok penger", "error")
         return false
     end
