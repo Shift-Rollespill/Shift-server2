@@ -245,20 +245,23 @@ Config.DrugTesting = {
     UsingQBSR = true, -- set to true if you are using basic qb-smallresources, if not you will need to specify an event trigger or edit your consumables resource
     DefaultPositiveTime = 2, -- number, in hours, that a player remains positive for a drug test (does not extend past script reset)
     Drugs = { -- these are DRUG TYPES that show up on your drug test, avoid adding too many as they will make the drug test results cluttered and oversized
-        ['weed'] = {
-            label = 'Marijuana'
-        },
         ['oxycodone'] = {
             label = 'Oxycodone',
         },
-        ['ecstacy'] = {
-            label = "Ecstacy",
+        ['weed_bag'] = {
+            label = "Canabis",
         },
-        ['cocaine'] = {
-            label = 'Cocaine',
+        ['coke_bag'] = {
+            label = 'Kokain',
         },
-        ['meth'] = {
-            label = 'Methamphetamine',
+        ['meth_bag'] = {
+            label = 'Metamfetamin',
+        },
+        ['heroin_bag'] = {
+            label = 'Heroin',
+        },
+        ['weed_joint'] = {
+            label = 'Canabis røyk',
         },
     },
     EventTriggers = {
@@ -269,12 +272,11 @@ Config.DrugTesting = {
             event = 'jim-consumables:server:toggleItem', 
             drugArgPos = 2,
             drugArgValue = { -- add additional drug items here
-                ['joint'] = 'weed',
-                ['cokebaggy'] = 'cocaine',
-                ['crackbaggy'] = 'cocaine',
+                ['weed_joint'] = 'weed',
+                ['coke_bag'] = 'cocaine',
                 ['xtcbaggy'] = 'ecstacy',
                 ['oxy'] = 'oxycodone',
-                ['meth'] = 'meth',
+                ['meth_bag'] = 'meth',
             }
         },    
     }

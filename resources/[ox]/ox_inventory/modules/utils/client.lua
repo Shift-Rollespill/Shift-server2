@@ -97,10 +97,15 @@ end
 
 function Utils.DeleteEntity(entity)
     if DoesEntityExist(entity) then
-        SetEntityAsMissionEntity(entity, false, true)
-        DeleteEntity(entity)
+        if NetworkHasControlOfEntity(entity) then
+            SetEntityAsMissionEntity(entity, true, true)
+            DeleteEntity(entity)
+        else
+            print('[ox_inventory] Forsøk på å slette entity uten kontroll ble stoppet:', entity)
+        end
     end
 end
+
 
 local rewardTypes = 1 << 0 | 1 << 1 | 1 << 2 | 1 << 3 | 1 << 7 | 1 << 10
 

@@ -38,7 +38,7 @@ return {
     },
 
     weapon_microsmg = {
-        slot = 4,
+        slot = 9,
     },
     weapon_smg = {
         slot = 5,

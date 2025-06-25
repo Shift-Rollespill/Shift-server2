@@ -1,28 +1,28 @@
 {
     "error": {
-        "cant_spawn_vehicle": "Something went wrong spawning the vehicle",
-        "no_access": "You don't have access to this command."
+      "cant_spawn_vehicle": "Noe gikk galt med å spawne kjøretøyet",
+      "no_access": "Du har ikke tilgang til denne kommandoen."
     },
     "info": {
-        "weazle_overlay": "Weazel Overlay: [E]  \nFilm Overlay: [M]",
-        "weazel_news_vehicles": "Weazel News Vehicles",
-        "close_menu": "⬅ Close Menu",
-        "weazel_news_helicopters": "Weazel News Helicopters",
-        "store_vehicle": "[E] - Store the Vehicle",
-        "vehicles": "[E] - Vehicles",
-        "store_helicopters": "[E] - Store the Helicopters",
-        "helicopters": "[E] - Helicopters",
-        "enter": "[E] - Enter",
-        "go_outside": "[E] - Go outside",
-        "roof_enter": "[E] - Enter roof",
-        "roof_exit": "[E] - Exit roof",
-        "breaking_news": "BREAKING NEWS",
-        "title_breaking_news": "Weazel Today - Breaking News Exclusive",
-        "bottom_breaking_news": "We bring you the LATEST NEWS live as it happens",
-        "newscam": "Grab a news camera",
-        "newsmic": "Grab a news microphone",
-        "newsbmic": "Grab a Boom microphone",
-        "news_plate": "WZNW",
-        "blip_name": "Weazel News"
+      "weazle_overlay": "Weazel-overlegg: [E]  \nFilm-overlegg: [M]",
+      "weazel_news_vehicles": "Weazel News-kjøretøy",
+      "close_menu": "⬅ Lukk meny",
+      "weazel_news_helicopters": "Weazel News-helikoptre",
+      "store_vehicle": "[E] - Sett bort kjøretøyet",
+      "vehicles": "[E] - Kjøretøy",
+      "store_helicopters": "[E] - Sett bort helikoptre",
+      "helicopters": "[E] - Helikoptre",
+      "enter": "[E] - Gå inn",
+      "go_outside": "[E] - Gå ut",
+      "roof_enter": "[E] - Gå opp på taket",
+      "roof_exit": "[E] - Gå ned fra taket",
+      "breaking_news": "EKSKLUSIVE NYHETER",
+      "title_breaking_news": "Weazel i dag – Eksklusivt nyhetsinnslag",
+      "bottom_breaking_news": "Vi gir deg SISTE NYTT direkte, mens det skjer",
+      "newscam": "Ta med et nyhetskamera",
+      "newsmic": "Ta med en nyhetsmikrofon",
+      "newsbmic": "Ta med en bommikrofon",
+      "news_plate": "WZNW",
+      "blip_name": "Weazel News"
     }
-}
+  }  

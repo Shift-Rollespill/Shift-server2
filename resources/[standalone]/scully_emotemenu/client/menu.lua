@@ -113,9 +113,7 @@ function RegisterMenu()
                         break
                     end
                 end
-            end
-
-            if emote.NSFW and Config.enableNSFWEmotes == 'false' then
+            elseif emote.NSFW and Config.enableNSFWEmotes == 'false' then
                 keepEmote = false
             elseif emote.Gang and not Config.enableGangEmotes then
                 keepEmote = false
@@ -185,12 +183,6 @@ function RegisterMenu()
                 if #foundEmotes > 0 then
                     searchMenuOptions[#searchMenuOptions + 1] = { label = submenu.name, icon = submenu.icon, values = foundEmotes, args = { id = 'emotemenu_play_emote', emotes = emotes }, close = false }
                 end
-            end
-
-            if #searchMenuOptions == 0 then
-                lib.showMenu('emotemenu_submenu_emotes')
-                Utils.notify('error', locale('not_valid_emote'))
-                return
             end
 
             lib.registerMenu({
@@ -391,7 +383,7 @@ function RegisterRadialMenu()
                 id = 'emotemenu_open',
                 label = locale('open_radial_menu'),
                 icon = 'person-walking',
-                onSelect = ToggleMenu
+                onSelect = 'ToggleMenu'
             },
             {
                 id = 'emotemenu_walks_submenu',
@@ -409,7 +401,7 @@ function RegisterRadialMenu()
                 id = 'emotemenu_cancel',
                 label = locale('cancel'),
                 icon = 'ban',
-                onSelect = CancelEmote
+                onSelect = 'CancelEmote'
             }
         }
     })
@@ -444,12 +436,8 @@ if Config.menuKeybind ~= '' then
     end
 end
 
-CreateThread(function()
-    Wait(1000)
-    
-    RegisterMenu()
+RegisterMenu()
 
-    if Config.enableRadialMenu then
-        RegisterRadialMenu()
-    end
-end)
+if Config.enableRadialMenu then
+    RegisterRadialMenu()
+end

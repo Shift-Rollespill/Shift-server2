@@ -1,42 +1,43 @@
 {
    "error": {
-      "canceled": "Canceled..",
-      "cruise_control_disabled": "Cruise control disabled",
-      "cruise_control_unavailable": "Cruise control unavailable",
-      "deleted_recording": "Deleted Recording!",
-      "later_aligator": "Later aligator!",
-      "stress_gain": "Feeling More Stressed!",
-      "no_vehicle_nearby": "No Vehicle Nearby For Flipping.",
-      "is_handcuffed": "You are handcuffed.",
-      "is_fastened": "You wear a seat belt."
+     "canceled": "Avbrutt..",
+     "cruise_control_disabled": "Fartsholder deaktivert",
+     "cruise_control_unavailable": "Fartsholder ikke tilgjengelig",
+     "deleted_recording": "Opptak slettet!",
+     "later_aligator": "Sees senere, alligator!",
+     "stress_gain": "Føler deg mer stresset!",
+     "no_vehicle_nearby": "Ingen kjøretøy i nærheten å velte.",
+     "is_handcuffed": "Du er påsatt håndjern.",
+     "is_fastened": "Du har på deg setebeltet."
    },
    "success": {
-      "cruise_control_enabled": "Cruise control enabled",
-      "started_recording": "Started Recording!",
-      "stopped_recording": "Stopped Recording!",
-      "saved_recording": "Saved Recording!",
-      "stress_relief": "Feeling More Relaxed!",
-      "flipped_car": "Vehicle Flipped Successfully!"
+     "cruise_control_enabled": "Fartsholder aktivert",
+     "started_recording": "Startet opptak!",
+     "stopped_recording": "Stoppet opptak!",
+     "saved_recording": "Opptak lagret!",
+     "stress_relief": "Føler deg mer avslappet!",
+     "flipped_car": "Kjøretøyet ble veltet!"
    },
    "progress": {
-      "eating": "Eating..",
-      "drinking": "Drinking..",
-      "drinking_liquor": "Drinking liquor..",
-      "quick_sniff": "Quick sniff..",
-      "smoking_crack": "Smoking crack..",
-      "popping_pills": "Popping pills..",
-      "healing": "Healing..",
-      "smoking_meth": "Smoking meth..",
-      "lighting_joint": "Lighting joint..",
-      "flipping_car": "Flipping Vehicle..."
+     "eating": "Spiser..",
+     "drinking": "Drikker..",
+     "drinking_liquor": "Drikker alkohol..",
+     "quick_sniff": "Sniffer raskt..",
+     "smoking_crack": "Røyker crack..",
+     "popping_pills": "Tar piller..",
+     "healing": "Leger sår..",
+     "smoking_meth": "Røyker meth..",
+     "lighting_joint": "Tenner joint..",
+     "flipping_car": "Velter kjøretøy..."
    },
    "info": {
-      "minutes": "minutes",
-      "seconds": "seconds..",
-      "shuffleSeat": "Shuffle seat"
+     "minutes": "minutter",
+     "seconds": "sekunder..",
+     "shuffleSeat": "Bytter sete"
    },
    "actions": {
-      "push_vehicle": "Press [~g~SHIFT~w~] and [~g~E~w~] to push the vehicle until [~g~SHIFT~w~] release",
-      "toggle_cruise_control": "Toggle Cruise Control"
+     "push_vehicle": "Trykk [~g~SHIFT~w~] og [~g~E~w~] for å skyve kjøretøyet til du slipper [~g~SHIFT~w~]",
+     "toggle_cruise_control": "Slå av/på fartsholder"
    }
-}
+ }
+ 

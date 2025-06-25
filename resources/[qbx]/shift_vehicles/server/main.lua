@@ -1,5 +1,5 @@
 assert(lib.checkDependency('qbx_core', '1.2.0', true))
-lib.versionCheck('Qbox-project/qbx_vehicles')
+lib.versionCheck('Qbox-project/shift_vehicles')
 
 ---@class ErrorResult
 ---@field code string
@@ -284,7 +284,7 @@ local function saveVehicle(vehicle, options)
 
     local query, placeholders = buildSaveVehicleQuery(vehicleId, options)
     MySQL.update.await(query, placeholders)
-    TriggerEvent('qbx_vehicles:server:vehicleSaved', vehicleId)
+    TriggerEvent('shift_vehicles:server:vehicleSaved', vehicleId)
     return true
 end
 

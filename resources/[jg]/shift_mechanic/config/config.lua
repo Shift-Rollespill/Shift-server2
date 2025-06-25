@@ -7,7 +7,7 @@ Config.Notifications = "ox_lib" -- or "default", "ox_lib", "ps-ui", "okokNotify"
 Config.ProgressBar = "ox-bar" -- or "ox-circle", "ox-bar", "qb"
 Config.SkillCheck = "ox" -- or "ox", "qb"
 Config.DrawText = "ox_lib" -- or "jg-textui", "ox_lib", "okokTextUI", "ps-ui", "qb"
-Config.SocietyBanking = "Renewed-Banking" -- or "okokBanking", "fd_banking", "Renewed-Banking", "tgg-banking", "qb-banking", "qb-management", "esx_addonaccount"
+Config.SocietyBanking = "tgg-banking" -- or "okokBanking", "fd_banking", "Renewed-Banking", "tgg-banking", "qb-banking", "qb-management", "esx_addonaccount"
 
 -- Localisation
 Config.Locale = "en"
@@ -84,7 +84,7 @@ Config.UpdatePropsOnChange = true
 -- reduced liklihood of wheelspin. Can make vehicle launch (slightly) slower.
 -- No effect on electric vehicles!
 -- May not work immediately for all vehicles; see: https://docs.jgscripts.com/mechanic/manual-transmissions-and-smooth-first-gear#smooth-first-gear
-Config.SmoothFirstGear = false
+Config.SmoothFirstGear = true
 
 -- If using a manual gearbox, show a notification with key binds when high RPMs 
 -- have been detected for too long
@@ -93,7 +93,7 @@ Config.ManualHighRPMNotifications = true
 -- Misc
 Config.UniqueBlips = true
 Config.ModsPricesAsPercentageOfVehicleValue = true -- Enable pricing tuning items as % of vehicle value - it tries jg-dealerships, then QBShared, then the vehicles meta file automagically for pricing data
-Config.AdminsHaveEmployeePermissions = false -- admins can use tablet & interact with mechanics like an owner
+Config.AdminsHaveEmployeePermissions = true -- admins can use tablet & interact with mechanics like an owner
 Config.MechanicEmployeesCanSelfServiceMods = false -- set to true to allow mechanic employees to bypass the "place order" system at their own mechanic
 Config.FullRepairAdminCommand = "vfix"
 Config.MechanicAdminCommand = "mechanicadmin"

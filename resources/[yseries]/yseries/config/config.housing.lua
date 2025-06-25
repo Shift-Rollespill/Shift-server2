@@ -1,6 +1,6 @@
 Config = Config or {}
 
-Config.Housing = "auto"
+Config.Housing = "ps-housing"
 --[[
     The housing script you use.
     If yours is not supported you can follow these steps to integrate it.

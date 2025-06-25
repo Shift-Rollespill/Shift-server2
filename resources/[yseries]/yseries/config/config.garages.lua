@@ -1,6 +1,6 @@
 Config = Config or {}
 
-Config.Garages = "auto"
+Config.Garages = "jg-advancedgarages"
 --[[
     The garages script you use.
     If yours is not supported you can follow these steps to integrate it.
@@ -21,4 +21,4 @@ Config.Valet = {}
 Config.Valet.Enabled = false -- Allow players to get their vehicles from the phone
 Config.Valet.Price = 100     -- Price to get your vehicle
 Config.Valet.VehicleKeys =
-"none"            -- or "qb-vehiclekeys", "MrNewbVehicleKeys", "jaksam-vehicles-keys", "qs-vehiclekeys", "mk_vehiclekeys", "wasabi_carlock", "cd_garage", "okokGarage", "t1ger_keys", "Renewed", "qbx_vehiclekeys", "none"
+"qb-vehiclekeys"            -- or "qb-vehiclekeys", "MrNewbVehicleKeys", "jaksam-vehicles-keys", "qs-vehiclekeys", "mk_vehiclekeys", "wasabi_carlock", "cd_garage", "okokGarage", "t1ger_keys", "Renewed", "qbx_vehiclekeys", "none"

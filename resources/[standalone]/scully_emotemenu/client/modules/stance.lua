@@ -27,12 +27,6 @@ local function disableStanceControls()
     end)
 end
 
--- Reset stance state
-local function resetStance()
-    returnStance = false
-    PlayerState.stance = 0
-end
-
 ---Crouch loop
 local function crouchLoop()
     lib.requestAnimSet('move_ped_crouched')
@@ -48,17 +42,17 @@ local function crouchLoop()
             Wait(0)
 
             if cache.vehicle then
-                resetStance()
+                PlayerState.stance = 0
                 break
             end
 
             if IsPedFalling(cache.ped) then
-                resetStance()
+                PlayerState.stance = 0
                 break
             end
 
             if IsPedJumping(cache.ped) then
-                resetStance()
+                PlayerState.stance = 0
                 break
             end
 
@@ -69,8 +63,6 @@ local function crouchLoop()
             if IsPedUsingActionMode(cache.ped) then
                 SetPedUsingActionMode(cache.ped, false, -1, 'DEFAULT_ACTION')
             end
-
-            SetPedCanPlayAmbientIdles(cache.ped, true, false)
         end
 
         local walkstyle = PlayerState.walkstyle

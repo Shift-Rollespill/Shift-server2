@@ -16,8 +16,8 @@ Config.Mods.ItemsRequired = {
   wheels = { itemName = "vehicle_wheels", removeItem = true },
   neonLights = { itemName = "lighting_controller", removeItem = true },
   headlights = { itemName = "lighting_controller", removeItem = true },
-  tyreSmoke = { itemName = "tyre_smoke_kit", removeItem = true },
-  bulletproofTyres = { itemName = "bulletproof_tyres", removeItem = true },
+  -- tyreSmoke = { itemName = "tyre_smoke_kit", removeItem = true },
+  -- bulletproofTyres = { itemName = "bulletproof_tyres", removeItem = true },
   extras = { itemName = "extras_kit", removeItem = true }
 }
 

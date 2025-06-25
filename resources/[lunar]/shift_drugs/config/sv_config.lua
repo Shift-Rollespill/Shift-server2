@@ -416,6 +416,13 @@ Config.UsableDrugs = {
 	['weed_joint'] = {
 		Progress = 'Røyker joint...',
 		Animation = { --ox_lib progress animation table
+			scenario = 'WORLD_HUMAN_SMOKING'
+		},
+		Duration = 60000 --Effect duration
+	},
+	['meth_bag'] = {
+		Progress = 'Røyker joint...',
+		Animation = { --ox_lib progress animation table
 			scenario = 'WORLD_HUMAN_SMOKING_POT'
 		},
 		Duration = 60000 --Effect duration

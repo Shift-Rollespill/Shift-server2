@@ -20,9 +20,9 @@ Config.Upload = {}
 -- Quick installation guide of Fivemanage - https://youtu.be/GL7HBlA9i4s
 -- Custom is a custom upload method that you can use to upload files to your own server. If you're not sure how to use it, use *Fivemanage*.
 Config.Upload.Method = { -- Options: (Discord, Fivemanage, Fivemerr, Custom).
-    Image = "Fivemanage",
-    Video = "Fivemanage",
-    Audio = "Fivemanage"
+    Image = "Fivemerr",
+    Video = "Fivemerr",
+    Audio = "Fivemerr"
 }
 
 Config.Upload.Quality = 0.85 -- The quality of the uploaded image. *default - 0.95. *range - 0.0 - 1.0

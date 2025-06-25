@@ -1080,7 +1080,7 @@ if Config.UseWolfknightRadar == true then
         local currentPos = GetEntityCoords(PlayerPedId())
         local locationInfo = getStreetandZone(currentPos)
         if not IsPedInAnyPoliceVehicle(PlayerPedId()) then
-            QBCore.Functions.Notify("Not in any Police Vehicle!", "error") 
+            QBCore.Functions.Notify("Du er ikke i et kjøretøy!", "error") 
             return 
         end
         local data, vData, vehicle = exports["wk_wars2x"]:GetFrontPlate(), {}
@@ -1095,9 +1095,9 @@ if Config.UseWolfknightRadar == true then
                         y = currentPos.y,
                         z = currentPos.z
                     },
-                    message = "Ongoing Traffic Stop",
+                    message = "Pågående trafikkstopp",
                     dispatchCode = "10-11",
-                    description = "Ongoing Traffic Stop",
+                    description = "",
                     firstStreet = locationInfo,
                     model = vehicle.name,
                     plate = lastPlate,

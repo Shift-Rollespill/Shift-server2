@@ -1,7 +1,7 @@
 return {
     useTarget = GetConvar('UseTarget', 'false') == 'true',
     debugPoly = false,
-    useBlips = true,
+    useBlips = false,
     locations = {
         main = {
             coords = vec4(2403.51, 3127.95, 48.15, 250),

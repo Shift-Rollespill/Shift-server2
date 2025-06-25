@@ -8,210 +8,81 @@ return {
         {
             id = 'citizen',
             icon = 'user',
-            label = 'Citizen',
+            label = 'Borger',
             items = {
-                {
-                    id = 'givenum',
-                    icon = 'address-book',
-                    label = 'Give Contact Details',
-                    event = 'qb-phone:client:GiveContactDetails'
-                },
                 {
                     id = 'getintrunk',
                     icon = 'car',
-                    label = 'Get In Trunk',
+                    label = 'Gå inn i bagasjerom',
                     event = 'qb-trunk:client:GetIn'
                 },
                 {
-                    id = 'cornerselling',
-                    icon = 'cannabis',
-                    label = 'Corner Selling',
-                    event = 'qb-drugs:client:cornerselling'
+                    id = 'handsup',
+                    icon = 'people-robbery',
+                    label = 'Ta opp hender',
+                    onSelect = function()
+                        ExecuteCommand('e handsup')
+                    end
+                },
+                {
+                    id = 'emotes',
+                    label = 'Animasjoner',
+                    icon = 'face-grin-squint-tears',
+                    onSelect = function()
+                        ExecuteCommand('em')
+                    end
                 },
                 {
                     id = 'interactions',
                     icon = 'exclamation-triangle',
-                    label = 'Interaction',
+                    label = 'Interaksjon',
                     items = {
-                        {
-                            id = 'handcuff',
-                            icon = 'user-lock',
-                            label = 'Cuff',
-                            event = 'police:client:CuffPlayer',
-                        },
+                        -- {
+                        --     id = 'handcuff',
+                        --     icon = 'user-lock',
+                        --     label = 'Håndjern',
+                        --     event = 'police:client:CuffPlayer',
+                        -- },
                         {
                             id = 'playerInVehicle',
                             icon = 'car-side',
-                            label = 'Put In Vehicle',
+                            label = 'Sett inn i kjøretøy',
                             event = 'police:client:PutPlayerInVehicle',
                         },
                         {
                             id = 'playerOutVehicle',
                             icon = 'car-side',
-                            label = 'Take Out Vehicle',
+                            label = 'Ta ut av kjøretøy',
                             event = 'police:client:SetPlayerOutVehicle',
                         },
                         {
                             id = 'stealPlayer',
                             icon = 'mask',
-                            label = 'Rob',
+                            label = 'Ran',
                             event = 'police:client:RobPlayer',
                         },
-                        {
-                            id = 'kidnapPlayer',
-                            icon = 'user-group',
-                            label = 'Kidnap',
-                            event = 'police:client:KidnapPlayer',
-                        },
+                        -- {
+                        --     id = 'kidnapPlayer',
+                        --     icon = 'user-group',
+                        --     label = 'Kidnapp',
+                        --     event = 'police:client:KidnapPlayer',
+                        -- },
                         {
                             id = 'escortPlayer',
                             icon = 'user-group',
-                            label = 'Escort',
+                            label = 'Eskorter',
                             event = 'police:client:EscortPlayer',
                         },
                         {
                             id = 'takeHostage',
                             icon = 'child',
-                            label = 'Take Hostage',
+                            label = 'Ta gissel',
                             event = 'police:client:TakeHostage',
                         },
                     },
                 },
             },
-        },
-        {
-            id = 'general',
-            icon = 'rectangle-list',
-            label = 'General',
-            items = {
-                {
-                    id = 'clothesMenu',
-                    icon = 'shirt',
-                    label = 'Clothing',
-                    items = {
-                        {
-                            id = 'hair',
-                            icon = 'user',
-                            label = 'Hair',
-                            event = 'qb-radialmenu:ToggleClothing',
-                            args = {id = 'Hair'},
-                        },
-                        {
-                            id = 'ear',
-                            icon = 'ear-deaf',
-                            label = 'Ear Piece',
-                            event = 'qb-radialmenu:ToggleProps',
-                            args = 'Ear',
-                        },
-                        {
-                            id = 'neck',
-                            icon = 'user-tie',
-                            label = 'Neck',
-                            event = 'qb-radialmenu:ToggleClothing',
-                            args = {id = 'Neck'},
-                        },
-                        {
-                            id = 'top',
-                            icon = 'shirt',
-                            label = 'Top',
-                            event = 'qb-radialmenu:ToggleClothing',
-                            args = {id = 'Top'},
-                        },
-                        {
-                            id = 'shirt',
-                            icon = 'shirt',
-                            label = 'Shirt',
-                            event = 'qb-radialmenu:ToggleClothing',
-                            args = {id = 'Shirt'},
-                        },
-                        {
-                            id = 'pants',
-                            icon = 'user',
-                            label = 'Pants',
-                            event = 'qb-radialmenu:ToggleClothing',
-                            args = {id = 'Pants'},
-                        },
-                        {
-                            id = 'shoes',
-                            icon = 'shoe-prints',
-                            label = 'Shoes',
-                            event = 'qb-radialmenu:ToggleClothing',
-                            args = {id = 'Shoes'},
-                        },
-                        {
-                            id = 'clothingExtras',
-                            icon = 'plus',
-                            label = 'Extras',
-                            items = {
-                                {
-                                    id = 'hat',
-                                    icon = 'hat-cowboy-side',
-                                    label = 'Hat',
-                                    event = 'qb-radialmenu:ToggleProps',
-                                    args = 'Hat',
-                                },
-                                {
-                                    id = 'glasses',
-                                    icon = 'glasses',
-                                    label = 'Glasses',
-                                    event = 'qb-radialmenu:ToggleProps',
-                                    args = 'Glasses',
-                                },
-                                {
-                                    id = 'visor',
-                                    icon = 'hat-cowboy-side',
-                                    label = 'Visor',
-                                    event = 'qb-radialmenu:ToggleProps',
-                                    args = 'Visor',
-                                },
-                                {
-                                    id = 'mask',
-                                    icon = 'masks-theater',
-                                    label = 'Mask',
-                                    event = 'qb-radialmenu:ToggleClothing',
-                                    args = {id = 'Mask'},
-                                },
-                                {
-                                    id = 'vest',
-                                    icon = 'vest',
-                                    label = 'Vest',
-                                    event = 'qb-radialmenu:ToggleClothing',
-                                    args = {id = 'Vest'},
-                                },
-                                {
-                                    id = 'bag',
-                                    icon = 'bag',
-                                    label = 'Bag',
-                                    event = 'qb-radialmenu:ToggleClothing',
-                                    args = {id = 'Bag'},
-                                },
-                                {
-                                    id = 'bracelet',
-                                    icon = 'user',
-                                    label = 'Bracelet',
-                                    event = 'qb-radialmenu:ToggleProps',
-                                    args = 'Bracelet',
-                                },
-                                {
-                                    id = 'watch',
-                                    icon = 'stopwatch',
-                                    label = 'Watch',
-                                    event = 'qb-radialmenu:ToggleProps',
-                                    args = 'Watch',
-                                },
-                                {
-                                    id = 'gloves',
-                                    icon = 'mitten',
-                                    label = 'Gloves',
-                                    event = 'qb-radialmenu:ToggleClothing',
-                                    args = {id = 'Gloves'},
-                                },
-                            },
-                        },
-                    },
-                },
-            },
-        },
+        }, 
     },
 
     jobItems = {
@@ -219,49 +90,52 @@ return {
             {
                 id = 'emergencyButton',
                 icon = 'bell',
-                label = 'Emergency Button',
-                event = 'police:client:SendPoliceEmergencyAlert',
+                label = 'Panikk knapp',
+                onSelect = function()
+                    ExecuteCommand('meg *Trykker på Panikk-knapp*')
+                    exports['ps-dispatch']:OfficerInDistress()
+                end
             },
             {
-                id = 'resetHouse',
-                icon = 'key',
-                label = 'Reset House Lock',
-                event = 'qb-houses:client:ResetHouse',
-            },
-            {
-                id = 'revokeDriversLicense',
-                icon = 'id-card',
-                label = 'Revoke Drivers License',
-                event = 'police:client:SeizeDriverLicense',
+                label = 'CAD',
+                icon = 'laptop-file',
+                onSelect = function()
+                    ExecuteCommand('mdt')
+                end
             },
             {
                 id = 'policeInteractions',
                 icon = 'list-check',
-                label = 'Police Interactions',
+                label = 'Politi intraksjoner',
                 items = {
                     {
-                        id = 'statusCheck',
-                        icon = 'heart-pulse',
-                        label = 'Check Health Status',
-                        event = 'hospital:client:CheckStatus',
+                        icon = 'traffic-light',
+                        label = 'Trafikkstopp',
+                        event = 'ps-mdt:client:trafficStop',
                     },
                     {
                         id = 'escort',
                         icon = 'user-group',
-                        label = 'Escort',
+                        label = 'Eskorter',
                         event = 'police:client:EscortPlayer',
                     },
                     {
                         id = 'search',
                         icon = 'magnifying-glass',
-                        label = 'Search',
+                        label = 'Søk person',
                         event = 'police:client:SearchPlayer',
                     },
                     {
                         id = 'jail',
                         icon = 'user-lock',
-                        label = 'Jail',
+                        label = 'Fenglse',
                         event = 'police:client:JailPlayer',
+                    },
+                    {
+                        id = 'bill',
+                        icon = 'file-invoice-dollar',
+                        label = 'Bøtlegg person',
+                        event = 'police:client:BillPlayer',
                     },
                 },
             },
@@ -273,52 +147,58 @@ return {
                     {
                         id = 'cone',
                         icon = 'triangle-exclamation',
-                        label = 'Cone',
+                        label = 'Kjegle',
                         event = 'police:client:spawnPObj',
                         args = 'cone',
                     },
                     {
                         id = 'gate',
                         icon = 'torii-gate',
-                        label = 'Gate',
+                        label = 'Politisperre',
                         event = 'police:client:spawnPObj',
                         args = 'barrier',
                     },
                     {
-                        id = 'speedSign',
-                        icon = 'sign-hanging',
-                        label = 'Speed Limit Sign',
-                        event = 'police:client:spawnPObj',
-                        args = 'roadsign',
-                    },
-                    {
                         id = 'tent',
                         icon = 'campground',
-                        label = 'Tent',
+                        label = 'Telt',
                         event = 'police:client:spawnPObj',
                         args = 'tent',
                     },
-                    {
-                        id = 'lighting',
-                        icon = 'lightbulb',
-                        label = 'Lighting',
-                        event = 'police:client:spawnPObj',
-                        args = 'light',
-                    },
-                    {
-                        id = 'spikeStrip',
-                        icon = 'caret-up',
-                        label = 'Spikestrip',
-                        event = 'police:client:SpawnSpikeStrip',
-                    },
+                    -- {
+                    --     id = 'lighting',
+                    --     icon = 'lightbulb',
+                    --     label = 'Lighting',
+                    --     event = 'police:client:spawnPObj',
+                    --     args = 'light',
+                    -- },
+                    -- {
+                    --     id = 'spikeStrip',
+                    --     icon = 'caret-up',
+                    --     label = 'Spikestrip',
+                    --     event = 'police:client:SpawnSpikeStrip',
+                    -- },
                     {
                         id = 'deleteObject',
                         icon = 'trash',
-                        label = 'Delete Object',
+                        label = 'Fjern objekt',
                         event = 'police:client:deleteObject',
                     },
                 },
             },
+            --  {
+            --      id = 'radiofreq',
+            --      icon = 'road',
+            --      label = 'Police Objects',
+            --      items = {
+            --          {
+            --              id = '1',
+            --              icon = 'walkie-talkie',
+            --              label = 'TG 1',
+            --              event = 'mm_radio:client:radioListUpdate1',
+            --          },
+            --      },
+            --  },
         },
         ambulance = {
             {
@@ -352,31 +232,49 @@ return {
                 event = 'police:client:EscortPlayer',
             },
         },
-        mechanic = {
+        -- mechanic = {
+        --     {
+        --         id = 'towVehicle',
+        --         icon = 'truck-pickup',
+        --         label = 'Tow Vehicle',
+        --         event = 'qb-tow:client:TowVehicle',
+        --     },
+        -- },
+        realestate = {
             {
-                id = 'towVehicle',
-                icon = 'truck-pickup',
-                label = 'Tow Vehicle',
-                event = 'qb-tow:client:TowVehicle',
+                id = 'realestatemenu',
+                icon = 'house',
+                label = 'Husmeny',
+                onSelect = function()
+                    ExecuteCommand('housing')
+                end
             },
+            -- {
+            --     id = 'realestatemenu2',
+            --     icon = 'house',
+            --     label = 'Lagermeny',
+            --     onSelect = function()
+            --         ExecuteCommand('createstorage')
+            --     end
+            -- },
         },
         taxi = {
             {
                 id = 'togglemeter',
                 icon = 'eye-slash',
-                label = 'Show/Hide Meter',
+                label = 'Vis/skjul taksameter',
                 event = 'qb-taxi:client:toggleMeter',
             },
             {
                 id = 'togglemouse',
                 icon = 'hourglass-start',
-                label = 'Start/Stop Meter',
+                label = 'Start/stopp taksameter',
                 event = 'qb-taxi:client:enableMeter',
             },
             {
                 id = 'npcMission',
                 icon = 'taxi',
-                label = 'NPC Mission',
+                label = 'NPC oppdrag',
                 event = 'qb-taxi:client:DoTaxiNpc',
             },
         },
@@ -384,13 +282,13 @@ return {
             {
                 id = 'togglenpc',
                 icon = 'toggle-on',
-                label = 'Toggle NPC',
+                label = 'Slå påp/av NPC',
                 event = 'jobs:client:ToggleNpc',
             },
             {
                 id = 'towVehicle',
                 icon = 'truck-pickup',
-                label = 'Tow Vehicle',
+                label = 'Tau kjøretøy',
                 event = 'qb-tow:client:TowVehicle',
             },
         },

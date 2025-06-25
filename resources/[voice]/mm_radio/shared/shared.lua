@@ -1,5 +1,5 @@
 ---@type number
-Shared.MaxFrequency = 500.00 -- Max Limit of Radio Channel
+Shared.MaxFrequency = 1000.00 -- Max Limit of Radio Channel
 
 ---@class Jammer
 ---@field state boolean
@@ -41,32 +41,17 @@ Shared.Battery = {
 
 ---@type [string]: string
 Shared.RadioNames = {
-    ["1"] = "MRPD CH#1", -- channel value 1
-    ["1.%"] = "MRPD CH#1", -- channel value 1.%%%% string formatter
-    ["2"] = "MRPD CH#2",
-    ["2.%"] = "MRPD CH#2",
-    ["3"] = "MRPD CH#3",
-    ["3.%"] = "MRPD CH#3",
-    ["4"] = "MRPD CH#4",
-    ["4.%"] = "MRPD CH#4",
-    ["5"] = "MRPD CH#5",
-    ["5.%"] = "MRPD CH#5",
-    ["6"] = "MRPD CH#6",
-    ["6.%"] = "MRPD CH#6",
-    ["7"] = "MRPD CH#7",
-    ["7.%"] = "MRPD CH#7",
-    ["8"] = "MRPD CH#8",
-    ["8.%"] = "MRPD CH#8",
-    ["9"] = "MRPD CH#9",
-    ["9.%"] = "MRPD CH#9",
-    ["10"] = "MRPD CH#10",
-    ["10.%"] = "MRPD CH#10",
-    ["420"] = "Ballas CH#1",
-    ["420.%"] = "Ballas CH#1",
-    ["421"] = "LostMC CH#1",
-    ["421.%"] = "LostMC CH#1",
-    ["422"] = "Vagos CH#1",
-    ["422.%"] = "Vagos CH#1",
+    ["1"] = "TG 1 [HOVED]", -- channel value 1
+    ["1.%"] = "TG 2 [RAN]",
+    ["2"] = "TG 2 [RAN]",
+    ["3"] = "TG 3 [RAN]",
+    ["4"] = "TG 4 [RAN]",
+    ["5"] = "TG 5 [KURS]",
+    ["6"] = "TG 6 [ANNET]",
+    ["7"] = "TG 7 [FELLES]",
+    ["8"] = "TG 8 [HELSE-HOVED]",
+    ["9"] = "TG 9 [HELSE-KURS]",
+    ["10"] = "TG 10 [SYKEHUS]",
 }
 
 Shared.RestrictedChannels = {
@@ -109,18 +94,6 @@ Shared.RestrictedChannels = {
     [10] = { -- channel id
         type = 'job', -- job/gang
         name = {"police", "ambulance"}
-    },
-    [420] = { -- channel id
-        type = 'gang', -- job/gang
-        name = {"ballas"}
-    },
-    [421] = { -- channel id
-        type = 'gang', -- job/gang
-        name = {"lostmc"}
-    },
-    [422] = {
-        type = 'gang', -- job/gang
-        name = {"vagos"}
     },
 }
 

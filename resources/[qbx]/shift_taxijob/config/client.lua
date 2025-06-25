@@ -1,13 +1,13 @@
 return {
-    useTarget = false,
+    useTarget = true,
     debugPoly = false,
     useBlips = true,
     allowedVehicles = {
         { model = 'taxi', label = locale('info.taxi_label_1') }
     },
     meter = {
-        defaultPrice = 125.0, -- price per mile
-        startingPrice = 0     -- static starting price
+        defaultPrice = 65, -- price per mile
+        startingPrice = 60     -- static starting price
     },
     locations = {
         main = {

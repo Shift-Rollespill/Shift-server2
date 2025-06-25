@@ -52,8 +52,8 @@ return {
                         Bone = 51826,
                         Name = 'prop_big_shit_02',
                         Placement = {
-                            vec3(0.0, 0.2, -0.46),
-                            vec3(0.0, -20.0, 0.0),
+                            vector3(0.000000, 0.200000, -0.460000),
+                            vector3(0.000000, -20.000000, 0.000000),
                         },
                     },
                 },
@@ -75,8 +75,8 @@ return {
                         Bone = 31086,
                         Name = 'ba_prop_battle_glowstick_01',
                         Placement = {
-                            vec3(0.2, 0.0, -0.06),
-                            vec3(90.0, 0.0, 0.0),
+                            vector3(0.200000, 0.000000, -0.060000),
+                            vector3(90.000000, 0.000000, 0.000000),
                         },
                     },
                 },
@@ -92,14 +92,13 @@ return {
                 Flags = {
                     Loop = true,
                 },
-                ExitEmote = 'bdogup',
                 Props = {
                     {
                         Bone = 31086,
                         Name = 'ba_prop_battle_glowstick_01',
                         Placement = {
-                            vec3(0.2, 0.0, -0.06),
-                            vec3(90.0, 0.0, 0.0),
+                            vector3(0.200000, 0.000000, -0.060000),
+                            vector3(90.000000, 0.000000, 0.000000),
                         },
                     },
                 },
@@ -180,8 +179,8 @@ return {
                     CanHold = true,
                     Name = 'ent_anim_dog_peeing',
                     Placement = {
-                        vec3(-0.15, -0.35, 0.0),
-                        vec3(0.0, 90.0, 180.0),
+                        vector3(-0.150000, -0.350000, 0.000000),
+                        vector3(0.000000, 90.000000, 180.000000),
                         1.0,
                     },
                     Wait = 3000,
@@ -203,8 +202,8 @@ return {
                     CanHold = true,
                     Name = 'ent_anim_dog_peeing',
                     Placement = {
-                        vec3(0.15, -0.35, 0.0),
-                        vec3(0.0, 90.0, 0.0),
+                        vector3(0.150000, -0.350000, 0.000000),
+                        vector3(0.000000, 90.000000, 0.000000),
                         1.0,
                     },
                     Wait = 3000,
@@ -221,22 +220,21 @@ return {
                 Flags = {
                     Loop = true,
                 },
-                ExitEmote = 'bdogup',
                 Props = {
                     {
                         Bone = 31086,
                         Name = 'lilprideflag1',
                         Placement = {
-                            vec3(0.19, 0.0, -0.05),
-                            vec3(100.0, 90.0, 0.0),
+                            vector3(0.190000, 0.000000, -0.050000),
+                            vector3(100.000000, 90.000000, 0.000000),
                         },
                     },
                     {
                         Bone = 31086,
                         Name = 'lilprideflag1',
                         Placement = {
-                            vec3(0.194, 0.02, -0.05),
-                            vec3(-90.0, -90.0, 0.0),
+                            vector3(0.194000, 0.020000, -0.050000),
+                            vector3(-90.000000, -90.000000, 0.000000),
                         },
                     },
                 },
@@ -253,22 +251,21 @@ return {
                 Flags = {
                     Loop = true,
                 },
-                ExitEmote = 'bdogup',
                 Props = {
                     {
                         Bone = 31086,
                         Name = 'lilprideflag2',
                         Placement = {
-                            vec3(0.19, 0.0, -0.05),
-                            vec3(100.0, 90.0, 0.0),
+                            vector3(0.190000, 0.000000, -0.050000),
+                            vector3(100.000000, 90.000000, 0.000000),
                         },
                     },
                     {
                         Bone = 31086,
                         Name = 'lilprideflag2',
                         Placement = {
-                            vec3(0.194, 0.02, -0.05),
-                            vec3(-90.0, -90.0, 0.0),
+                            vector3(0.194000, 0.020000, -0.050000),
+                            vector3(-90.000000, -90.000000, 0.000000),
                         },
                     },
                 },
@@ -285,22 +282,21 @@ return {
                 Flags = {
                     Loop = true,
                 },
-                ExitEmote = 'bdogup',
                 Props = {
                     {
                         Bone = 31086,
                         Name = 'lilprideflag3',
                         Placement = {
-                            vec3(0.19, 0.0, -0.05),
-                            vec3(100.0, 90.0, 0.0),
+                            vector3(0.190000, 0.000000, -0.050000),
+                            vector3(100.000000, 90.000000, 0.000000),
                         },
                     },
                     {
                         Bone = 31086,
                         Name = 'lilprideflag3',
                         Placement = {
-                            vec3(0.194, 0.02, -0.05),
-                            vec3(-90.0, -90.0, 0.0),
+                            vector3(0.194000, 0.020000, -0.050000),
+                            vector3(-90.000000, -90.000000, 0.000000),
                         },
                     },
                 },
@@ -317,22 +313,21 @@ return {
                 Flags = {
                     Loop = true,
                 },
-                ExitEmote = 'bdogup',
                 Props = {
                     {
                         Bone = 31086,
                         Name = 'lilprideflag4',
                         Placement = {
-                            vec3(0.19, 0.0, -0.05),
-                            vec3(100.0, 90.0, 0.0),
+                            vector3(0.190000, 0.000000, -0.050000),
+                            vector3(100.000000, 90.000000, 0.000000),
                         },
                     },
                     {
                         Bone = 31086,
                         Name = 'lilprideflag4',
                         Placement = {
-                            vec3(0.194, 0.02, -0.05),
-                            vec3(-90.0, -90.0, 0.0),
+                            vector3(0.194000, 0.020000, -0.050000),
+                            vector3(-90.000000, -90.000000, 0.000000),
                         },
                     },
                 },
@@ -349,22 +344,21 @@ return {
                 Flags = {
                     Loop = true,
                 },
-                ExitEmote = 'bdogup',
                 Props = {
                     {
                         Bone = 31086,
                         Name = 'lilprideflag5',
                         Placement = {
-                            vec3(0.19, 0.0, -0.05),
-                            vec3(100.0, 90.0, 0.0),
+                            vector3(0.190000, 0.000000, -0.050000),
+                            vector3(100.000000, 90.000000, 0.000000),
                         },
                     },
                     {
                         Bone = 31086,
                         Name = 'lilprideflag5',
                         Placement = {
-                            vec3(0.194, 0.02, -0.05),
-                            vec3(-90.0, -90.0, 0.0),
+                            vector3(0.194000, 0.020000, -0.050000),
+                            vector3(-90.000000, -90.000000, 0.000000),
                         },
                     },
                 },
@@ -381,22 +375,21 @@ return {
                 Flags = {
                     Loop = true,
                 },
-                ExitEmote = 'bdogup',
                 Props = {
                     {
                         Bone = 31086,
                         Name = 'lilprideflag6',
                         Placement = {
-                            vec3(0.19, 0.0, -0.05),
-                            vec3(100.0, 90.0, 0.0),
+                            vector3(0.190000, 0.000000, -0.050000),
+                            vector3(100.000000, 90.000000, 0.000000),
                         },
                     },
                     {
                         Bone = 31086,
                         Name = 'lilprideflag6',
                         Placement = {
-                            vec3(0.194, 0.02, -0.05),
-                            vec3(-90.0, -90.0, 0.0),
+                            vector3(0.194000, 0.020000, -0.050000),
+                            vector3(-90.000000, -90.000000, 0.000000),
                         },
                     },
                 },
@@ -413,22 +406,21 @@ return {
                 Flags = {
                     Loop = true,
                 },
-                ExitEmote = 'bdogup',
                 Props = {
                     {
                         Bone = 31086,
                         Name = 'lilprideflag7',
                         Placement = {
-                            vec3(0.19, 0.0, -0.05),
-                            vec3(100.0, 90.0, 0.0),
+                            vector3(0.190000, 0.000000, -0.050000),
+                            vector3(100.000000, 90.000000, 0.000000),
                         },
                     },
                     {
                         Bone = 31086,
                         Name = 'lilprideflag7',
                         Placement = {
-                            vec3(0.194, 0.02, -0.05),
-                            vec3(-90.0, -90.0, 0.0),
+                            vector3(0.194000, 0.020000, -0.050000),
+                            vector3(-90.000000, -90.000000, 0.000000),
                         },
                     },
                 },
@@ -445,22 +437,21 @@ return {
                 Flags = {
                     Loop = true,
                 },
-                ExitEmote = 'bdogup',
                 Props = {
                     {
                         Bone = 31086,
                         Name = 'lilprideflag8',
                         Placement = {
-                            vec3(0.19, 0.0, -0.05),
-                            vec3(100.0, 90.0, 0.0),
+                            vector3(0.190000, 0.000000, -0.050000),
+                            vector3(100.000000, 90.000000, 0.000000),
                         },
                     },
                     {
                         Bone = 31086,
                         Name = 'lilprideflag8',
                         Placement = {
-                            vec3(0.194, 0.02, -0.05),
-                            vec3(-90.0, -90.0, 0.0),
+                            vector3(0.194000, 0.020000, -0.050000),
+                            vector3(-90.000000, -90.000000, 0.000000),
                         },
                     },
                 },
@@ -477,22 +468,21 @@ return {
                 Flags = {
                     Loop = true,
                 },
-                ExitEmote = 'bdogup',
                 Props = {
                     {
                         Bone = 31086,
                         Name = 'lilprideflag9',
                         Placement = {
-                            vec3(0.19, 0.0, -0.05),
-                            vec3(100.0, 90.0, 0.0),
+                            vector3(0.190000, 0.000000, -0.050000),
+                            vector3(100.000000, 90.000000, 0.000000),
                         },
                     },
                     {
                         Bone = 31086,
                         Name = 'lilprideflag9',
                         Placement = {
-                            vec3(0.194, 0.02, -0.05),
-                            vec3(-90.0, -90.0, 0.0),
+                            vector3(0.194000, 0.020000, -0.050000),
+                            vector3(-90.000000, -90.000000, 0.000000),
                         },
                     },
                 },
@@ -509,7 +499,6 @@ return {
                 Flags = {
                     Loop = true,
                 },
-                ExitEmote = 'bdogup',
             },
             PedTypes = {'big_dogs'},
         },
@@ -522,7 +511,6 @@ return {
                 Flags = {
                     Loop = true,
                 },
-                ExitEmote = 'bdogupk',
             },
             PedTypes = {'big_dogs'},
         },
@@ -552,8 +540,8 @@ return {
                         Bone = 31086,
                         Name = 'w_am_baseball',
                         Placement = {
-                            vec3(0.15, -0.05, 0.0),
-                            vec3(0.0, 0.0, 0.0),
+                            vector3(0.150000, -0.050000, 0.000000),
+                            vector3(0.000000, 0.000000, 0.000000),
                         },
                     },
                 },
@@ -574,8 +562,8 @@ return {
                         Bone = 31086,
                         Name = 'prop_cs_burger_01',
                         Placement = {
-                            vec3(0.15, -0.04, 0.0),
-                            vec3(-90.0, 0.0, 0.0),
+                            vector3(0.150000, -0.040000, 0.000000),
+                            vector3(-90.000000, 0.000000, 0.000000),
                         },
                     },
                 },
@@ -596,8 +584,8 @@ return {
                         Bone = 31086,
                         Name = 'prop_controller_01',
                         Placement = {
-                            vec3(0.18, -0.03, 0.0),
-                            vec3(-180.0, 90.0, 0.0),
+                            vector3(0.180000, -0.030000, 0.000000),
+                            vector3(-180.000000, 90.000000, 0.000000),
                         },
                     },
                 },
@@ -618,8 +606,8 @@ return {
                         Bone = 31086,
                         Name = 'ba_prop_battle_glowstick_01',
                         Placement = {
-                            vec3(0.15, -0.03, 0.0),
-                            vec3(0.0, 0.0, 0.0),
+                            vector3(0.150000, -0.030000, 0.000000),
+                            vector3(0.000000, 0.000000, 0.000000),
                         },
                     },
                 },
@@ -640,16 +628,16 @@ return {
                         Bone = 31086,
                         Name = 'ba_prop_battle_glowstick_01',
                         Placement = {
-                            vec3(0.15, -0.03, 0.0),
-                            vec3(0.0, 0.0, 0.0),
+                            vector3(0.150000, -0.030000, 0.000000),
+                            vector3(0.000000, 0.000000, 0.000000),
                         },
                     },
                     {
                         Bone = 31086,
                         Name = 'prop_cs_sol_glasses',
                         Placement = {
-                            vec3(0.05, 0.03, 0.0),
-                            vec3(-100.0, 90.0, 0.0),
+                            vector3(0.050000, 0.030000, 0.000000),
+                            vector3(-100.000000, 90.000000, 0.000000),
                         },
                     },
                 },
@@ -670,16 +658,16 @@ return {
                         Bone = 31086,
                         Name = 'lilprideflag1',
                         Placement = {
-                            vec3(0.124, -0.008, 0.0),
-                            vec3(0.0, 0.0, -74.699898),
+                            vector3(0.124000, -0.008000, 0.000000),
+                            vector3(0.000000, 0.000000, -74.699898),
                         },
                     },
                     {
                         Bone = 31086,
                         Name = 'prop_cs_sol_glasses',
                         Placement = {
-                            vec3(0.05, 0.03, 0.0),
-                            vec3(-100.0, 90.0, 0.0),
+                            vector3(0.050000, 0.030000, 0.000000),
+                            vector3(-100.000000, 90.000000, 0.000000),
                         },
                     },
                 },
@@ -701,16 +689,16 @@ return {
                         Bone = 31086,
                         Name = 'lilprideflag2',
                         Placement = {
-                            vec3(0.124, -0.008, 0.0),
-                            vec3(0.0, 0.0, -74.699898),
+                            vector3(0.124000, -0.008000, 0.000000),
+                            vector3(0.000000, 0.000000, -74.699898),
                         },
                     },
                     {
                         Bone = 31086,
                         Name = 'prop_cs_sol_glasses',
                         Placement = {
-                            vec3(0.05, 0.03, 0.0),
-                            vec3(-100.0, 90.0, 0.0),
+                            vector3(0.050000, 0.030000, 0.000000),
+                            vector3(-100.000000, 90.000000, 0.000000),
                         },
                     },
                 },
@@ -732,16 +720,16 @@ return {
                         Bone = 31086,
                         Name = 'lilprideflag3',
                         Placement = {
-                            vec3(0.124, -0.008, 0.0),
-                            vec3(0.0, 0.0, -74.699898),
+                            vector3(0.124000, -0.008000, 0.000000),
+                            vector3(0.000000, 0.000000, -74.699898),
                         },
                     },
                     {
                         Bone = 31086,
                         Name = 'prop_cs_sol_glasses',
                         Placement = {
-                            vec3(0.05, 0.03, 0.0),
-                            vec3(-100.0, 90.0, 0.0),
+                            vector3(0.050000, 0.030000, 0.000000),
+                            vector3(-100.000000, 90.000000, 0.000000),
                         },
                     },
                 },
@@ -763,16 +751,16 @@ return {
                         Bone = 31086,
                         Name = 'lilprideflag4',
                         Placement = {
-                            vec3(0.124, -0.008, 0.0),
-                            vec3(0.0, 0.0, -74.699898),
+                            vector3(0.124000, -0.008000, 0.000000),
+                            vector3(0.000000, 0.000000, -74.699898),
                         },
                     },
                     {
                         Bone = 31086,
                         Name = 'prop_cs_sol_glasses',
                         Placement = {
-                            vec3(0.05, 0.03, 0.0),
-                            vec3(-100.0, 90.0, 0.0),
+                            vector3(0.050000, 0.030000, 0.000000),
+                            vector3(-100.000000, 90.000000, 0.000000),
                         },
                     },
                 },
@@ -794,16 +782,16 @@ return {
                         Bone = 31086,
                         Name = 'lilprideflag5',
                         Placement = {
-                            vec3(0.124, -0.008, 0.0),
-                            vec3(0.0, 0.0, -74.699898),
+                            vector3(0.124000, -0.008000, 0.000000),
+                            vector3(0.000000, 0.000000, -74.699898),
                         },
                     },
                     {
                         Bone = 31086,
                         Name = 'prop_cs_sol_glasses',
                         Placement = {
-                            vec3(0.05, 0.03, 0.0),
-                            vec3(-100.0, 90.0, 0.0),
+                            vector3(0.050000, 0.030000, 0.000000),
+                            vector3(-100.000000, 90.000000, 0.000000),
                         },
                     },
                 },
@@ -825,16 +813,16 @@ return {
                         Bone = 31086,
                         Name = 'lilprideflag6',
                         Placement = {
-                            vec3(0.124, -0.008, 0.0),
-                            vec3(0.0, 0.0, -74.699898),
+                            vector3(0.124000, -0.008000, 0.000000),
+                            vector3(0.000000, 0.000000, -74.699898),
                         },
                     },
                     {
                         Bone = 31086,
                         Name = 'prop_cs_sol_glasses',
                         Placement = {
-                            vec3(0.05, 0.03, 0.0),
-                            vec3(-100.0, 90.0, 0.0),
+                            vector3(0.050000, 0.030000, 0.000000),
+                            vector3(-100.000000, 90.000000, 0.000000),
                         },
                     },
                 },
@@ -856,16 +844,16 @@ return {
                         Bone = 31086,
                         Name = 'lilprideflag7',
                         Placement = {
-                            vec3(0.124, -0.008, 0.0),
-                            vec3(0.0, 0.0, -74.699898),
+                            vector3(0.124000, -0.008000, 0.000000),
+                            vector3(0.000000, 0.000000, -74.699898),
                         },
                     },
                     {
                         Bone = 31086,
                         Name = 'prop_cs_sol_glasses',
                         Placement = {
-                            vec3(0.05, 0.03, 0.0),
-                            vec3(-100.0, 90.0, 0.0),
+                            vector3(0.050000, 0.030000, 0.000000),
+                            vector3(-100.000000, 90.000000, 0.000000),
                         },
                     },
                 },
@@ -887,16 +875,16 @@ return {
                         Bone = 31086,
                         Name = 'lilprideflag8',
                         Placement = {
-                            vec3(0.124, -0.008, 0.0),
-                            vec3(0.0, 0.0, -74.699898),
+                            vector3(0.124000, -0.008000, 0.000000),
+                            vector3(0.000000, 0.000000, -74.699898),
                         },
                     },
                     {
                         Bone = 31086,
                         Name = 'prop_cs_sol_glasses',
                         Placement = {
-                            vec3(0.05, 0.03, 0.0),
-                            vec3(-100.0, 90.0, 0.0),
+                            vector3(0.050000, 0.030000, 0.000000),
+                            vector3(-100.000000, 90.000000, 0.000000),
                         },
                     },
                 },
@@ -918,16 +906,16 @@ return {
                         Bone = 31086,
                         Name = 'lilprideflag9',
                         Placement = {
-                            vec3(0.124, -0.008, 0.0),
-                            vec3(0.0, 0.0, -74.699898),
+                            vector3(0.124000, -0.008000, 0.000000),
+                            vector3(0.000000, 0.000000, -74.699898),
                         },
                     },
                     {
                         Bone = 31086,
                         Name = 'prop_cs_sol_glasses',
                         Placement = {
-                            vec3(0.05, 0.03, 0.0),
-                            vec3(-100.0, 90.0, 0.0),
+                            vector3(0.050000, 0.030000, 0.000000),
+                            vector3(-100.000000, 90.000000, 0.000000),
                         },
                     },
                 },
@@ -949,8 +937,8 @@ return {
                         Bone = 31086,
                         Name = 'p_banknote_onedollar_s',
                         Placement = {
-                            vec3(0.17, -0.01, 0.0),
-                            vec3(90.0, 0.0, 0.0),
+                            vector3(0.170000, -0.010000, 0.000000),
+                            vector3(90.000000, 0.000000, 0.000000),
                         },
                     },
                 },
@@ -971,8 +959,8 @@ return {
                         Bone = 31086,
                         Name = 'bkr_prop_scrunched_moneypage',
                         Placement = {
-                            vec3(0.17, 0.0, 0.0),
-                            vec3(90.0, 0.0, 0.0),
+                            vector3(0.170000, 0.000000, 0.000000),
+                            vector3(90.000000, 0.000000, 0.000000),
                         },
                     },
                 },
@@ -993,8 +981,8 @@ return {
                         Bone = 31086,
                         Name = 'bkr_prop_money_wrapped_01',
                         Placement = {
-                            vec3(0.17, -0.01, 0.0),
-                            vec3(90.0, 0.0, 0.0),
+                            vector3(0.170000, -0.010000, 0.000000),
+                            vector3(90.000000, 0.000000, 0.000000),
                         },
                     },
                 },
@@ -1015,8 +1003,8 @@ return {
                         Bone = 31086,
                         Name = 'ch_prop_ch_moneybag_01a',
                         Placement = {
-                            vec3(0.12, -0.2, 0.0),
-                            vec3(-80.0, 90.0, 0.0),
+                            vector3(0.120000, -0.200000, 0.000000),
+                            vector3(-80.000000, 90.000000, 0.000000),
                         },
                     },
                 },
@@ -1037,8 +1025,8 @@ return {
                         Bone = 12844,
                         Name = 'w_pi_pistol_luxe',
                         Placement = {
-                            vec3(0.201, -0.008, 0.0),
-                            vec3(0.0, 0.0, 0.0),
+                            vector3(0.201000, -0.008000, 0.000000),
+                            vector3(0.000000, 0.000000, 0.000000),
                         },
                     },
                 },
@@ -1059,8 +1047,8 @@ return {
                         Bone = 31086,
                         Name = 'prop_aviators_01',
                         Placement = {
-                            vec3(0.05, 0.04, 0.0),
-                            vec3(-90.0, 90.0, 0.0),
+                            vector3(0.050000, 0.040000, 0.000000),
+                            vector3(-90.000000, 90.000000, 0.000000),
                         },
                     },
                 },
@@ -1076,14 +1064,13 @@ return {
                 Flags = {
                     Loop = true,
                 },
-                ExitEmote = 'sdogup',
                 Props = {
                     {
                         Bone = 31086,
                         Name = 'prop_aviators_01',
                         Placement = {
-                            vec3(0.05, 0.04, 0.0),
-                            vec3(-90.0, 90.0, 0.0),
+                            vector3(0.050000, 0.040000, 0.000000),
+                            vector3(-90.000000, 90.000000, 0.000000),
                         },
                     },
                 },
@@ -1104,8 +1091,8 @@ return {
                         Bone = 31086,
                         Name = 'prop_cs_sol_glasses',
                         Placement = {
-                            vec3(0.05, 0.03, 0.0),
-                            vec3(-100.0, 90.0, 0.0),
+                            vector3(0.050000, 0.030000, 0.000000),
+                            vector3(-100.000000, 90.000000, 0.000000),
                         },
                     },
                 },
@@ -1121,14 +1108,13 @@ return {
                 Flags = {
                     Loop = true,
                 },
-                ExitEmote = 'sdogup',
                 Props = {
                     {
                         Bone = 31086,
                         Name = 'prop_cs_sol_glasses',
                         Placement = {
-                            vec3(0.05, 0.03, 0.0),
-                            vec3(-100.0, 90.0, 0.0),
+                            vector3(0.050000, 0.030000, 0.000000),
+                            vector3(-100.000000, 90.000000, 0.000000),
                         },
                     },
                 },
@@ -1144,14 +1130,13 @@ return {
                 Flags = {
                     Loop = true,
                 },
-                ExitEmote = 'sdogup',
                 Props = {
                     {
                         Bone = 12844,
                         Name = 'w_pi_pistol_luxe',
                         Placement = {
-                            vec3(0.201, -0.008, 0.0),
-                            vec3(0.0, 0.0, 0.0),
+                            vector3(0.201000, -0.008000, 0.000000),
+                            vector3(0.000000, 0.000000, 0.000000),
                         },
                     },
                 },
@@ -1172,16 +1157,16 @@ return {
                         Bone = 31086,
                         Name = 'prop_proxy_hat_01',
                         Placement = {
-                            vec3(0.0, 0.12, 0.0),
-                            vec3(-99.851074, 80.148926, 1.727941),
+                            vector3(0.000000, 0.120000, 0.000000),
+                            vector3(-99.851074, 80.148926, 1.727941),
                         },
                     },
                     {
                         Bone = 31086,
                         Name = 'prop_aviators_01',
                         Placement = {
-                            vec3(0.05, 0.04, 0.0),
-                            vec3(-90.0, 90.0, 0.0),
+                            vector3(0.050000, 0.040000, 0.000000),
+                            vector3(-90.000000, 90.000000, 0.000000),
                         },
                     },
                 },
@@ -1197,22 +1182,21 @@ return {
                 Flags = {
                     Loop = true,
                 },
-                ExitEmote = 'sdogup',
                 Props = {
                     {
                         Bone = 31086,
                         Name = 'prop_proxy_hat_01',
                         Placement = {
-                            vec3(0.0, 0.12, 0.0),
-                            vec3(-99.851074, 80.148926, 1.727941),
+                            vector3(0.000000, 0.120000, 0.000000),
+                            vector3(-99.851074, 80.148926, 1.727941),
                         },
                     },
                     {
                         Bone = 31086,
                         Name = 'prop_aviators_01',
                         Placement = {
-                            vec3(0.05, 0.04, 0.0),
-                            vec3(-90.0, 90.0, 0.0),
+                            vector3(0.050000, 0.040000, 0.000000),
+                            vector3(-90.000000, 90.000000, 0.000000),
                         },
                     },
                 },
@@ -1233,8 +1217,8 @@ return {
                         Bone = 31086,
                         Name = 'prop_cs_hotdog_01',
                         Placement = {
-                            vec3(0.13, -0.025, 0.0),
-                            vec3(-88.272057, -9.846586, -0.148856),
+                            vector3(0.130000, -0.025000, 0.000000),
+                            vector3(-88.272057, -9.846586, -0.148856),
                         },
                     },
                 },
@@ -1250,14 +1234,13 @@ return {
                 Flags = {
                     Loop = true,
                 },
-                ExitEmote = 'sdogup',
                 Props = {
                     {
                         Bone = 31086,
                         Name = 'prop_cs_hotdog_01',
                         Placement = {
-                            vec3(0.13, -0.025, 0.0),
-                            vec3(-88.272057, -9.846586, -0.148856),
+                            vector3(0.130000, -0.025000, 0.000000),
+                            vector3(-88.272057, -9.846586, -0.148856),
                         },
                     },
                 },
@@ -1278,8 +1261,8 @@ return {
                         Bone = 31086,
                         Name = 'ba_prop_battle_sports_helmet',
                         Placement = {
-                            vec3(0.0, -0.02, 0.0),
-                            vec3(-90.0, 90.0, 0.0),
+                            vector3(0.000000, -0.020000, 0.000000),
+                            vector3(-90.000000, 90.000000, 0.000000),
                         },
                     },
                 },
@@ -1300,8 +1283,8 @@ return {
                         Bone = 31086,
                         Name = 'prop_hard_hat_01',
                         Placement = {
-                            vec3(0.0, 0.13, 0.0),
-                            vec3(-90.0, 90.0, 0.0),
+                            vector3(0.000000, 0.130000, 0.000000),
+                            vector3(-90.000000, 90.000000, 0.000000),
                         },
                     },
                 },
@@ -1315,7 +1298,6 @@ return {
             Dictionary = 'creatures@pug@amb@world_dog_sitting@idle_a',
             Options = {
                 Duration = 2000,
-                ExitEmote = 'sdogup',
             },
             PedTypes = {'big_dogs'},
         },
@@ -1333,8 +1315,8 @@ return {
                         Bone = 31086,
                         Name = 'p_ing_microphonel_01',
                         Placement = {
-                            vec3(0.15, -0.017, 0.03),
-                            vec3(0.0, 0.0, 0.0),
+                            vector3(0.150000, -0.017000, 0.030000),
+                            vector3(0.000000, 0.000000, 0.000000),
                         },
                     },
                 },
@@ -1355,8 +1337,8 @@ return {
                     CanHold = true,
                     Name = 'ent_anim_dog_peeing',
                     Placement = {
-                        vec3(-0.01, -0.17, 0.09),
-                        vec3(0.0, 90.0, 140.0),
+                        vector3(-0.010000, -0.170000, 0.090000),
+                        vector3(0.000000, 90.000000, 140.000000),
                         1.0,
                     },
                     Wait = 3000,
@@ -1378,8 +1360,8 @@ return {
                         Bone = 31086,
                         Name = 'lilprideflag1',
                         Placement = {
-                            vec3(0.124, -0.008, 0.0),
-                            vec3(0.0, 0.0, -74.699898),
+                            vector3(0.124000, -0.008000, 0.000000),
+                            vector3(0.000000, 0.000000, -74.699898),
                         },
                     },
                 },
@@ -1401,8 +1383,8 @@ return {
                         Bone = 31086,
                         Name = 'lilprideflag2',
                         Placement = {
-                            vec3(0.124, -0.008, 0.0),
-                            vec3(0.0, 0.0, -74.699898),
+                            vector3(0.124000, -0.008000, 0.000000),
+                            vector3(0.000000, 0.000000, -74.699898),
                         },
                     },
                 },
@@ -1424,8 +1406,8 @@ return {
                         Bone = 31086,
                         Name = 'lilprideflag3',
                         Placement = {
-                            vec3(0.124, -0.008, 0.0),
-                            vec3(0.0, 0.0, -74.699898),
+                            vector3(0.124000, -0.008000, 0.000000),
+                            vector3(0.000000, 0.000000, -74.699898),
                         },
                     },
                 },
@@ -1447,8 +1429,8 @@ return {
                         Bone = 31086,
                         Name = 'lilprideflag4',
                         Placement = {
-                            vec3(0.124, -0.008, 0.0),
-                            vec3(0.0, 0.0, -74.699898),
+                            vector3(0.124000, -0.008000, 0.000000),
+                            vector3(0.000000, 0.000000, -74.699898),
                         },
                     },
                 },
@@ -1470,8 +1452,8 @@ return {
                         Bone = 31086,
                         Name = 'lilprideflag5',
                         Placement = {
-                            vec3(0.124, -0.008, 0.0),
-                            vec3(0.0, 0.0, -74.699898),
+                            vector3(0.124000, -0.008000, 0.000000),
+                            vector3(0.000000, 0.000000, -74.699898),
                         },
                     },
                 },
@@ -1493,8 +1475,8 @@ return {
                         Bone = 31086,
                         Name = 'lilprideflag6',
                         Placement = {
-                            vec3(0.124, -0.008, 0.0),
-                            vec3(0.0, 0.0, -74.699898),
+                            vector3(0.124000, -0.008000, 0.000000),
+                            vector3(0.000000, 0.000000, -74.699898),
                         },
                     },
                 },
@@ -1516,8 +1498,8 @@ return {
                         Bone = 31086,
                         Name = 'lilprideflag6',
                         Placement = {
-                            vec3(0.124, -0.008, 0.0),
-                            vec3(0.0, 0.0, -74.699898),
+                            vector3(0.124000, -0.008000, 0.000000),
+                            vector3(0.000000, 0.000000, -74.699898),
                         },
                     },
                 },
@@ -1539,8 +1521,8 @@ return {
                         Bone = 31086,
                         Name = 'lilprideflag7',
                         Placement = {
-                            vec3(0.124, -0.008, 0.0),
-                            vec3(0.0, 0.0, -74.699898),
+                            vector3(0.124000, -0.008000, 0.000000),
+                            vector3(0.000000, 0.000000, -74.699898),
                         },
                     },
                 },
@@ -1562,8 +1544,8 @@ return {
                         Bone = 31086,
                         Name = 'lilprideflag8',
                         Placement = {
-                            vec3(0.124, -0.008, 0.0),
-                            vec3(0.0, 0.0, -74.699898),
+                            vector3(0.124000, -0.008000, 0.000000),
+                            vector3(0.000000, 0.000000, -74.699898),
                         },
                     },
                 },
@@ -1580,14 +1562,13 @@ return {
                 Flags = {
                     Loop = true,
                 },
-                ExitEmote = 'sdogup',
                 Props = {
                     {
                         Bone = 31086,
                         Name = 'lilprideflag1',
                         Placement = {
-                            vec3(0.124, -0.008, 0.0),
-                            vec3(0.0, 0.0, -74.699898),
+                            vector3(0.124000, -0.008000, 0.000000),
+                            vector3(0.000000, 0.000000, -74.699898),
                         },
                     },
                 },
@@ -1604,14 +1585,13 @@ return {
                 Flags = {
                     Loop = true,
                 },
-                ExitEmote = 'sdogup',
                 Props = {
                     {
                         Bone = 31086,
                         Name = 'lilprideflag2',
                         Placement = {
-                            vec3(0.124, -0.008, 0.0),
-                            vec3(0.0, 0.0, -74.699898),
+                            vector3(0.124000, -0.008000, 0.000000),
+                            vector3(0.000000, 0.000000, -74.699898),
                         },
                     },
                 },
@@ -1628,14 +1608,13 @@ return {
                 Flags = {
                     Loop = true,
                 },
-                ExitEmote = 'sdogup',
                 Props = {
                     {
                         Bone = 31086,
                         Name = 'lilprideflag3',
                         Placement = {
-                            vec3(0.124, -0.008, 0.0),
-                            vec3(0.0, 0.0, -74.699898),
+                            vector3(0.124000, -0.008000, 0.000000),
+                            vector3(0.000000, 0.000000, -74.699898),
                         },
                     },
                 },
@@ -1652,14 +1631,13 @@ return {
                 Flags = {
                     Loop = true,
                 },
-                ExitEmote = 'sdogup',
                 Props = {
                     {
                         Bone = 31086,
                         Name = 'lilprideflag4',
                         Placement = {
-                            vec3(0.124, -0.008, 0.0),
-                            vec3(0.0, 0.0, -74.699898),
+                            vector3(0.124000, -0.008000, 0.000000),
+                            vector3(0.000000, 0.000000, -74.699898),
                         },
                     },
                 },
@@ -1676,14 +1654,13 @@ return {
                 Flags = {
                     Loop = true,
                 },
-                ExitEmote = 'sdogup',
                 Props = {
                     {
                         Bone = 31086,
                         Name = 'lilprideflag5',
                         Placement = {
-                            vec3(0.124, -0.008, 0.0),
-                            vec3(0.0, 0.0, -74.699898),
+                            vector3(0.124000, -0.008000, 0.000000),
+                            vector3(0.000000, 0.000000, -74.699898),
                         },
                     },
                 },
@@ -1700,14 +1677,13 @@ return {
                 Flags = {
                     Loop = true,
                 },
-                ExitEmote = 'sdogup',
                 Props = {
                     {
                         Bone = 31086,
                         Name = 'lilprideflag6',
                         Placement = {
-                            vec3(0.124, -0.008, 0.0),
-                            vec3(0.0, 0.0, -74.699898),
+                            vector3(0.124000, -0.008000, 0.000000),
+                            vector3(0.000000, 0.000000, -74.699898),
                         },
                     },
                 },
@@ -1724,14 +1700,13 @@ return {
                 Flags = {
                     Loop = true,
                 },
-                ExitEmote = 'sdogup',
                 Props = {
                     {
                         Bone = 31086,
                         Name = 'lilprideflag7',
                         Placement = {
-                            vec3(0.124, -0.008, 0.0),
-                            vec3(0.0, 0.0, -74.699898),
+                            vector3(0.124000, -0.008000, 0.000000),
+                            vector3(0.000000, 0.000000, -74.699898),
                         },
                     },
                 },
@@ -1748,14 +1723,13 @@ return {
                 Flags = {
                     Loop = true,
                 },
-                ExitEmote = 'sdogup',
                 Props = {
                     {
                         Bone = 31086,
                         Name = 'lilprideflag8',
                         Placement = {
-                            vec3(0.124, -0.008, 0.0),
-                            vec3(0.0, 0.0, -74.699898),
+                            vector3(0.124000, -0.008000, 0.000000),
+                            vector3(0.000000, 0.000000, -74.699898),
                         },
                     },
                 },
@@ -1772,14 +1746,13 @@ return {
                 Flags = {
                     Loop = true,
                 },
-                ExitEmote = 'sdogup',
                 Props = {
                     {
                         Bone = 31086,
                         Name = 'lilprideflag9',
                         Placement = {
-                            vec3(0.124, -0.008, 0.0),
-                            vec3(0.0, 0.0, -74.699898),
+                            vector3(0.124000, -0.008000, 0.000000),
+                            vector3(0.000000, 0.000000, -74.699898),
                         },
                     },
                 },
@@ -1801,8 +1774,8 @@ return {
                         Bone = 12844,
                         Name = 'prop_single_rose',
                         Placement = {
-                            vec3(0.109, -0.014, 0.05),
-                            vec3(0.0, 0.0, 0.0),
+                            vector3(0.109000, -0.014000, 0.050000),
+                            vector3(0.000000, 0.000000, 0.000000),
                         },
                     },
                 },
@@ -1818,14 +1791,13 @@ return {
                 Flags = {
                     Loop = true,
                 },
-                ExitEmote = 'sdogup',
                 Props = {
                     {
                         Bone = 12844,
                         Name = 'prop_single_rose',
                         Placement = {
-                            vec3(0.109, -0.014, 0.05),
-                            vec3(0.0, 0.0, 0.0),
+                            vector3(0.109000, -0.014000, 0.050000),
+                            vector3(0.000000, 0.000000, 0.000000),
                         },
                     },
                 },
@@ -1853,7 +1825,6 @@ return {
                 Flags = {
                     Loop = true,
                 },
-                ExitEmote = 'sdogup',
             },
             PedTypes = {'small_dogs'},
         },
@@ -1883,8 +1854,8 @@ return {
                         Bone = 31086,
                         Name = 'prop_cs_steak',
                         Placement = {
-                            vec3(0.18, -0.02, 0.0),
-                            vec3(90.0, 0.0, 0.0),
+                            vector3(0.180000, -0.020000, 0.000000),
+                            vector3(90.000000, 0.000000, 0.000000),
                         },
                     },
                 },
@@ -1900,14 +1871,13 @@ return {
                 Flags = {
                     Loop = true,
                 },
-                ExitEmote = 'sdogup',
                 Props = {
                     {
                         Bone = 31086,
                         Name = 'prop_cs_steak',
                         Placement = {
-                            vec3(0.18, -0.02, 0.0),
-                            vec3(90.0, 0.0, 0.0),
+                            vector3(0.180000, -0.020000, 0.000000),
+                            vector3(90.000000, 0.000000, 0.000000),
                         },
                     },
                 },
@@ -1928,8 +1898,8 @@ return {
                         Bone = 12844,
                         Name = 'w_pi_stungun',
                         Placement = {
-                            vec3(0.14, -0.01, 0.0),
-                            vec3(0.0, 0.0, 0.0),
+                            vector3(0.140000, -0.010000, 0.000000),
+                            vector3(0.000000, 0.000000, 0.000000),
                         },
                     },
                 },
@@ -1938,8 +1908,8 @@ return {
                     AttachToProp = true,
                     Name = 'blood_stungun',
                     Placement = {
-                        vec3(0.208, 0.0, 0.0),
-                        vec3(0.0, 0.0, 0.0),
+                        vector3(0.208000, 0.000000, 0.000000),
+                        vector3(0.000000, 0.000000, 0.000000),
                         1.0,
                     },
                     Wait = 200,
@@ -1961,8 +1931,8 @@ return {
                         Bone = 31086,
                         Name = 'v_ilev_mr_rasberryclean',
                         Placement = {
-                            vec3(0.15, -0.11, -0.23),
-                            vec3(0.0, 0.0, 0.0),
+                            vector3(0.150000, -0.110000, -0.230000),
+                            vector3(0.000000, 0.000000, 0.000000),
                         },
                     },
                 },
@@ -1978,14 +1948,13 @@ return {
                 Flags = {
                     Loop = true,
                 },
-                ExitEmote = 'sdogup',
                 Props = {
                     {
                         Bone = 31086,
                         Name = 'v_ilev_mr_rasberryclean',
                         Placement = {
-                            vec3(0.15, -0.11, -0.23),
-                            vec3(0.0, 0.0, 0.0),
+                            vector3(0.150000, -0.110000, -0.230000),
+                            vector3(0.000000, 0.000000, 0.000000),
                         },
                     },
                 },
@@ -2006,8 +1975,8 @@ return {
                         Bone = 31086,
                         Name = 'prop_tennis_ball',
                         Placement = {
-                            vec3(0.15, -0.06, 0.0),
-                            vec3(0.0, 0.0, 0.0),
+                            vector3(0.150000, -0.060000, 0.000000),
+                            vector3(0.000000, 0.000000, 0.000000),
                         },
                     },
                 },
@@ -2028,8 +1997,8 @@ return {
                         Bone = 31086,
                         Name = 'prop_tennis_rack_01',
                         Placement = {
-                            vec3(0.15, -0.02, 0.0),
-                            vec3(0.0, 0.0, -28.0),
+                            vector3(0.150000, -0.020000, 0.000000),
+                            vector3(0.000000, 0.000000, -28.000000),
                         },
                     },
                 },

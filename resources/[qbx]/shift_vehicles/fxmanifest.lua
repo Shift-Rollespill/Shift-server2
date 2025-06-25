@@ -1,8 +1,8 @@
 fx_version 'cerulean'
 game 'gta5'
 
-description 'QBX_Vehicles'
-repository 'https://github.com/Qbox-project/qbx_vehicles'
+description 'shift_vehicles'
+repository 'https://github.com/Qbox-project/shift_vehicles'
 version '1.4.2'
 
 server_scripts {

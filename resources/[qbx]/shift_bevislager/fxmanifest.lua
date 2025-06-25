@@ -7,10 +7,6 @@ shared_script {
   'config.lua',
 }
 
-files {
-  'locales/*.json',
-}
-
 client_scripts {
   'client/*.lua',
 }

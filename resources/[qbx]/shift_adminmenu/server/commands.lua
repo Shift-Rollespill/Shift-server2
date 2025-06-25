@@ -61,10 +61,10 @@ lib.addCommand('admincar', {
         if not response then
             return exports.qbx_core:Notify(source, 'Canceled.', 'inform')
         end
-        local success, err = exports.qbx_vehicles:SetPlayerVehicleOwner(existingVehicleId, playerData.citizenid)
+        local success, err = exports.shift_vehicles:SetPlayerVehicleOwner(existingVehicleId, playerData.citizenid)
         if not success then error(err) end
     else
-        local vehicleId, err = exports.qbx_vehicles:CreatePlayerVehicle({
+        local vehicleId, err = exports.shift_vehicles:CreatePlayerVehicle({
             model = vehName,
             citizenid = playerData.citizenid,
             props = props,

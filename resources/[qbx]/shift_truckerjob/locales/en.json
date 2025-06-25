@@ -1,40 +1,40 @@
 {
     "error": {
-        "no_deposit": "$%s deposit required",
-        "cancelled": "Cancelled",
-        "vehicle_not_correct": "This is not a commercial vehicle!",
-        "no_driver": "You must be the driver to do this",
-        "no_work_done": "You haven't done any deliveries yet",
-        "backdoors_not_open": "The backdoors of the vehicle aren't open",
-        "get_out_vehicle": "You need to step out of the vehicle to perform this action",
-        "too_far_from_trunk": "You need to grab the boxes from the trunk of your vehicle",
-        "too_far_from_delivery": "You need to be closer to the delivery point",
-        "too_many_rents": "You recently rented a car, come back in a few minutes"
+        "no_deposit": "Du må betale et depositum på %s Kr",
+        "cancelled": "Avbrutt",
+        "vehicle_not_correct": "Dette er ikke et kommersielt kjøretøy!",
+        "no_driver": "Du må være sjåføren for å gjøre dette",
+        "no_work_done": "Du har ikke gjort noen leveranser ennå",
+        "backdoors_not_open": "Bakdørene på kjøretøyet er ikke åpne",
+        "get_out_vehicle": "Du må gå ut av kjøretøyet for å gjøre dette",
+        "too_far_from_trunk": "Du må hente eskene fra bagasjerommet på kjøretøyet ditt",
+        "too_far_from_delivery": "Du må være nærmere leveringspunktet",
+        "too_many_rents": "Du har nylig leid en bil, kom tilbake om noen minutter"
     },
     "success": {
-        "paid_with_cash": "$%s deposit paid with cash",
-        "paid_with_bank": "$%s deposit paid from bank",
-        "refund_to_cash": "$%s deposit returned",
-        "you_earned": "You have earned $%s",
-        "payslip_time": "You visited all the shops. It's time for your paycheck!"
+        "paid_with_cash": "Betalte depositum på %s Kr med kontanter",
+        "paid_with_bank": "Betalte depositum på %s Kr fra banken",
+        "refund_to_cash": "Depositum på %s Kr returnert",
+        "you_earned": "Du har tjent %s Kr",
+        "payslip_time": "Du har besøkt alle butikkene. Det er tid for lønnsslippen!"
     },
     "menu": {
-        "header": "Available Vehicles",
-        "close_menu": "⬅ Close Menu"
+        "header": "Tilgjengelige kjøretøy",
+        "close_menu": "⬅ Lukk menyen"
     },
     "mission": {
-        "store_reached": "Store reached. Get a box from the trunk with [E] and deliver it to the marker.",
-        "take_box": "Take a box of products",
-        "deliver_box": "Deliver a box of products",
-        "another_box": "Pick up the next box",
-        "goto_next_point": "You have delivered all the products, go to the next delivery",
-        "return_to_station": "You have delivered all products. Return to the station",
-        "job_completed": "You have completed your route. Please collect your paycheck"
+        "store_reached": "Butikk nådd. Hent en eske fra bagasjerommet med [E] og lever den til markøren.",
+        "take_box": "Ta en eske med varer",
+        "deliver_box": "Lever en eske med varer",
+        "another_box": "Hent neste eske",
+        "goto_next_point": "Du har levert alle varene, dra til neste leveringssted",
+        "return_to_station": "Du har levert alle varene. Returner til stasjonen",
+        "job_completed": "Du har fullført ruten din. Hent lønna di"
     },
     "info": {
-        "pickup_paycheck": "[E] - Pick up paycheck",
-        "store_vehicle": "[E] - Store the Vehicle",
-        "vehicles": "[E] - Vehicles",
-        "deliver_to_store": "Deliver the box to the store"
+        "pickup_paycheck": "[E] - Hent lønnsslipp",
+        "store_vehicle": "[E] - Sett bort kjøretøy",
+        "vehicles": "[E] - Kjøretøy",
+        "deliver_to_store": "Lever esken til butikken"
     }
 }

@@ -1,21 +1,21 @@
 {
   "error": {
-    "canceled": "Canceled",
-    "no_coral": "You don't have any coral to sell..."
+    "canceled": "Avbrutt",
+    "no_coral": "Du har ingen koraller å selge..."
   },
   "info": {
-    "collecting_coral": "Collecting coral",
-    "diving_area": "Diving Area",
-    "collect_coral": "Collect coral",
-    "collect_coral_dt": "[E] - Collect coral",
-    "checking_pockets": "Checking inventory for coral to sell...",
-    "sell_coral": "Sell coral",
-    "sell_coral_dt": "[E] - Sell coral"
+    "collecting_coral": "Samler koraller",
+    "diving_area": "Dykkesone",
+    "collect_coral": "Samle koraller",
+    "collect_coral_dt": "[E] - Samle koraller",
+    "checking_pockets": "Sjekker inventar for koraller å selge...",
+    "sell_coral": "Selg koraller",
+    "sell_coral_dt": "[E] - Selg koraller"
   },
   "logs": {
-    "tried_sell": "Player tried to sell coral but had none",
-    "sell_coral": "Player sold coral for %s cash",
-    "collect_coral": "Player took coral at index %s",
-    "new_location": "New coral location set to index %s"
+    "tried_sell": "Spiller prøvde å selge koraller, men hadde ingen",
+    "sell_coral": "Spiller solgte koraller for %s kontanter",
+    "collect_coral": "Spiller samlet korall på indeks %s",
+    "new_location": "Ny korallplassering satt til indeks %s"
   }
 }

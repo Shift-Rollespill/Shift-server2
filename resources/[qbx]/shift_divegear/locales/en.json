@@ -1,16 +1,17 @@
 {
     "error": {
-        "not_standing_up": "You need to be on solid ground to put this on...",
-        "need_otube": "You need to refill your oxygen! Get a replacement air supply!",
-        "underwater": "You cannot do this underwater..."
+      "not_standing_up": "Du må stå på fast grunn for å ta dette på deg...",
+      "need_otube": "Du må fylle oksygen! Skaff deg en ny lufttank!",
+      "underwater": "Du kan ikke gjøre dette under vann..."
     },
     "success": {
-        "took_out": "You've taken your gear off!",
-        "tube_filled": "You've successfully refilled your air tank!"
+      "took_out": "Du tok av deg utstyret!",
+      "tube_filled": "Du har fylt opp lufttanken din!"
     },
     "info": {
-        "put_suit": "Putting on your diving suit...",
-        "pullout_suit": "Taking off your diving suit...",
-        "filling_air": "Filling air..."
+      "put_suit": "Tar på deg dykkerdrakten...",
+      "pullout_suit": "Tar av deg dykkerdrakten...",
+      "filling_air": "Fyller luft..."
     }
-}
+  }
+  

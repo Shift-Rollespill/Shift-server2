@@ -224,7 +224,7 @@ lib.addCommand('setmoney', {
     player.Functions.SetMoney(args[locale('command.setmoney.params.moneytype.name')], args[locale('command.setmoney.params.amount.name')])
 end)
 
-lib.addCommand('job', {
+lib.addCommand('jobb', {
     help = locale('command.job.help')
 }, function(source)
     local PlayerJob = GetPlayer(source).PlayerData.job
@@ -379,46 +379,51 @@ lib.addCommand('uak', {
     end
 end)
 
+--- Sends a local "luak" chat message to players within 10m
+---@param source number
+---@param args string[]
 lib.addCommand('luak', {
     help = 'Send en lokal uak melding (10 meter)'
 }, function(source, args)
     local message = table.concat(args, ' ')
-    local players = GetPlayers()
-    local player = GetPlayer(source)
+    local player = exports.qbx_core:GetPlayer(source)
     if not player then return end
 
     local playerCoords = GetEntityCoords(GetPlayerPed(source))
-    for _, v in pairs(players) do
-        if v == source or #(playerCoords - GetEntityCoords(GetPlayerPed(v))) < 10.0 then
-            TriggerClientEvent('chat:addMessage', v, {
+
+    for _, v in pairs(GetPlayers()) do
+        local targetId = tonumber(v)
+        if not targetId then goto continue end
+
+        local targetPed = GetPlayerPed(targetId)
+        if not DoesEntityExist(targetPed) then goto continue end
+
+        local dist = #(playerCoords - GetEntityCoords(targetPed))
+        if targetId == source or dist < 10.0 or (IsPlayerAceAllowed(targetId, 'admin') and IsOptin(targetId)) then
+            TriggerClientEvent('chat:addMessage', targetId, {
                 color = { 180, 130, 255 },
                 multiline = true,
                 args = { ('LUAK | %s'):format(GetPlayerName(source)), message }
             })
-        elseif IsPlayerAceAllowed(v, 'admin') then
-            if IsOptin(v) then
-                TriggerClientEvent('chat:addMessage', v, {
-                    color = { 180, 130, 255 },
-                    multiline = true,
-                    args = { ('LUAK | %s'):format(GetPlayerName(source)), message }
-                })
-
-                logger.log({
-                    source = 'qbx_core',
-                    webhook = 'ooc',
-                    event = 'LUAK',
-                    color = 'purple',
-                    tags = config.logging.role,
-                    message = ('**%s** (CitizenID: %s | ID: %s) **LUAK:** %s'):format(
-                        GetPlayerName(source),
-                        player.PlayerData.citizenid,
-                        source,
-                        message
-                    )
-                })
-            end
         end
+
+        ::continue::
     end
+
+    -- Optional logging (outside the loop)
+    logger.log({
+        source = 'qbx_core',
+        webhook = 'ooc',
+        event = 'LUAK',
+        color = 'purple',
+        tags = config.logging.role,
+        message = ('**%s** (CitizenID: %s | ID: %s) **LUAK:** %s'):format(
+            GetPlayerName(source),
+            player.PlayerData.citizenid,
+            source,
+            message
+        )
+    })
 end)
 
 

@@ -1,3 +1,11 @@
+shared_script '@WaveShield/resource/waveshield.lua' --this line was automatically written by WaveShield
+
+
+
+
+
+
+
 fx_version 'cerulean'
 use_experimental_fxv2_oal 'yes'
 lua54 'yes'
@@ -5,7 +13,7 @@ game 'gta5'
 
 name 'scully_emotemenu'
 author 'https://discord.gg/scully'
-version '2.0.9'
+version '2.0.5'
 
 dependencies {
     '/server:7290',
@@ -40,10 +48,8 @@ files {
     'shared/data/emotes/prop_emotes.lua',
     'shared/data/emotes/synchronized_dance_emotes.lua',
     'shared/data/emotes/synchronized_emotes.lua',
-    'shared/data/emotes/exit_emotes.lua',
     'shared/modules/utils.lua',
     'client/data/ped_types.lua',
-    'client/data/scenario_models.lua',
     'client/modules/handsup.lua',
     'client/modules/kvp.lua',
     'client/modules/placement.lua',

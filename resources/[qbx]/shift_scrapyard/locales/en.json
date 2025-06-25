@@ -1,21 +1,22 @@
 {
     "error": {
-        "scrap_owned": "You can't scrap player owned vehicles.",
-        "cannot_scrap": "This vehicle cannot be scrapped.",
-        "not_driver": "You are not the driver",
-        "scrap_vehicle": "You are not allowed to scrap vehicles now",
-        "canceled": "Canceled"
+      "scrap_owned": "Du kan ikke skrote biler som eies av spillere.",
+      "cannot_scrap": "Denne bilen kan ikke skrotes.",
+      "not_driver": "Du er ikke sjåføren.",
+      "scrap_vehicle": "Du har ikke lov til å skrote biler nå.",
+      "canceled": "Avbrutt"
     },
     "text": {
-        "disassemble_vehicle": "[E] - Disassemble Vehicle",
-        "email_list": "[E] - E-mail Vehicle List",
-        "email_list_target": "E-mail Vehicle List",
-        "scrap_vehicle": "Scrapping Vehicle",
-        "email_sent": "You will receive the list by email in a few seconds"
+      "disassemble_vehicle": "[E] - Plukk fra hverandre kjøretøy",
+      "email_list": "[E] - Send kjøretøyliste på e-post",
+      "email_list_target": "Send kjøretøyliste på e-post",
+      "scrap_vehicle": "Skroter kjøretøy",
+      "email_sent": "Du vil motta listen på e-post om noen sekunder"
     },
     "email": {
-        "sender": "Turner's Auto Wrecking",
-        "subject": "Vehicle List",
-        "message": "You can only scrap a limited number of vehicles..<br />You can keep everything you scrap for yourself as long as you don't bother me.<br /><br /><strong>Vehicle List:</strong><br />"
+      "sender": "Turner's Bilopphugging",
+      "subject": "Kjøretøyliste",
+      "message": "Du kan bare skrote et begrenset antall kjøretøy..<br />Du kan beholde alt du skroter selv, så lenge du ikke plager meg.<br /><br /><strong>Kjøretøyliste:</strong><br />"
     }
-}
+  }
+  

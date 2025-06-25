@@ -3,8 +3,8 @@ return {
     icon = 'fa-solid fa-person-running',
     options = {
         {
-            Label = 'Dance',
-            Command = 'dance',
+            Label = 'Dance 1',
+            Command = 'dance1',
             Animation = 'hi_dance_facedj_15_v1_male^6',
             Dictionary = 'anim@amb@nightclub@dancers@crowddance_facedj@hi_intensity',
             Options = {
@@ -13546,8 +13546,8 @@ return {
                         Bone = 28422,
                         Name = 'prop_beer_logopen',
                         Placement = {
-                            vec3(0.009, 0.001, -0.031),
-                            vec3(180.0, 180.0, -69.989998),
+                            vector3(0.009000, 0.001000, -0.031000),
+                            vector3(180.000000, 180.000000, -69.989998),
                         },
                     },
                 },
@@ -13567,8 +13567,8 @@ return {
                         Bone = 28422,
                         Name = 'prop_beer_amopen',
                         Placement = {
-                            vec3(0.0, 0.0, 0.0),
-                            vec3(0.0, 0.0, 20.0),
+                            vector3(0.000000, 0.000000, 0.000000),
+                            vector3(0.000000, 0.000000, 20.000000),
                         },
                     },
                 },
@@ -13588,8 +13588,8 @@ return {
                         Bone = 28422,
                         Name = 'p_wine_glass_s',
                         Placement = {
-                            vec3(0.0, 0.0, -0.09),
-                            vec3(0.0, 0.0, 0.0),
+                            vector3(0.000000, 0.000000, -0.090000),
+                            vector3(0.000000, 0.000000, 0.000000),
                         },
                     },
                 },
@@ -13609,8 +13609,8 @@ return {
                         Bone = 28422,
                         Name = 'ba_prop_battle_whiskey_opaque_s',
                         Placement = {
-                            vec3(-0.01, 0.0, 0.0),
-                            vec3(0.0, 0.0, 10.0),
+                            vector3(-0.010000, 0.000000, 0.000000),
+                            vector3(0.000000, 0.000000, 10.000000),
                         },
                     },
                 },
@@ -13630,8 +13630,8 @@ return {
                         Bone = 28422,
                         Name = 'ba_prop_battle_whiskey_opaque_s',
                         Placement = {
-                            vec3(-0.01, 0.0, 0.0),
-                            vec3(0.0, 0.0, 10.0),
+                            vector3(-0.010000, 0.000000, 0.000000),
+                            vector3(0.000000, 0.000000, 10.000000),
                         },
                     },
                 },
@@ -13651,8 +13651,8 @@ return {
                         Bone = 28422,
                         Name = 'p_wine_glass_s',
                         Placement = {
-                            vec3(0.0, 0.0, -0.09),
-                            vec3(0.0, 0.0, 0.0),
+                            vector3(0.000000, 0.000000, -0.090000),
+                            vector3(0.000000, 0.000000, 0.000000),
                         },
                     },
                 },
@@ -13672,8 +13672,8 @@ return {
                         Bone = 28422,
                         Name = 'prop_beer_logopen',
                         Placement = {
-                            vec3(0.009, 0.001, -0.031),
-                            vec3(180.0, 180.0, -69.989998),
+                            vector3(0.009000, 0.001000, -0.031000),
+                            vector3(180.000000, 180.000000, -69.989998),
                         },
                     },
                 },
@@ -13693,8 +13693,8 @@ return {
                         Bone = 28422,
                         Name = 'p_wine_glass_s',
                         Placement = {
-                            vec3(0.0, 0.0, -0.09),
-                            vec3(0.0, 0.0, 0.0),
+                            vector3(0.000000, 0.000000, -0.090000),
+                            vector3(0.000000, 0.000000, 0.000000),
                         },
                     },
                 },
@@ -13714,8 +13714,8 @@ return {
                         Bone = 28422,
                         Name = 'p_wine_glass_s',
                         Placement = {
-                            vec3(0.0, 0.0, -0.09),
-                            vec3(0.0, 0.0, 0.0),
+                            vector3(0.000000, 0.000000, -0.090000),
+                            vector3(0.000000, 0.000000, 0.000000),
                         },
                     },
                 },
@@ -13735,8 +13735,8 @@ return {
                         Bone = 28422,
                         Name = 'prop_beer_logopen',
                         Placement = {
-                            vec3(0.009, 0.001, -0.031),
-                            vec3(180.0, 180.0, -69.989998),
+                            vector3(0.009000, 0.001000, -0.031000),
+                            vector3(180.000000, 180.000000, -69.989998),
                         },
                     },
                 },
@@ -13756,8 +13756,8 @@ return {
                         Bone = 28422,
                         Name = 'prop_beer_logopen',
                         Placement = {
-                            vec3(0.009, 0.001, -0.031),
-                            vec3(180.0, 180.0, -69.989998),
+                            vector3(0.009000, 0.001000, -0.031000),
+                            vector3(180.000000, 180.000000, -69.989998),
                         },
                     },
                 },
@@ -13777,8 +13777,8 @@ return {
                         Bone = 28422,
                         Name = 'prop_beer_logopen',
                         Placement = {
-                            vec3(0.009, 0.001, -0.031),
-                            vec3(180.0, 180.0, -69.989998),
+                            vector3(0.009000, 0.001000, -0.031000),
+                            vector3(180.000000, 180.000000, -69.989998),
                         },
                     },
                 },
@@ -13798,8 +13798,8 @@ return {
                         Bone = 28422,
                         Name = 'prop_beer_logopen',
                         Placement = {
-                            vec3(0.009, 0.001, -0.031),
-                            vec3(180.0, 180.0, -69.989998),
+                            vector3(0.009000, 0.001000, -0.031000),
+                            vector3(180.000000, 180.000000, -69.989998),
                         },
                     },
                 },
@@ -13819,8 +13819,8 @@ return {
                         Bone = 28422,
                         Name = 'prop_beer_logopen',
                         Placement = {
-                            vec3(0.009, 0.001, -0.031),
-                            vec3(180.0, 180.0, -69.989998),
+                            vector3(0.009000, 0.001000, -0.031000),
+                            vector3(180.000000, 180.000000, -69.989998),
                         },
                     },
                 },
@@ -13840,8 +13840,8 @@ return {
                         Bone = 28422,
                         Name = 'prop_beer_logopen',
                         Placement = {
-                            vec3(0.009, 0.001, -0.031),
-                            vec3(180.0, 180.0, -69.989998),
+                            vector3(0.009000, 0.001000, -0.031000),
+                            vector3(180.000000, 180.000000, -69.989998),
                         },
                     },
                 },
@@ -13861,8 +13861,8 @@ return {
                         Bone = 28422,
                         Name = 'prop_beer_logopen',
                         Placement = {
-                            vec3(0.009, 0.001, -0.031),
-                            vec3(180.0, 180.0, -69.989998),
+                            vector3(0.009000, 0.001000, -0.031000),
+                            vector3(180.000000, 180.000000, -69.989998),
                         },
                     },
                 },
@@ -13882,8 +13882,8 @@ return {
                         Bone = 28422,
                         Name = 'prop_beer_logopen',
                         Placement = {
-                            vec3(0.009, 0.001, -0.031),
-                            vec3(180.0, 180.0, -69.989998),
+                            vector3(0.009000, 0.001000, -0.031000),
+                            vector3(180.000000, 180.000000, -69.989998),
                         },
                     },
                 },
@@ -13903,8 +13903,8 @@ return {
                         Bone = 28422,
                         Name = 'prop_beer_logopen',
                         Placement = {
-                            vec3(0.009, 0.001, -0.031),
-                            vec3(180.0, 180.0, -69.989998),
+                            vector3(0.009000, 0.001000, -0.031000),
+                            vector3(180.000000, 180.000000, -69.989998),
                         },
                     },
                 },
@@ -13924,8 +13924,8 @@ return {
                         Bone = 28422,
                         Name = 'prop_beer_logopen',
                         Placement = {
-                            vec3(0.009, 0.001, -0.031),
-                            vec3(180.0, 180.0, -69.989998),
+                            vector3(0.009000, 0.001000, -0.031000),
+                            vector3(180.000000, 180.000000, -69.989998),
                         },
                     },
                 },
@@ -13945,16 +13945,16 @@ return {
                         Bone = 28422,
                         Name = 'prop_beer_logopen',
                         Placement = {
-                            vec3(0.009, 0.001, -0.031),
-                            vec3(180.0, 180.0, -69.989998),
+                            vector3(0.009000, 0.001000, -0.031000),
+                            vector3(180.000000, 180.000000, -69.989998),
                         },
                     },
                 },
             },
         },
         {
-            Label = 'Dance Club',
-            Command = 'danceclub',
+            Label = 'Dance Club 1',
+            Command = 'danceclub1',
             Animation = 'ti_idle_c_f02',
             Dictionary = 'anim@amb@nightclub_island@dancers@club@',
             Options = {
@@ -16142,8 +16142,8 @@ return {
             },
         },
         {
-            Label = 'Dance Beach',
-            Command = 'dancebeach',
+            Label = 'Dance Beach 1',
+            Command = 'dancebeach1',
             Animation = 'hi_to_li_m05',
             Dictionary = 'anim@amb@nightclub_island@dancers@beachdance@',
             Options = {
@@ -16879,28 +16879,6 @@ return {
             },
         },
         {
-            Label = 'Dance Jump',
-            Command = 'dancejump',
-            Animation = 'high_left',
-            Dictionary = 'anim@amb@nightclub@mini@dance@dance_solo@jumper@',
-            Options = {
-                Flags = {
-                    Loop = true,
-                },
-            },
-        },
-        {
-            Label = 'Dance Jump 2',
-            Command = 'dancejump2',
-            Animation = 'low_center_down',
-            Dictionary = 'anim@amb@nightclub@mini@dance@dance_solo@jumper@',
-            Options = {
-                Flags = {
-                    Loop = true,
-                },
-            },
-        },
-        {
             Label = 'Dance Jump 3',
             Command = 'dancejump3',
             Animation = 'high_left_down',
@@ -17176,6 +17154,28 @@ return {
             },
         },
         {
+            Label = 'Dance Jump 28',
+            Command = 'dancejump28',
+            Animation = 'high_left',
+            Dictionary = 'anim@amb@nightclub@mini@dance@dance_solo@jumper@',
+            Options = {
+                Flags = {
+                    Loop = true,
+                },
+            },
+        },
+        {
+            Label = 'Dance Jump 29',
+            Command = 'dancejump29',
+            Animation = 'low_center_down',
+            Dictionary = 'anim@amb@nightclub@mini@dance@dance_solo@jumper@',
+            Options = {
+                Flags = {
+                    Loop = true,
+                },
+            },
+        },
+        {
             Label = 'Dance Glowsticks',
             Command = 'danceglowstick',
             Animation = 'ambclub_13_mi_hi_sexualgriding_laz',
@@ -17190,16 +17190,16 @@ return {
                         Bone = 28422,
                         Name = 'ba_prop_battle_glowstick_01',
                         Placement = {
-                            vec3(0.07, 0.14, 0.0),
-                            vec3(-80.0, 20.0, 0.0),
+                            vector3(0.070000, 0.140000, 0.000000),
+                            vector3(-80.000000, 20.000000, 0.000000),
                         },
                     },
                     {
                         Bone = 60309,
                         Name = 'ba_prop_battle_glowstick_01',
                         Placement = {
-                            vec3(0.07, 0.09, 0.0),
-                            vec3(-120.0, -20.0, 0.0),
+                            vector3(0.070000, 0.090000, 0.000000),
+                            vector3(-120.000000, -20.000000, 0.000000),
                         },
                     },
                 },
@@ -17219,16 +17219,16 @@ return {
                         Bone = 28422,
                         Name = 'ba_prop_battle_glowstick_01',
                         Placement = {
-                            vec3(0.07, 0.14, 0.0),
-                            vec3(-80.0, 20.0, 0.0),
+                            vector3(0.070000, 0.140000, 0.000000),
+                            vector3(-80.000000, 20.000000, 0.000000),
                         },
                     },
                     {
                         Bone = 60309,
                         Name = 'ba_prop_battle_glowstick_01',
                         Placement = {
-                            vec3(0.07, 0.09, 0.0),
-                            vec3(-120.0, -20.0, 0.0),
+                            vector3(0.070000, 0.090000, 0.000000),
+                            vector3(-120.000000, -20.000000, 0.000000),
                         },
                     },
                 },
@@ -17248,16 +17248,16 @@ return {
                         Bone = 28422,
                         Name = 'ba_prop_battle_glowstick_01',
                         Placement = {
-                            vec3(0.07, 0.14, 0.0),
-                            vec3(-80.0, 20.0, 0.0),
+                            vector3(0.070000, 0.140000, 0.000000),
+                            vector3(-80.000000, 20.000000, 0.000000),
                         },
                     },
                     {
                         Bone = 60309,
                         Name = 'ba_prop_battle_glowstick_01',
                         Placement = {
-                            vec3(0.07, 0.09, 0.0),
-                            vec3(-120.0, -20.0, 0.0),
+                            vector3(0.070000, 0.090000, 0.000000),
+                            vector3(-120.000000, -20.000000, 0.000000),
                         },
                     },
                 },
@@ -17312,16 +17312,6 @@ return {
             Command = 'fortnite5',
             Animation = 'billybounce',
             Dictionary = 'custom@billybounce',
-            Options = {
-                Flags = {
-                    Loop = true,
-                },
-            },
-        },
-        {
-            Label = 'Griddy',
-            Command = 'griddy',
-            Animation = 'tradie-griddy@animation',
             Options = {
                 Flags = {
                     Loop = true,
@@ -17387,8 +17377,8 @@ return {
                         Bone = 28422,
                         Name = 'ba_prop_battle_hobby_horse',
                         Placement = {
-                            vec3(0.0, 0.0, 0.0),
-                            vec3(0.0, 0.0, 0.0),
+                            vector3(0.000000, 0.000000, 0.000000),
+                            vector3(0.000000, 0.000000, 0.000000),
                         },
                     },
                 },
@@ -17408,8 +17398,8 @@ return {
                         Bone = 28422,
                         Name = 'ba_prop_battle_hobby_horse',
                         Placement = {
-                            vec3(0.0, 0.0, 0.0),
-                            vec3(0.0, 0.0, 0.0),
+                            vector3(0.000000, 0.000000, 0.000000),
+                            vector3(0.000000, 0.000000, 0.000000),
                         },
                     },
                 },
@@ -17429,8 +17419,8 @@ return {
                         Bone = 28422,
                         Name = 'ba_prop_battle_hobby_horse',
                         Placement = {
-                            vec3(0.0, 0.0, 0.0),
-                            vec3(0.0, 0.0, 0.0),
+                            vector3(0.000000, 0.000000, 0.000000),
+                            vector3(0.000000, 0.000000, 0.000000),
                         },
                     },
                 },
@@ -17472,16 +17462,16 @@ return {
                         Bone = 18905,
                         Name = 'lilprideflag1',
                         Placement = {
-                            vec3(0.09, 0.0, 0.03),
-                            vec3(-39.910999, 93.916603, -5.806200),
+                            vector3(0.090000, 0.000000, 0.030000),
+                            vector3(-39.910999, 93.916603, -5.806200),
                         },
                     },
                     {
                         Bone = 57005,
                         Name = 'lilprideflag1',
                         Placement = {
-                            vec3(0.09, -0.02, -0.03),
-                            vec3(-90.245399, 5.706800, -28.779699),
+                            vector3(0.090000, -0.020000, -0.030000),
+                            vector3(-90.245399, 5.706800, -28.779699),
                         },
                     },
                 },
@@ -17502,16 +17492,16 @@ return {
                         Bone = 18905,
                         Name = 'lilprideflag3',
                         Placement = {
-                            vec3(0.09, 0.0, 0.03),
-                            vec3(-39.910999, 93.916603, -5.806200),
+                            vector3(0.090000, 0.000000, 0.030000),
+                            vector3(-39.910999, 93.916603, -5.806200),
                         },
                     },
                     {
                         Bone = 57005,
                         Name = 'lilprideflag3',
                         Placement = {
-                            vec3(0.09, -0.02, -0.03),
-                            vec3(-90.245399, 5.706800, -28.779699),
+                            vector3(0.090000, -0.020000, -0.030000),
+                            vector3(-90.245399, 5.706800, -28.779699),
                         },
                     },
                 },
@@ -17532,16 +17522,16 @@ return {
                         Bone = 18905,
                         Name = 'lilprideflag2',
                         Placement = {
-                            vec3(0.09, 0.0, 0.03),
-                            vec3(-39.910999, 93.916603, -5.806200),
+                            vector3(0.090000, 0.000000, 0.030000),
+                            vector3(-39.910999, 93.916603, -5.806200),
                         },
                     },
                     {
                         Bone = 57005,
                         Name = 'lilprideflag2',
                         Placement = {
-                            vec3(0.09, -0.02, -0.03),
-                            vec3(-90.245399, 5.706800, -28.779699),
+                            vector3(0.090000, -0.020000, -0.030000),
+                            vector3(-90.245399, 5.706800, -28.779699),
                         },
                     },
                 },
@@ -17562,16 +17552,16 @@ return {
                         Bone = 18905,
                         Name = 'lilprideflag4',
                         Placement = {
-                            vec3(0.09, 0.0, 0.03),
-                            vec3(-39.910999, 93.916603, -5.806200),
+                            vector3(0.090000, 0.000000, 0.030000),
+                            vector3(-39.910999, 93.916603, -5.806200),
                         },
                     },
                     {
                         Bone = 57005,
                         Name = 'lilprideflag4',
                         Placement = {
-                            vec3(0.09, -0.02, -0.03),
-                            vec3(-90.245399, 5.706800, -28.779699),
+                            vector3(0.090000, -0.020000, -0.030000),
+                            vector3(-90.245399, 5.706800, -28.779699),
                         },
                     },
                 },
@@ -17592,16 +17582,16 @@ return {
                         Bone = 18905,
                         Name = 'lilprideflag5',
                         Placement = {
-                            vec3(0.09, 0.0, 0.03),
-                            vec3(-39.910999, 93.916603, -5.806200),
+                            vector3(0.090000, 0.000000, 0.030000),
+                            vector3(-39.910999, 93.916603, -5.806200),
                         },
                     },
                     {
                         Bone = 57005,
                         Name = 'lilprideflag5',
                         Placement = {
-                            vec3(0.09, -0.02, -0.03),
-                            vec3(-90.245399, 5.706800, -28.779699),
+                            vector3(0.090000, -0.020000, -0.030000),
+                            vector3(-90.245399, 5.706800, -28.779699),
                         },
                     },
                 },
@@ -17622,16 +17612,16 @@ return {
                         Bone = 18905,
                         Name = 'lilprideflag6',
                         Placement = {
-                            vec3(0.09, 0.0, 0.03),
-                            vec3(-39.910999, 93.916603, -5.806200),
+                            vector3(0.090000, 0.000000, 0.030000),
+                            vector3(-39.910999, 93.916603, -5.806200),
                         },
                     },
                     {
                         Bone = 57005,
                         Name = 'lilprideflag6',
                         Placement = {
-                            vec3(0.09, -0.02, -0.03),
-                            vec3(-90.245399, 5.706800, -28.779699),
+                            vector3(0.090000, -0.020000, -0.030000),
+                            vector3(-90.245399, 5.706800, -28.779699),
                         },
                     },
                 },
@@ -17652,16 +17642,16 @@ return {
                         Bone = 18905,
                         Name = 'lilprideflag7',
                         Placement = {
-                            vec3(0.09, 0.0, 0.03),
-                            vec3(-39.910999, 93.916603, -5.806200),
+                            vector3(0.090000, 0.000000, 0.030000),
+                            vector3(-39.910999, 93.916603, -5.806200),
                         },
                     },
                     {
                         Bone = 57005,
                         Name = 'lilprideflag7',
                         Placement = {
-                            vec3(0.09, -0.02, -0.03),
-                            vec3(-90.245399, 5.706800, -28.779699),
+                            vector3(0.090000, -0.020000, -0.030000),
+                            vector3(-90.245399, 5.706800, -28.779699),
                         },
                     },
                 },
@@ -17682,16 +17672,16 @@ return {
                         Bone = 18905,
                         Name = 'lilprideflag8',
                         Placement = {
-                            vec3(0.09, 0.0, 0.03),
-                            vec3(-39.910999, 93.916603, -5.806200),
+                            vector3(0.090000, 0.000000, 0.030000),
+                            vector3(-39.910999, 93.916603, -5.806200),
                         },
                     },
                     {
                         Bone = 57005,
                         Name = 'lilprideflag8',
                         Placement = {
-                            vec3(0.09, -0.02, -0.03),
-                            vec3(-90.245399, 5.706800, -28.779699),
+                            vector3(0.090000, -0.020000, -0.030000),
+                            vector3(-90.245399, 5.706800, -28.779699),
                         },
                     },
                 },
@@ -17712,16 +17702,16 @@ return {
                         Bone = 18905,
                         Name = 'lilprideflag9',
                         Placement = {
-                            vec3(0.09, 0.0, 0.03),
-                            vec3(-39.910999, 93.916603, -5.806200),
+                            vector3(0.090000, 0.000000, 0.030000),
+                            vector3(-39.910999, 93.916603, -5.806200),
                         },
                     },
                     {
                         Bone = 57005,
                         Name = 'lilprideflag9',
                         Placement = {
-                            vec3(0.09, -0.02, -0.03),
-                            vec3(-90.245399, 5.706800, -28.779699),
+                            vector3(0.090000, -0.020000, -0.030000),
+                            vector3(-90.245399, 5.706800, -28.779699),
                         },
                     },
                 },

@@ -5,8 +5,8 @@ Config.KeyBinds = {
     --  or change the keybind manually through GTA's keybind settings.
     -- Any new player that joins the server will have the new keybind applied.
     Open = {
-        Bind = "F1",
-        Description = "Open your phone"
+        Bind = "M",
+        Description = "Får å åpne telefon"
     },
     FlipOrFoldPhone = {
         Bind = "SLASH", -- RIGHT / - https://docs.fivem.net/docs/game-references/input-mapper-parameter-ids/keyboard/

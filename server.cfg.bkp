@@ -3,14 +3,15 @@ endpoint_add_tcp "0.0.0.0:30120"
 endpoint_add_udp "0.0.0.0:30120"
 sv_maxclients 48
 set steam_webApiKey "none"
-sets tags "default, deployer, qbox"
+sets tags "Custom, OX, QBox, Norsk"
 
 sv_scriptHookAllowed 1
+
 
 ## You MAY edit the following:
 sv_licenseKey "cfxk_1g9lHF4EVciQ6Nk7Bq7ys_2UmTox"
 sv_hostname "SHIFT ROLLESPILL"
-sets sv_projectName "Up comming.."
+sets sv_projectName "SHIFT ROLLESPILL"
 sets sv_projectDesc "En ny server som vil blåse alle av banen!"
 sets locale "nb-NO" # replace with your language and location code, like en-US, pt-BR, etc
 load_server_icon myLogo.png
@@ -19,6 +20,11 @@ set resources_useSystemChat false
 set mysql_connection_string "mysql://root@localhost/Qbox_24F80A?charset=utf8mb4"
 sets banner_detail "http://url.to/image.png"
 sets banner_connecting "http://url.to/image.png"
+sets Developoer "Shift - Utvikler"
+sets Discord "https://discord.gg/nGgsDwUYQC"
+sets TikTok "Kommer"
+sets Website "Kommer"
+
 
 # Voice config
 exec voice.cfg
@@ -28,7 +34,7 @@ setr qb_locale "en"
 setr qbx:enableBridge "true" # When true, enables the qb-core bridge for qbx_core
 set qbx:enableQueue "true" # When true, enables qbx_core's built-in queue system
 set qbx:bucketLockdownMode "inactive" # Sets the lockdown mode as inactive read here: https://docs.fivem.net/natives/?_0xA0F2201F
-set qbx:discordLink "discord.gg/qbox" # Sets the servers discord link
+set qbx:discordLink "https://discord.gg/nGgsDwUYQC" # Sets the servers discord link
 set qbx:max_jobs_per_player 1 # Sets the number of jobs per player
 set qbx:max_gangs_per_player 1 # Sets the number of gangs per player
 set qbx:setjob_replaces "true" # When true, the SetJob function deletes the previous primary job of the player before setting the new one
@@ -50,6 +56,9 @@ setr weather_disablecd true
 
 # Ox resources config
 exec ox.cfg
+
+# logs
+# exec webhook.cfg
 
 # loadscreen config
 setr loadscreen:externalShutdown true
@@ -107,6 +116,7 @@ ensure [lunar]
 
 
 # Denne SKAL starte sist!
+ensure fm-logs
 ensure ox_compat
 
 ## Permissions ##
@@ -127,3 +137,40 @@ exec permissions.cfg
 
 ## Miscellaneous ##
 exec misc.cfg
+
+
+
+
+
+# ==========================================================
+# ======================== WEBHOOKS ========================
+# ==========================================================
+
+# YSeries Logging Webhooks - Add these to your server.cfg
+set yseriesInstashotsPostsLogs "https://discord.com/api/webhooks/1386461980227010790/Cby2w_13K4WoEzAkvcGkwJ15L0ludjiY27a6LYKuReic_D7oxXm8x-CbKNUN_vbgucCC"
+set yseriesInstashotsMessagesLogs "https://discord.com/api/webhooks/1386462176331563071/l11pLQTjx-x42uixWYmQjQCRvyeI4qQGT54QFFqn46W43TMZJcSLC5Vi0hqrCJdm9m2P"
+set yseriesYPostsLogs "https://discord.com/api/webhooks/1386462272922194060/nPblK4fnnu-7DF7280--mr1x6vCnit0Y7E5_4EQyNhlS0PYC9HdyRs0pJ3-_ryMc84kB"
+set yseriesYMessagesLogs "https://discord.com/api/webhooks/1386462346217787493/MY-wMBWkYL_oeu5gf6Ke71vwfoWKGUmjpB7Yp9cr7X-_4jHFle8BKaXWfd2zRVJVvhts"
+set yseriesYPayLogs "https://discord.com/api/webhooks/1386462395236352110/N5BV7Y6lbH-oeqoJ88DzKRAbRLhGa2MlTyi6Xe9ve0Buu0HmUwR8I-u-4-Ug2lCpR06_"
+set yseriesYBuyLogs "https://discord.com/api/webhooks/1386462444779737320/dIWckz_Kw9Edt9FGeHyaUYSgGaQwl_EYc7iQvOvyz6av5LyhkchfwRI1obZ4-BGH01NX"
+set yseriesCompaniesLogs "https://discord.com/api/webhooks/1386462568113246218/GYgldyRh2JUpGMb-QkmR03Wc9jZ81kT_eXBhKAYkNb19bNgtOy3UgIZ3ZbuJOcrLio33"
+set yseriesPhoneLogs "https://discord.com/api/webhooks/1386462616783687750/fFbeNUKG18zrWmtzf-8hnZgSwS78CG_3dar9XCt2iuTChceyOx2kRoydFkrV41BbDqfc"
+set yseriesMessagesLogs "https://discord.com/api/webhooks/1386462670261063831/jbJ2ZsKvMEF6UqiKh-OnRBucNmAjwpXCkL4YhfHP3bP4lRTb1qSsff05cm4beKtIvZpF"
+set yseriesDarkChatLogs "https://discord.com/api/webhooks/1386462819020574780/orZ0hZ6YMnvtczdIsmc5PN4d7vkMtxHFW1IhNV3L-WwNews-fYRTLEMgMYkpFiAE6qJw"
+
+# Fivemerr 
+
+set yseriesApiKeyImage "f8763eb739a096696ac306b873068248"
+set yseriesApiKeyVideo "753787bd21f377614a43bb410fc28d9f" 
+set yseriesApiKeyAudio "9ecd5759b8bb9ead7661bf6ab8723fd2"
+
+
+# Fivemerr Api Token
+set fivemerr:apiToken "5447063e701796bdfb9defdd7ac42230"
+
+
+set ox:logger "fivemerr"
+# Get the key from API Tokens on Fivemerr Panel
+set fivemerr:key "a8cd85be1a57f79f0581f3927c202f7f"
+# Logging via ox_lib (0: Disable, 1: Standard, 2: Include AddItem/RemoveItem, and all shop purchases)
+set inventory:loglevel 2

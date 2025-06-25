@@ -636,6 +636,9 @@ Mechanicshop3 = {
 
 DigitalDen = {
         name = 'Elektronikk Butikk',
+		blip = {
+			id = 606, colour = 7, scale = 0.6
+		},
         inventory = {
             { name = 'yphone_natural', price = 1750 },
             { name = 'yphone_black', price = 1750 },

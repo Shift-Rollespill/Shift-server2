@@ -161,51 +161,57 @@ local function startProgress(data)
 end
 
 ---@param data ProgressProps
----@return boolean?
+---@return boolean? success
 function lib.progressBar(data)
-    while progress ~= nil do Wait(0) end
+    -- Vent til eksisterende progress er ferdig
+    while exports['tgg-hud']:IsProgressActive() do Wait(0) end
 
-    if not interruptProgress(data) then
-            playerState.invBusy = true
-            exports['progressbar']:Progress({
-            name = "random_task",
-            duration = data.duration,
-            label = data.label,
-            useWhileDead = false,
-            canCancel = true,
-            controlDisables = {
-                disableMovement = false,
-                disableCarMovement = false,
-                disableMouse = false,
-                disableCombat = false,
-            },
-         }, function(cancelled)
-            if not cancelled then
-                -- finished
-                --SendNUIMessage({
-                    --action = 'progress',
-                    --data = {
-                        --label = data.label,
-                        --duration = data.duration
-                        --duration = -100
-                    --}
-                --})
-                progress = nil
-                playerState.invBusy = false
-            else
-                -- cancelled
-                -- print("omg")
-                -- Reset progress whether it's finished or cancelled
-                progress = false
-                Citizen.Wait(1000)
-                progress = nil
-                playerState.invBusy = false
-            end
-         end)
+    -- Formater tgg-hud data fra ox_lib sin struktur
+    local tggData = {
+        label = data.label or 'Processing...',
+        duration = data.duration or 5000,
+        canCancel = data.canCancel or false,
+        useWhileDead = data.useWhileDead or false,
+        animation = data.anim and {
+            animDict = data.anim.dict,
+            anim = data.anim.clip,
+            flag = data.anim.flags or 49,
+            scenario = data.anim.scenario,
+        } or nil,
+        prop = data.prop and {
+            model = data.prop.model,
+            bone = data.prop.bone or 60309,
+            coords = data.prop.pos or { x = 0.0, y = 0.0, z = 0.0 },
+            rotation = data.prop.rot or { x = 0.0, y = 0.0, z = 0.0 },
+        } or nil,
+        controlDisables = {
+            disableMovement = data.disable and data.disable.move or false,
+            disableCarMovement = data.disable and data.disable.car or false,
+            disableMouse = data.disable and data.disable.mouse or false,
+            disableCombat = data.disable and data.disable.combat or false,
+        }
+    }
 
-        return startProgress(data)
+    -- Start progress og få tilbake om det lykkes
+    local success = exports['tgg-hud']:StartProgress(tggData)
+
+    -- Avslutt hvis StartProgress returnerer false umiddelbart
+    if not success then return false end
+
+    -- Håndter ESC / Cancel hvis ønsket
+    while exports['tgg-hud']:IsProgressActive() do
+        if data.canCancel and IsControlJustReleased(0, 202) then -- ESC
+            exports['tgg-hud']:CancelProgress()
+            return false
+        end
+        Wait(50)
     end
+
+    -- Returner true hvis fullført
+    return true
 end
+
+
 
 ---@param data ProgressProps
 ---@return boolean?

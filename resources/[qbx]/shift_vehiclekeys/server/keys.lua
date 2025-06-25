@@ -135,7 +135,7 @@ end)
 AddStateBagChangeHandler('vehicleid', '', function(bagName, _, vehicleId)
     local vehicle = GetEntityFromStateBagName(bagName)
     if not vehicle or vehicle == 0 then return end
-    local owner = exports.qbx_vehicles:GetPlayerVehicle(vehicleId)?.citizenid
+    local owner = exports.shift_vehicles:GetPlayerVehicle(vehicleId)?.citizenid
     if not owner then return end
     Entity(vehicle).state:set('owner', owner, true)
 end)

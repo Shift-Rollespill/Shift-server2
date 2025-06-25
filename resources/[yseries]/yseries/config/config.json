@@ -223,49 +223,49 @@
     },
     {
       "key": "messages",
-      "name": "Messages",
+      "name": "Meldinger",
       "loreAvailable": true,
       "defaultApp": true
     },
     {
       "key": "settings",
-      "name": "Settings",
+      "name": "Innstillinger",
       "loreAvailable": true,
       "defaultApp": true
     },
     {
       "key": "camera",
-      "name": "Camera",
+      "name": "Kamera",
       "loreAvailable": true,
       "defaultApp": true
     },
     {
       "key": "notes",
-      "name": "Notes",
+      "name": "Notater",
       "loreAvailable": true,
       "defaultApp": true
     },
     {
       "key": "clock",
-      "name": "Clock",
+      "name": "Klokke",
       "loreAvailable": true,
       "defaultApp": true
     },
     {
       "key": "calculator",
-      "name": "Calculator",
+      "name": "Kalkulator",
       "loreAvailable": true,
       "defaultApp": true
     },
     {
       "key": "gallery",
-      "name": "Gallery",
+      "name": "Bilder",
       "loreAvailable": true,
       "defaultApp": true
     },
     {
       "key": "contacts",
-      "name": "Contacts",
+      "name": "Kontakter",
       "loreAvailable": true,
       "defaultApp": true
     },
@@ -277,18 +277,18 @@
     },
     {
       "key": "companies",
-      "name": "Companies",
+      "name": "Bedrifter",
       "defaultApp": true
     },
     {
       "key": "maps",
-      "name": "Maps",
+      "name": "Kart",
       "loreAvailable": true,
       "defaultApp": true
     },
     {
       "key": "homes",
-      "name": "Home",
+      "name": "Hjem",
       "defaultApp": true
     },
     {
@@ -298,7 +298,7 @@
     },
     {
       "key": "garage",
-      "name": "Garage",
+      "name": "Garasje",
       "defaultApp": true
     },
     {
@@ -314,9 +314,24 @@
       "defaultApp": false
     },
     {
-      "key": "radio",
-      "name": "Radio",
-      "description": "Communication",
+      "key": "2048",
+      "name": "2048",
+      "game": true,
+      "description": "Puzzle • Merge • Strategy",
+      "defaultApp": false
+    },
+    {
+      "key": "tictactoe",
+      "name": "TicTacToe",
+      "game": true,
+      "description": "Puzzle • Board",
+      "defaultApp": false
+    },
+    {
+      "key": "ludodash",
+      "name": "Ludo Dash",
+      "game": true,
+      "description": "Board • Strategy",
       "defaultApp": false
     },
     {
@@ -332,6 +347,13 @@
       "defaultApp": false
     },
     {
+      "name": "Subway Surfers",
+      "key": "subwaysurfers",
+      "game": true,
+      "description": "Action",
+      "defaultApp": false
+    },
+    {
       "key": "instashots",
       "name": "Instashots",
       "description": "Social • Stories",
@@ -341,6 +363,27 @@
       "key": "youtube",
       "name": "YouToo",
       "description": "Media • Entertainment",
+      "defaultApp": false
+    },
+    {
+      "key": "angryBirds",
+      "name": "Angry Birds",
+      "game": true,
+      "description": "Puzzle • Action",
+      "defaultApp": false
+    },
+    {
+      "key": "pacman",
+      "name": "PAC-MAN",
+      "game": true,
+      "description": "Arcade",
+      "defaultApp": false
+    },
+    {
+      "key": "tetris",
+      "name": "Tetris",
+      "game": true,
+      "description": "Arcade",
       "defaultApp": false
     },
     {

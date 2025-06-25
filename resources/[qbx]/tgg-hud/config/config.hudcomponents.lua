@@ -6,16 +6,16 @@ Config.EnableOxygen = true
 Config.EnableDisableHudComponents = true
 Config.DisabledHudComponents = {
     1,
-    2,
-    3,
+    -- 2,
+    -- 3,
     4,
-    6,
+    -- 6,
     7,
     9,
     13,
-    14,
+    -- 14,
     19,
     20,
-    21,
-    22
+    -- 21,
+    -- 22
 }

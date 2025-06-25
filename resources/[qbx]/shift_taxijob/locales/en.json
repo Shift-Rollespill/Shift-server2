@@ -1,30 +1,31 @@
 {
     "error": {
-        "already_mission": "You Are Already Doing An NPC Mission",
-        "not_in_taxi": "You Are Not In A Taxi",
-        "missing_meter": "This Vehicle Has No Taxi Meter",
-        "no_vehicle": "You're not in a vehicle",
-        "not_active_meter": "The Taxi Meter Is Not Active",
-        "no_meter_sight": "No Taxi Meter In Sight"
+      "already_mission": "Du holder allerede på med et NPC-oppdrag",
+      "not_in_taxi": "Du er ikke i en taxi",
+      "missing_meter": "Dette kjøretøyet har ikke taxameter",
+      "no_vehicle": "Du er ikke i et kjøretøy",
+      "not_active_meter": "Taxameteret er ikke aktivt",
+      "no_meter_sight": "Ingen taxameter i nærheten"
     },
     "success": {},
     "info": {
-        "person_was_dropped_off": "Person Was Dropped Off!",
-        "npc_on_gps": "The NPC Is Indicated On Your GPS",
-        "go_to_location": "Bring The NPC To The Specified Location",
-        "vehicle_parking": "[E] - Vehicle Parking",
-        "job_vehicles": "[E] - Job Vehicles",
-        "drop_off_npc": "[E] - Drop Off NPC",
-        "call_npc": "[E] - Call NPC",
-        "blip_name": "Downtown Cab",
-        "taxi_label_1": "Standard Cab",
-        "no_spawn_point": "Unable to find a location to bring the cab",
-        "taxi_returned": "Cab Parked",
-        "request_taxi": "[E] - Request Taxi Cab",
-        "request_taxi_target": "Request Taxi Cab"
+      "person_was_dropped_off": "Personen ble sluppet av!",
+      "npc_on_gps": "NPC-en er markert på GPS-en din",
+      "go_to_location": "Kjør NPC-en til den angitte plasseringen",
+      "vehicle_parking": "[E] - Parker kjøretøy",
+      "job_vehicles": "[E] - Jobb-kjøretøy",
+      "drop_off_npc": "[E] - Slipp av NPC",
+      "call_npc": "[E] - Kall på NPC",
+      "blip_name": "Sentrum Taxi",
+      "taxi_label_1": "Standard Taxi",
+      "no_spawn_point": "Fant ikke plass til å hente taxien",
+      "taxi_returned": "Taxi parkert",
+      "request_taxi": "[E] - Bestill taxi",
+      "request_taxi_target": "Bestill taxi"
     },
     "menu": {
-        "taxi_menu_header": "Taxi Vehicles",
-        "close_menu": "⬅ Close Menu"
+      "taxi_menu_header": "Taxikjøretøy",
+      "close_menu": "⬅ Lukk meny"
     }
-}
+  }
+  

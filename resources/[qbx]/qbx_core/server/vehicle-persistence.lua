@@ -17,10 +17,10 @@ exports('DisablePersistence', DisablePersistence)
 
 if GetConvar('qbx:enableVehiclePersistence', 'false') == 'false' then return end
 
-assert(lib.checkDependency('qbx_vehicles', '1.4.1', true))
+assert(lib.checkDependency('shift_vehicles', '1.4.1', true))
 
 local function getVehicleId(vehicle)
-    return Entity(vehicle).state.vehicleid or exports.qbx_vehicles:GetVehicleIdByPlate(GetVehicleNumberPlateText(vehicle))
+    return Entity(vehicle).state.vehicleid or exports.shift_vehicles:GetVehicleIdByPlate(GetVehicleNumberPlateText(vehicle))
 end
 
 RegisterNetEvent('qbx_core:server:vehiclePropsChanged', function(netId, diff)
@@ -29,7 +29,7 @@ RegisterNetEvent('qbx_core:server:vehiclePropsChanged', function(netId, diff)
     local vehicleId = getVehicleId(vehicle)
     if not vehicleId then return end
 
-    local props = exports.qbx_vehicles:GetPlayerVehicle(vehicleId)?.props
+    local props = exports.shift_vehicles:GetPlayerVehicle(vehicleId)?.props
     if not props then return end
 
     if diff.bodyHealth then
@@ -68,7 +68,7 @@ RegisterNetEvent('qbx_core:server:vehiclePropsChanged', function(netId, diff)
         props.tyres = diff.tyres ~= 'deleted' and diff.tyres or nil
     end
 
-    exports.qbx_vehicles:SaveVehicle(vehicle, {
+    exports.shift_vehicles:SaveVehicle(vehicle, {
         props = props,
     })
 end)
@@ -100,7 +100,7 @@ AddEventHandler('entityRemoved', function(entity)
     local vehicleId = getVehicleId(entity)
     if not vehicleId then return end
 
-    local playerVehicle = exports.qbx_vehicles:GetPlayerVehicle(vehicleId)
+    local playerVehicle = exports.shift_vehicles:GetPlayerVehicle(vehicleId)
 
     if DoesEntityExist(entity) then
         Entity(entity).state:set('persisted', nil, true)
