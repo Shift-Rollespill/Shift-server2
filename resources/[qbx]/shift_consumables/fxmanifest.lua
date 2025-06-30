@@ -1,3 +1,5 @@
+shared_script '@WaveShield/resource/waveshield.lua' --this line was automatically written by WaveShield
+
 name "Jim-Consumables"
 author "Jimathy"
 version "2.0.05"

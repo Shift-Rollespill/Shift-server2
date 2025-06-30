@@ -1,3 +1,5 @@
+shared_script '@WaveShield/resource/waveshield.lua' --this line was automatically written by WaveShield
+
 --[[ FX Information ]]--
 fx_version 'cerulean'
 lua54 'yes'

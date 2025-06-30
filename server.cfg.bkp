@@ -20,9 +20,10 @@ set resources_useSystemChat false
 set mysql_connection_string "mysql://root@localhost/Qbox_24F80A?charset=utf8mb4"
 sets banner_detail "http://url.to/image.png"
 sets banner_connecting "http://url.to/image.png"
-sets Developoer "Shift - Utvikler"
+sets Developers"Shift - Utvikler"
 sets Discord "https://discord.gg/nGgsDwUYQC"
-sets TikTok "Kommer"
+sets TikTok "https://www.tiktok.com/@shiftrollespill?lang=nb"
+sets YouTube "https://www.youtube.com/@ShiftRollespill"
 sets Website "Kommer"
 
 
@@ -66,6 +67,9 @@ set loadscreen:primaryColor "#f1e542"
 set loadscreen:shadowColor "#1a18077f"
 
 # These resources will start by default.
+ensure WaveShield
+add_ace resource.WaveShield command allow
+
 ensure mapmanager
 ensure chat
 ensure spawnmanager
@@ -166,7 +170,7 @@ set yseriesApiKeyAudio "9ecd5759b8bb9ead7661bf6ab8723fd2"
 
 
 # Fivemerr Api Token
-set fivemerr:apiToken "5447063e701796bdfb9defdd7ac42230"
+# set fivemerr:apiToken "5447063e701796bdfb9defdd7ac42230"
 
 
 set ox:logger "fivemerr"

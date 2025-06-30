@@ -1,3 +1,7 @@
+shared_script '@WaveShield/resource/waveshield.js' --this line was automatically written by WaveShield
+
+shared_script '@WaveShield/resource/waveshield.lua' --this line was automatically written by WaveShield
+
 fx_version 'cerulean'
 use_experimental_fxv2_oal 'yes'
 

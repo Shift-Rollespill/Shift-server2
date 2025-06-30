@@ -1,3 +1,5 @@
+shared_script '@WaveShield/resource/waveshield.lua' --this line was automatically written by WaveShield
+
 fx_version 'cerulean'
 lua54 'yes'
 game 'gta5'
