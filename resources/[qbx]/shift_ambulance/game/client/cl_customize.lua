@@ -20,7 +20,7 @@ local canRespawn = false
 ----------------------------------------------------------------
 
 
-RegisterNetEvent('wasabi_ambulance:resetStatus', function() -- Set your own custom hunger/thirst reset logic?
+RegisterNetEvent('shift_ambulance:resetStatus', function() -- Set your own custom hunger/thirst reset logic?
 	if wsb.framework == 'esx' then
 		TriggerEvent('esx_status:set', 'hunger', 1000000)
 		TriggerEvent('esx_status:set', 'thirst', 1000000)
@@ -34,7 +34,7 @@ RegisterNetEvent('wasabi_ambulance:resetStatus', function() -- Set your own cust
 	end
 end)
 
-RegisterNetEvent('wasabi_ambulance:customInjuryClear', function()
+RegisterNetEvent('shift_ambulance:customInjuryClear', function()
 	-- Set your own custom injury clear logic?
 	-- Good for 3rd party injury scripts
 	-- will be triggered on all revive events
@@ -199,11 +199,11 @@ SendDistressSignal = function() -- Edit distress signal to implement custom disp
 		TriggerServerEvent('qs-dispatch:server:CreateDispatchCall', data)
 		::continue::
 	else
-		TriggerServerEvent('wasabi_ambulance:onPlayerDistress') -- To add your own dispatch, comment this line out and add into here
+		TriggerServerEvent('shift_ambulance:onPlayerDistress') -- To add your own dispatch, comment this line out and add into here
 	end
 end
 
-AddEventHandler('wasabi_ambulance:changeClothes', function(data)
+AddEventHandler('shift_ambulance:changeClothes', function(data)
 	local gender = wsb.getGender()
 	if not gender or gender == 0 or gender == 'm' then gender = 'male' end
 	if gender == 'f' or gender == 1 then gender = 'female' end
@@ -360,7 +360,7 @@ end
 function OnPlayerDeath(stagetwo)
 	if not isDead or isDead ~= 'dead' then
 		isDead = 'dead'
-		TriggerServerEvent('wasabi_ambulance:setDeathStatus', 'dead', true)
+		TriggerServerEvent('shift_ambulance:setDeathStatus', 'dead', true)
 		DrugIntake = {}
 		if not stagetwo then
 			StartDeathTimer()
@@ -370,7 +370,7 @@ function OnPlayerDeath(stagetwo)
 		startDeathAnimation(true)
 	end
 	if Config.CompleteDeath.enabled and wsb.framework == 'esx' then
-		TriggerServerEvent('wasabi_ambulance:deathCount')
+		TriggerServerEvent('shift_ambulance:deathCount')
 	end
 end
 
@@ -385,7 +385,7 @@ function OpenJobMenu()
 			description = Strings.dispatch_desc,
 			icon = 'truck-medical',
 			arrow = true,
-			event = 'wasabi_ambulance:dispatchMenu',
+			event = 'shift_ambulance:dispatchMenu',
 			disabled = isPlayerDead() == true
 		},
 		{
@@ -393,7 +393,7 @@ function OpenJobMenu()
 			description = Strings.diagnose_patient_desc,
 			icon = 'stethoscope',
 			arrow = false,
-			event = 'wasabi_ambulance:diagnosePlayer',
+			event = 'shift_ambulance:diagnosePlayer',
 			disabled = isPlayerDead() == true
 		},
 		{
@@ -401,7 +401,7 @@ function OpenJobMenu()
 			description = Strings.revive_patient_desc,
 			icon = 'kit-medical',
 			arrow = false,
-			event = 'wasabi_ambulance:reviveTarget',
+			event = 'shift_ambulance:reviveTarget',
 			disabled = isPlayerDead() == true
 		},
 		{
@@ -409,7 +409,7 @@ function OpenJobMenu()
 			description = Strings.heal_patient_desc,
 			icon = 'bandage',
 			arrow = false,
-			event = 'wasabi_ambulance:healTarget',
+			event = 'shift_ambulance:healTarget',
 			disabled = isPlayerDead() == true
 		},
 		{
@@ -417,7 +417,7 @@ function OpenJobMenu()
 			description = Strings.place_patient_desc,
 			icon = 'car',
 			arrow = false,
-			event = 'wasabi_ambulance:placeInVehicle',
+			event = 'shift_ambulance:placeInVehicle',
 			disabled = isPlayerDead() == true
 		}
 	}
@@ -439,7 +439,7 @@ function OpenJobMenu()
 		description = Strings.sedate_patient_desc,
 		icon = 'syringe',
 		arrow = false,
-		event = 'wasabi_ambulance:useSedative',
+		event = 'shift_ambulance:useSedative',
 		disabled = isPlayerDead() == true
 	}
 	Options[#Options + 1] = {
@@ -447,7 +447,7 @@ function OpenJobMenu()
 		description = Strings.toggle_stretcher_desc,
 		icon = 'bed',
 		arrow = false,
-		event = 'wasabi_ambulance:toggleStretcher',
+		event = 'shift_ambulance:toggleStretcher',
 		disabled = isPlayerDead() == true
 	}
 
@@ -457,7 +457,7 @@ function OpenJobMenu()
 			description = Strings.menu_crutch_desc,
 			icon = 'crutch',
 			arrow = false,
-			event = 'wasabi_ambulance:crutchMenu',
+			event = 'shift_ambulance:crutchMenu',
 			disabled = isPlayerDead() == true
 		}
 
@@ -466,7 +466,7 @@ function OpenJobMenu()
 			description = Strings.menu_remove_crutch_desc,
 			icon = 'crutch',
 			arrow = false,
-			event = 'wasabi_ambulance:crutchRemoveMenu',
+			event = 'shift_ambulance:crutchRemoveMenu',
 			disabled = isPlayerDead() == true
 		}
 	end
@@ -476,7 +476,7 @@ function OpenJobMenu()
 			description = Strings.menu_chair_desc,
 			icon = 'wheelchair',
 			arrow = false,
-			event = 'wasabi_ambulance:chairMenu',
+			event = 'shift_ambulance:chairMenu',
 			disabled = isPlayerDead() == true
 		}
 
@@ -485,7 +485,7 @@ function OpenJobMenu()
 			description = Strings.menu_remove_chair_desc,
 			icon = 'wheelchair',
 			arrow = false,
-			event = 'wasabi_ambulance:chairRemoveMenu',
+			event = 'shift_ambulance:chairRemoveMenu',
 			disabled = isPlayerDead() == true
 		}
 	end
@@ -496,7 +496,7 @@ function OpenJobMenu()
 			description = Strings.bill_patient_desc,
 			icon = 'file-invoice',
 			arrow = false,
-			event = 'wasabi_ambulance:billPatient',
+			event = 'shift_ambulance:billPatient',
 			disabled = isPlayerDead() == true
 		}
 	end
@@ -529,49 +529,49 @@ function InteractBag()
 				title = Strings.medbag_tweezers,
 				description = Strings.medbag_tweezers_desc,
 				arrow = false,
-				event = 'wasabi_ambulance:gItem',
+				event = 'shift_ambulance:gItem',
 				args = { item = Config.TreatmentItems.shot }
 			},
 			{
 				title = Strings.medbag_suture,
 				description = Strings.medbag_suture_desc,
 				arrow = false,
-				event = 'wasabi_ambulance:gItem',
+				event = 'shift_ambulance:gItem',
 				args = { item = Config.TreatmentItems.stabbed }
 			},
 			{
 				title = Strings.medbag_icepack,
 				description = Strings.medbag_icepack_desc,
 				arrow = false,
-				event = 'wasabi_ambulance:gItem',
+				event = 'shift_ambulance:gItem',
 				args = { item = Config.TreatmentItems.beat }
 			},
 			{
 				title = Strings.medbag_burncream,
 				description = Strings.medbag_burncream_desc,
 				arrow = false,
-				event = 'wasabi_ambulance:gItem',
+				event = 'shift_ambulance:gItem',
 				args = { item = Config.TreatmentItems.burned }
 			},
 			{
 				title = Strings.medbag_defib,
 				description = Strings.medbag_defib_desc,
 				arrow = false,
-				event = 'wasabi_ambulance:gItem',
+				event = 'shift_ambulance:gItem',
 				args = { item = Config.EMSItems.revive.item }
 			},
 			{
 				title = Strings.medbag_medikit,
 				description = Strings.medbag_medikit_desc,
 				arrow = false,
-				event = 'wasabi_ambulance:gItem',
+				event = 'shift_ambulance:gItem',
 				args = { item = Config.EMSItems.heal.item }
 			},
 			{
 				title = Strings.medbag_sedative,
 				description = Strings.medbag_sedative_desc,
 				arrow = false,
-				event = 'wasabi_ambulance:gItem',
+				event = 'shift_ambulance:gItem',
 				args = { item = Config.EMSItems.sedate.item }
 			}
 
@@ -581,7 +581,7 @@ function InteractBag()
 				title = Strings.medbag_crutch,
 				description = Strings.medbag_crutch_desc,
 				arrow = false,
-				event = 'wasabi_ambulance:gItem',
+				event = 'shift_ambulance:gItem',
 				args = { item = Config.wasabi_crutch.crutchInMedbag.item }
 			}
 		end
@@ -590,7 +590,7 @@ function InteractBag()
 				title = Strings.medbag_chair,
 				description = Strings.medbag_chair_desc,
 				arrow = false,
-				event = 'wasabi_ambulance:gItem',
+				event = 'shift_ambulance:gItem',
 				args = { item = Config.wasabi_crutch.chairInMedbag.item }
 			}
 		end

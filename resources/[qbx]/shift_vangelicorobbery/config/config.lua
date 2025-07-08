@@ -5,7 +5,7 @@
 Config = {}
 Config.Robberies = {}
 
-Config.CheckForUpdates = true -- Check for updates (Recommended)
+Config.CheckForUpdates = false -- Check for updates (Recommended)
 
 Config.ImgDirectory = 'ox_inventory/web/images/'
 
@@ -30,7 +30,7 @@ Config.ImgDirectory = 'ox_inventory/web/images/'
 Config.Locale = 'en'
 
 Config.Cooldown = 86400
-Config.AlwaysLocked = false   -- If true, the doors will be locked all the time, otherwise only when the robbery started
+Config.AlwaysLocked = true   -- If true, the doors will be locked all the time, otherwise only when the robbery started
 Config.ThermiteTime = 5000    -- Time in ms to burn the door after all animations are done
 Config.C4Time = 5000          -- Time in ms to detonate the C4 after placement animations are done
 
@@ -85,7 +85,7 @@ Config.CopsNotifications = {
 Config.Disable = {
     drillingCam = false,  -- Disable drilling animation cam
     paintingCam = false,  -- Disable painting animation cam
-    smashingCam = false,  -- Disable smashing animation cam
+    smashingCam = true,  -- Disable smashing animation cam
     glassHeatCam = false, -- Disable glass heating animation cam
 }
 
@@ -109,7 +109,7 @@ Resources = {
     Do NOT change the value of the key, only the value of the map.
 --]]
 MapNames = {
-    K4MB1 = 'k4mb1-vjewel',
+   -- K4MB1 = 'gigz_jewel',
     FMMAP = 'cfx-fm-jewelry',
     MXC = 'cfx-mxc-jewelry',
 }

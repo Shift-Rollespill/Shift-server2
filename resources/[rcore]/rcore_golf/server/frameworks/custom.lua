@@ -38,6 +38,10 @@ CreateThread(function()
             return true
         end
 
+        AddWagerCommissionToSociety = function(amount)
+            if not Config.SocietyEnabled or not Config.HasWagerCommission then return end
+            return true
+        end
 
     end
 end)

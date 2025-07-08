@@ -36,7 +36,7 @@ local function findKeys(vehicleModel, vehicleClass, vehicle)
     end)
 
     -- Start the lockpicking minigame
-    local success = lib.skillCheck({"easy", "medium", "hard"}, {"w", "a", "s", "d"})
+    local success = lib.skillCheck({"easy", "easy", "easy"}, {"w", "a", "s", "d"})
     searchingForKeys = false
 
     if success then

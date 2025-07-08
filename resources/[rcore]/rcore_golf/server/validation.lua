@@ -211,7 +211,23 @@ local function ValidateReplaySendDelay()
     end
 end
 
+local function ValidateWagerCommission()
+    if not Config.HasWagerCommission then
+        return
+    end
 
+    if not Config.WagerCommissionAmount then
+        ConfigWarning("WagerCommissionAmount should be defined in the config if HasWagerCommission is enabled.")
+        Config.HasWagerCommission = false
+        return
+    end
+
+    if type(Config.WagerCommissionAmount) ~= "number" or Config.WagerCommissionAmount < 0.0 or Config.WagerCommissionAmount > 1.0 then
+        ConfigWarning("WagerCommissionAmount must be a value between 0.0 and 1.0 (0% to 100%)")
+        Config.HasWagerCommission = false
+        return
+    end
+end
 
 local function StartConfigValidation()
     for _, locationData in pairs(LocationsConfig) do
@@ -223,6 +239,7 @@ local function StartConfigValidation()
     ValidateTexts()
     ValidateWindEffect()
     ValidateReplaySendDelay()
+    ValidateWagerCommission()
 end
 
 Citizen.CreateThread(StartConfigValidation)

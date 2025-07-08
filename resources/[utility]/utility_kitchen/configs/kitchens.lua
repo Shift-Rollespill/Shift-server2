@@ -282,6 +282,7 @@ Config.Kitchens = {
             -- 
             -- "mechanic", -- job_name
             -- "mechanic2"
+            ["hornys"] = 1
         },
         required = {
             resource = "cfx-gabz-hornys"
@@ -341,6 +342,7 @@ Config.Kitchens = {
             -- 
             -- "mechanic", -- job_name
             -- "mechanic2"
+            ["burgershot"] = 0
         },
         required = {
             resource = "cfx-gabz-burgershot"

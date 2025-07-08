@@ -98,7 +98,7 @@ RespawnPed = function(ped, coords, heading)
 	ClearPedBloodDamage(ped)
 	local playerId = PlayerId()
 	if GetPlayerInvincible(playerId) then SetPlayerInvincible(playerId, false) end
-	TriggerEvent('wasabi_ambulance:customInjuryClear')
+	TriggerEvent('shift_ambulance:customInjuryClear')
 	NetworkResurrectLocalPlayer(coords.x, coords.y, coords.z, heading, true, false)
 	if wsb.framework == 'esx' then
 		TriggerEvent('esx:onPlayerSpawn')
@@ -137,7 +137,7 @@ StartRPDeath = function()
 	if wsb.framework == 'esx' then ESX.SetPlayerData('loadout', {}) end
 	local closestHospital = getClosestHospital(GetEntityCoords(wsb.cache.ped))
 	if Config.removeItemsOnDeath then
-		TriggerServerEvent('wasabi_ambulance:removeItemsOnDeath')
+		TriggerServerEvent('shift_ambulance:removeItemsOnDeath')
 	end
 	HideDeathNui()
 	DrugIntake = {}
@@ -146,7 +146,7 @@ StartRPDeath = function()
 			TriggerEvent('esx:onPlayerSpawn', true)
 		else
 			TriggerEvent('wasabi_bridge:onPlayerSpawn', true)
-			TriggerServerEvent('wasabi_ambulance:resetThirstHunger')
+			TriggerServerEvent('shift_ambulance:resetThirstHunger')
 		end
 	end)
 	if Config.CheckIfJailed.enabled then 
@@ -229,7 +229,7 @@ local function startLastStandAnim()
 	end
 	if GetEntityHealth(wsb.cache.ped) < 200 then SetEntityHealth(wsb.cache.ped, 200) end
 	--if wsb.cache.vehicle and wsb.cache.seat then SetPedIntoVehicle(wsb.cache.ped, wsb.cache.vehicle, wsb.cache.seat) end
-	TriggerEvent('wasabi_ambulance:resetStatus')
+	TriggerEvent('shift_ambulance:resetStatus')
 	wsb.stream.animDict('combat@damage@writhe')
 	wsb.stream.animDict('move_crawl')
 	wsb.stream.animDict('move_crawlprone2crawlfront')
@@ -331,7 +331,7 @@ function OnLastStand()
 		return
 	end
 	isDead = 'laststand'
-	TriggerServerEvent('wasabi_ambulance:setDeathStatus', 'laststand', true)
+	TriggerServerEvent('shift_ambulance:setDeathStatus', 'laststand', true)
 	DrugIntake = {}
 	ResetAnimation()
 	startLastStandAnim()
@@ -364,7 +364,7 @@ startDeathAnimation = function(dead)
 		SetPedIntoVehicle(wsb.cache.ped,
 			wsb.cache.vehicle, wsb.cache.seat)
 	end
-	TriggerEvent('wasabi_ambulance:resetStatus')
+	TriggerEvent('shift_ambulance:resetStatus')
 	wsb.stream.animDict(Config.DeathAnimation.anim)
 	wsb.stream.animDict('veh@bus@passenger@common@idle_duck')
 	ClearPedTasks(wsb.cache.ped)
@@ -418,7 +418,7 @@ startDeathAnimation = function(dead)
 end
 
 setRoute = function(data)
-	local coords = wsb.awaitServerCallback('wasabi_ambulance:getDeathPos', data.plyId)
+	local coords = wsb.awaitServerCallback('shift_ambulance:getDeathPos', data.plyId)
 	SetNewWaypoint(coords.x, coords.y)
 	TriggerEvent('wasabi_bridge:notify', Strings.route_set_title, Strings.route_set_desc, 'success', 'location-dot')
 end
@@ -599,7 +599,7 @@ diagnosePlayer = function(targetPlayer)
 		return
 	end
 	if type(targetPlayer) ~= 'nil' then
-		local injuryData = wsb.awaitServerCallback('wasabi_ambulance:diagnosePlayer', player)
+		local injuryData = wsb.awaitServerCallback('shift_ambulance:diagnosePlayer', player)
 		return injuryData
 	end
 	local targetPed = GetPlayerPed(player)
@@ -609,7 +609,7 @@ diagnosePlayer = function(targetPlayer)
 	local progressUI
 	if Config.ProgressCircle then progressUI = 'progressCircle' else progressUI = 'progressBar' end
 	local servId = GetPlayerServerId(player)
-	local plyInjury = wsb.awaitServerCallback('wasabi_ambulance:diagnosePlayer', servId)
+	local plyInjury = wsb.awaitServerCallback('shift_ambulance:diagnosePlayer', servId)
 	local flag = 49
 	if plyInjury and plyInjury.location then flag = 0 end
 	if wsb.progressUI({
@@ -681,10 +681,10 @@ reviveTarget = function()
 		if not player then
 			TriggerEvent('wasabi_bridge:notify', Strings.no_nearby, Strings.no_nearby_desc, 'error')
 		elseif not isBusy then
-			local quantity = wsb.awaitServerCallback('wasabi_ambulance:itemCheck', Config.EMSItems.revive.item)
+			local quantity = wsb.awaitServerCallback('shift_ambulance:itemCheck', Config.EMSItems.revive.item)
 			if quantity > 0 then
 				local targetId = GetPlayerServerId(player)
-				local isPlyDead = wsb.awaitServerCallback('wasabi_ambulance:isPlayerDead', targetId)
+				local isPlyDead = wsb.awaitServerCallback('shift_ambulance:isPlayerDead', targetId)
 				if isPlyDead then
 					isBusy = true
 					local ped = wsb.cache.ped
@@ -706,7 +706,7 @@ reviveTarget = function()
 
 					RemoveAnimDict('mini@cpr@char_a@cpr_str')
 					isBusy = nil
-					TriggerServerEvent('wasabi_ambulance:revivePlayer', targetId)
+					TriggerServerEvent('shift_ambulance:revivePlayer', targetId)
 				else
 					TriggerEvent('wasabi_bridge:notify', Strings.player_not_unconscious,
 						Strings.player_not_unconscious_desc, 'error')
@@ -729,7 +729,7 @@ healTarget = function()
 	local coords = GetEntityCoords(wsb.cache.ped)
 	local player = wsb.getClosestPlayer(vec3(coords.x, coords.y, coords.z), 2.0)
 	if not player then
-		local quantity = wsb.awaitServerCallback('wasabi_ambulance:itemCheck', Config.EMSItems.heal.item)
+		local quantity = wsb.awaitServerCallback('shift_ambulance:itemCheck', Config.EMSItems.heal.item)
 		if quantity > 0 then
 			local isPlyDead = isDead
 			if not isPlyDead then
@@ -748,7 +748,7 @@ healTarget = function()
 						},
 						color = Config.UIColor 
 					}, progressUI) then
-					TriggerServerEvent('wasabi_ambulance:healPlayer', wsb.cache.serverId)
+					TriggerServerEvent('shift_ambulance:healPlayer', wsb.cache.serverId)
 				else
 					TriggerEvent('wasabi_bridge:notify', Strings.action_cancelled, Strings.action_cancelled_desc, 'error')
 				end
@@ -759,10 +759,10 @@ healTarget = function()
 			TriggerEvent('wasabi_bridge:notify', Strings.player_noitem, Strings.player_noitem_desc, 'error')
 		end
 	else
-		local quantity = wsb.awaitServerCallback('wasabi_ambulance:itemCheck', Config.EMSItems.heal.item)
+		local quantity = wsb.awaitServerCallback('shift_ambulance:itemCheck', Config.EMSItems.heal.item)
 		if quantity > 0 then
 			local targetId = GetPlayerServerId(player)
-			local isPlyDead = wsb.awaitServerCallback('wasabi_ambulance:isPlayerDead', targetId)
+			local isPlyDead = wsb.awaitServerCallback('shift_ambulance:isPlayerDead', targetId)
 			if not isPlyDead then
 				local ped = wsb.cache.ped
 				TriggerEvent('wasabi_bridge:notify', Strings.player_healing, Strings.player_healing_desc, 'success')
@@ -787,7 +787,7 @@ healTarget = function()
 						},
 						color = Config.UIColor 
 					}, progressUI) then
-					TriggerServerEvent('wasabi_ambulance:healPlayer', targetId)
+					TriggerServerEvent('shift_ambulance:healPlayer', targetId)
 				else
 					TriggerEvent('wasabi_bridge:notify', Strings.action_cancelled, Strings.action_cancelled_desc, 'error')
 				end
@@ -809,9 +809,9 @@ useSedative = function()
 	if not player then
 		TriggerEvent('wasabi_bridge:notify', Strings.no_nearby, Strings.no_nearby_desc, 'error')
 	else
-		local quantity = wsb.awaitServerCallback('wasabi_ambulance:itemCheck', Config.EMSItems.sedate.item)
+		local quantity = wsb.awaitServerCallback('shift_ambulance:itemCheck', Config.EMSItems.sedate.item)
 		if quantity > 0 then
-			TriggerServerEvent('wasabi_ambulance:sedatePlayer', GetPlayerServerId(player))
+			TriggerServerEvent('shift_ambulance:sedatePlayer', GetPlayerServerId(player))
 		else
 			TriggerEvent('wasabi_bridge:notify', Strings.player_noitem, Strings.player_noitem_desc, 'error')
 		end
@@ -853,7 +853,7 @@ openOutfits = function(hospital)
 				title = Strings.civilian_wear,
 				description = '',
 				arrow = false,
-				event = 'wasabi_ambulance:changeClothes',
+				event = 'shift_ambulance:changeClothes',
 				args = 'civ_wear'
 			}
 		}
@@ -865,7 +865,7 @@ openOutfits = function(hospital)
 						title = data[i].label,
 						description = '',
 						arrow = false,
-						event = 'wasabi_ambulance:changeClothes',
+						event = 'shift_ambulance:changeClothes',
 						args = { male = data[i].male, female = data[i].female }
 					}
 				end
@@ -874,7 +874,7 @@ openOutfits = function(hospital)
 					title = data[i].label,
 					description = '',
 					arrow = false,
-					event = 'wasabi_ambulance:changeClothes',
+					event = 'shift_ambulance:changeClothes',
 					args = { male = data[i].male, female = data[i].female }
 				}
 			end
@@ -901,7 +901,7 @@ end
 exports('openOutfits', openOutfits)
 
 function RequestCivilianOutfit()
-	wsb.serverCallback('wasabi_ambulance:requestCivilianOutfit', function(outfit)
+	wsb.serverCallback('shift_ambulance:requestCivilianOutfit', function(outfit)
 		if not outfit then return end
 		if outfit.clothing and next(outfit.clothing) then
 			for _, clothingData in pairs(outfit.clothing) do
@@ -937,7 +937,7 @@ function SaveCivilianOutfit()
 			texture = texture
 		}
 	end
-	TriggerServerEvent('wasabi_ambulance:saveOutfit', civilianOutfit)
+	TriggerServerEvent('shift_ambulance:saveOutfit', civilianOutfit)
 end
 
 function RemoveClothingProps()
@@ -960,7 +960,7 @@ treatPatient = function(injury)
 		local progressUI
 		if Config.ProgressCircle then progressUI = 'progressCircle' else progressUI = 'progressBar' end
 		local targetId = GetPlayerServerId(player)
-		local plyInjury = wsb.awaitServerCallback('wasabi_ambulance:diagnosePlayer', targetId)
+		local plyInjury = wsb.awaitServerCallback('shift_ambulance:diagnosePlayer', targetId)
 		if plyInjury then
 			if plyInjury and plyInjury.injury and plyInjury.injury == 'bleedout' then plyInjury.injury = 'stabbed' end
 			if plyInjury and plyInjury.injury == injury then
@@ -972,7 +972,7 @@ treatPatient = function(injury)
 				TaskStartScenarioInPlace(ped, 'CODE_HUMAN_MEDIC_TEND_TO_DEAD', 0, true)
 				Wait(Config.TreatmentTime)
 				ClearPedTasks(ped)
-				TriggerServerEvent('wasabi_ambulance:treatPlayer', targetId, injury)
+				TriggerServerEvent('shift_ambulance:treatPlayer', targetId, injury)
 			elseif plyInjury and type(plyInjury.injury) == 'table' then
 				local found
 				---@diagnostic disable-next-line: param-type-mismatch
@@ -1006,7 +1006,7 @@ treatPatient = function(injury)
 							},
 							color = Config.UIColor 
 						}, progressUI) then
-						TriggerServerEvent('wasabi_ambulance:treatPlayer', targetId, injury)
+						TriggerServerEvent('shift_ambulance:treatPlayer', targetId, injury)
 					else
 						TriggerEvent('wasabi_bridge:notify', Strings.action_cancelled, Strings.action_cancelled_desc,
 							'error')
@@ -1027,7 +1027,7 @@ exports('treatPatient', treatPatient)
 
 gItem = function(data)
 	local item = data.item
-	local cb = wsb.awaitServerCallback('wasabi_ambulance:gItem', item)
+	local cb = wsb.awaitServerCallback('shift_ambulance:gItem', item)
 	if cb then
 		TriggerEvent('wasabi_bridge:notify', Strings.successful, Strings.item_grab, 'success')
 	else
@@ -1054,10 +1054,10 @@ pickupBag = function()
 	TaskPlayAnim(ped, 'pickup_object', 'pickup_low', 8.0, 8.0, 1000, 50, 0, false, false, false)
 	Entity(closestBag).state.useable = false
 	Wait(1000)
-	TriggerServerEvent('wasabi_ambulance:removeObj', ObjToNet(closestBag))
+	TriggerServerEvent('shift_ambulance:removeObj', ObjToNet(closestBag))
 	Wait(500)
 	if not DoesEntityExist(closestBag) then
-		local cb = wsb.awaitServerCallback('wasabi_ambulance:gItem', Config.EMSItems.medbag)
+		local cb = wsb.awaitServerCallback('shift_ambulance:gItem', Config.EMSItems.medbag)
 		if cb then
 			TriggerEvent('wasabi_bridge:notify', Strings.successful, Strings.medbag_pickup, 'success')
 		else
@@ -1083,7 +1083,7 @@ medicalSuppliesMenu = function(id)
 						title = supplies[i].label .. ' - ' .. Strings.currency .. '' .. addCommas(supplies[i].price),
 						description = '',
 						arrow = false,
-						event = 'wasabi_ambulance:buyItem',
+						event = 'shift_ambulance:buyItem',
 						args = { hospital = id, item = supplies[i].item, price = supplies[i].price }
 					}
 				else
@@ -1091,7 +1091,7 @@ medicalSuppliesMenu = function(id)
 						title = supplies[i].label,
 						description = '',
 						arrow = false,
-						event = 'wasabi_ambulance:buyItem',
+						event = 'shift_ambulance:buyItem',
 						args = { hospital = id, item = supplies[i].item }
 					}
 				end
@@ -1148,7 +1148,7 @@ openVehicleMenu = function(hosp)
 		grade = #Config.Locations[hosp].Vehicles.Options
 		data = Config.Locations[hosp].Vehicles.Options[#Config.Locations[hosp].Vehicles.Options]
 	elseif not Config.Locations[hosp].Vehicles.Options[level] then
-		print('[wasabi_ambulance] : Ambulance garage not set up properly for job grade: ' .. level)
+		print('[shift_ambulance] : Ambulance garage not set up properly for job grade: ' .. level)
 		return
 	else
 		grade = level
@@ -1162,7 +1162,7 @@ openVehicleMenu = function(hosp)
 				description = '',
 				icon = 'car',
 				arrow = true,
-				event = 'wasabi_ambulance:spawnVehicle',
+				event = 'shift_ambulance:spawnVehicle',
 				args = { hospital = hosp, model = k, grade = grade }
 			}
 		elseif v.category == 'air' then
@@ -1171,7 +1171,7 @@ openVehicleMenu = function(hosp)
 				description = '',
 				icon = 'helicopter',
 				arrow = true,
-				event = 'wasabi_ambulance:spawnVehicle',
+				event = 'shift_ambulance:spawnVehicle',
 				args = { hospital = hosp, model = k, grade = grade, category = v.category }
 			}
 		end
@@ -1207,12 +1207,12 @@ InteractWithMedbag = function(obj)
 		{
 			title = Strings.pickup_bag_target,
 			arrow = false,
-			event = 'wasabi_ambulance:pickupBag',
+			event = 'shift_ambulance:pickupBag',
 		},
 		{
 			title = Strings.interact_bag_target,
 			arrow = false,
-			event = 'wasabi_ambulance:interactBag',
+			event = 'shift_ambulance:interactBag',
 		}
 	}
 	if Config.MobileMenu.enabled then
@@ -1278,7 +1278,7 @@ useMedbag = function()
 	local x, y, z = table.unpack(GetOffsetFromEntityInWorldCoords(ped, 0.0, 2.0, 0.55))
 	wsb.stream.model(Config.BagProp, 7000)
 	medbagObj = CreateObjectNoOffset(Config.BagProp, x, y, z, true, false, false)
-	TriggerServerEvent('wasabi_ambulance:setBagState', ObjToNet(medbag))
+	TriggerServerEvent('shift_ambulance:setBagState', ObjToNet(medbag))
 	SetModelAsNoLongerNeeded(Config.BagProp)
 	SetCurrentPedWeapon(ped, `WEAPON_UNARMED`, false)
 	NetworkRequestControlOfEntity(medbagObj)
@@ -1319,7 +1319,7 @@ openDispatchMenu = function()
 				description = '',
 				icon = 'chevron-left',
 				arrow = false,
-				event = 'wasabi_ambulance:emsJobMenu',
+				event = 'shift_ambulance:emsJobMenu',
 				disabled = isPlayerDead() == true
 			},
 		}
@@ -1328,7 +1328,7 @@ openDispatchMenu = function()
 				title = v,
 				description = '',
 				arrow = true,
-				event = 'wasabi_ambulance:setRoute',
+				event = 'shift_ambulance:setRoute',
 				args = { plyId = k },
 				disabled = isPlayerDead() == true
 			}
@@ -1458,7 +1458,7 @@ function SetActiveInjury(data)
 		if foundInjury.data.bleed > 4 then foundInjury.data.bleed = 4 end
 		PlayerInjury[data.location] = foundInjury
 	end
-	TriggerServerEvent('wasabi_ambulance:injurySync', PlayerInjury)
+	TriggerServerEvent('shift_ambulance:injurySync', PlayerInjury)
 	if not setActiveInjuryNotification then setActiveInjuryNotification = GetGameTimer() end
 	if (GetGameTimer() - setActiveInjuryNotification) < 4500 then return end
 	setActiveInjuryNotification = GetGameTimer()
@@ -1672,9 +1672,9 @@ function ClearPatientSymptoms(restoreVitals)
 	isDead = false
 	PlayerInjury = {}
 	if restoreVitals then
-		TriggerServerEvent('wasabi_ambulance:injurySync', false)
-		TriggerServerEvent('wasabi_ambulance:setDeathStatus', false, true)
-		TriggerServerEvent('wasabi_ambulance:resetThirstHunger')
+		TriggerServerEvent('shift_ambulance:injurySync', false)
+		TriggerServerEvent('shift_ambulance:setDeathStatus', false, true)
+		TriggerServerEvent('shift_ambulance:resetThirstHunger')
 	end
 end
 
@@ -1694,7 +1694,7 @@ function AttemptCheckIn(hospital, standaloneID, onBleedout, bedsFull, setDeath)
 		checkIn = hospitalData.CheckIn
 	end
 	if setDeath then
-		TriggerServerEvent('wasabi_ambulance:setDeathStatus', false, true)
+		TriggerServerEvent('shift_ambulance:setDeathStatus', false, true)
 	end
 	if not checkIn.DisableHospitalBeds and not bedsFull then
 		if onBleedout and Config.Locations[hospital] then
@@ -1703,7 +1703,7 @@ function AttemptCheckIn(hospital, standaloneID, onBleedout, bedsFull, setDeath)
 				return
 			end
 		end
-		local foundBed = wsb.awaitServerCallback('wasabi_ambulance:requestBed', hospital)
+		local foundBed = wsb.awaitServerCallback('shift_ambulance:requestBed', hospital)
 		if not foundBed then
 			AttemptCheckIn(hospital, standaloneID, onBleedout, true)
 			return
@@ -1715,7 +1715,7 @@ function AttemptCheckIn(hospital, standaloneID, onBleedout, bedsFull, setDeath)
 
 		local coords = GetEntityCoords(wsb.cache.ped, true)
 		local heading = GetEntityHeading(wsb.cache.ped)
-		TriggerEvent('wasabi_ambulance:customInjuryClear')
+		TriggerEvent('shift_ambulance:customInjuryClear')
 		if IsPedDeadOrDying(wsb.cache.ped, false) then
 			NetworkResurrectLocalPlayer(coords.x, coords.y, coords.z, heading, true, false)
 		end
@@ -1755,7 +1755,7 @@ function AttemptCheckIn(hospital, standaloneID, onBleedout, bedsFull, setDeath)
 		DoScreenFadeIn(1200)
 		while not IsScreenFadedIn do Wait(100) end
 		if Config.ChargeForRevive and Config.ChargeForRevive.enabled and onBleedout then
-			TriggerServerEvent('wasabi_ambulance:chargeForRevive', checkIn.PayHospital)
+			TriggerServerEvent('shift_ambulance:chargeForRevive', checkIn.PayHospital)
 		end
 		if wsb.progressUI({
 				duration = checkIn.Duration,
@@ -1791,9 +1791,9 @@ function AttemptCheckIn(hospital, standaloneID, onBleedout, bedsFull, setDeath)
 				TriggerServerEvent('hud:server:RelieveStress', 100)
 				TriggerEvent('wasabi_bridge:onPlayerSpawn')
 			end
-			TriggerEvent('wasabi_ambulance:resetStatus')
-			TriggerServerEvent('wasabi_ambulance:resetThirstHunger')
-			TriggerServerEvent('wasabi_ambulance:setBedInUse', hospital, false)
+			TriggerEvent('shift_ambulance:resetStatus')
+			TriggerServerEvent('shift_ambulance:resetThirstHunger')
+			TriggerServerEvent('shift_ambulance:setBedInUse', hospital, false)
 			if Config.wasabi_crutch.crutchOnCheckIn.enabled then
 				Wait(3000)
 				TriggerServerEvent('wasabi_crutch:giveCrutch', wsb.cache.serverId,
@@ -1822,14 +1822,14 @@ function AttemptCheckIn(hospital, standaloneID, onBleedout, bedsFull, setDeath)
 		DoScreenFadeOut(2000)
 		while not IsScreenFadedOut() do Wait(100) end
 		if Config.ChargeForRevive and Config.ChargeForRevive.enabled and onBleedout then
-			TriggerServerEvent('wasabi_ambulance:chargeForRevive', checkIn.PayHospital)
+			TriggerServerEvent('shift_ambulance:chargeForRevive', checkIn.PayHospital)
 		end
 		local coords = useCheckInInstead and useCheckInInstead.xyz or checkIn.RespawnNoBedLocation.coords
 		local heading = useCheckInInstead and useCheckInInstead.w or checkIn.RespawnNoBedLocation.heading
 		if IsPedDeadOrDying(wsb.cache.ped, false) then
 			NetworkResurrectLocalPlayer(coords.x, coords.y, coords.z, heading, true, false)
 		end
-		TriggerEvent('wasabi_ambulance:customInjuryClear')
+		TriggerEvent('shift_ambulance:customInjuryClear')
 		if GetEntityHealth(wsb.cache.ped) < 200 then
 			SetEntityHealth(wsb.cache.ped, 200)
 		end
@@ -1852,8 +1852,8 @@ function AttemptCheckIn(hospital, standaloneID, onBleedout, bedsFull, setDeath)
 			TriggerServerEvent('hud:server:RelieveStress', 100)
 			TriggerEvent('wasabi_bridge:onPlayerSpawn')
 		end
-		TriggerEvent('wasabi_ambulance:resetStatus')
-		TriggerServerEvent('wasabi_ambulance:resetThirstHunger')
+		TriggerEvent('shift_ambulance:resetStatus')
+		TriggerServerEvent('shift_ambulance:resetThirstHunger')
 		IsCheckedIn = false
 		ClearPedTasks(wsb.cache.ped)
 		DoScreenFadeIn(1200)
@@ -1904,6 +1904,6 @@ function CheckWeaponType(weaponHash)
 	return false
 end
 
-RegisterNetEvent('wasabi_ambulance:clearPlayerInjury', ClearPatientSymptoms)
+RegisterNetEvent('shift_ambulance:clearPlayerInjury', ClearPatientSymptoms)
 
 exports('clearPlayerInjury', ClearPatientSymptoms)

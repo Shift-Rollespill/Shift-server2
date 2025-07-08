@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600&display=swap" rel="stylesheet">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="styles.css">
+    <title>Mission Menu</title>
+</head>
+<body>
+<div class="menu">
+    <button class="close-btn">Close Menu</button>
+    <div class="progressCircle" data-progress="36"></div>
+    <h1>Select a Mission</h1>
+    <p class="experience">Experience: <span class="exp-number">0</span>/100</p>
+    
+    <div class="progress">
+        <div class="progress-bar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"></div>
+    </div>
+    <div class="missions">
+        <button class="mission" data-mission="fruitPicking" data-exp="0">
+            <span class="mission-label">Fruit Picking</span>
+            <p class="mission-desc">Pick up any kinds of fruits and sell them.</p>
+             <span class="exp-required">0 XP Required</span>
+            <div class="image"></div>
+        </button>
+        <button class="mission" data-mission="animalFeeding" data-exp="0">
+            <span class="mission-label">Animal Feeding</span>
+            <p class="mission-desc">Feed Animals around farm.</p>
+             <span class="exp-required">0 XP Required</span>
+            <div class="image"></div>
+        </button>
+        <button class="mission" data-mission="cowMilking" data-exp="50">
+            <span class="mission-label">Cow Milking</span>
+            <p class="mission-desc">Milk cows and sell the milk</p>
+             <span class="exp-required">0 XP Required</span>
+            <div class="image"></div>
+        </button>
+        <button class="mission" data-mission="FieldPloughing" data-exp="75">
+            <span class="mission-label">Ploughing the field</span>
+            <p class="mission-desc">Plough up all the fields and then you take the money.</p>
+             <span class="exp-required">0 XP Required</span>
+            <div class="image"></div>
+        </button>
+        <button class="mission" data-mission="BaleDelivery" data-exp="100">
+            <span class="mission-label">Bale Delivery</span>
+            <p class="mission-desc">Deliver loaded bales to customer.</p>
+             <span class="exp-required">0 XP Required</span>
+            <div class="image"></div>
+        </button>
+    </div>
+</div>
+
+<div id="minigame" style="display: none;">
+    <div id="left-letter" class="letter">A</div>
+    <div id="right-letter" class="letter">B</div>
+    <div id="moving-square"></div>
+    <div id="score">0</div>
+  </div>
+
+
+  <div class="todo-container" id="todoContainer">
+    <div class="todo-header">List of tasks</div>
+    <ul class="todo-list" id="todoList">
+        <li>Get to the job site</li>
+        <li>Get the bucket out of the car</li>
+        <li>Milk all the cows</li>
+        <li>Sale milk</li>
+    </ul>
+    <div class="toggle-hint">Press H to hide/show UI</div>
+</div>
+  
+<script src="script.js"></script>
+</body>
+</html>

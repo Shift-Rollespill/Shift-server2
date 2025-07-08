@@ -1,4 +1,4 @@
- local Freecam = exports['fivem-freecam']
+--[[ local Freecam = exports['fivem-freecam']
 
  -- Toggles the freecam by pressing F5
  Citizen.CreateThread(function ()
@@ -9,4 +9,4 @@
        Freecam:SetActive(not isActive)
      end
    end
- end)
+ end)]]

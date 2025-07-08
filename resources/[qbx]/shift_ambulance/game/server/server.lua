@@ -45,7 +45,7 @@ CreateThread(function()
     end
 end)
 
-wsb.registerCallback('wasabi_ambulance:requestBed', function(source, cb, hospital)
+wsb.registerCallback('shift_ambulance:requestBed', function(source, cb, hospital)
     local src = source
     if not HospitalBeds[hospital] then return cb(false) end
     for _, bedData in pairs(HospitalBeds[hospital]) do
@@ -57,14 +57,14 @@ wsb.registerCallback('wasabi_ambulance:requestBed', function(source, cb, hospita
     cb(false)
 end)
 
-wsb.registerCallback('wasabi_ambulance:checkPreviousVitals', function(source, cb)
+wsb.registerCallback('shift_ambulance:checkPreviousVitals', function(source, cb)
     local src = source
     local identifier = wsb.getIdentifier(src)
     if not identifier then return cb(false) end
     cb(DisconnectedPlayers[identifier] or false)
 end)
 
-RegisterNetEvent('wasabi_ambulance:setBedInUse', function(hospital)
+RegisterNetEvent('shift_ambulance:setBedInUse', function(hospital)
     local src = source
     if not HospitalBeds[hospital] then return end
     for _, bedData in pairs(HospitalBeds[hospital]) do
@@ -98,7 +98,7 @@ local function sendEMSCount(src)
         end
     end
 
-    TriggerClientEvent('wasabi_ambulance:setEMSOnline', src or -1, count)
+    TriggerClientEvent('shift_ambulance:setEMSOnline', src or -1, count)
 end
 
 AddEventHandler('playerDropped', function()
@@ -123,13 +123,13 @@ AddEventHandler('playerDropped', function()
         end
     end
     if deadPlayers[src] then 
-        TriggerEvent('wasabi_ambulance:logCombat', src) 
+        TriggerEvent('shift_ambulance:logCombat', src) 
         deadPlayers[src] = nil end
     if DeathInjury[src] then DeathInjury[src] = nil end
     if PlayerInjury[src] then PlayerInjury[src] = nil end
     if plyRequests[src] then
         plyRequests[src] = nil
-        TriggerClientEvent('wasabi_ambulance:syncRequests', -1, plyRequests, true)
+        TriggerClientEvent('shift_ambulance:syncRequests', -1, plyRequests, true)
     end
     ClearPlayerBeds(src)
 end)
@@ -153,7 +153,7 @@ local sqlSetDeathStatus = function(id, isDead)
     })
 end
 
-RegisterNetEvent('wasabi_ambulance:setDeathStatus', function(isDead, sql, characterSwitch)
+RegisterNetEvent('shift_ambulance:setDeathStatus', function(isDead, sql, characterSwitch)
     local src = source
     deadPlayers[src] = isDead
     Player(src).state:set('dead', isDead, true)
@@ -164,7 +164,7 @@ RegisterNetEvent('wasabi_ambulance:setDeathStatus', function(isDead, sql, charac
     PlayerInjury[src] = nil
     if not isDead and plyRequests[src] then
         plyRequests[src] = nil
-        TriggerClientEvent('wasabi_ambulance:syncRequests', -1, plyRequests, true)
+        TriggerClientEvent('shift_ambulance:syncRequests', -1, plyRequests, true)
     end
 
     local bool = false
@@ -186,7 +186,7 @@ RegisterNetEvent('wasabi_ambulance:setDeathStatus', function(isDead, sql, charac
 end)
 
 local injurySyncTimer = {}
-RegisterNetEvent('wasabi_ambulance:injurySync', function(injury)
+RegisterNetEvent('shift_ambulance:injurySync', function(injury)
     local src = source
     if not injurySyncTimer[source] then injurySyncTimer[source] = 0 end
     if GetGameTimer() - injurySyncTimer[source] < 500 and not injury then return end
@@ -216,22 +216,22 @@ RegisterNetEvent('wasabi_ambulance:injurySync', function(injury)
     }
 end)
 
-RegisterNetEvent('wasabi_ambulance:onPlayerDistress', function()
+RegisterNetEvent('shift_ambulance:onPlayerDistress', function()
     local src = source
     local name = wsb.getName(src)
     plyRequests[src] = name
-    TriggerClientEvent('wasabi_ambulance:syncRequests', -1, plyRequests, false)
+    TriggerClientEvent('shift_ambulance:syncRequests', -1, plyRequests, false)
 end)
 
 local firstTrigger = false
-RegisterNetEvent('wasabi_ambulance:requestSync', function(restartTrigger)
+RegisterNetEvent('shift_ambulance:requestSync', function(restartTrigger)
     if restartTrigger and firstTrigger then return end
     firstTrigger = true
     local src = source
     local hasJob = wsb.hasGroup(src, Config.ambulanceJobs)
     if hasJob then
-        TriggerClientEvent('wasabi_ambulance:syncRequests', src, plyRequests, true)
-        TriggerClientEvent('wasabi_ambulance:syncStretchers', src, ActiveStretchers)
+        TriggerClientEvent('shift_ambulance:syncRequests', src, plyRequests, true)
+        TriggerClientEvent('shift_ambulance:syncStretchers', src, ActiveStretchers)
     end
     local identifier = wsb.getIdentifier(src)
     if not identifier then return end
@@ -256,7 +256,7 @@ RegisterNetEvent('wasabi_ambulance:requestSync', function(restartTrigger)
     end
 end)
 
-RegisterNetEvent('wasabi_ambulance:revivePlayer', function(targetId)
+RegisterNetEvent('shift_ambulance:revivePlayer', function(targetId)
     if not deadPlayers[targetId] then return end
     local src = source
     if wsb.hasItem(src, Config.EMSItems.revive.item) > 0 then
@@ -282,12 +282,12 @@ RegisterNetEvent('wasabi_ambulance:revivePlayer', function(targetId)
             TriggerClientEvent('wasabi_bridge:notify', src, Strings.player_successful_revive,
                 Strings.player_successful_revive_desc, 'success')
         end
-        TriggerClientEvent('wasabi_ambulance:revivePlayer', targetId,
+        TriggerClientEvent('shift_ambulance:revivePlayer', targetId,
             DeathInjury[targetId] and DeathInjury[targetId].injury or false)
     end
 end)
 
-RegisterNetEvent('wasabi_ambulance:healPlayer', function(targetId)
+RegisterNetEvent('shift_ambulance:healPlayer', function(targetId)
     local src = source
     local authorized = false
     if Config?.policeCanTreat?.enabled and wsb.hasGroup(src, Config.policeCanTreat.jobs) then
@@ -297,7 +297,7 @@ RegisterNetEvent('wasabi_ambulance:healPlayer', function(targetId)
         if wsb.hasItem(src, Config.EMSItems.heal.item) > 0 then
             wsb.removeItem(src, Config.EMSItems.heal.item, 1)
             local trainedProfessional = wsb.hasGroup(src, Config.ambulanceJob) or authorized or false
-            TriggerClientEvent('wasabi_ambulance:heal', src, trainedProfessional, true)
+            TriggerClientEvent('shift_ambulance:heal', src, trainedProfessional, true)
             TriggerClientEvent('wasabi_bridge:notify', src, Strings.used_meditkit, Strings.used_medikit_desc, 'success')
         end
     elseif wsb.hasGroup(src, Config.ambulanceJobs or Config.ambulanceJob) or authorized then
@@ -307,12 +307,12 @@ RegisterNetEvent('wasabi_ambulance:healPlayer', function(targetId)
             end
             TriggerClientEvent('wasabi_bridge:notify', src, Strings.player_successful_heal,
                 Strings.player_successful_heal_desc, 'success')
-            TriggerClientEvent('wasabi_ambulance:heal', targetId, true, false)
+            TriggerClientEvent('shift_ambulance:heal', targetId, true, false)
         end
     end
 end)
 
-RegisterNetEvent('wasabi_ambulance:treatPlayer', function(target, injury)
+RegisterNetEvent('shift_ambulance:treatPlayer', function(target, injury)
     local src = source
     if target > 0 then
         local authorized = false
@@ -331,7 +331,7 @@ RegisterNetEvent('wasabi_ambulance:treatPlayer', function(target, injury)
                         end
                     end
                     PlayerInjury[target].injury = plyInjury
-                    TriggerClientEvent('wasabi_ambulance:syncInjury', target, plyInjury, true)
+                    TriggerClientEvent('shift_ambulance:syncInjury', target, plyInjury, true)
                 end
                 TriggerClientEvent('wasabi_bridge:notify', src, Strings.player_treated, Strings.player_treated_desc,
                     'success')
@@ -340,7 +340,7 @@ RegisterNetEvent('wasabi_ambulance:treatPlayer', function(target, injury)
     end
 end)
 
-RegisterNetEvent('wasabi_ambulance:sedatePlayer', function(target)
+RegisterNetEvent('shift_ambulance:sedatePlayer', function(target)
     local src = source
     if target > 0 then
         local authorized = false
@@ -358,21 +358,21 @@ RegisterNetEvent('wasabi_ambulance:sedatePlayer', function(target)
                     'inform')
                 TriggerClientEvent('wasabi_bridge:notify', src, Strings.target_sedated,
                     Strings.player_successful_sedate_desc, 'success')
-                TriggerClientEvent('wasabi_ambulance:sedate', target)
+                TriggerClientEvent('shift_ambulance:sedate', target)
             end
         end
     end
 end)
 
-RegisterNetEvent('wasabi_ambulance:removeObj', function(netObj)
-    TriggerClientEvent('wasabi_ambulance:syncObj', -1, netObj)
+RegisterNetEvent('shift_ambulance:removeObj', function(netObj)
+    TriggerClientEvent('shift_ambulance:syncObj', -1, netObj)
 end)
 
-RegisterNetEvent('wasabi_ambulance:putInVehicle', function(target, bypass)
+RegisterNetEvent('shift_ambulance:putInVehicle', function(target, bypass)
     local src = source
     if not target or target < 1 then return end
     if bypass then
-        TriggerClientEvent('wasabi_ambulance:intoVehicle', target)
+        TriggerClientEvent('shift_ambulance:intoVehicle', target)
         return
     end
     local authorized = false
@@ -382,11 +382,11 @@ RegisterNetEvent('wasabi_ambulance:putInVehicle', function(target, bypass)
         end
     end
     if wsb.hasGroup(src, Config.ambulanceJobs or Config.ambulanceJob) or authorized then
-        TriggerClientEvent('wasabi_ambulance:intoVehicle', target)
+        TriggerClientEvent('shift_ambulance:intoVehicle', target)
     end
 end)
 
-RegisterNetEvent('wasabi_ambulance:restock', function(data)
+RegisterNetEvent('shift_ambulance:restock', function(data)
     local src = source
     if wsb.hasGroup(src, Config.ambulanceJobs or Config.ambulanceJob) then
         if not data.price then
@@ -403,19 +403,19 @@ RegisterNetEvent('wasabi_ambulance:restock', function(data)
     end
 end)
 
-RegisterNetEvent('wasabi_ambulance:setBagState', function(netId)
+RegisterNetEvent('shift_ambulance:setBagState', function(netId)
     Entity(NetworkGetEntityFromNetworkId(netId)).state:set('useable', true, true)
 end)
 
 
-wsb.registerCallback('wasabi_ambulance:getIdentifier', function(source, cb)
+wsb.registerCallback('shift_ambulance:getIdentifier', function(source, cb)
     local src = source
     local identifier = wsb.getIdentifier(src)
     if not identifier then return cb(false) end
     cb(identifier)
 end)
 
-wsb.registerCallback('wasabi_ambulance:checkDeath', function(source, cb)
+wsb.registerCallback('shift_ambulance:checkDeath', function(source, cb)
     local src = source
     local player = wsb.getPlayer(src)
     if wsb.framework == 'qb' then
@@ -435,7 +435,7 @@ wsb.registerCallback('wasabi_ambulance:checkDeath', function(source, cb)
 end)
 
 
-RegisterNetEvent('wasabi_ambulance:tryStandaloneRevive', function(locationID)
+RegisterNetEvent('shift_ambulance:tryStandaloneRevive', function(locationID)
     local src = source
     local locationData = Config.StandaloneCheckIns[locationID]
     if not locationData then return end
@@ -447,14 +447,14 @@ RegisterNetEvent('wasabi_ambulance:tryStandaloneRevive', function(locationID)
                 'error')
         else
             wsb.removeMoney(src, account, cost)
-            TriggerClientEvent('wasabi_ambulance:standaloneCheckIn', src, locationID)
+            TriggerClientEvent('shift_ambulance:standaloneCheckIn', src, locationID)
         end
     else
-        TriggerClientEvent('wasabi_ambulance:standaloneCheckIn', src, locationID)
+        TriggerClientEvent('shift_ambulance:standaloneCheckIn', src, locationID)
     end
 end)
 
-RegisterServerEvent('wasabi_ambulance:tryRevive', function(hospital)
+RegisterServerEvent('shift_ambulance:tryRevive', function(hospital)
     local src = source
     local hospitalData = Config.Locations[hospital].CheckIn
     if not hospitalData then return end
@@ -481,24 +481,24 @@ RegisterServerEvent('wasabi_ambulance:tryRevive', function(hospital)
     if cost then
         local success = ChargePlayer(src, account, cost, hospitalData.PayHospital)
         if success then
-            TriggerClientEvent('wasabi_ambulance:hospitalCheckIn', src, hospital)
+            TriggerClientEvent('shift_ambulance:hospitalCheckIn', src, hospital)
         end
     else
-        TriggerClientEvent('wasabi_ambulance:hospitalCheckIn', src, hospital)
+        TriggerClientEvent('shift_ambulance:hospitalCheckIn', src, hospital)
     end
 end)
 
-RegisterNetEvent('wasabi_ambulance:chargeForRevive', function(PayHospital)
+RegisterNetEvent('shift_ambulance:chargeForRevive', function(PayHospital)
     ChargePlayer(source, Config.ChargeForRevive.payAccount, Config.ChargeForRevive.cost, PayHospital)
 end)
 
-wsb.registerCallback('wasabi_ambulance:getDeathPos', function(_source, cb, targetId)
+wsb.registerCallback('shift_ambulance:getDeathPos', function(_source, cb, targetId)
     local coords = GetEntityCoords(GetPlayerPed(targetId))
     cb(vector3(coords.x, coords.y, coords.z))
 end)
 
 
-wsb.registerCallback('wasabi_ambulance:isPlayerDead', function(_source, cb, target)
+wsb.registerCallback('shift_ambulance:isPlayerDead', function(_source, cb, target)
     if deadPlayers[target] or Player(target).state.laststand then
         return cb(true)
     else
@@ -506,7 +506,7 @@ wsb.registerCallback('wasabi_ambulance:isPlayerDead', function(_source, cb, targ
     end
 end)
 
-wsb.registerCallback('wasabi_ambulance:diagnosePlayer', function(_source, cb, target)
+wsb.registerCallback('shift_ambulance:diagnosePlayer', function(_source, cb, target)
     if deadPlayers[target] and DeathInjury[target] then
         return cb(DeathInjury[target])
     end
@@ -514,12 +514,12 @@ wsb.registerCallback('wasabi_ambulance:diagnosePlayer', function(_source, cb, ta
     cb(false)
 end)
 
-wsb.registerCallback('wasabi_ambulance:itemCheck', function(source, cb, item)
+wsb.registerCallback('shift_ambulance:itemCheck', function(source, cb, item)
     local src = source
     cb(wsb.hasItem(src, item))
 end)
 
-wsb.registerCallback('wasabi_ambulance:removeItem', function(source, cb, item)
+wsb.registerCallback('shift_ambulance:removeItem', function(source, cb, item)
     local src = source
     if wsb.hasItem(src, item) then
         wsb.removeItem(src, item, 1)
@@ -528,7 +528,7 @@ wsb.registerCallback('wasabi_ambulance:removeItem', function(source, cb, item)
     cb(false)
 end)
 
-wsb.registerCallback('wasabi_ambulance:gItem', function(source, cb, item)
+wsb.registerCallback('shift_ambulance:gItem', function(source, cb, item)
     local src = source
     local authorized = false
     if Config?.policeCanTreat?.enabled then
@@ -545,7 +545,7 @@ wsb.registerCallback('wasabi_ambulance:gItem', function(source, cb, item)
 end)
 
 
-RegisterNetEvent('wasabi_ambulance:billPlayer', function(target, amount)
+RegisterNetEvent('shift_ambulance:billPlayer', function(target, amount)
     local src = source
     local player = wsb.getPlayer(target)
     local hasJob, _grade = wsb.hasGroup(src, Config.ambulanceJobs or Config.ambulanceJob)
@@ -566,7 +566,7 @@ RegisterNetEvent('wasabi_ambulance:billPlayer', function(target, amount)
     end
 end)
 
-RegisterNetEvent('wasabi_ambulance:svToggleDuty', function()
+RegisterNetEvent('shift_ambulance:svToggleDuty', function()
     local jobs = Config.ambulanceJobs or Config.ambulanceJob
     if wsb.framework == 'esx' then
         if type(jobs) == 'table' then
@@ -585,18 +585,18 @@ RegisterNetEvent('wasabi_ambulance:svToggleDuty', function()
     if not onDuty then return end
     if onDuty == 'on' then
         TriggerClientEvent('wasabi_bridge:notify', source, Strings.on_duty, Strings.on_duty_desc, 'success')
-        TriggerEvent('wasabi_ambulance:addEMSToGPS', source)
+        TriggerEvent('shift_ambulance:addEMSToGPS', source)
     else
-        TriggerEvent('wasabi_ambulance:removeEMSFromGPS', source)
+        TriggerEvent('shift_ambulance:removeEMSFromGPS', source)
         TriggerClientEvent('wasabi_bridge:notify', source, Strings.off_duty, Strings.off_duty_desc, 'error')
     end
 end)
 
-RegisterNetEvent('wasabi_ambulance:setEntityState', function(netId, state, value)
+RegisterNetEvent('shift_ambulance:setEntityState', function(netId, state, value)
     Entity(NetworkGetEntityFromNetworkId(netId)).state:set(state, value, true)
 end)
 
-RegisterNetEvent('wasabi_ambulance:saveOutfit', function(outfit)
+RegisterNetEvent('shift_ambulance:saveOutfit', function(outfit)
     local src = source
     local identifier = wsb.getIdentifier(src)
     if not identifier then return end
@@ -604,12 +604,12 @@ RegisterNetEvent('wasabi_ambulance:saveOutfit', function(outfit)
     Outfits[identifier] = outfit
 end)
 
-RegisterNetEvent('wasabi_ambulance:hospitalBedSync', function(beds)
+RegisterNetEvent('shift_ambulance:hospitalBedSync', function(beds)
     HospitalBeds = beds
     GlobalState.HospitalBeds = beds
 end)
 
-wsb.registerCallback('wasabi_ambulance:requestCivilianOutfit', function(source, cb)
+wsb.registerCallback('shift_ambulance:requestCivilianOutfit', function(source, cb)
     local src = source
     local identifier = wsb.getIdentifier(src)
     if not identifier then return end
@@ -622,31 +622,31 @@ end)
 wsb.registerUsableItem(Config.EMSItems.medbag, function(source)
     local src = source
     wsb.removeItem(src, Config.EMSItems.medbag, 1)
-    TriggerClientEvent('wasabi_ambulance:useMedbag', src)
+    TriggerClientEvent('shift_ambulance:useMedbag', src)
 end)
 
 wsb.registerUsableItem(Config.EMSItems.revive.item, function(source)
     local src = source
-    TriggerClientEvent('wasabi_ambulance:reviveTarget', src)
+    TriggerClientEvent('shift_ambulance:reviveTarget', src)
 end)
 
 wsb.registerUsableItem(Config.EMSItems.heal.item, function(source)
     local src = source
-    TriggerClientEvent('wasabi_ambulance:healTarget', src)
+    TriggerClientEvent('shift_ambulance:healTarget', src)
 end)
 
 wsb.registerUsableItem(Config.EMSItems.sedate.item, function(source)
     local src = source
-    TriggerClientEvent('wasabi_ambulance:useSedative', src)
+    TriggerClientEvent('shift_ambulance:useSedative', src)
 end)
 
 if Config.Bandages.enabled then
     wsb.registerUsableItem(Config.Bandages.item, function(source)
         local src = source
-        TriggerClientEvent('wasabi_ambulance:useBandage', src)
+        TriggerClientEvent('shift_ambulance:useBandage', src)
     end)
 
-    RegisterNetEvent('wasabi_ambulance:useBandage', function(target)
+    RegisterNetEvent('shift_ambulance:useBandage', function(target)
         wsb.removeItem(target, Config.Bandages.item, 1)
     end)
 end
@@ -655,7 +655,7 @@ CreateThread(function()
     for k, v in pairs(Config.TreatmentItems) do
         wsb.registerUsableItem(v, function(source)
             local src = source
-            TriggerClientEvent('wasabi_ambulance:treatPatient', src, k)
+            TriggerClientEvent('shift_ambulance:treatPatient', src, k)
         end)
     end
 end)
@@ -665,7 +665,7 @@ if Config.EnablePainPills then
         for k, v in pairs(Config.PainPills) do
             wsb.registerUsableItem(k, function(source)
                 local src = source
-                TriggerClientEvent('wasabi_ambulance:intakePills', src, k, v)
+                TriggerClientEvent('shift_ambulance:intakePills', src, k, v)
             end)
         end
     end)
@@ -673,7 +673,7 @@ end
 
 exports('clearPlayerInjury', function(target)
     if not target then return end
-    TriggerClientEvent('wasabi_ambulance:clearPlayerInjury', target)
+    TriggerClientEvent('shift_ambulance:clearPlayerInjury', target)
 end)
 
 exports('diagnosePlayer', function(target)

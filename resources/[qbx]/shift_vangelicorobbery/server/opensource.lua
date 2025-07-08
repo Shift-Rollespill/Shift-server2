@@ -43,20 +43,16 @@ function GetOnlineCopsAmount()
     return total
 end
 
--- Trigger client dispatch for alle i politi-jobbene
-function NotifyCops(coords)
+
+function NotifyCops(jobs, msg, coords)
     local players = GetPlayers()
-    local policeJobs = { 'police', 'sheriff' } -- legg til flere om nødvendig
 
     for i = 1, #players do
         local src = tonumber(players[i])
-        local hasJob = wsb.hasGroup and wsb.hasGroup(src, policeJobs) -- tilpass hvis du bruker annet system
-
+        local hasJob, _grade = wsb.hasGroup(src, jobs)
         if hasJob then
-            TriggerClientEvent('wasabi_vangelicorobbery:client:NotifyCops', src, coords)
+            ---@diagnostic disable-next-line: param-type-mismatch
+            TriggerClientEvent('wasabi_vangelicorobbery:notifyCops', src, coords, msg)
         end
     end
 end
-
--- Eksempel på bruk:
--- NotifyCops(vector3(-622.24, -230.91, 38.06))

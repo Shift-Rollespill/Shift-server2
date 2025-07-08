@@ -1,0 +1,158 @@
+-- JIM-VANILLAUNICORN --
+    ['cubasil'] = { label = "Cucumber Basil", weight = 200, stack = true, close = false, description = "Hand full of Cucumber and Basil",
+        client = { image = "cubasil.png", event = "jim-vanillaunicorn:client:Consume", }
+    },
+    ['mintleaf'] = { label = "Mint", weight = 200, stack = true, close = false, description = "Fresh mint leaves",
+        client = { image = "mint.png", event = "jim-vanillaunicorn:client:Consume", }
+    },
+    ['peach'] = { label = "Peach", weight = 200, stack = true, close = true, description = "A juicy peach",
+        client = { image = "peach.png", event = "jim-vanillaunicorn:client:Consume", }
+    },
+    ['strawberry'] = { label = "Strawberries", weight = 200, stack = true, close = true, description = "Fresh strawberries",
+        client = { image = "strawberry.png", event = "jim-vanillaunicorn:client:Consume", }
+    },
+    ['orange'] = { label = "Orange", weight = 200, stack = true, close = true, description = "A ripe orange",
+        client = { image = "orange.png", event = "jim-vanillaunicorn:client:Consume", }
+    },
+    ['lime'] = { label = "Lime", weight = 200, stack = true, close = true, description = "A fresh lime",
+        client = { image = "lime.png", event = "jim-vanillaunicorn:client:Consume", }
+    },
+    ['lemon'] = { label = "Lemon", weight = 200, stack = true, close = true, description = "A tangy lemon",
+        client = { image = "lemon.png", event = "jim-vanillaunicorn:client:Consume", }
+    },
+    ['chocolate'] = { label = "Chocolate", weight = 200, stack = true, close = true, description = "A sweet chocolate bar",
+        client = { image = "chocolate.png", event = "jim-vanillaunicorn:client:Consume", }
+    },
+
+    -- Juices & Mixers
+    ['cranberry'] = { label = "Cranberry Juice", weight = 200, stack = true, close = true, description = "Tart cranberry juice",
+        client = { image = "cranberry.png", event = "jim-vanillaunicorn:client:Consume", }
+    },
+    ['pinejuice'] = { label = "Pineapple Juice", weight = 200, stack = true, close = true, description = "Juicy pineapple goodness",
+        client = { image = "pinejuice.png", event = "jim-vanillaunicorn:client:Consume", }
+    },
+
+    -- Liqueurs & Alcohol
+    ['gin'] = { label = "Gin", weight = 200, stack = true, close = true, description = "A bottle of gin",
+        client = { image = "gin.png", event = "jim-vanillaunicorn:client:Consume", }
+    },
+    ['rum'] = { label = "Rum", weight = 200, stack = true, close = true, description = "Dark or white rum",
+        client = { image = "rum.png", event = "jim-vanillaunicorn:client:Consume", }
+    },
+    ['tequila'] = { label = "Tequila", weight = 200, stack = true, close = true, description = "A shot of tequila",
+        client = { image = "tequila.png", event = "jim-vanillaunicorn:client:Consume", }
+    },
+    ['triplsec'] = { label = "Triple Sec", weight = 200, stack = true, close = true, description = "Citrusy liqueur",
+        client = { image = "triplesec.png", event = "jim-vanillaunicorn:client:Consume", }
+    },
+    ['midori'] = { label = "Midori", weight = 200, stack = true, close = true, description = "Melon liqueur",
+        client = { image = "midori.png", event = "jim-vanillaunicorn:client:Consume", }
+    },
+    ['prosecco'] = { label = "Prosecco", weight = 200, stack = true, close = true, description = "Sparkling prosecco",
+        client = { image = "prosecco.png", event = "jim-vanillaunicorn:client:Consume", }
+    },
+    ['amaretto'] = { label = "Amaretto", weight = 200, stack = true, close = true, description = "Sweet almond liqueur",
+        client = { image = "amaretto.png", event = "jim-vanillaunicorn:client:Consume", }
+    },
+
+    -- Cocktails
+    ['amarettosour'] = { label = "Amaretto Sour", weight = 200, stack = true, close = true, description = "Sweet and sour cocktail",
+        client = { image = "amarettosour.png", event = "jim-vanillaunicorn:client:Consume", }
+    },
+    ['bellini'] = { label = "Bellini", weight = 200, stack = true, close = true, description = "Peach & prosecco",
+        client = { image = "bellini.png", event = "jim-vanillaunicorn:client:Consume", }
+    },
+    ['cosmopolitan'] = { label = "Cosmopolitan", weight = 200, stack = true, close = true, description = "Cranberry & vodka blend",
+        client = { image = "cosmopolitan.png", event = "jim-vanillaunicorn:client:Consume", }
+    },
+    ['longisland'] = { label = "Long Island Ice tea", weight = 200, stack = true, close = true, description = "Strong cocktail mix",
+        client = { image = "longisland.png", event = "jim-vanillaunicorn:client:Consume", }
+    },
+    ['margarita'] = { label = "Margarita", weight = 200, stack = true, close = true, description = "Classic lime margarita",
+        client = { image = "margarita.png", event = "jim-vanillaunicorn:client:Consume", }
+    },
+    ['pinacolada'] = { label = "Pina Colada", weight = 200, stack = true, close = true, description = "Pineapple coconut delight",
+        client = { image = "pinacolada.png", event = "jim-vanillaunicorn:client:Consume", }
+    },
+    ['sangria'] = { label = "Sangria", weight = 200, stack = true, close = true, description = "Fruity wine punch",
+        client = { image = "sangria.png", event = "jim-vanillaunicorn:client:Consume", }
+    },
+    ['screwdriver'] = { label = "Screwdriver", weight = 200, stack = true, close = true, description = "Vodka and orange juice",
+        client = { image = "screwdriver.png", event = "jim-vanillaunicorn:client:Consume", }
+    },
+    ['strawdaquiri'] = { label = "Strawberry Daquiri", weight = 200, stack = true, close = true, description = "Frozen strawberry cocktail",
+        client = { image = "strawdaquiri.png", event = "jim-vanillaunicorn:client:Consume", }
+    },
+    ['strawmargarita'] = { label = "Strawberry Margarita", weight = 200, stack = true, close = true, description = "Strawberry twist on a margarita",
+        client = { image = "strawmargarita.png", event = "jim-vanillaunicorn:client:Consume", }
+    },
+
+    -- Beers
+    ['ambeer'] = { label = "AM Beer", weight = 100, stack = true, close = true, description = "A light beer",
+        client = { image = "ambeer.png", event = "jim-vanillaunicorn:client:Consume", }
+    },
+    ['dusche'] = { label = "Dusche Gold", weight = 100, stack = true, close = true, description = "Premium lager",
+        client = { image = "dusche.png", event = "jim-vanillaunicorn:client:Consume", }
+    },
+    ['logger'] = { label = "Logger Beer", weight = 100, stack = true, close = true, description = "Full-bodied beer",
+        client = { image = "logger.png", event = "jim-vanillaunicorn:client:Consume", }
+    },
+    ['pisswasser'] = { label = "Pißwasser", weight = 100, stack = true, close = true, description = "Cheap lager",
+        client = { image = "pisswaser1.png", event = "jim-vanillaunicorn:client:Consume", }
+    },
+    ['pisswasser2'] = { label = "Pißwasser Stout", weight = 100, stack = true, close = true, description = "Dark and rich",
+        client = { image = "pisswaser2.png", event = "jim-vanillaunicorn:client:Consume", }
+    },
+    ['pisswasser3'] = { label = "Pißwasser Pale Ale", weight = 100, stack = true, close = true, description = "Crisp pale ale",
+        client = { image = "pisswaser3.png", event = "jim-vanillaunicorn:client:Consume", }
+    },
+
+    -- Soft Drinks
+    ['sprunk'] = { label = "Sprunk", weight = 100, stack = true, close = true, description = "Fizzy green soda",
+        client = { image = "sprunk.png", event = "jim-vanillaunicorn:client:Consume", }
+    },
+    ['sprunklight'] = { label = "Sprunk Light", weight = 100, stack = true, close = true, description = "Diet version of Sprunk",
+        client = { image = "sprunklight.png", event = "jim-vanillaunicorn:client:Consume", }
+    },
+    ['ecola'] = { label = "eCola", weight = 100, stack = true, close = true, description = "Cola beverage",
+        client = { image = "ecola.png", event = "jim-vanillaunicorn:client:Consume", }
+    },
+    ['ecolalight'] = { label = "eCola Light", weight = 100, stack = true, close = true, description = "Light cola beverage",
+        client = { image = "ecolalight.png", event = "jim-vanillaunicorn:client:Consume", }
+    },
+
+    -- Snacks & Sides
+    ['crisps'] = { label = "Crisps", weight = 100, stack = true, close = true, description = "A bag of crisps",
+        client = { image = "chips.png", event = "jim-vanillaunicorn:client:Consume", }
+    },
+    ['tots'] = { label = "Tits or Tots", weight = 200, stack = true, close = true, description = "Cheeky golden tots",
+        client = { image = "tots.png", event = "jim-vanillaunicorn:client:Consume", }
+    },
+
+    -- Plates & Meals
+    ['nplate'] = { label = "Nachos Plate", weight = 200, stack = true, close = true, description = "A plate of nachos and cheese",
+        client = { image = "nplate.png", event = "jim-vanillaunicorn:client:Consume", }
+    },
+    ['vusliders'] = { label = "Sliders", weight = 200, stack = true, close = true, description = "Mini burger sliders",
+        client = { image = "sliders.png", event = "jim-vanillaunicorn:client:Consume", }
+    },
+    ['vutacos'] = { label = "Tacos", weight = 200, stack = true, close = true, description = "Delicious tacos",
+        client = { image = "tacos.png", event = "jim-vanillaunicorn:client:Consume", }
+    },
+    ['nachos'] = { label = "Nachos", weight = 200, stack = true, close = true, description = "Crunchy nacho chips",
+        client = { image = "nachos.png", event = "jim-vanillaunicorn:client:Consume", }
+    },
+
+    -- Raw Ingredients
+    ['meat'] = { label = "Meat", weight = 200, stack = true, close = true, description = "A slab of meat",
+        client = { image = "meat.png", event = "jim-vanillaunicorn:client:Consume", }
+    },
+    ['lettuce'] = { label = "Lettuce", weight = 100, stack = true, close = false, description = "Fresh green lettuce",
+        client = { image = "lettuce.png", event = "jim-vanillaunicorn:client:Consume", }
+    },
+    ['cheddar'] = { label = "Cheddar Slice", weight = 500, stack = true, close = false, description = "Slice of cheddar cheese",
+        client = { image = "cheddar.png", event = "jim-vanillaunicorn:client:Consume", }
+    },
+    ['potato'] = { label = "Potatoes", weight = 500, stack = true, close = false, description = "Raw potatoes",
+        client = { image = "potatoes.png", event = "jim-vanillaunicorn:client:Consume", }
+    },

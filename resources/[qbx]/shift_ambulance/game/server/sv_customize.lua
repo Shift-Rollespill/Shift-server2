@@ -67,7 +67,7 @@ function ChargePlayer(src, account, cost, PayHospital)
     end
 end
 
-RegisterNetEvent('wasabi_ambulance:qbBill', function(target, amount, job)
+RegisterNetEvent('shift_ambulance:qbBill', function(target, amount, job)
     local src = source
     if not wsb.hasGroup(src, Config.ambulanceJobs or Config.ambulanceJob) then return end
     wsb.removeMoney(target, 'bank', amount)
@@ -98,7 +98,7 @@ if wsb.framework == 'esx' then
             cb(false)
         end
     end)
-    ESX.RegisterServerCallback('wasabi_ambulance:tryRevive', function(source, cb, cost, max, account)
+    ESX.RegisterServerCallback('shift_ambulance:tryRevive', function(source, cb, cost, max, account)
         local players = GetPlayers()
         local ems = 0
         for i = 1, #players, 1 do
@@ -118,18 +118,18 @@ if wsb.framework == 'esx' then
                 cb(false)
             else
                 wsb.removeMoney(source, account, cost)
-                TriggerClientEvent('wasabi_ambulance:revive', source)
+                TriggerClientEvent('shift_ambulance:revive', source)
                 cb('success')
             end
         else
-            TriggerClientEvent('wasabi_ambulance:revive', source)
+            TriggerClientEvent('shift_ambulance:revive', source)
             cb('success')
         end
     end)
 end
 
 
-RegisterNetEvent('wasabi_ambulance:removeItemsOnDeath', function()
+RegisterNetEvent('shift_ambulance:removeItemsOnDeath', function()
     local identifier = wsb.getIdentifier(source)
     if not wsb.inventorySystem then
         if GetResourceState('mf-inventory') == 'started' then
@@ -143,7 +143,7 @@ RegisterNetEvent('wasabi_ambulance:removeItemsOnDeath', function()
     end
 end)
 
-RegisterNetEvent('wasabi_ambulance:resetThirstHunger', function()
+RegisterNetEvent('shift_ambulance:resetThirstHunger', function()
     local src = source
     if wsb.framework ~= 'qb' then return end
     local player = wsb.getPlayer(src)
@@ -154,7 +154,7 @@ RegisterNetEvent('wasabi_ambulance:resetThirstHunger', function()
     TriggerClientEvent('hud:client:UpdateNeeds', src, 100, 100)
 end)
 
-RegisterNetEvent('wasabi_ambulance:punishPlayer', function(reason)
+RegisterNetEvent('shift_ambulance:punishPlayer', function(reason)
     local src = source
     wsb.kickPlayer(src,
         string.format(
@@ -189,12 +189,12 @@ if Config.CompleteDeath.enabled and wsb.framework == 'esx' then
         end)
     end
 
-    RegisterNetEvent('wasabi_ambulance:deathCount', function(prot)
+    RegisterNetEvent('shift_ambulance:deathCount', function(prot)
         local src = source
         local xPlayer = wsb.getPlayer(src)
 
         if prot then
-            TriggerEvent('wasabi_ambulance:punishPlayer', xPlayer.source, 'wasabi_ambulance:deathCount triggered')
+            TriggerEvent('shift_ambulance:punishPlayer', xPlayer.source, 'shift_ambulance:deathCount triggered')
             return
         end
 
@@ -243,15 +243,15 @@ if wsb.framework == 'esx' then
         ESX.RegisterCommand('reviveall', 'admin', function(xPlayer, args, showError)
             for _, xPlayer in ipairs(ESX.GetExtendedPlayers()) do
                 if deadPlayers[xPlayer.source] then
-                    TriggerClientEvent('wasabi_ambulance:revive', xPlayer.source)
+                    TriggerClientEvent('shift_ambulance:revive', xPlayer.source)
                 end
             end
         end, true, { help = Strings.reviveall_command_help })
 
         ESX.RegisterCommand('revive', 'admin', function(xPlayer, args, showError)
-            args.playerId.triggerEvent('wasabi_ambulance:revive')
+            args.playerId.triggerEvent('shift_ambulance:revive')
             if xPlayer?.source and Config.ReviveLogs then
-                TriggerEvent('wasabi_ambulance:logRevive', xPlayer.source, args.playerId.source)
+                TriggerEvent('shift_ambulance:logRevive', xPlayer.source, args.playerId.source)
             end
         end, true, {
             help = Strings.revive_command_help,
@@ -269,9 +269,9 @@ if wsb.framework == 'esx' then
                 for k, v in pairs(xPlayersNear) do
                     for _, xPlayers in ipairs(ESX.GetExtendedPlayers()) do
                         if deadPlayers[xPlayers.source] then
-                            TriggerClientEvent('wasabi_ambulance:revive', xPlayers.source)
+                            TriggerClientEvent('shift_ambulance:revive', xPlayers.source)
                             if xPlayer?.source and Config.ReviveLogs then
-                                TriggerEvent('wasabi_ambulance:logRevive', xPlayer.source, xPlayers.source)
+                                TriggerEvent('shift_ambulance:logRevive', xPlayer.source, xPlayers.source)
                             end
                         end
                     end
@@ -291,16 +291,16 @@ if wsb.framework == 'esx' then
                 local args1 = tonumber(args[1])
                 if type(args1) ~= 'number' then return end
                 if GetPlayerName(args1) ~= nil then
-                    print('wasabi_ambulance: ' .. GetPlayerName(source) .. ' is reviving a player!')
-                    TriggerClientEvent('wasabi_ambulance:revive', args1)
+                    print('shift_ambulance: ' .. GetPlayerName(source) .. ' is reviving a player!')
+                    TriggerClientEvent('shift_ambulance:revive', args1)
                     if source and source ~= 0 and Config.ReviveLogs then
-                        TriggerEvent('wasabi_ambulance:logRevive', source, args1)
+                        TriggerEvent('shift_ambulance:logRevive', source, args1)
                     end
                 end
             else
-                TriggerClientEvent('wasabi_ambulance:revive', source)
+                TriggerClientEvent('shift_ambulance:revive', source)
                 if source and source ~= 0 and Config.ReviveLogs then
-                    TriggerEvent('wasabi_ambulance:logRevive', source)
+                    TriggerEvent('shift_ambulance:logRevive', source)
                 end
             end
         end, function(source, args, user)
@@ -314,13 +314,13 @@ elseif wsb.framework == 'qb' then
             if args[1] then
                 local Player = QBCore.Functions.GetPlayer(tonumber(args[1]))
                 if Player then
-                    TriggerClientEvent('wasabi_ambulance:revive', Player.PlayerData.source)
+                    TriggerClientEvent('shift_ambulance:revive', Player.PlayerData.source)
                     if source and source ~= 0 and Config.ReviveLogs then
-                        TriggerEvent('wasabi_ambulance:logRevive', source, Player.PlayerData.source)
+                        TriggerEvent('shift_ambulance:logRevive', source, Player.PlayerData.source)
                     end
                 end
             else
-                TriggerClientEvent('wasabi_ambulance:revive', src)
+                TriggerClientEvent('shift_ambulance:revive', src)
             end
         end, 'admin')
 
@@ -329,10 +329,10 @@ elseif wsb.framework == 'qb' then
         if args[1] then
             local Player = QBCore.Functions.GetPlayer(tonumber(args[1]))
             if Player then
-                TriggerClientEvent('wasabi_ambulance:killPlayer', Player.PlayerData.source)
+                TriggerClientEvent('shift_ambulance:killPlayer', Player.PlayerData.source)
             end
         else
-            TriggerClientEvent('wasabi_ambulance:killPlayer', src)
+            TriggerClientEvent('shift_ambulance:killPlayer', src)
         end
     end, 'admin')
 
@@ -348,9 +348,9 @@ end
 
 RevivePlayer = function(target)
     local src = source
-    TriggerClientEvent('wasabi_ambulance:revive', target)
+    TriggerClientEvent('shift_ambulance:revive', target)
     if src and src ~= 0 and Config.ReviveLogs then
-        TriggerEvent('wasabi_ambulance:logRevive', src, target)
+        TriggerEvent('shift_ambulance:logRevive', src, target)
     end
 end
 exports('RevivePlayer', RevivePlayer)
@@ -365,17 +365,17 @@ AddEventHandler('txAdmin:events:healedPlayer', function(eventData)
             local playerId = tonumber(ids)
             if playerId then
                 if Player(playerId).state.laststand or Player(playerId).state.dead then
-                    TriggerClientEvent('wasabi_ambulance:revive', playerId)
+                    TriggerClientEvent('shift_ambulance:revive', playerId)
                 else
-                    TriggerClientEvent('wasabi_ambulance:heal', playerId, true, true)
+                    TriggerClientEvent('shift_ambulance:heal', playerId, true, true)
                 end
             end
         end
     else
         if Player(eventData.id).state.laststand or Player(eventData.id).state.dead then
-            TriggerClientEvent('wasabi_ambulance:revive', eventData.id)
+            TriggerClientEvent('shift_ambulance:revive', eventData.id)
         else
-            TriggerClientEvent('wasabi_ambulance:heal', eventData.id, true, true)
+            TriggerClientEvent('shift_ambulance:heal', eventData.id, true, true)
         end
     end
 end)

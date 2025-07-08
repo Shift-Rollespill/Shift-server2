@@ -20,12 +20,12 @@ Config.Weed = {
 	 Gardener = {
 	 	Label = 'Gardener',
 	 	Coords = vector4(5479.6, 10089.76, -2.37, 0.0),
-	 	Blip = {
-	 		Text = 'Gardener',
-	 		Sprite  = 480,
-	 		Scale   = 0.75,
-	 		Colour  = 21
-	 	},
+	 	-- Blip = {
+	 	-- 	Text = 'Gardener',
+	 	-- 	Sprite  = 480,
+	 	-- 	Scale   = 0.75,
+	 	-- 	Colour  = 21
+	 	-- },
 	 	Ped = `s_m_m_gardener_01`,
 	 	Items = {
 	 		{ name = 'water_can', price = 10, account = 'money', icon = 'droplet' },

@@ -7,4 +7,4 @@ Config.DiscordWebHook = ""
 Config.FiveManageKey = ""
 
 -- For usage with fivemerr
-Config.FiveMerrKey = ""
+Config.FiveMerrKey = "01dbbd5dc61a5150822f099a6c03315f"

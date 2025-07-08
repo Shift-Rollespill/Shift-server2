@@ -2801,30 +2801,110 @@ return {
         close = false,
     },
 
-    -- Utility Kitchen
+["pizza_box"] = {
+    label = "Pizzaboks",
+    weight = 1,
+    stack = false,
+},
+["pizza_slice"] = {
+    label = "Pizzastykke",
+    weight = 1,
+    stack = true,
+},
+["dough"] = {
+    label = "Deig",
+    weight = 1,
+    stack = true,
+},
+["sausage"] = {
+    label = "Pølse",
+    weight = 1,
+    stack = true,
+},
+["artichoke"] = {
+    label = "Artisjokk",
+    weight = 1,
+    stack = true,
+},
+["fries_pizza"] = {
+    label = "Pommes frites",
+    weight = 1,
+    stack = true,
+},
+["ham"] = {
+    label = "Skinke",
+    weight = 1,
+    stack = true,
+},
+["mushroom"] = {
+    label = "Sopp",
+    weight = 1,
+    stack = true,
+},
+["olive"] = {
+    label = "Oliven",
+    weight = 1,
+    stack = true,
+},
+["pepper"] = {
+    label = "Paprika",
+    weight = 1,
+    stack = true,
+},
+["rawham"] = {
+    label = "Rå skinke",
+    weight = 1,
+    stack = true,
+},
+["pepperoni"] = {
+    label = "Pepperoni",
+    weight = 1,
+    stack = true,
+},
+["wurstel"] = {
+    label = "Wienerpølse",
+    weight = 1,
+    stack = true,
+},
+["basil"] = {
+    label = "Basilikum",
+    weight = 1,
+    stack = true,
+},
+["rucola"] = {
+    label = "Ruccola",
+    weight = 1,
+    stack = true,
+},
+["tuna"] = {
+    label = "Tunfisk",
+    weight = 1,
+    stack = true,
+},
+
 ["fries"] = {
-    label = "Fries",
+    label = "Pommes frites",
     weight = 1,
     stack = true,
 },
 ["sunflower_oil"] = {
-    label = "Sunflower Oil",
+    label = "Solsikkeolje",
     weight = 1,
     stack = true,
 },
 ["patty"] = {
-    label = "Patty",
+    label = "Burgerpatty",
     weight = 1,
     stack = true,
 },
 
 ["lettuce"] = {
-    label = "Lettuce",
+    label = "Salat",
     weight = 1,
     stack = true,
 },
 ["tomato"] = {
-    label = "Tomato",
+    label = "Tomat",
     weight = 1,
     stack = true,
 },
@@ -2834,12 +2914,12 @@ return {
     stack = true,
 },
 ["pickle"] = {
-    label = "Pickle",
+    label = "Sylteagurk",
     weight = 1,
     stack = true,
 },
 ["onion"] = {
-    label = "Onion",
+    label = "Løk",
     weight = 1,
     stack = true,
 },
@@ -2854,10 +2934,11 @@ return {
     stack = true,
 },
 ["frozen_fries"] = {
-    label = "Frozen Fries",
+    label = "Frosne pommes frites",
     weight = 1,
     stack = true,
 },
+
 
 -- ID card and driver license
 
@@ -3166,7 +3247,14 @@ return {
     weight = 5,
     stack = true,
     close = true,
-    description = 'USB',
+    description = 'USB for å rane juvelen',
+},
+['usb_stick2'] = {
+    label = 'USB',
+    weight = 5,
+    stack = true,
+    close = true,
+    description = 'USB for å rane fleeca bank',
 },
 ['thermite_bomb'] = {
     label = 'Termittbombe',
@@ -3225,6 +3313,10 @@ return {
     description = 'Sølvring',
 },
 
+-- wasabi fleeca
+['laptop'] = { label = 'Hacke', weight = 5, stack = true, close = true, description = 'Laptop', },
+['gold_bar'] = { label = 'Gold Bar', weight = 5, stack = true, close = true, description = 'Gold Bar', },
+
 -- TGG Banking
 ['debitcard_personal'] = {
     label = 'Brukskort',
@@ -3254,5 +3346,331 @@ return {
     }
 },
 
+-- kq scripts
+
+["kq_outfitbag"] = {
+    label = "Klessbag",
+    weight = 4,
+    stack = true,
+    close = true,
+    consume = 0,
+    server = {
+        export = 'kq_outfitbag2.UseBag',
+    },
+},
+["kq_tow_rope"] = {
+    label = "Tau",
+    weight = 2000,
+    stack = true,
+    close = true,
+    consume = 0,
+    server = {
+        export = 'kq_towing2.UseTowRope',
+    },
+},
+
+["kq_winch"] = {
+    label = "Bil vinsj",
+    weight = 4000,
+    stack = true,
+    close = true,
+    consume = 0,
+    server = {
+        export = 'kq_towing2.UseWinch',
+    },
+},
+
+["receipt"] = {
+    label = "Kvittering",
+    weight = 4000,
+    stack = true,
+},
+
+-- shift_CATCAFE
+["bmochi"] = { label = "Blå Mochi", weight = 200, stack = true, close = true, description = "",
+    client = { image = "mochiblue.png",  event = "shift_catcafe:client:Consume", }
+},
+["pmochi"] = { label = "Rosa Mochi", weight = 200, stack = true, close = true, description = "",
+    client = { image = "mochipink.png",  event = "shift_catcafe:client:Consume", }
+},
+["gmochi"] = { label = "Grønn Mochi", weight = 200, stack = true, close = true, description = "",
+    client = { image = "mochigreen.png",  event = "shift_catcafe:client:Consume", }
+},
+["omochi"] = { label = "Oransje Mochi", weight = 200, stack = true, close = true, description = "",
+    client = { image = "mochiorange.png",  event = "shift_catcafe:client:Consume", }
+},
+
+["bobatea"] = { label = "Boba Te", weight = 200, stack = true, close = true, description = "",
+    client = { image = "bubbletea.png",  event = "shift_catcafe:client:Consume", }
+},
+["bbobatea"] = { label = "Blå Boba Te", weight = 200, stack = true, close = true, description = "",
+    client = { image = "bubbleteablue.png",  event = "shift_catcafe:client:Consume", }
+},
+["gbobatea"] = { label = "Grønn Boba Te", weight = 200, stack = true, close = true, description = "",
+    client = { image = "bubbleteagreen.png",  event = "shift_catcafe:client:Consume", }
+},
+["pbobatea"] = { label = "Rosa Boba Te", weight = 200, stack = true, close = true, description = "",
+    client = { image = "bubbleteapink.png",  event = "shift_catcafe:client:Consume", }
+},
+["obobatea"] = { label = "Oransje Boba Te", weight = 200, stack = true, close = true, description = "",
+    client = { image = "bubbleteaorange.png",  event = "shift_catcafe:client:Consume", }
+},
+
+["nekolatte"] = { label = "Neko Latte", weight = 200, stack = true, close = true, description = "",
+    client = { image = "latte.png",  event = "shift_catcafe:client:Consume", }
+},
+["voodoo"] = { label = "Kattekaffe", weight = 200, stack = true, close = true, description = "",
+    client = { image = "catcoffee.png",  event = "shift_catcafe:client:Consume", }
+},
+["catcoffee"] = { label = "Kattekaffe", weight = 200, stack = true, close = true, description = "",
+    client = { image = "catcoffee.png",  event = "shift_catcafe:client:Consume", }
+},
+
+["sake"] = { label = "Sake", weight = 200, stack = true, close = true, description = "",
+    client = { image = "sake.png",  event = "shift_catcafe:client:Consume", }
+},
+
+["miso"] = { label = "Miso Suppe", weight = 200, stack = true, close = true, description = "",
+    client = { image = "miso.png",  event = "shift_catcafe:client:Consume", }
+},
+["cake"] = { label = "Jordbærkake", weight = 200, stack = true, close = true, description = "",
+    client = { image = "cake.png",  event = "shift_catcafe:client:Consume", }
+},
+["bento"] = { label = "Bento Boks", weight = 200, stack = true, close = true, description = "",
+    client = { image = "bento.png",  event = "shift_catcafe:client:Consume", }
+},
+["riceball"] = { label = "Neko Onigiri", weight = 200, stack = true, close = true, description = "",
+    client = { image = "catrice.png",  event = "shift_catcafe:client:Consume", }
+},
+
+["nekocookie"] = { label = "Neko Kjeks", weight = 200, stack = true, close = true, description = "",
+    client = { image = "catcookie.png",  event = "shift_catcafe:client:Consume", }
+},
+["nekodonut"] = { label = "Neko Smultring", weight = 200, stack = true, close = true, description = "",
+    client = { image = "catdonut.png",  event = "shift_catcafe:client:Consume", }
+},
+
+["boba"] = { label = "Boba", weight = 200, stack = true, close = true, description = "",
+    client = { image = "boba.png",  event = "shift_catcafe:client:Consume", }
+},
+["flour"] = { label = "Mel", weight = 200, stack = true, close = true, description = "",
+    client = { image = "flour.png",  event = "shift_catcafe:client:Consume", }
+},
+["rice"] = { label = "Risskål", weight = 200, stack = true, close = true, description = "",
+    client = { image = "rice.png",  event = "shift_catcafe:client:Consume", }
+},
+["sugar"] = { label = "Sukker", weight = 200, stack = true, close = true, description = "",
+    client = { image = "sugar.png",  event = "shift_catcafe:client:Consume", }
+},
+["nori"] = { label = "Nori", weight = 200, stack = true, close = true, description = "",
+    client = { image = "nori.png", }
+},
+["blueberry"] = { label = "Blåbær", weight = 200, stack = true, close = true, description = "",
+    client = { image = "blueberry.png",  event = "shift_catcafe:client:Consume", }
+},
+["strawberry"] = { label = "Jordbær", weight = 200, stack = true, close = true, description = "",
+    client = { image = "strawberry.png",  event = "shift_catcafe:client:Consume", }
+},
+["orange"] = { label = "Appelsin", weight = 200, stack = true, close = true, description = "",
+    client = { image = "orange.png", }
+},
+["mint"] = { label = "Matcha", weight = 200, stack = true, close = true, description = "",
+    client = { image = "matcha.png", }
+},
+["tofu"] = { label = "Tofu", weight = 200, stack = true, close = true, description = "",
+    client = { image = "tofu.png",  event = "shift_catcafe:client:Consume", }
+},
+
+["mocha"] = { label = "Mocha Mjau", weight = 200, stack = true, close = true, description = "",
+    client = { image = "mochameow.png",  event = "shift_catcafe:client:Consume", }
+},
+["cakepop"] = { label = "Katte Cake-Pop", weight = 200, stack = true, close = true, description = "",
+    client = { image = "cakepop.png",  event = "shift_catcafe:client:Consume", }
+},
+["pancake"] = { label = "Pote-Pannekake", weight = 200, stack = true, close = true, description = "",
+    client = { image = "pawcakes.png",  event = "shift_catcafe:client:Consume", }
+},
+["pizza"] = { label = "Kattepizza", weight = 200, stack = true, close = true, description = "",
+    client = { image = "catpizza.png", event = "shift_catcafe:client:Consume", }
+},
+["purrito"] = { label = "Purrito", weight = 200, stack = true, close = true, description = "",
+    client = { image = "purrito.png", event = "shift_catcafe:client:Consume", }
+},
+
+["noodlebowl"] = { label = "Nuddelbolle", weight = 200, stack = true, close = true, description = "",
+    client = { image = "noodlebowl.png", event = "shift_catcafe:client:Consume", }
+},
+["noodles"] = { label = "Instant Nudler", weight = 200, stack = true, close = true, description = "",
+    client = { image = "noodles.png", }
+},
+["ramen"] = { label = "Ramenbolle", weight = 200, stack = true, close = true, description = "",
+    client = { image = "ramen.png", event = "shift_catcafe:client:Consume", }
+},
+
+["milk"] = { label = "Melk", weight = 200, stack = true, close = true, description = "",
+    client = { image = "burger-milk.png", event = "shift_catcafe:client:Consume", }
+},
+["onion"] = { label = "Løk", weight = 200, stack = true, close = true, description = "",
+    client = { image = "burger-onion.png", }
+},
+
+-- shift_VANILLAUNICORN
+['cubasil'] = { label = "Agurk & Basilikum", weight = 200, stack = true, close = false, description = "Håndfull med agurk og basilikum",
+    client = { image = "cubasil.png", event = "shift_vanillaunicorn:client:Consume", }
+},
+['mintleaf'] = { label = "Mynte", weight = 200, stack = true, close = false, description = "Ferske mynteblader",
+    client = { image = "mint.png", event = "shift_vanillaunicorn:client:Consume", }
+},
+['peach'] = { label = "Fersken", weight = 200, stack = true, close = true, description = "En saftig fersken",
+    client = { image = "peach.png", event = "shift_vanillaunicorn:client:Consume", }
+},
+['strawberry'] = { label = "Jordbær", weight = 200, stack = true, close = true, description = "Ferske jordbær",
+    client = { image = "strawberry.png", event = "shift_vanillaunicorn:client:Consume", }
+},
+['orange'] = { label = "Appelsin", weight = 200, stack = true, close = true, description = "En moden appelsin",
+    client = { image = "orange.png", event = "shift_vanillaunicorn:client:Consume", }
+},
+['lime'] = { label = "Lime", weight = 200, stack = true, close = true, description = "En fersk lime",
+    client = { image = "lime.png", event = "shift_vanillaunicorn:client:Consume", }
+},
+['lemon'] = { label = "Sitron", weight = 200, stack = true, close = true, description = "En syrlig sitron",
+    client = { image = "lemon.png", event = "shift_vanillaunicorn:client:Consume", }
+},
+['chocolate'] = { label = "Sjokolade", weight = 200, stack = true, close = true, description = "En søt sjokoladebit",
+    client = { image = "chocolate.png", event = "shift_vanillaunicorn:client:Consume", }
+},
+
+-- Juicer & Mixer
+['cranberry'] = { label = "Tranebærjuice", weight = 200, stack = true, close = true, description = "Syrlig tranebærjuice",
+    client = { image = "cranberry.png", event = "shift_vanillaunicorn:client:Consume", }
+},
+['pinejuice'] = { label = "Ananasjuice", weight = 200, stack = true, close = true, description = "Saftig ananasjuice",
+    client = { image = "pinejuice.png", event = "shift_vanillaunicorn:client:Consume", }
+},
+
+-- Brennevin
+['gin'] = { label = "Gin", weight = 200, stack = true, close = true, description = "En flaske gin",
+    client = { image = "gin.png", event = "shift_vanillaunicorn:client:Consume", }
+},
+['rum'] = { label = "Rom", weight = 200, stack = true, close = true, description = "Lys eller mørk rom",
+    client = { image = "rum.png", event = "shift_vanillaunicorn:client:Consume", }
+},
+['tequila'] = { label = "Tequila", weight = 200, stack = true, close = true, description = "Et shot tequila",
+    client = { image = "tequila.png", event = "shift_vanillaunicorn:client:Consume", }
+},
+['triplsec'] = { label = "Triple Sec", weight = 200, stack = true, close = true, description = "Sitruslikør",
+    client = { image = "triplesec.png", event = "shift_vanillaunicorn:client:Consume", }
+},
+['midori'] = { label = "Midori", weight = 200, stack = true, close = true, description = "Melonlikør",
+    client = { image = "midori.png", event = "shift_vanillaunicorn:client:Consume", }
+},
+['prosecco'] = { label = "Prosecco", weight = 200, stack = true, close = true, description = "Musserende prosecco",
+    client = { image = "prosecco.png", event = "shift_vanillaunicorn:client:Consume", }
+},
+['amaretto'] = { label = "Amaretto", weight = 200, stack = true, close = true, description = "Søt mandellikør",
+    client = { image = "amaretto.png", event = "shift_vanillaunicorn:client:Consume", }
+},
+
+-- Cocktails
+['amarettosour'] = { label = "Amaretto Sour", weight = 200, stack = true, close = true, description = "Søt og sur cocktail",
+    client = { image = "amarettosour.png", event = "shift_vanillaunicorn:client:Consume", }
+},
+['bellini'] = { label = "Bellini", weight = 200, stack = true, close = true, description = "Fersken & prosecco",
+    client = { image = "bellini.png", event = "shift_vanillaunicorn:client:Consume", }
+},
+['cosmopolitan'] = { label = "Cosmopolitan", weight = 200, stack = true, close = true, description = "Tranebær og vodka",
+    client = { image = "cosmopolitan.png", event = "shift_vanillaunicorn:client:Consume", }
+},
+['longisland'] = { label = "Long Island Ice Tea", weight = 200, stack = true, close = true, description = "Sterk cocktailblanding",
+    client = { image = "longisland.png", event = "shift_vanillaunicorn:client:Consume", }
+},
+['margarita'] = { label = "Margarita", weight = 200, stack = true, close = true, description = "Klassisk lime margarita",
+    client = { image = "margarita.png", event = "shift_vanillaunicorn:client:Consume", }
+},
+['pinacolada'] = { label = "Pina Colada", weight = 200, stack = true, close = true, description = "Ananas og kokosdrink",
+    client = { image = "pinacolada.png", event = "shift_vanillaunicorn:client:Consume", }
+},
+['sangria'] = { label = "Sangria", weight = 200, stack = true, close = true, description = "Fruktig vinpunsj",
+    client = { image = "sangria.png", event = "shift_vanillaunicorn:client:Consume", }
+},
+['screwdriver'] = { label = "Skrutrekker", weight = 200, stack = true, close = true, description = "Vodka med appelsinjuice",
+    client = { image = "screwdriver.png", event = "shift_vanillaunicorn:client:Consume", }
+},
+['strawdaquiri'] = { label = "Jordbær Daquiri", weight = 200, stack = true, close = true, description = "Frossen jordbær-cocktail",
+    client = { image = "strawdaquiri.png", event = "shift_vanillaunicorn:client:Consume", }
+},
+['strawmargarita'] = { label = "Jordbær Margarita", weight = 200, stack = true, close = true, description = "Margarita med jordbær",
+    client = { image = "strawmargarita.png", event = "shift_vanillaunicorn:client:Consume", }
+},
+
+-- Øl
+['ambeer'] = { label = "AM Øl", weight = 100, stack = true, close = true, description = "En lett øl",
+    client = { image = "ambeer.png", event = "shift_vanillaunicorn:client:Consume", }
+},
+['dusche'] = { label = "Dusche Gold", weight = 100, stack = true, close = true, description = "Premium pils",
+    client = { image = "dusche.png", event = "shift_vanillaunicorn:client:Consume", }
+},
+['logger'] = { label = "Logger Øl", weight = 100, stack = true, close = true, description = "Fyldig øl",
+    client = { image = "logger.png", event = "shift_vanillaunicorn:client:Consume", }
+},
+['pisswasser'] = { label = "Pißwasser", weight = 100, stack = true, close = true, description = "Billig pils",
+    client = { image = "pisswaser1.png", event = "shift_vanillaunicorn:client:Consume", }
+},
+['pisswasser2'] = { label = "Pißwasser Stout", weight = 100, stack = true, close = true, description = "Mørk og rik",
+    client = { image = "pisswaser2.png", event = "shift_vanillaunicorn:client:Consume", }
+},
+['pisswasser3'] = { label = "Pißwasser Pale Ale", weight = 100, stack = true, close = true, description = "Frisk pale ale",
+    client = { image = "pisswaser3.png", event = "shift_vanillaunicorn:client:Consume", }
+},
+
+-- Brus
+['sprunk'] = { label = "Sprunk", weight = 100, stack = true, close = true, description = "Kullsyreholdig grønn brus",
+    client = { image = "sprunk.png", event = "shift_vanillaunicorn:client:Consume", }
+},
+['sprunklight'] = { label = "Sprunk Light", weight = 100, stack = true, close = true, description = "Lettversjon av Sprunk",
+    client = { image = "sprunklight.png", event = "shift_vanillaunicorn:client:Consume", }
+},
+['ecola'] = { label = "eCola", weight = 100, stack = true, close = true, description = "Kullsyreholdig cola",
+    client = { image = "ecola.png", event = "shift_vanillaunicorn:client:Consume", }
+},
+['ecolalight'] = { label = "eCola Light", weight = 100, stack = true, close = true, description = "Lett cola",
+    client = { image = "ecolalight.png", event = "shift_vanillaunicorn:client:Consume", }
+},
+
+-- Snacks
+['crisps'] = { label = "Potetgull", weight = 100, stack = true, close = true, description = "En pose potetgull",
+    client = { image = "chips.png", event = "shift_vanillaunicorn:client:Consume", }
+},
+['tots'] = { label = "Tits or Tots", weight = 200, stack = true, close = true, description = "Gylne sprø småbiter",
+    client = { image = "tots.png", event = "shift_vanillaunicorn:client:Consume", }
+},
+
+-- Retter
+['nplate'] = { label = "Nachos Talerken", weight = 200, stack = true, close = true, description = "Nachos med ost",
+    client = { image = "nplate.png", event = "shift_vanillaunicorn:client:Consume", }
+},
+['vusliders'] = { label = "Sliders", weight = 200, stack = true, close = true, description = "Mini-burgere",
+    client = { image = "sliders.png", event = "shift_vanillaunicorn:client:Consume", }
+},
+['vutacos'] = { label = "Tacos", weight = 200, stack = true, close = true, description = "Smakfulle tacos",
+    client = { image = "tacos.png", event = "shift_vanillaunicorn:client:Consume", }
+},
+['nachos'] = { label = "Nachos", weight = 200, stack = true, close = true, description = "Sprø nachochips",
+    client = { image = "nachos.png", event = "shift_vanillaunicorn:client:Consume", }
+},
+
+-- Råvarer
+['meat'] = { label = "Kjøtt", weight = 200, stack = true, close = true, description = "Et kjøttstykke",
+    client = { image = "meat.png", event = "shift_vanillaunicorn:client:Consume", }
+},
+['lettuce'] = { label = "Salat", weight = 100, stack = true, close = false, description = "Frisk grønn salat",
+    client = { image = "lettuce.png", event = "shift_vanillaunicorn:client:Consume", }
+},
+['cheddar'] = { label = "Cheddarskive", weight = 500, stack = true, close = false, description = "Skive med cheddar",
+    client = { image = "cheddar.png", event = "shift_vanillaunicorn:client:Consume", }
+},
+['potato'] = { label = "Poteter", weight = 500, stack = true, close = false, description = "Rå poteter",
+    client = { image = "potatoes.png", event = "shift_vanillaunicorn:client:Consume", }
+},
 
 }

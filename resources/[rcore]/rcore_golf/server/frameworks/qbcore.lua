@@ -12,7 +12,7 @@ if Config.SocietySystem == 0 then
     if GetResourceState('qb-management') == 'starting' or GetResourceState('qb-management') == 'started' then
         Config.SocietySystem = 3
     end
-    
+
 end
 
 if Config.Framework == 2 then
@@ -46,7 +46,7 @@ CreateThread(function()
             return PlayerInfo.firstname.." "..PlayerInfo.lastname
         end
 
-        
+
         GetCharacterIdentifier = function(serverId)
             local Player = QBCore.Functions.GetPlayer(serverId)
             return Player.PlayerData.citizenid
@@ -109,7 +109,7 @@ CreateThread(function()
 
         AddSocietyMoney = function(amount)
             if not Config.SocietyEnabled then return end
-            
+
             if Config.SocietySystem == 2 then
                 TriggerEvent('qb-bossmenu:server:addAccountMoney', Config.SocietyName, amount)
             elseif Config.SocietySystem == 3 then
@@ -118,6 +118,18 @@ CreateThread(function()
                 exports['qb-banking']:AddMoney(Config.SocietyName, amount)
             end
         end
-        
+
+        AddWagerCommissionToSociety = function(amount)
+            if not Config.SocietyEnabled or not Config.HasWagerCommission then return end
+
+            if Config.SocietySystem == 2 then
+                TriggerEvent('qb-bossmenu:server:addAccountMoney', Config.SocietyName, amount)
+            elseif Config.SocietySystem == 3 then
+                return exports['qb-management']:AddMoney(Config.SocietyName, amount)
+            elseif Config.SocietySystem == 4 then
+                exports['qb-banking']:AddMoney(Config.SocietyName, amount)
+            end
+        end
+
     end
 end)

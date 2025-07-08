@@ -96,7 +96,7 @@ CreateThread(function()
 
         AddSocietyMoney = function(amount)
             if not Config.SocietyEnabled then return end
-            
+
             if Config.SocietySystem == 1 then
                 TriggerEvent('esx_addonaccount:getSharedAccount', Config.SocietyName, function(account)
                     if account ~= nil then
@@ -106,7 +106,19 @@ CreateThread(function()
             end
         end
 
+        AddWagerCommissionToSociety = function(amount)
+            if not Config.SocietyEnabled or not Config.HasWagerCommission then return end
 
+            if Config.SocietySystem == 1 then
+                TriggerEvent('esx_addonaccount:getSharedAccount', Config.SocietyName, function(account)
+                    if account ~= nil then
+                        account.addMoney(amount)
+                    end
+                end)
+            end
+
+            return true
+        end
 
     end
 end)

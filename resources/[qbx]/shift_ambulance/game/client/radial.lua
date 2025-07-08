@@ -37,49 +37,49 @@ exports.ox_lib:registerRadial({ -- EMS menu
 			label = 'Diagnose',
 			icon = 'stethoscope',
 			onSelect = function()
-				TriggerEvent('wasabi_ambulance:diagnosePlayer')
+				TriggerEvent('shift_ambulance:diagnosePlayer')
 			end
 		},
 		{
 			label = 'Revive',
 			icon = 'heartbeat',
 			onSelect = function()
-				TriggerEvent('wasabi_ambulance:reviveTarget')
+				TriggerEvent('shift_ambulance:reviveTarget')
 			end
 		},
 		{
 			label = 'Heal',
 			icon = 'band-aid',
 			onSelect = function()
-				TriggerEvent('wasabi_ambulance:healTarget')
+				TriggerEvent('shift_ambulance:healTarget')
 			end
 		},
 		{
 			label = 'Sedate',
 			icon = 'suitcase-medical',
 			onSelect = function()
-				TriggerEvent('wasabi_ambulance:useSedative')
+				TriggerEvent('shift_ambulance:useSedative')
 			end
 		},
 		{
 			label = 'In/Out Vehicle',
 			icon = 'door-open',
 			onSelect = function()
-				TriggerEvent('wasabi_ambulance:placeInVehicle')
+				TriggerEvent('shift_ambulance:placeInVehicle')
 			end
 		},
 		{
 			label = 'Bill Patient',
 			icon = 'file-invoice-dollar',
 			onSelect = function()
-				TriggerEvent('wasabi_ambulance:billPatient')
+				TriggerEvent('shift_ambulance:billPatient')
 			end
 		},
 		{
 			label = 'Dispatch',
 			icon = 'user-injured',
 			onSelect = function()
-				TriggerEvent('wasabi_ambulance:dispatchMenu')
+				TriggerEvent('shift_ambulance:dispatchMenu')
 			end
 		},
 	}

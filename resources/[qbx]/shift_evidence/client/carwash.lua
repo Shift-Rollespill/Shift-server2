@@ -292,16 +292,36 @@ else -- creates thread running older distance check/coords
 end
 
 CreateThread(function()
-    for k, v in pairs(Config.CarWash.Locations) do
-        local coords = Config.CarWash.Locations[k].Coords
-        local carWash = AddBlipForCoord(coords.x, coords.y, coords.z)
-        SetBlipSprite (carWash, 100)
-        SetBlipDisplay(carWash, 4)
-        SetBlipScale  (carWash, 0.75)
-        SetBlipAsShortRange(carWash, true)
-        SetBlipColour(carWash, 37)
-        BeginTextCommandSetBlipName("STRING")
-        AddTextComponentSubstringPlayerName(Config.CarWash.Locations[k]["label"] or Config.CarWash.Blip.Name)
-        EndTextCommandSetBlipName(carWash)
+    local blips = {}
+
+    while true do
+        Wait(1000) -- Check every second
+
+        local playerCoords = GetEntityCoords(PlayerPedId())
+
+        for k, v in pairs(Config.CarWash.Locations) do
+            local coords = v.Coords
+            local dist = #(playerCoords - vector3(coords.x, coords.y, coords.z))
+
+            -- Create blip if within 100 meters and it doesn't already exist
+            if dist <= 200.0 and not blips[k] then
+                local blip = AddBlipForCoord(coords.x, coords.y, coords.z)
+                SetBlipSprite(blip, 100)
+                SetBlipDisplay(blip, 4)
+                SetBlipScale(blip, 0.75)
+                SetBlipAsShortRange(blip, true)
+                SetBlipColour(blip, 37)
+                BeginTextCommandSetBlipName("STRING")
+                AddTextComponentSubstringPlayerName(v.label or Config.CarWash.Blip.Name)
+                EndTextCommandSetBlipName(blip)
+                blips[k] = blip
+            end
+
+            -- Remove blip if it's too far
+            if dist > 200.0 and blips[k] then
+                RemoveBlip(blips[k])
+                blips[k] = nil
+            end
+        end
     end
 end)

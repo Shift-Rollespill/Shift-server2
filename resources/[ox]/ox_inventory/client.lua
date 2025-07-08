@@ -336,7 +336,7 @@ function client.openInventory(inv, data)
             rightInventory = currentInventory,
         },
     })
-    TriggerEvent("ms-itemclothes:ShowPed", true)
+    TriggerEvent("ms-itemclothes:ShowPed", false)
 
     if not currentInventory.coords and not inv == "container" then
         currentInventory.coords = GetEntityCoords(playerPed)

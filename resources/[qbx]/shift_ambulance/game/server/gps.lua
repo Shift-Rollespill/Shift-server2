@@ -43,18 +43,18 @@ AddEventHandler('onResourceStart', function(resourceName)
             if not player then return end
             if not player.PlayerData.job.onduty then return end
         end
-        TriggerEvent('wasabi_ambulance:addEMSToGPS', id)
+        TriggerEvent('shift_ambulance:addEMSToGPS', id)
     end
 end)
 
 if Config.GPSBlips.item then
     wsb.registerUsableItem(Config.GPSBlips.item, function(source)
         local src = source
-        TriggerClientEvent('wasabi_ambulance:useGPSItem', src)
+        TriggerClientEvent('shift_ambulance:useGPSItem', src)
     end)
 end
 
-RegisterNetEvent('wasabi_ambulance:addEMSToGPS', function(target)
+RegisterNetEvent('shift_ambulance:addEMSToGPS', function(target)
     local src = target or source
 
     local name = wsb.getName(src) or Strings.ems_worker .. '(' .. src .. ')'
@@ -67,7 +67,7 @@ RegisterNetEvent('wasabi_ambulance:addEMSToGPS', function(target)
     end
 end)
 
-RegisterNetEvent('wasabi_ambulance:removeEMSFromGPS', function(target)
+RegisterNetEvent('shift_ambulance:removeEMSFromGPS', function(target)
     local src = target or source
 
     if not next(activeBlips) then return end
@@ -99,7 +99,7 @@ CreateThread(function()
 
         for _, data in ipairs(cachedActiveBlips) do
             if not doesIdExist(activeBlips, data.id) then
-                TriggerClientEvent('wasabi_ambulance:refreshGPSBlips', data.id, {})
+                TriggerClientEvent('shift_ambulance:refreshGPSBlips', data.id, {})
             end
         end
 
@@ -120,7 +120,7 @@ CreateThread(function()
             end
 
             for _, data in ipairs(activeBlips) do
-                TriggerClientEvent('wasabi_ambulance:refreshGPSBlips', data.id, activeBlips)
+                TriggerClientEvent('shift_ambulance:refreshGPSBlips', data.id, activeBlips)
             end
         end
     end

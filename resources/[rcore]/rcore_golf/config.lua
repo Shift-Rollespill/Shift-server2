@@ -1,7 +1,7 @@
 ---@type Config
 Config = {
 	Framework = 2, --[ 1 = ESX / 2 = QBCore / 3 = Other ] Choose your framework
-    SocietySystem = 0, --[ 1 = esx_addonaccount / 2 = qb-bossmenu / 3 = qb-management / 4 = qb-banking (v2.0.0 or newer) ]
+    SocietySystem = 4, --[ 1 = esx_addonaccount / 2 = qb-bossmenu / 3 = qb-management / 4 = qb-banking (v2.0.0 or newer) ]
 
     SocietyEnabled = false,
     SocietyName = "society_lsgolfclub", -- You will have to create a society with this name
@@ -38,18 +38,18 @@ Config = {
     RequireGolfClub = false,
     GolfClubItem = "golf_club",
     EnableQSInventorySupport = false,
-    EnableOxInventorySupport = false,
+    EnableOxInventorySupport = true,
 
     --[[
         Change these options to affect the rentals of caddys and clubs
     ]]
-    RentalPrice = 300,
+    RentalPrice = 1300,
     CaddyVehicleName = "caddy",
     ClubRentalAvailable = false, -- If enabled, player can rent a club in the UI before a game.
     ClubRentalPrice = 150,
 
-    MembershipEnabled = false,
-    MembershipPrice = 500,
+    MembershipEnabled = true,
+    MembershipPrice = 5000,
     MembershipLength = (60 * 60 * 24 * 5), -- Time in seconds (5 days by default)
 
     -- Disabling this option will remove the red arrows guiding you towards the next hole
@@ -67,6 +67,10 @@ Config = {
 
     WagersEnabled = true,
     MinigameWagersEnabled = true,
+
+    -- The % of money to take from a wager to go into the configured society. Between 0.0 and 1.0
+    HasWagerCommission = true,
+    WagerCommissionAmount = 0.05,
 
     -- False by default. If enabled, it will put lobbies into seperate worlds so that they are unaffected by other players.
     UseBuckets = false,
@@ -130,7 +134,7 @@ Config = {
 
 ---@type table<string, LocationConfig>
 LocationsConfig = {
-    ["Los Santos Golf Club"] = {
+    ["Oslo Golf Klub"] = {
         LobbyCoords = vector3(-1366.18, 56.68, 53.12846),
         AddMapBlip = true,
 
@@ -529,7 +533,7 @@ LocationsConfig = {
         }
     },
 
-    ["Top Golf"] = {
+--[[    ["Top Golf"] = {
         requiredResource = "k4mb1-topgolf",
 
         LobbyCoords = vec3(2520.862305, -312.065369, 92.012226),
@@ -825,7 +829,7 @@ LocationsConfig = {
                 }
             }
         }
-    }
+    }]]
 }
 
 if not Config.BlipOptions then

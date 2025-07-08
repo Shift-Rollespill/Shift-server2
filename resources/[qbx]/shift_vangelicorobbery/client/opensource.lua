@@ -410,30 +410,14 @@ function OnPlayerLaserHit(playerBeingHit, hitPos)
     end
 end
 
-function NotifyCops()
-    local coords = Config.Robberies.MXC.start.door.coords
-    local streetName = GetStreetNameAtCoord(coords.x, coords.y, coords.z)
-
-    local alert = {
-        coords = coords,
-        message = 'Juvelran på går',
-        dispatchCode = '10-90',
-        description = '',
-        radius = 0,
-        sprite = 434,
-        color = 5,
-        scale = 1.5,
-        length = 3
-    }
-
-    exports['ps-dispatch']:CustomAlert(alert)
-end
-
-
--- Lytt på server-event
-RegisterNetEvent('wasabi_vangelicorobbery:client:NotifyCops', function(coords)
-    NotifyCops(coords)
+RegisterNetEvent('wasabi_vangelicorobbery:notifyCops', function(coords, msg)
+    exports['ps-dispatch']:VangelicoRobbery({
+       coords = coords,
+       message = msg or 'Bankran pågår',
+       description = desc or '',
+   })
 end)
+
 
 
 -- RegisterNetEvent('wasabi_vangelicorobbery:notifyCops', function(coords, msg)

@@ -4,7 +4,7 @@ fx_version 'bodacious'
 game 'gta5'
 
 description 'RCore Golf'
-version '1.5.5'
+version '1.5.6'
 
 lua54 'yes'
 

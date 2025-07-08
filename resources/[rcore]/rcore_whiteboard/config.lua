@@ -30,7 +30,7 @@ Config.WhiteboardInteractionDistance = 2.0
 --Targets.STANDALONE
 -- ⚠️ We recommend to use QB_TARGET/OX_TARGET
 -- STANDALONE system could cause higher CPU usage. Create ticket for any support when you don't have neither OX_TARGET nor QB_TARGET
-Config.TargetSystem = Targets.STANDALONE
+Config.TargetSystem = Targets.OX_TARGET
 
 Config.BPS = 512000
 
@@ -42,8 +42,8 @@ Config.OpenEditorCommand = 'rw_editor'
 --Frameworks.QBCORE
 --Frameworks.ESX
 --Frameworks.STANDALONE
-Config.Framework = Frameworks.STANDALONE
-Config.LicenseType = "license"
+Config.Framework = Frameworks.QBCORE
+Config.LicenseType = "license2"
 Config.LicenseWithoutPrefix = true
 
 -- used in UI for adding/editing boards to list usable models

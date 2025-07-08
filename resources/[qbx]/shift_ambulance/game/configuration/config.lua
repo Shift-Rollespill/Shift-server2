@@ -269,7 +269,7 @@ Config.EnviMedic = {
     --            If you use Envi Medic:             --
     -- https://envi-scripts.tebex.io/package/5969648 --
     ---------------------------------------------------
-    enabled = false -- Enable to make Envi-Medic to work with wasabi_ambulance
+    enabled = false -- Enable to make Envi-Medic to work with shift_ambulance
 }
 
 Config.NassPaintball = {
@@ -696,75 +696,75 @@ Config.Locations = {
             },
             Options = {
                 [0] = {                    -- Job grade as table name
-                    ['helseheli'] = {         -- Car/Helicopter/Vehicle Spawn Code/Model Name
+                    ['haw139'] = {         -- Car/Helicopter/Vehicle Spawn Code/Model Name
                         label = 'Ambulanse helikopter',
                         category = 'air',  -- Options are 'land' and 'air'
                     },
                 },
 
                 [1] = {
-                    ['helseheli'] = {         -- Car/Helicopter/Vehicle Spawn Code/Model Name
+                    ['haw139'] = {         -- Car/Helicopter/Vehicle Spawn Code/Model Name
                         label = 'Ambulanse helikopter',
                         category = 'air',  -- Options are 'land' and 'air'
                     },
                 },
 
                 [2] = {
-                    ['helseheli'] = {         -- Car/Helicopter/Vehicle Spawn Code/Model Name
+                    ['haw139'] = {         -- Car/Helicopter/Vehicle Spawn Code/Model Name
                         label = 'Ambulanse helikopter',
                         category = 'air',  -- Options are 'land' and 'air'
                     },
                 },
                 [3] = {
-                    ['helseheli'] = {         -- Car/Helicopter/Vehicle Spawn Code/Model Name
+                    ['haw139'] = {         -- Car/Helicopter/Vehicle Spawn Code/Model Name
                         label = 'Ambulanse helikopter',
                         category = 'air',  -- Options are 'land' and 'air'
                     },
                 },
                 [4] = {
-                    ['helseheli'] = {         -- Car/Helicopter/Vehicle Spawn Code/Model Name
+                    ['haw139'] = {         -- Car/Helicopter/Vehicle Spawn Code/Model Name
                         label = 'Ambulanse helikopter',
                         category = 'air',  -- Options are 'land' and 'air'
                     },
                 },
                 [5] = {
-                    ['helseheli'] = {         -- Car/Helicopter/Vehicle Spawn Code/Model Name
+                    ['haw139'] = {         -- Car/Helicopter/Vehicle Spawn Code/Model Name
                         label = 'Ambulanse helikopter',
                         category = 'air',  -- Options are 'land' and 'air'
                     },
                 },
                 [6] = {
-                    ['helseheli'] = {         -- Car/Helicopter/Vehicle Spawn Code/Model Name
+                    ['haw139'] = {         -- Car/Helicopter/Vehicle Spawn Code/Model Name
                         label = 'Ambulanse helikopter',
                         category = 'air',  -- Options are 'land' and 'air'
                     },
                 },
                 [7] = {
-                    ['helseheli'] = {         -- Car/Helicopter/Vehicle Spawn Code/Model Name
+                    ['haw139'] = {         -- Car/Helicopter/Vehicle Spawn Code/Model Name
                         label = 'Ambulanse helikopter',
                         category = 'air',  -- Options are 'land' and 'air'
                     },
                 },
                 [8] = {
-                    ['helseheli'] = {         -- Car/Helicopter/Vehicle Spawn Code/Model Name
+                    ['haw139'] = {         -- Car/Helicopter/Vehicle Spawn Code/Model Name
                         label = 'Ambulanse helikopter',
                         category = 'air',  -- Options are 'land' and 'air'
                     },
                 },
                 [9] = {
-                    ['helseheli'] = {         -- Car/Helicopter/Vehicle Spawn Code/Model Name
+                    ['haw139'] = {         -- Car/Helicopter/Vehicle Spawn Code/Model Name
                         label = 'Ambulanse helikopter',
                         category = 'air',  -- Options are 'land' and 'air'
                     },
                 },
                 [10] = {
-                    ['helseheli'] = {         -- Car/Helicopter/Vehicle Spawn Code/Model Name
+                    ['haw139'] = {         -- Car/Helicopter/Vehicle Spawn Code/Model Name
                         label = 'Ambulanse helikopter',
                         category = 'air',  -- Options are 'land' and 'air'
                     },
                 },
                 [11] = {
-                    ['helseheli'] = {         -- Car/Helicopter/Vehicle Spawn Code/Model Name
+                    ['haw139'] = {         -- Car/Helicopter/Vehicle Spawn Code/Model Name
                         label = 'Ambulanse helikopter',
                         category = 'air',  -- Options are 'land' and 'air'
                     },

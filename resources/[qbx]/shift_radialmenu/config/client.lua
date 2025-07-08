@@ -104,6 +104,13 @@ return {
                 end
             },
             {
+                label = 'Radar',
+                icon = 'laptop-file',
+                onSelect = function()
+                    ExecuteCommand('radar_remote')
+                end
+            },
+            {
                 id = 'policeInteractions',
                 icon = 'list-check',
                 label = 'Politi intraksjoner',
@@ -142,7 +149,7 @@ return {
             {
                 id = 'policeObjects',
                 icon = 'road',
-                label = 'Police Objects',
+                label = 'Objekter',
                 items = {
                     {
                         id = 'cone',
@@ -299,47 +306,47 @@ return {
     vehicleDoors = {
         id = 'vehicleDoors',
         icon = 'car-side',
-        label = 'Vehicle Doors',
+        label = 'Kjøretøy Dører',
         items = {
             {
                 id = 'door0',
                 icon = 'car-side',
-                label = 'Driver\'s Door',
+                label = 'Fører Dør',
                 event = 'qb-radialmenu:client:openDoor',
                 args = 0,
             },
             {
                 id = 'door1',
                 icon = 'car-side',
-                label = 'Passenger\'s Door',
+                label = 'Passasjer Dør',
                 event = 'qb-radialmenu:client:openDoor',
                 args = 1,
             },
             {
                 id = 'door2',
                 icon = 'car-side',
-                label = 'Back Left Door',
+                label = 'Venstre bakdør',
                 event = 'qb-radialmenu:client:openDoor',
                 args = 2,
             },
             {
                 id = 'door3',
                 icon = 'car-side',
-                label = 'Back Right Door',
+                label = 'Høyre bakdør',
                 event = 'qb-radialmenu:client:openDoor',
                 args = 3,
             },
             {
                 id = 'door4',
                 icon = 'car-side',
-                label = 'Hood',
+                label = 'Panser',
                 event = 'qb-radialmenu:client:openDoor',
                 args = 4,
             },
             {
                 id = 'door5',
                 icon = 'car-side',
-                label = 'Trunk',
+                label = 'Bagasjerom',
                 event = 'qb-radialmenu:client:openDoor',
                 args = 5,
             },
@@ -349,33 +356,33 @@ return {
     vehicleWindows = {
         id = 'vehicleWindows',
         icon = 'car-side',
-        label = 'Vehicle Windows',
+        label = 'Kjøretøy Vinduer',
         items = {
             {
                 id = 'window0',
                 icon = 'car-side',
-                label = 'Driver\'s Window',
+                label = 'Fører vindu',
                 event = 'qbx_radialmenu:client:toggleWindows',
                 args = 0,
             },
             {
                 id = 'window1',
                 icon = 'car-side',
-                label = 'Passenger\'s Window',
+                label = 'Passasjer vindu',
                 event = 'qbx_radialmenu:client:toggleWindows',
                 args = 1,
             },
             {
                 id = 'window2',
                 icon = 'car-side',
-                label = 'Back Left Window',
+                label = 'Ventre bakvindu',
                 event = 'qbx_radialmenu:client:toggleWindows',
                 args = 2,
             },
             {
                 id = 'window3',
                 icon = 'car-side',
-                label = 'Back Right Window',
+                label = 'Høyre bakvindu',
                 event = 'qbx_radialmenu:client:toggleWindows',
                 args = 3,
             },
@@ -385,7 +392,7 @@ return {
     vehicleSeats = {
         id = 'vehicleSeats',
         icon = 'chair',
-        label = 'Vehicle Seats',
+        label = 'Kjøretøy Seter',
         menu = 'vehicleSeatsMenu'
     },
 

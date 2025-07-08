@@ -1,0 +1,133 @@
+@import url('https://fonts.googleapis.com/css2?family=Roboto:wght@300;400&display=swap');
+
+
+@keyframes slideInFromLeft {
+    from {
+        transform: translate(-120%, -50%);
+    }
+    to {
+        transform: translate(0%, -50%);
+    }
+}
+
+@keyframes fadeOut {
+    from {
+        opacity: 1;
+    }
+    to {
+        opacity: 0;
+    }
+}
+
+.blue-bordered-rectangle {
+    width: 320px;
+    height: 620px;
+    border: 2px solid #3498db;
+    background: #1a1a1a;
+    color: #ecf0f1;
+    display: none;
+    position: fixed;
+    top: 50%;
+    left: 0; 
+    transform: translate(0%, -50%); 
+    text-align: center;
+    font-size: 22px;
+    font-family: 'Roboto', sans-serif;
+    border-radius: 10px;
+    animation: slideInFromLeft 1s ease-in-out forwards; 
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+    padding: 25px;
+    box-sizing: border-box;
+}
+
+.blue-bordered-rectangle::before {
+    content: ""; 
+    display: block;
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0; 
+    background-image: url('https://media.discordapp.net/attachments/745019739776221214/1139949995685052487/GoPostal-GTAV-Logo.webp');
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: contain;
+    opacity: 0.1; 
+    z-index: -1; 
+}
+
+.angled-button {
+    background-color: #3498db;
+    color: #ecf0f1;
+    border: none;
+    padding: 10px 30px;
+    font-size: 16px;
+    cursor: pointer;
+    position: absolute;
+    bottom: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    overflow: hidden;
+    transition: background-color 0.3s, transform 0.3s;
+    clip-path: polygon(10% 0, 90% 0, 100% 100%, 0% 100%);
+    font-family: 'Roboto', sans-serif;
+}
+
+.angled-button:hover {
+    background-color: #2980b9;
+    transform: translateX(-50%) scale(1.05);
+}
+
+.angled-button:before, .angled-button:after {
+    content: "";
+    position: absolute;
+    top: 0;
+    width: 0;
+    border-style: solid;
+    display: block;
+}
+
+.angled-button:before {
+    left: -10px;
+    border-width: 0 10px 20px 0;
+    border-color: transparent transparent transparent #3498db;
+}
+
+.angled-button:after {
+    right: -10px;
+    border-width: 20px 10px 0 0;
+    border-color: #3498db transparent transparent transparent;
+}
+
+
+.title {
+    font-size: 28px;
+    font-weight: bold;
+    margin-bottom: 20px;
+    color: #3498db; 
+}
+
+.description {
+    font-family: 'Fjalla One', sans-serif;
+    font-size: 18px;
+    margin-bottom: 25px;
+    line-height: 1.5;
+}
+
+.images-container {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 20px;
+}
+
+.job-image {
+    max-width: 30%; 
+    max-height: 150px;  
+    height: auto;
+    border-radius: 8px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    margin: 0 10px;
+}
+body {
+    font-family: 'Fjalla One', sans-serif;
+}

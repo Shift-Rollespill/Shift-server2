@@ -134,37 +134,52 @@ end)
 
 -- Fire Employee
 RegisterNetEvent('qb-bossmenu:server:FireEmployee', function(target)
-	local src = source
-	local Player = QBCore.Functions.GetPlayer(src)
-	local Employee = QBCore.Functions.GetPlayerByCitizenId(target) or QBCore.Functions.GetOfflinePlayerByCitizenId(target)
+    local src = source
+    local Player = QBCore.Functions.GetPlayer(src)
+    local Employee = QBCore.Functions.GetPlayerByCitizenId(target) or QBCore.Functions.GetOfflinePlayerByCitizenId(target)
 
-	if not Player.PlayerData.job.isboss then
-		ExploitBan(src, 'FireEmployee Exploiting')
-		return
-	end
+    if not Player.PlayerData.job.isboss then
+        ExploitBan(src, 'FireEmployee Exploiting')
+        return
+    end
 
-	if Employee then
-		if target == Player.PlayerData.citizenid then
-			TriggerClientEvent('QBCore:Notify', src, 'You can\'t fire yourself', 'error')
-			return
-		elseif Employee.PlayerData.job.grade.level > Player.PlayerData.job.grade.level then
-			TriggerClientEvent('QBCore:Notify', src, 'You cannot fire this citizen!', 'error')
-			return
-		end
-		if Employee.Functions.SetJob('unemployed', '0') then
-			Employee.Functions.Save()
-			TriggerClientEvent('QBCore:Notify', src, 'Employee fired!', 'success')
-			TriggerEvent('qb-log:server:CreateLog', 'bossmenu', 'Job Fire', 'red', Player.PlayerData.charinfo.firstname .. ' ' .. Player.PlayerData.charinfo.lastname .. ' successfully fired ' .. Employee.PlayerData.charinfo.firstname .. ' ' .. Employee.PlayerData.charinfo.lastname .. ' (' .. Player.PlayerData.job.name .. ')', false)
+    if Employee then
+        if target == Player.PlayerData.citizenid then
+            TriggerClientEvent('QBCore:Notify', src, 'You can\'t fire yourself', 'error')
+            return
+        elseif Employee.PlayerData.job.grade.level > Player.PlayerData.job.grade.level then
+            TriggerClientEvent('QBCore:Notify', src, 'You cannot fire this citizen!', 'error')
+            return
+        end
 
-			if Employee.PlayerData.source then -- Player is online
-				TriggerClientEvent('QBCore:Notify', Employee.PlayerData.source, 'You have been fired! Good luck.', 'error')
-			end
-		else
-			TriggerClientEvent('QBCore:Notify', src, 'Error..', 'error')
-		end
-	end
-	TriggerClientEvent('qb-bossmenu:client:OpenMenu', src)
+        -- Offline players have no source
+        local isOnline = Employee.PlayerData.source ~= nil
+
+        if isOnline then
+            if Employee.Functions.SetJob('unemployed', '0') then
+                Employee.Functions.Save()
+                TriggerClientEvent('QBCore:Notify', Employee.PlayerData.source, 'You have been fired! Good luck.', 'error')
+            end
+        else
+            -- Update job manually in DB
+            MySQL.update('UPDATE players SET job = ?, job_grade = ? WHERE citizenid = ?', {
+                'unemployed',
+                0,
+                Employee.PlayerData.citizenid
+            })
+        end
+
+        TriggerClientEvent('QBCore:Notify', src, 'Employee fired!', 'success')
+        TriggerEvent('qb-log:server:CreateLog', 'bossmenu', 'Job Fire', 'red',
+            string.format('%s %s fired %s %s (%s)', Player.PlayerData.charinfo.firstname, Player.PlayerData.charinfo.lastname,
+                Employee.PlayerData.charinfo.firstname, Employee.PlayerData.charinfo.lastname, Player.PlayerData.job.name),
+            false
+        )
+    end
+
+    TriggerClientEvent('qb-bossmenu:client:OpenMenu', src)
 end)
+
 
 -- Recruit Player
 RegisterNetEvent('qb-bossmenu:server:HireEmployee', function(recruit)

@@ -16,7 +16,7 @@ Config.InteractOption = 'ox_target' -- ox_target, qb-target, interact, sleepless
 Config.BankLocations = {
     [1] = { -- Pacific Standard
         model = 'u_m_m_bankman',
-        coords = vector4(241.44, 227.19, 106.29, 170.43),
+        coords = vector4(269.33, 217.29, 106.15, 67.22),
         bankName = 'pacific'
     },
     [2] = { -- Fleeca Bank

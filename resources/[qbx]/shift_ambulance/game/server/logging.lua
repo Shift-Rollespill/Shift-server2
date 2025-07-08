@@ -57,7 +57,7 @@ end
 local sendDeathToDiscord = function(victim, cause, killer)
     if not Config.DeathLogs then return end
     if SConfig.deathLogs.webhook == 'CHANGE_ME' or SConfig.deathLogs.webhook == '' then
-        print('[wasabi_ambulance] - Death logs enabled but webhook link is not set in config!')
+        print('[shift_ambulance] - Death logs enabled but webhook link is not set in config!')
         return
     end
     local victimInfo = LogPlayerInfo(victim)
@@ -106,7 +106,7 @@ local sendReviveToDiscord = function(source, target)
     if not Config.ReviveLogs then return end
     if not source or source == 0 then return end
     if SConfig.reviveLogs.webhook == 'CHANGE_ME' or SConfig.reviveLogs.webhook == '' then
-        print('[wasabi_ambulance] - Revive logs enabled but webhook link is not set in config!')
+        print('[shift_ambulance] - Revive logs enabled but webhook link is not set in config!')
         return
     end
 
@@ -154,7 +154,7 @@ end
 local function sendCombatLogToDiscord(player)
     if not Config.CombatLogs then return end
     if SConfig.combatLogs.webhook == 'CHANGE_ME' or SConfig.combatLogs.webhook == '' then
-        print('[wasabi_ambulance] - Combat logs enabled but webhook link is not set in config!')
+        print('[shift_ambulance] - Combat logs enabled but webhook link is not set in config!')
         return
     end
 
@@ -181,18 +181,18 @@ local function sendCombatLogToDiscord(player)
 end
 
 
-RegisterNetEvent('wasabi_ambulance:logRevive', function(source, target)
+RegisterNetEvent('shift_ambulance:logRevive', function(source, target)
     sendReviveToDiscord(source, target ~= source and target or nil)
 end)
 
-RegisterNetEvent('wasabi_ambulance:logDeath', function(cause, killer)
+RegisterNetEvent('shift_ambulance:logDeath', function(cause, killer)
     local playerState = Player(source).state
     if not playerState.dead then
         sendDeathToDiscord(source, cause, killer)
     end
 end)
 
-RegisterNetEvent('wasabi_ambulance:logCombat', function(player)
+RegisterNetEvent('shift_ambulance:logCombat', function(player)
     sendCombatLogToDiscord(player)
 end)
 

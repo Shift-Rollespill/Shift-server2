@@ -1,6 +1,6 @@
 Config = {}
 Config.Debug = false
-Config.CustomTargetResource = "" -- if you have a custom target resource name set it here
+Config.CustomTargetResource = "ox_target" -- if you have a custom target resource name set it here
 
 -- Help us translate!
 --  You can contribute by improving existing translations or adding translations for new languages
@@ -43,35 +43,33 @@ Config.Interactions = {
 
 -- Uncomment only if you want to ovverride the default translations provided by localazy
 Config.Translations = {
-    --["shutters_health_bar"] = "SHUTTERS HEALTH",
-    --["intimidation_bar"] = "INTIMIDATION",
+    ["shutters_health_bar"] = "RULLEGITTER",
+    ["intimidation_bar"] = "GISSELKONTROLL",
 
-    --["key_required"] = "A key is required to open this door",
-    --["open_antechamber_door"] = "Press {E} to unlock the antechamber door",
-
-    -- If no targets are found (ox_target or qb-target) then this will be used
-    --["key_pickup_vanilla"] = "Press {E} to pickup the antechamber keys",
-    --["key_pickup_target"] = "Pickup Key",
+    ["key_required"] = "Du trenger en nøkkel for å åpne døren",
+    ["open_antechamber_door"] = "Trykk på [E] for å låse opp døren til hvelvrommet",
 
     -- If no targets are found (ox_target or qb-target) then this will be used
-    --["hack_vault_vanilla"] = "Press {E} to hack the vault",
-    --["hack_vault_target"] = "Hack",
+    ["key_pickup_vanilla"] = "Trykk {E} for å plukke opp nøklene til hvelvrommet",
+    ["key_pickup_target"] = "Plukk opp nøklene",
 
-    --["hack_vault_cant_start"] = "~r~You don't have the required item to hack the vault.",
+    -- If no targets are found (ox_target or qb-target) then this will be used
+    ["hack_vault_vanilla"] = "Trykk {E} for å hacke hvelvet",
+    ["hack_vault_target"] = "Hack hvelvet",
+
+    ["hack_vault_cant_start"] = "Du har ikke gjenstanden(e) som trengs for å hacke hvelvet.",
     
-    --["on_key_pickup"] = "Key for the ~y~vault antechamber~w~ collected",
+    ["on_key_pickup"] = "Nøkkel til hvelvrommet funnet",
+    ["bomb_required"] = "En bombe er påkrevd for å åpne denne døren",
+    ["robbery_started_notify"] = "Alarmen har gått i en bank!",
+    ["robbery_cant_start_notify"] = "Du kan ikke starte et ran her nå.",
+    ["robbery_cooldown_notify"] = "Du kan ikke rane denne banken enda.",
 
-    --["bomb_required"] = "A bomb is required to open this door",
+    ["shutters_toggling"] = "Ta opp/ned skoddene forran nærmeste bank.",
+    ["shutters_no_near_bank"] = "Det er ingen banker i nærheten.",
 
-    --["robbery_started_notify"] = "An alarm went off at a bank!",
-    --["robbery_cant_start_notify"] = "~r~You cannot start a robbery here.",
-    --["robbery_cooldown_notify"] = "~r~The bank robbery is in cooldown.",
-
-    --["shutters_toggling"] = "Toggling shutters in the nearest bank.",
-    --["shutters_no_near_bank"] = "~r~There is no bank near you.",
-
-    --["trolly_begin_looting"] = "Press {E} to begin looting the trolly",
-    --["trolly_repeatedly_press"] = "Repeatedly press ~INPUT_SCRIPT_RDOWN~ to grab faster",
+    ["trolly_begin_looting"] = "Trykk {E} for å rane trallen",
+    ["trolly_repeatedly_press"] = "Trykk på ~INPUT_SCRIPT_RDOWN~ for å ta raskere",
 }
 
 Config.ResetTime = 1 -- (minutes) Time for which the bank, when being robbed must remain empty (no players inside it) to be resetted
@@ -80,7 +78,7 @@ Config.Cooldown = 2 -- (minutes) Time between each robbery (this will start afte
 Config.MinCops = 0 -- Minimum cops in order to start the robbery (edit the config_functions.lua for more info)
 
 -- This will require: ESX or QBCore
-Config.BombItem = "weapon_stickybomb" 
+Config.BombItem = "c4_bomb" 
 Config.VaultHackingItem = "" -- Set to an empty to string to disable it, its the item required to start the vault hacking interaction
 
 Config.BagAfterHacking = 45 -- Set to nil to disable the bag persistance after the animation
@@ -312,7 +310,7 @@ Config.Banks = {
     },
 
     -- Vanilla banks
-    [6] = {
+--[[    [6] = {
         type = "vanilla_fleecas",
         interior = {
             pos = vec3(-2962.591309, 478.238037, 14.766895),
@@ -545,7 +543,7 @@ Config.Banks = {
                 hits = 100
             }
         }
-    },
+    },]]
 }
 
 if GetResourceState("cfx-fm-fleeca-banks-v2") == "started" or GetResourceState("cfx-fm-fleeca-banks-v2") == "starting" then

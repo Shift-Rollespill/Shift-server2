@@ -4,8 +4,8 @@
 if not Config.CheckForUpdates then return end
 if not wsb then return print((Strings.no_wsb):format(GetCurrentResourceName())) end
 
-local resource = 'wasabi_ambulance'
-local resourceName = 'wasabi_ambulance'
+local resource = 'shift_ambulance'
+local resourceName = 'shift_ambulance'
 ---@diagnostic disable-next-line: missing-parameter
 local version = GetResourceMetadata(GetCurrentResourceName(), 'version')
 local repoLink = 'https://api.github.com/repos/wasabi-versions/' .. resource .. '/releases/latest'

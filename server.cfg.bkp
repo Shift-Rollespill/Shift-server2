@@ -22,7 +22,7 @@ sets banner_detail "http://url.to/image.png"
 sets banner_connecting "http://url.to/image.png"
 sets Developers"Shift - Utvikler"
 sets Discord "https://discord.gg/nGgsDwUYQC"
-sets TikTok "https://www.tiktok.com/@shiftrollespill?lang=nb"
+sets TikTok "https://www.tiktok.com/@shiftrollespill"
 sets YouTube "https://www.youtube.com/@ShiftRollespill"
 sets Website "Kommer"
 
@@ -116,23 +116,26 @@ ensure [fluffymods]
 ensure [17mov]
 ensure lunar_bridge
 ensure [lunar]
-
+ensure [kq]
+ensure [rcore]
+ensure [drc]
 
 
 # Denne SKAL starte sist!
-ensure fm-logs
 ensure ox_compat
 
 ## Permissions ##
-add_principal identifier.fivem:14631340 group.admin #Kenntarne
-add_principal identifier.discord:1268241487762686044 group.admin #Kenntarne
 add_principal identifier.fivem:7115890 group.admin #Sander
 add_principal identifier.discord:1029636462678913044 group.admin #Sander
 add_principal identifier.fivem: group.admin #Jonas
 add_principal identifier.discord:784510705889181718 group.admin #Jonas
-add_principal identifier.discord:768465374810341406 group.admin #Brage
 add_principal identifier.discord:535460229236654081 group.admin #olive
 add_principal identifier.fivem:16559519 group.admin #olive
+
+add_ace resource.rcore_whiteboard command.add_ace allow
+add_ace resource.rcore_whiteboard command.add_principal allow
+add_ace resource.rcore_whiteboard command.remove_ace allow
+add_ace resource.rcore_whiteboard command.remove_principal allow
 
 add_ace group.admin command.clearchat allow
 

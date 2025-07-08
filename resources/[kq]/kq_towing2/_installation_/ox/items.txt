@@ -1,0 +1,22 @@
+
+    ["kq_tow_rope"] = {
+        label = "Towing rope",
+        weight = 2000,
+        stack = true,
+        close = true,
+        consume = 0,
+        server = {
+            export = 'kq_towing2.UseTowRope',
+        },
+    },
+
+    ["kq_winch"] = {
+        label = "Car winch",
+        weight = 4000,
+        stack = true,
+        close = true,
+        consume = 0,
+        server = {
+            export = 'kq_towing2.UseWinch',
+        },
+    },

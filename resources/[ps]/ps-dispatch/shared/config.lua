@@ -29,7 +29,21 @@ Config.MaxOffset = 120
 
 Config.PhoneRequired = true -- Set true if only can use 911/311 command when got a phone on inventory.
 Config.PhoneItems = { -- Add the entire list of your phone items.
-    "phone",
+"phone",
+"yphone_natural",
+"yphone_black",
+"yphone_white",
+"yphone_blue",
+"yflip_mint",
+"yflip_gold",
+"yflip_graphite",
+"yflip_lavender",
+"y24_black",
+"y24_silver",
+"y24_violet",
+"y24_yellow",
+"yfold_black",
+"yphone_fold_black",
 }
 
 -- Locations for the Hunting Zones and No Dispatch Zones( Label: Name of Blip // Radius: Radius of the Alert and Blip)
@@ -217,7 +231,7 @@ Config.Blips = {
         radius = 0,
         sprite = 500,
         color = 2,
-        scale = 1.5,
+        scale = 1.0,
         length = 2,
         sound = 'robberysound',
         offset = false,
@@ -255,9 +269,9 @@ Config.Blips = {
     },
     ['vangelicorobbery'] = {
         radius = 0,
-        sprite = 434,
-        color = 5,
-        scale = 1.5,
+        sprite = 617,
+        color = 1,
+        scale = 0.7,
         length = 2,
         sound = 'robberysound',
         offset = false,

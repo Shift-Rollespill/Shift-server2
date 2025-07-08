@@ -1,458 +1,232 @@
---[[
-    THIS CONFIG FILE IS PURELY FOR THE K4MB1 MAP CONFIGURATION
-    Are you using any different map? Make sure to edit the other config.
---]]
+ --[[
+     THIS CONFIG FILE IS PURELY FOR THE K4MB1 MAP CONFIGURATION
+     Are you using any different map? Make sure to edit the other config.
+ ]]
 
-Config.Robberies.K4MB1 = {
-    start = {
-        door = {
-            model = 517314340,
-            coords = vector3(-448.179108, -76.391006, 41.447380),
-        },
-        requiredItems = { -- Required items to start the robbery, when remove = true, the item(s) will be removed when the robbery starts
-            { item = 'WEAPON_ASSAULTRIFLE', label = 'Assault Rifle', amount = 1, remove = false },
-            { item = 'WEAPON_SWITCHBLADE', label = 'Switchblade', amount = 1, remove = false },
-            { item = 'drill', label = 'Drill', amount = 1, remove = false },
-            { item = 'c4_bomb',       label = 'C4 Bomb', amount = 2, remove = false },
-            { item = 'thermite_bomb',       label = 'Thermite Bomb', amount = 2, remove = false },
-            { item = 'usb_stick',       label = 'USB Stick', amount = 1, remove = false },
-            { item = 'glass_cutter',       label = 'Glass Cutter', amount = 1, remove = false },
-            { item = 'safe_cracker',       label = 'Safe Cracker', amount = 1, remove = false },
-        },
-    },
-    -- Loot under here is started when the robbery is started, we recommend putting the loot in the doors below, to prevent hackers to exploit.
-    -- Unless there is no specific door for the loot, the loot will be set in here
-    startLoot = {
-        smashes = {
-            {
-                coords = vector3(-454.058, -77.303, 41.525),
-                model = 'des_jewel_cab_start',
-                requiredItems = {
-                    { item = 'WEAPON_ASSAULTRIFLE', label = 'Assault Rifle', amount = 1, remove = false },
-                },
-                rewards = {
-                    -- money = { type = 'bank', min = 0, max = 5000 },
-                    items = {
-                        { item = 'golden_ring', label = 'Golden Ring', min = 1, max = 4 },
-                        { item = 'silver_ring', label = 'Silver Ring', min = 1, max = 4 },
-                        { item = 'diamond_ring', label = 'Diamond Ring', min = 1, max = 2 },
-                    }
-                },
-                scene = {
-                    coords = vector3(-453.5794, -77.0050, 40.2876),
-                    rotation = vector3(0.0, 0.0, 129.0),
-                }
-            },
-            {
-                coords = vector3(-455.346, -75.802, 41.525),
-                model = 'des_jewel_cab_start',
-                requiredItems = {
-                    { item = 'WEAPON_ASSAULTRIFLE', label = 'Assault Rifle', amount = 1, remove = false },
-                },
-                rewards = {
-                    -- money = { type = 'bank', min = 0, max = 5000 },
-                    items = {
-                        { item = 'silver_watch', label = 'Silver Watch', min = 1, max = 4 },
-                        { item = 'diamond_watch', label = 'Diamond Watch', min = 1, max = 2 },
-                    }
-                },
-                scene = {
-                    coords = vector3(-454.8415, -75.2564, 40.2857),
-                    rotation = vector3(0.0, 0.0, 129.0),
-                }
-            },
-            {
-                coords = vector3(-456.551, -74.267, 41.525),
-                model = 'des_jewel_cab3_start',
-                requiredItems = {
-                    { item = 'WEAPON_ASSAULTRIFLE', label = 'Assault Rifle', amount = 1, remove = false },
-                },
-                rewards = {
-                    -- money = { type = 'bank', min = 0, max = 5000 },
-                    items = {
-                        { item = 'silver_ring', label = 'Silver Ring', min = 1, max = 4 },
-                        { item = 'silver_watch', label = 'Silver Watch', min = 1, max = 4 },
-                    }
-                },
-                scene = {
-                    coords = vector3(-455.8725, -73.7794, 40.2857),
-                    rotation = vector3(0.0, 0.0, 129.0),
-                }
-            },
-            {
-                coords = vector3(-457.735, -72.778, 41.525),
-                model = 'des_jewel_cab4_start',
-                requiredItems = {
-                    { item = 'WEAPON_ASSAULTRIFLE', label = 'Assault Rifle', amount = 1, remove = false },
-                },
-                rewards = {
-                    -- money = { type = 'bank', min = 0, max = 5000 },
-                    items = {
-                        { item = 'diamond_ring', label = 'Diamond Ring', min = 1, max = 2 },
-                        { item = 'diamond_watch', label = 'Diamond Watch', min = 1, max = 2 },
-                    }
-                },
-                scene = {
-                    coords = vector3(-457.2686, -72.3555, 40.2857),
-                    rotation = vector3(0.0, 0.0, 129.0),
-                }
-            },
-            {
-                coords = vector3(-459.092, -71.306, 41.525),
-                model = 'des_jewel_cab2_start',
-                requiredItems = {
-                    { item = 'WEAPON_ASSAULTRIFLE', label = 'Assault Rifle', amount = 1, remove = false },
-                },
-                rewards = {
-                    -- money = { type = 'bank', min = 0, max = 5000 },
-                    items = {
-                        { item = 'golden_ring', label = 'Golden Ring', min = 1, max = 4 },
-                        { item = 'silver_ring', label = 'Silver Ring', min = 1, max = 4 },
-                    }
-                },
-                scene = {
-                    coords = vector3(-458.5413, -70.6662, 40.2870),
-                    rotation = vector3(0.0, 0.0, 129.0),
-                }
-            },
-            {
-                coords = vector3(-460.338, -69.86, 41.525),
-                model = 'des_jewel_cab3_start',
-                requiredItems = {
-                    { item = 'WEAPON_ASSAULTRIFLE', label = 'Assault Rifle', amount = 1, remove = false },
-                },
-                rewards = {
-                    -- money = { type = 'bank', min = 0, max = 5000 },
-                    items = {
-                        { item = 'golden_ring', label = 'Golden Ring', min = 1, max = 4 },
-                        { item = 'silver_ring', label = 'Silver Ring', min = 1, max = 4 },
-                    }
-                },
-                scene = {
-                    coords = vector3(-459.6806, -69.1924, 40.2883),
-                    rotation = vector3(0.0, 0.0, 129.0),
-                }
-            },
-            {
-                coords = vector3(-451.843, -72.653, 41.525),
-                model = 'des_jewel_cab3_start',
-                requiredItems = {
-                    { item = 'WEAPON_ASSAULTRIFLE', label = 'Assault Rifle', amount = 1, remove = false },
-                },
-                rewards = {
-                    -- money = { type = 'bank', min = 0, max = 5000 },
-                    items = {
-                        { item = 'silver_watch', label = 'Silver Watch', min = 1, max = 4 },
-                        { item = 'diamond_watch', label = 'Diamond Watch', min = 1, max = 2 },
-                    }
-                },
-                scene = {
-                    coords = vector3(-451.4920, -73.2975, 40.2852),
-                    rotation = vector3(0.0, 0.0, 36.0),
-                }
-            },
-            {
-                coords = vector3(-453.035, -73.604, 41.525),
-                model = 'des_jewel_cab4_start',
-                requiredItems = {
-                    { item = 'WEAPON_ASSAULTRIFLE', label = 'Assault Rifle', amount = 1, remove = false },
-                },
-                rewards = {
-                    -- money = { type = 'bank', min = 0, max = 5000 },
-                    items = {
-                        { item = 'silver_ring', label = 'Silver Ring', min = 1, max = 4 },
-                        { item = 'silver_watch', label = 'Silver Watch', min = 1, max = 4 },
-                    }
-                },
-                scene = {
-                    coords = vector3(-452.3849, -74.2573, 40.2854),
-                    rotation = vector3(0.0, 0.0, 36.0),
-                }
-            },
-            {
-                coords = vector3(-454.592, -72.864, 41.524),
-                model = 'des_jewel_cab2_start',
-                requiredItems = {
-                    { item = 'WEAPON_ASSAULTRIFLE', label = 'Assault Rifle', amount = 1, remove = false },
-                },
-                rewards = {
-                    -- money = { type = 'bank', min = 0, max = 5000 },
-                    items = {
-                        { item = 'diamond_ring', label = 'Diamond Ring', min = 1, max = 2 },
-                        { item = 'diamond_watch', label = 'Diamond Watch', min = 1, max = 2 },
-                    }
-                },
-                scene = {
-                    coords = vector3(-455.3254, -73.2794, 40.2854),
-                    rotation = vector3(0.0, 0.0, -54.0),
-                }
-            },
-            {
-                coords = vector3(-455.258, -71.072, 41.525),
-                model = 'des_jewel_cab4_start',
-                requiredItems = {
-                    { item = 'WEAPON_ASSAULTRIFLE', label = 'Assault Rifle', amount = 1, remove = false },
-                },
-                rewards = {
-                    -- money = { type = 'bank', min = 0, max = 5000 },
-                    items = {
-                        { item = 'golden_ring', label = 'Golden Ring', min = 1, max = 4 },
-                        { item = 'silver_ring', label = 'Silver Ring', min = 1, max = 4 },
-                    }
-                },
-                scene = {
-                    coords = vector3(-455.6608, -70.3560, 40.2854),
-                    rotation = vector3(0.0, 0.0, -142.0),
-                }
-            },
-            {
-                coords = vector3(-454.026, -70.134, 41.525),
-                model = 'des_jewel_cab3_start',
-                requiredItems = {
-                    { item = 'WEAPON_ASSAULTRIFLE', label = 'Assault Rifle', amount = 1, remove = false },
-                },
-                rewards = {
-                    -- money = { type = 'bank', min = 0, max = 5000 },
-                    items = {
-                        { item = 'golden_ring', label = 'Golden Ring', min = 1, max = 4 },
-                        { item = 'silver_ring', label = 'Silver Ring', min = 1, max = 4 },
-                    }
-                },
-                scene = {
-                    coords = vector3(-454.4854, -69.5925, 40.2853),
-                    rotation = vector3(0.0, 0.0, -142.0),
-                }
-            },
-            {
-                coords = vector3(-447.85, -72.426, 41.525),
-                model = 'des_jewel_cab_start',
-                requiredItems = {
-                    { item = 'WEAPON_ASSAULTRIFLE', label = 'Assault Rifle', amount = 1, remove = false },
-                },
-                rewards = {
-                    -- money = { type = 'bank', min = 0, max = 5000 },
-                    items = {
-                        { item = 'golden_ring', label = 'Golden Ring', min = 1, max = 4 },
-                        { item = 'silver_ring', label = 'Silver Ring', min = 1, max = 4 },
-                    }
-                },
-                scene = {
-                    coords = vector3(-448.6842, -72.8301, 40.2874),
-                    rotation = vector3(0.0, 0.0, -51.0),
-                }
-            },
-            {
-                coords = vector3(-449.078, -70.788, 41.525),
-                model = 'des_jewel_cab_start',
-                requiredItems = {
-                    { item = 'WEAPON_ASSAULTRIFLE', label = 'Assault Rifle', amount = 1, remove = false },
-                },
-                rewards = {
-                    -- money = { type = 'bank', min = 0, max = 5000 },
-                    items = {
-                        { item = 'golden_ring', label = 'Golden Ring', min = 1, max = 4 },
-                        { item = 'silver_ring', label = 'Silver Ring', min = 1, max = 4 },
-                        { item = 'diamond_ring', label = 'Diamond Ring', min = 1, max = 2 },
-                    }
-                },
-                scene = {
-                    coords = vector3(-449.8807, -71.2636, 40.2857),
-                    rotation = vector3(0.0, 0.0, -51.0),
-                }
-            },
-            {
-                coords = vector3(-450.427, -69.216, 41.525),
-                model = 'des_jewel_cab4_start',
-                requiredItems = {
-                    { item = 'WEAPON_ASSAULTRIFLE', label = 'Assault Rifle', amount = 1, remove = false },
-                },
-                rewards = {
-                    -- money = { type = 'bank', min = 0, max = 5000 },
-                    items = {
-                        { item = 'silver_watch', label = 'Silver Watch', min = 1, max = 4 },
-                        { item = 'diamond_watch', label = 'Diamond Watch', min = 1, max = 2 },
-                    }
-                },
-                scene = {
-                    coords = vector3(-451.0854, -69.6289, 40.2857),
-                    rotation = vector3(0.0, 0.0, -51.0),
-                }
-            },
-            {
-                coords = vector3(-451.592, -67.789, 41.525),
-                model = 'des_jewel_cab_start',
-                requiredItems = {
-                    { item = 'WEAPON_ASSAULTRIFLE', label = 'Assault Rifle', amount = 1, remove = false },
-                },
-                rewards = {
-                    -- money = { type = 'bank', min = 0, max = 5000 },
-                    items = {
-                        { item = 'golden_ring', label = 'Golden Ring', min = 1, max = 4 },
-                    }
-                },
-                scene = {
-                    coords = vector3(-452.1780, -68.1648, 40.2857),
-                    rotation = vector3(0, 0, -51.0),
-                }
-            },
-            {
-                coords = vector3(-452.843, -66.279, 41.525),
-                model = 'des_jewel_cab3_start',
-                requiredItems = {
-                    { item = 'WEAPON_ASSAULTRIFLE', label = 'Assault Rifle', amount = 1, remove = false },
-                },
-                rewards = {
-                    -- money = { type = 'bank', min = 0, max = 5000 },
-                    items = {
-                        { item = 'golden_ring', label = 'Golden Ring', min = 1, max = 4 },
-                        { item = 'diamond_ring', label = 'Diamond Ring', min = 1, max = 2 },
-                        { item = 'diamond_watch', label = 'Diamond Watch', min = 1, max = 2 },
-                    }
-                },
-                scene = {
-                    coords = vector3(-453.5005, -66.7254, 40.2868),
-                    rotation = vector3(0, 0, -51.0),
-                }
-            },
-            {
-                coords = vector3(-454.028, -64.804, 41.525),
-                model = 'des_jewel_cab_start',
-                requiredItems = {
-                    { item = 'WEAPON_ASSAULTRIFLE', label = 'Assault Rifle', amount = 1, remove = false },
-                },
-                rewards = {
-                    -- money = { type = 'bank', min = 0, max = 5000 },
-                    items = {
-                        { item = 'golden_ring', label = 'Golden Ring', min = 1, max = 4 },
-                        { item = 'diamond_ring', label = 'Diamond Ring', min = 1, max = 2 },
-                        { item = 'silver_watch', label = 'Silver Watch', min = 1, max = 4 },
-                    }
-                },
-                scene = {
-                    coords = vector3(-454.6251, -65.2441, 40.2881),
-                    rotation = vector3(0, 0, -51.0),
-                }
-            },
-        },
-        paintings = {
-            {
-                model = 'h4_prop_h4_painting_01e',
-                coords = vector3(-454.551, -61.312, 41.319),
-                heading = 40.0,
-                requiredItems = {
-                    { item = 'WEAPON_SWITCHBLADE', label = 'Switchblade', amount = 1, remove = false },
-                },
-                rewards = {
-                    items = {
-                        { item = 'van_gogh', label = 'Van Gogh', min = 1, max = 1 },
-                    }
-                },
-                scene = { -- Scene settings are required for stealing paintings
-                    coords = vector3(-454.1523, -61.5138, 41.2888)
+ Config.Robberies.K4MB1 = {
+     start = {
+         door = {
+             model = 9467943,
+             coords = vector3(1653.83, 4883.62, 42.16),
+         },
+         requiredItems = { -- Required items to start the robbery, when remove = true, the item(s) will be removed when the robbery starts
+         { item = 'drill', label = 'Drill', amount = 1, remove = false },
+         { item = 'WEAPON_SWITCHBLADE', label = 'Switchblade', amount = 1, remove = false },
+         { item = 'c4_bomb',       label = 'C4 Bomb', amount = 1, remove = true },
+         { item = 'thermite_bomb',       label = 'Thermite Bomb', amount = 2, remove = false },
+         { item = 'usb_stick',       label = 'USB Stick', amount = 1, remove = true },
+         { item = 'glass_cutter',       label = 'Glass Cutter', amount = 1, remove = false },
+         { item = 'safe_cracker',       label = 'Safe Cracker', amount = 1, remove = true },
 
-                }
-            },
-        },
-        lockers = {
-            {
-                coords = vector3(-458.369, -67.791, 41.017),
-                rotation = vector3(0.0, 0.0, -140.0),
-                requiredItems = {
-                    { item = 'drill', label = 'Drill', amount = 1, remove = false },
-                },
-                rewards = {
-                    money = { type = 'bank', min = 2500, max = 10000 },
-                    items = {
-                        -- { item = 'silver_watch', label = 'Silver Watch', min = 1, max = 4 },
-                        -- { item = 'diamond_watch', label = 'Diamond Watch', min = 1, max = 2 },
-                    }
-                }
-            },
-            {
-                coords = vector3(-447.804, -60.263, 41.339),
-                rotation = vector3(0.0, 0.0, -140.0),
-                requiredItems = {
-                    { item = 'drill', label = 'Drill', amount = 1, remove = false },
-                },
-                rewards = {
-                    money = { type = 'bank', min = 2500, max = 10000 },
-                    items = {
-                        -- { item = 'silver_watch', label = 'Silver Watch', min = 1, max = 4 },
-                        -- { item = 'diamond_watch', label = 'Diamond Watch', min = 1, max = 2 },
-                    }
-                }
-            },
-            {
-                coords = vector3(-453.099, -58.559, 41.468),
-                rotation = vector3(0.0, 0.0, 35.0),
-                requiredItems = {
-                    { item = 'drill', label = 'Drill', amount = 1, remove = false },
-                },
-                rewards = {
-                    money = { type = 'bank', min = 2500, max = 10000 },
-                    items = {
-                        -- { item = 'silver_watch', label = 'Silver Watch', min = 1, max = 4 },
-                        -- { item = 'diamond_watch', label = 'Diamond Watch', min = 1, max = 2 },
-                    }
-                }
-            },
-        },
-    },
-    -- Loot is mostly setupped within the doors below, so it spawns when a door has been opened, in order to prevent hackers from exploiting.
-    doors = {
-        entrance = {
-            action = 'c4',
-            requiredItems = {
-                { item = 'c4_bomb', label = 'C4 Bomb', amount = 1, remove = true },
-            },
-            scene = { -- Scene settings are required for c4
-                coords = vector3(-448.9161, -77.0545, 41.2932),
-                rotation = vector3(0.0, 0.0, 38.0),
-            }
-        },
-        insideLeft = {
-            action = 'thermite',
-            requiredItems = {
-                { item = 'thermite_bomb', label = 'Thermite Bomb', amount = 1, remove = true },
-            },
-            scene = { -- Scene settings are required for thermite
-                coords = vector3(-453.3632, -61.3795, 41.2960),
-                rotation = vector3(0.0, 0.0, -20.0),
-            }
-        },
-        insideRight = {
-            action = 'thermite',
-            requiredItems = {
-                { item = 'thermite_bomb', label = 'Thermite Bomb', amount = 1, remove = true },
-            },
-            scene = { -- Scene settings are required for thermite
-                coords = vector3(-448.7033, -67.0725, 41.2959),
-                rotation = vector3(0.0, 0.0, -49.0),
-            },
-            displays = {
-                {
-                    glassCoords = vector3(-444.6100, -62.6092, 40.2904), -- Coords for the glass
-                    glassHeading = 310.0,                             -- Heading for the glass
-                    valuables = {                                     -- It takes a random valuable out of this list, if you always want it to be 1, just remove the others
-                        {
-                            model = 'h4_prop_h4_necklace_01a',
-                            heading = 308.06,
-                            displayRotation = vector3(360.0, 0.0, 308.0),
-                            rewards = {
-                                items = {
-                                    { item = 'diamond_necklace', label = 'Diamond Necklace', min = 1, max = 1 },
-                                }
-                            },
-                        },
-                    },
-                    requiredItems = {
-                        { item = 'glass_cutter', label = 'Glass Cutter', amount = 1, remove = false },
-                    },
-                },
-            },
-        },
-    },
-    vaults = {
+         { item = 'WEAPON_CROWBAR', label = 'Brekkjern', amount = 1, remove = false },
+         },
+     },
+      --Loot under here is started when the robbery is started, we recommend putting the loot in the doors below, to prevent hackers to exploit.
+      --Unless there is no specific door for the loot, the loot will be set in here
+     startLoot = {
+         smashes = {
+             {
+                 coords = vector3(1648.7893066406, 4882.515625, 42.1),
+                 requiredItems = {
+         { item = 'WEAPON_CROWBAR', label = 'Brekkjern', amount = 1, remove = false },
+                 },
+                 rewards = {
+                      money = { type = 'bank', min = 0, max = 5000 },
+                     items = {
+                         { item = 'golden_ring', label = 'Golden Ring', min = 1, max = 4 },
+                         { item = 'silver_ring', label = 'Silver Ring', min = 1, max = 4 },
+                         { item = 'diamond_ring', label = 'Diamond Ring', min = 1, max = 2 },
+                     }
+                 },
+                 scene = {
+                     coords = vector3(1648.7893066406, 4883.515625, 41.1),
+                     rotation = vector3(0.0, 0.0, 129.0),
+                 }
+             },
+             {
+                 coords = vector3(1647.5035400391, 4882.3305664062, 42.1),
+                 requiredItems = {
+         { item = 'WEAPON_CROWBAR', label = 'Brekkjern', amount = 1, remove = false },
+                 },
+                 rewards = {
+                      money = { type = 'bank', min = 0, max = 5000 },
+                     items = {
+                         { item = 'silver_watch', label = 'Silver Watch', min = 1, max = 4 },
+                         { item = 'diamond_watch', label = 'Diamond Watch', min = 1, max = 2 },
+                     }
+                 },
+                 scene = {
+                     coords = vector3(1647.7893066406, 4883.515625, 41.1),
+                     rotation = vector3(0.0, 0.0, 129.0),
+                 }
+             },
+             {
+                 coords = vector3(1648.8819580078, 4881.87109375, 42.1),
+                 requiredItems = {
+         { item = 'WEAPON_CROWBAR', label = 'Brekkjern', amount = 1, remove = false },
+                 },
+                 rewards = {
+                      money = { type = 'bank', min = 0, max = 5000 },
+                     items = {
+                         { item = 'silver_ring', label = 'Silver Ring', min = 1, max = 4 },
+                         { item = 'silver_watch', label = 'Silver Watch', min = 1, max = 4 },
+                     }
+                 },
+                 scene = {
+                     coords = vector3(1648.8819580078, 4882.87109375, 41.1),
+                     rotation = vector3(0.0, 0.0, 129.0),
+                 }
+             },
+             {
+                 coords = vector3(1647.5963134766, 4881.6865234375, 42.1),
+                 requiredItems = {
+         { item = 'WEAPON_CROWBAR', label = 'Brekkjern', amount = 1, remove = false },
+                 },
+                 rewards = {
+                      money = { type = 'bank', min = 0, max = 5000 },
+                     items = {
+                         { item = 'diamond_ring', label = 'Diamond Ring', min = 1, max = 2 },
+                         { item = 'diamond_watch', label = 'Diamond Watch', min = 1, max = 2 },
+                     }
+                 },
+                 scene = {
+                     coords = vector3(1647.5963134766, 4882.87109375, 41.1),
+                     rotation = vector3(0.0, 0.0, 129.0),
+                 }
+             },
+             {
+                 coords = vector3(1649.9447021484, 4886.6049804688, 42.1),
+                 requiredItems = {
+         { item = 'WEAPON_CROWBAR', label = 'Brekkjern', amount = 1, remove = false },
+                 },
+                 rewards = {
+                      money = { type = 'bank', min = 0, max = 5000 },
+                     items = {
+                         { item = 'golden_ring', label = 'Golden Ring', min = 1, max = 4 },
+                         { item = 'silver_ring', label = 'Silver Ring', min = 1, max = 4 },
+                     }
+                 },
+                 scene = {
+                     coords = vector3(1649.9447021484, 4886.0, 41.1),
+                     rotation = vector3(0.0, 0.0, 129.0),
+                 }
+             },
+             {
+                 coords = vector3(1648.6596679688, 4886.4204101562, 42.1),
+                 requiredItems = {
+         { item = 'WEAPON_CROWBAR', label = 'Brekkjern', amount = 1, remove = false },
+                 },
+                 rewards = {
+                      money = { type = 'bank', min = 0, max = 5000 },
+                     items = {
+                         { item = 'golden_ring', label = 'Golden Ring', min = 1, max = 4 },
+                         { item = 'silver_ring', label = 'Silver Ring', min = 1, max = 4 },
+                     }
+                 },
+                 scene = {
+                     coords = vector3(1648.6596679688, 4886.0, 41.1),
+                     rotation = vector3(0.0, 0.0, 129.0),
+                 }
+             },
+             {
+                 coords = vector3(1645.7513427734, 4883.8974609375, 42.1),
+                 requiredItems = {
+         { item = 'WEAPON_CROWBAR', label = 'Brekkjern', amount = 1, remove = false },
+                 },
+                 rewards = {
+                      money = { type = 'bank', min = 0, max = 5000 },
+                     items = {
+                         { item = 'silver_watch', label = 'Silver Watch', min = 1, max = 4 },
+                         { item = 'diamond_watch', label = 'Diamond Watch', min = 1, max = 2 },
+                     }
+                 },
+                 scene = {
+                     coords = vector3(1645.7513427734, 4883.8974609375, 41.1),
+                     rotation = vector3(0.0, 0.0, 36.0),
+                 }
+             },
+             {
+                 coords = vector3(1646.3526611328, 4879.6577148438, 42.1),
+                 requiredItems = {
+         { item = 'WEAPON_CROWBAR', label = 'Brekkjern', amount = 1, remove = false },
+                 },
+                 rewards = {
+                      money = { type = 'bank', min = 0, max = 5000 },
+                     items = {
+                         { item = 'silver_ring', label = 'Silver Ring', min = 1, max = 4 },
+                         { item = 'silver_watch', label = 'Silver Watch', min = 1, max = 4 },
+                     }
+                 },
+                 scene = {
+                     coords = vector3(1646.96, 4879.6577148438, 42.1),
+                     rotation = vector3(0.0, 0.0, 36.0),
+                 }
+             },
+         },
+
+         lockers = {
+             {
+                 coords = vector3(1648.6381835938, 4874.7080078125, 41.630123138428),
+                 rotation = vector3(0.0, 0.0, -140.0),
+                 requiredItems = {
+                     { item = 'drill', label = 'Drill', amount = 1, remove = false },
+                 },
+                 rewards = {
+                     money = { type = 'bank', min = 2500, max = 10000 },
+                     items = {
+                          { item = 'silver_watch', label = 'Silver Watch', min = 1, max = 4 },
+                          { item = 'diamond_watch', label = 'Diamond Watch', min = 1, max = 2 },
+                     }
+                 }
+             },
+         },
+     },
+      --Loot is mostly setupped within the doors below, so it spawns when a door has been opened, in order to prevent hackers from exploiting.
+     doors = {
+         entrance = {
+             action = 'c4',
+             requiredItems = {
+                 { item = 'c4_bomb', label = 'C4 Bomb', amount = 1, remove = true },
+             },
+             scene = {  --Scene settings are required for c4
+                 coords = vector3(1653.83, 4883.62, 42.16),
+                 rotation = vector3(0.0, 0.0, 38.0),
+             }
+         },
+         insideLeft = {
+             action = 'thermite',
+             requiredItems = {
+                 { item = 'thermite_bomb', label = 'Thermite Bomb', amount = 1, remove = true },
+             },
+             scene = {  --Scene settings are required for thermite
+                 coords = vector3(1647.58, 4877.81, 42.16),
+                 rotation = vector3(0.0, 0.0, -20.0),
+             },
+             displays = {
+                 {
+                     glassCoords = vector3(1652.9228515625, 4878.9750976562, 41.050109863281), -- Coords for the glass
+                     glassHeading = 310.0,                              --Heading for the glass
+                     valuables = {                                     -- It takes a random valuable out of this list, if you always want it to be 1, just remove the others
+                         {
+                             model = 'h4_prop_h4_necklace_01a',
+                             heading = 282.83,
+                             displayRotation = vector3(1652.33, 4878.88, 42.16),
+                             rewards = {
+                                 items = {
+                                     { item = 'diamond_necklace', label = 'Diamond Necklace', min = 1, max = 1 },
+                                 }
+                             },
+                         },
+                     },
+                     requiredItems = {
+                         { item = 'glass_cutter', label = 'Glass Cutter', amount = 1, remove = false },
+                     },
+                 },
+             },
+         },
+
+     },
+     vaults = {
         vaultDoor = {
             action = 'usb',
             requiredItems = {

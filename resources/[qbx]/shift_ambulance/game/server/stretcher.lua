@@ -25,10 +25,10 @@ RegisterNetEvent('playerDropped', function()
         end
     end
     ActiveStretchers = oldStretchers
-    TriggerClientEvent('wasabi_ambulance:syncStretchers', -1, ActiveStretchers)
+    TriggerClientEvent('shift_ambulance:syncStretchers', -1, ActiveStretchers)
 end)
 
-wsb.registerCallback('wasabi_ambulance:addStretcher',
+wsb.registerCallback('shift_ambulance:addStretcher',
     function(source, cb, coords, heading, distance, netID, originalVehicleID)
         local src = source
         local id = CurrentStretcherID + 1
@@ -46,7 +46,7 @@ wsb.registerCallback('wasabi_ambulance:addStretcher',
             inVehicle = false,
         }
         ActiveStretchers[#ActiveStretchers + 1] = stretcher
-        TriggerClientEvent('wasabi_ambulance:syncStretchers', -1, ActiveStretchers)
+        TriggerClientEvent('shift_ambulance:syncStretchers', -1, ActiveStretchers)
         cb(id)
     end)
 
@@ -61,13 +61,13 @@ local function getStretcherData(id)
     return false
 end
 
-RegisterNetEvent('wasabi_ambulance:resyncStretchers', function()
+RegisterNetEvent('shift_ambulance:resyncStretchers', function()
     ActiveStretchers = {}
     local src = source
-    TriggerClientEvent('wasabi_ambulance:syncStretchers', src, {})
+    TriggerClientEvent('shift_ambulance:syncStretchers', src, {})
 end)
 
-RegisterNetEvent('wasabi_ambulance:removeStretcher', function(id)
+RegisterNetEvent('shift_ambulance:removeStretcher', function(id)
     local oldStretchers = ActiveStretchers
     if not oldStretchers and not next(oldStretchers) then return end
     for i = 1, #oldStretchers do
@@ -77,10 +77,10 @@ RegisterNetEvent('wasabi_ambulance:removeStretcher', function(id)
         end
     end
     ActiveStretchers = oldStretchers
-    TriggerClientEvent('wasabi_ambulance:removeStretcher', -1, ActiveStretchers)
+    TriggerClientEvent('shift_ambulance:removeStretcher', -1, ActiveStretchers)
 end)
 
-RegisterNetEvent('wasabi_ambulance:setStretcherStatus', function(id, status, value, success)
+RegisterNetEvent('shift_ambulance:setStretcherStatus', function(id, status, value, success)
     local src = source
     local oldStretchers = ActiveStretchers
     if not oldStretchers or not next(oldStretchers) then if success then success(false) end return end
@@ -88,19 +88,19 @@ RegisterNetEvent('wasabi_ambulance:setStretcherStatus', function(id, status, val
         if oldStretchers[i].id == id then
             oldStretchers[i][status] = (value and src) or false
             if status == 'occupied' and value then
-                TriggerClientEvent('wasabi_ambulance:setLocalStretcherStatus', src, false, oldStretchers[i].netID)
+                TriggerClientEvent('shift_ambulance:setLocalStretcherStatus', src, false, oldStretchers[i].netID)
             elseif status == 'moving' and value then
-                TriggerClientEvent('wasabi_ambulance:setLocalStretcherStatus', src, oldStretchers[i].netID, false)
+                TriggerClientEvent('shift_ambulance:setLocalStretcherStatus', src, oldStretchers[i].netID, false)
             end
         end
     end
     ActiveStretchers = oldStretchers
 
-    TriggerClientEvent('wasabi_ambulance:syncStretchers', -1, ActiveStretchers)
+    TriggerClientEvent('shift_ambulance:syncStretchers', -1, ActiveStretchers)
     if success then success(true) end
 end)
 
-RegisterNetEvent('wasabi_ambulance:updateStretcherStatuses', function(id, tbl)
+RegisterNetEvent('shift_ambulance:updateStretcherStatuses', function(id, tbl)
     local src = source
     if not id or not tbl or not next(tbl) then return end
     local oldStretchers = ActiveStretchers
@@ -110,53 +110,53 @@ RegisterNetEvent('wasabi_ambulance:updateStretcherStatuses', function(id, tbl)
             for status, value in pairs(tbl) do
                 oldStretchers[i][status] = value
                 if status == 'occupied' and value then
-                    TriggerClientEvent('wasabi_ambulance:setLocalStretcherStatus', src, false, oldStretchers[i].netID)
+                    TriggerClientEvent('shift_ambulance:setLocalStretcherStatus', src, false, oldStretchers[i].netID)
                 elseif status == 'occupied' and not value and ActiveStretchers[i].occupied then
-                    TriggerClientEvent('wasabi_ambulance:setLocalStretcherStatus', ActiveStretchers[i].occupied,
+                    TriggerClientEvent('shift_ambulance:setLocalStretcherStatus', ActiveStretchers[i].occupied,
                         oldStretchers[i].netID, false)
                 elseif status == 'moving' and value then
-                    TriggerClientEvent('wasabi_ambulance:setLocalStretcherStatus', src, oldStretchers[i].netID, false)
+                    TriggerClientEvent('shift_ambulance:setLocalStretcherStatus', src, oldStretchers[i].netID, false)
                 elseif status == 'moving' and not value and ActiveStretchers[i].moving then
-                    TriggerClientEvent('wasabi_ambulance:setLocalStretcherStatus', ActiveStretchers[i].moving, false,
+                    TriggerClientEvent('shift_ambulance:setLocalStretcherStatus', ActiveStretchers[i].moving, false,
                         oldStretchers[i].netID)
                 end
             end
         end
     end
     ActiveStretchers = oldStretchers
-    TriggerClientEvent('wasabi_ambulance:syncStretchers', -1, ActiveStretchers)
+    TriggerClientEvent('shift_ambulance:syncStretchers', -1, ActiveStretchers)
 end)
 
-RegisterNetEvent('wasabi_ambulance:placePlayerOnStretcher', function(id, targetID)
+RegisterNetEvent('shift_ambulance:placePlayerOnStretcher', function(id, targetID)
     local oldStretchers = ActiveStretchers
     if not oldStretchers or not next(oldStretchers) then return end
     for i = 1, #oldStretchers do
         if oldStretchers[i].id == id then
             oldStretchers[i].occupied = targetID
-            TriggerClientEvent('wasabi_ambulance:setLocalStretcherStatus', targetID, false, oldStretchers[i].netID)
+            TriggerClientEvent('shift_ambulance:setLocalStretcherStatus', targetID, false, oldStretchers[i].netID)
         end
     end
     ActiveStretchers = oldStretchers
-    TriggerClientEvent('wasabi_ambulance:syncStretchers', -1, ActiveStretchers)
+    TriggerClientEvent('shift_ambulance:syncStretchers', -1, ActiveStretchers)
 end)
 
-RegisterNetEvent('wasabi_ambulance:removePlayerFromStretcher', function(id, targetID)
+RegisterNetEvent('shift_ambulance:removePlayerFromStretcher', function(id, targetID)
     local oldStretchers = ActiveStretchers
     if not oldStretchers or not next(oldStretchers) then return end
     for i = 1, #oldStretchers do
         if oldStretchers[i].id == id then
             oldStretchers[i].occupied = false
-            TriggerClientEvent('wasabi_ambulance:setLocalStretcherStatus', targetID, false, false)
+            TriggerClientEvent('shift_ambulance:setLocalStretcherStatus', targetID, false, false)
         end
     end
     ActiveStretchers = oldStretchers
-    TriggerClientEvent('wasabi_ambulance:syncStretchers', -1, ActiveStretchers)
+    TriggerClientEvent('shift_ambulance:syncStretchers', -1, ActiveStretchers)
 end)
 
 
-RegisterNetEvent('wasabi_ambulance:placeStretcherInVehicle', function(id, vehicleNetID)
+RegisterNetEvent('shift_ambulance:placeStretcherInVehicle', function(id, vehicleNetID)
     local src = source
     local stretcherData = getStretcherData(id)
     if not stretcherData or not stretcherData.occupied then return end
-    TriggerClientEvent('wasabi_ambulance:placeStretcherInVehicle', stretcherData.occupied, id, vehicleNetID)
+    TriggerClientEvent('shift_ambulance:placeStretcherInVehicle', stretcherData.occupied, id, vehicleNetID)
 end)

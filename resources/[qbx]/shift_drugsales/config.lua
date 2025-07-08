@@ -89,26 +89,26 @@ Config.RestrictedZones = {
 
 -- SellZones will only if [Config.SellAnywhere = false]
 Config.SellZones = { -- Sell zones and their drugs
-    ['groove'] = {
-        points = {
-            vec3(251.0, -1860.0, 27.0),
-            vec3(139.0, -1997.0, 27.0),
-            vec3(132.0, -2025.0, 27.0),
-            vec3(91.0, -2023.0, 27.0),
-            vec3(-151.0, -1788.0, 27.0),
-            vec3(-110.0, -1751.0, 27.0),
-            vec3(42.0, -1688.0, 27.0),
-            vec3(60.0, -1699.0, 27.0),
-        },
-        thickness = 60.0,
-        randomSellAmount = { min = 1, max = 6 },
-        items = {
-            { item = 'meth_bag',    price = math.random(1200, 4200) },
-            { item = 'coke_bag', price = math.random(1000, 4000) },
-            { item = 'weed_bag',         price = math.random(1400, 3700) },
-            { item = 'heroin_bag',         price = math.random(2000, 4600) },
-        }
-    },
+    -- ['groove'] = {
+    --     points = {
+    --         vec3(251.0, -1860.0, 27.0),
+    --         vec3(139.0, -1997.0, 27.0),
+    --         vec3(132.0, -2025.0, 27.0),
+    --         vec3(91.0, -2023.0, 27.0),
+    --         vec3(-151.0, -1788.0, 27.0),
+    --         vec3(-110.0, -1751.0, 27.0),
+    --         vec3(42.0, -1688.0, 27.0),
+    --         vec3(60.0, -1699.0, 27.0),
+    --     },
+    --     thickness = 60.0,
+    --     randomSellAmount = { min = 1, max = 6 },
+    --     items = {
+    --         { item = 'meth_bag',    price = math.random(1200, 4200) },
+    --         { item = 'coke_bag', price = math.random(1000, 4000) },
+    --         { item = 'weed_bag',         price = math.random(1400, 3700) },
+    --         { item = 'heroin_bag',         price = math.random(2000, 4600) },
+    --     }
+    -- },
     ['vinewood'] = {
         points = {
             vec3(-663.80639648438, 114.2766418457, 97.0),

@@ -1,10 +1,10 @@
 Config = {}
 
 Config.Debug = false
-Config.RequireItems = false -- Enable the items requirements and usage
+Config.RequireItems = true -- Enable the items requirements and usage
 Config.KitchenSpecificJobs = true -- Enable kitchen specific job requirements (if you dont have kitchen specific jobs you can disable this to improve performance)
 Config.CheckItems = true -- Check if items are available in your inventory (do not disable if you do not know what you are doing)
-Config.FirePropagateToPlayers = false -- Fire will propagate to all players (also causing fire damage)
+Config.FirePropagateToPlayers = true -- Fire will propagate to all players (also causing fire damage)
 
 Config.Recovery = true -- When a player with a pickup in hand left the server, the server will try to retrieve the pickup and reposition it where it was taken, if that slot is not empty it will be cleared.
 
@@ -18,11 +18,11 @@ Config.Language = "en"
 
 -- Uncomment only if you want to ovverride the default translations provided by localazy
 Config.Translations = {
-    --["error_no_space"] = "~r~You dont have enough space in your inventory",
-    --["error_hamburger_layers"] = "~r~You can't add more layers to this hamburger",
-
-    --["pizza_pizzabox_interactions"] = "~INPUT_PICKUP~ Slice the pizza\n~INPUT_JUMP~ Open/close the pizza box\n\n~INPUT_CELLPHONE_CANCEL~ Put away the pizza",
-    --["pizza_pizza_station"] = "~y~ %d~w~/30 Toppings\n\n~INPUT_WEAPON_WHEEL_PREV~~INPUT_WEAPON_WHEEL_NEXT~ Rotate topping\n~INPUT_VEH_MELEE_LEFT~ Add selected topping\n~INPUT_MAP_POI~ Remove closest topping\n\n~INPUT_CELLPHONE_CANCEL~ Exit"
+    ["error_no_space"] = "~r~Du har ikke nok plass i inventaret ditt",
+    ["error_hamburger_layers"] = "~r~Du kan ikke legge til flere lag i denne hamburgeren",
+    
+    ["pizza_pizzabox_interactions"] = "~INPUT_PICKUP~ Skjær pizzaen\n~INPUT_JUMP~ Åpne/lukk pizzaboksen\n\n~INPUT_CELLPHONE_CANCEL~ Legg bort pizzaen",
+    ["pizza_pizza_station"] = "~y~ %d~w~/30 Toppinger\n\n~INPUT_WEAPON_WHEEL_PREV~~INPUT_WEAPON_WHEEL_NEXT~ Roter topping\n~INPUT_VEH_MELEE_LEFT~ Legg til valgt topping\n~INPUT_MAP_POI~ Fjern nærme_
 }
 
 -- Used only if Config.RequireItems = true

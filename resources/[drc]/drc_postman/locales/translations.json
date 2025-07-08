@@ -1,0 +1,36 @@
+{
+    "en": {
+      "start_postman_job": "Start post-jobb",
+      "you_have_job_already": "Du har allerede en jobb!",
+      "place_is_occupied": "Plassen der bilen spawner er opptatt",
+      "taking_package": "Henter pakke fra postkasse",
+      "you_have_searched_already": "Du har allerede sjekket denne!",
+      "you_have_package_in_hands": "Du har allerede en pakke i hånda!",
+      "insert_package": "Sett inn pakke",
+      "you_dont_have_package": "Du har ingen pakke",
+      "you_have_packages": "Du har pakker",
+      "take_package": "Ta pakke",
+      "deliver_package": "Lever pakke",
+      "delivery_complete": "Levering fullført!",
+      "what_next": "Du har levert alle pakkene. Hva vil du gjøre nå?",
+      "start_job": "Start jobben igjen",
+      "end_job": "Avslutt jobben",
+      "no_package_for_client": "Du har ingen pakke å levere!",
+      "distance": "Avstand til levering: %.2f meter.",
+      "taking_package_out": "Tar ut pakke",
+      "bad_location": "Du er på feil sted",
+      "package_list": "Pakkeliste",
+      "gather_all": "Samle pakkene fra postkassene!",
+      "check_mail": "Sjekk pakke.",
+      "now_deliver_packages": "Nå må du levere pakkene til kundene.",
+      "inserting_package": "Setter inn pakke",
+      "giving_package": "Leverer pakke",
+      "return_vehicle": "Lever kjøretøyet",
+      "return_vehicle_blip": "Lever kjøretøy",
+      "delivery_blip": "Start post-jobb",
+      "vehicle_taken": "Kjøretøyet er levert!",
+      "too_damaged": "Denne pakken er for skadet til å leveres!",
+      "health_package": "Tilstand: %d%%."
+    }
+  }
+  

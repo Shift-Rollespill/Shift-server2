@@ -25,7 +25,7 @@ CreateThread(function()
         wsb.target.model({ Config.BagProp }, {
             options = {
                 {
-                    event = 'wasabi_ambulance:pickupBag',
+                    event = 'shift_ambulance:pickupBag',
                     icon = 'fas fa-hand-paper',
                     label = Strings.pickup_bag_target,
                     distance = 1.5,
@@ -37,7 +37,7 @@ CreateThread(function()
                     end
                 },
                 {
-                    event = 'wasabi_ambulance:interactBag',
+                    event = 'shift_ambulance:interactBag',
                     icon = 'fas fa-briefcase',
                     label = Strings.interact_bag_target,
                     distance = 1.5,
@@ -55,7 +55,7 @@ CreateThread(function()
         wsb.target.player({
             options = {
                 {
-                    event = 'wasabi_ambulance:diagnosePlayer',
+                    event = 'shift_ambulance:diagnosePlayer',
                     icon = 'fas fa-stethoscope',
                     label = Strings.diagnose_patient,
                     job = Config.ambulanceJob or JobArrayToTarget(),
@@ -66,7 +66,7 @@ CreateThread(function()
                     groups = Config.ambulanceJob or JobArrayToTarget()
                 },
                 {
-                    event = 'wasabi_ambulance:reviveTarget',
+                    event = 'shift_ambulance:reviveTarget',
                     icon = 'fas fa-medkit',
                     label = Strings.revive_patient,
                     canInteract = function()
@@ -77,7 +77,7 @@ CreateThread(function()
                     groups = Config.ambulanceJob or JobArrayToTarget()
                 },
                 {
-                    event = 'wasabi_ambulance:healTarget',
+                    event = 'shift_ambulance:healTarget',
                     icon = 'fas fa-bandage',
                     label = Strings.heal_patient,
                     canInteract = function()
@@ -88,7 +88,7 @@ CreateThread(function()
                     groups = Config.ambulanceJob or JobArrayToTarget()
                 },
                 {
-                    event = 'wasabi_ambulance:useSedative',
+                    event = 'shift_ambulance:useSedative',
                     icon = 'fas fa-syringe',
                     label = Strings.sedate_patient,
                     canInteract = function()
@@ -105,7 +105,7 @@ CreateThread(function()
         wsb.target.vehicle({
             options = {
                 --[[                {
-                    event = 'wasabi_ambulance:enterBackVehicle',
+                    event = 'shift_ambulance:enterBackVehicle',
                     icon = 'fas fa-car',
                     label = Strings.enter_vehicle_back,
                     canInteract = function(entity)
@@ -117,7 +117,7 @@ CreateThread(function()
                     groups = Config.ambulanceJob
                 },]] -- Lame
                 {
-                    event = 'wasabi_ambulance:toggleStretcher',
+                    event = 'shift_ambulance:toggleStretcher',
                     icon = 'fas fa-car',
                     label = Strings.toggle_stretcher,
                     canInteract = function(entity)
@@ -131,7 +131,7 @@ CreateThread(function()
                     groups = Config.ambulanceJob or JobArrayToTarget()
                 },
                 {
-                    event = 'wasabi_ambulance:stretcherInVehicle',
+                    event = 'shift_ambulance:stretcherInVehicle',
                     icon = 'fas fa-car',
                     label = Strings.stretcher_in_vehicle,
                     canInteract = function(entity)
@@ -147,7 +147,7 @@ CreateThread(function()
                     groups = Config.ambulanceJob or JobArrayToTarget()
                 },
                 {
-                    event = 'wasabi_ambulance:removeDeadFromVehicle',
+                    event = 'shift_ambulance:removeDeadFromVehicle',
                     icon = 'fas fa-car',
                     label = Strings.remove_dead_target,
                     canInteract = function(entity)
@@ -157,7 +157,7 @@ CreateThread(function()
                     end
                 },
                 {
-                    event = 'wasabi_ambulance:placeInVehicle',
+                    event = 'shift_ambulance:placeInVehicle',
                     icon = 'fas fa-car',
                     label = Strings.place_patient,
                     canInteract = function(entity)
@@ -184,7 +184,7 @@ end)
 AddEventHandler('onResourceStart', function(resourceName)
     if GetCurrentResourceName() ~= resourceName or not wsb or not wsb.playerLoaded then return end
     if Config.UseRadialMenu then AddRadialItems() end
-    TriggerServerEvent('wasabi_ambulance:requestSync', true)
+    TriggerServerEvent('shift_ambulance:requestSync', true)
 end)
 
 AddEventHandler('onClientMapStart', function()
@@ -200,7 +200,7 @@ wsb.onCache('ped', function(ped)
     SetHealthDefaults()
 end)
 
-RegisterNetEvent('wasabi_ambulance:setEMSOnline', function(ems)
+RegisterNetEvent('shift_ambulance:setEMSOnline', function(ems)
     EMSAvailable = ems
     SendNUIMessage({
         action = 'updateEmsOnline',
@@ -226,7 +226,7 @@ RegisterNetEvent('wasabi_bridge:playerLoaded', function()
                     dead = wsb.playerData.metadata["inlaststand"] or false
                 end
             elseif wsb.framework == 'esx' then
-                dead = wsb.awaitServerCallback('wasabi_ambulance:checkDeath')
+                dead = wsb.awaitServerCallback('shift_ambulance:checkDeath')
             end
             if dead then
                 Wait(Config.CombatLogCheckWait or 3000)
@@ -236,7 +236,7 @@ RegisterNetEvent('wasabi_bridge:playerLoaded', function()
                         Config.AntiCombatLog.notification.desc, 'error', 'skull-crossbones')
                 end
             else
-                local previousVitals = wsb.awaitServerCallback('wasabi_ambulance:checkPreviousVitals')
+                local previousVitals = wsb.awaitServerCallback('shift_ambulance:checkPreviousVitals')
                 if previousVitals then
                     Wait(3000)
                     if previousVitals.health then
@@ -244,24 +244,24 @@ RegisterNetEvent('wasabi_bridge:playerLoaded', function()
                     end
                     if previousVitals.injuries and next(previousVitals.injuries) then
                         PlayerInjury = previousVitals.injuries
-                        TriggerServerEvent('wasabi_ambulance:injurySync', PlayerInjury)
+                        TriggerServerEvent('shift_ambulance:injurySync', PlayerInjury)
                     end
                 end
             end
         end)
     elseif wsb.framework == 'qb' then
         if wsb.playerData.metadata["isdead"] or wsb.playerData.metadata["inlaststand"] then
-            TriggerServerEvent('wasabi_ambulance:setDeathStatus', false, false)
+            TriggerServerEvent('shift_ambulance:setDeathStatus', false, false)
             wsb.playerData.metadata["isdead"] = false
             wsb.playerData.metadata["inlaststand"] = false
         end
     end
     Wait(3000)
-    TriggerServerEvent('wasabi_ambulance:requestSync')
+    TriggerServerEvent('shift_ambulance:requestSync')
 end)
 
 RegisterNetEvent('wasabi_bridge:setJob', function(job)
-    TriggerServerEvent('wasabi_ambulance:requestSync')
+    TriggerServerEvent('shift_ambulance:requestSync')
     Authorized = false
     if Config?.policeCanTreat?.enabled then
         if wsb.hasGroup(Config.policeCanTreat.jobs) then
@@ -364,7 +364,7 @@ AddEventHandler('wasabi_bridge:onPlayerSpawn', function(noAnim)
         RemoveAnimDict('get_up@directional@movement@from_knees@action')
     end
     HideDeathNui()
-    TriggerServerEvent('wasabi_ambulance:setDeathStatus', false, true)
+    TriggerServerEvent('shift_ambulance:setDeathStatus', false, true)
 end)
 
 -- Death Event
@@ -385,7 +385,7 @@ AddEventHandler('wasabi_bridge:onPlayerDeath', function(data)
             local serverID = GetPlayerServerId(PlayerId())
             if stretcherID and serverID then
                 Wait(100)
-                TriggerServerEvent('wasabi_ambulance:placePlayerOnStretcher', stretcherID, serverID)
+                TriggerServerEvent('shift_ambulance:placePlayerOnStretcher', stretcherID, serverID)
             end
         end)
     end
@@ -470,9 +470,9 @@ AddEventHandler('wasabi_bridge:onPlayerDeath', function(data)
             deathCause = 'unknown'
         end
         if deathCause == 'suicide' or deathCause == 'unknown' then
-            TriggerServerEvent('wasabi_ambulance:logDeath', dCause, nil)
+            TriggerServerEvent('shift_ambulance:logDeath', dCause, nil)
         elseif killer then
-            TriggerServerEvent('wasabi_ambulance:logDeath', dCause, GetPlayerServerId(killer))
+            TriggerServerEvent('shift_ambulance:logDeath', dCause, GetPlayerServerId(killer))
         end
     end
     if Config.MythicHospital then
@@ -483,7 +483,7 @@ AddEventHandler('wasabi_bridge:onPlayerDeath', function(data)
         injury = deathInjury or Strings.unknown,
         location = originalLocation
     }
-    TriggerServerEvent('wasabi_ambulance:injurySync', injuryData)
+    TriggerServerEvent('shift_ambulance:injurySync', injuryData)
     if not Config.DisableHeadShotKill and Config.LastStand and not isDead and injuryData.injury == 'shot' and injuryData.location == 'head' then
         OnPlayerDeath(false)
         return
@@ -496,7 +496,7 @@ AddEventHandler('wasabi_bridge:onPlayerDeath', function(data)
 end)
 
 -- Live injury
-RegisterNetEvent('wasabi_ambulance:syncInjury', function(data, notify)
+RegisterNetEvent('shift_ambulance:syncInjury', function(data, notify)
     PlayerInjury = data
     if not notify then return end
     if #PlayerInjury < 1 then
@@ -544,7 +544,7 @@ if Config.EnableLiveInjury then
     end)]]
 
     function GetIdentifier()
-        local identifier = wsb.awaitServerCallback('wasabi_ambulance:getIdentifier')
+        local identifier = wsb.awaitServerCallback('shift_ambulance:getIdentifier')
         return identifier or false
     end
 
@@ -583,8 +583,8 @@ if Config.EnableLiveInjury then
                 currentDrugEffect = false
                 isDead = false
                 PlayerInjury = {}
-                TriggerServerEvent('wasabi_ambulance:injurySync', false)
-                TriggerServerEvent('wasabi_ambulance:setDeathStatus', false, false, true)
+                TriggerServerEvent('shift_ambulance:injurySync', false)
+                TriggerServerEvent('shift_ambulance:setDeathStatus', false, false, true)
             elseif wsb.playerLoaded and not playerIsLoaded then
                 playerIsLoaded = true
                 local identifier = GetIdentifier()
@@ -594,7 +594,7 @@ if Config.EnableLiveInjury then
                     end
                     if loggedInjury[identifier] and next(loggedInjury[identifier]) then
                         PlayerInjury = loggedInjury[identifier]
-                        TriggerServerEvent('wasabi_ambulance:injurySync', PlayerInjury)
+                        TriggerServerEvent('shift_ambulance:injurySync', PlayerInjury)
                     end
                 end
             end
@@ -780,7 +780,7 @@ if Config.EnableLiveInjury then
                     GameShake = nil
                     Wait(2000)
                 elseif InjuryRunning then
-                    TriggerServerEvent('wasabi_ambulance:injurySync', false)
+                    TriggerServerEvent('shift_ambulance:injurySync', false)
                     InjuryRunning = false
                     Wait(2000)
                 elseif limping then
@@ -799,8 +799,8 @@ end
 
 -- Pain Killers
 if Config.EnablePainPills then
-    RegisterNetEvent('wasabi_ambulance:intakePills', function(item, data)
-        if wsb.awaitServerCallback('wasabi_ambulance:removeItem', item) then
+    RegisterNetEvent('shift_ambulance:intakePills', function(item, data)
+        if wsb.awaitServerCallback('shift_ambulance:removeItem', item) then
             PlayTakePillAnimation()
             DrugIntake[#DrugIntake + 1] = {
                 item = item,
@@ -853,7 +853,7 @@ if Config.EnablePainPills then
 end
 
 
-AddEventHandler('wasabi_ambulance:toggleDuty', function()
+AddEventHandler('shift_ambulance:toggleDuty', function()
     local job, grade = wsb.hasGroup(Config.ambulanceJobs or Config.ambulanceJob)
     if not job then
         if wsb.framework == 'esx' then
@@ -872,16 +872,16 @@ AddEventHandler('wasabi_ambulance:toggleDuty', function()
     if wsb.framework == 'qb' then
         wsb.playerData.job.onduty = not wsb.playerData.job.onduty
     end
-    TriggerServerEvent('wasabi_ambulance:svToggleDuty', false)
+    TriggerServerEvent('shift_ambulance:svToggleDuty', false)
 end)
 
-AddEventHandler('wasabi_ambulance:accessStash', function()
+AddEventHandler('shift_ambulance:accessStash', function()
     if not wsb.framework == 'qb' then return end
     TriggerServerEvent('inventory:server:OpenInventory', 'stash', 'ambulance_' .. wsb.playerData.citizenid)
     TriggerEvent('inventory:client:SetCurrentStash', 'ambulance_' .. wsb.playerData.citizenid)
 end)
 
-AddEventHandler('wasabi_ambulance:enterBackVehicle', function()
+AddEventHandler('shift_ambulance:enterBackVehicle', function()
     local coords = GetEntityCoords(wsb.cache.ped)
     local vehicle = wsb.getClosestVehicle(vector3(coords.x, coords.y, coords.z), 7.0, false)
     if not vehicle or not DoesEntityExist(vehicle) then return end
@@ -927,7 +927,7 @@ CreateThread(function()
                         distance = 2.0,
                         options = {
                             {
-                                event = 'wasabi_ambulance:toggleDuty',
+                                event = 'shift_ambulance:toggleDuty',
                                 icon = 'fa-solid fa-business-time',
                                 label = v.clockInAndOut.target.label,
                                 groups = Config.ambulanceJob or JobArrayToTarget()
@@ -968,7 +968,7 @@ CreateThread(function()
                                 end
                                 sleep = 0
                                 if IsControlJustReleased(0, 38) then
-                                    TriggerServerEvent('wasabi_ambulance:svToggleDuty', k)
+                                    TriggerServerEvent('shift_ambulance:svToggleDuty', k)
                                 end
                             elseif textUI then
                                 wsb.hideTextUI()
@@ -996,7 +996,7 @@ CreateThread(function()
                         distance = 2.0,
                         options = {
                             {
-                                event = 'wasabi_ambulance:personalLocker',
+                                event = 'shift_ambulance:personalLocker',
                                 icon = 'fa-solid fa-archive',
                                 label = v.PersonalLocker.target.label,
                                 job = Config.ambulanceJob or JobArrayToTarget(),
@@ -1061,7 +1061,7 @@ CreateThread(function()
                         options = {
                             {
                                 name = k .. 'ems_boss',
-                                event = 'wasabi_ambulance:openBossMenu',
+                                event = 'shift_ambulance:openBossMenu',
                                 icon = 'fa-solid fa-suitcase-medical',
                                 distance = 2.0,
                                 label = v.BossMenu.Target.label,
@@ -1114,7 +1114,7 @@ CreateThread(function()
                         options = {
                             {
                                 name = k .. 'ems_checkin',
-                                event = 'wasabi_ambulance:attemptCheckin',
+                                event = 'shift_ambulance:attemptCheckin',
                                 icon = 'fa-solid fa-suitcase-medical',
                                 distance = v.CheckIn.Target.distance,
                                 label = v.CheckIn.Target.label,
@@ -1156,7 +1156,7 @@ CreateThread(function()
                                 checkInTimer = GetGameTimer()
                                 textUI = nil
                                 wsb.hideTextUI()
-                                TriggerServerEvent('wasabi_ambulance:tryRevive', k)
+                                TriggerServerEvent('shift_ambulance:tryRevive', k)
                             else
                                 TriggerEvent('wasabi_bridge:notify', Strings.checkin_cooldown,
                                     Strings.checkin_cooldown_desc, 'error')
@@ -1225,7 +1225,7 @@ CreateThread(function()
                             job = Config.ambulanceJob or JobArrayToTarget(),
                             groups = Config.ambulanceJob or JobArrayToTarget(),
                             distance = 1.5,
-                            event = 'wasabi_ambulance:medicalSuppliesMenu',
+                            event = 'shift_ambulance:medicalSuppliesMenu',
                             icon = 'fa-solid fa-suitcase-medical',
                             label = Strings.request_supplies_target,
                             hospital = k
@@ -1388,7 +1388,7 @@ if Config.EnableStandaloneCheckIns then
                         options = {
                             {
                                 name = 'standalone_checkin_' .. id,
-                                event = 'wasabi_ambulance:attemptCheckin',
+                                event = 'shift_ambulance:attemptCheckin',
                                 icon = 'fa-solid fa-suitcase-medical',
                                 distance = checkInSpots.Target.distance,
                                 label = checkInSpots.Target.label,
@@ -1431,7 +1431,7 @@ if Config.EnableStandaloneCheckIns then
                                 standaloneCheckInTimer = GetGameTimer()
                                 textUI = nil
                                 wsb.hideTextUI()
-                                TriggerServerEvent('wasabi_ambulance:tryStandaloneRevive', id)
+                                TriggerServerEvent('shift_ambulance:tryStandaloneRevive', id)
                             else
                                 TriggerEvent('wasabi_bridge:notify', Strings.checkin_cooldown,
                                     Strings.checkin_cooldown_desc, 'error')
@@ -1455,10 +1455,10 @@ if Config.EnableStandaloneCheckIns then
     end)
 end
 
-RegisterNetEvent('wasabi_ambulance:useBandage', function()
-    local HasItem = wsb.awaitServerCallback('wasabi_ambulance:itemCheck', Config.Bandages.item)
+RegisterNetEvent('shift_ambulance:useBandage', function()
+    local HasItem = wsb.awaitServerCallback('shift_ambulance:itemCheck', Config.Bandages.item)
     if not HasItem or HasItem < 1 then return end
-    TriggerServerEvent('wasabi_ambulance:useBandage', wsb.cache.serverId)
+    TriggerServerEvent('shift_ambulance:useBandage', wsb.cache.serverId)
     local progressUI
     if Config.ProgressCircle then progressUI = 'progressCircle' else progressUI = 'progressBar' end
 
@@ -1493,7 +1493,7 @@ RegisterNetEvent('wasabi_ambulance:useBandage', function()
     end
 end)
 
-RegisterNetEvent('wasabi_ambulance:syncRequests', function(_plyRequests, quiet)
+RegisterNetEvent('shift_ambulance:syncRequests', function(_plyRequests, quiet)
     local hasJob, _grade = wsb.hasGroup(Config.ambulanceJobs or Config.ambulanceJob)
     if wsb.framework == 'qb' then
         if not wsb.isOnDuty() then hasJob = nil end
@@ -1507,26 +1507,26 @@ RegisterNetEvent('wasabi_ambulance:syncRequests', function(_plyRequests, quiet)
     end
 end)
 
-RegisterNetEvent('wasabi_ambulance:weaponRemove', function()
+RegisterNetEvent('shift_ambulance:weaponRemove', function()
     RemoveAllPedWeapons(wsb.cache.ped, true)
 end)
 
 if wsb.framework == 'esx' then
     RegisterNetEvent('esx_ambulancejob:revive', function()
-        TriggerEvent('wasabi_ambulance:revive') -- ESX Compatibility
+        TriggerEvent('shift_ambulance:revive') -- ESX Compatibility
     end)
 end
 
-RegisterNetEvent('wasabi_ambulance:revivePlayer', function(serverdata)
+RegisterNetEvent('shift_ambulance:revivePlayer', function(serverdata)
     local playerId = PlayerId()
     if isDead then
         local injury = serverdata
         HideDeathNui()
-        TriggerEvent('wasabi_ambulance:customInjuryClear')
+        TriggerEvent('shift_ambulance:customInjuryClear')
         SetEntityInvincible(wsb.cache.ped, false)
         if GetPlayerInvincible(playerId) then SetPlayerInvincible(playerId, false) end
 
-        TriggerServerEvent('wasabi_ambulance:setDeathStatus', false, true)
+        TriggerServerEvent('shift_ambulance:setDeathStatus', false, true)
         DrugIntake = {}
         ClearDrugEffects(PlayerPedId())
         isDead = false
@@ -1573,15 +1573,15 @@ RegisterNetEvent('wasabi_ambulance:revivePlayer', function(serverdata)
 end)
 
 
-RegisterNetEvent('wasabi_ambulance:revive', function(noAnim)
-    TriggerEvent('wasabi_ambulance:customInjuryClear')
+RegisterNetEvent('shift_ambulance:revive', function(noAnim)
+    TriggerEvent('shift_ambulance:customInjuryClear')
     SetEntityInvincible(wsb.cache.ped, false)
     local playerId = PlayerId()
     if GetPlayerInvincible(playerId) then SetPlayerInvincible(playerId, false) end
 
-    TriggerServerEvent('wasabi_ambulance:injurySync', false)
+    TriggerServerEvent('shift_ambulance:injurySync', false)
     HideDeathNui()
-    TriggerServerEvent('wasabi_ambulance:setDeathStatus', false, true)
+    TriggerServerEvent('shift_ambulance:setDeathStatus', false, true)
     DrugIntake = {}
     nodOutRunning = false
     currentDrugEffect = false
@@ -1630,7 +1630,7 @@ RegisterNetEvent('wasabi_ambulance:revive', function(noAnim)
     ClearPedTasks(wsb.cache.ped)
 end)
 
-RegisterNetEvent('wasabi_ambulance:heal', function(full, quiet)
+RegisterNetEvent('shift_ambulance:heal', function(full, quiet)
     local ped = wsb.cache.ped
     local maxHealth = 200
     if not full then
@@ -1658,11 +1658,11 @@ RegisterNetEvent('wasabi_ambulance:heal', function(full, quiet)
                 injury.data.bleed = 0
             end
         end
-        TriggerServerEvent('wasabi_ambulance:injurySync', PlayerInjury)
+        TriggerServerEvent('shift_ambulance:injurySync', PlayerInjury)
     end
 end)
 
-RegisterNetEvent('wasabi_ambulance:sedate', function()
+RegisterNetEvent('shift_ambulance:sedate', function()
     local ped = wsb.cache.ped
     TriggerEvent('wasabi_bridge:notify', Strings.assistance_title, Strings.assistance_desc, 'success', 'syringe')
     ClearPedTasks(ped)
@@ -1677,7 +1677,7 @@ RegisterNetEvent('wasabi_ambulance:sedate', function()
     RemoveAnimDict(Config.DeathAnimation.anim)
 end)
 
-RegisterNetEvent('wasabi_ambulance:intoVehicle', function()
+RegisterNetEvent('shift_ambulance:intoVehicle', function()
     local ped = wsb.cache.ped
     local coords = GetEntityCoords(ped)
     if IsPedInAnyVehicle(ped, false) and not OccupyingStretcher then
@@ -1702,28 +1702,28 @@ RegisterNetEvent('wasabi_ambulance:intoVehicle', function()
     end
 end)
 
-RegisterNetEvent('wasabi_ambulance:syncObj', function(netObj)
+RegisterNetEvent('shift_ambulance:syncObj', function(netObj)
     local obj = NetToObj(netObj)
     deleteObj(obj)
 end)
 
-RegisterNetEvent('wasabi_ambulance:useSedative', function()
+RegisterNetEvent('shift_ambulance:useSedative', function()
     useSedative()
 end)
 
-RegisterNetEvent('wasabi_ambulance:useMedbag', function()
+RegisterNetEvent('shift_ambulance:useMedbag', function()
     useMedbag()
 end)
 
-RegisterNetEvent('wasabi_ambulance:treatPatient', function(injury)
+RegisterNetEvent('shift_ambulance:treatPatient', function(injury)
     treatPatient(injury)
 end)
 
-AddEventHandler('wasabi_ambulance:buyItem', function(data)
-    TriggerServerEvent('wasabi_ambulance:restock', data)
+AddEventHandler('shift_ambulance:buyItem', function(data)
+    TriggerServerEvent('shift_ambulance:restock', data)
 end)
 
-AddEventHandler('wasabi_ambulance:placeInVehicle', function()
+AddEventHandler('shift_ambulance:placeInVehicle', function()
     if not targetedVehicle or not DoesEntityExist(targetedVehicle) then return end
     local coords = GetEntityCoords(wsb.cache.ped)
     local closestPlayer = wsb.getClosestPlayer(vec3(coords.x, coords.y, coords.z), 3.0)
@@ -1733,15 +1733,15 @@ AddEventHandler('wasabi_ambulance:placeInVehicle', function()
     end
     local targetId = GetPlayerServerId(closestPlayer)
     if IsPlayerUsingStretcher(targetId) then return end
-    TriggerServerEvent('wasabi_ambulance:putInVehicle', targetId)
+    TriggerServerEvent('shift_ambulance:putInVehicle', targetId)
 end)
 
-AddEventHandler('wasabi_ambulance:openBossMenu', function()
+AddEventHandler('shift_ambulance:openBossMenu', function()
     wsb.openBossMenu()
 end)
 
 local checkInTimer = GetGameTimer()
-AddEventHandler('wasabi_ambulance:attemptCheckin', function(data)
+AddEventHandler('shift_ambulance:attemptCheckin', function(data)
     if not data.hospital then return end
     local cooldown = 3000
     if data.hospital == 'standalone' then
@@ -1751,7 +1751,7 @@ AddEventHandler('wasabi_ambulance:attemptCheckin', function(data)
         end
         if GetGameTimer() - checkInTimer > cooldown then
             checkInTimer = GetGameTimer()
-            TriggerServerEvent('wasabi_ambulance:tryStandaloneRevive', data.standaloneID)
+            TriggerServerEvent('shift_ambulance:tryStandaloneRevive', data.standaloneID)
         else
             TriggerEvent('wasabi_bridge:notify', Strings.checkin_cooldown, Strings.checkin_cooldown_desc, 'error')
         end
@@ -1763,13 +1763,13 @@ AddEventHandler('wasabi_ambulance:attemptCheckin', function(data)
     if hospital.CheckIn.DisableHospitalBeds then cooldown = hospital.CheckIn.Duration + 500 end
     if GetGameTimer() - checkInTimer > cooldown then
         checkInTimer = GetGameTimer()
-        TriggerServerEvent('wasabi_ambulance:tryRevive', data.hospital)
+        TriggerServerEvent('shift_ambulance:tryRevive', data.hospital)
     else
         TriggerEvent('wasabi_bridge:notify', Strings.checkin_cooldown, Strings.checkin_cooldown_desc, 'error')
     end
 end)
 
-AddEventHandler('wasabi_ambulance:spawnVehicle', function(data)
+AddEventHandler('shift_ambulance:spawnVehicle', function(data)
     inMenu = false
     local model = data.model
     local category = Config.Locations[data.hospital].Vehicles.Options[data.grade][data.model].category
@@ -1804,27 +1804,27 @@ AddEventHandler('wasabi_ambulance:spawnVehicle', function(data)
     end
 end)
 
-AddEventHandler('wasabi_ambulance:crutchMenu', function()
+AddEventHandler('shift_ambulance:crutchMenu', function()
     if isPlayerDead() then return end
     exports.wasabi_crutch:OpenCrutchMenu()
 end)
 
-AddEventHandler('wasabi_ambulance:crutchRemoveMenu', function()
+AddEventHandler('shift_ambulance:crutchRemoveMenu', function()
     if isPlayerDead() then return end
     exports.wasabi_crutch:OpenCrutchRemoveMenu()
 end)
 
-AddEventHandler('wasabi_ambulance:chairMenu', function()
+AddEventHandler('shift_ambulance:chairMenu', function()
     if isPlayerDead() then return end
     exports.wasabi_crutch:OpenChairMenu()
 end)
 
-AddEventHandler('wasabi_ambulance:chairRemoveMenu', function()
+AddEventHandler('shift_ambulance:chairRemoveMenu', function()
     if isPlayerDead() then return end
     exports.wasabi_crutch:OpenChairRemoveMenu()
 end)
 
-AddEventHandler('wasabi_ambulance:billPatient', function()
+AddEventHandler('shift_ambulance:billPatient', function()
     if isPlayerDead() then return end
     if wsb.hasGroup(Config.ambulanceJobs or Config.ambulanceJob) then
         local coords = GetEntityCoords(wsb.cache.ped)
@@ -1844,10 +1844,10 @@ AddEventHandler('wasabi_ambulance:billPatient', function()
                 if amount < 1 then
                     TriggerEvent('wasabi_bridge:notify', Strings.invalid_entry, Strings.invalid_entry_desc, 'error')
                 elseif Config.billingSystem == 'pefcl' then
-                    TriggerServerEvent('wasabi_ambulance:billPlayer', targetId, amount)
+                    TriggerServerEvent('shift_ambulance:billPlayer', targetId, amount)
                 elseif Config.billingSystem == 'qb' then
                     local hasJob, _grade = wsb.hasGroup(Config.ambulanceJobs or Config.ambulanceJob)
-                    TriggerServerEvent('wasabi_ambulance:qbBill', targetId, amount, hasJob)
+                    TriggerServerEvent('shift_ambulance:qbBill', targetId, amount, hasJob)
                     local gender = Strings.mr
                     if wsb.playerData.charinfo.gender == 1 then
                         gender = Strings.mrs
@@ -1869,97 +1869,97 @@ AddEventHandler('wasabi_ambulance:billPatient', function()
     end
 end)
 
-AddEventHandler('wasabi_ambulance:medicalSuppliesMenu', function(data)
+AddEventHandler('shift_ambulance:medicalSuppliesMenu', function(data)
     medicalSuppliesMenu(data.hospital)
 end)
 
-AddEventHandler('wasabi_ambulance:gItem', function(data)
+AddEventHandler('shift_ambulance:gItem', function(data)
     gItem(data)
 end)
 
-AddEventHandler('wasabi_ambulance:interactBag', function()
+AddEventHandler('shift_ambulance:interactBag', function()
     InteractBag()
 end)
 
-AddEventHandler('wasabi_ambulance:pickupBag', function()
+AddEventHandler('shift_ambulance:pickupBag', function()
     pickupBag()
 end)
 
-AddEventHandler('wasabi_ambulance:removeDeadFromVehicle', function(data)
+AddEventHandler('shift_ambulance:removeDeadFromVehicle', function(data)
     local entity = data.entity
     local serverID = GetDeadPlayerInsideVehicle(entity)
     if not serverID then return end
-    TriggerServerEvent('wasabi_ambulance:putInVehicle', serverID, true)
+    TriggerServerEvent('shift_ambulance:putInVehicle', serverID, true)
 end)
 
-AddEventHandler('wasabi_ambulance:personalLocker', function(data)
+AddEventHandler('shift_ambulance:personalLocker', function(data)
     OpenPersonalStash(data.station)
 end)
 
-AddEventHandler('wasabi_ambulance:dispatchMenu', function()
+AddEventHandler('shift_ambulance:dispatchMenu', function()
     openDispatchMenu()
 end)
 
-AddEventHandler('wasabi_ambulance:setRoute', function(data)
+AddEventHandler('shift_ambulance:setRoute', function(data)
     setRoute(data)
 end)
 
-AddEventHandler('wasabi_ambulance:diagnosePlayer', function()
+AddEventHandler('shift_ambulance:diagnosePlayer', function()
     diagnosePlayer()
 end)
-RegisterNetEvent('wasabi_ambulance:reviveTarget')
-AddEventHandler('wasabi_ambulance:reviveTarget', function()
+RegisterNetEvent('shift_ambulance:reviveTarget')
+AddEventHandler('shift_ambulance:reviveTarget', function()
     reviveTarget()
 end)
 
-RegisterNetEvent('wasabi_ambulance:healTarget')
-AddEventHandler('wasabi_ambulance:healTarget', function()
+RegisterNetEvent('shift_ambulance:healTarget')
+AddEventHandler('shift_ambulance:healTarget', function()
     healTarget()
 end)
 
-RegisterNetEvent('wasabi_ambulance:hospitalCheckIn', function(hospital)
+RegisterNetEvent('shift_ambulance:hospitalCheckIn', function(hospital)
     if not Config.Locations[hospital] then return end
     AttemptCheckIn(hospital)
 end)
 
-RegisterNetEvent('wasabi_ambulance:standaloneCheckIn', function(id)
+RegisterNetEvent('shift_ambulance:standaloneCheckIn', function(id)
     if not Config.StandaloneCheckIns[id] then return end
     AttemptCheckIn('standalone', id)
 end)
 
-RegisterNetEvent('wasabi_ambulance:deleteStretcherFromVehicle', function(netId)
+RegisterNetEvent('shift_ambulance:deleteStretcherFromVehicle', function(netId)
     local vehicle = NetToVeh(netId)
     if not vehicle or not DoesEntityExist(vehicle) then return end
     DeleteStretcherFromVehicle(vehicle)
 end)
 
 --QBCORE COMPATIBILITY START
-RegisterNetEvent('wasabi_ambulance:killPlayer', function()
+RegisterNetEvent('shift_ambulance:killPlayer', function()
     SetEntityHealth(wsb.cache.ped, 0.0)
 end)
 
 RegisterNetEvent('hospital:client:adminHeal', function()
-    TriggerEvent('wasabi_ambulance:heal', true, true)
+    TriggerEvent('shift_ambulance:heal', true, true)
 end)
 
 RegisterNetEvent('hospital:client:KillPlayer', function()
-    TriggerEvent('wasabi_ambulance:killPlayer')
+    TriggerEvent('shift_ambulance:killPlayer')
 end)
 
 RegisterNetEvent('hospital:client:CheckStatus', function()
-    TriggerEvent('wasabi_ambulance:diagnosePlayer')
+    TriggerEvent('shift_ambulance:diagnosePlayer')
 end)
 
 RegisterNetEvent('hospital:client:RevivePlayer', function()
-    TriggerEvent('wasabi_ambulance:reviveTarget')
+    TriggerEvent('shift_ambulance:reviveTarget')
 end)
 
 RegisterNetEvent('hospital:client:TreatWounds', function()
-    TriggerEvent('wasabi_ambulance:healTarget')
+    TriggerEvent('shift_ambulance:healTarget')
 end)
 
 RegisterNetEvent('hospital:client:Revive', function()
-    TriggerEvent('wasabi_ambulance:revive')
+    TriggerEvent('shift_ambulance:revive')
 end)
 
 RegisterNetEvent('qb-radialmenu:client:TakeStretcher', function()
@@ -1980,7 +1980,7 @@ RegisterCommand('emsJobMenu', function()
     OpenJobMenu()
 end)
 
-AddEventHandler('wasabi_ambulance:emsJobMenu', function()
+AddEventHandler('shift_ambulance:emsJobMenu', function()
     OpenJobMenu()
 end)
 

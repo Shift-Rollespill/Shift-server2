@@ -22,7 +22,7 @@ if not Config.GPSBlips.item then
         else
             if not wsb.isOnDuty() then return end
         end
-        TriggerServerEvent('wasabi_ambulance:addEMSToGPS')
+        TriggerServerEvent('shift_ambulance:addEMSToGPS')
     end)
 
     local oldJob = nil
@@ -45,12 +45,12 @@ if not Config.GPSBlips.item then
                 isOnDuty = wsb.isOnDuty()
             end
             if isOnDuty then
-                TriggerServerEvent('wasabi_ambulance:addEMSToGPS')
+                TriggerServerEvent('shift_ambulance:addEMSToGPS')
             else
-                TriggerServerEvent('wasabi_ambulance:removeEMSFromGPS')
+                TriggerServerEvent('shift_ambulance:removeEMSFromGPS')
             end
         else
-            TriggerServerEvent('wasabi_ambulance:removeEMSFromGPS')
+            TriggerServerEvent('shift_ambulance:removeEMSFromGPS')
         end
         oldJob = job.name
     end)
@@ -58,7 +58,7 @@ end
 
 local toggled = false
 
-RegisterNetEvent('wasabi_ambulance:useGPSItem', function()
+RegisterNetEvent('shift_ambulance:useGPSItem', function()
     if not Config.GPSBlips.enabled or not Config.GPSBlips.item then return end
     if not wsb.hasGroup(Config.ambulanceJobs) then
         TriggerEvent('wasabi_bridge:notify', Strings.not_authorized, Strings.not_authorized_desc, 'error')
@@ -72,17 +72,17 @@ RegisterNetEvent('wasabi_ambulance:useGPSItem', function()
 
     if not toggled then
         TriggerEvent('wasabi_bridge:notify', Strings.gps_enabled, Strings.gps_enabled_desc, 'success')
-        TriggerServerEvent('wasabi_ambulance:addEMSToGPS')
+        TriggerServerEvent('shift_ambulance:addEMSToGPS')
         toggled = true
         return
     end
 
     TriggerEvent('wasabi_bridge:notify', Strings.gps_disabled, Strings.gps_disabled_desc, 'info')
-    TriggerServerEvent('wasabi_ambulance:removeEMSFromGPS')
+    TriggerServerEvent('shift_ambulance:removeEMSFromGPS')
     toggled = false
 end)
 
-RegisterNetEvent('wasabi_ambulance:refreshGPSBlips', function(blipData)
+RegisterNetEvent('shift_ambulance:refreshGPSBlips', function(blipData)
     if next(activeBlips) then
         for _, blip in ipairs(activeBlips) do
             RemoveBlip(blip)

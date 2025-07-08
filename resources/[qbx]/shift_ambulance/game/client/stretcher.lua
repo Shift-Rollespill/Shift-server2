@@ -7,7 +7,7 @@ local function stretcherDisabled()
 end
 
 if not Config.EnableStretcher then
-    AddEventHandler('wasabi_ambulance:toggleStretcher', stretcherDisabled)
+    AddEventHandler('shift_ambulance:toggleStretcher', stretcherDisabled)
     exports('toggleStretcher', stretcherDisabled)
     exports('deleteStretcherFromVehicle', stretcherDisabled)
     exports('deleteAllStretchers', stretcherDisabled)
@@ -166,7 +166,7 @@ function DeleteStretcherFromVehicle(vehicle)
     local stretcherData = GetStretcherInVehicle(vehicle)
     if not stretcherData then return end
     local stretcherObj = NetToObj(stretcherData.netID)
-    TriggerServerEvent('wasabi_ambulance:removeStretcher', stretcherData.id)
+    TriggerServerEvent('shift_ambulance:removeStretcher', stretcherData.id)
     if not DoesEntityExist(stretcherObj) then return end
     ForceEntityOwnership(function(success)
         if success then
@@ -187,7 +187,7 @@ function DeleteAllStretchers()
             end, stretcherObj)
         end
     end
-    TriggerServerEvent('wasabi_ambulance:resyncStretchers')
+    TriggerServerEvent('shift_ambulance:resyncStretchers')
 end
 
 local function getAmbulanceOffsetData(vehicle)
@@ -356,7 +356,7 @@ CreateThread(function()
                         local stretcherID = GetActiveStretcherIDFromEntity(stretcherObj)
                         if stretcherID then
                             lastStretcherDrop = GetGameTimer()
-                            TriggerServerEvent('wasabi_ambulance:updateStretcherStatuses', stretcherID, {
+                            TriggerServerEvent('shift_ambulance:updateStretcherStatuses', stretcherID, {
                                 coords = GetEntityCoords(stretcherObj),
                                 heading = GetEntityHeading(stretcherObj),
                                 moving = false,
@@ -410,7 +410,7 @@ CreateThread(function()
                     wsb.hideTextUI()
                     local stretcherID = GetActiveStretcherIDFromEntity(OccupyingStretcher)
                     if stretcherID then
-                        TriggerServerEvent('wasabi_ambulance:updateStretcherStatuses', stretcherID, {
+                        TriggerServerEvent('shift_ambulance:updateStretcherStatuses', stretcherID, {
                             occupied = false,
                             moving = false,
                         })
@@ -498,7 +498,7 @@ CreateThread(function()
 end)
 
 local function openStretcherMenu(id)
-    TriggerServerEvent('wasabi_ambulance:setStretcherStatus', id, 'inMenu', true)
+    TriggerServerEvent('shift_ambulance:setStretcherStatus', id, 'inMenu', true)
     local stretcherData = getActiveStretcherData(id)
     if not stretcherData then return end
     local options = {
@@ -507,7 +507,7 @@ local function openStretcherMenu(id)
             description = Strings.move_desc,
             icon = 'fas fa-ambulance',
             arrow = false,
-            event = 'wasabi_ambulance:moveStretcher',
+            event = 'shift_ambulance:moveStretcher',
             disabled = isPlayerDead() == true,
             args = id
         },
@@ -516,7 +516,7 @@ local function openStretcherMenu(id)
             description = Strings.put_in_vehicle_desc,
             icon = 'fas fa-ambulance',
             arrow = false,
-            event = 'wasabi_ambulance:stretcherInVehicle',
+            event = 'shift_ambulance:stretcherInVehicle',
             disabled = (not wsb.getClosestVehicle(stretcherData.coords, 7.5)) or (isPlayerDead() == true),
             args = id
         },
@@ -525,7 +525,7 @@ local function openStretcherMenu(id)
             description = Strings.place_on_stretcher_desc,
             icon = 'fas fa-ambulance',
             arrow = false,
-            event = 'wasabi_ambulance:placePlayerOnStretcher',
+            event = 'shift_ambulance:placePlayerOnStretcher',
             disabled = (isStretcherOccupied(id) == true) or
                 (not wsb.getClosestPlayerPed(GetEntityCoords(wsb.cache.ped), 3.0)) or
                 (isPlayerDead() == true),
@@ -536,7 +536,7 @@ local function openStretcherMenu(id)
             description = Strings.remove_from_stretcher_desc,
             icon = 'fas fa-ambulance',
             arrow = false,
-            event = 'wasabi_ambulance:removePlayerFromStretcher',
+            event = 'shift_ambulance:removePlayerFromStretcher',
             disabled = (not isStretcherOccupied(id)) or (isPlayerDead() == true),
             args = id
         },
@@ -546,7 +546,7 @@ local function openStretcherMenu(id)
         local netID = stretcherData.netID
         local stretcherObj = NetToObj(netID)
         if not DoesEntityExist(stretcherObj) then return end
-        TriggerServerEvent('wasabi_ambulance:updateStretcherStatuses', id, {
+        TriggerServerEvent('shift_ambulance:updateStretcherStatuses', id, {
             coords = GetEntityCoords(stretcherObj),
             heading = GetEntityHeading(stretcherObj),
             inMenu = false,
@@ -614,7 +614,7 @@ local function createStretcherTarget(id, coords, heading, distance)
     -- Create target zone
     local identifier = wsb.target.addBoxZone(coords, heading, vector3(2.0, 2.0, 2.0), distance, {
         {
-            event = 'wasabi_ambulance:moveStretcher',
+            event = 'shift_ambulance:moveStretcher',
             icon = 'fas fa-ambulance',
             label = Strings.move,
             groups = Config.ambulanceJob or JobArrayToTarget(false),
@@ -624,7 +624,7 @@ local function createStretcherTarget(id, coords, heading, distance)
             args = id
         },
         {
-            event = 'wasabi_ambulance:placePlayerOnStretcher',
+            event = 'shift_ambulance:placePlayerOnStretcher',
             icon = 'fas fa-ambulance',
             label = Strings.place_on_stretcher,
             groups = Config.ambulanceJob or JobArrayToTarget(false),
@@ -637,7 +637,7 @@ local function createStretcherTarget(id, coords, heading, distance)
             args = id
         },
         {
-            event = 'wasabi_ambulance:removePlayerFromStretcher',
+            event = 'shift_ambulance:removePlayerFromStretcher',
             icon = 'fas fa-ambulance',
             label = Strings.remove_from_stretcher,
             groups = Config.ambulanceJob or JobArrayToTarget(false),
@@ -677,7 +677,7 @@ local function moveStretcher(id)
     if not stretcherData then return end
     local stretcherObj = NetToObj(stretcherData.netID)
     if not DoesEntityExist(stretcherObj) then return end
-    TriggerServerEvent('wasabi_ambulance:setStretcherStatus', id, 'moving', true)
+    TriggerServerEvent('shift_ambulance:setStretcherStatus', id, 'moving', true)
 end
 
 local function spawnStretcherLoop(vehicle)
@@ -696,7 +696,7 @@ local function spawnStretcherLoop(vehicle)
     local vehicleNetID = NetworkGetNetworkIdFromEntity(vehicle)
     local ambulanceData = getAmbulanceOffsetData(vehicle)
     if not ambulanceData then return end
-    wsb.serverCallback('wasabi_ambulance:addStretcher', function(id)
+    wsb.serverCallback('shift_ambulance:addStretcher', function(id)
         if not id then return end
         busyWithStretcherToggle()
         local vehicleCoords = GetEntityCoords(vehicle)
@@ -704,13 +704,13 @@ local function spawnStretcherLoop(vehicle)
         Wait(1000)
         if ambulanceData.trunkAsBackDoor then
             SetVehicleDoorOpen(vehicle, 5, false, false)
-            TriggerServerEvent('wasabi_ambulance:setStretcherStatus', id, 'moving', true)
+            TriggerServerEvent('shift_ambulance:setStretcherStatus', id, 'moving', true)
             Wait(1500)
             SetVehicleDoorShut(vehicle, 5, false)
         else
             SetVehicleDoorOpen(vehicle, 2, false, false)
             SetVehicleDoorOpen(vehicle, 3, false, false)
-            TriggerServerEvent('wasabi_ambulance:setStretcherStatus', id, 'moving', true)
+            TriggerServerEvent('shift_ambulance:setStretcherStatus', id, 'moving', true)
 
             Wait(1500)
             SetVehicleDoorShut(vehicle, 2, false)
@@ -755,7 +755,7 @@ local function removeStretcherFromVehicle(stretcherID, vehicle)
                         Wait(1000)
                         if ambulanceData and ambulanceData.trunkAsBackDoor then
                             SetVehicleDoorOpen(vehicle, 5, false, false)
-                            TriggerServerEvent('wasabi_ambulance:updateStretcherStatuses', stretcherID, {
+                            TriggerServerEvent('shift_ambulance:updateStretcherStatuses', stretcherID, {
                                 inVehicle = false,
                                 moving = true
                             })
@@ -764,7 +764,7 @@ local function removeStretcherFromVehicle(stretcherID, vehicle)
                         elseif ambulanceData then
                             SetVehicleDoorOpen(vehicle, 2, false, false)
                             SetVehicleDoorOpen(vehicle, 3, false, false)
-                            TriggerServerEvent('wasabi_ambulance:updateStretcherStatuses', stretcherID, {
+                            TriggerServerEvent('shift_ambulance:updateStretcherStatuses', stretcherID, {
                                 inVehicle = false,
                                 moving = true
                             })
@@ -793,7 +793,7 @@ local function attachStretcherToAmbulance(data)
     ForceEntityOwnership(function(success)
         if success then
             MovingStretcher = false
-            TriggerServerEvent('wasabi_ambulance:updateStretcherStatuses', stretcherID, {
+            TriggerServerEvent('shift_ambulance:updateStretcherStatuses', stretcherID, {
                 inVehicle = VehToNet(vehicle),
                 moving = false
             })
@@ -894,13 +894,13 @@ function PlaceStretcherInVehicle(id)
     end
 end
 
-RegisterNetEvent('wasabi_ambulance:placeStretcherInVehicle', function(stretcherID, vehicleNetID)
+RegisterNetEvent('shift_ambulance:placeStretcherInVehicle', function(stretcherID, vehicleNetID)
     local stretcherData = getActiveStretcherData(stretcherID)
     if not stretcherData then return end
     local stretcherObj = NetToObj(stretcherData.netID)
     if not DoesEntityExist(stretcherObj) then return end
 
-    TriggerServerEvent('wasabi_ambulance:setStretcherStatus', stretcherID, 'inVehicle', vehicleNetID)
+    TriggerServerEvent('shift_ambulance:setStretcherStatus', stretcherID, 'inVehicle', vehicleNetID)
 
     local vehicle = NetToVeh(vehicleNetID)
     attachStretcherToAmbulance({
@@ -928,7 +928,7 @@ local function placePlayerOnStretcher(id)
     end
     local targetPlayerID = NetworkGetPlayerIndexFromPed(targetPlayerPed)
     local targetPlayerServerID = GetPlayerServerId(targetPlayerID)
-    TriggerServerEvent('wasabi_ambulance:placePlayerOnStretcher', id, targetPlayerServerID)
+    TriggerServerEvent('shift_ambulance:placePlayerOnStretcher', id, targetPlayerServerID)
 end
 
 local function removePlayerFromStretcher(id)
@@ -941,7 +941,7 @@ local function removePlayerFromStretcher(id)
     end
     local stretcherObj = NetToObj(stretcherData.netID)
     if not DoesEntityExist(stretcherObj) then return end
-    TriggerServerEvent('wasabi_ambulance:removePlayerFromStretcher', id, stretcherData.occupied)
+    TriggerServerEvent('shift_ambulance:removePlayerFromStretcher', id, stretcherData.occupied)
 end
 
 function ToggleStretcher()
@@ -966,14 +966,14 @@ function ToggleStretcher()
     removeStretcherFromVehicle(stretcherInsideVehicle.id, vehicle)
 end
 
-RegisterNetEvent('wasabi_ambulance:setLocalStretcherStatus', function(moving, occupying)
+RegisterNetEvent('shift_ambulance:setLocalStretcherStatus', function(moving, occupying)
     if moving then moving = NetToObj(moving) end
     if occupying then occupying = NetToObj(occupying) end
     MovingStretcher = moving or nil
     OccupyingStretcher = occupying or nil
 end)
 
-RegisterNetEvent('wasabi_ambulance:syncStretchers', function(stretchers)
+RegisterNetEvent('shift_ambulance:syncStretchers', function(stretchers)
     -- Remove all old stretcher data if applicable
     if ActiveStretchers and next(ActiveStretchers) then
         for _, stretcherData in pairs(ActiveStretchers) do
@@ -1004,11 +1004,11 @@ RegisterNetEvent('wasabi_ambulance:syncStretchers', function(stretchers)
 end)
 
 --Sync after removing stretcher from server
-RegisterNetEvent('wasabi_ambulance:removeStretcher', function(stretchers)
+RegisterNetEvent('shift_ambulance:removeStretcher', function(stretchers)
     ActiveStretchers = stretchers
 end)
 
-RegisterNetEvent('wasabi_ambulance:placeLocalPlayerOnStretcher', function(id, vehicleNetID)
+RegisterNetEvent('shift_ambulance:placeLocalPlayerOnStretcher', function(id, vehicleNetID)
     local stretcherData = getActiveStretcherData(id)
     if not stretcherData then return end
     local stretcherObj = NetToObj(stretcherData.netID)
@@ -1022,12 +1022,12 @@ RegisterNetEvent('wasabi_ambulance:placeLocalPlayerOnStretcher', function(id, ve
     })
 end)
 
-AddEventHandler('wasabi_ambulance:moveStretcher', function(id)
+AddEventHandler('shift_ambulance:moveStretcher', function(id)
     if type(id) == 'table' then id = id.args end
     moveStretcher(id)
 end)
 
-AddEventHandler('wasabi_ambulance:stretcherInVehicle', function(id)
+AddEventHandler('shift_ambulance:stretcherInVehicle', function(id)
     if type(id) == 'table' then id = id.args end
     if not id then
         local stretcherData = GetEquippedStretcherData() or GetClosestStretcher(5.0)
@@ -1038,12 +1038,12 @@ AddEventHandler('wasabi_ambulance:stretcherInVehicle', function(id)
     PlaceStretcherInVehicle(id)
 end)
 
-AddEventHandler('wasabi_ambulance:placePlayerOnStretcher', function(id)
+AddEventHandler('shift_ambulance:placePlayerOnStretcher', function(id)
     if type(id) == 'table' then id = id.args end
     placePlayerOnStretcher(id)
 end)
 
-AddEventHandler('wasabi_ambulance:removePlayerFromStretcher', function(id)
+AddEventHandler('shift_ambulance:removePlayerFromStretcher', function(id)
     if type(id) == 'table' then id = id.args end
     removePlayerFromStretcher(id)
 end)
@@ -1053,7 +1053,7 @@ AddEventHandler('onResourceStop', function(resourceName)
     DeleteAllStretchers()
 end)
 
-AddEventHandler('wasabi_ambulance:toggleStretcher', ToggleStretcher)
+AddEventHandler('shift_ambulance:toggleStretcher', ToggleStretcher)
 exports('toggleStretcher', ToggleStretcher)
 exports('deleteStretcherFromVehicle', DeleteStretcherFromVehicle)
 exports('deleteAllStretchers', DeleteAllStretchers)

@@ -1,172 +1,177 @@
 Config.Interactions = {
     fryer = {
         oil = {
-            label = Translate("pour_oil_fryer"),
+            label = "Hell olje i frityren",
             icon = "fas fa-droplet",
             distance = 2.0,
             items = {"sunflower_oil"}
         },
         throw_oil = {
-            label = Translate("throw_away_oil"),
+            label = "Kast oljen",
             icon = "fas fa-droplet",
             distance = 2.0,
         },
         cooking = {
-            label = Translate("place_item"),
+            label = "Plasser vare",
             icon = "fas fa-fire-burner",
             distance = 2.0,
         },
         store = {
-            label = Translate("store_fryer") or "Store",
+            label = "Sett bort frityren",
             icon = "fas fa-box-archive",
             distance = 2.0,
         },
     },
+    
     fryer_basket = {
         content = {
-            label = Translate("pour_frozen_fries") or "Pour frozen fries",
+            label = "Hell frosne pommes frites",
             icon = "fas fa-snowflake",
             distance = 2.0,
             items = {"frozen_fries"}
         }
     },
+    
     table_fries = {
         box = {
-            label = Translate("table_fries_insert_fries") or "Insert Fries",
+            label = "Legg i pommes frites",
             icon = "fas fa-box",
             distance = 2.0,  
         },
         refill = {
-            label = Translate("refill_fries_shovel") or "Pick Fries",
+            label = "Plukk pommes frites",
             icon = "fas fa-hand",
             distance = 2.0,
         },
         paper = {
-            label = Translate("drop_fries_on_table") or "Drop Fries",
+            label = "Legg pommes frites på bordet",
             icon = "fas fa-arrow-down",
             distance = 2.0,
         },
         paper_clear = {
-            label = Translate("trash_fries_from_table") or "Trash Fries",
+            label = "Kast pommes frites fra bordet",
             icon = "fas fa-trash",
             distance = 2.0,
         },
         store = {
-            label = Translate("put_down_shovel") or "Put down",
+            label = "Legg fra deg spaden",
             icon = "fas fa-hand",
             distance = 2.0,
         }
     },
+    
     table_burger = {
         start = {
-            label = Translate("start_hamburger") or "Start hamburger creation",
+            label = "Start hamburgerlaging",
             icon = "fa-solid fa-hamburger",
             distance = 3.0,
         },
         cancel = {
-            label = Translate("cancel_hamburger") or "Cancel hamburger creation",
+            label = "Avbryt hamburgerlaging",
             icon = "fa-solid fa-trash",
             distance = 3.0,
         },
         finish = {
-            label = Translate("finish_hamburger") or "Finish hamburger creation",
+            label = "Fullfør hamburger",
             icon = "fa-solid fa-check",
             distance = 3.0,
         },
         add_patty = {
-            label = Translate("add_patty_on_hamburger") or "Add patty",
+            label = "Legg til kjøtt",
             icon = "fa-solid fa-minus",
             distance = 3.0,
         },
         add_base = {
-            label = Translate("add_bread_on_hamburger") or "Add bread bottom",
+            label = "Legg til brødbunn",
             icon = "fa-solid fa-hamburger",
             distance = 3.0,
         }
     },
+    
     griddle = {
         cooking = {
-            label = Translate("place_item") or "Place",
+            label = "Plasser vare",
             icon = "fas fa-fire-burner",
             distance = 2.0,
         }, 
     },
+    
     bin = {
         trash = {
-            label = Translate("bin_trash_item") or "Trash",
+            label = "Kast",
             icon = "fas fa-trash",
             distance = 2.0,
         }
     },
+    
     littlecontainers = {
         salad = {
-            label = Translate("add_lettuce_hamburger") or "Add lettuce",
+            label = "Legg til salat",
             icon = "fas fa-leaf",
             allowed_items = {"lettuce"}
         },
         tomatoes = {
-            label = Translate("add_tomatoes_hamburger") or "Add tomatoes",
+            label = "Legg til tomater",
             icon = "fa-regular fa-circle",
             allowed_items = {"tomato"}
         },
         cheddar = {
-            label = Translate("add_cheddar_hamburger") or "Add cheddar",
+            label = "Legg til cheddar",
             icon = "fas fa-cheese",
             allowed_items = {"cheddar"}
         },
         pickles = {
-            label = Translate("add_pickles_hamburger") or "Add pickles",
+            label = "Legg til sylteagurk",
             icon = "fas fa-wand-magic",
             allowed_items = {"pickle"}
         },
         onions = {
-            label = Translate("add_onions_hamburger") or "Add onions",
+            label = "Legg til løk",
             icon = "fas fa-tablets",
             allowed_items = {"onion"}
         },
         bacon = {
-            label = Translate("add_bacon_hamburger") or "Add bacon",
+            label = "Legg til bacon",
             icon = "fas fa-bacon",
             allowed_items = {"bacon"}
         },
-
         ketchup = {
-            label = Translate("add_ketchup_hamburger") or "Add ketchup",
+            label = "Legg til ketchup",
             icon = "fas fa-splotch",
             allowed_items = {"ketchup"}
         },
         mayonnaise = {
-            label = Translate("add_mayonnaise_hamburger") or "Add mayonnaise",
+            label = "Legg til majones",
             icon = "fas fa-splotch",
             allowed_items = {"mayonnaise"}
         },
     },
+    
     containers = {
         meat = {
-            label = Translate("containers_take_patty") or "Take patty",
+            label = "Ta kjøtt",
             icon = "fas fa-minus",
             allowed_items = {"patty"}
         }
     },
-
+    
     shared = {
         pickup = {
-            label = Translate("pickup_general") or "Pickup",
+            label = "Ta opp",
             icon = "fas fa-hand",
             distance = 2.0,
         },
         put_down = {
-            label = Translate("put_down_general") or "Put down",
+            label = "Legg ned",
             icon = "fas fa-hand",
             distance = 2.0,
         },
-
         openInventory = {
-            label = Translate("open_inventory") or "Open inventory",
+            label = "Åpne inventar",
             icon = "fas fa-box-open",
             distance = 2.0,
         }
-    },
+    },    
 
     expansions = {},
 }

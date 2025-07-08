@@ -77,17 +77,17 @@ Config.Functions = {
 
     -- Return true if the player can start the robbery
     CanStartRobbery = function(source, bankId)
-        if ESX then
-            local xPlayers = ESX.GetExtendedPlayers('job', 'police')
-            local count = #xPlayers
+        -- if ESX then
+        --     local xPlayers = ESX.GetExtendedPlayers('job', 'police')
+        --     local count = #xPlayers
 
-            if count < Config.MinCops then
-                local xPlayer = ESX.GetPlayerFromId(source)
-                xPlayer.showNotification(Config.Translations["robbery_cant_start_notify"])
+        --     if count < Config.MinCops then
+        --         local xPlayer = ESX.GetPlayerFromId(source)
+        --         xPlayer.showNotification(Config.Translations["robbery_cant_start_notify"])
 
-                return false
-            end
-        elseif QBCore then
+        --         return false
+        --     end
+        -- elseif QBCore then
             local players = QBCore.Functions.GetQBPlayers()
             local count = 0
 
@@ -102,29 +102,20 @@ Config.Functions = {
 
                 return false
             end
-        end
 
         return true
     end,
 
     StartAlarm = function(bankId)
-        if ESX then
-            local xPlayers = ESX.GetExtendedPlayers('job', 'police')
-    
-            for _, xPlayer in pairs(xPlayers) do
-                xPlayer.showNotification(Config.Translations["robbery_started_notify"])
-                TriggerClientAction("SetBlipToBank", xPlayer.source, bankId)
-            end
-        elseif QBCore then
-            local players = QBCore.Functions.GetQBPlayers()
 
-            for _, v in pairs(players) do
-                if v and v.PlayerData.job.type == "leo" and v.PlayerData.job.onduty then
-                    TriggerClientAction('QBCore:Notify', v.PlayerData.source, Config.Translations["robbery_started_notify"], "primary")
-                    TriggerClientAction("SetBlipToBank", v.PlayerData.source, bankId)
-                end
+        local players = QBCore.Functions.GetQBPlayers()
+        for _, v in pairs(players) do
+            if v and v.PlayerData.job.type == "leo" and v.PlayerData.job.onduty then
+                TriggerClientEvent('utility:client:alertPolice', v.PlayerData.source)
+                break
             end
         end
+
     end,
 
     CanStartVaultHacking = function(source, bankId)

@@ -221,6 +221,190 @@ return {
             },
         },
 	},
+    ['catcafe'] = {
+		label = 'UwU Kafé',
+		defaultDuty = true,
+        offDutyPay = false,
+		grades = {
+            [0] = { 
+                name = 'Lærling',
+                payment = 1050 
+            },
+			[1] = { 
+                name = 'Selger',
+                payment = 1350
+            },
+			[2] = { 
+                name = 'Dagligleder',
+                isboss = true,
+                payment = 1750 
+            },
+            [3] = { 
+                name = 'Ass. butikksjef',
+                isboss = true,
+                payment = 2250 
+            },
+			[4] = { 
+                name = 'Butikksjef',
+                isboss = true,
+                bankAuth = true,
+                payment = 2500 
+            },
+            [5] = { 
+                name = 'Eier',
+                isboss = true,
+                bankAuth = true,
+                payment = 3000 
+            },
+        },
+	},
+    ['burgershot'] = {
+		label = 'Burgershot',
+		defaultDuty = true,
+        offDutyPay = false,
+		grades = {
+            [0] = { 
+                name = 'Lærling',
+                payment = 1050 
+            },
+			[1] = { 
+                name = 'Selger',
+                payment = 1350
+            },
+			[2] = { 
+                name = 'Dagligleder',
+                isboss = true,
+                payment = 1750 
+            },
+            [3] = { 
+                name = 'Ass. butikksjef',
+                isboss = true,
+                payment = 2250 
+            },
+			[4] = { 
+                name = 'Butikksjef',
+                isboss = true,
+                bankAuth = true,
+                payment = 2500 
+            },
+            [5] = { 
+                name = 'Eier',
+                isboss = true,
+                bankAuth = true,
+                payment = 3000 
+            },
+        },
+	},
+    ['pizzathis'] = {
+		label = 'Pizzathis',
+		defaultDuty = true,
+        offDutyPay = false,
+		grades = {
+            [0] = { 
+                name = 'Lærling',
+                payment = 1050 
+            },
+			[1] = { 
+                name = 'Selger',
+                payment = 1350
+            },
+			[2] = { 
+                name = 'Dagligleder',
+                isboss = true,
+                payment = 1750 
+            },
+            [3] = { 
+                name = 'Ass. butikksjef',
+                isboss = true,
+                payment = 2250 
+            },
+			[4] = { 
+                name = 'Butikksjef',
+                isboss = true,
+                bankAuth = true,
+                payment = 2500 
+            },
+            [5] = { 
+                name = 'Eier',
+                isboss = true,
+                bankAuth = true,
+                payment = 3000 
+            },
+        },
+	},
+    ['bahama'] = {
+		label = 'Bahamas Mamas',
+		defaultDuty = true,
+        offDutyPay = false,
+		grades = {
+            [0] = { 
+                name = 'Lærling',
+                payment = 750 
+            },
+			[1] = { 
+                name = 'Ansatt',
+                payment = 1250
+            },
+            [2] = { 
+                name = 'Vakt',
+                payment = 2250
+            },
+			[3] = { 
+                name = 'Stripper',
+                isboss = true,
+                payment = 2750 
+            },
+			[4] = { 
+                name = 'Dagligleder',
+                isboss = true,
+                bankAuth = true,
+                payment = 3350 
+            },
+            [5] = { 
+                name = 'Eier',
+                isboss = true,
+                bankAuth = true,
+                payment = 3500 
+            },
+        },
+	},
+    ['vanilla'] = {
+		label = 'Vanilla Unicorn',
+		defaultDuty = true,
+        offDutyPay = false,
+		grades = {
+            [0] = { 
+                name = 'Lærling',
+                payment = 750 
+            },
+			[1] = { 
+                name = 'Ansatt',
+                payment = 1250
+            },
+            [2] = { 
+                name = 'Vakt',
+                payment = 2250
+            },
+			[3] = { 
+                name = 'Stripper',
+                isboss = true,
+                payment = 2750 
+            },
+			[4] = { 
+                name = 'Dagligleder',
+                isboss = true,
+                bankAuth = true,
+                payment = 3350 
+            },
+            [5] = { 
+                name = 'Eier',
+                isboss = true,
+                bankAuth = true,
+                payment = 3500 
+            },
+        },
+	},
+
     ['realestate'] = {
 		label = 'Dynasty 8',
 		defaultDuty = true,
