@@ -4,6 +4,8 @@ if GetResourceState('qbx_core') == 'started' then
     end
 else return end
 
+local config = require 'configs.server'
+
 function getPlayer(src)
     return exports.qbx_core:GetPlayer(src)
 end
@@ -25,7 +27,7 @@ end
 
 function setCharJob(src, job)
     local player = getPlayer(src)
-    return player and player.Functions.SetJob(job) or nil
+    return player and player.Functions.SetJob(config.UnemployedJobName) or nil
 end
 
 function setJailTime(src, time)
@@ -40,8 +42,6 @@ function setJailTime(src, time)
     while playerState and (playerState.jailTime ~= time) do
         Wait(1)
     end
-
-    syncJailCompatibility(src, time)
 
     return playerState and (playerState.jailTime == time) or false
 end exports('SetJailTime', setJailTime)

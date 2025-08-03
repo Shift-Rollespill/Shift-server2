@@ -845,7 +845,7 @@ return {
                     OtherEmote = 'ssearch2',
                 },
             },
-            Synchronized = true
+            Synchronized = false
         },
         {
             Label = 'Be searched',

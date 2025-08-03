@@ -56,11 +56,12 @@ p {
   justify-content: flex-start;
   align-items: center;
   font-family: "Nunito";
+  border-radius: 4pt;
   background: linear-gradient(
     90deg,
-    rgba(26, 27, 31, 0.7) 0%,
-    rgba(26, 27, 31, 0.6) 66%,
-    rgba(26, 27, 31, 0.3) 100%
+    rgba(26, 27, 31, 0.8) 0%,
+    rgba(26, 27, 31, 0.8) 66%,
+    rgba(26, 27, 31, 0.8) 100%
   );
   font-size: 11pt;
   line-height: 22pt;

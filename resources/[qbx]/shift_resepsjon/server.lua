@@ -218,6 +218,8 @@ RegisterServerEvent('police_lobby:buyLicense', function(itemType, paymentMethod)
     local result = exports.ox_inventory:Search(src, 'count', itemType)
     local count = type(result) == "table" and result.count or tonumber(result) or 0
 
+
+    
     if count > 0 then
         TriggerClientEvent('ox_lib:notify', src, {
             title = "Lisenser",

@@ -1,5 +1,0 @@
-3.0.06
-
-- Add better support for lation_ui
-
-https://github.com/jimathy/jim-shops

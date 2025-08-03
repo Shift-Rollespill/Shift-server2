@@ -1,3 +1,4 @@
+local QBCore = exports['qb-core']:GetCoreObject()
 local config = require 'config.client'
 local isEscorting = false
 local cuffType = 1
@@ -123,16 +124,87 @@ end)
 --     exports.ox_inventory:openNearbyInventory()
 --     TriggerServerEvent('police:server:SearchPlayer', playerId)
 -- end)
+-- Dette kan legges i client/main.lua eller interactions.lua
+exports.ox_target:addGlobalPlayer({
+    {
+        name = 'search_player',
+        icon = 'fas fa-search',
+        label = 'Søk spiller',
+        distance = 2.5,
+        canInteract = function(entity)
+            local netId = NetworkGetPlayerIndexFromPed(entity)
+            if netId == -1 or GetPlayerServerId(netId) == cache.serverId then return false end
+        
+            local job = QBCore.Functions.GetPlayerData().job
+            return job and job.name == 'police'
+        end,
+        onSelect = function(data)
+            local target = GetPlayerServerId(NetworkGetPlayerIndexFromPed(data.entity))
+            if target then
+                TriggerEvent('police:client:SearchPlayer', target)
+            end
+        end
+    }
+})
 
+exports.ox_target:addGlobalPlayer({
+    label = "Sett inn i kjøretøy", -- eller "Put In Vehicle"
+    icon = 'fas fa-car-side',
+    distance = 2.5,
+    canInteract = function(entity, distance, coords, name, bone)
+        local job = exports.qbx_core:GetPlayerData()?.job?.name
+        return job == 'police'
+    end,
+    onSelect = function(data)
+        TriggerEvent('police:client:PutPlayerInVehicle')
+    end
+})
+
+-- Set Player Out Of Vehicle
+exports.ox_target:addGlobalPlayer({
+    label = "Ta ut av kjøretøy", -- eller "Take Out Of Vehicle"
+    icon = 'fas fa-car-crash',
+    distance = 2.5,
+    canInteract = function(entity, distance, coords, name, bone)
+        local job = exports.qbx_core:GetPlayerData()?.job?.name
+        return job == 'police'
+    end,
+    onSelect = function(data)
+        TriggerEvent('police:client:SetPlayerOutVehicle')
+    end
+})
+
+exports.ox_target:addGlobalPlayer({
+    label = "Fengsle spiller", -- eller en string f.eks. 'Jail Player'
+    icon = 'fas fa-user-lock',
+    distance = 2.5,
+    canInteract = function(entity, distance, coords, name, bone)
+        local playerJob = exports.qbx_core:GetPlayerData()?.job?.name
+        return playerJob == 'police'
+    end,
+    onSelect = function(data)
+        TriggerEvent('police:client:JailPlayer')
+    end
+})
+
+exports.ox_target:addGlobalPlayer({
+    label = 'Escort Player',
+    icon = 'fa-solid fa-handcuffs', -- valgfritt ikon fra FontAwesome
+    distance = 2.5,                 -- hvor nærme du må være
+    onSelect = function(data)
+        -- Når du trykker på escort, kjør eventen din
+        TriggerEvent('police:client:EscortPlayer')
+    end
+})
 RegisterNetEvent('police:client:SearchPlayer', function()
     local player, distance = QBCore.Functions.GetClosestPlayer()
     if player ~= -1 and distance < 2.5 then
         local playerId = GetPlayerServerId(player)
 
-        -- Spill "picklock" animasjon
-        ExecuteCommand("e picklock")
+        -- Spill animasjon
+        ExecuteCommand("e ssearch")
 
-        -- Be den andre spilleren gjøre "handsup"
+        -- Be den andre spilleren holde hendene opp og fryse seg
         TriggerServerEvent('police:server:SearchAnim', playerId)
 
         if lib.progressBar({
@@ -147,23 +219,58 @@ RegisterNetEvent('police:client:SearchPlayer', function()
                 combat = true,
             },
         }) then 
-            ExecuteCommand("e c") -- Stopp animasjon
+            ExecuteCommand("e c")
 
             local otherPed = GetPlayerPed(player)
             if not DoesEntityExist(otherPed) or #(GetEntityCoords(cache.ped) - GetEntityCoords(otherPed)) > 3.0 then return end
 
             exports.ox_inventory:openInventory('player', playerId)
+
+            -- Gi beskjed til server om at søket er fullført
             TriggerServerEvent("police:server:SearchPlayer", playerId)
         else
             ExecuteCommand("e c") -- Avbrutt
+            TriggerServerEvent('police:server:UnfreezeTarget', playerId)
         end
     else
         QBCore.Functions.Notify("Ingen spillere i nærheten", "error")
     end
 end)
 
+-- Spiller som blir søkt spiller animasjon og fryses
 RegisterNetEvent('police:client:SearchAnim', function()
-    ExecuteCommand("e handsup")
+    ExecuteCommand("e t")
+    TriggerEvent('police:client:FreezePlayer', true)
+end)
+
+local isFrozen = false
+
+RegisterNetEvent('police:client:FreezePlayer', function(toggle)
+    local ped = PlayerPedId()
+    FreezeEntityPosition(ped, toggle)
+
+    isFrozen = toggle
+
+    if toggle then
+        CreateThread(function()
+            while isFrozen do
+                -- Block ALL controls
+                DisableAllControlActions(0)
+
+                -- Optionally allow certain controls:
+                EnableControlAction(0, 1, true) -- Look Left/Right
+                EnableControlAction(0, 2, true) -- Look Up/Down
+                EnableControlAction(0, 202, true) -- ESC
+
+                Wait(0)
+            end
+        end)
+    end
+end)
+
+
+RegisterNetEvent('police:client:SearchAnim', function()
+    ExecuteCommand("e t")
 end)
 
 
@@ -186,7 +293,7 @@ RegisterNetEvent('police:client:RobPlayer', function()
         return exports.qbx_core:Notify(locale('error.no_rob'), 'error')
     end
 
-    if lib.progressCircle({
+    if lib.progressbar({
         duration = math.random(5000, 7000),
         position = 'bottom',
         label = locale('progressbar.robbing'),
@@ -278,18 +385,38 @@ end)
 
 RegisterNetEvent('police:client:CuffPlayerSoft', function()
     if IsPedRagdoll(cache.ped) then return end
-    local player, playerPed = getClosestPlayer(1.5)
-    if not player or not playerPed then return end
-    local playerId = GetPlayerServerId(player)
 
+    -- Hent nærmeste spiller
+    local closestPlayer, closestDistance = QBCore.Functions.GetClosestPlayer()
+    if closestPlayer == -1 or closestDistance > 1.5 then
+        return exports.qbx_core:Notify("Ingen spiller i nærheten!", 'error')
+    end
+
+    local playerPed = GetPlayerPed(closestPlayer)
+    local playerId = GetPlayerServerId(closestPlayer)
+
+    -- Sjekk om nærmeste spiller eller du selv sitter i bil
     if IsPedInAnyVehicle(playerPed, false) or cache.vehicle then
         return exports.qbx_core:Notify(locale('error.vehicle_cuff'), 'error')
     end
 
+    -- Spill animasjon på politispilleren (deg)
+    local dict = "mp_arresting"
+    local anim = "cop_p2_back_left"
+
+    RequestAnimDict(dict)
+    while not HasAnimDictLoaded(dict) do
+        Wait(10)
+    end
+
+    TaskPlayAnim(cache.ped, dict, anim, 8.0, -8.0, -1, 48, 0, false, false, false)
+
+    -- Send callback til server
     if lib.callback.await('police:server:CuffPlayer', false, playerId, true) then
-        handCuffAnimation()
+        handCuffAnimation() -- Hvis du ønsker at du selv skal spille cuff-animasjon også
     end
 end)
+
 
 RegisterNetEvent('police:client:CuffPlayer', function()
     if IsPedRagdoll(cache.ped) then return end

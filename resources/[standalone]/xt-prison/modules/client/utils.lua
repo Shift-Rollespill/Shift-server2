@@ -20,7 +20,7 @@ function utils.createBlip(text, coords, icon, scale, color, pulse)
     if not text or not coords then lib.print.error('create blip error, missing text or coords') return end
 
     local blipID = AddBlipForCoord(coords.x, coords.y, coords.z)
-    SetBlipSprite(blipID, icon or 1)
+    SetBlipSprite(blipID, icon or 188)
     SetBlipScale(blipID, scale or 0.5)
     SetBlipDisplay(blipID, 4)
     SetBlipColour(blipID, color or 1)

@@ -1,13 +1,12 @@
 fx_version 'cerulean'
 game 'gta5'
+lua54 'yes'
 
 version '4.0.0'
-author 'ayznnn'
+author 'WaveShield'
 description 'WaveShield, The Best FiveM Anti-Cheat'
 discord 'https://discord.gg/waveshield'
 website 'https://waveshield.xyz'
-
-lua54 'yes'
 
 ui_page 'web/ui.html'
 

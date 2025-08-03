@@ -22,7 +22,7 @@ Config.Translations = {
     ["error_hamburger_layers"] = "~r~Du kan ikke legge til flere lag i denne hamburgeren",
     
     ["pizza_pizzabox_interactions"] = "~INPUT_PICKUP~ Skjær pizzaen\n~INPUT_JUMP~ Åpne/lukk pizzaboksen\n\n~INPUT_CELLPHONE_CANCEL~ Legg bort pizzaen",
-    ["pizza_pizza_station"] = "~y~ %d~w~/30 Toppinger\n\n~INPUT_WEAPON_WHEEL_PREV~~INPUT_WEAPON_WHEEL_NEXT~ Roter topping\n~INPUT_VEH_MELEE_LEFT~ Legg til valgt topping\n~INPUT_MAP_POI~ Fjern nærme_
+    ["pizza_pizza_station"] = "~y~ %d~w~/30 Toppinger\n\n~INPUT_WEAPON_WHEEL_PREV~~INPUT_WEAPON_WHEEL_NEXT~ Roter topping\n~INPUT_VEH_MELEE_LEFT~ Legg til valgt topping\n~INPUT_MAP_POI~ Fjern nærmeste topping\n\n~INPUT_CELLPHONE_CANCEL~ Lukk"
 }
 
 -- Used only if Config.RequireItems = true

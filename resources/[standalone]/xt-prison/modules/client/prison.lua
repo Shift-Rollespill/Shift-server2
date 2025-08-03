@@ -111,9 +111,20 @@ function prisonModules.createPrisonZone()
     end
 
     if not resources.xt_prisonjobs then
-        mainBlip = utils.createBlip('ILA FENGSEL', prisonBreakcfg.Center, 189, 0.9, 29)
+        local x, y, z = prisonBreakcfg.Center.x, prisonBreakcfg.Center.y, prisonBreakcfg.Center.z
+        mainBlip = AddBlipForCoord(x, y, z)
+    
+        SetBlipSprite(mainBlip, 188) -- ikonet (sprite ID 188)
+        SetBlipDisplay(mainBlip, 4)  -- visning (4 = både map og minimap)
+        SetBlipScale(mainBlip, 1.0)  -- størrelse
+        SetBlipColour(mainBlip, 29)  -- farge ID 29
+        SetBlipAsShortRange(mainBlip, true)
+    
+        BeginTextCommandSetBlipName("STRING")
+        AddTextComponentString("ILA Fengsel")
+        EndTextCommandSetBlipName(mainBlip)
     end
-end
+end    
 
 -- Removes All Prison Zones, Blips, etc --
 function prisonModules.prisonCleanup()
@@ -138,11 +149,6 @@ end
 
 -- Entering Prison --
 function prisonModules.enterPrison(setTime)
-    local setServerJailTime = lib.callback.await('xt-prison:server:setJailStatus', false, setTime)
-    if not setServerJailTime then
-        return false
-    end
-
     if config.RemoveJob then
         local removed = lib.callback.await('xt-prison:server:removeJob', false)
         if not removed then

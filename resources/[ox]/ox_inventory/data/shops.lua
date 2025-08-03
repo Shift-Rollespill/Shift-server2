@@ -666,4 +666,23 @@ DigitalDen = {
         }
     },
 
+	burgershot = {
+		name = 'Brus Automat',
+		groups = {
+			['burgershot'] = 0
+		},
+		   inventory = {
+			{ name = 'ecolalight', price = 0},
+			{ name = 'ecola', price = 0},
+			{ name = 'sprunklight', price = 0},
+			{ name = 'coffee', price = 0},
+			{ name = 'water', price = 0},
+		}, locations = {
+			vec3(-1190.96, -897.36, 13.8),
+			vec3(-1191.21, -905.27, 12.94)
+		}, targets = {
+			{ --[[ped = 'u_m_y_guido_01',]] loc = vec3(-1190.96, -897.36, 13.8), length = 0.5, width = 3.0, heading = 206.28, minZ = 30.5, maxZ = 32.0, distance = 6 },
+			{ --[[ped = 'u_m_y_guido_01',]] loc = vec3(-1191.21, -905.27, 12.94), length = 0.5, width = 3.0, heading = 206.28, minZ = 30.5, maxZ = 32.0, distance = 6 },
+		}
+	},
 }

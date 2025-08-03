@@ -1,0 +1,1528 @@
+.noselect {
+  -webkit-touch-callout: none; /* iOS Safari */
+    -webkit-user-select: none; /* Safari */
+     -khtml-user-select: none; /* Konqueror HTML */
+       -moz-user-select: none; /* Old versions of Firefox */
+        -ms-user-select: none; /* Internet Explorer/Edge */
+            user-select: none; /* Non-prefixed version, currently
+                                  supported by Chrome, Edge, Opera and Firefox */
+}
+
+body{
+    overflow: hidden;
+}
+
+:root {
+    --v-red: #12d9d0;
+    --v-white: #ece8e1;
+    --v-black: #0f1923;
+    --v-outline: rgba(236, 232, 225, 0.5);
+  }
+  
+  *,
+  ::after,
+  ::before {
+    box-sizing: border-box;
+  }
+  
+
+@font-face {
+    font-family: Myfaisalfont;
+    src: url("fonts/Vfs_Font.ttf");
+}
+
+@font-face {
+    font-family: "DinBold";
+    src: url("fonts/DINNextLTPro-Bold.ttf");
+}
+
+.btn-grad {
+    background-image: linear-gradient(to right, #ff00cc 0%, #333399 51%, #ff00cc 100%)
+}
+
+.btn-grad {
+    position: absolute;
+    left: 50%;
+    top: 95%;
+    margin: 0;
+    -ms-transformY: translateY(-95%);
+    -ms-transform: translateX(-50%);
+    transform: translateY(-95%);
+    transform: translateX(-50%);
+    padding: 15px 45px;
+    text-align: center;
+    text-transform: uppercase;
+    transition: 0.5s;
+    background-size: 200% auto;
+    color: white;
+    border-radius: 10px;
+    border-style: none;
+}
+
+.btn-grad2{
+    background-image: linear-gradient(to right, #56CCF2 0%, #2F80ED 51%, #56CCF2 100%)	
+}
+
+.btn-grad2 {
+    position: absolute;
+    left: 30%;
+    margin: 0;
+    -ms-transform: translateX(-30%);
+    transform: translateX(-30%);
+    padding: 15px 45px;
+    text-align: center;
+    text-transform: uppercase;
+    transition: 0.5s;
+    background-size: 200% auto;
+    color: white;
+    border-radius: 10px;
+    border-style: none;
+}
+
+.btn-grad3 {
+    background-image: linear-gradient(to right, #FFA500 0%, #FF8C00 51%, #FFA500 100%)	
+}
+
+.btn-grad3 {
+    position: absolute;
+    left: 70%;
+    margin: 0;
+    -ms-transform: translateX(-70%);
+    transform: translateX(-70%);
+    padding: 15px 45px;
+    text-align: center;
+    text-transform: uppercase;
+    transition: 0.5s;
+    background-size: 200% auto;
+    color: white;
+    border-radius: 10px;
+    border-style: none;
+}
+
+.btn-grad4 {
+    background-color: rgba(85, 85, 85, 0.8);
+}
+
+.btn-grad4 {
+    position: absolute;
+    left: 50%;
+    margin: 0;
+    -ms-transform: translateX(-50%);
+    transform: translateX(-50%);
+    padding: 15px 45px;
+    text-align: center;
+    text-transform: uppercase;
+    transition: 0.5s;
+    background-size: 200% auto;
+    color: white;
+    border-radius: 25px;
+    border-style: none;
+}
+
+.btn-grad5 {
+    background-color: rgba(85, 85, 85, 0.5);
+}
+
+.btn-grad5 {
+    position: absolute;
+    top: 7%;
+    left: 50%;
+    margin: 0;
+    -ms-transform: translateY(-7%);
+    -ms-transform: translateX(-50%);
+    transform: translateY(-7%);
+    transform: translateX(-50%);
+    padding: 5px 15px;
+    text-align: center;
+    text-transform: uppercase;
+    transition: 0.5s;
+    background-size: 200% auto;
+    color: white;
+    border-radius: 25px;
+    border-style: none;
+}
+
+::-webkit-scrollbar {
+    width: 0.5vw;
+}
+
+::-webkit-scrollbar-track {
+    background: #f1f1f1; 
+}
+
+::-webkit-scrollbar-thumb {
+    background: #545454; 
+}
+
+.lobby {
+    /* background-color: #171717; */
+    /* background-image: url(https://i.redd.it/2poxinuffw351.png); */
+    background-position-x: center;
+    background-size: cover;
+    width: 80vw;
+    height: 90vh;
+    margin: auto;
+    margin-top: 4vh;
+    border-radius: 10px;
+    border: 10px solid #12d9d0;
+    background: linear-gradient(50deg, #12d9d0 31px, #0f1923 3.11vh 0vh);
+    position: relative;
+    overflow: hidden;
+}
+
+.header {
+    margin-left: 41%;
+    font-family: "DinBold";
+    color: white;
+    padding-bottom: 7vh;
+    font-size: 2vw;
+    text-transform: uppercase;
+}
+
+.join {
+    margin: 0;
+    position: absolute;
+    font-family: "DinBold";
+    color: #ffffff;
+    font-size: 2vw;
+}
+
+/* .lobby-password {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    font-family: "DinBold";
+    background-color: rgba(66, 117, 212, 0.93);
+    text-align: center; */
+/* } */
+
+.inputs-pass {
+    position: absolute;
+    top: 18vh;
+}
+
+.elb {
+    margin-left: 16vw;
+    border-radius: 15vw;
+    padding: 0.3vw;
+    text-align: center;
+    color: #8c8c8c;
+}
+
+.enter {
+    background: #66b300;
+}
+
+.left {
+    background: #c10000;
+}
+
+.lobbeys {
+    margin: 0vw;
+    margin-bottom: 0.4vw;
+    overflow: hidden;
+    text-shadow: 2px -1px 7px black;
+    box-shadow: 1px 4px 3px 1px black;
+    color: black;
+    background-color: #cacaca;
+    font-family: "DinBold";
+    text-align: center;
+    font-size: 1.0vw;
+}
+
+.player {
+    margin: 0vw;
+    margin-bottom: 0.4vw;
+    overflow: hidden;
+    text-shadow: 2px -1px 7px black;
+    box-shadow: 1px 4px 3px 1px black;
+    color: black;
+    background-color: #cacaca91;
+    font-family: "DinBold";
+    text-align: center;
+    font-size: 1.6vw;
+}
+
+.player.ready{
+    background-color: #31d20370;
+}
+
+.buttom {
+    float: left;
+    text-align: center;
+    padding: 2vw;
+    padding-bottom: 0.6vw;
+    border-radius: 5vw;
+    border: double 0.5vw;
+    position: relative;
+    margin-left: 2vw;
+    margin-top: 3vh;
+}
+
+.buttom-text {
+    margin: auto;
+    font-size: 3vw;
+    margin-top: -1.5vw;
+    font-family: "DinBold";
+}
+
+.start {
+    background: #005416;
+    float: right;
+    margin-right: 2vw;
+}
+
+.leave {
+    /* background: #610000; */
+}
+
+.box {
+    width: 21vw;
+    height: 48vh;
+    margin-left: 3.7vw;
+    background: white;
+    border: 2px solid;
+    overflow: visible;
+    float: left;
+}
+
+.box {
+    width: 21vw;
+    height: 48vh;
+    margin-left: 3.7vw;
+    background: #52525200;
+    border: 2px solid;
+    overflow: visible;
+}
+
+.boxlobbeys {
+    width: 21vw;
+    height: 48vh;
+    margin-left: 4.0vw;
+    background: #52525200;
+    border: 2px solid;
+    overflow: visible;
+}
+
+img {
+    -webkit-user-drag: none;
+    -khtml-user-drag: none;
+    -moz-user-drag: none;
+    -o-user-drag: none;
+}
+
+.fwinvideo{
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    left: 0;
+    top: 0;
+    overflow: hidden;
+    transition: all .25s ease-in-out;
+    z-index: 1000000;
+    object-fit: cover;
+}
+
+.map-img {
+    width: 21vw;
+    height: 29vh;
+    border: double 1vw white;
+    border-radius: 1vw;
+}
+
+.selectmap {
+    width: 32vw;
+    margin-left: 24vw;
+    text-align: center;
+    font-family: "DinBold";
+    margin-top: 22vh;
+}
+
+.select {
+    font-size: 1.9vh;
+    margin: 0;
+    color: white;
+}
+
+.footer {
+    bottom: 0vh;
+    position: absolute;
+}
+
+.right {
+    margin-right: 12vw;
+    right: 0;
+}
+
+.ready {
+    background: #fbff00;
+}
+
+.weapon-select {
+    margin-top: 35vh;
+}
+
+.weapon {
+    height: 16vh;
+    max-width: 34vw;
+}
+
+.selector {
+    color: white;
+    font-size: 21vh;
+    margin-top: -27vh;
+}
+
+.sleft {
+    margin-left: -51vw;
+    position: relative;
+}
+
+#sbutton-left {
+    background-color: rgba(255, 255, 255, 0.0);
+    border: 0;
+    color: white;
+    font-family: "DinBold";
+    font-size: 21vh;
+    outline: none;
+}
+
+.sright {
+    margin-left: 37vw;
+    margin-top: -50.2vh;
+}
+
+#sbutton-right {
+    background-color: rgba(255, 255, 255, 0.0);
+    border: 0;
+    color: white;
+    font-family: "DinBold";
+    font-size: 21vh;
+    outline: none;
+}
+
+.weapon-title {
+    color: white;
+    font-size: 2vw;
+    margin-top: -14vh;
+    padding-bottom: 11vh;
+}
+
+.weapon-name {
+    color: white;
+    text-transform: capitalize;
+    text-align: center;
+    margin-top: -15vh;
+    font-size: 2vw;
+}
+
+.weapon-price {
+    color: #00ce06;
+    font-size: 1.5vw
+}
+
+.title {
+    color: white;
+    font-size: 4vw;
+    font-family: "DinBold";
+    text-shadow: 5px 5px black;
+}
+
+p {
+    color: white;
+}
+
+.setting {
+    text-align: center;
+}
+
+#lpass {
+    width: 17vw;
+}
+
+input, select {
+    width: 21vw;
+    height: 8vh;
+    padding: 1vh 0.5vw;
+    margin: 11vh 1vw;
+    display: inline-block;
+    border: 1px solid #ccc0;
+    border-radius: 4px;
+    box-sizing: border-box;
+    background: #141d22d1;
+    outline: 0;
+    color: white;
+    font-size: 2vh;
+    font-family: 'DinBold';
+    text-align: center;
+}
+
+.form {
+    margin-top: 10vh;
+    margin-left: 0vh;
+    display: flex;
+    justify-content: center;
+}
+
+.form ul {
+    list-style-type: none;
+    list-style-position: outside;
+    margin: 0px;
+    padding: 0px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.form li{
+    padding: 4px;
+    position: relative;
+    background: #1e2b33c7;
+    margin-right: 4px;
+    margin-left: 4px;
+    height: 31vh;
+    border: 3px solid #40404029;
+} 
+
+.form label {
+    color: #fdfdfdd4;
+    font-family: "DinBold";
+    font-size: 1.3vw;
+    display: inline-block;
+    text-align: center;
+    position: absolute;
+    top: 0;
+    width: 100%;
+    height: 6vh;
+    left: 0;
+    background: #3a454bd6;
+    padding-top: 1.75vh;
+}
+
+.boxlobbeys {
+    margin: 18vh;
+    padding: 0px;
+    margin-left: 28vw;
+}
+
+.question {
+    margin-left: 28vw;
+    margin-top: 37vh;
+}
+.question button {
+    background-color: #4199bb;
+    border: none;
+    color: white;
+    padding: 4vh 2vw;
+    text-align: center;
+    text-decoration: none;
+    display: inline-block;
+    font-size: 1vw;
+    font-family: "DinBold";
+    border-radius: 4vw;
+    outline: none;
+    margin: 1vw;
+}
+
+.contendertop {
+	float: right;
+	margin-top: 45vh;
+	border-radius: 1vw;
+	color: white;
+}
+
+.processtTime {
+	margin: 0;
+	margin-left: 12vw;
+	font-family: "DinBold";
+	font-size: 2vh;
+}
+
+.btn-pbtop-1 {
+  background-image: linear-gradient(
+	to right,
+	#57C84D 0%,
+	#83D475 51%,
+	#ABE098 100%
+  );
+}
+
+.btn-pbtop-1 {
+  margin: 0.7vw;
+  padding: 0.5vw 0.7vw;
+  text-align: center;
+  text-transform: uppercase;
+  background-size: 200% auto;
+  color: white;
+  border-radius: 50%;
+  border-style: none;
+}
+
+.text-style {
+  padding: 0.4vw;
+  padding-right: 0;
+  padding-left: 11vw; 
+  margin-right: 1vw;  
+  background-image: linear-gradient(to right,#57C84D 0%,#83D475 51%,#ABE098 100%);
+  border-radius: 2vh;
+  display: inline;
+  color: white;
+}
+
+.btn-pbtop {
+  background-image: linear-gradient(
+	to right,
+	#141e30 0%,
+	#243b55 51%,
+	#141e30 100%
+  );
+}
+
+.btn-pbtop {
+  margin: 0;
+  margin-left: 0.7vw;    width: 40vh;
+  height: 6vh;
+  padding: 0.5vw 0.7vw;
+  text-align: center;
+  text-transform: uppercase;
+  background-size: 200% auto;
+  color: white;
+  border-radius: 50%;
+  border-style: none;
+}
+
+.playingnow{
+    position: relative;
+    width: 30.5vh;
+    height: 21vh;
+    border-radius: 1px;
+    border: 2px solid #58585882;
+    background-image: url('imgs/playingnow.png');
+    background-size: cover;
+    opacity: 0.8;
+    background-origin: border-box;
+    font-family: Myfaisalfont;
+    transition: all 0.20s ease-in;
+    overflow: hidden;
+    margin-right: 0.6vh;
+}
+
+
+.playingnow:hover .playingnowbackground{
+    left: -5.5vh;
+}
+
+.playingnowbackground{
+    position: absolute;
+    width: 130.5%;
+    height: 102.5%;
+    left: -48vh;
+    top: -2px;
+    z-index: 0;
+    opacity: 0.9;
+    background: #28284052;
+    transform: skewX(341deg);
+    transition: all 0.20s ease-in;
+}
+
+
+/*****/
+
+.betaText {
+    font-size: 2rem;
+    line-height: 2.5rem;
+    font-weight: 400px;
+    text-align: center;
+    margin-bottom: 20px;
+    margin-top: 40px;
+  }
+  
+  button {
+    font-family: "DinBold";
+    font-weight: 400;
+    width: 40vh;
+    height: 6vh;
+    margin-bottom: 3rem;
+    position: absolute;
+    display: block;
+    font-size: 1.9rem;
+    padding: 0.7rem;
+    border: 0;
+    text-transform: uppercase;
+    background-color: transparent;
+    cursor: pointer;
+    color: var(--v-white);
+  }
+  
+  button:hover {
+    color: var(--v-white);
+  }
+  
+  button::before,
+  button::after {
+    background-color: transparent;
+    content: "";
+    display: block;
+    position: absolute;
+    height: calc(50% - 0.4rem);
+    width: 100%;
+    border: 1px solid var(--v-outline);
+    left: 0;
+  }
+  
+  button::before {
+    border-bottom: 0;
+    top: 0;
+  }
+  
+  button::after {
+    border-top: 0;
+    bottom: 0;
+  }
+  
+  /* LABEL  */
+  .label {
+    position: relative;
+    overflow: hidden;
+    margin: 0;
+    height: 4vh;
+  }
+  
+  .label:before {
+    content: "";
+    height: 100%;
+    display: block;
+    position: absolute;
+    width: 100%;
+    left: 0;
+    bottom: 0;
+  }
+  
+  /* Hover Effect */
+  .hover-effect {
+    content: "";
+    display: block;
+    position: absolute;
+    height: 100%;
+    width: 120%;
+    top: 0;
+    left: -5%;
+    z-index: 1;
+    background-color: var(--v-red);
+    transform: translateX(-100%) skew(-10deg);
+    transition: -webkit-transform 0.3s ease-out;
+    transition: transform 0.3s ease-out;
+  }
+  
+  button:hover .hover-effect {
+    transform: translateX(0) skew(-10deg);
+  }
+  
+  /* Label Text */
+  .label-text {
+    position: relative;
+    display: block;
+    padding: 4px;
+    background-color: transparent;
+    z-index: 1;
+  }
+  
+  .label-text:after {
+    content: "";
+    display: block;
+    position: absolute;
+    height: 0.6rem;
+    width: 0.6rem;
+    right: 0;
+    bottom: 0;
+    background-color: var(--v-black);
+    transition: background-color 0.2s ease-in;
+  }
+  button:hover .label-text:after {
+    background-color: var(--v-white);
+  }
+  /* OUTLINE BUTTON */
+  .outline {
+    color: var(--v-white);
+  }
+  
+  .outline .label::before,
+  .outline .label::after {
+    border: 1px solid var(--v-outline);
+  }
+  
+  /* OUTLINE RED BUTTON */
+  .outline + .red {
+    color: var(--v-red);
+  }
+  
+  .outline + .red:hover {
+    color: var(--v-white);
+  }
+  
+  .outline + .red .label::before,
+  .outline + .red .label::after {
+    border-color: var(--v-red);
+  }
+  /* PRIMARY BUTTON */
+  .primary {
+    color: var(--v-black);
+  }
+  
+  .primary .label::before {
+    background-color: var(--v-white);
+  }
+
+.top10list{
+    position: relative;
+    top: 50vh;
+    width: 76.9vw;
+    height: 20vh;
+    margin: 0 auto;
+    display: flex;
+}
+
+.nooneintop{
+    position: relative;
+    width: 100%;
+    height: 100%; 
+    font-size: 1.95vh;
+    font-family: 'DinBold';
+    color: white;
+    text-align: center;
+    line-height: 15vh;
+    text-transform: uppercase;
+}
+
+.playertop{
+    position: relative;
+    width: 15vh;
+    height: 100%;
+    background: repeating-linear-gradient(45deg, black, #00000026 100px);
+    border: 0px solid #52525285;
+    margin-right: 2vh;
+    transition: all 0.15s ease-in;
+}
+
+.playertop:hover{
+    /* transform: scale(1.11); */
+}
+
+.playertop > img{
+    width: 100%;
+    position: absolute;
+    left: 0vh;
+    top: 0px;
+    filter: brightness(0.55);
+}
+
+.playertopname{
+    text-align: center;
+    font-size: 1.7vh;
+    color: white;
+    position: absolute;
+    bottom: 1px;
+    width: 100%;
+    font-family: 'DinBold';
+    line-height: 18px;
+}
+
+.f9gamehud{
+    position: relative;
+    width: 101vh;
+    height: 12vh;
+    margin: -8px auto;
+    background: #00000000;
+    display: flex;
+    padding: 0.5vh;
+    justify-content: center;
+    animation: totop 0.20s ease-in-out;
+}
+
+@keyframes totop {
+    from {
+      top: -10vh;
+    }
+    to {
+        top: 0vh;
+    }
+}
+
+.f9hudblockblack{
+    position: relative;
+    width: 175%;
+    height: 4vh;
+    background: #00000078;
+    margin-right: 0vh;
+}
+
+.f9hudteam1{
+    position: relative;
+    width: 9vh;
+    height: 4vh;
+    margin-right: 0vh;
+    overflow: hidden;
+    transform: skewX(36.5deg);
+    border-left: 4px solid #00e5ff;
+    border-bottom: 3px solid #00e5ff;
+}
+
+.f9hudteam2{
+    position: relative;
+    width: 9vh;
+    height: 4vh;
+    margin-right: 0vh;
+    overflow: hidden;
+    transform: skewX(-36.5deg);
+    border-right: 4px solid #ff1837;
+    border-bottom: 3px solid #ff1837;
+}
+
+.f9hudtimetringle{
+    position: relative;
+    width: 0;
+    height: 0;
+    border-left: 70px solid transparent;
+    border-right: 70px solid transparent;
+    border-top: 95px solid #000000f0;
+    margin-right: -1.55vh;
+    margin-left: -1.55vh;
+}
+
+.f9hudtimeinsideit{
+    position: fixed;
+    width: 9vh;
+    top: 1.8vh;
+    left: 84.3vh;
+    font-size: 2.5vh;
+    color: white;
+    text-align: center;
+    font-family: 'Myfaisalfont';
+    animation: totop 0.21s ease-in-out;
+}
+
+.f9hudroundinsideit{
+    position: fixed;
+    width: 9vh;
+    top: 4.8vh;
+    left: 84.3vh;
+    font-size: 0.9vh;
+    color: white;
+    text-align: center;
+    font-family: 'Myfaisalfont';
+    animation: totop 0.20s ease-in-out;
+}
+
+.textintrs1{
+    position: absolute;
+    width: 65%;
+    transform: skewX(-36.5deg);
+    text-align: center;
+    color: #f1f1f1;
+    margin: 11px;
+    left: -16px;
+        font-size: 2vh;
+    font-family: 'DinBold';
+}
+
+.textintrs2{
+    position: absolute;
+    width: 65%;
+    transform: skewX(36.5deg);
+    text-align: center;
+    color: #f1f1f1;
+    margin: 11px;
+    left: -16px;
+    font-size: 2vh;
+    font-family: 'DinBold';
+}
+
+
+
+
+@keyframes animateWaves {
+    0% {
+      background-position-x: 1000px;
+    }
+    100% {
+      background-position-x: 0px;
+    }
+}
+  
+@keyframes animate {
+    0% {
+      background-position-x: -1000px;
+    }
+    100% {
+      background-position-x: 0px;
+    }
+}
+
+.animesssss{
+    display: none;
+    top: 100vh;
+    animation: showloading 2.5s ease-in-out;
+}
+
+@keyframes showloading {
+    from {
+      top: -98vh;
+    }
+    to {
+        top: 100vh;
+    }
+}
+
+
+
+.waitingplayerbox{
+    display: flex;
+    top: 3vh;
+    width: 29vh;
+    height: 48vh;
+    margin-left: 0.5vw;
+    background: #52525200;
+    border: 2px solid #ffffff00;
+    overflow: visible;
+    position: relative;
+    flex-direction: column;
+}
+
+.waitingplayerboxheader{
+    position: relative;
+    width: 100%;
+    height: 4vh;
+    top: 0;
+}
+
+.waitingplayerboxheadertext{
+    position: relative;
+    width: 100%;
+    height: 4vh;
+    text-align: left;
+    /* background: #ece8e1; */
+    color: #ece8e1;
+    line-height: 4.6vh;
+    padding-left: 5px;
+}
+
+.waitingplayerboxplayerslist{
+    position: relative;
+    width: 100%;
+    height: 40vh;
+}
+
+.waitingplayerboxoneplayer{
+    position: relative;
+    width: 100%;
+    height: 3vh;
+    background: linear-gradient(90deg, rgba(75, 255, 238, 0.94) -36vh, transparent);
+    display: flex;
+    align-items: center;
+    margin-bottom: 0.25vh;
+    padding-left: 2px;
+    border-left: 4px solid rgba(255, 75, 75, 0.941)
+}
+
+.xxblue{
+    background: linear-gradient(90deg, rgba(75, 255, 238, 0.94) -36vh, transparent);
+}
+
+.xxred{
+    background: linear-gradient(90deg, rgba(255, 75, 75, 0.94) -36vh, transparent);
+}
+
+.xxnoteam{
+    background: linear-gradient(90deg, rgba(95, 95, 95, 0.94) -36vh, transparent);
+}
+
+.playerready{
+    border-left: 4px solid #4bffeef0 !important;
+}
+
+.playerunready{
+    border-left: 4px solid #ff4b4bf0 !important;
+}
+
+.waitingplayerboxoneplayerimg{
+    position: relative;
+    width: 3.1vh;
+    height: 100%;
+    overflow: hidden;
+    margin-right: 0.5vh;
+}
+
+.waitingplayerboxoneplayerimg > img{
+    width: 100%;
+}
+
+.waitingplayerboxoneplayername{
+    position: relative;
+    font-size: 1.6vh;
+    color: white;
+    font-family: 'DinBold';
+}
+
+.beforeplayerbutton{
+    position: relative;
+    width: 25vh;
+    height: 100%;
+    overflow: hidden;
+    transform: skewX(43deg);
+    margin-left: 5.5vh;
+}
+
+.playbutton{
+    position: relative;
+    width: 26vh;
+    height: 100%;
+    transform: skewX(117deg);
+    left: -6vh;
+    background: #d3d3d3f5;
+    transition: all 0.20s ease-in;
+}
+
+.playbutton2{
+    position: relative;
+    width: 26vh;
+    height: 100%;
+    transform: skewX(117deg);
+    left: -6vh;
+    background: #d3d3d3f5;
+    transition: all 0.20s ease-in;
+}
+
+.playbuttontesxt:hover .playbutton2{
+    background: #12d9d0;  
+}
+
+.playbutton:hover{
+    background: #12d9d0;  
+}
+
+.playbutton2:hover{
+    background: #12d9d0;  
+}
+
+
+.playbuttontesxt{
+    position: absolute;
+    line-height: 0.3vh;
+    color: #0f1923;
+    font-size: 3.5vh;
+    font-family: 'DinBold';
+    text-align: center;
+    width: 100%;
+    z-index: 1;
+}
+
+.lobbyallinfos{
+    position: absolute;
+    top: 0;
+    width: 100%;
+    height: 5vh;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    border-bottom: 2px solid #c1c1c140;
+}
+
+
+.teamsbox1{
+    position: absolute;
+    left: 30vh;
+    top: 14.6vh;
+    height: 29vh;
+    width: 100vh;
+    border: none;
+    overflow: visible;
+}
+
+.teamsbox2{
+    position: absolute;
+    left: 30vh;
+    top: 45vh;
+    height: 29vh;
+    width: 100vh;
+    border: none;
+    overflow: visible;
+}
+
+.teamboxheader{
+    position: relative;
+    width: 38vh;
+    height: 5vh;
+}
+
+.lobbyinfoone{
+    position: relative;
+    /* line-height: 4.9vh; */
+    color: white;
+    font-family: 'DinBold';
+    margin: 0;
+    text-align: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    margin-right: 3vh;
+}
+
+.lobbyinfoname{
+    position: relative;
+    line-height: 0;
+    height: 33%;
+}
+
+.lobbyinfoname > p{
+    font-size: 1vh;
+    margin-top: 1.55vh;
+}
+
+.feedpage{
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    left: 0;
+}
+
+.killfeed{
+    display: block;
+    position: relative;
+    width: 27vh;
+    height: 33vh;
+    top: 55vh;
+    display: flex;
+    flex-direction: column-reverse;
+    left: 0px;
+    margin: 0 auto;
+}
+
+.notifylist{
+    display: block;
+    top: 54vh;
+    margin: 0;
+    right: 25vh;
+    position: absolute;
+    width: 27vh;
+    height: 33vh;
+    display: flex;
+    flex-direction: column-reverse;
+    z-index: 100;
+}
+
+.kill-wrapper{
+    position: relative;
+    width: 100%;
+    height: 2.9vh;
+    background: #ff0d4538;
+    display: flex;
+    align-items: center;
+    align-content: center;
+    justify-content: space-between;
+    color: white;
+    font-size: 1.2vh;
+    font-family: 'DinBold';
+    overflow: hidden;
+    margin-bottom: 5px;
+    opacity: 1;
+    animation: showkillfeed 0.2s ease-in-out;
+}
+.notify-wrapper{
+    display: none;
+    position: relative;
+    width: 100%;
+    height: auto;
+    background: #101010;
+    display: flex;
+    align-items: center;
+    align-content: center;
+    justify-content: space-between;
+    color: white;
+    font-size: 1.2vh;
+    font-family: 'DinBold';
+    overflow: hidden;
+    margin-bottom: 5px;
+    opacity: 1;
+    animation: showkillfeed 0.8s ease-in-out;
+    border-radius: 3vh;
+    padding: 4px;
+}
+
+.noitfymessage{
+    position: relative;
+    width: 100%;
+    height: 100%;
+    text-align: 100%;
+}
+
+.noitfymessage > h2{
+    margin: 0;
+    text-align: center;
+    color: rgb(229, 229, 229);
+}
+
+.noitfymessage > p{
+    margin: 0;
+    text-align: center;
+    color: rgb(229, 229, 229);
+}
+
+.xblue{
+    border-left: 4px solid #ff183894;
+    border-right: 4px solid #00e7ffb3;
+}
+
+.xred{
+    border-left: 4px solid #00e7ffb3;
+    border-right: 4px solid #ff183894;
+}
+
+
+@keyframes showkillfeed {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+.manwhodead{
+    position: relative;
+    width: 50%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    padding-left: 4px;
+    padding-right: 4px;
+    background: #ff18376b;
+}
+
+.manwhodead > img{
+    width: 3vh;
+    margin-right: 4px;
+    background: #ff526a94;
+}
+
+.weaponinfo{
+    position: absolute;
+    width: 6vh;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0.85;
+    left: 9.66vh;
+    z-index: 5;
+}
+
+.weaponinfo > img{
+    width: 100%;
+}
+
+.manthekiller{
+    position: relative;
+    width: 50%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    margin-right: 0px;
+    padding-right: 4px;
+    padding-left: 4px;
+    background: #00e5ff5e;
+    text-align: left;
+}
+
+.manthekiller > img{
+    width: 3vh;
+    margin-left: 4px;
+    background: #47cddbb3;
+}
+
+.pagetitlex{
+    text-align: center;
+    font-size: 2vh;
+    color: white;
+    font-family: 'DinBold';
+    position: relative;
+    top: 0;
+}
+
+.pagetitlex > h2{
+    margin: 0;
+}
+
+.allteamsinfo{
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    top: 0;
+    left: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    z-index: 10000000;
+}
+
+.teamsvs{
+    position: absolute;
+    font-size: 15vh;
+    top: 42vh;
+    color: white;
+    text-shadow: 0 0 16px #080808;
+    font-family: 'DinBold';
+    animation: showasllx 0.20s ease-in-out;
+}
+
+.xteamone{
+    position: relative;
+    width: 44vh;
+    height: 30vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.xteamtwo{
+    position: relative;
+    width: 44vh;
+    height: 30vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.playerinteam{
+    position: relative;
+    width: 100%;
+    height: 3vh;
+    background: #00e5ff;
+    margin-bottom: 7px;
+    animation: showteamss 0.40s ease-in-out;
+}
+
+.playerinteam2{
+    position: relative;
+    width: 100%;
+    height: 3vh;
+    background: #ff1837;
+    margin-bottom: 7px;
+    animation: showteamsx 0.40s ease-in-out;
+}
+
+
+@keyframes showteamss {
+    from {
+        left: -70vh;
+    }
+    to {
+        left: 0vh;
+    }
+}
+
+@keyframes showteamsx {
+    from {
+        right: -70vh;
+    }
+    to {
+        right: 0vh;
+    }
+}
+
+@keyframes showasllx {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+.playerinteam > p{
+    text-align: center;
+    margin: 5px;
+    font-size: 2vh;
+    font-family: 'DinBold';
+}
+
+.playerinteam2 > p{
+    text-align: center;
+    margin: 5px;
+    font-size: 2vh;
+    font-family: 'DinBold';
+}
+
+.blutteam{
+    position: absolute;
+    width: 30vh;
+    left: 30vh;
+    top: 25vh;
+    animation: showasllx 0.20s ease-in-out;
+}
+
+.redteam{
+    position: absolute;
+    width: 30vh;
+    right: 30vh;
+    top: 25vh;
+    animation: showasllx 0.20s ease-in-out;
+}
+
+
+
+@media screen and (min-width: 2440px) and (height: 1440px) {
+    .playerstops {
+        top: 60vh !important;
+    }
+    .playerssstops{
+        position: absolute;
+        top: 67.4vh !important;
+        color: white;
+        font-size: 1.8vh;
+        font-family: 'DinBold';
+        transform: rotate(-90deg);
+        left: -4px !important;
+    }
+    .sslobbies{
+        left: -0.5vh !important;
+        top: 17vh !important;
+    }
+    .label-text{
+        padding: 12px !important;
+    }
+    .playertopname {
+        text-align: center;
+        font-size: 1.1vh !important;
+        color: white;
+        position: absolute;
+        bottom: 1px;
+        width: 100%;
+        font-family: 'DinBold';
+        line-height: 18px;
+    }
+    .f9hudtimeinsideit {
+        position: fixed;
+        width: 9vh;
+        top: 1.4vh !important;
+        left: 84.4vh !important;
+        font-size: 1.65vh !important;
+        color: white;
+        text-align: center;
+        font-family: 'Myfaisalfont';
+        animation: totop 0.21s ease-in-out;
+    }
+    .f9hudroundinsideit {
+        position: fixed;
+        width: 9vh;
+        top: 3.4vh !important;
+        left: 84.4vh !important;
+        font-size: 0.9vh !important;
+        color: white;
+        text-align: center;
+        font-family: 'Myfaisalfont';
+        animation: totop 0.20s ease-in-out;
+    }
+
+}

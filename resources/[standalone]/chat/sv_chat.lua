@@ -1,72 +1,37 @@
-RegisterServerEvent('chat:init')
-RegisterServerEvent('chat:addTemplate')
-RegisterServerEvent('chat:addMessage')
-RegisterServerEvent('chat:addSuggestion')
-RegisterServerEvent('chat:removeSuggestion')
-RegisterServerEvent('_chat:messageEntered')
-RegisterServerEvent('chat:clear')
-RegisterServerEvent('__cfx_internal:commandFallback')
-
-AddEventHandler('_chat:messageEntered', function(author, color, message)
-    if not message or not author then
-        return
-    end
-
-    TriggerEvent('chatMessage', source, author, message)
-
-    if not WasEventCanceled() then
-        --TriggerClientEvent('chatMessage', -1, 'OOC | '..author,  false, message)
-    end
-end)
-
-AddEventHandler('__cfx_internal:commandFallback', function(command)
-    local name = GetPlayerName(source)
-
-    TriggerEvent('chatMessage', source, name, '/' .. command)
-
-    if not WasEventCanceled() then
-        TriggerClientEvent('chatMessage', -1, name, false, '/' .. command) 
-    end
-
-    CancelEvent()
-end)
-
--- player join messages
-AddEventHandler('chat:init', function()
-    --TriggerClientEvent('chatMessage', -1, '', { 255, 255, 255 }, '^2* ' .. GetPlayerName(source) .. ' joined.')
-end)
-
-AddEventHandler('playerDropped', function(reason)
-    --TriggerClientEvent('chatMessage', -1, '', { 255, 255, 255 }, '^2* ' .. GetPlayerName(source) ..' left (' .. reason .. ')')
-end)
--- command suggestions for clients
+-- Modern command suggestions for clients
 local function refreshCommands(player)
-    if GetRegisteredCommands then
-        local registeredCommands = GetRegisteredCommands()
-
-        local suggestions = {}
-
-        for _, command in ipairs(registeredCommands) do
-            if IsPlayerAceAllowed(player, ('command.%s'):format(command.name)) then
-                table.insert(suggestions, {
-                    name = '/' .. command.name,
-                    help = ''
-                })
-            end
+    local registered = GetRegisteredCommands and GetRegisteredCommands() or {}
+    local suggestions = {}
+    for _, cmd in ipairs(registered) do
+        if IsPlayerAceAllowed(player, 'command.'..cmd.name) then
+            suggestions[#suggestions+1] = { name='/'..cmd.name, help='' }
         end
-
-        TriggerClientEvent('chat:addSuggestions', player, suggestions)
     end
+    TriggerClientEvent('chat:addSuggestions', player, suggestions)
 end
 
-AddEventHandler('chat:init', function()
-    refreshCommands(source)
-end)
+AddEventHandler('chat:init', function() refreshCommands(source) end)
 
-AddEventHandler('onServerResourceStart', function(resName)
+AddEventHandler('onServerResourceStart', function()
     Wait(500)
-
     for _, player in ipairs(GetPlayers()) do
         refreshCommands(player)
     end
+end)
+
+-- Message event (holdes til du migrerer)
+AddEventHandler('_chat:messageEntered', function(author, color, message)
+    if message and author then
+        TriggerEvent('chatMessage', source, author, message)
+    end
+end)
+
+-- Modern fallback
+AddEventHandler('__cfx_internal:commandFallback', function(command)
+    local name = GetPlayerName(source)
+    TriggerEvent('chatMessage', source, name, '/'..command)
+    if not WasEventCanceled() then
+        TriggerClientEvent('chatMessage', -1, name, false, '/'..command)
+    end
+    CancelEvent()
 end)

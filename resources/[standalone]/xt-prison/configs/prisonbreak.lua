@@ -10,7 +10,7 @@ return {
     AlarmLength = 2,                                -- Minutes
     TerminalCooldowns = 10,                         -- Cooldown on hacking terminals once they are hacked
 
-    MinimumPolice = 0,                              -- Minimum required police to start prison break
+    MinimumPolice = 1,                              -- Minimum required police to start prison break
 
     AlarmChanceOnHack = {                           -- Chance alarm activates when player attempts to hack terminal
         fail = 10,

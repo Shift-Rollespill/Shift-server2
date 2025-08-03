@@ -3154,7 +3154,7 @@ CreateThread(function()
                 type = "client", 
                 event = 'evidence:client:frisk',
                 icon = 'fas fa-gun',
-                label = 'Frisk Person',
+                label = 'Undersøk Person',
                 entity = entity,
                 canInteract = function(entity, distance)
                     local auth = table.clone(Config.AuthorizedJobs)
@@ -3190,7 +3190,7 @@ CreateThread(function()
                 type = "client", 
                 event = 'evidence:client:investigate',
                 icon = 'fas fa-magnifying-glass',
-                label = 'Investigate Person',
+                label = 'Undersøk Person',
                 entity = entity,
                 canInteract = function(entity, distance)
                     local auth = table.clone(Config.AuthorizedJobs)

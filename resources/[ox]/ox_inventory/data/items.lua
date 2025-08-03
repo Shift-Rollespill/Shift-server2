@@ -3673,4 +3673,149 @@ return {
     client = { image = "potatoes.png", event = "shift_vanillaunicorn:client:Consume", }
 },
 
+['bt_c4'] = {
+    label = 'Liten C4',
+    weight = 500,
+    stack = true,
+    close = true,
+    consume = 0,
+    description = '',
+    client = {
+        event = 'rm_banktruck:client:itemUsed',
+    },
+},
+['bt_hackdevice'] = {
+    label = 'Hacking enhet',
+    weight = 250,
+    stack = true,
+    close = true,
+    consume = 0,
+    description = '',
+    client = {
+        event = 'rm_banktruck:client:itemUsed',
+    },
+},
+['bt_gastank'] = {
+    label = 'Gas Tank',
+    weight = 750,
+    stack = true,
+    close = true,
+    consume = 0,
+    description = '',
+    client = {
+        event = 'rm_banktruck:client:itemUsed',
+    },
+},
+["stolen_micro_01"] = {
+    label = "Klassisk Mikrobølgeovn",
+    weight = 800,
+    description = "En klassisk mikrobølgeovn med analoge kontroller"
+},
+["stolen_micro_02"] = {
+    label = "Moderne Mikrobølgeovn",
+    weight = 800,
+    description = "En moderne mikrobølgeovn med digital skjerm"
+},
+["stolen_vcr_01"] = {
+    label = "VCR-spiller",
+    weight = 400,
+    description = "En videospiller for avspilling av VHS-kassetter"
+},
+["stolen_tv_03"] = {
+    label = "CRT-TV",
+    weight = 1200,
+    description = "En klassisk katodestrålerør-TV"
+},
+["stolen_tv_flat_03"] = {
+    label = "LED-TV",
+    weight = 900,
+    description = "En moderne LED flatskjerm-TV"
+},
+["stolen_console_01"] = {
+    label = "Spillkonsoll",
+    weight = 300,
+    description = "En neste-generasjons spillkonsoll"
+},
+["stolen_mp3_dock"] = {
+    label = "Musikkdokkingstasjon",
+    weight = 200,
+    description = "En bærbar dokkingstasjon for musikk med innebygde høyttalere"
+},
+["stolen_kettle_01"] = {
+    label = "Elektrisk Vannkoker",
+    weight = 250,
+    description = "En elektrisk vannkoker for koking av vann"
+},
+["stolen_toaster_01"] = {
+    label = "Klassisk Brødrister",
+    weight = 200,
+    description = "En klassisk to-skivers brødrister med manuelle kontroller"
+},
+["stolen_toaster_02"] = {
+    label = "Moderne Brødrister",
+    weight = 200,
+    description = "En moderne to-skivers brødrister med digitale kontroller"
+},
+["stolen_boombox_01"] = {
+    label = "Bærbar Boombox",
+    weight = 400,
+    description = "En bærbar musikkanlegg med innebygde høyttalere"
+},
+["stolen_laptop_01a"] = {
+    label = "Laptop",
+    weight = 500,
+    description = "En standard bærbar datamaskin"
+},
+["stolen_tv_flat_01"] = {
+    label = "Smart-TV",
+    weight = 900,
+    description = "En smart-TV med internettilkobling"
+},
+["stolen_telescope_01"] = {
+    label = "Astronomisk Teleskop",
+    weight = 400,
+    description = "Et profesjonelt teleskop for stjernekikking"
+},
+["stolen_mixer_01"] = {
+    label = "Kjøkkenmaskin",
+    weight = 300,
+    description = "En profesjonell kjøkkenmaskin for baking"
+},
+["stolen_kscales_01"] = {
+    label = "Digitale Kjøkkenvekter",
+    weight = 200,
+    description = "Presise digitale kjøkkenvekter"
+},
+["stolen_printer_01"] = {
+    label = "Alt-i-ett Skriver",
+    weight = 500,
+    description = "En multifunksjonsskriver med skannefunksjon"
+},
+["stolen_monitor_01"] = {
+    label = "LCD-Skjerm",
+    weight = 400,
+    description = "En standard LCD-skjerm for datamaskin"
+},
+["stolen_mmaudio_01"] = {
+    label = "Lydsystem",
+    weight = 300,
+    description = "Et førsteklasses lydsystem med subwoofer"
+},
+["stolen_tapeplayer_01"] = {
+    label = "Radio Kassettspiller",
+    weight = 250,
+    description = "En radio med kassettspiller og knapper"
+},
+["stolen_hairdryer_01"] = {
+    label = "Profesjonell Hårføner",
+    weight = 200,
+    description = "En profesjonell hårføner av høy kvalitet"
+},
+["stolen_coffemac_02"] = {
+    label = "Kaffetrakter",
+    weight = 400,
+    description = "En enkel drypp-kaffetrakter"
+},
+
+
 }

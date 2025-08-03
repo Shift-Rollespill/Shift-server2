@@ -1,0 +1,48 @@
+["weapon_drill"] = {
+    ["name"] = "weapon_drill",
+    ["label"] = "Portable Drill",
+    ["weight"] = 750,
+    ["type"] = "weapon",
+    ["image"] = "WEAPON_DRILL.png",
+    ["unique"] = true,
+    ["useable"] = true,
+    ["shouldClose"] = false,
+    ["combinable"] = nil,
+    ["description"] = "A portable drill for breaking through surfaces"
+},
+["bt_c4"] = {
+    ["name"] = "bt_c4",
+    ["label"] = "Small C4 (Bank Truck)",
+    ["weight"] = 500,
+    ["type"] = "item",
+    ["image"] = "bt_c4.png",
+    ["unique"] = false,
+    ["useable"] = true,
+    ["shouldClose"] = false,
+    ["combinable"] = nil,
+    ["description"] = "Compact explosive for bank truck operations"
+},
+["bt_hackdevice"] = {
+    ["name"] = "bt_hackdevice",
+    ["label"] = "Hack Device (Bank Truck)",
+    ["weight"] = 250,
+    ["type"] = "item",
+    ["image"] = "bt_hackdevice.png",
+    ["unique"] = false,
+    ["useable"] = true,
+    ["shouldClose"] = false,
+    ["combinable"] = nil,
+    ["description"] = "Device for bypassing bank truck security"
+},
+["bt_gastank"] = {
+    ["name"] = "bt_gastank",
+    ["label"] = "Gas Tank (Bank Truck)",
+    ["weight"] = 750,
+    ["type"] = "item",
+    ["image"] = "bt_gastank.png",
+    ["unique"] = false,
+    ["useable"] = true,
+    ["shouldClose"] = false,
+    ["combinable"] = nil,
+    ["description"] = "Lethal gas that eliminates truck guards"
+},

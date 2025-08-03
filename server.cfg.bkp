@@ -119,6 +119,8 @@ ensure [lunar]
 ensure [kq]
 ensure [rcore]
 ensure [drc]
+ensure [jim]
+ensure [rainmad]
 
 
 # Denne SKAL starte sist!

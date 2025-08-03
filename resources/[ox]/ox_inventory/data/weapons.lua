@@ -1,6 +1,17 @@
 return {
 
 	Weapons = {
+		['WEAPON_WELD'] = {
+			label = 'Sveiseapparat',
+			weight = 250,
+			description = ''
+		},
+		['WEAPON_DRILL'] = {
+			label = 'Drill',
+			weight = 750,
+			description = ''
+		},
+
 		['WEAPON_ADVANCEDRIFLE'] = {
 			label = 'Avansert Rifle',
 			weight = 3180,
@@ -585,7 +596,7 @@ return {
 		},
 
 		['WEAPON_SNSPISTOL_MK2'] = {
-			label = 'SNS Pistol MK2',
+			label = 'Paintball våpen',
 			weight = 465,
 			durability = 0.1,
 			ammoname = 'ammo-45',

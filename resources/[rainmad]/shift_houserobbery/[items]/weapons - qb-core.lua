@@ -1,0 +1,1 @@
+[`weapon_weld`] = { name = 'weapon_weld', label = 'Portable Weld', weapontype = 'Miscellaneous', ammotype = nil, damagereason = 'Died' },

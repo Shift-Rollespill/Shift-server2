@@ -284,46 +284,147 @@ function showLobbyMenu(data)
                 title = "Kjøp lisenser",
                 icon = "id-card",
                 onSelect = function()
-                    local options = {
-                        {
-                            title = "Kjøp ID-kort",
-                            icon = "id-card",
-                            onSelect = function()
-                                handleLicensePurchase("id_card", "idkort")
-                            end
-                        },
-                        {
-                            title = "Kjøp Våpenlisens",
-                            icon = "gun",
-                            onSelect = function()
-                                handleLicensePurchase("weaponlicense", "våpenlisens")
-                            end
-                        },
-                        {
-                            title = "Kjøp Advokatlisens",
-                            icon = "balance-scale",
-                            onSelect = function()
-                                handleLicensePurchase("lawyerpass", "advokatlisens")
-                            end
-                        },                        
-                        {
-                            title = "Tilbake",
-                            icon = "arrow-left",
-                            onSelect = function()
-                                showLobbyMenu(data)
-                            end
-                        }
-                    }
-
                     lib.registerContext({
                         id = "license_purchase_menu",
                         title = "Lisenskontor",
-                        options = options
+                        options = {
+                            {
+                                title = "Kjøp ID-kort",
+                                icon = "id-card",
+                                onSelect = function()
+                                    local choice = lib.alertDialog({
+                                        header = 'Velg betalingsmåte',
+                                        content = 'Ønsker du å betale med kontanter eller kort?',
+                                        centered = true,
+                                        cancel = true,
+                                        labels = {
+                                            confirm = 'Kontanter',
+                                            cancel = 'Kort'
+                                        }
+                                    })
+            
+                                    if not choice then
+                                        lib.notify({ title = 'Avbrutt', type = 'error' })
+                                        return
+                                    end
+            
+                                    local bekreft = lib.alertDialog({
+                                        header = 'Bekreft kjøp',
+                                        content = 'Er du sikker på at du vil kjøpe ID-kortet?',
+                                        centered = true,
+                                        cancel = true,
+                                        labels = {
+                                            confirm = 'Send',
+                                            cancel = 'Avbryt'
+                                        }
+                                    })
+            
+                                    if not bekreft then
+                                        lib.notify({ title = 'Kjøp avbrutt', type = 'error' })
+                                        return
+                                    end
+            
+                                    TriggerServerEvent('police_lobby:buyLicense', 'id_card', choice == 'confirm' and 'cash' or 'bank')
+                                    isMenuOpen = false
+                                    closeCam()
+                                end
+                            },
+                            {
+                                title = "Kjøp Våpenlisens",
+                                icon = "gun",
+                                onSelect = function()
+                                    local choice = lib.alertDialog({
+                                        header = 'Velg betalingsmåte',
+                                        content = 'Ønsker du å betale med kontanter eller kort?',
+                                        centered = true,
+                                        cancel = true,
+                                        labels = {
+                                            confirm = 'Kontanter',
+                                            cancel = 'Kort'
+                                        }
+                                    })
+            
+                                    if not choice then
+                                        lib.notify({ title = 'Avbrutt', type = 'error' })
+                                        return
+                                    end
+            
+                                    local bekreft = lib.alertDialog({
+                                        header = 'Bekreft kjøp',
+                                        content = 'Er du sikker på at du vil kjøpe våpenlisens?',
+                                        centered = true,
+                                        cancel = true,
+                                        labels = {
+                                            confirm = 'Send',
+                                            cancel = 'Avbryt'
+                                        }
+                                    })
+            
+                                    if not bekreft then
+                                        lib.notify({ title = 'Kjøp avbrutt', type = 'error' })
+                                        return
+                                    end
+            
+                                    TriggerServerEvent('police_lobby:buyLicense', 'weaponlicense', choice == 'confirm' and 'cash' or 'bank')
+                                    isMenuOpen = false
+                                    closeCam()
+                                end
+                            },
+                            {
+                                title = "Kjøp Advokatlisens",
+                                icon = "balance-scale",
+                                onSelect = function()
+                                    local choice = lib.alertDialog({
+                                        header = 'Velg betalingsmåte',
+                                        content = 'Ønsker du å betale med kontanter eller kort?',
+                                        centered = true,
+                                        cancel = true,
+                                        labels = {
+                                            confirm = 'Kontanter',
+                                            cancel = 'Kort'
+                                        }
+                                    })
+            
+                                    if not choice then
+                                        lib.notify({ title = 'Avbrutt', type = 'error' })
+                                        return
+                                    end
+            
+                                    local bekreft = lib.alertDialog({
+                                        header = 'Bekreft kjøp',
+                                        content = 'Er du sikker på at du vil kjøpe advokatlisens?',
+                                        centered = true,
+                                        cancel = true,
+                                        labels = {
+                                            confirm = 'Send',
+                                            cancel = 'Avbryt'
+                                        }
+                                    })
+            
+                                    if not bekreft then
+                                        lib.notify({ title = 'Kjøp avbrutt', type = 'error' })
+                                        return
+                                    end
+            
+                                    TriggerServerEvent('police_lobby:buyLicense', 'lawyerpass', choice == 'confirm' and 'cash' or 'bank')
+                                    isMenuOpen = false
+                                    closeCam()
+                                end
+                            },
+                            {
+                                title = "Tilbake",
+                                icon = "arrow-left",
+                                onSelect = function()
+                                    showLobbyMenu(data)
+                                end
+                            }
+                        }
                     })
-
+            
                     lib.showContext("license_purchase_menu")
                 end
-            },
+            }
+            ,
 
             {
                 title = "Tilkall betjent",

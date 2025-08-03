@@ -456,7 +456,18 @@ Config.Blips = {
         sound2 = 'GTAO_FM_Events_Soundset',
         offset = false,
         flash = false
-    }
+    },
+    ['npcRobbery'] = {
+        radius = 0,
+        sprite = 685,
+        color = 3,
+        scale = 0.7,
+        length = 0.3,
+        sound = 'Lose_1st',
+        sound2 = 'GTAO_FM_Events_Soundset',
+        offset = false,
+        flash = false
+    },
 }
 
 Config.Colors = {

@@ -341,16 +341,20 @@ end)
 --     exports.qbx_core:Notify(targetPlayer.PlayerData.source, locale('info.being_searched'), 'inform')
 -- end)
 
+-- Starter søke-animasjon og fryser spilleren
 RegisterServerEvent('police:server:SearchAnim', function(targetId)
     if targetId then
         TriggerClientEvent('police:client:SearchAnim', targetId)
     end
 end)
 
+-- Søket fullføres, spilleren unfreezes
 RegisterServerEvent('police:server:SearchPlayer', function(targetId)
     local src = source
     if targetId then
         print(("Spiller %s søker spiller %s"):format(src, targetId))
+
+        TriggerClientEvent('police:client:FreezePlayer', targetId, false)
 
         TriggerClientEvent('ox_lib:notify', src, {
             title = 'Søk utført',
@@ -359,6 +363,14 @@ RegisterServerEvent('police:server:SearchPlayer', function(targetId)
         })
     end
 end)
+
+-- Brukes ved avbrutt søk
+RegisterServerEvent('police:server:UnfreezeTarget', function(targetId)
+    if targetId then
+        TriggerClientEvent('police:client:FreezePlayer', targetId, false)
+    end
+end)
+
 
 
 RegisterNetEvent('police:server:SeizeCash', function(targetSrc)

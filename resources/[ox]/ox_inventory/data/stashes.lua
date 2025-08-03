@@ -54,4 +54,77 @@ return {
 		weight = 70000,
 		groups = {['ambulance'] = 0}
 	},
+	-- Burgershot
+{
+	coords = vec3(-1187.69, -896.99, 13.8),
+	target = {
+		loc = vec3(-1187.69, -896.99, 13.8),
+		length = 1.6,
+		width = 0.8,
+		heading = 305,
+		minZ = 11.0,
+		maxZ = 15.0,
+		label = 'Hylle'
+	},
+	name = 'Burgershot',
+	label = 'Hylle - Burgershot',
+	owner = false,
+	slots = 80,
+	weight = 800000,
+	groups = {['burgershot'] = 0}
+},
+{
+	coords = vec3(-1191.12, -903.73, 13.8),
+	target = {
+		loc = vec3(-1191.12, -903.73, 13.8),
+		length = 1.0,
+		width = 1.4,
+		heading = 125,
+		minZ = 11.0,
+		maxZ = 15.0,
+		label = 'Hylle'
+	},
+	name = 'Burgershot',
+	label = 'Hylle 2 - Burgershot',
+	owner = false,
+	slots = 80,
+	weight = 800000,
+	groups = {['burgershot'] = 0}
+},
+
+-- Burgershot
+{
+	coords = vec3(-1188.52, -894.26, 13.8),
+	target = {
+		loc = vec3(-1188.52, -894.26, 13.8),
+		length = 0.5,
+		width = 0.3,
+		heading = 305,
+		minZ = 10.0,
+		maxZ = 14.0,
+		label = 'Brett'
+	},
+	name = 'Burgershot',
+	label = 'Brett 1 - Burgershot',
+	owner = false,
+	slots = 5,
+	weight = 10000,
+},
+{
+	coords = vec3(-1189.58, -894.99, 13.8),
+	target = {
+		loc = vec3(-1189.58, -894.99, 13.8),
+		length = 0.5,
+		width = 0.3,
+		heading = 305,
+		minZ = 10.0,
+		maxZ = 14.0,
+		label = 'Brett'
+	},
+	name = 'Burgershot',
+	label = 'Brett 2 - Burgershot',
+	owner = false,
+	slots = 5,
+	weight = 10000,
+},
 }

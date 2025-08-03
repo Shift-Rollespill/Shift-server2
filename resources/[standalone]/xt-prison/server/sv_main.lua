@@ -39,7 +39,7 @@ end)
 
 -- Remove Player Job --
 lib.callback.register('xt-prison:server:removeJob', function(source)
-    if not charHasJob(source, config.UnemployedJobName) then
+    if charHasJob(source, config.UnemployedJobName) then
         if setCharJob(source, config.UnemployedJobName) then
             lib.notify(source, {
                 title = locale('notify.lost_job'),
@@ -83,14 +83,14 @@ end)
 -- Return Items on Exit --
 RegisterNetEvent('xt-prison:server:returnItems', function()
     local src = source
-    local cid = getCharID(src)
     if Player(src).state.jailTime > 0 then
-        utils.banPlayer(src, cid)
+        -- TODO: Add exploit ban
         return
     end
 
     if not confiscated[src] then return end
 
+    local cid = getCharID(src)
     local prisonInventory = ox_inventory:GetInventoryItems(src) -- Get Prison Inventory
     local confiscatedItems = MySQL.scalar.await(db.GET_ITEMS, { cid }) -- Get Confiscated Items
     confiscatedItems = json.decode(confiscatedItems) or {}

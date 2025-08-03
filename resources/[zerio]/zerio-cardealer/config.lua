@@ -27,13 +27,12 @@ Config.MaxDistanceForSale = 25
 
 -- Only important if Config.PaymentType is set to "society"
 -- Valid values: qb-management, qb-banking, qb-bossmenu, renewedbanking, 710-management, fd_banking or okokBanking
-Config.JobScript = "renewedbanking"
+Config.JobScript = "qb-banking"
 
 -- main character identifier
 Config.WhitelistedForAdminMenu = {
-	"license:303b012167c575f588807c0e0d16a19009d1fbc2",
-	"license2:1158812b33708f15ed2a0afa26752c0b560c0328",
-	"license2:8cb9a6b9c906507e313bfff33674e96db737edde"
+	"license2:4eb078f98c51872ce3eb1dbada688654ee5072fe",
+	"discord:1029636462678913044"
 	
 }
 

@@ -1,11 +1,11 @@
 return {
     DebugPoly = false,
-    Freedom = vec4(1842.58, 2573.43, 45.89, 357.77), -- Freedom spawn coords
-    RemoveJob = true,          -- Remove player jobs when send to jail
+    Freedom = vec4(1837.11, 2589.55, 46.01, 178.7), -- Freedom spawn coords
+    RemoveJob = false,          -- Remove player jobs when send to jail
 
     -- Create Target Zone to Check Time (if XTPrisonJobs is false) --
     CheckOut = {
-        coords = vec3(1836.5, 2592.05, 46.35),
+        coords = vec3(1828.84, 2580.21, 46.01),
         size = vec3(0.9, 7.8, 1.45),
         rotation = 0.5,
     },
@@ -13,8 +13,8 @@ return {
     -- Alert When Entering Prison --
     EnterPrisonAlert  = {
         enable = true,
-        header = 'Welcome to Prison, Criminal Scum!',
-        content = 'To reduce your time in prison, get a job from the guard in the cells. Get your ass to work and maybe you\'ll learn a thing or two.',
+        header = 'Velkommen til fengselet, ditt kriminelle avskum!',
+        content = 'For å redusere tiden din i fengselet, må du få en jobb fra vakten inne på cellen. Få ræva i gir og begynn å jobb!',
     },
 
     -- Enter Prison Spawn Location & Emotes --
@@ -36,14 +36,14 @@ return {
     -- Prison Doctor --
     PrisonDoctor = {
         model = 's_m_m_doctor_01',
-        coords = vector4(1746.37, 2467.26, 45.85, 354.14),
+        coords = vector4(1769.91, 2571.81, 45.73, 143.52),
         scenario = 'WORLD_HUMAN_CLIPBOARD',
         healLength = 5
     },
 
     -- Roster Location --
     RosterLocation = {
-        coords = vec3(1837.45, 2592.95, 45.85),
+        coords = vec3(1844.61, 2594.46, 46.02),
         radius = 0.3,
     },
 
@@ -139,7 +139,7 @@ return {
 
     -- Trigger Prison Break Dispatch --
     Dispatch = function(coords)
-        -- exports['ps-dispatch']:PrisonBreak()
+      --  exports['ps-dispatch']:PrisonBreak()
         -- TriggerEvent('police:client:policeAlert', coords, 'Prison Break')
         
        -- ND Core
