@@ -1,4 +1,4 @@
-shared_script '@WaveShield/resource/waveshield.lua' --this line was automatically written by WaveShield
+shared_script '@WaveShield/resource/include.lua'
 
 fx_version "cerulean"
 game "gta5"
@@ -16,7 +16,7 @@ ui_page "web/driver.html"
 server_scripts {
     "server/functions.lua",
     "server/server.lua",
-} 
+}
 
 client_scripts {
     "client/target.lua",
