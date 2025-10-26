@@ -7,7 +7,7 @@ sets tags "Custom, OX, QBox, Norsk"
 
 sv_scriptHookAllowed 1
 
-
+setr cl_customCrosshair false
 ## You MAY edit the following:
 sv_licenseKey "cfxk_1g9lHF4EVciQ6Nk7Bq7ys_2UmTox"
 sv_hostname "SHIFT ROLLESPILL"
@@ -103,12 +103,13 @@ ensure [cdn]
 # Tredje pri
 ensure [renewed]
 ensure [klær]
+ensure [assets]
+ensure [mt]
 
 # Fjerde pri
 ensure [mlo]
 ensure [roxwood]
 ensure [biler]
-ensure [zerio]
 ensure [rahe]
 ensure [jg]
 ensure [utility]
@@ -129,7 +130,7 @@ ensure ox_compat
 ## Permissions ##
 add_principal identifier.fivem:7115890 group.admin #Sander
 add_principal identifier.discord:1029636462678913044 group.admin #Sander
-add_principal identifier.fivem: group.admin #Jonas
+add_principal identifier.fivem:9032474 group.admin #Jonas
 add_principal identifier.discord:784510705889181718 group.admin #Jonas
 add_principal identifier.discord:535460229236654081 group.admin #olive
 add_principal identifier.fivem:16559519 group.admin #olive
