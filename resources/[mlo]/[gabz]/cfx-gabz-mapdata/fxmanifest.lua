@@ -1,4 +1,4 @@
-shared_script '@WaveShield/resource/waveshield.lua' --this line was automatically written by WaveShield
+shared_script '@WaveShield/resource/include.lua'
 
 fx_version 'cerulean'
 game 'gta5'
@@ -7,7 +7,6 @@ description 'Mapdata'
 version '1.0.4'
 lua54 'yes'
 this_is_a_map 'yes'
-replace_level_meta 'gta5'
 
 dependencies { 
     '/server:4960',     -- ⚠️PLEASE READ⚠️; Requires at least SERVER build 4960.
@@ -15,16 +14,11 @@ dependencies {
 }
 
 files {
-    'gta5.meta',
-    'doortuning.ymt',
     'gabz_timecycle_mods1.xml',
-    'gabz_mix.dat15.rel',
-    'gabz_game.dat151.rel',
+    'cfx-gabz-mapdata_cache_y.dat'
 }
 
 data_file 'TIMECYCLEMOD_FILE' 'gabz_timecycle_mods1.xml'
-data_file 'AUDIO_DYNAMIXDATA' 'gabz_mix.dat'
-data_file 'AUDIO_GAMEDATA' 'gabz_game.dat'
 
 client_script {
     'gabz_entityset_mods1.lua',

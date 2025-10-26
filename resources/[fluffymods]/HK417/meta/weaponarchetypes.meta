@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF - 8"?>
+
+<CWeaponModelInfo__InitDataList>
+	<InitDatas>
+		<Item>
+			<modelName>hk417</modelName>
+			<txdName>hk417_body</txdName>
+			<ptfxAssetName>NULL</ptfxAssetName>
+			<lodDist value="50"/>
+		</Item>	
+		<Item>
+			<modelName>hk417_clip_01</modelName>
+			<txdName>hk417_body</txdName>
+			<ptfxAssetName>NULL</ptfxAssetName>
+			<lodDist value="50"/>
+		</Item>	
+		<Item>
+			<modelName>hk417_flsh_01</modelName>
+			<txdName>hk417_flsh_01</txdName>
+			<ptfxAssetName>NULL</ptfxAssetName>
+			<lodDist value="50"/>
+		</Item>	
+		<Item>
+			<modelName>hk417_flsh_02</modelName>
+			<txdName>hk417_flsh_02</txdName>
+			<ptfxAssetName>NULL</ptfxAssetName>
+			<lodDist value="50"/>
+		</Item>	
+		<Item>
+			<modelName>hk417_flsh_03</modelName>
+			<txdName>hk417_flsh_01</txdName>
+			<ptfxAssetName>NULL</ptfxAssetName>
+			<lodDist value="50"/>
+		</Item>	
+		<Item>
+			<modelName>hk417_frame_01</modelName>
+			<txdName>hk417_frame_01</txdName>
+			<ptfxAssetName>NULL</ptfxAssetName>
+			<lodDist value="50"/>
+		</Item>	
+		<Item>
+			<modelName>hk417_frame_02</modelName>
+			<txdName>hk417_frame_02</txdName>
+			<ptfxAssetName>NULL</ptfxAssetName>
+			<lodDist value="50"/>
+		</Item>	
+		<Item>
+			<modelName>hk417_frame_03</modelName>
+			<txdName>hk417_frame_03</txdName>
+			<ptfxAssetName>NULL</ptfxAssetName>
+			<lodDist value="50"/>
+		</Item>	
+		<Item>
+			<modelName>hk417_frame_04</modelName>
+			<txdName>hk417_frame_04</txdName>
+			<ptfxAssetName>NULL</ptfxAssetName>
+			<lodDist value="50"/>
+		</Item>			<Item>
+			<modelName>hk417_frame_05</modelName>
+			<txdName>hk417_frame_05</txdName>
+			<ptfxAssetName>NULL</ptfxAssetName>
+			<lodDist value="50"/>
+		</Item>	
+		<Item>
+			<modelName>hk417_frame_06</modelName>
+			<txdName>hk417_frame_06</txdName>
+			<ptfxAssetName>NULL</ptfxAssetName>
+			<lodDist value="50"/>
+		</Item>	
+		<Item>
+			<modelName>hk417_ironsight_01</modelName>
+			<txdName>hk417_ironsight_01</txdName>
+			<ptfxAssetName>NULL</ptfxAssetName>
+			<lodDist value="50"/>
+		</Item>	
+		<Item>
+			<modelName>hk417_ironsight_02</modelName>
+			<txdName>hk417_ironsight_01</txdName>
+			<ptfxAssetName>NULL</ptfxAssetName>
+			<lodDist value="50"/>
+		</Item>		
+	</InitDatas>
+</CWeaponModelInfo__InitDataList>
+

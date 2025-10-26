@@ -1,10 +1,8 @@
-shared_script '@WaveShield/resource/waveshield.lua' --this line was automatically written by WaveShield
+shared_script '@WaveShield/resource/include.lua'
 
 fx_version 'adamant'
 
-
 game 'gta5'
-
 
 ui_page 'html/index.html'
 
@@ -12,7 +10,7 @@ files {
 	'locales/translations.json',
     'html/index.html',
     'html/styles.css',
-    'html/scripts.js'  -- Make sure it's 'scripts.js' if that's the filename
+    'html/scripts.js'
 }
 
 shared_scripts {
@@ -21,7 +19,9 @@ shared_scripts {
 }
 
 client_script {
-	'client/*.lua'
+	'client/cl_utils.lua',
+	'client/client.lua'
+--	'client/cl_newspaper.lua'
 }
 
 server_script {

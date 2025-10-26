@@ -557,11 +557,11 @@ Config.JobGarageLocations = { -- IMPORTANT - Every garage name must be unique
   vehiclesType = "owned", -- Use owned vehicles that can anyone in this society can access - more details: https://docs.jgscripts.com/advanced-garages/job-and-gang-garages
 },
 
-["Police"] = {
-  coords = vector3(232.00, -3260.85, 40.54),
-  spawn = vector4(232.00, -3260.85, 40.54, 238.65),
-  distance = 1,
-  job = {"police"},
+["Lien Link"] = {
+  coords = vector3(1126.29, -1293.97, 34.07),
+  spawn = vector4(1126.29, -1293.97, 34.07, 270.48),
+  distance = 8,
+  job = {"lienlink"},
   type = "car",
   hideBlip = true,
   blip = {
@@ -575,19 +575,23 @@ Config.JobGarageLocations = { -- IMPORTANT - Every garage name must be unique
   showLiveriesExtrasMenu = false, -- Allow player to select a livery and extras before pulling vehicle out 
   vehicles = {
     [1] = {
-      model = "police", -- spawn code for vehicle
-      plate = "PD", -- set as false for a random plate; do not use a plate already in use in the DB!
+      model = "gbesperta", -- spawn code for vehicle
+      plate = false, -- set as false for a random plate; do not use a plate already in use in the DB!
       minJobGrade = 0, -- only available to players with set minimum grade
-      nickname = "Police car", -- Show a custom name instead of the vehicle's real name
-      livery = 1,
-      extras = {1, 2},
+      extras = {},
       maxMods = true
     },
     [2] = {
-      model = "police2",
+      model = "gbvoyagerb2", -- spawn code for vehicle
+      plate = false, -- set as false for a random plate; do not use a plate already in use in the DB!
+      minJobGrade = 0, -- only available to players with set minimum grade
+      extras = {},
+      maxMods = true
+    },
+    [3] = {
+      model = "gbvoyagerb",
       plate = false,
-      minJobGrade = 3,
-      livery = 2,
+      minJobGrade = 0,
       extras = {},
       maxMods = true
     }

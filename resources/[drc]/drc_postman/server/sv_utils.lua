@@ -43,6 +43,22 @@ elseif Config.Framework == "standalone" then
 end 
 
 
+
+
+function AddItem(name, count, source)
+    if Config.Framework == "esx" then
+        local xPlayer = ESX.GetPlayerFromId(source)
+        xPlayer.addInventoryItem(name, count)
+    elseif Config.Framework == "qbcore" then
+        local xPlayer = QBCore.Functions.GetPlayer(source)
+        xPlayer.Functions.AddItem(name, count, nil, nil)
+        TriggerClientEvent("inventory:client:ItemBox", source, QBCore.Shared.Items[name], "add", count)
+
+    elseif Config.Framework == "standalone" then
+        -- ADD YOUR FRAMEWORK
+    end
+end
+
 function GetPlayerFromId(source)
     if Config.Framework == 'esx' then
         return ESX.GetPlayerFromId(source)
@@ -65,3 +81,4 @@ function AddMoney(count, source)
         -- ADD YOUR FRAMEWORK
     end
 end
+

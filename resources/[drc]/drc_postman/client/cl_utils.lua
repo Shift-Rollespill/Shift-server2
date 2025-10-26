@@ -152,7 +152,6 @@ Citizen.CreateThread(function()
     end
 end)
 
-
 function AddCircleZone(name, coords, radius, options, eventOptions)
     if Config.FrameworkTarget == 'qtarget' then
         exports.qtarget:AddCircleZone(name, vec3(coords[1], coords[2], coords[3]), radius, options, eventOptions)
@@ -164,27 +163,34 @@ function AddCircleZone(name, coords, radius, options, eventOptions)
 end
 
 
-function AddTargetModel(name, model, options, eventOptions)
+function AddTargetEntity(entity, params)
     if Config.FrameworkTarget == 'qtarget' then
-        exports.qtarget:AddTargetModel(name, model, options, eventOptions)
+        exports.qtarget:AddTargetEntity(entity, params)
     elseif Config.FrameworkTarget == 'ox_target' then
-            exports.qtarget:AddTargetModel(name, model, options, eventOptions)
+        local oxOptions = {}
+        local opts = params.options or params
+        if type(opts) == 'table' then
+            for _, option in ipairs(opts) do
+                table.insert(oxOptions, {
+                    name       = option.name,
+                    label      = option.label,
+                    icon       = option.icon,
+                    canInteract= option.canInteract,
+                    onSelect   = option.action or option.onSelect
+                })
+            end
+        end
+
+        if #oxOptions == 0 then return end
+
+        exports.ox_target:addLocalEntity(entity, oxOptions)
     elseif Config.FrameworkTarget == 'qb-target' then
-exports['qb-target']:AddTargetModel(name, model, options, eventOptions)
+        exports['qb-target']:AddTargetEntity(entity, {
+            options  = params.options or params, 
+            distance = params.distance or 2.5
+        })
     end
 end
-
-function AddTargetEntity(name, model, options, eventOptions)
-    if Config.FrameworkTarget == 'qtarget' then
-        exports.qtarget:AddTargetEntity(name, model, options, eventOptions)
-    elseif Config.FrameworkTarget == 'ox_target' then
-            exports.qtarget:AddTargetEntity(name, model, options, eventOptions)
-    elseif Config.FrameworkTarget == 'qb-target' then
-exports['qb-target']:AddTargetEntity(name, model, options, eventOptions)
-    end
-end
-
-
 
 
 function AddTargetVehicle(name, vehicle, options, eventOptions)
@@ -200,48 +206,56 @@ end
 
 
 
+function AddVehicleKeys(vehicle)
+    local model = string.lower(GetDisplayNameFromVehicleModel(GetEntityModel(vehicle)))
+    local plate = GetVehicleNumberPlateText(vehicle)
+
+    if Config.KeySystem == 'qs' then
+        exports['qs-vehiclekeys']:GiveKeys(plate, model)
+    elseif Config.KeySystem == 'wasabi' then
+        exports.wasabi_carlock:GiveKey(plate)
+    elseif Config.KeySystem == 'fivecode' then
+        exports.fivecode_carkeys:GiveKey(vehicle, false, false)
+    elseif Config.KeySystem == 'qbcore' then
+        QBCore = exports["qb-core"]:GetCoreObject()
+        TriggerEvent("vehiclekeys:client:SetOwner", QBCore.Functions.GetPlate(vehicle))
+    end
+end
+
+function RemoveVehicleKeys(vehicle)
+    local model = string.lower(GetDisplayNameFromVehicleModel(GetEntityModel(vehicle)))
+    local plate = GetVehicleNumberPlateText(vehicle)
+
+    if Config.KeySystem == 'qs' then
+    exports['qs-vehiclekeys']:RemoveKeys(plate, model)
+    elseif Config.qsKeySystem == 'wasabi' then
+        exports.wasabi_carlock:RemoveKey(plate)
+    elseif Config.KeySystem == 'fivecode' then
+        exports.fivecode_carkeys:GiveKey(vehicle, false, true)
+    elseif Config.KeySystem == 'none' then
+        
+    end
+end
+
+
+
 
 function GetPlayerJob()
     if Config.Framework == 'esx' then
-        if ESX and ESX.GetPlayerData and ESX.GetPlayerData().job then
-            return ESX.GetPlayerData().job.name
-        end
+        return ESX.PlayerData.job
     elseif Config.Framework == 'qbcore' then
-        local playerData = QBCore.Functions.GetPlayerData()
-        if playerData and playerData.job then
-            return playerData.job.name
-        end
+        return QBCore.Functions.GetPlayerData().job.name
     end
-    return nil
 end
 
-function RemoveZoneCircle(name)
+
+function RemoveZone(name)
     if Config.FrameworkTarget == 'qtarget' then
         exports.qtarget:RemoveZone(name)
     elseif Config.FrameworkTarget == 'ox_target' then
         exports.qtarget:RemoveZone(name)
     elseif Config.FrameworkTarget == 'qb-target' then
         exports['qb-target']:RemoveZone(name)
-    end
-end
-
-function RemoveVehicleZone(name)
-    if Config.FrameworkTarget == 'qtarget' then
-        exports.qtarget:RemoveVehicle(name)
-    elseif Config.FrameworkTarget == 'ox_target' then
-        exports.qtarget:RemoveVehicle(name)
-    elseif Config.FrameworkTarget == 'qb-target' then
-        exports['qb-target']:RemoveGlobalVehicle(name)
-    end
-end
-
-function RemoveZone(models, name)
-    if Config.FrameworkTarget == 'qtarget' then
-        exports.qtarget:RemoveTargetModel(models, {name})
-    elseif Config.FrameworkTarget == 'ox_target' then
-            exports.qtarget:RemoveTargetModel(models, {name})
-    elseif Config.FrameworkTarget == 'qb-target' then
-        exports['qb-target']:RemoveTargetModel(models, {name})
     end
 end
 
@@ -253,7 +267,7 @@ TextUIShow = function(text)
     elseif Config.TextUI == "luke" then
         TriggerEvent('luke_textui:ShowUI', text)
     elseif Config.TextUI == "custom" then
-        print("add your textui system! in cl_lua")
+        print("add your textui system! in cl_Utils.lua")
         -- ADD YOUR TEXTUI | TO SHOW
     end
 end
@@ -266,7 +280,7 @@ IsTextUIShowed = function()
     elseif Config.TextUI == "luke" then
         --TriggerEvent('luke_textui:ShowUI', text)
     elseif Config.TextUI == "custom" then
-        print("add your textui system! in cl_lua")
+        print("add your textui system! in cl_Utils.lua")
         -- ADD YOUR TEXTUI | TO SHOW
     end
 end
@@ -279,7 +293,7 @@ TextUIHide = function()
     elseif Config.TextUI == "luke" then
         TriggerEvent('luke_textui:HideUI')
     elseif Config.TextUI == "custom" then
-        print("add your textui system! in cl_lua")
+        print("add your textui system! in cl_Utils.lua")
         -- ADD YOUR TEXTUI | TO HIDE
     end
 end
@@ -301,49 +315,3 @@ Draw3DText = function(coords, text)
         DrawRect(_x,_y+0.0135, 0.025+ factor, 0.03, 0, 0, 0, 10)
     end
 end
-
-
-function SpawnVehicleAndWarpPlayer(model, zoneCoords)
-    local playerPed = PlayerPedId()
-
-    local vehicle = CreateVehicle(model, zoneCoords.x, zoneCoords.y, zoneCoords.z, Config.Heading, true, false)
-    SetVehicleOnGroundProperly(vehicle)
-    SetModelAsNoLongerNeeded(model)
-    TaskWarpPedIntoVehicle(playerPed, vehicle, -1)
-    
-    if Config.qsKeys then
-        exports['qs-vehiclekeys']:GetKeyAuto()
-        exports['qs-vehiclekeys']:GiveKeysAuto()
-    end
-
-    if Config.FuelType == 'legacy_fuel' then
-        exports["LegacyFuel"]:SetFuel(vehicle, 100)
-    elseif Config.FuelType == 'ps_fuel' then
-        exports["ps-fuel"]:SetFuel(vehicle, 100)
-    elseif Config.FuelType == 'ox_fuel' then
-        Entity(vehicle).state.fuel = 100
-    end
-
-    if Config.Framework == 'esx' then
-        ESX = exports["es_extended"]:getSharedObject()
-    elseif Config.Framework == 'qbcore' then
-        QBCore = exports['qb-core']:GetCoreObject()
-        TriggerEvent("vehiclekeys:client:SetOwner", QBCore.Functions.GetPlate(vehicle))
-    end
-
-    return vehicle
-end
-
-
-function BeforeVehicleRemoved()
-if Config.qsKeys then
-    exports['qs-vehiclekeys']:GetKeyAuto()
-    exports['qs-vehiclekeys']:RemoveKeysAuto()
-    end
-end
-
-return {
-    showNotification = showNotification,
-    Utils
-}
-
