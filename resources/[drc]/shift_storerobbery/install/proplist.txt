@@ -1,0 +1,24 @@
+1. Proplist for your prop whitelist/blakclist
+prop_cuff_keys_01
+prop_poly_bag_01
+prop_till_01
+prop_till_01_dam
+prop_cs_whiskey_bottle
+hei_prop_heist_drill
+prop_anim_cash_note
+prop_welding_mask_01
+prop_cctv_cam_06a
+hei_prop_dlc_tablet
+p_car_keys_01
+prop_cs_documents_01
+hei_p_m_bag_var22_arm_s
+hei_prop_heist_card_hack_02
+hei_prop_hst_laptop
+prop_ld_keypad_01b
+ch_prop_ch_arcade_safe_door
+m24_1_prop_m41_arcade_safe_body
+
+2. Particles used in this script.
+ent_anim_welder
+scr_drill_debris
+scr_alien_impact_bul
