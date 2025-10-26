@@ -77,31 +77,70 @@ local function handcuffedEscorted()
 end
 
 RegisterNetEvent('police:client:SetOutVehicle', function()
-    if not cache.vehicle then return end
-    TaskLeaveVehicle(cache.ped, cache.vehicle, 16)
-end)
+    print("[CLIENT] SetOutVehicle triggered")
 
-RegisterNetEvent('police:client:PutInVehicle', function()
-    if not QBX.PlayerData.metadata.ishandcuffed and not IsEscorted then return end
+    local ped = PlayerPedId()
 
-    local coords = GetEntityCoords(cache.ped)
-    local vehicle = lib.getClosestVehicle(coords)
-    if not vehicle or not DoesEntityExist(vehicle) then return end
+    if IsEscorted then
+        print("[CLIENT] IsEscorted: true, de-escorting...")
+        TriggerEvent('police:client:DeEscort')
+        Wait(200)
+    end
 
-    for i = GetVehicleMaxNumberOfPassengers(vehicle), 0, -1 do
-        if IsVehicleSeatFree(vehicle, i) then
-            IsEscorted = false
-            TriggerEvent('hospital:client:isEscorted', IsEscorted)
-            ClearPedTasks(cache.ped)
-            DetachEntity(cache.ped, true, false)
-            Wait(100)
-            SetPedIntoVehicle(cache.ped, vehicle, i)
-            return
+    local vehicle = GetVehiclePedIsIn(ped, false)
+    print("[CLIENT] Current vehicle:", vehicle)
+
+    if vehicle ~= 0 then
+        print("[CLIENT] Playing exit anim")
+        lib.requestAnimDict('amb@medic@standing@kneel@exit')
+        TaskPlayAnim(ped, 'amb@medic@standing@kneel@exit', 'exit', 8.0, -8.0, 1000, 49, 0, false, false, false)
+        Wait(1000)
+
+        print("[CLIENT] TaskLeaveVehicle")
+        TaskLeaveVehicle(ped, vehicle, 16)
+        Wait(1000)
+
+        if IsPedInAnyVehicle(ped, false) then
+            print("[CLIENT] Still in vehicle, teleporting out")
+            ClearPedTasksImmediately(ped)
+            local coords = GetOffsetFromEntityInWorldCoords(vehicle, 0.0, 2.0, 0.0)
+            SetEntityCoords(ped, coords.x, coords.y, coords.z)
+        else
+            print("[CLIENT] Player left vehicle successfully")
         end
+    else
+        print("[CLIENT] Player not in any vehicle")
     end
 end)
 
 
+
+
+RegisterNetEvent('police:client:PutInVehicle', function()
+    local ped = PlayerPedId()
+    local coords = GetEntityCoords(ped)
+    local vehicle = lib.getClosestVehicle(coords, 2.0, false)
+    if not vehicle then return end
+
+    local seatFound = false
+
+    for i = GetVehicleMaxNumberOfPassengers(vehicle), -1, -1 do
+        if IsVehicleSeatFree(vehicle, i) then
+            -- Hvis død eller i laststand, teleporter inn
+            if QBX.PlayerData.metadata.isdead or QBX.PlayerData.metadata.inlaststand then
+                TaskWarpPedIntoVehicle(ped, vehicle, i)
+            else
+                TaskEnterVehicle(ped, vehicle, 10000, i, 1.0, 1, 0)
+            end
+            seatFound = true
+            break
+        end
+    end
+
+    if not seatFound then
+        exports.qbx_core:Notify('Ingen ledige seter i nærheten', 'error')
+    end
+end)
 
 -- ---Check for closest player within distance or 2.5 units
 -- ---@param distance number?
@@ -148,31 +187,73 @@ exports.ox_target:addGlobalPlayer({
 })
 
 exports.ox_target:addGlobalPlayer({
-    label = "Sett inn i kjøretøy", -- eller "Put In Vehicle"
+    label = "Sett inn i kjøretøy",
     icon = 'fas fa-car-side',
     distance = 2.5,
-    canInteract = function(entity, distance, coords, name, bone)
-        local job = exports.qbx_core:GetPlayerData()?.job?.name
-        return job == 'police'
+    canInteract = function(entity)
+
+
+        local coords = GetEntityCoords(entity)
+        local vehicle = lib.getClosestVehicle(coords, 3.0, false)
+
+        return vehicle and DoesEntityExist(vehicle)
     end,
     onSelect = function(data)
-        TriggerEvent('police:client:PutPlayerInVehicle')
+        local targetId = GetPlayerServerId(NetworkGetPlayerIndexFromPed(data.entity))
+        if targetId then
+            TriggerServerEvent('police:server:PutPlayerInVehicle', targetId)
+        end
     end
 })
 
--- Set Player Out Of Vehicle
-exports.ox_target:addGlobalPlayer({
-    label = "Ta ut av kjøretøy", -- eller "Take Out Of Vehicle"
+
+
+exports.ox_target:addGlobalVehicle({
+    label = "Ta ut av kjøretøy",
     icon = 'fas fa-car-crash',
     distance = 2.5,
-    canInteract = function(entity, distance, coords, name, bone)
-        local job = exports.qbx_core:GetPlayerData()?.job?.name
-        return job == 'police'
-    end,
-    onSelect = function(data)
-        TriggerEvent('police:client:SetPlayerOutVehicle')
+canInteract = function(entity)
+
+
+    for i = -1, GetVehicleMaxNumberOfPassengers(entity) - 1 do
+        local ped = GetPedInVehicleSeat(entity, i)
+        if ped and ped ~= 0 then
+            local playerId = NetworkGetPlayerIndexFromPed(ped)
+            if playerId and playerId ~= -1 then
+                local serverId = GetPlayerServerId(playerId)
+                -- lib.callback to get metadata from server
+                local isCuffed = lib.callback.await('police:server:isPlayerHandcuffed', false, serverId)
+                if isCuffed or IsPedDeadOrDying(ped, true) or IsPedInjured(ped) then
+                    return true
+                end
+            end
+        end
     end
+
+    return false
+end,
+
+onSelect = function(data)
+    local vehicle = data.entity
+
+    for i = -1, GetVehicleMaxNumberOfPassengers(vehicle) - 1 do
+        local ped = GetPedInVehicleSeat(vehicle, i)
+        if ped and ped ~= 0 then
+local playerId = NetworkGetPlayerIndexFromPed(ped)
+if playerId and playerId ~= -1 then
+    local serverId = GetPlayerServerId(playerId)
+    print("Sending server event for serverId:", serverId)
+    TriggerServerEvent('police:server:SetPlayerOutVehicle', serverId)
+    break
+end
+
+        end
+    end
+end
+
 })
+
+
 
 exports.ox_target:addGlobalPlayer({
     label = "Fengsle spiller", -- eller en string f.eks. 'Jail Player'
@@ -188,7 +269,7 @@ exports.ox_target:addGlobalPlayer({
 })
 
 exports.ox_target:addGlobalPlayer({
-    label = 'Escort Player',
+    label = 'Escort Spiller',
     icon = 'fa-solid fa-handcuffs', -- valgfritt ikon fra FontAwesome
     distance = 2.5,                 -- hvor nærme du må være
     onSelect = function(data)
@@ -281,36 +362,49 @@ RegisterNetEvent('police:client:SeizeCash', function()
     TriggerServerEvent('police:server:SeizeCash', playerId)
 end)
 
+---@param distance number?
+---@return number? playerId, number? playerPed
+local function getClosestPlayer(distance)
+    local coords = GetEntityCoords(cache.ped)
+    local player, playerPed = lib.getClosestPlayer(coords, distance or 2.5)
+    if not player then
+        return nil, nil
+    end
+
+    return player, playerPed
+end
+
+
 RegisterNetEvent('police:client:RobPlayer', function()
     local player, playerPed = getClosestPlayer()
     if not player or not playerPed then return end
     local playerId = GetPlayerServerId(player)
 
     if not (IsEntityPlayingAnim(playerPed, 'missminuteman_1ig_2', 'handsup_base', 3)
-        or IsEntityPlayingAnim(playerPed, 'mp_arresting', 'idle', 3)
-        or isTargetDead(playerId))
+            or IsEntityPlayingAnim(playerPed, 'mp_arresting', 'idle', 3)
+            or isTargetDead(playerId))
     then
         return exports.qbx_core:Notify(locale('error.no_rob'), 'error')
     end
 
-    if lib.progressbar({
-        duration = math.random(5000, 7000),
-        position = 'bottom',
-        label = locale('progressbar.robbing'),
-        useWhileDead = false,
-        canCancel = true,
-        disable = {
-            move = true,
-            car = true,
-            combat = true,
-            mouse = false
-        },
-        anim = {
-            dict = 'random@shop_robbery',
-            clip = 'robbery_action_b',
-            flags = 16
-        }
-    })
+    if lib.progressBar({
+            duration = math.random(5000, 7000),
+            position = 'bottom',
+            label = locale('progressbar.robbing'),
+            useWhileDead = false,
+            canCancel = true,
+            disable = {
+                move = true,
+                car = true,
+                combat = true,
+                mouse = false
+            },
+            anim = {
+                dict = 'random@shop_robbery',
+                clip = 'robbery_action_b',
+                flags = 16
+            }
+        })
     then
         local playerCoords = GetEntityCoords(playerPed)
         local pos = GetEntityCoords(cache.ped)
@@ -363,13 +457,6 @@ local function triggerIfHandsFree(eventName)
     TriggerServerEvent(eventName, playerId)
 end
 
-RegisterNetEvent('police:client:PutPlayerInVehicle', function()
-    triggerIfHandsFree('police:server:PutPlayerInVehicle')
-end)
-
-RegisterNetEvent('police:client:SetPlayerOutVehicle', function()
-    triggerIfHandsFree('police:server:SetPlayerOutVehicle')
-end)
 
 RegisterNetEvent('police:client:EscortPlayer', function()
     triggerIfHandsFree('police:server:EscortPlayer')

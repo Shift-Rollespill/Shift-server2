@@ -3,8 +3,6 @@ if Config.InteractOption ~= 'ox_target' then return end
 debugPrint('Using ox_target')
 
 function CreateModelInteract(models)
-    if Config.UseCards then return end
-
     return exports.ox_target:addModel(models, {
         {
             name = 'tgg_banking_openui',

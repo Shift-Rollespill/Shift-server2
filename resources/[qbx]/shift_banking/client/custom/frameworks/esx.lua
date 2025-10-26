@@ -22,7 +22,7 @@ RegisterNetEvent('esx:playerLoaded', function()
     PlayerData.identifier = ESXPlayerData.identifier
 end)
 
-RegisterNetEvent('QBCore:Client:OnPlayerUnload', function()
+RegisterNetEvent('esx:onPlayerLogout', function()
     PlayerData.isLoggedIn = false
     CloseBankingUI()
 end)

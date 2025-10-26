@@ -289,7 +289,7 @@ AddEventHandler("ps-housing:server:addTenantToApartment", function (data)
     local realtorSrc = data.realtorSrc
     local targetCitizenid = GetCitizenid(targetSrc, realtorSrc)
 
-    -- id of current apartment so we can change it
+    -- id av nåværende apartment (for oppdatering)
     local property_id = nil
 
     for _, v in pairs(PropertiesTable) do
@@ -297,8 +297,7 @@ AddEventHandler("ps-housing:server:addTenantToApartment", function (data)
         if propertyData.owner == targetCitizenid then
             if propertyData.apartment == apartment then
                 Framework[Config.Notify].Notify(targetSrc, "You are already in this apartment", "error")
-                Framework[Config.Notify].Notify(targetSrc, "This person is already in this apartment", "error")
-
+                Framework[Config.Notify].Notify(realtorSrc, "This person is already in this apartment", "error")
                 return
             elseif propertyData.apartment and #propertyData.apartment > 1 then
                 property_id = propertyData.property_id
@@ -312,27 +311,46 @@ AddEventHandler("ps-housing:server:addTenantToApartment", function (data)
         if not newApartment then return end
 
         local citizenid = GetCitizenid(targetSrc, realtorSrc)
-        local targetToAdd = QBCore.Functions.GetPlayerByCitizenId(citizenid).PlayerData
+        if not citizenid then return end
+
+        local firstname, lastname
+        local onlinePlayer = QBCore.Functions.GetPlayerByCitizenId(citizenid)
+
+        if onlinePlayer and onlinePlayer.PlayerData and onlinePlayer.PlayerData.charinfo then
+            firstname = onlinePlayer.PlayerData.charinfo.firstname
+            lastname = onlinePlayer.PlayerData.charinfo.lastname
+        else
+            -- Hent karakterdata fra databasen (for offline spillere)
+            local result = MySQL.query.await('SELECT charinfo FROM players WHERE citizenid = ?', { citizenid })
+            if result and result[1] and result[1].charinfo then
+                local charinfo = json.decode(result[1].charinfo)
+                firstname = charinfo.firstname
+                lastname = charinfo.lastname
+            else
+                Framework[Config.Notify].Notify(realtorSrc, "Could not find character info for that player.", "error")
+                return
+            end
+        end
+
         local propertyData = {
-            owner = targetCitizenid,
-            description = string.format("This is %s's apartment in %s", targetToAdd.charinfo.firstname .. " " .. targetToAdd.charinfo.lastname, apartment.label),
+            owner = citizenid,
+            description = string.format("This is %s's apartment in %s", firstname .. " " .. lastname, apartment.label),
             for_sale = 0,
             shell = newApartment.shell,
             apartment = newApartment.label,
         }
 
-        Debug("Creating new apartment for " .. GetPlayerName(targetSrc) .. " in " .. newApartment.label)
+        Debug("Creating new apartment for " .. firstname .. " " .. lastname .. " in " .. newApartment.label)
+        Framework[Config.Logs].SendLog("Creating new apartment for " .. firstname .. " " .. lastname .. " in " .. newApartment.label)
 
-        Framework[Config.Logs].SendLog("Creating new apartment for " .. GetPlayerName(targetSrc) .. " in " .. newApartment.label)
-
-        Framework[Config.Notify].Notify(targetSrc, "Your apartment is now at "..apartment, "success")
-        Framework[Config.Notify].Notify(realtorSrc, "You have added ".. targetToAdd.charinfo.firstname .. " " .. targetToAdd.charinfo.lastname .. " to apartment "..apartment, "success")
+        Framework[Config.Notify].Notify(targetSrc, "Your apartment is now at " .. apartment, "success")
+        Framework[Config.Notify].Notify(realtorSrc, "You have added " .. firstname .. " " .. lastname .. " to apartment " .. apartment, "success")
 
         RegisterProperty(propertyData, true)
-
         return
     end
 
+    -- Hvis spilleren allerede har en leilighet, oppdater den i stedet
     local property = Property.Get(property_id)
     if not property then return end
 
@@ -340,11 +358,27 @@ AddEventHandler("ps-housing:server:addTenantToApartment", function (data)
 
     local citizenid = GetCitizenid(targetSrc, realtorSrc)
     local targetToAdd = QBCore.Functions.GetPlayerByCitizenId(citizenid)
-    local targetPlayer = targetToAdd.PlayerData
+    local firstname, lastname
 
-    Framework[Config.Notify].Notify(targetSrc, "Your apartment is now at "..apartment, "success")
-    Framework[Config.Notify].Notify(realtorSrc, "You have added ".. targetPlayer.charinfo.firstname .. " " .. targetPlayer.charinfo.lastname .. " to apartment "..apartment, "success")
+    if targetToAdd and targetToAdd.PlayerData and targetToAdd.PlayerData.charinfo then
+        firstname = targetToAdd.PlayerData.charinfo.firstname
+        lastname = targetToAdd.PlayerData.charinfo.lastname
+    else
+        local result = MySQL.query.await('SELECT charinfo FROM players WHERE citizenid = ?', { citizenid })
+        if result and result[1] and result[1].charinfo then
+            local charinfo = json.decode(result[1].charinfo)
+            firstname = charinfo.firstname
+            lastname = charinfo.lastname
+        else
+            firstname = "Unknown"
+            lastname = ""
+        end
+    end
+
+    Framework[Config.Notify].Notify(targetSrc, "Your apartment is now at " .. apartment, "success")
+    Framework[Config.Notify].Notify(realtorSrc, "You have added " .. firstname .. " " .. lastname .. " to apartment " .. apartment, "success")
 end)
+
 
 exports('IsOwner', function(src, property_id)
     local property = Property.Get(property_id)

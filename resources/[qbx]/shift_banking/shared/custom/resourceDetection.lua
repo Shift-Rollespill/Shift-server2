@@ -67,7 +67,6 @@ if Config.Inventory == 'auto' then
         'qb-inventory',
         'lj-inventory',
         'ps-inventory',
-        'qs-inventory',
     }
 
     for i = 1, #inventories do

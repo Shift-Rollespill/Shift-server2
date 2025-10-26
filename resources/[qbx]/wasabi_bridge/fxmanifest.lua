@@ -1,14 +1,4 @@
-shared_script '@WaveShield/resource/waveshield.lua' --this line was automatically written by WaveShield
-
-
-
-
-
-
-
-
-
-
+shared_script '@WaveShield/resource/include.lua'
 
 -----------------For support, scripts, and more----------------
 --------------- https://discord.gg/wasabiscripts  -------------

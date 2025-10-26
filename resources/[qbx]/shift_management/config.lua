@@ -15,24 +15,17 @@ Config.BossMenus = {
     ambulance = {
         vector3(311.8, -562.62, 43.42), 
     },
-    cardealer = {
-        vector3(-1029.33, -1359.15, 10.26 -1),
-    },
     mechanic = {
-        vector3(-347.59, -133.35, 39.01),
+        vector3(558.04, -198.11, 58.20),
     },
     mechanic2 = {
-        vector3(960.97, -1570.91, 31.53 -1),
+        vector3(258.67, -1813.4, 31.23),
     },
     popsdiner = {
         vector3(2543.13, 2579.38, 39.30 -1),
-        vector3(2523.94, 2639.58, 37.96),
     },
     realestate = {
         vector3(79.42, -265.73, 48.95 -1),
-    },
-    cardealer2 = {
-        vector3(-800.11, -203.71, 37.05),
     },
     lawyer = {
         vector3(-580.58, -711.59, 116.94),
@@ -43,6 +36,9 @@ Config.BossMenus = {
     },
     burgershot = {
         vector3(-1198.4, -898.53, 13.6),
+    },
+     lienlink = {
+        vector3(1133.64, -1305.99, 34.91),
     },
 }
 

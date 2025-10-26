@@ -10,4 +10,8 @@ Config.Languages = {
         value = 'en',
         label = 'English',
     },
+        {
+        value = 'no',
+        label = 'Norwegian',
+    },
 }

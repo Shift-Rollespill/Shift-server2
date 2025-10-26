@@ -1,4 +1,4 @@
-shared_script '@WaveShield/resource/waveshield.lua' --this line was automatically written by WaveShield
+shared_script '@WaveShield/resource/include.lua'
 
 fx_version 'cerulean'
 use_experimental_fxv2_oal 'yes'
@@ -8,7 +8,7 @@ lua54 'yes'
 name 'tgg-banking'
 description 'An advanced banking system.'
 author 'TeamsGG Development'
-version '1.0.7'
+version '1.1.5'
 
 ui_page 'ui/build/index.html'
 
@@ -29,7 +29,6 @@ shared_scripts {
     'config/*.lua',
     'shared/custom/*.lua',
     'shared/enums/*.lua',
-    'shared/init.lua',
 }
 
 server_scripts {

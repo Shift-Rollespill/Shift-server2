@@ -1,3 +1,8 @@
+----
+-- NOTICE: This inventory integration is provided as-is.
+-- TeamsGG does not provide official support for this integration.
+----
+
 if Config.Inventory ~= "qs-inventory" then return end
 
 local inventory = exports['qs-inventory']

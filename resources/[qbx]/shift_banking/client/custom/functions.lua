@@ -12,6 +12,43 @@ function ProgressOpen(isAtm)
     })
 end
 
+---@param data { atm: boolean, entity: number, cardNumber?: string }
+---@param cards { cardId: string, cardNumber: string, displayName: string, expirationDate: string, slot: number }[]
+function ShowCardSelectionMenu(data, cards)
+    local contextOptions = {}
+
+    for i = 1, #cards do
+        local card = cards[i]
+        local cardNumber = card?.cardNumber or 'Unknown'
+        local displayName = card?.displayName or 'Unknown Card'
+        local expirationDate = card?.expirationDate or 'N/A'
+
+        contextOptions[#contextOptions + 1] = {
+            title = displayName,
+            description = 'Card Number: ' .. cardNumber,
+            icon = 'credit-card',
+            metadata = {
+                { label = 'Card Number', value = cardNumber },
+                { label = 'Expiration',  value = expirationDate },
+                { label = 'Slot',        value = card.slot }
+            },
+            onSelect = function()
+                lib.hideContext()
+                ProcessATMWithCard(data, cardNumber)
+            end
+        }
+    end
+
+    lib.registerContext({
+        id = 'atm_card_selection',
+        title = 'Select Card',
+        canClose = true,
+        options = contextOptions
+    })
+
+    lib.showContext('atm_card_selection')
+end
+
 local function createPed(model, coords, bankName)
     local point = lib.points.new({
         coords = coords,
@@ -47,31 +84,18 @@ end
 
 CreateThread(function()
     lib.array.forEach(Config.BankLocations, function(location)
-        local hiddenBlip = AddBlipForCoord(location.coords.x, location.coords.y, location.coords.z)
-        SetBlipSprite(hiddenBlip, 108)
-        SetBlipDisplay(hiddenBlip, 0) -- Skjuler blip i utgangspunktet
-        SetBlipScale(hiddenBlip, 0.8)
-        SetBlipColour(hiddenBlip, 2)
-        SetBlipAsShortRange(hiddenBlip, true)
+        local blip = AddBlipForCoord(location.coords.x, location.coords.y, location.coords.z)
+        SetBlipSprite(blip, 108)
+        SetBlipDisplay(blip, 4)
+        SetBlipScale(blip, 0.8)
+        SetBlipColour(blip, 2)
+        SetBlipAsShortRange(blip, true)
         BeginTextCommandSetBlipName('STRING')
         AddTextComponentString(locale('bank_label'))
-        EndTextCommandSetBlipName(hiddenBlip)
-
-        -- Zonen som viser blip-en ved nærhet
-        local proximityPoint = lib.points.new({
-            coords = location.coords,
-            distance = 250,
-            onEnter = function()
-                SetBlipDisplay(hiddenBlip, 4) -- Vis blip
-            end,
-            onExit = function()
-                SetBlipDisplay(hiddenBlip, 0) -- Skjul blip
-            end
-        })
+        EndTextCommandSetBlipName(blip)
 
         createPed(location.model, location.coords, location.bankName)
     end)
 
     CreateModelInteract(Config.Atms)
 end)
-

@@ -24,6 +24,7 @@ function GetCardNumberFromItem(item)
     return nil
 end
 
+---@return { cardId: string, cardNumber: string, displayName: string, expirationDate: string, slot: number }[]
 function GetCardItems()
     local cardItems = {}
 
@@ -33,7 +34,13 @@ function GetCardItems()
         for i = 1, #cards do
             local card = cards[i]
 
-            cardItems[#cardItems + 1] = card
+            cardItems[#cardItems + 1] = {
+                cardId = card?.metadata?.cardId,
+                cardNumber = card?.metadata?.cardNumber,
+                displayName = card?.metadata?.displayName,
+                expirationDate = card?.metadata?.expirationDate,
+                slot = card?.slot
+            }
         end
     end
 

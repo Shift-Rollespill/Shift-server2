@@ -127,4 +127,58 @@ return {
 	slots = 5,
 	weight = 10000,
 },
+{
+	coords = vec3(558.99, -170.1, 53.05),
+	target = {
+		loc = vec3(558.99, -171.1, 53.05),
+		length = 0.95,
+		width = 3.8,
+		heading = 359.91,
+		minZ = 51.71,
+		maxZ = 55.71,
+		label = 'Mekanikkutstyr'
+	},
+	name = 'Mekanikkutsyr',
+	label = 'Mekanikkutsyr - Auto Exotic',
+	owner = true,
+	slots = 39,
+	weight = 1000000,
+	groups = {['mechanic'] = 0}
+},
+{
+	coords = vec3(278.66, -1817.01, 25.85),
+	target = {
+		loc = vec3(278.66, -1817.01, 25.85),
+		length = 3.7,
+		width = 1.1,
+		heading = 221.4,
+		minZ = 24.55,
+		maxZ = 28.45,
+		label = 'Mekanikkutstyr'
+	},
+	name = 'Mekanikkutsyr',
+	label = 'Mekanikkutsyr - Hayes Auto',
+	owner = true,
+	slots = 39,
+	weight = 1000000,
+	groups = {['mechanic2'] = 0}
+},
+{
+	coords = vec3(2518.11, 2619.69, 36.43),
+	target = {
+		loc = vec3(2518.11, 2630.69, 36.43),
+		length = 4.05,
+		width = 1.0,
+		heading = 92.52,
+		minZ = 35.2,
+		maxZ = 39.2,
+		label = 'Mekanikkutstyr'
+	},
+	name = 'Mekanikkutsyr',
+	label = 'Mekanikkutsyr - Rex Diner & Auto',
+	owner = true,
+	slots = 39,
+	weight = 1000000,
+	groups = {['mechanic3'] = 0}
+},
 }

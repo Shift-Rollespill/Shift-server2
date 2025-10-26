@@ -30,12 +30,12 @@ Config.CheckForUpdates = true -- Check for updates? Who would not want to know u
 -- If you would like us to add a language, join our discord and create a ticket!
 -- All locale strings can be found in /game/configuration/locales/
 Config.Language = 'en'
-Config.UIColor = '#e61f09' -- Can be 'red', 'blue', or a hex '#FF0000'
+Config.UIColor = '#2C9FE7' -- Can be 'red', 'blue', or a hex '#FF0000'
 -- Config.DeathScreenEffects = true -- OBSOLETE RIGHT NOW
 
 -- Which style do you want to use for death UI?(Current options: 1, 2, 3, 4, 5)
 -- Check docs for examples of all types! https://docs.wasabiscripts.com
-Config.DeathScreenType = 3
+Config.DeathScreenType = 5
 -- If you want to use the previous death screen(Draw text, not recommended) see docs
 
 Config.ShowEMSCountOnDeath = true -- Show active ambulance count in death UI? (Gives count in death screen of all jobs active from Config.ambulanceJobs)

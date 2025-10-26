@@ -4,7 +4,7 @@ Config = Config or {}
 -- NOTE: You need to have one of the supported inventory resources installed.
 Config.UseCards = true
 
-Config.Inventory = 'ox_inventory' -- auto, ox_inventory, qb-inventory, qs-inventory
+Config.Inventory = 'ox_inventory' -- auto, ox_inventory, qb-inventory
 
 -- The limit for the ATM withdraw feature (per transaction).
 Config.WithdrawAtmLimit = 5000

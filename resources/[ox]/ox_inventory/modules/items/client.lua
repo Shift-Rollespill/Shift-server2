@@ -319,6 +319,86 @@ Item('bodyarmor_3', function(data, slot) -- Adds 100% of body armor
 	end
 end)
 
+
+Item('raw_meat_box', function(event, item, inventory, data, slot)
+    if event == 'usedItem' then
+        Inventory.AddItem(inventory, 'raw_meat', 10)
+        Inventory.RemoveItem(inventory, 'raw_meat_box', 1, nil, slot)
+    end
+end)
+
+Item('lettuce_box_3', function(event, item, inventory, data, slot)
+    if event == 'usedItem' then
+        Inventory.AddItem(inventory, 'lettuce', 10)
+        Inventory.RemoveItem(inventory, 'lettuce_box_3', 1, nil, slot)
+    end
+end)
+
+Item('cucumber_box', function(event, item, inventory, data, slot)
+    if event == 'usedItem' then
+        Inventory.AddItem(inventory, 'cucumber', 10)
+        Inventory.RemoveItem(inventory, 'cucumber_box', 1, nil, slot)
+    end
+end)
+
+Item('dressing_box', function(event, item, inventory, data, slot)
+    if event == 'usedItem' then
+        Inventory.AddItem(inventory, 'dressing', 10)
+        Inventory.RemoveItem(inventory, 'dressing_box', 1, nil, slot)
+    end
+end)
+
+Item('avocado_box', function(event, item, inventory, data, slot)
+    if event == 'usedItem' then
+        Inventory.AddItem(inventory, 'avocado', 10)
+        Inventory.RemoveItem(inventory, 'avocado_box', 1, nil, slot)
+    end
+end)
+
+Item('tortilla_box', function(event, item, inventory, data, slot)
+    if event == 'usedItem' then
+        Inventory.AddItem(inventory, 'tortilla', 10)
+        Inventory.RemoveItem(inventory, 'tortilla_box', 1, nil, slot)
+    end
+end)
+
+Item('taco_shell_box', function(event, item, inventory, data, slot)
+    if event == 'usedItem' then
+        Inventory.AddItem(inventory, 'taco_shell', 10)
+        Inventory.RemoveItem(inventory, 'taco_shell_box', 1, nil, slot)
+    end
+end)
+
+Item('cheese_box', function(event, item, inventory, data, slot)
+    if event == 'usedItem' then
+        Inventory.AddItem(inventory, 'cheese', 10)
+        Inventory.RemoveItem(inventory, 'cheese_box', 1, nil, slot)
+    end
+end)
+
+Item('taco_chips_box', function(event, item, inventory, data, slot)
+    if event == 'usedItem' then
+        Inventory.AddItem(inventory, 'taco_chips', 10)
+        Inventory.RemoveItem(inventory, 'taco_chips_box', 1, nil, slot)
+    end
+end)
+
+Item('chicken_box', function(event, item, inventory, data, slot)
+    if event == 'usedItem' then
+        Inventory.AddItem(inventory, 'chicken', 10)
+        Inventory.RemoveItem(inventory, 'chicken_box', 1, nil, slot)
+    end
+end)
+
+Item('tacopose_box', function(event, item, inventory, data, slot)
+    if event == 'usedItem' then
+        Inventory.AddItem(inventory, 'tacopose', 1)
+        Inventory.RemoveItem(inventory, 'tacopose_box', 1, nil, slot)
+    end
+end)
+
+
+
 -----------------------------------------------------------------------------------------------
 
 exports('Items', function(item) return getItem(nil, item) end)

@@ -1,7 +1,7 @@
 return {
     licenseRank = 2, -- Grade needed to give out weapon licenses
-    towPay = 500, -- Police tow paid
-    lawyerPay = 500, -- Police lawyer paid
+    towPay = 5000, -- Police tow paid
+    lawyerPay = 5000, -- Police lawyer paid
     validLicenses = { -- valid licenses
         driver = true,
         weapon = true,

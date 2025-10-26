@@ -1,7 +1,7 @@
 lib.addKeybind({
-    name = 'tackle',
-    description = 'Tackle',
-    defaultKey = 'ALT',
+    name = 'takle',
+    description = 'Takle spillere',
+    defaultKey = 'LMENU',
     onReleased = function(self)
         if cache.vehicle then return end
         if QBX.PlayerData.metadata.ishandcuffed then return end

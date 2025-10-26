@@ -16,7 +16,7 @@ Config.InteractOption = 'ox_target' -- ox_target, qb-target, interact, sleepless
 Config.BankLocations = {
     [1] = { -- Pacific Standard
         model = 'u_m_m_bankman',
-        coords = vector4(269.33, 217.29, 106.15, 67.22),
+        coords = vector4(241.44, 227.19, 106.29, 170.43),
         bankName = 'pacific'
     },
     [2] = { -- Fleeca Bank
@@ -51,7 +51,7 @@ Config.BankLocations = {
     },
     [8] = { -- Blaine County Savings(Paleto)
         model = 'u_m_m_bankman',
-        coords = vector4(-110.73, 6470.05, 31.52, 228.04),
+        coords = vector4(-110.72, 6469.93, 31.63, 222.87),
         bankName = 'blaine'
     }
 }

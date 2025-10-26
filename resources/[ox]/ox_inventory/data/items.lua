@@ -80,7 +80,7 @@ return {
     weight = 350,
     stack = true,
     close = true,
-    description = "นี่คือบะหมี่", -- Oversatt: "Dette er nudler"
+    description = "", -- Oversatt: "Dette er nudler"
     client = {
         status = { hunger = 230000 },
         anim = { dict = 'mp_player_intdrink', clip = 'loop_bottle' },
@@ -2436,6 +2436,13 @@ return {
     weight = 1000,
   },
   
+-- yseries
+
+  ["usb_cable"] = {
+    label = "USB-C kabel",
+    weight = 1000,
+  },
+
   ["phone"] = {
     label = "Phone",
     weight = 100,
@@ -3817,5 +3824,256 @@ return {
     description = "En enkel drypp-kaffetrakter"
 },
 
+
+-- Taco jobb
+
+-- Ingredienser
+['raw_meat'] = { label = 'Rå kjøtt', weight = 500, stack = true, close = true, description = 'Rå kjøtt' },
+['meat'] = { label = 'Kjøtt (stekt)', weight = 450, stack = true, close = true, description = 'Stekt kjøtt'},
+
+['lettuce'] = { label = 'Salat', weight = 200, stack = true, close = true, description = 'Salat' },
+['chopped_lettuce'] = { label = 'Kuttet salat', weight = 150, stack = true, close = true, description = 'Kuttet salat' },
+
+['cucumber'] = { label = 'Agurk', weight = 150, stack = true, close = true, description = 'Agurk' },
+['chopped_cucumber'] = { label = 'Kuttet agurk', weight = 120, stack = true, close = true, description = 'Kuttet agurk' },
+
+['avocado'] = { label = 'Avokado', weight = 150, stack = true, close = true, description = 'Avokado' },
+['chopped_avocado'] = { label = 'Kuttet avokado', weight = 120, stack = true, close = true, description = 'Kuttet avokado' },
+
+['dressing'] = { label = 'Dressing', weight = 100, stack = true, close = true, description = 'Dressing' },
+['tortilla'] = { label = 'Lefse', weight = 100, stack = true, close = true, description = 'Lefse' },
+['taco_shell'] = { label = 'Taco skjell', weight = 50, stack = true, close = true, description = 'Taco skjell' },
+['cheese'] = { label = 'Ost', weight = 50, stack = true, close = true, description = 'Ost' },
+['taco_chips'] = { label = 'Taco chips', weight = 100, stack = true, close = true, description = 'Taco chips' },
+['chicken'] = { label = 'Kylling', weight = 500, stack = true, close = true, description = 'Kylling' },
+['cooked_chicken'] = { label = 'Kylling (stekt)', weight = 450, stack = true, close = true, description = 'Stekt kylling' },
+
+['slush'] = {
+    label = 'Slush',
+    weight = 300,
+    stack = true,
+    close = true,
+    description = 'Kald slush',
+    client = {
+        status = { thirst = 300000 },
+        anim = { dict = 'mp_player_intdrink', clip = 'loop_bottle' },
+        prop = { model = 'prop_cs_bs_cup', pos = vec3(0.008, 0.0, -0.05), rot = vec3(0.0, 0.0, -40.0) },
+        usetime = 7000,
+    },
+},
+
+['milkshake'] = {
+    label = 'Milkshake',
+    weight = 350,
+    stack = true,
+    close = true,
+    description = 'Kremet milkshake',
+    client = {
+        status = { thirst = 320000 },
+        anim = { dict = 'mp_player_intdrink', clip = 'loop_bottle' },
+        prop = { model = 'prop_cs_milk_01', pos = vec3(0.008, 0.0, -0.05), rot = vec3(0.0, 0.0, -40.0) },
+        usetime = 7500,
+    },
+},
+
+['cola'] = {
+    label = 'Cola 1.5L',
+    weight = 800,
+    stack = true,
+    close = true,
+    description = 'Iskald cola 1.5L',
+    client = {
+        status = { thirst = 450000 },
+        anim = { dict = 'mp_player_intdrink', clip = 'loop_bottle' },
+        prop = { model = 'prop_ecola_can', pos = vec3(0.008, 0.0, -0.05), rot = vec3(0.0, 0.0, -40.0) },
+        usetime = 9000,
+    },
+},
+
+['pepsi'] = {
+    label = 'Pepsi 1.5L',
+    weight = 800,
+    stack = true,
+    close = true,
+    description = 'Kald pepsi 1.5L',
+    client = {
+        status = { thirst = 450000 },
+        anim = { dict = 'mp_player_intdrink', clip = 'loop_bottle' },
+        prop = { model = 'prop_ld_flow_bottle', pos = vec3(0.008, 0.0, -0.05), rot = vec3(0.0, 0.0, -40.0) },
+        usetime = 9000,
+    },
+},
+
+['taco_lefse'] = {
+    label = 'Taco i lefse',
+    weight = 500,
+    stack = true,
+    close = true,
+    description = 'Taco servert i lefse',
+    client = {
+        status = { hunger = 400000 },
+        anim = { dict = 'mp_player_inteat@burger', clip = 'mp_player_int_eat_burger_fp' },
+        prop = { model = 'prop_taco_01', bone = 18905, pos = vec3(0.13, 0.03, 0.02), rot = vec3(85.0, 70.0, -203.0) },
+        usetime = 8000,
+    },
+},
+
+['taco_shell'] = {
+    label = 'Taco i skjell',
+    weight = 400,
+    stack = true,
+    close = true,
+    description = 'Klassisk tacoskjell med kjøtt',
+    client = {
+        status = { hunger = 380000 },
+        anim = { dict = 'mp_player_inteat@burger', clip = 'mp_player_int_eat_burger_fp' },
+        prop = { model = 'prop_taco_01', bone = 18905, pos = vec3(0.13, 0.03, 0.02), rot = vec3(85.0, 70.0, -203.0) },
+        usetime = 8000,
+    },
+},
+
+['nachos'] = {
+    label = 'Nachos',
+    weight = 400,
+    stack = true,
+    close = true,
+    description = 'Sprø nachos med ost og dressing',
+    client = {
+        status = { hunger = 350000 },
+        anim = { dict = 'mp_player_inteat@burger', clip = 'mp_player_int_eat_burger_fp' },
+        prop = { model = 'prop_food_bs_chips', bone = 18905, pos = vec3(0.13, 0.03, 0.02), rot = vec3(85.0, 70.0, -203.0) },
+        usetime = 8000,
+    },
+},
+
+['taco_salad'] = {
+    label = 'Taco salat',
+    weight = 400,
+    stack = true,
+    close = true,
+    description = 'Frisk salat med tacoingredienser',
+    client = {
+        status = { hunger = 350000 },
+        anim = { dict = 'mp_player_inteat@burger', clip = 'mp_player_int_eat_burger_fp' },
+        prop = { model = 'prop_food_bs_chips', bone = 18905, pos = vec3(0.13, 0.03, 0.02), rot = vec3(85.0, 70.0, -203.0) },
+        usetime = 8000,
+    },
+},
+
+['crispy_taco'] = {
+    label = 'Crispy taco',
+    weight = 420,
+    stack = true,
+    close = true,
+    description = 'Crispy taco i lefse',
+    client = {
+        status = { hunger = 380000 },
+        anim = { dict = 'mp_player_inteat@burger', clip = 'mp_player_int_eat_burger_fp' },
+        prop = { model = 'prop_taco_01', bone = 18905, pos = vec3(0.13, 0.03, 0.02), rot = vec3(85.0, 70.0, -203.0) },
+        usetime = 8000,
+    },
+},
+
+['taco_chicken'] = {
+    label = 'Taco (kylling)',
+    weight = 450,
+    stack = true,
+    close = true,
+    description = 'Taco med kyllingkjøtt',
+    client = {
+        status = { hunger = 400000 },
+        anim = { dict = 'mp_player_inteat@burger', clip = 'mp_player_int_eat_burger_fp' },
+        prop = { model = 'prop_taco_01', bone = 18905, pos = vec3(0.13, 0.03, 0.02), rot = vec3(85.0, 70.0, -203.0) },
+        usetime = 8000,
+    },
+},
+
+['raw_meat_box'] = {
+    label = 'Boks med rå kjøtt',
+    weight = 1000,
+    stack = false,
+    close = true,
+    description = 'En boks med rå kjøtt. Kan åpnes for å hente kjøttet.',
+},
+
+['lettuce_box_3'] = {
+    label = 'Boks med salat',
+    weight = 800,
+    stack = false,
+    close = true,
+    description = 'En boks med frisk salat. Kan åpnes for å hente salaten.',
+},
+
+['cucumber_box'] = {
+    label = 'Boks med agurk',
+    weight = 600,
+    stack = false,
+    close = true,
+    description = 'En boks med fersk agurk.',
+},
+
+['dressing_box'] = {
+    label = 'Boks med dressing',
+    weight = 400,
+    stack = false,
+    close = true,
+    description = 'En boks full av dressingflasker.',
+},
+
+['avocado_box'] = {
+    label = 'Boks med avokado',
+    weight = 700,
+    stack = false,
+    close = true,
+    description = 'En boks med modne avokadoer.',
+},
+
+['tortilla_box'] = {
+    label = 'Boks med lefser',
+    weight = 400,
+    stack = false,
+    close = true,
+    description = 'En boks full av ferske lefser.',
+},
+
+['taco_shell_box'] = {
+    label = 'Boks med tacoskjell',
+    weight = 300,
+    stack = false,
+    close = true,
+    description = 'En boks full av sprø tacoskjell.',
+},
+
+['cheese_box'] = {
+    label = 'Boks med ost',
+    weight = 500,
+    stack = false,
+    close = true,
+    description = 'En boks med fersk ost.',
+},
+
+['taco_chips_box'] = {
+    label = 'Boks med taco chips',
+    weight = 500,
+    stack = false,
+    close = true,
+    description = 'En boks med sprø nacho-chips.',
+},
+
+['chicken_box'] = {
+    label = 'Boks med kylling',
+    weight = 1000,
+    stack = false,
+    close = true,
+    description = 'En boks med fersk kylling.',
+},
+
+['tacopose_box'] = {
+    label = 'Taco-pose',
+    weight = 500,
+    stack = false,
+    close = true,
+    description = 'En pose som brukes til å pakke mat og drikke for kunder.',
+},
 
 }

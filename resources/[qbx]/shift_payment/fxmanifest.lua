@@ -1,4 +1,4 @@
-shared_script '@WaveShield/resource/waveshield.lua' -- Denne ble automatisk lagt til av WaveShield
+shared_script '@WaveShield/resource/include.lua'
 
 fx_version 'cerulean'
 game 'gta5'

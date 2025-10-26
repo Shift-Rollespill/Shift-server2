@@ -399,7 +399,7 @@ return {
     vehicleExtras = {
         id = 'vehicleExtras',
         icon = 'plus',
-        label = 'Vehicle Extras',
+        label = 'Kjøretøy Ekstra',
         items = {
             {
                 id = 'extra1',

@@ -237,18 +237,26 @@ RegisterNetEvent('police:server:KidnapPlayer', function(kidnapedSrc)
 end)
 
 RegisterNetEvent('police:server:SetPlayerOutVehicle', function(targetSrc)
-    local src = source
-    if isTargetTooFar(src, targetSrc) then return end
+    print("[SERVER] SetPlayerOutVehicle for", targetSrc)
 
+    local src = source
     local escortPlayer = exports.qbx_core:GetPlayer(targetSrc)
-    if not escortPlayer then return end
+    if not escortPlayer then print("[SERVER] Could not find player") return end
+
     local metadata = escortPlayer.PlayerData.metadata
+    print("[SERVER] Player metadata:", json.encode(metadata))
+
     if not (metadata.ishandcuffed or metadata.isdead or metadata.inlaststand) then
-        return exports.qbx_core:Notify(src, locale('error.not_cuffed_dead'), 'error')
+        print("[SERVER] Player not eligible to be taken out")
+        return exports.qbx_core:Notify(src, 'Personen må være død eller i håndjern', 'error')
     end
 
-    TriggerClientEvent('police:client:SetOutVehicle', escortPlayer.PlayerData.source)
+    print("[SERVER] Triggering SetOutVehicle on client")
+    TriggerClientEvent('police:client:DeEscort', targetSrc)
+    Wait(150)
+    TriggerClientEvent('police:client:SetOutVehicle', targetSrc)
 end)
+
 
 RegisterNetEvent('police:server:PutPlayerInVehicle', function(targetSrc)
     local src = source
@@ -256,14 +264,15 @@ RegisterNetEvent('police:server:PutPlayerInVehicle', function(targetSrc)
 
     local escortPlayer = exports.qbx_core:GetPlayer(targetSrc)
     if not escortPlayer then return end
-    local metadata = escortPlayer.PlayerData.metadata
 
+    local metadata = escortPlayer.PlayerData.metadata
     if not (metadata.ishandcuffed or metadata.isdead or metadata.inlaststand) then
-        return exports.qbx_core:Notify(src, locale('error.not_cuffed_dead'), 'error')
+        return exports.qbx_core:Notify(src, 'Personen må være død eller i håndjern', 'error')
     end
 
-    TriggerClientEvent('police:client:PutInVehicle', escortPlayer.PlayerData.source)
+    TriggerClientEvent('police:client:PutInVehicle', targetSrc)
 end)
+
 
 RegisterNetEvent('police:server:BillPlayer', function(targetSrc, price)
     local src = source
@@ -424,9 +433,10 @@ RegisterNetEvent('police:server:UpdateCurrentCops', function()
     local players = exports.qbx_core:GetQBPlayers()
     if updatingCops then return end
     updatingCops = true
+    local amount = 0  -- Initialiser amount til 0
     for i = 1, #players do
         if IsLeoAndOnDuty(players[i]) then
-            amount += 1
+            amount = amount + 1  -- Øk amount med 1
         end
     end
     TriggerClientEvent('police:SetCopCount', -1, amount)
@@ -501,4 +511,9 @@ CreateThread(function()
         Wait(5000)
         updateBlips()
     end
+end)
+
+lib.callback.register('police:server:isPlayerHandcuffed', function(_, playerId)
+    local player = exports.qbx_core:GetPlayer(playerId)
+    return player and player.PlayerData.metadata.ishandcuffed
 end)

@@ -9,25 +9,25 @@
     "settings": {
       "locale": "Endre språk",
       "locale_description": "Nåværende språk: ${language} (%s)",
-      "notification_audio": "Varslings lyd",
-      "notification_position": "Varslings posisjon"
+      "notification_audio": "Varsellyd",
+      "notification_position": "Varselposisjon"
     },
     "position": {
-      "bottom": "Bunn",
-      "bottom-left": "Bunn-venstre",
-      "bottom-right": "Bunn-høyre",
-      "center-left": "Senter-venstre",
-      "center-right": "Senter-høyre",
-      "top": "Top",
-      "top-left": "Top-venstre",
-      "top-right": "Top-høyre"
+      "bottom": "Nederst",
+      "bottom-left": "Nede til venstre",
+      "bottom-right": "Nede til høyre",
+      "center-left": "Midt til venstre",
+      "center-right": "Midt til høyre",
+      "top": "Øverst",
+      "top-left": "Oppe til venstre",
+      "top-right": "Oppe til høyre"
     }
   },
-  "open_radial_menu": "Åpne radial menyen",
-  "cancel_progress": "Avbryt den nåværende progresjonsbaren",
-  "txadmin_announcement": "Server annonsering fra %s",
+  "open_radial_menu": "Åpne radialmeny",
+  "cancel_progress": "Avbryt nåværende fremdriftslinje",
+  "txadmin_announcement": "Serverkunngjøring fra %s",
   "txadmin_dm": "Direktemelding fra %s",
-  "txadmin_warn": "Du har fått en advarsel fra %s",
-  "txadmin_warn_content": "%s  \nAction ID: %s",
-  "txadmin_scheduledrestart": "Planlagt Omstart"
+  "txadmin_warn": "Du har blitt advart av %s",
+  "txadmin_warn_content": "%s  \nHandling-ID: %s",
+  "txadmin_scheduledrestart": "Planlagt omstart"
 }

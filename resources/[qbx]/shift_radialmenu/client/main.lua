@@ -206,7 +206,7 @@ end)
 RegisterNetEvent('radialmenu:client:ChangeSeat', function(id, label)
     local isSeatFree = IsVehicleSeatFree(cache.vehicle, id - 2)
     local speed = GetEntitySpeed(cache.vehicle)
-    local hasHarness = exports.shift_seatbelt:HasHarness()
+    local hasHarness = exports["tgg-hud"]:IsSeatbeltOn()
     if hasHarness then
         return exports.qbx_core:Notify(locale('error.race_harness_on'), 'error')
     end

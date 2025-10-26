@@ -4,6 +4,40 @@ local currentPed = nil
 local openedFromPed = false
 local isMenuOpen = false
 
+--- Enkel formattering av dato på client siden
+---@param unixTimestamp number
+---@return string
+function FormatDate(unixTimestamp)
+    if not unixTimestamp or type(unixTimestamp) ~= "number" then
+        return "Valgt dato"
+    end
+
+    local date = os and os.date -- failsafe hvis noen gjenoppretter os i runtime
+    if not date then
+        -- bruk natives hvis os ikke finnes (FiveM client)
+        local d = GetClockDayOfMonth()
+        local m = GetClockMonth() + 1
+        local y = GetClockYear()
+        return string.format("%02d.%02d.%d", d, m, y)
+    end
+
+    return date("%d.%m.%Y", unixTimestamp)
+end
+
+CreateThread(function()
+    while isMenuOpen do
+        if IsControlJustPressed(0, 177) then -- Escape (X)
+            lib.hideTextUI()  -- Skjuler tekstgrensesnitt
+            isMenuOpen = false
+            closeCam()         -- Lukk kamera
+            break
+        end
+        Wait(0)
+    end
+end)
+
+
+
 --- Sørger for å stoppe kontrollfrys og kamera ved meny-lukk
 lib.onClose = function(id)
     isMenuOpen = false
@@ -25,68 +59,37 @@ end
 ---@param label string Visningsnavn
 function handleLicensePurchase(itemType, label)
     if isMenuOpen then return end
-isMenuOpen = true
+    isMenuOpen = true
     local player = QBCore.Functions.GetPlayerData()
     local licences = player.metadata and player.metadata.licences or {}
     local itemExists = exports.ox_inventory:Search('slots', itemType)
     local hasItem = itemExists and #itemExists > 0
 
-    -- ❌ Dobbel-ID-kort
+    -- License validation
     if itemType == "id_card" and hasItem then
-        lib.notify({
-            title = "Lisenser",
-            description = "Du har allerede et ID-kort.",
-            type = "error"
-        })
-        isMenuOpen = false
-        closeCam()
-        return
+        return notifyAndClose("Du har allerede et ID-kort.")
     end
 
-    -- ❌ Mangler metadata for våpenlisens
     if itemType == "weaponlicense" and licences.weapon ~= true then
-        lib.notify({
-            title = "Lisenser",
-            description = "Du mangler våpenlisens godkjent i systemet.",
-            type = "error"
-        })
-        isMenuOpen = false
-        closeCam()
-        return
+        return notifyAndClose("Du mangler våpenlisens godkjent i systemet.")
     end
 
     if itemType == "lawyerpass" and licences.lawyer ~= true then
-        lib.notify({
-            title = "Lisenser",
-            description = "Du mangler godkjenning som advokat i systemet.",
-            type = "error"
-        })
-        isMenuOpen = false
-        closeCam()
-        return
+        return notifyAndClose("Du mangler godkjenning som advokat i systemet.")
     end
-    
 
-    -- 💵 Sjekk penger før dialog
     local price = Config.LicensePrices[itemType]
     local cash = player.money and player.money.cash or 0
     local bank = player.money and player.money.bank or 0
 
     if cash < price and bank < price then
-        lib.notify({
-            title = "Lisenser",
-            description = ("Du har ikke nok penger (%s kr kreves)."):format(price),
-            type = "error"
-        })
-        isMenuOpen = false
-        closeCam()
-        return
+        return notifyAndClose(("Du har ikke nok penger (%s kr kreves)."):format(price))
     end
 
-    -- 💳 Velg betalingsmåte
+    -- Unified dialog for payment choice and confirmation
     local choice = lib.alertDialog({
         header = 'Velg betalingsmåte',
-        content = 'Hvordan vil du betale?',
+        content = ('Er du sikker på at du vil kjøpe %s for %s kr?'):format(label, price),
         centered = true,
         cancel = true,
         labels = {
@@ -100,47 +103,25 @@ isMenuOpen = true
         return
     end
 
-    local confirmed = lib.alertDialog({
-        header = 'Bekreft kjøp',
-        content = ('Er du sikker på at du vil kjøpe %s?'):format(label),
-        centered = true,
-        cancel = true
-    })
-
-    if not confirmed then
-        lib.notify({ title = 'Kjøp avbrutt', type = 'error' })
-        return
-    end
-
-    -- 📤 Send til server
+    -- Send to server
     TriggerServerEvent('police_lobby:buyLicense', itemType, choice == 'confirm' and 'cash' or 'bank')
 
+    -- Reset menu
     isMenuOpen = false
     closeCam()
 end
 
 
-local freezeThread
-
-function freezePlayerControls()
-    if freezeThread then return end
-    freezeThread = CreateThread(function()
-        while isMenuOpen do
-            DisableControlAction(0, 1, true)
-            DisableControlAction(0, 2, true)
-            DisableControlAction(0, 30, true)
-            DisableControlAction(0, 31, true)
-            DisableControlAction(0, 21, true)
-            DisableControlAction(0, 24, true)
-            DisableControlAction(0, 25, true)
-            DisableControlAction(0, 22, true)
-            DisableControlAction(0, 44, true)
-            DisableControlAction(0, 37, true)
-            Wait(0)
-        end
-        freezeThread = nil
-    end)
+function notifyAndClose(message)
+    lib.notify({
+        title = "Lisenser",
+        description = message,
+        type = "error"
+    })
+    isMenuOpen = false
+    closeCam()
 end
+
 
 
 -- === Ped-spawn ===
@@ -171,6 +152,7 @@ CreateThread(function()
     end
 end)
 
+
 -- === Kamera ===
 function openPedCamera(ped, offset)
     closeCam()
@@ -192,6 +174,9 @@ function closeCam()
     end
 end
 
+
+
+
 -- === Intro-tekst ===
 function showIntroText(data)
     local text = (data.introText or "Hva gjelder henvendelsen?") .. "\n\n[E] Gå videre    [X] Avbryt"
@@ -202,7 +187,6 @@ function showIntroText(data)
     })
 
     isMenuOpen = true
-    freezePlayerControls()
 
     CreateThread(function()
         while true do
@@ -224,11 +208,88 @@ end
 local lastDispatchCall = 0
 local DISPATCH_COOLDOWN = 5 * 60 * 1000  -- 5 minutter i millisekunder
 
+RegisterNetEvent("police_lobby:client:receiveLicenses", function(licences)
+    -- 🔒 Fiks: sørg for at 'licences' alltid er en tabell
+    if type(licences) ~= "table" then
+        licences = {}
+    end
+
+    local player = QBCore.Functions.GetPlayerData()
+    local licenseOptions = {}
+
+
+    for itemType, label in pairs(Config.LicenseLabels) do
+        local description = Config.LicenseDescriptions[itemType] or "Ingen beskrivelse tilgjengelig."
+        local price = Config.LicensePrices[itemType] or 0
+
+        -- 🧩 Nå bruker vi data fra serveren direkte
+        local hasLicense = licences[itemType] == true
+        local hasItem = exports.ox_inventory:Search('slots', itemType) or 0
+        local cash = player.money and player.money.cash or 0
+        local bank = player.money and player.money.bank or 0
+        local canBuy = cash >= price or bank >= price
+
+        table.insert(licenseOptions, {
+            title = label,
+            icon = "id-card",
+            description = description .. "\nPris: " .. price .. " kr",
+            disabled = hasLicense or not canBuy,
+            onSelect = function()
+                if hasLicense then
+                    lib.notify({
+                        title = "Lisenser",
+                        description = "Du har allerede denne lisensen.",
+                        type = "error"
+                    })
+                    return
+                end
+
+                if not canBuy then
+                    lib.notify({
+                        title = "Lisenser",
+                        description = "Du har ikke nok penger.",
+                        type = "error"
+                    })
+                    return
+                end
+
+                showPaymentDialog(itemType, label, price)
+            end
+        })
+    end
+
+    table.insert(licenseOptions, {
+        title = "Tilbake",
+        icon = "arrow-left",
+        onSelect = function()
+            if currentPed then
+                showLobbyMenu(currentPed)
+            else
+                lib.notify({
+                    title = "Feil",
+                    description = "Fant ikke menyen du kom fra.",
+                    type = "error"
+                })
+            end
+        end
+    })
+
+    lib.registerContext({
+        id = "license_menu",
+        title = "Velg lisens å kjøpe",
+        options = licenseOptions,
+        canClose = false
+    })
+
+    lib.showContext("license_menu")
+end)
+
+
+-- === Show the Lobby Menu ===
 function showLobbyMenu(data)
     lib.hideTextUI()
     openedFromPed = true
     isMenuOpen = true
-    freezePlayerControls()
 
     local currentTime = GetGameTimer()
     local secondsRemaining = (lastDispatchCall + DISPATCH_COOLDOWN) - currentTime
@@ -252,20 +313,45 @@ function showLobbyMenu(data)
                     local player = QBCore.Functions.GetPlayerData()
                     local name = player.charinfo and (player.charinfo.firstname .. " " .. player.charinfo.lastname) or "Ukjent spiller"
 
-                    local input = lib.inputDialog("Anmeldelse", {
-                        { type = "input", label = "Hva skjedde?", required = true },
-                        { type = "input", label = "Når og hvor?", required = true },
-                        { type = "input", label = "Telefon", required = true }
-                    })
+local input = lib.inputDialog("Anmeldelse", {
+    {
+        type = "number",
+        label = "Telefonnummer",
+        description = "Skriv kun tall, f.eks. 12345678",
+        required = true,
+    },
+    {
+        type = "input",
+        label = "Hendelsesforløp",
+        description = "Beskriv hva som skjedde",
+        required = true
+    },
+    {
+        type = "input",
+        label = "Tidspunkt",
+        description = "Format: HH:MM (f.eks. 14:30)",
+        required = true,
+    },
+    {
+        type = "input",
+        label = "Hvor skjedde det?",
+        description = "Skriv sted (f.eks. Sentrum, Paleto, etc.)",
+        required = true
+    },
+})
+
+
+
 
                     if input then
-                        TriggerServerEvent("police_lobby:submitReport", {
-                            location = data.locationId,
-                            reason = input[1],
-                            timeplace = input[2],
-                            phone = input[3],
-                            name = name
-                        })
+TriggerServerEvent("police_lobby:submitReport", {
+    name = name,
+    phone = input[1],
+    reason = input[2],
+    timeplace = input[3],
+    location = input[4]
+})
+
                         lib.notify({ title = "Anmeldelse sendt", type = "success" })
                     end
 
@@ -284,148 +370,9 @@ function showLobbyMenu(data)
                 title = "Kjøp lisenser",
                 icon = "id-card",
                 onSelect = function()
-                    lib.registerContext({
-                        id = "license_purchase_menu",
-                        title = "Lisenskontor",
-                        options = {
-                            {
-                                title = "Kjøp ID-kort",
-                                icon = "id-card",
-                                onSelect = function()
-                                    local choice = lib.alertDialog({
-                                        header = 'Velg betalingsmåte',
-                                        content = 'Ønsker du å betale med kontanter eller kort?',
-                                        centered = true,
-                                        cancel = true,
-                                        labels = {
-                                            confirm = 'Kontanter',
-                                            cancel = 'Kort'
-                                        }
-                                    })
-            
-                                    if not choice then
-                                        lib.notify({ title = 'Avbrutt', type = 'error' })
-                                        return
-                                    end
-            
-                                    local bekreft = lib.alertDialog({
-                                        header = 'Bekreft kjøp',
-                                        content = 'Er du sikker på at du vil kjøpe ID-kortet?',
-                                        centered = true,
-                                        cancel = true,
-                                        labels = {
-                                            confirm = 'Send',
-                                            cancel = 'Avbryt'
-                                        }
-                                    })
-            
-                                    if not bekreft then
-                                        lib.notify({ title = 'Kjøp avbrutt', type = 'error' })
-                                        return
-                                    end
-            
-                                    TriggerServerEvent('police_lobby:buyLicense', 'id_card', choice == 'confirm' and 'cash' or 'bank')
-                                    isMenuOpen = false
-                                    closeCam()
-                                end
-                            },
-                            {
-                                title = "Kjøp Våpenlisens",
-                                icon = "gun",
-                                onSelect = function()
-                                    local choice = lib.alertDialog({
-                                        header = 'Velg betalingsmåte',
-                                        content = 'Ønsker du å betale med kontanter eller kort?',
-                                        centered = true,
-                                        cancel = true,
-                                        labels = {
-                                            confirm = 'Kontanter',
-                                            cancel = 'Kort'
-                                        }
-                                    })
-            
-                                    if not choice then
-                                        lib.notify({ title = 'Avbrutt', type = 'error' })
-                                        return
-                                    end
-            
-                                    local bekreft = lib.alertDialog({
-                                        header = 'Bekreft kjøp',
-                                        content = 'Er du sikker på at du vil kjøpe våpenlisens?',
-                                        centered = true,
-                                        cancel = true,
-                                        labels = {
-                                            confirm = 'Send',
-                                            cancel = 'Avbryt'
-                                        }
-                                    })
-            
-                                    if not bekreft then
-                                        lib.notify({ title = 'Kjøp avbrutt', type = 'error' })
-                                        return
-                                    end
-            
-                                    TriggerServerEvent('police_lobby:buyLicense', 'weaponlicense', choice == 'confirm' and 'cash' or 'bank')
-                                    isMenuOpen = false
-                                    closeCam()
-                                end
-                            },
-                            {
-                                title = "Kjøp Advokatlisens",
-                                icon = "balance-scale",
-                                onSelect = function()
-                                    local choice = lib.alertDialog({
-                                        header = 'Velg betalingsmåte',
-                                        content = 'Ønsker du å betale med kontanter eller kort?',
-                                        centered = true,
-                                        cancel = true,
-                                        labels = {
-                                            confirm = 'Kontanter',
-                                            cancel = 'Kort'
-                                        }
-                                    })
-            
-                                    if not choice then
-                                        lib.notify({ title = 'Avbrutt', type = 'error' })
-                                        return
-                                    end
-            
-                                    local bekreft = lib.alertDialog({
-                                        header = 'Bekreft kjøp',
-                                        content = 'Er du sikker på at du vil kjøpe advokatlisens?',
-                                        centered = true,
-                                        cancel = true,
-                                        labels = {
-                                            confirm = 'Send',
-                                            cancel = 'Avbryt'
-                                        }
-                                    })
-            
-                                    if not bekreft then
-                                        lib.notify({ title = 'Kjøp avbrutt', type = 'error' })
-                                        return
-                                    end
-            
-                                    TriggerServerEvent('police_lobby:buyLicense', 'lawyerpass', choice == 'confirm' and 'cash' or 'bank')
-                                    isMenuOpen = false
-                                    closeCam()
-                                end
-                            },
-                            {
-                                title = "Tilbake",
-                                icon = "arrow-left",
-                                onSelect = function()
-                                    showLobbyMenu(data)
-                                end
-                            }
-                        }
-                    })
-            
-                    lib.showContext("license_purchase_menu")
+                    TriggerServerEvent("police_lobby:getPlayerLicenses")
                 end
-            }
-            ,
-
+            },
             {
                 title = "Tilkall betjent",
                 icon = "bell",
@@ -459,7 +406,6 @@ function showLobbyMenu(data)
                     })
                 end
             },
-
             {
                 title = "Lukk",
                 icon = "xmark",
@@ -468,10 +414,111 @@ function showLobbyMenu(data)
                     closeCam()
                 end
             }
-        }
+        },
+        canClose = false
     })
 
     lib.showContext("police_menu_" .. data.locationId)
+end
+
+
+function showLicenseMenu()
+    local player = QBCore.Functions.GetPlayerData()
+    local licences = player.metadata and player.metadata.licences or {}
+
+    local licenseOptions = {}
+
+    -- Legg til alternativer for alle lisensene
+    for itemType, label in pairs(Config.LicenseLabels) do
+        local description = Config.LicenseDescriptions[itemType] or "Ingen beskrivelse tilgjengelig."
+        local price = Config.LicensePrices[itemType] or 0
+
+        local hasLicense = licences[itemType] == true
+        local hasItem = exports.ox_inventory:Search('slots', itemType) or 0
+        local cash = player.money and player.money.cash or 0
+        local bank = player.money and player.money.bank or 0
+        local canBuy = cash >= price or bank >= price
+
+        table.insert(licenseOptions, {
+            title = label,
+            icon = "id-card",
+            description = description .. "\nPris: " .. price .. " kr",
+            disabled = hasLicense or not canBuy,
+            onSelect = function()
+                if not canBuy then
+                    lib.notify({
+                        title = "Lisenser",
+                        description = "Du har ikke nok penger eller itemet for å kjøpe denne lisensen.",
+                        type = "error"
+                    })
+                    return
+                end
+                showPaymentDialog(itemType, label, price)
+            end
+        })
+    end
+
+    -- Legg til "Tilbake"-knapp nederst
+    table.insert(licenseOptions, {
+        title = "Tilbake",
+        icon = "arrow-left",
+        onSelect = function()
+            if currentPed then
+                showLobbyMenu(currentPed)
+            else
+                lib.notify({ title = "Feil", description = "Fant ikke menyen du kom fra.", type = "error" })
+            end
+        end
+    })
+
+    -- Registrer og vis menyen
+    lib.registerContext({
+        id = "license_menu",
+        title = "Velg lisens å kjøpe",
+        options = licenseOptions,
+        canClose = false -- 🚫 Ikke la spilleren lukke menyen med ESC
+    })
+
+    lib.showContext("license_menu")
+end
+
+
+-- === Handle the Payment Dialog for License Purchase ===
+function showPaymentDialog(itemType, label, price)
+    local choice = lib.alertDialog({
+        header = 'Velg betalingsmåte',
+        content = ('Hvordan vil du betale for %s? Prisen er %s kr.'):format(label, price),
+        centered = true,
+        cancel = true,
+        labels = {
+            confirm = 'Kontanter',
+            cancel = 'Kort'
+        }
+    })
+
+    if not choice then
+        lib.notify({ title = 'Avbrutt', type = 'error' })
+        return
+    end
+
+    -- Bekreft kjøpet
+    local confirmed = lib.alertDialog({
+        header = 'Bekreft kjøp',
+        content = ('Er du sikker på at du vil kjøpe %s for %s kr?'):format(label, price),
+        centered = true,
+        cancel = true
+    })
+
+    if not confirmed then
+        lib.notify({ title = 'Kjøp avbrutt', type = 'error' })
+        return
+    end
+
+    -- Send til server for behandling av kjøpet
+    TriggerServerEvent('police_lobby:buyLicense', itemType, choice == 'confirm' and 'cash' or 'bank')
+
+    isMenuOpen = false
+    closeCam()
 end
 
 -- === Terminal-spawn ===
@@ -499,7 +546,7 @@ CreateThread(function()
                         title = "Terminal",
                         options = {
                             {
-                                title = "Klager",
+                                title = "Anmeldelser",
                                 icon = "file",
                                 onSelect = function()
                                     TriggerServerEvent("police_lobby:requestReports")
@@ -512,56 +559,84 @@ CreateThread(function()
                                     TriggerServerEvent("police_lobby:getInterviews")
                                 end
                             },
-                            {
-                                title = "Legg til intervju",
-                                icon = "plus",
-                                onSelect = function()
-                                    local input = lib.inputDialog("Nytt intervju", {
-                                        { type = "input", label = "Dato (DD.MM)", required = true },
-                                        { type = "input", label = "Klokkeslett (TT:MM)", required = true },
-                                        { type = "input", label = "Sted", required = true }
-                                    })
-                            
-                                    if not input then return end
-                            
-                                    -- Valider dato
-                                    local day, month = input[1]:match("^(%d%d?)%.(%d%d?)$")
-                                    day, month = tonumber(day), tonumber(month)
-                                    if not (day and month and day >= 1 and day <= 31 and month >= 1 and month <= 12) then
-                                        lib.notify({
-                                            title = "Ugyldig dato",
-                                            description = "Bruk formatet DD.MM – f.eks. 24.06",
-                                            type = "error"
-                                        })
-                                        return
-                                    end
-                            
-                                    -- Valider klokkeslett
-                                    local hours, minutes = input[2]:match("^(%d%d?):(%d%d)$")
-                                    hours, minutes = tonumber(hours), tonumber(minutes)
-                                    if not (hours and minutes and hours >= 0 and hours <= 23 and minutes >= 0 and minutes <= 59) then
-                                        lib.notify({
-                                            title = "Ugyldig klokkeslett",
-                                            description = "Bruk formatet TT:MM – f.eks. 14:30",
-                                            type = "error"
-                                        })
-                                        return
-                                    end
-                            
-                                    -- Send til server
-                                    local formattedDate = string.format("%02d.%02d", day, month)
-                                    local formattedTime = string.format("%02d:%02d", hours, minutes)
-                                    local location = input[3]
-                            
-                                    TriggerServerEvent("police_lobby:addInterview", {
-                                        date = formattedDate,
-                                        time = formattedTime,
-                                        location = location
-                                    })
-                            
-                                    lib.notify({ title = "Intervju lagt til", type = "success" })
-                                end
-                            }                             
+{
+    title = "Legg til intervju",
+    icon = "plus",
+    onSelect = function()
+        local input = lib.inputDialog("Nytt intervju", {
+            { type = "date", label = "Dato", icon = {'far', 'calendar'}, required = true },
+            { type = "input", label = "Starttid (HH:MM)", description = "F.eks. 14:00", required = true },
+            { type = "input", label = "Sluttid (HH:MM)", description = "F.eks. 15:00", required = true },
+            { type = "input", label = "Sted", required = true }
+        })
+
+        if not input then return end
+
+        local timestamp = math.floor(input[1] / 1000) -- date timestamp
+        local start_time = input[2]
+        local end_time = input[3]
+        local location = input[4]
+
+        -- Valider tidsformat
+        local function parseTime(t)
+            local h, m = t:match("^(%d%d?):(%d%d)$")
+            return h and m and tonumber(h), tonumber(m)
+        end
+
+        local sh, sm = parseTime(start_time)
+        local eh, em = parseTime(end_time)
+
+        if not (sh and sm) then
+            lib.notify({
+                title = "Ugyldig starttid",
+                description = "Bruk formatet HH:MM (f.eks. 14:00)",
+                type = "error"
+            })
+            return
+        end
+
+        if not (eh and em) then
+            lib.notify({
+                title = "Ugyldig sluttid",
+                description = "Bruk formatet HH:MM (f.eks. 15:00)",
+                type = "error"
+            })
+            return
+        end
+
+        -- Beregn tid i minutter for sammenligning
+        local startMinutes = sh * 60 + sm
+        local endMinutes = eh * 60 + em
+
+        if endMinutes <= startMinutes then
+            lib.notify({
+                title = "Feil tidspunkt",
+                description = "Sluttiden må være etter starttiden.",
+                type = "error"
+            })
+            return
+        end
+
+        -- Send data til server
+        TriggerServerEvent("police_lobby:addInterview", {
+            date = input[1],
+            start_time = start_time,
+            end_time = end_time,
+            location = location
+        })
+
+lib.notify({
+    title = "Intervju lagt til",
+    description = ("Dato: %s | %s - %s @ %s"):format(
+        FormatDate(timestamp), start_time, end_time, location
+    ),
+    type = "success"
+})
+
+
+    end
+}
+                           
                         }
                     })
 
@@ -575,6 +650,7 @@ CreateThread(function()
         })
     end
 end)
+
 
 -- === Klagerapporter ===
 RegisterNetEvent("police_lobby:client:showReportList", function(contextOptions)
@@ -601,6 +677,7 @@ RegisterNetEvent("police_lobby:client:showReportDetails", function(report)
         { title = "Tid og sted", description = report.timeplace or "-", icon = "clock" },
         { title = "Sted-ID", description = report.location or "-", icon = "map" },
         { title = "Hendelsesforløp", description = report.reason or "-", icon = "file" },
+
         {
             title = "Slett",
             icon = "trash",
@@ -638,19 +715,44 @@ RegisterNetEvent("police_lobby:client:showInterviews", function(interviewData)
             readOnly = true
         }
     else
-        for _, interview in ipairs(interviewData) do
+        for index, interview in ipairs(interviewData) do
             local date = interview.date or "Ukjent"
             local time = interview.time or "Ukjent"
             local location = interview.location or "Ukjent"
 
-            options[#options+1] = {
-                title = ("%s kl %s"):format(date, time),
-                description = location,
-                icon = "calendar"
-            }
+            -- Vanlig spiller-visning (fra PED)
+            if openedFromPed then
+                options[#options+1] = {
+                    title = ("%s kl %s"):format(date, time),
+                    description = location,
+                    icon = "calendar",
+                    readOnly = true -- Ikke klikkbar
+                }
+            else
+                -- Terminal-visning (f.eks. politiboss)
+                options[#options+1] = {
+                    title = ("%s kl %s"):format(date, time),
+                    description = location,
+                    icon = "calendar",
+                    onSelect = function()
+                        local confirmed = lib.alertDialog({
+                            header = "Slett intervju",
+                            content = ("Vil du slette intervjuet: %s - %s?"):format(date, time),
+                            centered = true,
+                            cancel = true
+                        })
+                        if confirmed then
+                            TriggerServerEvent("police_lobby:deleteInterview", interview.id)
+                            -- Refresh listen etter sletting
+                            TriggerServerEvent("police_lobby:getInterviews")
+                        end
+                    end
+                }
+            end
         end
     end
 
+    -- Felles "Tilbake"-knapp
     options[#options+1] = {
         title = "Tilbake",
         icon = "arrow-left",
@@ -663,7 +765,6 @@ RegisterNetEvent("police_lobby:client:showInterviews", function(interviewData)
             end
         end
     }
-    
 
     lib.registerContext({
         id = "interview_list",
@@ -672,4 +773,8 @@ RegisterNetEvent("police_lobby:client:showInterviews", function(interviewData)
     })
 
     lib.showContext("interview_list")
+end)
+
+RegisterNetEvent("police_lobby:forceReloadInterviews", function()
+    TriggerServerEvent("police_lobby:getInterviews")
 end)

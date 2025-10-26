@@ -3,8 +3,6 @@ if Config.InteractOption ~= 'qb-target' then return end
 debugPrint('Using qb-target')
 
 function CreateModelInteract(models)
-    if Config.UseCards then return end
-
     return exports['qb-target']:AddTargetModel(models, {
         options = {
             {
