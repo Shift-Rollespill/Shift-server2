@@ -1,3 +1,8 @@
+----
+-- NOTICE: This inventory integration is provided as-is.
+-- TeamsGG does not provide official support for this integration.
+----
+
 CreateThread(function()
     if Config.Item.Inventory ~= "qs-inventory" then return end
 
@@ -163,6 +168,13 @@ CreateThread(function()
 
                 TriggerClientEvent("yseries:use-phone-item", source, item)
             end
+        end)
+    end
+
+    if Config.Battery?.Enabled then
+        local requiredItem = Config.Battery.VehicleCharging?.RequiredItem or "usb_cable"
+        exports['qs-inventory']:CreateUsableItem(requiredItem, function(source, item)
+            TriggerClientEvent('yseries:useUSBCable', source, item)
         end)
     end
 end)

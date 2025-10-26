@@ -1,3 +1,8 @@
+----
+-- NOTICE: This inventory integration is provided as-is.
+-- TeamsGG does not provide official support for this integration.
+----
+
 CreateThread(function()
     if Config.Item.Inventory ~= "codem-inventory" then return end
 
@@ -148,12 +153,29 @@ CreateThread(function()
                     end
                 end)
             elseif Config.Framework == "esx" then
-                framework.RegisterUseableItem(Config.UseableItems[i], function(source, _, item)
+                framework.RegisterUsableItem(Config.UseableItems[i], function(source, _, item)
                     if item then
                         debugPrint("Using phone item")
 
                         TriggerClientEvent("yseries:use-phone-item", source, item)
                     end
+                end)
+            end
+        end
+    end
+
+    -- Vehicle Charging System Integration
+    if Config.Battery?.Enabled then
+        local requiredItem = Config.Battery.VehicleCharging?.RequiredItem or "usb_cable"
+
+        if framework then
+            if Config.Framework == "qb" then
+                framework.Functions.CreateUseableItem(requiredItem, function(source, item)
+                    TriggerClientEvent('yseries:useUSBCable', source, item)
+                end)
+            elseif Config.Framework == "esx" then
+                framework.RegisterUsableItem(requiredItem, function(source, _, item)
+                    TriggerClientEvent('yseries:useUSBCable', source, item)
                 end)
             end
         end

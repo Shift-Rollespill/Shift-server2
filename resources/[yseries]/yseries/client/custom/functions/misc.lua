@@ -51,7 +51,7 @@ RegisterCommand('phone', function()
     if PhoneCooldown then
         Notify({
             title = "Phone",
-            description = "Open Phone action is on cooldown, please wait.",
+            description = Config.NotifyMessages.OpenPhoneActionOnCooldown,
             type = 'info',
             duration = 1500
         })

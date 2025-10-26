@@ -1,7 +1,7 @@
 {
 	"metadata": {
-		"INFO": "Dette brukes ikke på telefonen.",
-		"VERSION": "1.0.21"
+		"INFO": "Dette brukes ikke i telefonen.",
+		"VERSION": "1.0.3"
 	},
 	"general": {
 		"saveLabel": "Lagre",
@@ -53,7 +53,11 @@
 		"deviceUnavailable": "Enheten er utilgjengelig",
 		"tryAgainIn": "prøv igjen om ",
 		"close": "Lukk",
-		"clear": "Tøm"
+		"clear": "Tøm",
+		"lowBatteryLabel": "Lavt batteri",
+		"batteryRemainingLabel": "{{batteryLevel}}% batteri igjen",
+		"deletedMessage": "Slettet melding",
+		"confirmDeleteApp": "Er du sikker på at du vil slette {{appName}}?"
 	},
 	"welcomeScreen": {
 		"welcomeLabel": "Velkommen!",
@@ -88,7 +92,10 @@
 		"systemLabel": "System",
 		"ybuyLabel": "YBuy",
 		"darkchatLabel": "Dark Chat",
-		"promoHubLabel": "Promo Hub"
+		"promoHubLabel": "Promo Hub",
+		"audixLabel": "Audix",
+		"lovrLabel": "Lovr",
+		"newsLabel": "Nyheter"
 	},
 	"phone": {
 		"keypad": "Tastatur",
@@ -163,7 +170,11 @@
 		"missedCall": "Ubesvart anrop",
 		"missedVideoCall": "Ubesvart videoanrop",
 		"blockedLabel": "Blokkert",
-		"unblockedLabel": "Opphevet blokkering"
+		"unblockedLabel": "Opphevet blokkering",
+		"loudspeakerOff": "Slå av høyttaler",
+		"loudspeakerOn": "Slå på høyttaler",
+		"muteLabel": "Demp mikrofon",
+		"unmuteLabel": "Aktiver mikrofon"
 	},
 	"messages": {
 		"messagesTabTitle": "Meldinger",
@@ -183,7 +194,10 @@
 		"leftGroupLabel": "Du har forlatt gruppen",
 		"leaveGroup": "Forlat gruppe",
 		"confirmLeaveGroup": "Er du sikker på at du vil forlate denne gruppen?",
-		"numberAlreadyExist": "Dette nummeret eksisterer allerede i gruppen"
+		"numberAlreadyExist": "Dette nummeret eksisterer allerede i gruppen",
+		"deleteMessagePrompt": "Er du sikker på at du vil slette denne meldingen?",
+		"messageDeleteFailed": "Sletting av melding mislyktes",
+		"messageDeleted": "Melding slettet"
 	},
 	"settings": {
 		"settingsTabTitle": "Innstillinger",
@@ -449,7 +463,46 @@
 		"confirmDeletePhoto": "Er du sikker på at du vil slette dette bildet?",
 		"emptyGallery": "Ingen bilder",
 		"galleryTitle": "Galleri",
-		"customUrl": "Tilpasset URL"
+		"customUrl": "Tilpasset URL",
+		"albums": "Album",
+		"pictures": "Bilder",
+		"recent": "Nylig",
+		"favourites": "Favoritter",
+		"camera": "Kamera",
+		"downloads": "Nedlastinger",
+		"noPhotosInAlbum": "Ingen bilder i dette albumet",
+		"createAlbum": "Opprett album",
+		"albumName": "Albumnavn",
+		"cancel": "Avbryt",
+		"create": "Opprett",
+		"moveToAlbum": "Flytt til album",
+		"copyToAlbum": "Kopier til album",
+		"selectAlbumToMove": "Velg et album for å flytte dette bildet",
+		"selectAlbumToCopy": "Velg et album for å kopiere dette bildet",
+		"noCustomAlbums": "Ingen egendefinerte album tilgjengelig. Opprett et album først.",
+		"setAsWallpaper": "Sett som bakgrunnsbilde",
+		"moveToAlbumAction": "Flytt til album",
+		"copyToAlbumAction": "Kopier til album",
+		"photoMovedSuccessfully": "Bilde flyttet med suksess",
+		"photoCopiedSuccessfully": "Bilde kopiert med suksess",
+		"failedToMovePhoto": "Kunne ikke flytte bilde",
+		"failedToCopyPhoto": "Kunne ikke kopiere bilde",
+		"albumCreatedSuccessfully": "Album \"{{name}}\" opprettet med suksess",
+		"failedToCreateAlbum": "Kunne ikke opprette album",
+		"failedToCreateAlbumNetwork": "Kunne ikke opprette album - nettverksfeil",
+		"confirmDeleteAlbum": "Er du sikker på at du vil slette \"{{name}}\"? Alle bilder i dette albumet vil også bli slettet.",
+		"albumDeletedSuccessfully": "Album slettet med suksess. {{count}} {{photo}} fjernet.",
+		"photo": "bilde",
+		"photos": "bilder",
+		"failedToDeleteAlbum": "Kunne ikke slette album",
+		"failedToDeleteAlbumNetwork": "Kunne ikke slette album - nettverksfeil",
+		"item": "element",
+		"items": "elementer",
+		"today": "I dag",
+		"yesterday": "I går",
+		"failedToLoadGalleryImages": "Kunne ikke laste galleribilder",
+		"albumsTitle": "Album",
+		"picturesTitle": "Bilder"
 	},
 	"notes": {
 		"notesTitle": "Notater",
@@ -646,7 +699,12 @@
 		"contactSavedLabel": "Kontakt gespeichert",
 		"receiveNewContactShare": "möchte einen Kontakt mit Ihnen teilen",
 		"scanningNearby": "Suche in der Nähe",
-		"shareToNearbyYOSDescription": "Sørg for at mottakeren har Wind Share aktivert i hurtigpanelet og at skjermen deres er på."
+		"shareToNearbyYOSDescription": "Sørg for at mottakeren har Wind Share aktivert i hurtigpanelet og at skjermen deres er på.",
+		"photoSaveErrorLabel": "Feil ved lagring av bilde",
+		"photoSavedLabel": "Bilde lagret",
+		"videoSaveErrorLabel": "Feil ved lagring av video",
+		"videoSavedLabel": "Video lagret",
+		"noteSavedLabel": "Notat lagret"
 	},
 	"instashots": {
 		"privateAccount": "Dette kontoen er privat",
@@ -725,6 +783,8 @@
 		"notifFollowedYou": "følger deg nå",
 		"postDeleted": "Innlegg slettet",
 		"deletePostConfirm": "Er du sikker på at du vil slette dette innlegget?",
+		"deleteCommentConfirm": "Er du sikker på at du vil slette denne kommentaren?",
+		"commentDeleted": "Kommentar slettet",
 		"accountAlreadyExistsLabel": "En konto med det brukernavnet eksisterer allerede!",
 		"invalidUsernameOrPasswordLabel": "Brukernavn eller passord er feil!",
 		"usernameTooLong": "Brukernavnet er for langt",
@@ -839,7 +899,9 @@
 		"kickLabel": "Spark",
 		"removeMemberSuccess": "Medlem fjernet",
 		"emptyChannelMembers": "Ingen medlemmer i denne kanalen",
-		"youAreKicked": "Du har blitt sparket ut"
+		"youAreKicked": "Du har blitt sparket ut",
+		"message": "Direktemelding",
+		"privateMessage": "Anonym melding"
 	},
 	"promoHub": {
 		"advertisements": "Annonser",
@@ -863,5 +925,383 @@
 		"freeTag": "Gratis",
 		"confirmMessage": "Er du sikker på at du vil sende melding til denne brukeren?",
 		"confirmCall": "Er du sikker på at du vil ringe denne brukeren?"
+	},
+	"wallpapers": {
+		"appTitle": "Bakgrunnsbilder",
+		"searchPlaceholder": "Søk bakgrunnsbilder...",
+		"categories": {
+			"featured": "Anbefalt",
+			"nature": "Natur",
+			"architecture": "Arkitektur",
+			"abstract": "Abstrakt",
+			"cars": "Biler",
+			"minimal": "Minimalistisk",
+			"space": "Rom",
+			"city": "By",
+			"ocean": "Hav",
+			"mountains": "Fjell"
+		},
+		"loading": "Laster bakgrunnsbilder...",
+		"loadingMore": "Laster flere bakgrunnsbilder...",
+		"endMessage": "Ingen flere bakgrunnsbilder å vise",
+		"noWallpapers": "Ingen bakgrunnsbilder funnet",
+		"byAuthor": "av {{author}}",
+		"setAsWallpaper": "Sett som Bakgrunnsbilde",
+		"download": "Last ned",
+		"downloading": "Laster ned \"{{description}}\"...",
+		"setWallpaper": "Sett \"{{description}}\" som bakgrunnsbilde",
+		"apiKeyMissing": "API-nøkkel Mangler",
+		"apiKeyMissingMessage": "Pixabay API-nøkkel er ikke konfigurert. Kontakt en administrator for å konfigurere API-nøkkelen i server/apiKeys.lua",
+		"rateLimitExceeded": "Hastighetsgrense Overskredet",
+		"rateLimitMessage": "For mange forespørsler til Pixabay. Prøv igjen om en time.",
+		"fetchFailed": "Henting Mislyktes",
+		"fetchFailedMessage": "Kunne ikke hente bakgrunnsbilder fra Pixabay",
+		"playerNotFound": "Spiller ikke funnet",
+		"setSuccessWithGallery": "Bakgrunnsbilde satt og lagret i galleriet",
+		"setSuccessNoGallery": "Bakgrunnsbilde satt med suksess",
+		"setFailed": "Kunne ikke sette bakgrunnsbilde",
+		"downloadSuccess": "Bakgrunnsbilde lagret i galleriet",
+		"downloadFailed": "Kunne ikke lagre bakgrunnsbilde i galleriet",
+		"apiKeyInvalid": "Ugyldig API-nøkkel",
+		"apiKeyInvalidMessage": "Ugyldig API-nøkkel. Vennligst sjekk din API-nøkkel konfigurasjon i server.cfg"
+	},
+	"audix": {
+		"actions": {
+			"addUpvote": "Lik",
+			"delete": "Slett",
+			"edit": "Rediger",
+			"removeUpvote": "Fjern like",
+			"useAsAlert": "Bruk som varsling",
+			"useAsRingtone": "Bruk som ringetone"
+		},
+		"addUpvote": "Lik denne ringetonen",
+		"appTitle": "Audix",
+		"categories": {
+			"myUploads": "Mine opplastinger",
+			"notifications": "Varslinger",
+			"ringtones": "Ringetoner"
+		},
+		"confirmations": {
+			"deleteRingtone": "Er du sikker på at du vil slette \"{{name}}\"?",
+			"setAsNotification": "Sett \"{{name}}\" som varslingslyd?",
+			"setAsRingtone": "Sett \"{{name}}\" som ringetone?"
+		},
+		"customSound": "Egendefinert lyd",
+		"loading": "Laster ringetoner...",
+		"modal": {
+			"audioUrlLabel": "Lyd-URL",
+			"audioUrlPlaceholder": "Lim inn lenke fra Fivemanage, Fivemerr, Dropbox, etc.",
+			"categoryLabel": "Kategori",
+			"categoryNotification": "Varsling",
+			"categoryRingtone": "Ringetone",
+			"displayNameLabel": "Visningsnavn",
+			"displayNamePlaceholder": "Skriv inn et navn for ringetonen din",
+			"editTitle": "Rediger ringetone",
+			"privacyLabel": "Merk som privat (kun synlig for deg)",
+			"update": "Oppdater",
+			"upload": "Last opp",
+			"uploadTitle": "Last opp ny lyd",
+			"uploading": "Lagrer..."
+		},
+		"noRingtonesDescription": "Vær den første til å laste opp en fellesskapsringetone!",
+		"noRingtonesFound": "Ingen ringetoner funnet",
+		"notifications": {
+			"audioLoadFailed": "Kunne ikke laste lyd",
+			"audioPlayFailed": "Kunne ikke spille lyd",
+			"deleteFailed": "Kunne ikke slette ringetone. Prøv igjen.",
+			"notificationSetFailed": "Kunne ikke sette varslingslyd. Prøv igjen.",
+			"notificationSetSuccess": "Varslingslyd satt med suksess!",
+			"ringtoneDeleted": "Ringetone slettet med suksess!",
+			"ringtoneSetFailed": "Kunne ikke sette ringetone. Prøv igjen.",
+			"ringtoneSetSuccess": "Ringetone satt med suksess!",
+			"upvoteAdded": "Likt med suksess",
+			"upvoteFailed": "Kunne ikke like",
+			"upvoteRemoved": "Like fjernet"
+		},
+		"private": "Privat",
+		"removeUpvote": "Fjern like",
+		"searchPlaceholder": "Søk ringetoner etter navn...",
+		"uploadSound": "Last opp lyd",
+		"upvoteCooldown": "Vent før du stemmer igjen",
+		"upvotes": "liker",
+		"upvoting": "Behandler...",
+		"validation": {
+			"displayNameRequired": "Visningsnavn kreves",
+			"invalidUrl": "Bruk Fivemanage, Fivemerr, Dropbox eller direkte lydfil-URLer",
+			"uploadFailed": "Kunne ikke lagre ringetone",
+			"urlRequired": "URL kreves"
+		}
+	},
+	"banking": {
+		"accountDetails": "Kontodetaljer",
+		"accountTypes": {
+			"business": "Bedrift",
+			"personal": "Personlig",
+			"shared": "Delt"
+		},
+		"accounts": "Kontoer",
+		"balance": "Saldo",
+		"dependencyError": "Banktjeneste utilgjengelig",
+		"dependencyErrorMessage": "Bankressurs ikke funnet eller ukompatibel versjon. Sørg for at tgg-banking v1.1.0+ kjører.",
+		"iban": "IBAN",
+		"loading": "Laster bankdata...",
+		"loadingMore": "Laster mer...",
+		"noAccounts": "Ingen kontoer funnet",
+		"noAccountsDescription": "Kontakt banken din for å åpne en konto",
+		"noDescription": "Ingen beskrivelse",
+		"noMoreTransactions": "Ingen flere transaksjoner",
+		"noTransactions": "Ingen transaksjoner funnet",
+		"refreshSuccess": "Kontoer oppdatert med suksess",
+		"title": "Bank",
+		"transactions": {
+			"deposit": "Innskudd",
+			"incoming": "Innkommende overføring",
+			"outgoing": "Utgående overføring",
+			"unknown": "Transaksjon",
+			"withdraw": "Uttak"
+		},
+		"transfer": {
+			"amount": "Beløp",
+			"completed": "Overføring fullført",
+			"description": "Beskrivelse (valgfritt)",
+			"enterAmount": "Skriv inn beløp",
+			"enterDescription": "Skriv inn beskrivelse",
+			"enterIban": "Skriv inn IBAN",
+			"error": "Overføring mislyktes",
+			"errors": {
+				"enterAmount": "Vennligst skriv inn et beløp",
+				"enterIban": "Vennligst skriv inn mottakerens IBAN",
+				"insufficientFunds": "Utilstrekkelige midler",
+				"invalidAmount": "Vennligst skriv inn et gyldig beløp",
+				"sameAccount": "Kan ikke overføre til samme konto",
+				"selectFromAccount": "Vennligst velg en konto å overføre fra"
+			},
+			"failed": "Overføring mislyktes",
+			"from": "Fra",
+			"fromAccount": "Fra konto",
+			"ibanPrefix": "IBAN",
+			"networkError": "Nettverksfeil oppstod",
+			"newTransfer": "Ny overføring",
+			"processing": "Behandler...",
+			"recipientIban": "Mottaker IBAN",
+			"selectAccount": "Velg en konto",
+			"sendMoney": "Send penger",
+			"success": "Overføring fullført med suksess",
+			"summary": "Overføringssammendrag",
+			"to": "Til"
+		},
+		"transferTab": "Overføring"
+	},
+	"lovr": {
+		"auth": {
+			"age": "Alder",
+			"ageNotice": "Du må være 18+ for å bruke Lovr",
+			"createAccount": "Opprett konto",
+			"displayName": "Visningsnavn",
+			"errors": {
+				"ageTooYoung": "Du må være minst 18 år gammel",
+				"displayNameTooLong": "Visningsnavn for langt (maks 30 tegn)",
+				"generalError": "En feil oppstod",
+				"invalidGender": "Vennligst velg et gyldig kjønn",
+				"invalidInterestedIn": "Vennligst velg et gyldig ønske",
+				"loginFailed": "Ugyldig brukernavn eller passord",
+				"passwordTooShort": "Passord må være minst 6 tegn",
+				"registerFailed": "Brukernavn eksisterer allerede eller registrering mislyktes",
+				"usernameTooLong": "Brukernavn for langt (maks 20 tegn)"
+			},
+			"iAm": "Jeg er...",
+			"interestedIn": "Interessert i...",
+			"joinLovr": "Bli med Lovr",
+			"or": "eller",
+			"password": "Passord",
+			"signIn": "Logg inn",
+			"signInInstead": "Logg inn i stedet",
+			"signUp": "Registrer deg",
+			"username": "Brukernavn",
+			"welcomeBack": "Velkommen tilbake"
+		},
+		"confirmation": {
+			"logoutConfirm": "Er du sikker på at du vil logge ut av Lovr?"
+		},
+		"conversation": {
+			"messagePlaceholder": "Skriv en melding..."
+		},
+		"fetchingMessages": "Henter meldingene dine",
+		"findingConnections": "Finner dine forbindelser",
+		"genderOptions": {
+			"female": "Kvinne",
+			"male": "Mann",
+			"other": "Annet"
+		},
+		"interestOptions": {
+			"both": "Alle",
+			"female": "Kvinner",
+			"male": "Menn"
+		},
+		"loadingConversations": "Laster samtaler...",
+		"loadingMatches": "Laster matcher...",
+		"match": {
+			"keepSwiping": "Fortsett å sveipe",
+			"match": "Match",
+			"sendMessage": "Send melding",
+			"subtitle": "Du og {{displayName}} likte hverandre",
+			"subtitleFallback": "Du og noen likte hverandre",
+			"title": "Det er en match!",
+			"you": "Du"
+		},
+		"matches": {
+			"message": "Melding",
+			"noMatches": "Ingen matcher ennå",
+			"sayHello": "Si hei!",
+			"startSwiping": "Start å sveipe for å finne matchene dine!"
+		},
+		"messages": {
+			"noConversations": "Ingen samtaler ennå",
+			"startMatching": "Start matching for å begynne samtaler!"
+		},
+		"navigation": {
+			"matches": "Matcher",
+			"messages": "Meldinger",
+			"swipe": "Sveip"
+		},
+		"notifications": {
+			"profileSaveFailed": "Kunne ikke lagre profil. Prøv igjen.",
+			"profileSaveSuccess": "Profilen din har blitt lagret med suksess!",
+			"profileUpdated": "Profil oppdatert"
+		},
+		"profile": {
+			"addMore": "Legg til mer",
+			"addProfilePhotos": "Legg til profilbilder",
+			"age": "Alder",
+			"bio": "Biografi",
+			"displayName": "Visningsnavn",
+			"enterAge": "Skriv inn alder",
+			"enterName": "Skriv inn navn",
+			"gender": "Kjønn",
+			"interestedIn": "Interessert i",
+			"logout": "Logg ut",
+			"mainPhotoInfo": "Ditt hovedprofilbilde. Dra for å endre rekkefølge.",
+			"photos": "Bilder",
+			"photosSelectedInfo": "{{count}}/6 bilder valgt. Første bilde er ditt hovedprofilbilde. Dra for å endre rekkefølge.",
+			"saveProfile": "Lagre profil",
+			"saving": "Lagrer...",
+			"selectGender": "Velg kjønn...",
+			"selectPreference": "Velg ønske...",
+			"tellAboutYourself": "Fortell folk om deg selv..."
+		},
+		"profileLabels": {
+			"profile": "Profil",
+			"yourProfile": "Din profil"
+		},
+		"profileDetail": {
+			"about": "Om {{name}}",
+			"lastSeen": "Sist sett",
+			"sendMessage": "Send melding",
+			"verified": "✓ Verifisert"
+		},
+		"swipeScreen": {
+			"checkBackLater": "Sjekk tilbake senere for nye personer!",
+			"findingPeopleForYou": "Finner personer for deg å møte",
+			"loadingProfiles": "Laster profiler...",
+			"noMoreProfiles": "Ingen flere profiler",
+			"refresh": "Oppdater",
+			"refreshing": "Oppdaterer...",
+			"unknown": "Ukjent"
+		}
+	},
+	"news": {
+		"auth": {
+			"welcomeBack": "Velkommen tilbake",
+			"joinNews": "Bli med i Weazel News",
+			"username": "Brukernavn",
+			"displayName": "Visningsnavn",
+			"email": "E-post",
+			"password": "Passord",
+			"signIn": "Logg inn",
+			"signUp": "Registrer deg",
+			"or": "eller",
+			"createAccount": "Opprett konto",
+			"signInInstead": "Logg inn i stedet",
+			"errors": {
+				"registerFailed": "Brukernavn eksisterer allerede eller registrering mislyktes",
+				"loginFailed": "Ugyldig brukernavn eller passord",
+				"usernameTooLong": "Brukernavn for langt (maks 20 tegn)",
+				"displayNameTooLong": "Visningsnavn for langt (maks 30 tegn)",
+				"passwordTooShort": "Passord må være minst 6 tegn",
+				"generalError": "En feil oppstod"
+			}
+		},
+		"dashboard": {
+			"loading": "Laster artikler",
+			"loadingMore": "Laster flere artikler",
+			"noArticles": "Ingen artikler funnet",
+			"noArticlesDesc": "Vær den første til å publisere breaking news!",
+			"createArticle": "Opprett artikkel"
+		},
+		"articleDetails": {
+			"title": "Artikkel",
+			"views": "visninger",
+			"published": "Publisert",
+			"updated": "Oppdatert",
+			"backToDashboard": "Tilbake til dashboard",
+			"edit": "Rediger artikkel",
+			"delete": "Slett artikkel",
+			"confirmDelete": "Er du sikker på at du vil slette denne artikkelen? Denne handlingen kan ikke angres."
+		},
+		"create": {
+			"title": "Opprett artikkel",
+			"addPhoto": "Legg til et bilde",
+			"photos": "Bilder",
+			"addMore": "Legg til mer",
+			"articleTitle": "Tittel",
+			"titlePlaceholder": "Skriv inn artikkel tittel",
+			"category": "Kategori",
+			"selectCategory": "Velg en kategori",
+			"summary": "Sammendrag",
+			"summaryPlaceholder": "Skriv et kort sammendrag...",
+			"content": "Innhold",
+			"contentPlaceholder": "Skriv artikkel innhold...",
+			"publishArticle": "Publiser artikkel",
+			"updateArticle": "Oppdater artikkel",
+			"articleCreated": "Artikkel publisert med suksess!"
+		},
+		"header": {
+			"login": "Logg inn",
+			"profile": "Profil"
+		},
+		"profile": {
+			"personalInfo": "Personlig informasjon",
+			"edit": "Rediger",
+			"displayName": "Visningsnavn",
+			"job": "Jobb",
+			"memberSince": "Medlem siden",
+			"displayNamePlaceholder": "Skriv inn ditt visningsnavn",
+			"saving": "Lagrer",
+			"save": "Lagre",
+			"cancel": "Avbryt",
+			"logout": "Logg ut"
+		},
+		"messages": {
+			"loginRequired": "Vennligst logg inn for å opprette artikler",
+			"browsing": "Bla gjennom nyheter uten konto"
+		},
+		"search": {
+			"title": "Søk",
+			"placeholder": "Søk artikler...",
+			"resultsFor": "Resultater for",
+			"searching": "Søker",
+			"result": "resultat",
+			"results": "resultater",
+			"noResults": "Ingen resultater",
+			"noResultsDesc": "Prøv å justere søkeordene dine eller kom tilbake senere for nye artikler."
+		},
+		"categories": {
+			"all": "Alle",
+			"general": "Generelt",
+			"crime": "Kriminalitet",
+			"funny": "Morsomt",
+			"politics": "Politikk",
+			"health": "Helse"
+		}
 	}
 }

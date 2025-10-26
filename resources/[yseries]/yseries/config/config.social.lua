@@ -133,3 +133,24 @@ Config.PromoHub.Tags = {
     },
 }
 
+Config.Lovr = {}
+
+-- Available gender options for user profiles
+Config.Lovr.GenderOptions = {
+    'male',
+    'female',
+    'other'
+}
+
+-- Available interested_in options for user preferences
+Config.Lovr.InterestedInOptions = {
+    'male',
+    'female',
+    'both'
+}
+
+Config.News = {}
+
+Config.News.Jobs = { 'reporter', 'weazel' }
+
+Config.News.Categories = { 'general', 'crime', 'funny', 'politics', 'health' }

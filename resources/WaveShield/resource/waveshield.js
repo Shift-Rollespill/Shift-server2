@@ -191,14 +191,6 @@ if (!isServerSide) {
 		return resetPlayerStamina(player, ...args);
 	}
 
-	const statSetInt = StatSetInt;
-	StatSetInt = function(statName, value, save, ...args) {
-		if (statName !== null && ((typeof statName === "string" && statName.toLowerCase() === "mp0_stamina") || statName === GetHashKey("MP0_STAMINA"))) {
-			WaveShield.haveMaxStaminaStats(value >= 100);
-		}
-		return statSetInt(statName, value, save, ...args);
-	}
-
 	const modifyVehicleTopSpeed = ModifyVehicleTopSpeed;
 	ModifyVehicleTopSpeed = function(vehicle, value, ...args) {
 		const playerPedId = PlayerPedId();

@@ -29,13 +29,15 @@ function GeneratePhoneNumber()
     local exists = true
 
     while exists do
-        phone = getRandomValue(Config.Sim.NumberPrefix) --[[@as string]]
+        -- Velg et tilfeldig norsk mobilprefiks
+        phone = getRandomValue(Config.Sim.NumberPrefix)
 
+        -- Generer resten av tallene (totalt 9 siffer inkl. prefiks)
         for _ = 1, Config.Sim.NumberLength do
             phone = phone .. tostring(math.random(0, 9))
         end
 
-        -- Check if the generated number exists in the database
+        -- Sjekk at nummeret ikke allerede finnes
         exists = checkPhoneNumberExists(phone)
     end
 
@@ -95,7 +97,6 @@ RegisterNetEvent('yseries:server:y:new-tweet', function(data, playerIdentifier)
     if data.replyTo then
         TriggerEvent('yseries:server:logs:create', 'y', 'Y', '📢 New reply from ' .. data.username .. ' to ' .. data.ownerUsername, 'y', data.content, data?.attachments?.photo, nil,
             playerIdentifier)
-
     else
         TriggerEvent('yseries:server:logs:create', 'y', 'Y', '📢 New tweet from ' .. data.username, 'y', data.content, data?.attachments?.photo, nil, nil, playerIdentifier)
 
@@ -180,9 +181,8 @@ RegisterNetEvent('yseries:server:promoHub:on-new-ad', function(data, playerIdent
 
     local adMessage = ''
 
-    TriggerEvent('yseries:server:logs:create', 'promoHub', 'PromoHub', 'New ad created 📢', 'promoHub', adMessage,
-        json.decode(data.attachments)?.photos[1]?.image, false,
-        data, playerIdentifier)
+    TriggerEvent('yseries:server:logs:create', 'promoHub', 'PromoHub', 'New ad created 📢', 'promoHub', adMessage, json.decode(data.attachments)?.photos[1]?.image, false, data,
+        playerIdentifier, true)
 
     if Config.PromoHub.GlobalNotifications then
         local notification = {

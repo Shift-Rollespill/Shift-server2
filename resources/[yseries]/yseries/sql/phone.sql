@@ -7,6 +7,7 @@
 -- DO NOT SEED THE SQL MANUALLY.
 -- DO NOT SEED THE SQL MANUALLY.
 -- DO NOT SEED THE SQL MANUALLY.
+-- DO NOT SEED THE SQL MANUALLY.
 
 
 
@@ -17,6 +18,22 @@
 -- THE SQL WILL BE SEEDED AUTOMATICALLY WHEN THE SCRIPT STARTS FIRST TIME.
 -- THE SQL WILL BE SEEDED AUTOMATICALLY WHEN THE SCRIPT STARTS FIRST TIME.
 -- THE SQL WILL BE SEEDED AUTOMATICALLY WHEN THE SCRIPT STARTS FIRST TIME.
+-- THE SQL WILL BE SEEDED AUTOMATICALLY WHEN THE SCRIPT STARTS FIRST TIME.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -131,8 +148,14 @@ CREATE TABLE IF NOT EXISTS `yphone_devices` (
     `settings_id` INT,
     -- * If the phone has been setup.
     `is_setup` BOOLEAN DEFAULT FALSE,
+    -- * The phone's battery level.
+    `battery_level` INT (3) DEFAULT 100,
+    -- * If the phone is charging.
+    `battery_charging` TINYINT (1) DEFAULT 0,
     -- * The phone's operating system.
     `os` VARCHAR(255) NOT NULL,
+    -- * The phone's screen damage.
+    `damage` VARCHAR(255),
     UNIQUE KEY (`imei`),
     FOREIGN KEY (`settings_id`) REFERENCES `yphone_settings`(`id`) ON DELETE CASCADE
 ) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
@@ -155,13 +178,27 @@ CREATE TABLE IF NOT EXISTS `yphone_holders` (
 
 -- * General
 -- * Gallery
+CREATE TABLE IF NOT EXISTS `yphone_gallery_albums` (
+    `id` INT AUTO_INCREMENT PRIMARY KEY,
+    `phone_imei` VARCHAR(255) NOT NULL,
+    `name` VARCHAR(255) NOT NULL,
+    `type` ENUM('system', 'user') NOT NULL DEFAULT 'user',
+    `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP(),
+    UNIQUE KEY `unique_album_per_phone` (`phone_imei`, `name`),
+    FOREIGN KEY (`phone_imei`) REFERENCES `yphone_devices`(`imei`) ON DELETE CASCADE
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
 CREATE TABLE IF NOT EXISTS `yphone_gallery` (
     `id` INT AUTO_INCREMENT PRIMARY KEY,
     `phone_imei` VARCHAR(255) NOT NULL,
     `image` VARCHAR(4096) NOT NULL,
     `thumbnail` VARCHAR(4096) NULL,
+    `album_id` INT NULL,
+    `is_favorite` BOOLEAN NOT NULL DEFAULT FALSE,
+    `source` ENUM('camera', 'download', 'screenshot', 'other') NOT NULL DEFAULT 'other',
     `date` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP(),
-    FOREIGN KEY (`phone_imei`) REFERENCES `yphone_devices`(`imei`) ON DELETE CASCADE
+    FOREIGN KEY (`phone_imei`) REFERENCES `yphone_devices`(`imei`) ON DELETE CASCADE,
+    FOREIGN KEY (`album_id`) REFERENCES `yphone_gallery_albums`(`id`) ON DELETE SET NULL
 ) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
 -- * Gallery
@@ -707,3 +744,161 @@ CREATE TABLE IF NOT EXISTS `yphone_notifications` (
 ) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 -- * Notifications
 
+-- * Lovr
+CREATE TABLE IF NOT EXISTS `yphone_lovr_accounts` (
+        `display_name` VARCHAR(30) NOT NULL,
+        `username` VARCHAR(20) NOT NULL,
+        `password` VARCHAR(100) NOT NULL,
+        `age` INT NOT NULL,
+        `bio` VARCHAR(500) DEFAULT NULL,
+        `profile_images` LONGTEXT DEFAULT NULL, -- JSON array of image URLs
+        `gender` VARCHAR(20) NOT NULL,
+        `interested_in` VARCHAR(20) NOT NULL,
+        `verified` BOOLEAN DEFAULT FALSE,
+        `active` BOOLEAN DEFAULT TRUE,
+        `last_seen` TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+        `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        PRIMARY KEY (`username`)
+    ) CHARACTER
+SET
+    utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `yphone_lovr_loggedin` (
+        `phone_imei` VARCHAR(255) NOT NULL,
+        `username` VARCHAR(20) NOT NULL,
+        PRIMARY KEY (`phone_imei`),
+        FOREIGN KEY (`phone_imei`) REFERENCES `yphone_devices` (`imei`) ON DELETE CASCADE,
+        FOREIGN KEY (`username`) REFERENCES `yphone_lovr_accounts` (`username`) ON DELETE CASCADE ON UPDATE CASCADE
+    ) CHARACTER
+SET
+    utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `yphone_lovr_likes` (
+        `liker_username` VARCHAR(20) NOT NULL,
+        `liked_username` VARCHAR(20) NOT NULL,
+        `timestamp` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        PRIMARY KEY (`liker_username`, `liked_username`),
+        FOREIGN KEY (`liker_username`) REFERENCES `yphone_lovr_accounts` (`username`) ON DELETE CASCADE ON UPDATE CASCADE,
+        FOREIGN KEY (`liked_username`) REFERENCES `yphone_lovr_accounts` (`username`) ON DELETE CASCADE ON UPDATE CASCADE
+    ) CHARACTER
+SET
+    utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `yphone_lovr_passes` (
+        `passer_username` VARCHAR(20) NOT NULL,
+        `passed_username` VARCHAR(20) NOT NULL,
+        `timestamp` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        PRIMARY KEY (`passer_username`, `passed_username`),
+        FOREIGN KEY (`passer_username`) REFERENCES `yphone_lovr_accounts` (`username`) ON DELETE CASCADE ON UPDATE CASCADE,
+        FOREIGN KEY (`passed_username`) REFERENCES `yphone_lovr_accounts` (`username`) ON DELETE CASCADE ON UPDATE CASCADE
+    ) CHARACTER
+SET
+    utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `yphone_lovr_matches` (
+        `id` INT AUTO_INCREMENT PRIMARY KEY,
+        `user1_username` VARCHAR(20) NOT NULL,
+        `user2_username` VARCHAR(20) NOT NULL,
+        `matched_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        UNIQUE KEY unique_match (`user1_username`, `user2_username`),
+        FOREIGN KEY (`user1_username`) REFERENCES `yphone_lovr_accounts` (`username`) ON DELETE CASCADE ON UPDATE CASCADE,
+        FOREIGN KEY (`user2_username`) REFERENCES `yphone_lovr_accounts` (`username`) ON DELETE CASCADE ON UPDATE CASCADE
+    ) CHARACTER
+SET
+    utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+CREATE TABLE
+    IF NOT EXISTS `yphone_lovr_messages` (
+        `id` INT AUTO_INCREMENT PRIMARY KEY,
+        `match_id` INT NOT NULL,
+        `sender_username` VARCHAR(20) NOT NULL,
+        `content` VARCHAR(1000) NOT NULL,
+        `attachments` TEXT DEFAULT NULL, -- JSON array of attachments
+        `timestamp` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        FOREIGN KEY (`match_id`) REFERENCES `yphone_lovr_matches` (`id`) ON DELETE CASCADE,
+        FOREIGN KEY (`sender_username`) REFERENCES `yphone_lovr_accounts` (`username`) ON DELETE CASCADE ON UPDATE CASCADE
+    ) CHARACTER
+SET
+    utf8mb4 COLLATE utf8mb4_unicode_ci;
+-- * Lovr
+
+-- * Audix
+CREATE TABLE IF NOT EXISTS `yphone_audix_ringtones` (
+        `id` INT (11) NOT NULL AUTO_INCREMENT,
+        `display_name` VARCHAR(255) NOT NULL,
+        `url` TEXT NOT NULL,
+        `author` VARCHAR(255) NOT NULL,
+        `phone_imei` VARCHAR(255) NOT NULL,
+        `category` ENUM ('ringtone', 'notification') NOT NULL DEFAULT 'ringtone',
+        `upvote` INT (11) NOT NULL DEFAULT 0,
+        `is_private` BOOLEAN NOT NULL DEFAULT FALSE,
+        `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        `updated_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+        PRIMARY KEY (`id`),
+        FOREIGN KEY (`phone_imei`) REFERENCES `yphone_devices` (`imei`) ON DELETE CASCADE,
+        INDEX `idx_category` (`category`),
+        INDEX `idx_author` (`author`),
+        INDEX `idx_created_at` (`created_at`),
+        INDEX `idx_private` (`is_private`)
+    ) CHARACTER
+SET
+    utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `yphone_audix_votes` (
+        `id` INT (11) NOT NULL AUTO_INCREMENT,
+        `ringtone_id` INT (11) NOT NULL,
+        `phone_imei` VARCHAR(255) NOT NULL,
+        `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        PRIMARY KEY (`id`),
+        FOREIGN KEY (`ringtone_id`) REFERENCES `yphone_audix_ringtones` (`id`) ON DELETE CASCADE,
+        FOREIGN KEY (`phone_imei`) REFERENCES `yphone_devices` (`imei`) ON DELETE CASCADE,
+        UNIQUE KEY `unique_vote` (`ringtone_id`, `phone_imei`),
+        INDEX `idx_ringtone_id` (`ringtone_id`),
+        INDEX `idx_phone_imei` (`phone_imei`)
+    ) CHARACTER
+SET
+    utf8mb4 COLLATE utf8mb4_unicode_ci;
+-- * Audix
+
+-- * News
+CREATE TABLE IF NOT EXISTS `yphone_news_accounts` (
+    `username` varchar(20) NOT NULL PRIMARY KEY,
+    `display_name` varchar(30) NOT NULL,
+    `password` varchar(255) NOT NULL,
+    `verified` tinyint(1) DEFAULT 0,
+    `active` tinyint(1) DEFAULT 1,
+    `profile_image` varchar(255) DEFAULT NULL,
+    `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    `last_seen` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    INDEX `idx_active` (`active`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `yphone_news_articles` (
+    `id` int(11) NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    `title` varchar(255) NOT NULL,
+    `summary` text NOT NULL,
+    `content` longtext NOT NULL,
+    `image_urls` json DEFAULT NULL,
+    `category_id` varchar(50) NOT NULL,
+    `author_id` varchar(20) NOT NULL,
+    `views_count` int(11) DEFAULT 0,
+    `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    `updated_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    FOREIGN KEY (`author_id`) REFERENCES `yphone_news_accounts`(`username`) ON DELETE CASCADE,
+    INDEX `idx_category` (`category_id`),
+    INDEX `idx_author` (`author_id`),
+    INDEX `idx_created` (`created_at`),
+    INDEX `idx_views` (`views_count`),
+    FULLTEXT INDEX `idx_search` (`title`, `summary`, `content`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `yphone_news_loggedin` (
+    `phone_imei` varchar(20) NOT NULL,
+    `username` varchar(20) NOT NULL,
+    `logged_in_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (`phone_imei`),
+    UNIQUE KEY `username_unique` (`username`),
+    FOREIGN KEY (`username`) REFERENCES `yphone_news_accounts`(`username`) ON DELETE CASCADE,
+    INDEX `idx_username` (`username`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci; 
+-- * News

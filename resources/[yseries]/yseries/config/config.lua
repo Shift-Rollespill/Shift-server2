@@ -5,7 +5,7 @@ Config = Config or {}
 
 Config.DebugPrint = false  -- Print debug messages to console
 
-Config.Framework = 'qbox' --auto | --qbox | --qb | --esx | --standalone
+Config.Framework = 'auto' --auto | --qbox | --qb | --esx | --standalone
 --[[
     Supported frameworks:
     * qbox: qbx_core, https://github.com/qbox-project/qbx_core - Recommended
@@ -37,9 +37,10 @@ Config.Item.Inventory = 'ox_inventory'
         * qb-inventory - https://github.com/qbcore-framework/qb-inventory
         * lj-inventory - https://github.com/loljoshie/lj-inventory
         * ps-inventory - https://github.com/Project-Sloth/ps-inventory
-        * codem-inventory
-        * core_inventory
-        * tgiann-inventory
+        * qs-inventory - Integration included, but do not supported by us.
+        * codem-inventory - Integration included, but do not supported by us.
+        * core_inventory- Integration included, but do not supported by us.
+        * tgiann-inventory - Integration included, but do not supported by us.
 --]]
 
 -- The items that will be registered as useable items in `server/custom/functions/useableItems.lua`
@@ -48,8 +49,6 @@ Config.Item.Inventory = 'ox_inventory'
 Config.UseableItems = {
     -- * Common
     "phone",
-    "yphone",
-    "yflipphone",
 
     -- * YPhone
     "yphone_natural",

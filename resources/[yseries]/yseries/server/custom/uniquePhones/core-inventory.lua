@@ -1,3 +1,8 @@
+----
+-- NOTICE: This inventory integration is provided as-is.
+-- TeamsGG does not provide official support for this integration.
+----
+
 CreateThread(function()
     if Config.Item.Inventory ~= "core_inventory" then return end
 
@@ -85,15 +90,15 @@ CreateThread(function()
     function RemoveSimCardItem(playerId, simNumber)
         if not playerId or not tonumber(playerId) then return false end
 
-        local simCardItem = GetSimCardItem(playerId, simNumber)
-        if not simCardItem then return false end
+        local inventory = exports.core_inventory:getInventory(playerId)
 
-        local playerIdentifier = Framework.GetPlayerFromId(playerId)?.identifier
-        if not playerIdentifier then return false end
+        for _, item in pairs(inventory) do
+            if item.name == Config.Sim.ItemName and item.info.simNumber == simNumber then
+                return exports.core_inventory:removeItem(playerId, Config.Sim.ItemName, 1)
+            end
+        end
 
-        local success = exports.core_inventory:removeItemExact('stash-' .. playerIdentifier:gsub(':', ''), simCardItem.itemId, 1)
-
-        return success
+        return false
     end
 
     lib.callback.register('yseries:server:assign-item-metadata', function(source, item, metadata)
@@ -170,6 +175,23 @@ CreateThread(function()
 
                         TriggerClientEvent("yseries:use-phone-item", source, item)
                     end
+                end)
+            end
+        end
+    end
+
+    -- Vehicle Charging System Integration
+    if Config.Battery?.Enabled then
+        local requiredItem = Config.Battery.VehicleCharging?.RequiredItem or "usb_cable"
+
+        if framework then
+            if Config.Framework == "qb" then
+                framework.Functions.CreateUseableItem(requiredItem, function(source, item)
+                    TriggerClientEvent('yseries:useUSBCable', source, item)
+                end)
+            elseif Config.Framework == "esx" then
+                framework.RegisterUseableItem(requiredItem, function(source, _, item)
+                    TriggerClientEvent('yseries:useUSBCable', source, item)
                 end)
             end
         end

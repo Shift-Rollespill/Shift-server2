@@ -1,10 +1,10 @@
-shared_script '@WaveShield/resource/waveshield.lua' --this line was automatically written by WaveShield
+shared_script '@WaveShield/resource/include.lua'
 
 fx_version 'cerulean'
 
 description 'YSeries Bundle'
 author 'TeamsGG Development'
-version '0.99.88'
+version '1.1.3'
 
 lua54 'yes'
 

@@ -1,7 +1,7 @@
 {
 	"metadata": {
-		"INFO": "手機中不使用此功能",
-		"VERSION": "1.0.21"
+		"INFO": "這在電話中不使用。",
+		"VERSION": "1.0.3"
 	},
 	"general": {
 		"saveLabel": "儲存",
@@ -53,7 +53,11 @@
 		"deviceUnavailable": "裝置無法使用",
 		"tryAgainIn": "請在稍後重試 ",
 		"close": "關閉",
-		"clear": "清除"
+		"clear": "清除",
+		"lowBatteryLabel": "電量不足",
+		"batteryRemainingLabel": "剩餘電量 {{batteryLevel}}%",
+		"deletedMessage": "已刪除的訊息",
+		"confirmDeleteApp": "您確定要刪除 {{appName}} 嗎？"
 	},
 	"welcomeScreen": {
 		"welcomeLabel": "歡迎!",
@@ -88,7 +92,10 @@
 		"systemLabel": "系統",
 		"ybuyLabel": "YBuy",
 		"darkchatLabel": "Dark Chat",
-		"promoHubLabel": "Promo Hub"
+		"promoHubLabel": "Promo Hub",
+		"audixLabel": "Audix",
+		"lovrLabel": "Lovr",
+		"newsLabel": "新聞"
 	},
 	"phone": {
 		"keypad": "號碼",
@@ -163,7 +170,11 @@
 		"missedCall": "未接來電",
 		"missedVideoCall": "未接視訊通話",
 		"blockedLabel": "已封鎖",
-		"unblockedLabel": "已解除封鎖"
+		"unblockedLabel": "已解除封鎖",
+		"loudspeakerOff": "關閉擴音器",
+		"loudspeakerOn": "開啟擴音器",
+		"muteLabel": "靜音麥克風",
+		"unmuteLabel": "開啟麥克風"
 	},
 	"messages": {
 		"messagesTabTitle": "訊息",
@@ -183,7 +194,10 @@
 		"leftGroupLabel": "您已離開群組",
 		"leaveGroup": "離開群組",
 		"confirmLeaveGroup": "您確定要離開此群組嗎？",
-		"numberAlreadyExist": "此號碼已存在於群組中"
+		"numberAlreadyExist": "此號碼已存在於群組中",
+		"deleteMessagePrompt": "您確定要刪除這條訊息嗎？",
+		"messageDeleteFailed": "刪除訊息失敗",
+		"messageDeleted": "訊息已刪除"
 	},
 	"settings": {
 		"settingsTabTitle": "設定",
@@ -449,7 +463,46 @@
 		"confirmDeletePhoto": "您確定要刪除這張照片嗎?",
 		"emptyGallery": "沒有照片",
 		"galleryTitle": "圖片庫",
-		"customUrl": "自訂網址"
+		"customUrl": "自訂網址",
+		"albums": "相簿",
+		"pictures": "圖片",
+		"recent": "最近",
+		"favourites": "收藏",
+		"camera": "相機",
+		"downloads": "下載",
+		"noPhotosInAlbum": "此相簿中沒有照片",
+		"createAlbum": "建立相簿",
+		"albumName": "相簿名稱",
+		"cancel": "取消",
+		"create": "建立",
+		"moveToAlbum": "移至相簿",
+		"copyToAlbum": "複製至相簿",
+		"selectAlbumToMove": "選擇要移動此照片的相簿",
+		"selectAlbumToCopy": "選擇要複製此照片的相簿",
+		"noCustomAlbums": "沒有可用的自訂相簿。請先建立相簿。",
+		"setAsWallpaper": "設為桌布",
+		"moveToAlbumAction": "移至相簿",
+		"copyToAlbumAction": "複製至相簿",
+		"photoMovedSuccessfully": "照片移動成功",
+		"photoCopiedSuccessfully": "照片複製成功",
+		"failedToMovePhoto": "移動照片失敗",
+		"failedToCopyPhoto": "複製照片失敗",
+		"albumCreatedSuccessfully": "相簿「{{name}}」建立成功",
+		"failedToCreateAlbum": "建立相簿失敗",
+		"failedToCreateAlbumNetwork": "建立相簿失敗 - 網路錯誤",
+		"confirmDeleteAlbum": "您確定要刪除「{{name}}」嗎？此相簿中的所有照片也將被刪除。",
+		"albumDeletedSuccessfully": "相簿刪除成功。已移除 {{count}} 張{{photo}}。",
+		"photo": "張照片",
+		"photos": "張照片",
+		"failedToDeleteAlbum": "刪除相簿失敗",
+		"failedToDeleteAlbumNetwork": "刪除相簿失敗 - 網路錯誤",
+		"item": "個項目",
+		"items": "個項目",
+		"today": "今天",
+		"yesterday": "昨天",
+		"failedToLoadGalleryImages": "載入圖片庫圖片失敗",
+		"albumsTitle": "相簿",
+		"picturesTitle": "圖片"
 	},
 	"notes": {
 		"notesTitle": "筆記",
@@ -646,7 +699,12 @@
 		"contactSavedLabel": "聯絡人已儲存",
 		"receiveNewContactShare": "想要與您分享聯絡人",
 		"scanningNearby": "掃描附近",
-		"shareToNearbyYOSDescription": "確保接收者在快速面板中開啟了 Wind Share 且他們的螢幕處於開啟狀態。"
+		"shareToNearbyYOSDescription": "確保接收者在快速面板中開啟了 Wind Share 且他們的螢幕處於開啟狀態。",
+		"photoSaveErrorLabel": "照片儲存錯誤",
+		"photoSavedLabel": "照片已儲存",
+		"videoSaveErrorLabel": "影片儲存錯誤",
+		"videoSavedLabel": "影片已儲存",
+		"noteSavedLabel": "筆記已儲存"
 	},
 	"instashots": {
 		"privateAccount": "此帳戶為私人帳戶",
@@ -725,7 +783,9 @@
 		"notifFollowedYou": "現在追蹤您",
 		"postDeleted": "帖子已刪除",
 		"deletePostConfirm": "您確定要刪除這篇帖子嗎？",
-		"accountAlreadyExistsLabel": "該用戶名的賬戶已經存在！",
+		"deleteCommentConfirm": "您確定要刪除這條評論嗎？",
+		"commentDeleted": "評論已刪除",
+		"accountAlreadyExistsLabel": "使用該用戶名的帳戶已存在！",
 		"invalidUsernameOrPasswordLabel": "用戶名或密碼不正確！",
 		"usernameTooLong": "用戶名太長",
 		"displayNameTooLong": "全名太長",
@@ -839,7 +899,9 @@
 		"kickLabel": "踢出",
 		"removeMemberSuccess": "成員已移除",
 		"emptyChannelMembers": "此頻道中沒有成員",
-		"youAreKicked": "您已被踢出"
+		"youAreKicked": "您已被踢出",
+		"message": "直接訊息",
+		"privateMessage": "匿名訊息"
 	},
 	"promoHub": {
 		"advertisements": "廣告",
@@ -863,5 +925,383 @@
 		"freeTag": "免費",
 		"confirmMessage": "您確定要向此用戶發送消息嗎？",
 		"confirmCall": "您確定要撥打此用戶的電話嗎？"
+	},
+	"wallpapers": {
+		"appTitle": "桌布",
+		"searchPlaceholder": "搜尋桌布...",
+		"categories": {
+			"featured": "精選",
+			"nature": "自然",
+			"architecture": "建築",
+			"abstract": "抽象",
+			"cars": "汽車",
+			"minimal": "簡約",
+			"space": "太空",
+			"city": "城市",
+			"ocean": "海洋",
+			"mountains": "山脈"
+		},
+		"loading": "載入桌布中...",
+		"loadingMore": "載入更多桌布中...",
+		"endMessage": "沒有更多桌布可顯示",
+		"noWallpapers": "找不到桌布",
+		"byAuthor": "作者：{{author}}",
+		"setAsWallpaper": "設為桌布",
+		"download": "下載",
+		"downloading": "正在下載 \"{{description}}\"...",
+		"setWallpaper": "將 \"{{description}}\" 設為桌布",
+		"apiKeyMissing": "API 金鑰遺失",
+		"apiKeyMissingMessage": "Pixabay API 金鑰尚未設定。請聯絡管理員在 server/apiKeys.lua 中設定 API 金鑰",
+		"rateLimitExceeded": "速率限制超出",
+		"rateLimitMessage": "對 Pixabay 的請求過多。請一小時後再試。",
+		"fetchFailed": "擷取失敗",
+		"fetchFailedMessage": "無法從 Pixabay 擷取桌布",
+		"playerNotFound": "找不到玩家",
+		"setSuccessWithGallery": "桌布已設定並儲存至相簿",
+		"setSuccessNoGallery": "桌布設定成功",
+		"setFailed": "無法設定桌布",
+		"downloadSuccess": "桌布已儲存至相簿",
+		"downloadFailed": "無法將桌布儲存至相簿",
+		"apiKeyInvalid": "無效的 API 金鑰",
+		"apiKeyInvalidMessage": "無效的 API 金鑰。請檢查您在 server.cfg 中的 API 金鑰配置"
+	},
+	"audix": {
+		"actions": {
+			"addUpvote": "讚",
+			"delete": "刪除",
+			"edit": "編輯",
+			"removeUpvote": "取消讚",
+			"useAsAlert": "設為通知",
+			"useAsRingtone": "設為鈴聲"
+		},
+		"addUpvote": "讚這個鈴聲",
+		"appTitle": "Audix",
+		"categories": {
+			"myUploads": "我的上傳",
+			"notifications": "通知",
+			"ringtones": "鈴聲"
+		},
+		"confirmations": {
+			"deleteRingtone": "確定要刪除「{{name}}」嗎？",
+			"setAsNotification": "將「{{name}}」設為您的通知音效？",
+			"setAsRingtone": "將「{{name}}」設為您的鈴聲？"
+		},
+		"customSound": "自訂音效",
+		"loading": "載入鈴聲中...",
+		"modal": {
+			"audioUrlLabel": "音訊網址",
+			"audioUrlPlaceholder": "貼上來自 Fivemanage、Fivemerr、Dropbox 等的連結",
+			"categoryLabel": "類別",
+			"categoryNotification": "通知",
+			"categoryRingtone": "鈴聲",
+			"displayNameLabel": "顯示名稱",
+			"displayNamePlaceholder": "為您的鈴聲輸入名稱",
+			"editTitle": "編輯鈴聲",
+			"privacyLabel": "標記為私人（僅您可見）",
+			"update": "更新",
+			"upload": "上傳",
+			"uploadTitle": "上傳新音效",
+			"uploading": "儲存中..."
+		},
+		"noRingtonesDescription": "成為第一個上傳社群鈴聲的人！",
+		"noRingtonesFound": "找不到鈴聲",
+		"notifications": {
+			"audioLoadFailed": "載入音訊失敗",
+			"audioPlayFailed": "播放音訊失敗",
+			"deleteFailed": "刪除鈴聲失敗。請再試一次。",
+			"notificationSetFailed": "設定通知音效失敗。請再試一次。",
+			"notificationSetSuccess": "通知音效設定成功！",
+			"ringtoneDeleted": "鈴聲刪除成功！",
+			"ringtoneSetFailed": "設定鈴聲失敗。請再試一次。",
+			"ringtoneSetSuccess": "鈴聲設定成功！",
+			"upvoteAdded": "讚成功",
+			"upvoteFailed": "讚失敗",
+			"upvoteRemoved": "讚已移除"
+		},
+		"private": "私人",
+		"removeUpvote": "移除讚",
+		"searchPlaceholder": "依名稱搜尋鈴聲...",
+		"uploadSound": "上傳音效",
+		"upvoteCooldown": "請稍等再投票",
+		"upvotes": "讚",
+		"upvoting": "處理中...",
+		"validation": {
+			"displayNameRequired": "需要顯示名稱",
+			"invalidUrl": "請使用 Fivemanage、Fivemerr、Dropbox 或直接音訊檔案網址",
+			"uploadFailed": "儲存鈴聲失敗",
+			"urlRequired": "需要網址"
+		}
+	},
+	"banking": {
+		"accountDetails": "帳戶詳細資料",
+		"accountTypes": {
+			"business": "商業",
+			"personal": "個人",
+			"shared": "共用"
+		},
+		"accounts": "帳戶",
+		"balance": "餘額",
+		"dependencyError": "銀行服務無法使用",
+		"dependencyErrorMessage": "找不到銀行資源或版本不相容。請確保 tgg-banking v1.1.0+ 正在執行。",
+		"iban": "IBAN",
+		"loading": "載入銀行資料中...",
+		"loadingMore": "載入更多中...",
+		"noAccounts": "找不到帳戶",
+		"noAccountsDescription": "聯絡您的銀行開設帳戶",
+		"noDescription": "無描述",
+		"noMoreTransactions": "沒有更多交易",
+		"noTransactions": "找不到交易",
+		"refreshSuccess": "帳戶重新整理成功",
+		"title": "銀行",
+		"transactions": {
+			"deposit": "存款",
+			"incoming": "轉入",
+			"outgoing": "轉出",
+			"unknown": "交易",
+			"withdraw": "提款"
+		},
+		"transfer": {
+			"amount": "金額",
+			"completed": "轉帳完成",
+			"description": "描述（選填）",
+			"enterAmount": "輸入金額",
+			"enterDescription": "輸入描述",
+			"enterIban": "輸入 IBAN",
+			"error": "轉帳失敗",
+			"errors": {
+				"enterAmount": "請輸入金額",
+				"enterIban": "請輸入收件人 IBAN",
+				"insufficientFunds": "餘額不足",
+				"invalidAmount": "請輸入有效金額",
+				"sameAccount": "無法轉帳到同一帳戶",
+				"selectFromAccount": "請選擇要轉帳的帳戶"
+			},
+			"failed": "轉帳失敗",
+			"from": "從",
+			"fromAccount": "從帳戶",
+			"ibanPrefix": "IBAN",
+			"networkError": "發生網路錯誤",
+			"newTransfer": "新轉帳",
+			"processing": "處理中...",
+			"recipientIban": "收件人 IBAN",
+			"selectAccount": "選擇帳戶",
+			"sendMoney": "匯款",
+			"success": "轉帳成功完成",
+			"summary": "轉帳摘要",
+			"to": "至"
+		},
+		"transferTab": "轉帳"
+	},
+	"lovr": {
+		"auth": {
+			"age": "年齡",
+			"ageNotice": "您必須年滿 18 歲才能使用 Lovr",
+			"createAccount": "建立帳戶",
+			"displayName": "顯示名稱",
+			"errors": {
+				"ageTooYoung": "您必須至少 18 歲",
+				"displayNameTooLong": "顯示名稱太長（最多 30 個字元）",
+				"generalError": "發生錯誤",
+				"invalidGender": "請選擇有效的性別",
+				"invalidInterestedIn": "請選擇有效的偏好",
+				"loginFailed": "使用者名稱或密碼無效",
+				"passwordTooShort": "密碼至少需要 6 個字元",
+				"registerFailed": "使用者名稱已存在或註冊失敗",
+				"usernameTooLong": "使用者名稱太長（最多 20 個字元）"
+			},
+			"iAm": "我是...",
+			"interestedIn": "對...感興趣",
+			"joinLovr": "加入 Lovr",
+			"or": "或",
+			"password": "密碼",
+			"signIn": "登入",
+			"signUp": "註冊",
+			"signInInstead": "改為登入",
+			"username": "使用者名稱",
+			"welcomeBack": "歡迎回來"
+		},
+		"confirmation": {
+			"logoutConfirm": "確定要登出 Lovr 嗎？"
+		},
+		"conversation": {
+			"messagePlaceholder": "輸入訊息..."
+		},
+		"fetchingMessages": "正在取得您的訊息",
+		"findingConnections": "正在尋找您的連線",
+		"genderOptions": {
+			"female": "女性",
+			"male": "男性",
+			"other": "其他"
+		},
+		"interestOptions": {
+			"both": "所有人",
+			"female": "女性",
+			"male": "男性"
+		},
+		"loadingConversations": "載入對話中...",
+		"loadingMatches": "載入配對中...",
+		"match": {
+			"keepSwiping": "繼續滑動",
+			"match": "配對",
+			"sendMessage": "傳送訊息",
+			"subtitle": "您和 {{displayName}} 互相喜歡",
+			"subtitleFallback": "您和某人互相喜歡",
+			"title": "配對成功！",
+			"you": "您"
+		},
+		"matches": {
+			"message": "訊息",
+			"noMatches": "還沒有配對",
+			"sayHello": "打個招呼！",
+			"startSwiping": "開始滑動尋找您的配對！"
+		},
+		"messages": {
+			"noConversations": "還沒有對話",
+			"startMatching": "開始配對以開始對話！"
+		},
+		"navigation": {
+			"matches": "配對",
+			"messages": "訊息",
+			"swipe": "滑動"
+		},
+		"notifications": {
+			"profileSaveFailed": "儲存個人資料失敗。請再試一次。",
+			"profileSaveSuccess": "您的個人資料已成功儲存！",
+			"profileUpdated": "個人資料已更新"
+		},
+		"profile": {
+			"addMore": "新增更多",
+			"addProfilePhotos": "新增個人資料照片",
+			"age": "年齡",
+			"bio": "個人簡介",
+			"displayName": "顯示名稱",
+			"enterAge": "輸入您的年齡",
+			"enterName": "輸入您的姓名",
+			"gender": "性別",
+			"interestedIn": "對...感興趣",
+			"logout": "登出",
+			"mainPhotoInfo": "您的主要個人資料照片。拖曳重新排序。",
+			"photos": "照片",
+			"photosSelectedInfo": "已選擇 {{count}}/6 張照片。第一張照片是您的主要個人資料照片。拖曳重新排序。",
+			"saveProfile": "儲存個人資料",
+			"saving": "儲存中...",
+			"selectGender": "選擇性別...",
+			"selectPreference": "選擇偏好...",
+			"tellAboutYourself": "告訴人們關於您自己..."
+		},
+		"profileLabels": {
+			"profile": "個人資料",
+			"yourProfile": "您的個人資料"
+		},
+		"profileDetail": {
+			"about": "關於 {{name}}",
+			"lastSeen": "最後上線",
+			"sendMessage": "發送訊息",
+			"verified": "✓ 已驗證"
+		},
+		"swipeScreen": {
+			"checkBackLater": "稍後再回來查看新的人！",
+			"findingPeopleForYou": "正在為您尋找可以認識的人",
+			"loadingProfiles": "載入個人資料中...",
+			"noMoreProfiles": "沒有更多個人資料",
+			"refresh": "重新整理",
+			"refreshing": "重新整理中...",
+			"unknown": "未知"
+		}
+	},
+	"news": {
+		"auth": {
+			"welcomeBack": "歡迎回來",
+			"joinNews": "加入 Weazel News",
+			"username": "使用者名稱",
+			"displayName": "顯示名稱",
+			"email": "電子郵件",
+			"password": "密碼",
+			"signIn": "登入",
+			"signUp": "註冊",
+			"or": "或",
+			"createAccount": "建立帳戶",
+			"signInInstead": "改為登入",
+			"errors": {
+				"registerFailed": "使用者名稱已存在或註冊失敗",
+				"loginFailed": "無效的使用者名稱或密碼",
+				"usernameTooLong": "使用者名稱太長（最多 20 個字元）",
+				"displayNameTooLong": "顯示名稱太長（最多 30 個字元）",
+				"passwordTooShort": "密碼必須至少 6 個字元",
+				"generalError": "發生錯誤"
+			}
+		},
+		"dashboard": {
+			"loading": "載入文章中...",
+			"loadingMore": "載入更多文章中...",
+			"noArticles": "找不到文章",
+			"noArticlesDesc": "成為第一個發布突發新聞的人！",
+			"createArticle": "建立文章"
+		},
+		"articleDetails": {
+			"title": "文章",
+			"views": "觀看次數",
+			"published": "已發布",
+			"updated": "已更新",
+			"backToDashboard": "返回儀表板",
+			"edit": "編輯文章",
+			"delete": "刪除文章",
+			"confirmDelete": "您確定要刪除此文章嗎？此操作無法復原。"
+		},
+		"create": {
+			"title": "建立文章",
+			"addPhoto": "新增照片",
+			"photos": "照片",
+			"addMore": "新增更多",
+			"articleTitle": "標題",
+			"titlePlaceholder": "輸入文章標題",
+			"category": "類別",
+			"selectCategory": "選擇類別",
+			"summary": "摘要",
+			"summaryPlaceholder": "寫一個簡短的摘要...",
+			"content": "內容",
+			"contentPlaceholder": "寫您的文章內容...",
+			"publishArticle": "發布文章",
+			"updateArticle": "更新文章",
+			"articleCreated": "文章發布成功！"
+		},
+		"header": {
+			"login": "登入",
+			"profile": "個人資料"
+		},
+		"profile": {
+			"personalInfo": "個人資訊",
+			"edit": "編輯",
+			"displayName": "顯示名稱",
+			"job": "工作",
+			"memberSince": "會員時間",
+			"displayNamePlaceholder": "輸入您的顯示名稱",
+			"saving": "儲存中",
+			"save": "儲存",
+			"cancel": "取消",
+			"logout": "登出"
+		},
+		"messages": {
+			"loginRequired": "請登入以建立文章",
+			"browsing": "無帳戶瀏覽新聞"
+		},
+		"search": {
+			"title": "搜尋",
+			"placeholder": "搜尋文章...",
+			"resultsFor": "搜尋結果",
+			"searching": "搜尋中",
+			"result": "結果",
+			"results": "結果",
+			"noResults": "沒有結果",
+			"noResultsDesc": "嘗試調整您的搜尋詞彙，或稍後回來查看新文章。"
+		},
+		"categories": {
+			"all": "全部",
+			"general": "一般",
+			"crime": "犯罪",
+			"funny": "有趣",
+			"politics": "政治",
+			"health": "健康"
+		}
 	}
 }

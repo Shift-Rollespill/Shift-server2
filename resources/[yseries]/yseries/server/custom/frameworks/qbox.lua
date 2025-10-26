@@ -92,6 +92,9 @@ CreateThread(function()
             end
             return Framework.GetPlayerFromId(qbPlayer.PlayerData.source)
         end,
+        IsPlayerAdmin = function(source)
+            return IsPlayerAceAllowed(source, 'admin')
+        end,
     }
 
     function GetOfflineCharacterName(identifier)
@@ -160,8 +163,7 @@ CreateThread(function()
     lib.callback.register('yseries:server:companies:get-employees-ids', function(_, job)
         local employees = {}
 
-        local players = MySQL.query.await("SELECT citizenid FROM `players` WHERE JSON_EXTRACT(`job`, '$.name') = '" ..
-            job .. "'")
+        local players = MySQL.query.await("SELECT citizenid FROM `players` WHERE JSON_VALUE(`job`, '$.name') = ?", { job })
 
         if players[1] then
             for _, value in pairs(players) do

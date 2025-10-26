@@ -47,6 +47,9 @@ CreateThread(function()
 
             return nil -- Return nil if no player with the given identifier is found
         end,
+        IsPlayerAdmin = function(source)
+            return false
+        end
     }
 
     RegisterNetEvent('yseries:standalone:request-player-ident')

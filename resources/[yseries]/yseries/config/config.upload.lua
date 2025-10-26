@@ -1,5 +1,16 @@
 Config = Config or {}
 
+
+--[[
+╔══════════════════════════════════════════════════════════════════╗
+║                        UPLOAD CONFIGURATION                      ║
+╠══════════════════════════════════════════════════════════════════╣
+║     For detailed documentation and setup instructions, visit:    ║
+║   https://docs.teamsgg.dev/paid-scripts/phone/configure/camera   ║
+╚══════════════════════════════════════════════════════════════════╝
+--]]
+
+
 -- Whether the player will be able to upload files from external sources(links) as media.
 Config.AllowExternalUpload = {
     Y = true,
@@ -7,7 +18,9 @@ Config.AllowExternalUpload = {
     Messages = true,
     Settings = true, -- Includes changing background.
     Instashots = true,
-    PromoHub = true
+    PromoHub = true,
+    Lovr = true,
+    News = true
 }
 
 -- The maximum alowed video to capture with the phone camera. In seconds. *default - 20
@@ -20,9 +33,9 @@ Config.Upload = {}
 -- Quick installation guide of Fivemanage - https://youtu.be/GL7HBlA9i4s
 -- Custom is a custom upload method that you can use to upload files to your own server. If you're not sure how to use it, use *Fivemanage*.
 Config.Upload.Method = { -- Options: (Discord, Fivemanage, Fivemerr, Custom).
-    Image = "Fivemerr",
-    Video = "Fivemerr",
-    Audio = "Fivemerr"
+    Image = "Fivemanage",
+    Video = "Fivemanage",
+    Audio = "Fivemanage"
 }
 
 Config.Upload.Quality = 0.85 -- The quality of the uploaded image. *default - 0.95. *range - 0.0 - 1.0

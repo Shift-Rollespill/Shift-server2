@@ -2,7 +2,7 @@
   "apps": [
     {
       "INFO": "Games are removed by default from the phone due to customers being concerned about FiveM's TOS.",
-      "INFO2": "If you want to still have the games on your RESPONSIBILITY you can copy the objects below and paste them into the config/config.json - apps objet."
+      "INFO2": "If you want to still have the games on your RESPONSIBILITY you can copy the objects below and paste them into the config/config.json - apps object."
     },
 
     {

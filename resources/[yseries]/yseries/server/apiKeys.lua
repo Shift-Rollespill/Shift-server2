@@ -39,5 +39,9 @@ LogsWebhooks = {                                                                
     ['phone'] = GetConvar("yseriesPhoneLogs", "SET_YOUR_API_KEY_IN_SERVER.CFG"),                            -- Calls
     ['messages'] = GetConvar("yseriesMessagesLogs", "SET_YOUR_API_KEY_IN_SERVER.CFG"),                      -- Messages
     ['darkchat'] = GetConvar("yseriesDarkChatLogs", "SET_YOUR_API_KEY_IN_SERVER.CFG"),                      -- Messages
-    ['special'] = GetConvar("yseriesSpecialLogs", "SET_YOUR_API_KEY_IN_SERVER.CFG"),       -- Special DarkChat channel logs
+    ['promoHub'] = GetConvar("yseriesPromoHubLogs", "SET_YOUR_API_KEY_IN_SERVER.CFG"),                      -- Promo Hub
 }
+
+-- How to setup Pexels API Key - https://docs.teamsgg.dev/paid-scripts/phone/configure/wallpapers-app
+-- Get your FREE Pexels API key at: https://www.pexels.com/api/
+WallpapersAppApiKey = GetConvar("yseriesPexelsApiKey", "SET_YOUR_PEXELS_API_KEY_IN_SERVER.CFG")

@@ -1,5 +1,16 @@
 Config = Config or {}
 
+
+--[[
+╔════════════════════════════════════════════════════════════════════════════════╗
+║                            LOCALES CONFIGURATION                               ║
+╠════════════════════════════════════════════════════════════════════════════════╣
+║           For detailed documentation and setup instructions, visit:            ║
+║  https://docs.teamsgg.dev/paid-scripts/phone/configure/multi-language-support  ║
+╚════════════════════════════════════════════════════════════════════════════════╝
+--]]
+
+
 Config.DefaultLocale = "en" -- Default locale for the phone
 
 Config.Locales = {
@@ -33,7 +44,7 @@ Config.Locales = {
     },
     {
         value = 'no',
-        label = 'Norwegian',
+        label = 'Norsk',
     },
     {
         value = 'pl',

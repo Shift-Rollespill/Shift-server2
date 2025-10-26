@@ -155,4 +155,14 @@ CreateThread(function()
             end
         end)
     end
+
+    if Config.Battery?.Enabled then
+        local requiredItem = Config.Battery.VehicleCharging?.RequiredItem or "usb_cable"
+        framework.Functions.CreateUseableItem(requiredItem, function(source, item)
+            local Player = framework.Functions.GetPlayer(source)
+            if not Player then return end
+
+            TriggerClientEvent('yseries:useUSBCable', source, item)
+        end)
+    end
 end)

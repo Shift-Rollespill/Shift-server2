@@ -11,84 +11,83 @@ Config.Interactions = {
             containers = {
                 dough = {
                     take = {
-                        label = "Ta deig",
+                        label = Translate("pizza_take_dough") or "Take dough",
                         icon = "fas fa-hands-holding",
                         distance = 2.0,
                     },
                     store = {
-                        label = "Legg tilbake deig",
+                        label = Translate("pizza_store_dough") or "Store dough",
                         icon = "fas fa-hand-holding",
                         distance = 2.0
                     },
+
                     allowed_items = {"dough"}
                 },
                 little_fries_drop = {
-                    label = "Slipp pommes frites",
+                    label = Translate("pizza_drop_fries") or "Drop fries",
                     icon = "fas fa-bowl-food",
                     distance = 2.0
-                },
+                }
             },
             pizza_station = {
                 place = {
-                    label = "Plasser pizza",
+                    label = Translate("pizza_place_pizza") or "Place pizza",
                     icon = "fas fa-pizza-slice",
                     distance = 2.0
                 },
                 modify = {
-                    label = "Legg til topping",
+                    label = Translate("pizza_place_toppings") or "Place toppings",
                     icon = "fas fa-shapes",
                     distance = 2.0
                 }
             },
             dough_station = {
                 place = {
-                    label = "Plasser deig",
+                    label = Translate("pizza_place_dough") or "Place dough",
                     icon = "fas fa-hand-holding",
                     distance = 2.0
                 },
                 roll_out = {
-                    label = "Kjevle ut deig",
+                    label = Translate("pizza_roll_out_dough") or "Roll out dough",
                     icon = "fas fa-hand-back-fist",
                     distance = 2.0
                 },
                 default_toppings = {
-                    label = "Legg til standard topping",
+                    label = Translate("pizza_place_default_toppings") or "Place default toppings",
                     icon = "fas fa-certificate",
                     distance = 2.0
                 }
             },
-            
             oven = {
                 door_open = {
-                    label = "Åpne ovn",
+                    label = Translate("pizza_open_oven") or "Open",
                     icon = "fas fa-door-open",
                     distance = 2.0,
                 },
                 door_close = {
-                    label = "Lukk ovn",
+                    label = Translate("pizza_close_oven") or "Close",
                     icon = "fas fa-door-closed",
                     distance = 2.0,
                 },
                 place = {
-                    label = "Sett inn",
+                    label = Translate("pizza_place_in_oven") or "Place",
                     icon = "fas fa-fire",
                     distance = 2.0
                 }
             },
-            
             box = {
                 open = {
-                    label = "Åpne boks",
+                    label = Translate("pizza_open_box") or "Open",
                     icon = "fas fa-box-open",
                     distance = 2.0
                 },
                 close = {
-                    label = "Lukk boks",
+                    label = Translate("pizza_close_box") or "Close",
                     icon = "fas fa-box",
                     distance = 2.0
                 },
                 complete = {
-                    label = "Fullfør pizza",
+                    label = Translate("pizza_finish_pizza") or "Finish Pizza",
                     icon = "fas fa-face-kiss-wink-heart",
                     distance = 2.0
                 }
@@ -154,7 +153,6 @@ Config.Kitchens = {
             -- 
             -- "mechanic", -- job_name
             -- "mechanic2"
-            ["pizzathis"] = 0
         },
         required = {
             resource = "cfx-mxc-pizzathis",
@@ -339,9 +337,10 @@ Config.Items = {
         end,
         client = function(item)
             local slice, ingredients = CreatePizzaSlice(item)
-            
+            local netId = NetworkGetNetworkIdFromEntity(PlayerPedId())
+
             TaskEasyPlayAnim("mp_player_inteat@burger", "mp_player_int_eat_burger")
-            UtilityNet.AttachToEntity(slice, PlayerPedId(), GetPedBoneIndex(PlayerPedId(), 0x49D9), vec3(0.15, 0.05, 0.03), vec3(-220.0, -40.0, 7.0), false, false, 1, true)
+            UtilityNet.AttachToNetId(slice, netId, GetPedBoneIndex(PlayerPedId(), 0x49D9), vec3(0.15, 0.05, 0.03), vec3(-220.0, -40.0, 7.0), false, false, 1, true)
     
             Citizen.Wait(5000)
     

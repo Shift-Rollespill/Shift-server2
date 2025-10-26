@@ -68,6 +68,7 @@ CreateThread(function()
 
         ToggleOpen(false)
         HasPrimaryPhone = false
+        CurrentPhoneImei = nil
 
         SendUIAction('main:reset-phone-ui')
     end)
@@ -78,6 +79,11 @@ CreateThread(function()
 
     RegisterNetEvent("esx:setJob", function(job)
         PlayerData.job = job
+        
+        -- Re-evaluate custom apps for the new job
+        if exports.yseries then
+            exports.yseries:ReevaluateCustomAppsForJob()
+        end
     end)
 
     debugPrint("Phone:ESX:Framework loaded")

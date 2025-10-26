@@ -6,51 +6,51 @@ Config.KeyBinds = {
     -- Any new player that joins the server will have the new keybind applied.
     Open = {
         Bind = "M",
-        Description = "Får å åpne telefon"
+        Description = "åpne telefonen din"
     },
     FlipOrFoldPhone = {
-        Bind = "SLASH", -- RIGHT / - https://docs.fivem.net/docs/game-references/input-mapper-parameter-ids/keyboard/
-        Description = "Toggle flip/fold(close/open) phone"
+        Bind = "SLASH", -- Høyre / - https://docs.fivem.net/docs/game-references/input-mapper-parameter-ids/keyboard/
+        Description = "Vipp eller brett (åpne/lukk) telefonen"
     },
     Focus = {
-        Bind = 'LMENU',                 -- Left alt - https://docs.fivem.net/docs/game-references/controls/#controls -- use control index
-        DisplayValue = "Left ALT", -- Used in the phone app info popup
-        Description = "Toggle cursor focus"
+        Bind = 'LMENU',                 -- Venstre Alt - https://docs.fivem.net/docs/game-references/controls/#controls
+        DisplayValue = "Venstre ALT",   -- Vises i info-popup i telefonappen
+        Description = "Slå av/på musepekerfokus"
     },
     AnswerCall = {
         Bind = "RETURN", -- Enter - https://docs.fivem.net/docs/game-references/input-mapper-parameter-ids/keyboard/
-        Description = "Answer call"
+        Description = "Svar på samtale"
     },
     CancelCall = {
         Bind = "BACK", -- Backspace - https://docs.fivem.net/docs/game-references/input-mapper-parameter-ids/keyboard/
-        Description = "Cancel call"
+        Description = "Avbryt samtale"
     },
 
     TakePhoto = {
         Bind = "RETURN",        -- Enter - https://docs.fivem.net/docs/game-references/input-mapper-parameter-ids/keyboard/
-        DisplayValue = "Enter", -- Used in the camera app info popup
-        Description = "Take a photo"
+        DisplayValue = "Enter", -- Brukes i info-popup i kameraappen
+        Description = "Ta bilde"
     },
     RotateCamera = {
-        Bind = "UP",               -- ArrowUp - https://docs.fivem.net/docs/game-references/input-mapper-parameter-ids/keyboard/
-        DisplayValue = "Arrow Up", -- Used in the camera app info popup
-        Description = "Rotate camera"
+        Bind = "UP",               -- Pil opp - https://docs.fivem.net/docs/game-references/input-mapper-parameter-ids/keyboard/
+        DisplayValue = "Pil opp",  -- Brukes i info-popup i kameraappen
+        Description = "Roter kamera"
     },
     MoveCamera = {
-        -- This is not used as a keybind after version 0.99.0.
-        -- Use the `Focus` keybind above to toggle camera focus instead.
+        -- Denne brukes ikke som tastebinding etter versjon 0.99.0.
+        -- Bruk `Focus`-tasten ovenfor for å slå av/på kamerafokus i stedet.
         Bind = "",
-        DisplayValue = "Left Alt",          -- Used in the camera app info popup
-        Description = "Toggle camera focus" -- Used in the camera app info popup
+        DisplayValue = "Venstre Alt",          -- Brukes i info-popup i kameraappen
+        Description = "Slå av/på kamerafokus"  -- Brukes i info-popup i kameraappen
     },
     CloseCamera = {
         Bind = "BACK",              -- Backspace - https://docs.fivem.net/docs/game-references/input-mapper-parameter-ids/keyboard/
-        DisplayValue = "Backspace", -- Used in the camera app info popup
-        Description = "Close camera"
+        DisplayValue = "Backspace", -- Brukes i info-popup i kameraappen
+        Description = "Lukk kamera"
     },
 
-    UnlockPhone = { -- https://www.toptal.com/developers/keycode -- get `event.code`
+    UnlockPhone = { -- https://www.toptal.com/developers/keycode -- hent `event.code`
         Bind = "Space",
-        Description = "Unlock phone",
+        Description = "Lås opp telefonen",
     }
 }

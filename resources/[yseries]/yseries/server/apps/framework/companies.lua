@@ -164,8 +164,6 @@ local function unblockCaller(job, number)
         ["@blockedNumber"] = number
     })
 
-    print('unblock caller result', result)
-
     return true
 end
 
@@ -559,8 +557,6 @@ lib.callback.register('yseries:server:companies:is-blocked', function(_, job, ph
 end)
 
 lib.callback.register('yseries:server:companies:unblock-caller', function(_, job, phoneNumber)
-    print('unblocking caller', job, phoneNumber)
-
     return unblockCaller(job, phoneNumber)
 end)
 

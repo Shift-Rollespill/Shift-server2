@@ -20,3 +20,5 @@ RegisterNetEvent("voice:toggle-speaker", function(enabled)
         salty:SetPhoneSpeaker(src, enabled == true)
     end
 end)
+
+-- Microphone mute functionality has been removed

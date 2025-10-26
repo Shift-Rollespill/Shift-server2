@@ -11,13 +11,13 @@ website 'https://waveshield.xyz'
 ui_page 'web/ui.html'
 
 client_scripts {
-    "resource/waveshield.lua",
+    "resource/include.lua",
     "resource/waveshield.js",
     "resource/client/main.lua",
 }
 
 server_scripts {
-    "resource/waveshield.lua",
+    "resource/include.lua",
     "resource/waveshield.js",
     "resource/server/exports.lua",
     "resource/server/auth.lua",

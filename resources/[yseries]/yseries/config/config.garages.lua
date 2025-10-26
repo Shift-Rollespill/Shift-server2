@@ -1,5 +1,16 @@
 Config = Config or {}
 
+
+--[[
+╔════════════════════════════════════════════════════════════════════════════╗
+║                             GARAGES CONFIGURATION                          ║
+╠════════════════════════════════════════════════════════════════════════════╣
+║            For detailed documentation and setup instructions, visit:       ║
+║         https://docs.teamsgg.dev/paid-scripts/phone/configure/valet-system ║
+╚════════════════════════════════════════════════════════════════════════════╝
+--]]
+
+
 Config.Garages = "jg-advancedgarages"
 --[[
     The garages script you use.
@@ -18,7 +29,20 @@ Config.Garages = "jg-advancedgarages"
     ]]
 
 Config.Valet = {}
-Config.Valet.Enabled = false -- Allow players to get their vehicles from the phone
-Config.Valet.Price = 100     -- Price to get your vehicle
-Config.Valet.VehicleKeys =
-"qb-vehiclekeys"            -- or "qb-vehiclekeys", "MrNewbVehicleKeys", "jaksam-vehicles-keys", "qs-vehiclekeys", "mk_vehiclekeys", "wasabi_carlock", "cd_garage", "okokGarage", "t1ger_keys", "Renewed", "qbx_vehiclekeys", "none"
+Config.Valet.Enabled = true        -- Allow players to get their vehicles from the phone
+Config.Valet.Price = 100           -- Price to get your vehicle
+Config.Valet.DriveToPlayer = false -- If true, the valet will drive to the player's location to deliver the vehicle
+--[[
+    The vehicle keys system you use.
+    Supported:
+        * qb-vehiclekeys
+        * MrNewbVehicleKeys
+        * jaksam-vehicles-keys
+        * qs-vehiclekeys
+        * mk_vehiclekeys
+        * wasabi_carlock
+        * cd_garage
+        * okokGarage
+    -- ! Your system is missing? Head over to `client\apps\framework\garage\garage.lua` and add it.
+ ]]
+Config.Valet.VehicleKeys = "qb-vehiclekeys"

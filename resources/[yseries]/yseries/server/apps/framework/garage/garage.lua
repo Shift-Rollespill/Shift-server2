@@ -55,7 +55,7 @@ lib.callback.register('garage:deliver-vehicle', function(source, plate)
 
     player.removeAccountMoney('bank', Config.Valet.Price, 'garage:valet')
 
-    local vehicleData = GetVehicle(plate)
+    local vehicleData = GetVehicle(plate, source)
     if not vehicleData then
         if Config.Valet.Price then
             debugPrint('Refunding player')

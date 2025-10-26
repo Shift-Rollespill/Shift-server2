@@ -10,8 +10,13 @@ Config.Voice.System = "pma"
         * toko: tokovoip - Not recommended, use pma-voice
 ]]
 
-Config.Voice.HearNearby = true
-Config.Voice.CallEffects = false
+-- Loudspeaker configuration
+Config.Voice.Loudspeaker = {
+    Enabled = true,           -- Enable/disable loudspeaker functionality
+    Range = 5.0,              -- Range in meters for nearby players to hear the call
+    UpdateInterval = 1000,    -- How often to check for nearby players (ms). 1000ms = 1 second
+    MaxParticipants = 10      -- Maximum number of additional participants in a call. Not recommended to change this.
+}
 
 Config.Radio = {}
 

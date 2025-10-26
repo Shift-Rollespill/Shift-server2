@@ -15,6 +15,10 @@ CreateThread(function()
 
     Framework = ESX
 
+    Framework.IsPlayerAdmin = function(source)
+        return IsPlayerAceAllowed(source, 'admin')
+    end
+
     function GetOfflineCharacterName(identifier)
         local playersTable = 'users'
 

@@ -3,6 +3,12 @@ Config = Config or {}
 Config.CityName = "Oslo" -- The name that's being used in the weather app etc.
 Config.RealTime = true         -- if true, the time will use real life time depending on where the user lives, if false, the time will be the ingame time.
 
+Config.Weather = {}
+Config.Weather.Enabled = true                           -- Enable/disable live weather system. If false, static weather will be used.
+Config.Weather.DefaultTemperature = 21                  -- Default temperature in Celsius
+Config.Weather.DefaultIcon = 'humanoid/utils/cloudy.png' -- Default weather icon path
+Config.Weather.UpdateInterval = 60000                   -- How often to sync weather data with clients (in milliseconds, default: 1 minute)
+
 Config.KeepInput = true        -- Keep input when nui is focused (meaning you can walk around while the phone is open)
 
 Config.MouseLook = { 1, 2, 3, 4, 5, 6 }
@@ -25,7 +31,7 @@ Config.Biometrics.CheckForGloves = true -- Whether to check for gloves when usin
 Config.UpdateUserPhoneNumber = true     -- Whether to update the phone number in the users/players(charinfo) table in the database when the phone is setup(won't work for unique phones). Default *false.
 
 Config.Maps = {}
-Config.Maps.RealTimeLocation = true   -- Whether to sync the location of the player with the map app in realtime.
+Config.Maps.RealTimeLocation = false   -- Whether to sync the location of the player with the map app in realtime.
 Config.Maps.SyncLocationTimeout = 1500 -- The time in ms that the location of the player will be synced with the map app. Default *1500ms == 1.5s.
 
 -- !! Only for QBCore/QBX !!
@@ -36,26 +42,26 @@ Config.Death.LastStand = true         -- Enable phone usage on last stand. !! On
 
 Config.YBuy = Config.YBuy or {}
 Config.YBuy.Categories = { -- Categories for the YBuy app when creating a new ad.
-    {
-        value = "realestate",
-        label = "Real Estate"
-    },
-    {
-        value = "vehicles",
-        label = "Vehicles"
-    },
-    {
-        value = "electronics",
-        label = "Electronics"
-    },
-    {
-        value = "services",
-        label = "Services"
-    },
-    {
-        value = "other",
-        label = "Other"
-    }
+{
+    value = "realestate",
+    label = "Eiendom"
+},
+{
+    value = "vehicles",
+    label = "Kjøretøy"
+},
+{
+    value = "electronics",
+    label = "Elektronikk"
+},
+{
+    value = "services",
+    label = "Tjenester"
+},
+{
+    value = "other",
+    label = "Annet"
+}
 }
 
 Config.QuickShare = {}
@@ -67,10 +73,15 @@ Config.QuickShare.ShowFullName = true
 -- If lore is *false the android/ios real branding icons will be used.
 Config.LoreEnabled = true
 
-Config.FlashlightSync = true         -- Whether to sync the flashlight with other players. A performance impact may appear. Default *false.
-Config.FlashlightDistance = 5         -- The distance in meters that the flashlight will be visible to other players. Default *5m.
+Config.FlashlightSync = true -- Whether to sync the flashlight with other players. A performance impact may appear. Default *false.
+Config.FlashlightDistance = 5 -- The distance in meters that the flashlight will be visible to other players. Default *5m.
 
-Config.HideHudWhileUsingCamera = true -- Whether you want yo hide the minimap while using the camera. Default *true.
+Config.ProximityAudio = {}
+Config.ProximityAudio.Enable = true        -- Enable/disable proximity audio system entirely. Default *true.
+Config.ProximityAudio.MaxRange = 5.0       -- Maximum range in meters for proximity audio (ringtones/notifications). Default *10m.
+Config.ProximityAudio.VibrationRange = 1.5 -- Maximum range in meters to hear vibration sounds. Default *1.5m.
+
+Config.HideHudWhileUsingCamera = true      -- Whether you want yo hide the minimap while using the camera. Default *true.
 
 Config.ValidConfigOptions = {}
 Config.ValidConfigOptions.Framework = {
@@ -171,3 +182,7 @@ Config.LayoutOptions = {
 
 Config.CleanupOldOfflineNotifications = true      -- Whether to cleanup old offline notifications. Default *true.
 Config.CleanupOldOfflineNotificationsTimeout = 14 -- The timeout in days to cleanup the old offline notifications. Default *14 days.
+
+Config.NotifyMessages = {
+    OpenPhoneActionOnCooldown = "Open Phone action is on cooldown, please wait.",
+}

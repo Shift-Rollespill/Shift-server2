@@ -71,16 +71,14 @@ CreateThread(function()
         return false
     end
 
-    function GetVehicle(plate)
-        local src = source
-
-        local ownerId = Framework.GetPlayerFromId(src)?.identifier
+    function GetVehicle(plate, source)
+        local playerId = Framework.GetPlayerFromId(source)?.identifier
 
         local vehicle = MySQL.query.await([[
         SELECT * FROM owned_vehicles
         WHERE owner = @owner and plate = @plate and stored = 1
         ]], {
-            ['@owner'] = ownerId,
+            ['@owner'] = playerId,
             ['@plate'] = plate
         })
 

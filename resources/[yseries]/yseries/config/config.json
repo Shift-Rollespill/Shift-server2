@@ -153,33 +153,8 @@
         "extension": "png"
       },
       {
-        "key": "BlackZ4",
-        "name": "BlackZ4",
-        "extension": "webp"
-      },
-      {
-        "key": "GoldZ4",
-        "name": "GoldZ4",
-        "extension": "webp"
-      },
-      {
-        "key": "PurpleZ4",
-        "name": "PurpleZ4",
-        "extension": "webp"
-      },
-      {
-        "key": "BlueZ4",
-        "name": "BlueZ4",
-        "extension": "webp"
-      },
-      {
         "key": "YellowY24",
         "name": "YellowY24",
-        "extension": "png"
-      },
-      {
-        "key": "SilverY24",
-        "name": "SilverY24",
         "extension": "png"
       },
       {
@@ -223,49 +198,49 @@
     },
     {
       "key": "messages",
-      "name": "Meldinger",
+      "name": "Messages",
       "loreAvailable": true,
       "defaultApp": true
     },
     {
       "key": "settings",
-      "name": "Innstillinger",
+      "name": "Settings",
       "loreAvailable": true,
       "defaultApp": true
     },
     {
       "key": "camera",
-      "name": "Kamera",
+      "name": "Camera",
       "loreAvailable": true,
       "defaultApp": true
     },
     {
       "key": "notes",
-      "name": "Notater",
+      "name": "Notes",
       "loreAvailable": true,
       "defaultApp": true
     },
     {
       "key": "clock",
-      "name": "Klokke",
+      "name": "Clock",
       "loreAvailable": true,
       "defaultApp": true
     },
     {
       "key": "calculator",
-      "name": "Kalkulator",
+      "name": "Calculator",
       "loreAvailable": true,
       "defaultApp": true
     },
     {
       "key": "gallery",
-      "name": "Bilder",
+      "name": "Gallery",
       "loreAvailable": true,
       "defaultApp": true
     },
     {
       "key": "contacts",
-      "name": "Kontakter",
+      "name": "Contacts",
       "loreAvailable": true,
       "defaultApp": true
     },
@@ -277,18 +252,18 @@
     },
     {
       "key": "companies",
-      "name": "Bedrifter",
+      "name": "Companies",
       "defaultApp": true
     },
     {
       "key": "maps",
-      "name": "Kart",
+      "name": "Maps",
       "loreAvailable": true,
       "defaultApp": true
     },
     {
       "key": "homes",
-      "name": "Hjem",
+      "name": "Home",
       "defaultApp": true
     },
     {
@@ -298,7 +273,7 @@
     },
     {
       "key": "garage",
-      "name": "Garasje",
+      "name": "Garage",
       "defaultApp": true
     },
     {
@@ -314,24 +289,9 @@
       "defaultApp": false
     },
     {
-      "key": "2048",
-      "name": "2048",
-      "game": true,
-      "description": "Puzzle • Merge • Strategy",
-      "defaultApp": false
-    },
-    {
-      "key": "tictactoe",
-      "name": "TicTacToe",
-      "game": true,
-      "description": "Puzzle • Board",
-      "defaultApp": false
-    },
-    {
-      "key": "ludodash",
-      "name": "Ludo Dash",
-      "game": true,
-      "description": "Board • Strategy",
+      "key": "radio",
+      "name": "Radio",
+      "description": "Communication",
       "defaultApp": false
     },
     {
@@ -347,13 +307,6 @@
       "defaultApp": false
     },
     {
-      "name": "Subway Surfers",
-      "key": "subwaysurfers",
-      "game": true,
-      "description": "Action",
-      "defaultApp": false
-    },
-    {
       "key": "instashots",
       "name": "Instashots",
       "description": "Social • Stories",
@@ -366,27 +319,6 @@
       "defaultApp": false
     },
     {
-      "key": "angryBirds",
-      "name": "Angry Birds",
-      "game": true,
-      "description": "Puzzle • Action",
-      "defaultApp": false
-    },
-    {
-      "key": "pacman",
-      "name": "PAC-MAN",
-      "game": true,
-      "description": "Arcade",
-      "defaultApp": false
-    },
-    {
-      "key": "tetris",
-      "name": "Tetris",
-      "game": true,
-      "description": "Arcade",
-      "defaultApp": false
-    },
-    {
       "key": "darkchat",
       "name": "Dark Chat",
       "description": "Communication",
@@ -396,6 +328,36 @@
       "key": "promoHub",
       "name": "Promo Hub",
       "description": "Business • Ads",
+      "defaultApp": false
+    },
+    {
+      "key": "wallpapers",
+      "name": "Wallify",
+      "description": "Wallpapers",
+      "defaultApp": false
+    },
+    {
+      "key": "audix",
+      "name": "Audix",
+      "description": "Community • Ringtones",
+      "defaultApp": false
+    },
+    {
+      "key": "lovr",
+      "name": "Lovr",
+      "description": "Social • Dating",
+      "defaultApp": false
+    },
+    {
+      "key": "banking",
+      "name": "Banking",
+      "description": "Banking",
+      "defaultApp": false
+    },
+    {
+      "key": "news",
+      "name": "News",
+      "description": "News",
       "defaultApp": false
     }
   ]

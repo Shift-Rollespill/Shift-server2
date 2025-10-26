@@ -1,7 +1,7 @@
 {
 	"metadata": {
 		"INFO": "This is not used in the phone.",
-		"VERSION": "1.0.21"
+		"VERSION": "1.0.3"
 	},
 	"general": {
 		"saveLabel": "Save",
@@ -54,7 +54,105 @@
 		"tryAgainIn": "try again in ",
 		"close": "Close",
 		"clear": "Clear",
-		"deletedMessage": "Deleted message"
+		"deletedMessage": "Deleted message",
+		"lowBatteryLabel": "Low Battery",
+		"batteryRemainingLabel": "{{batteryLevel}}% of battery remaining",
+		"confirmDeleteApp": "Are you sure you want to delete {{appName}}?"
+	},
+	"news": {
+		"auth": {
+			"welcomeBack": "Welcome Back",
+			"joinNews": "Join Weazel News",
+			"username": "Username",
+			"displayName": "Display Name",
+			"email": "Email",
+			"password": "Password",
+			"signIn": "Sign In",
+			"signUp": "Sign Up",
+			"or": "or",
+			"createAccount": "Create Account",
+			"signInInstead": "Sign In Instead",
+			"errors": {
+				"registerFailed": "Username already exists or registration failed",
+				"loginFailed": "Invalid username or password",
+				"usernameTooLong": "Username too long (max 20 characters)",
+				"displayNameTooLong": "Display name too long (max 30 characters)",
+				"passwordTooShort": "Password must be at least 6 characters",
+				"generalError": "An error occurred"
+			}
+		},
+		"dashboard": {
+			"loading": "Loading articles",
+			"loadingMore": "Loading more articles",
+			"noArticles": "No articles found",
+			"noArticlesDesc": "Be the first to publish breaking news!",
+			"createArticle": "Create Article"
+		},
+		"articleDetails": {
+			"title": "Article",
+			"views": "views",
+			"published": "Published",
+			"updated": "Updated",
+			"backToDashboard": "Back to Dashboard",
+			"edit": "Edit Article",
+			"delete": "Delete Article",
+			"confirmDelete": "Are you sure you want to delete this article? This action cannot be undone."
+		},
+		"create": {
+			"title": "Create Article",
+			"addPhoto": "Add a photo",
+			"photos": "Photos",
+			"addMore": "Add more",
+			"articleTitle": "Title",
+			"titlePlaceholder": "Enter article title",
+			"category": "Category",
+			"selectCategory": "Select a category",
+			"summary": "Summary",
+			"summaryPlaceholder": "Write a brief summary...",
+			"content": "Content",
+			"contentPlaceholder": "Write your article content...",
+			"publishArticle": "Publish Article",
+			"updateArticle": "Update Article",
+			"articleCreated": "Article published successfully!"
+		},
+		"header": {
+			"login": "Login",
+			"profile": "Profile"
+		},
+		"profile": {
+			"personalInfo": "Personal Information",
+			"edit": "Edit",
+			"displayName": "Display Name",
+			"job": "Job",
+			"memberSince": "Member Since",
+			"displayNamePlaceholder": "Enter your display name",
+			"saving": "Saving",
+			"save": "Save",
+			"cancel": "Cancel",
+			"logout": "Logout"
+		},
+		"messages": {
+			"loginRequired": "Please login to create articles",
+			"browsing": "Browse news without an account"
+		},
+		"search": {
+			"title": "Search",
+			"placeholder": "Search articles...",
+			"resultsFor": "Results for",
+			"searching": "Searching",
+			"result": "result",
+			"results": "results",
+			"noResults": "No Results",
+			"noResultsDesc": "Try adjusting your search terms or check back later for new articles."
+		},
+		"categories": {
+			"all": "All",
+			"general": "General",
+			"crime": "Crime",
+			"funny": "Funny",
+			"politics": "Politics",
+			"health": "Health"
+		}
 	},
 	"welcomeScreen": {
 		"welcomeLabel": "Welcome!",
@@ -89,7 +187,10 @@
 		"systemLabel": "System",
 		"ybuyLabel": "YBuy",
 		"darkchatLabel": "Dark Chat",
-		"promoHubLabel": "Promo Hub"
+		"promoHubLabel": "Promo Hub",
+		"lovrLabel": "Lovr",
+		"audixLabel": "Audix",
+		"newsLabel": "News"
 	},
 	"phone": {
 		"keypad": "Keypad",
@@ -164,7 +265,11 @@
 		"missedCall": "Missed call",
 		"missedVideoCall": "Missed video call",
 		"blockedLabel": "Blocked",
-		"unblockedLabel": "Unblocked"
+		"unblockedLabel": "Unblocked",
+		"loudspeakerOn": "Turn on loudspeaker",
+		"loudspeakerOff": "Turn off loudspeaker",
+		"muteLabel": "Mute microphone",
+		"unmuteLabel": "Unmute microphone"
 	},
 	"messages": {
 		"messagesTabTitle": "Messages",
@@ -453,7 +558,46 @@
 		"confirmDeletePhoto": "Are you sure you want to delete this photo?",
 		"emptyGallery": "No photos",
 		"galleryTitle": "Gallery",
-		"customUrl": "Custom URL"
+		"customUrl": "Custom URL",
+		"albums": "Albums",
+		"pictures": "Pictures",
+		"recent": "Recent",
+		"favourites": "Favourites",
+		"camera": "Camera",
+		"downloads": "Downloads",
+		"noPhotosInAlbum": "No photos in this album",
+		"createAlbum": "Create album",
+		"albumName": "Album name",
+		"cancel": "Cancel",
+		"create": "Create",
+		"moveToAlbum": "Move to Album",
+		"copyToAlbum": "Copy to Album",
+		"selectAlbumToMove": "Select an album to move this photo",
+		"selectAlbumToCopy": "Select an album to copy this photo",
+		"noCustomAlbums": "No custom albums available. Create an album first.",
+		"setAsWallpaper": "Set as wallpaper",
+		"moveToAlbumAction": "Move to album",
+		"copyToAlbumAction": "Copy to album",
+		"photoMovedSuccessfully": "Photo moved successfully",
+		"photoCopiedSuccessfully": "Photo copied successfully",
+		"failedToMovePhoto": "Failed to move photo",
+		"failedToCopyPhoto": "Failed to copy photo",
+		"albumCreatedSuccessfully": "Album \"{{name}}\" created successfully",
+		"failedToCreateAlbum": "Failed to create album",
+		"failedToCreateAlbumNetwork": "Failed to create album - network error",
+		"confirmDeleteAlbum": "Are you sure you want to delete \"{{name}}\"? All photos in this album will also be deleted.",
+		"albumDeletedSuccessfully": "Album deleted successfully. {{count}} {{photo}} removed.",
+		"photo": "photo",
+		"photos": "photos",
+		"failedToDeleteAlbum": "Failed to delete album",
+		"failedToDeleteAlbumNetwork": "Failed to delete album - network error",
+		"item": "item",
+		"items": "items",
+		"today": "Today",
+		"yesterday": "Yesterday",
+		"failedToLoadGalleryImages": "Failed to load gallery images",
+		"albumsTitle": "Albums",
+		"picturesTitle": "Pictures"
 	},
 	"notes": {
 		"notesTitle": "Notes",
@@ -650,7 +794,12 @@
 		"contactSavedLabel": "Contact saved",
 		"receiveNewContactShare": "wants to share a contact with you",
 		"scanningNearby": "Scanning nearby",
-		"shareToNearbyYOSDescription": "Make sure the recipient has Wind Share turned on in the quick panel and their screen is on."
+		"shareToNearbyYOSDescription": "Make sure the recipient has Wind Share turned on in the quick panel and their screen is on.",
+		"photoSavedLabel": "Photo saved",
+		"videoSavedLabel": "Video saved",
+		"videoSaveErrorLabel": "Video save error",
+		"photoSaveErrorLabel": "Photo save error",
+		"noteSavedLabel": "Note saved"
 	},
 	"instashots": {
 		"privateAccount": "This Account is private",
@@ -729,6 +878,8 @@
 		"notifFollowedYou": "started following you",
 		"postDeleted": "Post deleted",
 		"deletePostConfirm": "Are you sure you want to delete this post?",
+		"deleteCommentConfirm": "Are you sure you want to delete this comment?",
+		"commentDeleted": "Comment deleted",
 		"accountAlreadyExistsLabel": "An account with that username already exists!",
 		"invalidUsernameOrPasswordLabel": "Username or password is incorrect!",
 		"usernameTooLong": "Username is too long",
@@ -869,5 +1020,288 @@
 		"freeTag": "Free",
 		"confirmMessage": "Are you sure you want to message this user?",
 		"confirmCall": "Are you sure you want to call this user?"
+	},
+	"wallpapers": {
+		"appTitle": "Wallpapers",
+		"searchPlaceholder": "Search wallpapers...",
+		"categories": {
+			"featured": "Featured",
+			"nature": "Nature",
+			"architecture": "Architecture",
+			"abstract": "Abstract",
+			"cars": "Cars",
+			"minimal": "Minimal",
+			"space": "Space",
+			"city": "City",
+			"ocean": "Ocean",
+			"mountains": "Mountains"
+		},
+		"loading": "Loading wallpapers...",
+		"loadingMore": "Loading more wallpapers...",
+		"endMessage": "No more wallpapers to show",
+		"noWallpapers": "No wallpapers found",
+		"byAuthor": "by {{author}}",
+		"setAsWallpaper": "Set as Wallpaper",
+		"download": "Download",
+		"downloading": "Downloading \"{{description}}\"...",
+		"setWallpaper": "Set \"{{description}}\" as wallpaper",
+		"apiKeyMissing": "API Key Missing",
+		"apiKeyMissingMessage": "API key is not configured. Please contact an administrator to set up the API.",
+		"apiKeyInvalid": "Invalid API Key",
+		"apiKeyInvalidMessage": "Invalid API key. Please check your API key configuration in server.cfg",
+		"rateLimitExceeded": "Rate Limit Exceeded",
+		"rateLimitMessage": "Too many requests. Please try again in an hour.",
+		"fetchFailed": "Failed to Fetch",
+		"fetchFailedMessage": "Failed to fetch wallpapers",
+		"playerNotFound": "Player not found",
+		"setSuccessWithGallery": "Wallpaper set and saved to gallery",
+		"setSuccessNoGallery": "Wallpaper set successfully",
+		"setFailed": "Failed to set wallpaper",
+		"downloadSuccess": "Wallpaper saved to gallery",
+		"downloadFailed": "Failed to save wallpaper to gallery"
+	},
+	"audix": {
+		"appTitle": "Audix",
+		"uploadSound": "Upload Sound",
+		"searchPlaceholder": "Search ringtones by name...",
+		"categories": {
+			"ringtones": "Ringtones",
+			"notifications": "Notifications",
+			"myUploads": "My Uploads"
+		},
+		"loading": "Loading ringtones...",
+		"noRingtonesFound": "No ringtones found",
+		"noRingtonesDescription": "Be the first to upload a community ringtone!",
+		"upvotes": "upvotes",
+		"private": "Private",
+		"modal": {
+			"uploadTitle": "Upload New Sound",
+			"editTitle": "Edit Ringtone",
+			"displayNameLabel": "Display Name",
+			"displayNamePlaceholder": "Enter a name for your ringtone",
+			"audioUrlLabel": "Audio URL",
+			"audioUrlPlaceholder": "Paste link from Fivemanage, Fivemerr, Dropbox, etc.",
+			"categoryLabel": "Category",
+			"categoryRingtone": "Ringtone",
+			"categoryNotification": "Notification",
+			"privacyLabel": "Mark as private (only visible to you)",
+			"uploading": "Saving...",
+			"upload": "Upload",
+			"update": "Update"
+		},
+		"actions": {
+			"useAsRingtone": "Set as Ringtone",
+			"useAsAlert": "Set as Notification",
+			"addUpvote": "Like",
+			"removeUpvote": "Unlike",
+			"edit": "Edit",
+			"delete": "Delete"
+		},
+		"validation": {
+			"displayNameRequired": "Display name is required",
+			"urlRequired": "URL is required",
+			"invalidUrl": "Use Fivemanage, Fivemerr, Dropbox, or direct audio file URLs",
+			"uploadFailed": "Failed to save ringtone"
+		},
+		"confirmations": {
+			"setAsRingtone": "Set \"{{name}}\" as your ringtone?",
+			"setAsNotification": "Set \"{{name}}\" as your notification sound?",
+			"deleteRingtone": "Are you sure you want to delete \"{{name}}\"?"
+		},
+		"notifications": {
+			"upvoteAdded": "Upvoted successfully",
+			"upvoteRemoved": "Upvote removed",
+			"upvoteFailed": "Failed to upvote",
+			"ringtoneSetSuccess": "Ringtone set successfully!",
+			"notificationSetSuccess": "Notification sound set successfully!",
+			"ringtoneSetFailed": "Failed to set ringtone. Please try again.",
+			"notificationSetFailed": "Failed to set notification sound. Please try again.",
+			"ringtoneDeleted": "Ringtone deleted successfully!",
+			"deleteFailed": "Failed to delete ringtone. Please try again.",
+			"audioLoadFailed": "Failed to load audio",
+			"audioPlayFailed": "Failed to play audio"
+		},
+		"addUpvote": "Like this ringtone",
+		"removeUpvote": "Remove like",
+		"upvoting": "Processing...",
+		"upvoteCooldown": "Please wait before voting again",
+		"customSound": "Custom Sound"
+	},
+	"lovr": {
+		"loadingMatches": "Loading matches...",
+		"findingConnections": "Finding your connections",
+		"loadingConversations": "Loading conversations...",
+		"fetchingMessages": "Fetching your messages",
+		"navigation": {
+			"swipe": "Swipe",
+			"matches": "Matches",
+			"messages": "Messages"
+		},
+		"swipeScreen": {
+			"loadingProfiles": "Loading profiles...",
+			"findingPeopleForYou": "Finding people for you to meet",
+			"noMoreProfiles": "No more profiles",
+			"checkBackLater": "Check back later for new people!",
+			"refreshing": "Refreshing...",
+			"refresh": "Refresh",
+			"unknown": "Unknown"
+		},
+		"profile": {
+			"photos": "Photos",
+			"addMore": "Add More",
+			"addProfilePhotos": "Add Profile Photos",
+			"mainPhotoInfo": "Your main profile photo. Drag to reorder.",
+			"photosSelectedInfo": "{{count}}/6 photos selected. First photo is your main profile photo. Drag to reorder.",
+			"displayName": "Display Name",
+			"age": "Age",
+			"gender": "Gender",
+			"interestedIn": "Interested In",
+			"bio": "Bio",
+			"enterName": "Enter your name",
+			"enterAge": "Enter your age",
+			"selectGender": "Select gender...",
+			"selectPreference": "Select preference...",
+			"tellAboutYourself": "Tell people about yourself...",
+			"saving": "Saving...",
+			"saveProfile": "Save Profile",
+			"logout": "Logout"
+		},
+		"genderOptions": {
+			"male": "Male",
+			"female": "Female",
+			"other": "Other"
+		},
+		"interestOptions": {
+			"male": "Men",
+			"female": "Women",
+			"both": "Everyone"
+		},
+		"matches": {
+			"message": "Message",
+			"sayHello": "Say hello!",
+			"noMatches": "No matches yet",
+			"startSwiping": "Start swiping to find your matches!"
+		},
+		"messages": {
+			"noConversations": "No conversations yet",
+			"startMatching": "Start matching to begin conversations!"
+		},
+		"confirmation": {
+			"logoutConfirm": "Are you sure you want to logout of Lovr?"
+		},
+		"auth": {
+			"welcomeBack": "Welcome Back",
+			"joinLovr": "Join Lovr",
+			"username": "Username",
+			"displayName": "Display Name",
+			"age": "Age",
+			"iAm": "I am...",
+			"interestedIn": "Interested in...",
+			"password": "Password",
+			"signIn": "Sign In",
+			"signUp": "Sign Up",
+			"createAccount": "Create Account",
+			"signInInstead": "Sign In Instead",
+			"ageNotice": "You must be 18+ to use Lovr",
+			"or": "or",
+			"errors": {
+				"registerFailed": "Username already exists or registration failed",
+				"loginFailed": "Invalid username or password",
+				"usernameTooLong": "Username too long (max 20 characters)",
+				"displayNameTooLong": "Display name too long (max 30 characters)",
+				"passwordTooShort": "Password must be at least 6 characters",
+				"ageTooYoung": "You must be at least 18 years old",
+				"invalidGender": "Please select a valid gender",
+				"invalidInterestedIn": "Please select a valid preference",
+				"generalError": "An error occurred"
+			}
+		},
+		"conversation": {
+			"messagePlaceholder": "Type a message..."
+		},
+		"match": {
+			"title": "It's a Match!",
+			"subtitle": "You and {{displayName}} liked each other",
+			"subtitleFallback": "You and someone liked each other",
+			"you": "You",
+			"match": "Match",
+			"keepSwiping": "Keep Swiping",
+			"sendMessage": "Send Message"
+		},
+		"profileLabels": {
+			"yourProfile": "Your Profile",
+			"profile": "Profile"
+		},
+		"profileDetail": {
+			"about": "About {{name}}",
+			"lastSeen": "Last seen",
+			"sendMessage": "Send Message",
+			"verified": "✓ Verified"
+		},
+		"notifications": {
+			"profileUpdated": "Profile Updated",
+			"profileSaveSuccess": "Your profile has been saved successfully!",
+			"profileSaveFailed": "Failed to save profile. Please try again."
+		}
+	},
+	"banking": {
+		"title": "Banking",
+		"accounts": "Accounts",
+		"transferTab": "Transfer",
+		"accountDetails": "Account Details",
+		"balance": "Balance",
+		"iban": "IBAN",
+		"loading": "Loading banking data...",
+		"dependencyError": "Banking Service Unavailable",
+		"dependencyErrorMessage": "Banking resource not found or incompatible version. Please ensure tgg-banking v1.1.0+ is running.",
+		"accountTypes": {
+			"personal": "Personal",
+			"shared": "Shared",
+			"business": "Business"
+		},
+		"noAccounts": "No accounts found",
+		"noAccountsDescription": "Contact your bank to open an account",
+		"refreshSuccess": "Accounts refreshed successfully",
+		"noTransactions": "No transactions found",
+		"loadingMore": "Loading more...",
+		"noMoreTransactions": "No more transactions",
+		"noDescription": "No description",
+		"transactions": {
+			"deposit": "Deposit",
+			"withdraw": "Withdrawal",
+			"incoming": "Incoming Transfer",
+			"outgoing": "Outgoing Transfer",
+			"unknown": "Transaction"
+		},
+		"transfer": {
+			"fromAccount": "From Account",
+			"recipientIban": "Recipient IBAN",
+			"amount": "Amount",
+			"description": "Description (Optional)",
+			"selectAccount": "Select an account",
+			"enterIban": "Enter IBAN",
+			"enterAmount": "Enter amount",
+			"enterDescription": "Enter description",
+			"summary": "Transfer Summary",
+			"from": "From",
+			"to": "To",
+			"ibanPrefix": "IBAN",
+			"sendMoney": "Send Money",
+			"processing": "Processing...",
+			"success": "Transfer completed successfully",
+			"completed": "Transfer Completed",
+			"failed": "Transfer Failed",
+			"error": "Transfer failed",
+			"networkError": "Network error occurred",
+			"newTransfer": "New Transfer",
+			"errors": {
+				"selectFromAccount": "Please select an account to transfer from",
+				"enterIban": "Please enter the recipient IBAN",
+				"sameAccount": "Cannot transfer to the same account",
+				"enterAmount": "Please enter an amount",
+				"invalidAmount": "Please enter a valid amount",
+				"insufficientFunds": "Insufficient funds"
+			}
+		}
 	}
 }

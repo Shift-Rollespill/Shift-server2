@@ -1,7 +1,7 @@
 {
 	"metadata": {
 		"INFO": "Esto no se usa en el teléfono.",
-		"VERSION": "1.0.21"
+		"VERSION": "1.0.3"
 	},
 	"general": {
 		"saveLabel": "Guardar",
@@ -53,7 +53,11 @@
 		"deviceUnavailable": "Dispositivo no disponible",
 		"tryAgainIn": "intente de nuevo en ",
 		"close": "Cerrar",
-		"clear": "Borrar"
+		"clear": "Borrar",
+		"deletedMessage": "Mensaje eliminado",
+		"lowBatteryLabel": "Batería baja",
+		"batteryRemainingLabel": "{{batteryLevel}}% de batería restante",
+		"confirmDeleteApp": "¿Estás seguro de que quieres eliminar {{appName}}?"
 	},
 	"welcomeScreen": {
 		"welcomeLabel": "¡Bienvenido!",
@@ -88,7 +92,10 @@
 		"systemLabel": "Sistema",
 		"ybuyLabel": "YBuy",
 		"darkchatLabel": "Dark Chat",
-		"promoHubLabel": "Promo Hub"
+		"promoHubLabel": "Promo Hub",
+		"audixLabel": "Audix",
+		"lovrLabel": "Lovr",
+		"newsLabel": "Noticias"
 	},
 	"phone": {
 		"keypad": "Teclado",
@@ -163,7 +170,11 @@
 		"missedCall": "Llamada perdida",
 		"missedVideoCall": "Videollamada perdida",
 		"blockedLabel": "Bloqueado",
-		"unblockedLabel": "Desbloqueado"
+		"unblockedLabel": "Desbloqueado",
+		"loudspeakerOff": "Desactivar altavoz",
+		"loudspeakerOn": "Activar altavoz",
+		"muteLabel": "Silenciar micrófono",
+		"unmuteLabel": "Activar micrófono"
 	},
 	"messages": {
 		"messagesTabTitle": "Mensajes",
@@ -183,7 +194,10 @@
 		"leftGroupLabel": "Has dejado el grupo",
 		"leaveGroup": "Dejar el grupo",
 		"confirmLeaveGroup": "¿Estás seguro de que quieres dejar este grupo?",
-		"numberAlreadyExist": "Este número ya existe en el grupo"
+		"numberAlreadyExist": "Este número ya existe en el grupo",
+		"deleteMessagePrompt": "¿Estás seguro de que quieres eliminar este mensaje?",
+		"messageDeleteFailed": "Error al eliminar el mensaje",
+		"messageDeleted": "Mensaje eliminado"
 	},
 	"settings": {
 		"settingsTabTitle": "Configuración",
@@ -449,7 +463,46 @@
 		"confirmDeletePhoto": "¿Seguro que deseas eliminar esta foto?",
 		"emptyGallery": "No hay fotos",
 		"galleryTitle": "Galería",
-		"customUrl": "URL personalizada"
+		"customUrl": "URL personalizada",
+		"albums": "Álbumes",
+		"pictures": "Imágenes",
+		"recent": "Reciente",
+		"favourites": "Favoritos",
+		"camera": "Cámara",
+		"downloads": "Descargas",
+		"noPhotosInAlbum": "No hay fotos en este álbum",
+		"createAlbum": "Crear álbum",
+		"albumName": "Nombre del álbum",
+		"cancel": "Cancelar",
+		"create": "Crear",
+		"moveToAlbum": "Mover a álbum",
+		"copyToAlbum": "Copiar a álbum",
+		"selectAlbumToMove": "Selecciona un álbum para mover esta foto",
+		"selectAlbumToCopy": "Selecciona un álbum para copiar esta foto",
+		"noCustomAlbums": "No hay álbumes personalizados disponibles. Crea un álbum primero.",
+		"setAsWallpaper": "Establecer como fondo de pantalla",
+		"moveToAlbumAction": "Mover a álbum",
+		"copyToAlbumAction": "Copiar a álbum",
+		"photoMovedSuccessfully": "Foto movida exitosamente",
+		"photoCopiedSuccessfully": "Foto copiada exitosamente",
+		"failedToMovePhoto": "Error al mover la foto",
+		"failedToCopyPhoto": "Error al copiar la foto",
+		"albumCreatedSuccessfully": "Álbum \"{{name}}\" creado exitosamente",
+		"failedToCreateAlbum": "Error al crear el álbum",
+		"failedToCreateAlbumNetwork": "Error al crear el álbum - error de red",
+		"confirmDeleteAlbum": "¿Estás seguro de que quieres eliminar \"{{name}}\"? Todas las fotos en este álbum también serán eliminadas.",
+		"albumDeletedSuccessfully": "Álbum eliminado exitosamente. {{count}} {{photo}} removida.",
+		"photo": "foto",
+		"photos": "fotos",
+		"failedToDeleteAlbum": "Error al eliminar el álbum",
+		"failedToDeleteAlbumNetwork": "Error al eliminar el álbum - error de red",
+		"item": "elemento",
+		"items": "elementos",
+		"today": "Hoy",
+		"yesterday": "Ayer",
+		"failedToLoadGalleryImages": "Error al cargar imágenes de la galería",
+		"albumsTitle": "Álbumes",
+		"picturesTitle": "Imágenes"
 	},
 	"notes": {
 		"notesTitle": "Notas",
@@ -646,7 +699,12 @@
 		"contactSavedLabel": "Contacto guardado",
 		"receiveNewContactShare": "quiere compartir un contacto contigo",
 		"scanningNearby": "Escaneando cercanos",
-		"shareToNearbyYOSDescription": "Asegúrate de que el destinatario tenga Wind Share activado en el panel rápido y que su pantalla esté encendida."
+		"shareToNearbyYOSDescription": "Asegúrate de que el destinatario tenga Wind Share activado en el panel rápido y que su pantalla esté encendida.",
+		"photoSaveErrorLabel": "Error al guardar foto",
+		"photoSavedLabel": "Foto guardada",
+		"videoSaveErrorLabel": "Error al guardar video",
+		"videoSavedLabel": "Video guardado",
+		"noteSavedLabel": "Nota guardada"
 	},
 	"instashots": {
 		"privateAccount": "Esta cuenta es privada",
@@ -725,6 +783,8 @@
 		"notifFollowedYou": "empezó a seguirte ahora",
 		"postDeleted": "Publicación eliminada",
 		"deletePostConfirm": "¿Estás seguro de que quieres eliminar esta publicación?",
+		"deleteCommentConfirm": "¿Estás seguro de que quieres eliminar este comentario?",
+		"commentDeleted": "Comentario eliminado",
 		"accountAlreadyExistsLabel": "¡Ya existe una cuenta con ese nombre de usuario!",
 		"invalidUsernameOrPasswordLabel": "¡El nombre de usuario o la contraseña son incorrectos!",
 		"usernameTooLong": "El nombre de usuario es demasiado largo",
@@ -839,7 +899,9 @@
 		"kickLabel": "Expulsar",
 		"removeMemberSuccess": "Miembro eliminado",
 		"emptyChannelMembers": "No hay miembros en este canal",
-		"youAreKicked": "Has sido expulsado"
+		"youAreKicked": "Has sido expulsado",
+		"message": "Mensaje directo",
+		"privateMessage": "Mensaje anónimo"
 	},
 	"promoHub": {
 		"advertisements": "Anuncios",
@@ -863,5 +925,383 @@
 		"freeTag": "Gratis",
 		"confirmMessage": "¿Estás seguro de que deseas enviar un mensaje a este usuario?",
 		"confirmCall": "¿Estás seguro de que deseas llamar a este usuario?"
+	},
+	"wallpapers": {
+		"appTitle": "Fondos de Pantalla",
+		"searchPlaceholder": "Buscar fondos de pantalla...",
+		"categories": {
+			"featured": "Destacados",
+			"nature": "Naturaleza",
+			"architecture": "Arquitectura",
+			"abstract": "Abstracto",
+			"cars": "Coches",
+			"minimal": "Minimalista",
+			"space": "Espacio",
+			"city": "Ciudad",
+			"ocean": "Océano",
+			"mountains": "Montañas"
+		},
+		"loading": "Cargando fondos de pantalla...",
+		"loadingMore": "Cargando más fondos de pantalla...",
+		"endMessage": "No hay más fondos de pantalla para mostrar",
+		"noWallpapers": "No se encontraron fondos de pantalla",
+		"byAuthor": "por {{author}}",
+		"setAsWallpaper": "Establecer como Fondo",
+		"download": "Descargar",
+		"downloading": "Descargando \"{{description}}\"...",
+		"setWallpaper": "Establecer \"{{description}}\" como fondo de pantalla",
+		"apiKeyMissing": "Clave API Faltante",
+		"apiKeyMissingMessage": "La clave API no está configurada. Contacte a un administrador para configurar la clave API en server/apiKeys.lua",
+		"rateLimitExceeded": "Límite de Velocidad Excedido",
+		"rateLimitMessage": "Demasiadas solicitudes. Inténtelo de nuevo en una hora.",
+		"fetchFailed": "Error al Obtener",
+		"fetchFailedMessage": "Error al obtener fondos de pantalla",
+		"playerNotFound": "Jugador no encontrado",
+		"setSuccessWithGallery": "Fondo de pantalla establecido y guardado en la galería",
+		"setSuccessNoGallery": "Fondo de pantalla establecido correctamente",
+		"setFailed": "Error al establecer fondo de pantalla",
+		"downloadSuccess": "Fondo de pantalla guardado en la galería",
+		"downloadFailed": "Error al guardar fondo de pantalla en la galería",
+		"apiKeyInvalid": "Clave API Inválida",
+		"apiKeyInvalidMessage": "Clave API inválida. Por favor, verifica la configuración de tu clave API en server.cfg"
+	},
+	"audix": {
+		"actions": {
+			"addUpvote": "Me gusta",
+			"delete": "Eliminar",
+			"edit": "Editar",
+			"removeUpvote": "Quitar me gusta",
+			"useAsAlert": "Establecer como notificación",
+			"useAsRingtone": "Establecer como tono de llamada"
+		},
+		"addUpvote": "Me gusta este tono de llamada",
+		"appTitle": "Audix",
+		"categories": {
+			"myUploads": "Mis subidas",
+			"notifications": "Notificaciones",
+			"ringtones": "Tonos de llamada"
+		},
+		"confirmations": {
+			"deleteRingtone": "¿Estás seguro de que quieres eliminar \"{{name}}\"?",
+			"setAsNotification": "¿Establecer \"{{name}}\" como tu sonido de notificación?",
+			"setAsRingtone": "¿Establecer \"{{name}}\" como tu tono de llamada?"
+		},
+		"customSound": "Sonido personalizado",
+		"loading": "Cargando tonos de llamada...",
+		"modal": {
+			"audioUrlLabel": "URL de audio",
+			"audioUrlPlaceholder": "Pega el enlace de Fivemanage, Fivemerr, Dropbox, etc.",
+			"categoryLabel": "Categoría",
+			"categoryNotification": "Notificación",
+			"categoryRingtone": "Tono de llamada",
+			"displayNameLabel": "Nombre para mostrar",
+			"displayNamePlaceholder": "Ingresa un nombre para tu tono de llamada",
+			"editTitle": "Editar tono de llamada",
+			"privacyLabel": "Marcar como privado (solo visible para ti)",
+			"update": "Actualizar",
+			"upload": "Subir",
+			"uploadTitle": "Subir nuevo sonido",
+			"uploading": "Guardando..."
+		},
+		"noRingtonesDescription": "¡Sé el primero en subir un tono de llamada comunitario!",
+		"noRingtonesFound": "No se encontraron tonos de llamada",
+		"notifications": {
+			"audioLoadFailed": "Error al cargar el audio",
+			"audioPlayFailed": "Error al reproducir el audio",
+			"deleteFailed": "Error al eliminar el tono de llamada. Inténtalo de nuevo.",
+			"notificationSetFailed": "Error al establecer el sonido de notificación. Inténtalo de nuevo.",
+			"notificationSetSuccess": "¡Sonido de notificación establecido con éxito!",
+			"ringtoneDeleted": "¡Tono de llamada eliminado con éxito!",
+			"ringtoneSetFailed": "Error al establecer el tono de llamada. Inténtalo de nuevo.",
+			"ringtoneSetSuccess": "¡Tono de llamada establecido con éxito!",
+			"upvoteAdded": "Me gusta agregado",
+			"upvoteFailed": "Error al dar me gusta",
+			"upvoteRemoved": "Me gusta eliminado"
+		},
+		"private": "Privado",
+		"removeUpvote": "Quitar me gusta",
+		"searchPlaceholder": "Buscar tonos de llamada por nombre...",
+		"uploadSound": "Subir sonido",
+		"upvoteCooldown": "Por favor espera antes de votar de nuevo",
+		"upvotes": "me gusta",
+		"upvoting": "Procesando...",
+		"validation": {
+			"displayNameRequired": "El nombre para mostrar es requerido",
+			"invalidUrl": "Usa Fivemanage, Fivemerr, Dropbox, o URLs directas de archivos de audio",
+			"uploadFailed": "Error al guardar el tono de llamada",
+			"urlRequired": "La URL es requerida"
+		}
+	},
+	"banking": {
+		"accountDetails": "Detalles de la cuenta",
+		"accountTypes": {
+			"business": "Empresa",
+			"personal": "Personal",
+			"shared": "Compartida"
+		},
+		"accounts": "Cuentas",
+		"balance": "Saldo",
+		"dependencyError": "Servicio bancario no disponible",
+		"dependencyErrorMessage": "Recurso bancario no encontrado o versión incompatible. Asegúrese de que tgg-banking v1.1.0+ esté ejecutándose.",
+		"iban": "IBAN",
+		"loading": "Cargando datos bancarios...",
+		"loadingMore": "Cargando más...",
+		"noAccounts": "No se encontraron cuentas",
+		"noAccountsDescription": "Contacta a tu banco para abrir una cuenta",
+		"noDescription": "Sin descripción",
+		"noMoreTransactions": "No hay más transacciones",
+		"noTransactions": "No se encontraron transacciones",
+		"refreshSuccess": "Cuentas actualizadas exitosamente",
+		"title": "Banca",
+		"transactions": {
+			"deposit": "Depósito",
+			"incoming": "Transferencia entrante",
+			"outgoing": "Transferencia saliente",
+			"unknown": "Transacción",
+			"withdraw": "Retiro"
+		},
+		"transfer": {
+			"amount": "Cantidad",
+			"completed": "Transferencia completada",
+			"description": "Descripción (opcional)",
+			"enterAmount": "Ingresar cantidad",
+			"enterDescription": "Ingresar descripción",
+			"enterIban": "Ingresar IBAN",
+			"error": "Transferencia fallida",
+			"errors": {
+				"enterAmount": "Por favor ingresa una cantidad",
+				"enterIban": "Por favor ingresa el IBAN del destinatario",
+				"insufficientFunds": "Fondos insuficientes",
+				"invalidAmount": "Por favor ingresa una cantidad válida",
+				"sameAccount": "No se puede transferir a la misma cuenta",
+				"selectFromAccount": "Por favor selecciona una cuenta de la cual transferir"
+			},
+			"failed": "Transferencia fallida",
+			"from": "De",
+			"fromAccount": "De la cuenta",
+			"ibanPrefix": "IBAN",
+			"networkError": "Ocurrió un error de red",
+			"newTransfer": "Nueva transferencia",
+			"processing": "Procesando...",
+			"recipientIban": "IBAN del destinatario",
+			"selectAccount": "Seleccionar una cuenta",
+			"sendMoney": "Enviar dinero",
+			"success": "Transferencia completada exitosamente",
+			"summary": "Resumen de transferencia",
+			"to": "Para"
+		},
+		"transferTab": "Transferencia"
+	},
+	"lovr": {
+		"auth": {
+			"age": "Edad",
+			"ageNotice": "Debes ser mayor de 18 años para usar Lovr",
+			"createAccount": "Crear cuenta",
+			"displayName": "Nombre para mostrar",
+			"errors": {
+				"ageTooYoung": "Debes tener al menos 18 años",
+				"displayNameTooLong": "Nombre para mostrar demasiado largo (máx. 30 caracteres)",
+				"generalError": "Ocurrió un error",
+				"invalidGender": "Por favor selecciona un género válido",
+				"invalidInterestedIn": "Por favor selecciona una preferencia válida",
+				"loginFailed": "Nombre de usuario o contraseña inválidos",
+				"passwordTooShort": "La contraseña debe tener al menos 6 caracteres",
+				"registerFailed": "El nombre de usuario ya existe o el registro falló",
+				"usernameTooLong": "Nombre de usuario demasiado largo (máx. 20 caracteres)"
+			},
+			"iAm": "Soy...",
+			"interestedIn": "Interesado en...",
+			"joinLovr": "Únete a Lovr",
+			"or": "o",
+			"password": "Contraseña",
+			"signIn": "Iniciar sesión",
+			"signInInstead": "Iniciar sesión en su lugar",
+			"signUp": "Registrarse",
+			"username": "Nombre de usuario",
+			"welcomeBack": "Bienvenido de vuelta"
+		},
+		"confirmation": {
+			"logoutConfirm": "¿Estás seguro de que quieres cerrar sesión de Lovr?"
+		},
+		"conversation": {
+			"messagePlaceholder": "Escribe un mensaje..."
+		},
+		"fetchingMessages": "Obteniendo tus mensajes",
+		"findingConnections": "Encontrando tus conexiones",
+		"genderOptions": {
+			"female": "Mujer",
+			"male": "Hombre",
+			"other": "Otro"
+		},
+		"interestOptions": {
+			"both": "Todos",
+			"female": "Mujeres",
+			"male": "Hombres"
+		},
+		"loadingConversations": "Cargando conversaciones...",
+		"loadingMatches": "Cargando matches...",
+		"match": {
+			"keepSwiping": "Seguir deslizando",
+			"match": "Match",
+			"sendMessage": "Enviar mensaje",
+			"subtitle": "Tú y {{displayName}} se gustaron",
+			"subtitleFallback": "Tú y alguien se gustaron",
+			"title": "¡Es un match!",
+			"you": "Tú"
+		},
+		"matches": {
+			"message": "Mensaje",
+			"noMatches": "Aún no hay matches",
+			"sayHello": "¡Di hola!",
+			"startSwiping": "¡Empieza a deslizar para encontrar tus matches!"
+		},
+		"messages": {
+			"noConversations": "Aún no hay conversaciones",
+			"startMatching": "¡Empieza a hacer match para comenzar conversaciones!"
+		},
+		"navigation": {
+			"matches": "Matches",
+			"messages": "Mensajes",
+			"swipe": "Deslizar"
+		},
+		"notifications": {
+			"profileSaveFailed": "Error al guardar el perfil. Inténtalo de nuevo.",
+			"profileSaveSuccess": "¡Tu perfil ha sido guardado exitosamente!",
+			"profileUpdated": "Perfil actualizado"
+		},
+		"profile": {
+			"addMore": "Agregar más",
+			"addProfilePhotos": "Agregar fotos de perfil",
+			"age": "Edad",
+			"bio": "Biografía",
+			"displayName": "Nombre para mostrar",
+			"enterAge": "Ingresa tu edad",
+			"enterName": "Ingresa tu nombre",
+			"gender": "Género",
+			"interestedIn": "Interesado en",
+			"logout": "Cerrar sesión",
+			"mainPhotoInfo": "Tu foto principal de perfil. Arrastra para reordenar.",
+			"photos": "Fotos",
+			"photosSelectedInfo": "{{count}}/6 fotos seleccionadas. La primera foto es tu foto principal de perfil. Arrastra para reordenar.",
+			"saveProfile": "Guardar perfil",
+			"saving": "Guardando...",
+			"selectGender": "Seleccionar género...",
+			"selectPreference": "Seleccionar preferencia...",
+			"tellAboutYourself": "Cuéntale a la gente sobre ti..."
+		},
+		"profileLabels": {
+			"profile": "Perfil",
+			"yourProfile": "Tu perfil"
+		},
+		"profileDetail": {
+			"about": "Acerca de {{name}}",
+			"lastSeen": "Última vez visto",
+			"sendMessage": "Enviar mensaje",
+			"verified": "✓ Verificado"
+		},
+		"swipeScreen": {
+			"checkBackLater": "¡Vuelve más tarde para nuevas personas!",
+			"findingPeopleForYou": "Encontrando personas para que conozcas",
+			"loadingProfiles": "Cargando perfiles...",
+			"noMoreProfiles": "No hay más perfiles",
+			"refresh": "Actualizar",
+			"refreshing": "Actualizando...",
+			"unknown": "Desconocido"
+		}
+	},
+	"news": {
+		"auth": {
+			"welcomeBack": "Bienvenido de vuelta",
+			"joinNews": "Únete a Weazel News",
+			"username": "Nombre de usuario",
+			"displayName": "Nombre a mostrar",
+			"email": "Correo electrónico",
+			"password": "Contraseña",
+			"signIn": "Iniciar sesión",
+			"signUp": "Registrarse",
+			"or": "o",
+			"createAccount": "Crear cuenta",
+			"signInInstead": "Iniciar sesión en su lugar",
+			"errors": {
+				"registerFailed": "El nombre de usuario ya existe o el registro falló",
+				"loginFailed": "Nombre de usuario o contraseña inválidos",
+				"usernameTooLong": "Nombre de usuario demasiado largo (máx. 20 caracteres)",
+				"displayNameTooLong": "Nombre a mostrar demasiado largo (máx. 30 caracteres)",
+				"passwordTooShort": "La contraseña debe tener al menos 6 caracteres",
+				"generalError": "Ocurrió un error"
+			}
+		},
+		"dashboard": {
+			"loading": "Cargando artículos",
+			"loadingMore": "Cargando más artículos",
+			"noArticles": "No se encontraron artículos",
+			"noArticlesDesc": "¡Sé el primero en publicar noticias de última hora!",
+			"createArticle": "Crear artículo"
+		},
+		"articleDetails": {
+			"title": "Artículo",
+			"views": "visualizaciones",
+			"published": "Publicado",
+			"updated": "Actualizado",
+			"backToDashboard": "Volver al panel",
+			"edit": "Editar artículo",
+			"delete": "Eliminar artículo",
+			"confirmDelete": "¿Estás seguro de que quieres eliminar este artículo? Esta acción no se puede deshacer."
+		},
+		"create": {
+			"title": "Crear artículo",
+			"addPhoto": "Agregar una foto",
+			"photos": "Fotos",
+			"addMore": "Agregar más",
+			"articleTitle": "Título",
+			"titlePlaceholder": "Ingresa el título del artículo",
+			"category": "Categoría",
+			"selectCategory": "Selecciona una categoría",
+			"summary": "Resumen",
+			"summaryPlaceholder": "Escribe un breve resumen...",
+			"content": "Contenido",
+			"contentPlaceholder": "Escribe el contenido de tu artículo...",
+			"publishArticle": "Publicar artículo",
+			"updateArticle": "Actualizar artículo",
+			"articleCreated": "¡Artículo publicado con éxito!"
+		},
+		"header": {
+			"login": "Iniciar sesión",
+			"profile": "Perfil"
+		},
+		"profile": {
+			"personalInfo": "Información personal",
+			"edit": "Editar",
+			"displayName": "Nombre a mostrar",
+			"job": "Trabajo",
+			"memberSince": "Miembro desde",
+			"displayNamePlaceholder": "Ingresa tu nombre a mostrar",
+			"saving": "Guardando",
+			"save": "Guardar",
+			"cancel": "Cancelar",
+			"logout": "Cerrar sesión"
+		},
+		"messages": {
+			"loginRequired": "Por favor inicia sesión para crear artículos",
+			"browsing": "Navegar noticias sin una cuenta"
+		},
+		"search": {
+			"title": "Buscar",
+			"placeholder": "Buscar artículos...",
+			"resultsFor": "Resultados para",
+			"searching": "Buscando",
+			"result": "resultado",
+			"results": "resultados",
+			"noResults": "Sin resultados",
+			"noResultsDesc": "Intenta ajustar tus términos de búsqueda o vuelve más tarde para nuevos artículos."
+		},
+		"categories": {
+			"all": "Todos",
+			"general": "General",
+			"crime": "Crimen",
+			"funny": "Divertido",
+			"politics": "Política",
+			"health": "Salud"
+		}
 	}
 }

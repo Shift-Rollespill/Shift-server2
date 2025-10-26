@@ -14,6 +14,8 @@
 --     tier: 2,
 -- },
 RegisterNUICallback('home:get', function(_, cb)
+    if Config.Housing == 'auto' then cb(nil) return end
+
     local properties = lib.callback.await('yseries:server:home:get', false)
     properties = MapHomes(properties)
 

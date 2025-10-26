@@ -1,7 +1,7 @@
 {
 	"metadata": {
 		"INFO": "Dit wordt niet gebruikt in de telefoon.",
-		"VERSION": "1.0.21"
+		"VERSION": "1.0.3"
 	},
 	"general": {
 		"saveLabel": "Opslaan",
@@ -53,7 +53,11 @@
 		"deviceUnavailable": "Apparaat niet beschikbaar",
 		"tryAgainIn": "probeer het opnieuw in ",
 		"close": "Sluiten",
-		"clear": "Wissen"
+		"clear": "Wissen",
+		"deletedMessage": "Verwijderd bericht",
+		"lowBatteryLabel": "Batterij laag",
+		"batteryRemainingLabel": "{{batteryLevel}}% batterij resterend",
+		"confirmDeleteApp": "Weet je zeker dat je {{appName}} wilt verwijderen?"
 	},
 	"welcomeScreen": {
 		"welcomeLabel": "Welkom!",
@@ -88,7 +92,10 @@
 		"systemLabel": "Systeem",
 		"ybuyLabel": "YBuy",
 		"darkchatLabel": "Dark Chat",
-		"promoHubLabel": "Promo Hub"
+		"promoHubLabel": "Promo Hub",
+		"audixLabel": "Audix",
+		"lovrLabel": "Lovr",
+		"newsLabel": "Nieuws"
 	},
 	"phone": {
 		"keypad": "Toetsenbord",
@@ -163,7 +170,11 @@
 		"missedCall": "Gemiste oproep",
 		"missedVideoCall": "Gemiste video-oproep",
 		"blockedLabel": "Geblokkeerd",
-		"unblockedLabel": "Deblokkeerd"
+		"unblockedLabel": "Deblokkeerd",
+		"loudspeakerOff": "Luidspreker uitschakelen",
+		"loudspeakerOn": "Luidspreker inschakelen",
+		"muteLabel": "Microfoon dempen",
+		"unmuteLabel": "Microfoon inschakelen"
 	},
 	"messages": {
 		"messagesTabTitle": "Berichten",
@@ -183,7 +194,10 @@
 		"leftGroupLabel": "Je hebt de groep verlaten",
 		"leaveGroup": "Groep verlaten",
 		"confirmLeaveGroup": "Weet je zeker dat je deze groep wilt verlaten?",
-		"numberAlreadyExist": "Dit nummer bestaat al in de groep"
+		"numberAlreadyExist": "Dit nummer bestaat al in de groep",
+		"deleteMessagePrompt": "Weet je zeker dat je dit bericht wilt verwijderen?",
+		"messageDeleteFailed": "Verwijderen van bericht mislukt",
+		"messageDeleted": "Bericht verwijderd"
 	},
 	"settings": {
 		"settingsTabTitle": "Instellingen",
@@ -449,7 +463,46 @@
 		"confirmDeletePhoto": "Weet je zeker dat je deze foto wilt verwijderen?",
 		"emptyGallery": "Geen foto's",
 		"galleryTitle": "Galerij",
-		"customUrl": "Custom URL"
+		"customUrl": "Aangepaste URL",
+		"albums": "Albums",
+		"pictures": "Afbeeldingen",
+		"recent": "Recent",
+		"favourites": "Favorieten",
+		"camera": "Camera",
+		"downloads": "Downloads",
+		"noPhotosInAlbum": "Geen foto's in dit album",
+		"createAlbum": "Album maken",
+		"albumName": "Albumnaam",
+		"cancel": "Annuleren",
+		"create": "Maken",
+		"moveToAlbum": "Verplaats naar album",
+		"copyToAlbum": "Kopieer naar album",
+		"selectAlbumToMove": "Selecteer een album om deze foto naar te verplaatsen",
+		"selectAlbumToCopy": "Selecteer een album om deze foto naar te kopiëren",
+		"noCustomAlbums": "Geen aangepaste albums beschikbaar. Maak eerst een album aan.",
+		"setAsWallpaper": "Instellen als achtergrond",
+		"moveToAlbumAction": "Verplaats naar album",
+		"copyToAlbumAction": "Kopieer naar album",
+		"photoMovedSuccessfully": "Foto succesvol verplaatst",
+		"photoCopiedSuccessfully": "Foto succesvol gekopieerd",
+		"failedToMovePhoto": "Foto verplaatsen mislukt",
+		"failedToCopyPhoto": "Foto kopiëren mislukt",
+		"albumCreatedSuccessfully": "Album \"{{name}}\" succesvol aangemaakt",
+		"failedToCreateAlbum": "Album aanmaken mislukt",
+		"failedToCreateAlbumNetwork": "Album aanmaken mislukt - netwerkfout",
+		"confirmDeleteAlbum": "Weet je zeker dat je \"{{name}}\" wilt verwijderen? Alle foto's in dit album worden ook verwijderd.",
+		"albumDeletedSuccessfully": "Album succesvol verwijderd. {{count}} {{photo}} verwijderd.",
+		"photo": "foto",
+		"photos": "foto's",
+		"failedToDeleteAlbum": "Album verwijderen mislukt",
+		"failedToDeleteAlbumNetwork": "Album verwijderen mislukt - netwerkfout",
+		"item": "item",
+		"items": "items",
+		"today": "Vandaag",
+		"yesterday": "Gisteren",
+		"failedToLoadGalleryImages": "Galerij-afbeeldingen laden mislukt",
+		"albumsTitle": "Albums",
+		"picturesTitle": "Afbeeldingen"
 	},
 	"notes": {
 		"notesTitle": "Notitie",
@@ -646,7 +699,12 @@
 		"contactSavedLabel": "Kopieer link",
 		"receiveNewContactShare": "wil een contact met u delen",
 		"scanningNearby": "Scannen in de buurt",
-		"shareToNearbyYOSDescription": "Zorg ervoor dat de ontvanger Wind Share heeft ingeschakeld in het snelmenu en dat hun scherm aan staat."
+		"shareToNearbyYOSDescription": "Zorg ervoor dat de ontvanger Wind Share heeft ingeschakeld in het snelmenu en dat hun scherm aan staat.",
+		"photoSaveErrorLabel": "Foto opslaan mislukt",
+		"photoSavedLabel": "Foto opgeslagen",
+		"videoSaveErrorLabel": "Video opslaan mislukt",
+		"videoSavedLabel": "Video opgeslagen",
+		"noteSavedLabel": "Notitie opgeslagen"
 	},
 	"instashots": {
 		"privateAccount": "Dit account is privé",
@@ -725,6 +783,8 @@
 		"notifFollowedYou": "begon je te volgen",
 		"postDeleted": "Bericht verwijderd",
 		"deletePostConfirm": "Weet u zeker dat u dit bericht wilt verwijderen?",
+		"deleteCommentConfirm": "Weet u zeker dat u deze reactie wilt verwijderen?",
+		"commentDeleted": "Reactie verwijderd",
 		"accountAlreadyExistsLabel": "Er bestaat al een account met die gebruikersnaam!",
 		"invalidUsernameOrPasswordLabel": "Gebruikersnaam of wachtwoord is incorrect!",
 		"usernameTooLong": "Gebruikersnaam is te lang",
@@ -839,7 +899,9 @@
 		"kickLabel": "Schoppen",
 		"removeMemberSuccess": "Lid verwijderd",
 		"emptyChannelMembers": "Geen leden in dit kanaal",
-		"youAreKicked": "Je bent verwijderd"
+		"youAreKicked": "Je bent verwijderd",
+		"message": "Direct bericht",
+		"privateMessage": "Anoniem bericht"
 	},
 	"promoHub": {
 		"advertisements": "Advertenties",
@@ -863,5 +925,383 @@
 		"freeTag": "Gratis",
 		"confirmMessage": "Weet je zeker dat je dit bericht naar deze gebruiker wilt sturen?",
 		"confirmCall": "Weet je zeker dat je deze gebruiker wilt bellen?"
+	},
+	"wallpapers": {
+		"appTitle": "Achtergronden",
+		"searchPlaceholder": "Zoek achtergronden...",
+		"categories": {
+			"featured": "Uitgelicht",
+			"nature": "Natuur",
+			"architecture": "Architectuur",
+			"abstract": "Abstract",
+			"cars": "Auto's",
+			"minimal": "Minimaal",
+			"space": "Ruimte",
+			"city": "Stad",
+			"ocean": "Oceaan",
+			"mountains": "Bergen"
+		},
+		"loading": "Achtergronden laden...",
+		"loadingMore": "Meer achtergronden laden...",
+		"endMessage": "Geen achtergronden meer om te tonen",
+		"noWallpapers": "Geen achtergronden gevonden",
+		"byAuthor": "door {{author}}",
+		"setAsWallpaper": "Instellen als Achtergrond",
+		"download": "Download",
+		"downloading": "\"{{description}}\" downloaden...",
+		"setWallpaper": "\"{{description}}\" instellen als achtergrond",
+		"apiKeyMissing": "API-sleutel Ontbreekt",
+		"apiKeyMissingMessage": "Pixabay API-sleutel is niet geconfigureerd. Neem contact op met een beheerder om de API-sleutel in server/apiKeys.lua te configureren",
+		"rateLimitExceeded": "Snelheidslimiet Overschreden",
+		"rateLimitMessage": "Te veel verzoeken naar Pixabay. Probeer het over een uur opnieuw.",
+		"fetchFailed": "Ophalen Mislukt",
+		"fetchFailedMessage": "Kon geen achtergronden ophalen van Pixabay",
+		"playerNotFound": "Speler niet gevonden",
+		"setSuccessWithGallery": "Achtergrond ingesteld en opgeslagen in galerij",
+		"setSuccessNoGallery": "Achtergrond succesvol ingesteld",
+		"setFailed": "Kon achtergrond niet instellen",
+		"downloadSuccess": "Achtergrond opgeslagen in galerij",
+		"downloadFailed": "Kon achtergrond niet opslaan in galerij",
+		"apiKeyInvalid": "Ongeldige API-sleutel",
+		"apiKeyInvalidMessage": "Ongeldige API-sleutel. Controleer uw API-sleutel configuratie in server.cfg"
+	},
+	"audix": {
+		"actions": {
+			"addUpvote": "Vind ik leuk",
+			"delete": "Verwijderen",
+			"edit": "Bewerken",
+			"removeUpvote": "Vind ik niet meer leuk",
+			"useAsAlert": "Instellen als melding",
+			"useAsRingtone": "Instellen als beltoon"
+		},
+		"addUpvote": "Vind deze beltoon leuk",
+		"appTitle": "Audix",
+		"categories": {
+			"myUploads": "Mijn uploads",
+			"notifications": "Meldingen",
+			"ringtones": "Beltonen"
+		},
+		"confirmations": {
+			"deleteRingtone": "Weet je zeker dat je de beltoon \"{{name}}\" wilt verwijderen?",
+			"setAsNotification": "\"{{name}}\" instellen als meldingsgeluid?",
+			"setAsRingtone": "\"{{name}}\" instellen als beltoon?"
+		},
+		"customSound": "Aangepast geluid",
+		"loading": "Beltonen laden...",
+		"modal": {
+			"audioUrlLabel": "Audio URL",
+			"audioUrlPlaceholder": "Plak link van Fivemanage, Fivemerr, Dropbox, etc.",
+			"categoryLabel": "Categorie",
+			"categoryNotification": "Melding",
+			"categoryRingtone": "Beltoon",
+			"displayNameLabel": "Weergavenaam",
+			"displayNamePlaceholder": "Voer een naam in voor je beltoon",
+			"editTitle": "Beltoon bewerken",
+			"privacyLabel": "Markeren als privé (alleen zichtbaar voor jou)",
+			"update": "Bijwerken",
+			"upload": "Uploaden",
+			"uploadTitle": "Nieuw geluid uploaden",
+			"uploading": "Opslaan..."
+		},
+		"noRingtonesDescription": "Wees de eerste om een community beltoon te uploaden!",
+		"noRingtonesFound": "Geen beltonen gevonden",
+		"notifications": {
+			"audioLoadFailed": "Audio laden mislukt",
+			"audioPlayFailed": "Audio afspelen mislukt",
+			"deleteFailed": "Beltoon verwijderen mislukt. Probeer het opnieuw.",
+			"notificationSetFailed": "Meldingsgeluid instellen mislukt. Probeer het opnieuw.",
+			"notificationSetSuccess": "Meldingsgeluid succesvol ingesteld!",
+			"ringtoneDeleted": "Beltoon succesvol verwijderd!",
+			"ringtoneSetFailed": "Beltoon instellen mislukt. Probeer het opnieuw.",
+			"ringtoneSetSuccess": "Beltoon succesvol ingesteld!",
+			"upvoteAdded": "Vind ik leuk succesvol toegevoegd",
+			"upvoteFailed": "Vind ik leuk toevoegen mislukt",
+			"upvoteRemoved": "Vind ik leuk verwijderd"
+		},
+		"private": "Privé",
+		"removeUpvote": "Vind ik niet meer leuk",
+		"searchPlaceholder": "Zoek beltonen op naam...",
+		"uploadSound": "Geluid uploaden",
+		"upvoteCooldown": "Wacht even voordat je opnieuw stemt",
+		"upvotes": "vind ik leuk",
+		"upvoting": "Verwerken...",
+		"validation": {
+			"displayNameRequired": "Weergavenaam is vereist",
+			"invalidUrl": "Gebruik Fivemanage, Fivemerr, Dropbox of directe audio bestand URL's",
+			"uploadFailed": "Beltoon opslaan mislukt",
+			"urlRequired": "URL is vereist"
+		}
+	},
+	"banking": {
+		"accountDetails": "Accountdetails",
+		"accountTypes": {
+			"business": "Zakelijk",
+			"personal": "Persoonlijk",
+			"shared": "Gedeeld"
+		},
+		"accounts": "Accounts",
+		"balance": "Saldo",
+		"dependencyError": "Bankservice niet beschikbaar",
+		"dependencyErrorMessage": "Bankresource niet gevonden of incompatibele versie. Zorg ervoor dat tgg-banking v1.1.0+ draait.",
+		"iban": "IBAN",
+		"loading": "Bankgegevens laden...",
+		"loadingMore": "Meer laden...",
+		"noAccounts": "Geen accounts gevonden",
+		"noAccountsDescription": "Neem contact op met je bank om een account te openen",
+		"noDescription": "Geen beschrijving",
+		"noMoreTransactions": "Geen transacties meer",
+		"noTransactions": "Geen transacties gevonden",
+		"refreshSuccess": "Accounts succesvol vernieuwd",
+		"title": "Bank",
+		"transactions": {
+			"deposit": "Storting",
+			"incoming": "Inkomende overschrijving",
+			"outgoing": "Uitgaande overschrijving",
+			"unknown": "Transactie",
+			"withdraw": "Opname"
+		},
+		"transfer": {
+			"amount": "Bedrag",
+			"completed": "Overschrijving voltooid",
+			"description": "Beschrijving (optioneel)",
+			"enterAmount": "Voer bedrag in",
+			"enterDescription": "Voer beschrijving in",
+			"enterIban": "Voer IBAN in",
+			"error": "Overschrijving mislukt",
+			"errors": {
+				"enterAmount": "Voer een bedrag in",
+				"enterIban": "Voer de IBAN van de ontvanger in",
+				"insufficientFunds": "Onvoldoende saldo",
+				"invalidAmount": "Voer een geldig bedrag in",
+				"sameAccount": "Je kunt niet naar hetzelfde account overschrijven",
+				"selectFromAccount": "Selecteer een account om van over te schrijven"
+			},
+			"failed": "Overschrijving mislukt",
+			"from": "Van",
+			"fromAccount": "Bronaccount",
+			"ibanPrefix": "IBAN",
+			"networkError": "Er is een netwerkfout opgetreden",
+			"newTransfer": "Nieuwe overschrijving",
+			"processing": "Verwerken...",
+			"recipientIban": "IBAN ontvanger",
+			"selectAccount": "Selecteer account",
+			"sendMoney": "Geld verzenden",
+			"success": "Overschrijving succesvol voltooid",
+			"summary": "Overschrijving samenvatting",
+			"to": "Naar"
+		},
+		"transferTab": "Overschrijving"
+	},
+	"lovr": {
+		"auth": {
+			"age": "Leeftijd",
+			"ageNotice": "Je moet minimaal 18 jaar oud zijn om Lovr te gebruiken",
+			"createAccount": "Account aanmaken",
+			"displayName": "Weergavenaam",
+			"errors": {
+				"ageTooYoung": "Je moet minimaal 18 jaar oud zijn",
+				"displayNameTooLong": "Weergavenaam is te lang (max 30 tekens)",
+				"generalError": "Er is een fout opgetreden",
+				"invalidGender": "Selecteer een geldig geslacht",
+				"invalidInterestedIn": "Selecteer een geldige voorkeur",
+				"loginFailed": "Ongeldige gebruikersnaam of wachtwoord",
+				"passwordTooShort": "Wachtwoord moet minimaal 6 tekens bevatten",
+				"registerFailed": "Gebruikersnaam bestaat al of registratie mislukt",
+				"usernameTooLong": "Gebruikersnaam is te lang (max 20 tekens)"
+			},
+			"iAm": "Ik ben...",
+			"interestedIn": "Geïnteresseerd in...",
+			"joinLovr": "Doe mee met Lovr",
+			"or": "of",
+			"password": "Wachtwoord",
+			"signIn": "Inloggen",
+			"signInInstead": "In plaats daarvan inloggen",
+			"signUp": "Aanmelden",
+			"username": "Gebruikersnaam",
+			"welcomeBack": "Welkom terug"
+		},
+		"confirmation": {
+			"logoutConfirm": "Weet je zeker dat je uit Lovr wilt loggen?"
+		},
+		"conversation": {
+			"messagePlaceholder": "Typ een bericht..."
+		},
+		"fetchingMessages": "Berichten ophalen",
+		"findingConnections": "Verbindingen zoeken",
+		"genderOptions": {
+			"female": "Vrouw",
+			"male": "Man",
+			"other": "Anders"
+		},
+		"interestOptions": {
+			"both": "Iedereen",
+			"female": "Vrouwen",
+			"male": "Mannen"
+		},
+		"loadingConversations": "Gesprekken laden...",
+		"loadingMatches": "Matches laden...",
+		"match": {
+			"keepSwiping": "Blijf swipen",
+			"match": "Match",
+			"sendMessage": "Bericht verzenden",
+			"subtitle": "Jij en {{displayName}} vonden elkaar leuk",
+			"subtitleFallback": "Jij en iemand vonden elkaar leuk",
+			"title": "Het is een match!",
+			"you": "Jij"
+		},
+		"matches": {
+			"message": "Bericht",
+			"noMatches": "Nog geen matches",
+			"sayHello": "Zeg hallo!",
+			"startSwiping": "Begin met swipen om je matches te vinden!"
+		},
+		"messages": {
+			"noConversations": "Nog geen gesprekken",
+			"startMatching": "Begin met matchen om gesprekken te starten!"
+		},
+		"navigation": {
+			"matches": "Matches",
+			"messages": "Berichten",
+			"swipe": "Swipe"
+		},
+		"notifications": {
+			"profileSaveFailed": "Profiel opslaan mislukt. Probeer het opnieuw.",
+			"profileSaveSuccess": "Je profiel is succesvol opgeslagen!",
+			"profileUpdated": "Profiel bijgewerkt"
+		},
+		"profile": {
+			"addMore": "Meer toevoegen",
+			"addProfilePhotos": "Profielfoto's toevoegen",
+			"age": "Leeftijd",
+			"bio": "Bio",
+			"displayName": "Weergavenaam",
+			"enterAge": "Voer je leeftijd in",
+			"enterName": "Voer je naam in",
+			"gender": "Geslacht",
+			"interestedIn": "Geïnteresseerd in",
+			"logout": "Uitloggen",
+			"mainPhotoInfo": "Je hoofdprofielfoto. Sleep om te herordenen.",
+			"photos": "Foto's",
+			"photosSelectedInfo": "{{count}}/6 foto's geselecteerd. De eerste foto is je hoofdprofielfoto. Sleep om te herordenen.",
+			"saveProfile": "Profiel opslaan",
+			"saving": "Opslaan...",
+			"selectGender": "Selecteer geslacht...",
+			"selectPreference": "Selecteer voorkeur...",
+			"tellAboutYourself": "Vertel over jezelf..."
+		},
+		"profileLabels": {
+			"profile": "Profiel",
+			"yourProfile": "Je profiel"
+		},
+		"profileDetail": {
+			"about": "Over {{name}}",
+			"lastSeen": "Laatst gezien",
+			"sendMessage": "Bericht sturen",
+			"verified": "✓ Geverifieerd"
+		},
+		"swipeScreen": {
+			"checkBackLater": "Kom later terug voor nieuwe mensen!",
+			"findingPeopleForYou": "Mensen voor je zoeken",
+			"loadingProfiles": "Profielen laden...",
+			"noMoreProfiles": "Geen profielen meer",
+			"refresh": "Vernieuwen",
+			"refreshing": "Vernieuwen...",
+			"unknown": "Onbekend"
+		}
+	},
+	"news": {
+		"auth": {
+			"welcomeBack": "Welkom terug",
+			"joinNews": "Doe mee met Weazel News",
+			"username": "Gebruikersnaam",
+			"displayName": "Weergavenaam",
+			"email": "E-mail",
+			"password": "Wachtwoord",
+			"signIn": "Inloggen",
+			"signUp": "Aanmelden",
+			"or": "of",
+			"createAccount": "Account aanmaken",
+			"signInInstead": "In plaats daarvan inloggen",
+			"errors": {
+				"registerFailed": "Gebruikersnaam bestaat al of registratie mislukt",
+				"loginFailed": "Ongeldige gebruikersnaam of wachtwoord",
+				"usernameTooLong": "Gebruikersnaam te lang (max 20 tekens)",
+				"displayNameTooLong": "Weergavenaam te lang (max 30 tekens)",
+				"passwordTooShort": "Wachtwoord moet minimaal 6 tekens zijn",
+				"generalError": "Er is een fout opgetreden"
+			}
+		},
+		"dashboard": {
+			"loading": "Artikelen laden",
+			"loadingMore": "Meer artikelen laden",
+			"noArticles": "Geen artikelen gevonden",
+			"noArticlesDesc": "Wees de eerste om breaking news te publiceren!",
+			"createArticle": "Artikel maken"
+		},
+		"articleDetails": {
+			"title": "Artikel",
+			"views": "weergaven",
+			"published": "Gepubliceerd",
+			"updated": "Bijgewerkt",
+			"backToDashboard": "Terug naar dashboard",
+			"edit": "Artikel bewerken",
+			"delete": "Artikel verwijderen",
+			"confirmDelete": "Weet je zeker dat je dit artikel wilt verwijderen? Deze actie kan niet ongedaan worden gemaakt."
+		},
+		"create": {
+			"title": "Artikel maken",
+			"addPhoto": "Foto toevoegen",
+			"photos": "Foto's",
+			"addMore": "Meer toevoegen",
+			"articleTitle": "Titel",
+			"titlePlaceholder": "Voer artikel titel in",
+			"category": "Categorie",
+			"selectCategory": "Selecteer een categorie",
+			"summary": "Samenvatting",
+			"summaryPlaceholder": "Schrijf een korte samenvatting...",
+			"content": "Inhoud",
+			"contentPlaceholder": "Schrijf je artikel inhoud...",
+			"publishArticle": "Artikel publiceren",
+			"updateArticle": "Artikel bijwerken",
+			"articleCreated": "Artikel succesvol gepubliceerd!"
+		},
+		"header": {
+			"login": "Inloggen",
+			"profile": "Profiel"
+		},
+		"profile": {
+			"personalInfo": "Persoonlijke informatie",
+			"edit": "Bewerken",
+			"displayName": "Weergavenaam",
+			"job": "Werk",
+			"memberSince": "Lid sinds",
+			"displayNamePlaceholder": "Voer je weergavenaam in",
+			"saving": "Opslaan",
+			"save": "Opslaan",
+			"cancel": "Annuleren",
+			"logout": "Uitloggen"
+		},
+		"messages": {
+			"loginRequired": "Log in om artikelen te maken",
+			"browsing": "Blader door nieuws zonder account"
+		},
+		"search": {
+			"title": "Zoeken",
+			"placeholder": "Zoek artikelen...",
+			"resultsFor": "Resultaten voor",
+			"searching": "Zoeken",
+			"result": "resultaat",
+			"results": "resultaten",
+			"noResults": "Geen resultaten",
+			"noResultsDesc": "Probeer je zoektermen aan te passen of kom later terug voor nieuwe artikelen."
+		},
+		"categories": {
+			"all": "Alle",
+			"general": "Algemeen",
+			"crime": "Misdaad",
+			"funny": "Grappig",
+			"politics": "Politiek",
+			"health": "Gezondheid"
+		}
 	}
 }

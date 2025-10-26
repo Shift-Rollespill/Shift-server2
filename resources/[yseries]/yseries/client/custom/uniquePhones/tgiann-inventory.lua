@@ -1,3 +1,8 @@
+----
+-- NOTICE: This inventory integration is provided as-is.
+-- TeamsGG does not provide official support for this integration.
+----
+
 CreateThread(function()
     if Config.Item.Inventory ~= "tgiann-inventory" then return end
 
@@ -58,51 +63,70 @@ CreateThread(function()
     end
 
     -- If unique phones are not enabled or not required, do not execute the rest of the code.
-    if not Config.Item.UniquePhones or not Config.Item.Require then return end
-
-    function HasImeiIdentifier(imei)
-        for _, itemName in ipairs(Config.UseableItems) do
-            local phones = getItemsByName(itemName) -- Retrieve items by each name in the useable items list.
-            for i = 1, #phones do
-                local phone = phones[i]
-                if phone and phone.info and phone.info.imei == imei then
-                    return true -- Return true if any phone matches the IMEI.
+    if Config.Item.UniquePhones and Config.Item.Require then
+        function HasImeiIdentifier(imei)
+            for _, itemName in ipairs(Config.UseableItems) do
+                local phones = getItemsByName(itemName) -- Retrieve items by each name in the useable items list.
+                for i = 1, #phones do
+                    local phone = phones[i]
+                    if phone and phone.info and phone.info.imei == imei then
+                        return true -- Return true if any phone matches the IMEI.
+                    end
                 end
             end
+
+            return false -- Return false if no matching IMEI is found.
         end
 
-        return false -- Return false if no matching IMEI is found.
-    end
-
-    function GetImeiFromItem(item)
-        return item?.info?.imei
-    end
-
-    RegisterNetEvent("yseries:use-phone-item", function(phoneItem)
-        local active = SetupPhone(phoneItem)
-
-        if active then
-            ToggleOpen(true)
+        function GetImeiFromItem(item)
+            return item?.info?.imei
         end
-    end)
 
-    RegisterNetEvent('tgiann-inventory:addedItem', function() -- CR: Waiting on tgiann to provide such an event.
-        debugPrint('Phone item added')
-    end)
+        RegisterNetEvent("yseries:use-phone-item", function(phoneItem)
+            local active = SetupPhone(phoneItem)
 
-    RegisterNetEvent('tgiann-inventory:dropItem', function() -- CR: Waiting on tgiann to provide such an event.
-        Wait(500)
-
-        if Config.Item.UniquePhones and CurrentPhoneImei and not HasImeiIdentifier(CurrentPhoneImei) then
-            local _phoneImei = CurrentPhoneImei
-
-            RemovePrimaryPhone(PlayerData.identifier, CurrentPhoneImei)
-
-            if not HasPrimaryPhone then
-                debugPrint('Removed primary phone item with imei: ' .. _phoneImei)
-            else
-                debugPrint('Could not remove primary phone item with imei: ' .. _phoneImei)
+            if active then
+                ToggleOpen(true)
             end
+        end)
+
+        RegisterNetEvent('tgiann-inventory:addedItem', function() -- CR: Waiting on tgiann to provide such an event.
+            debugPrint('Phone item added')
+        end)
+
+        RegisterNetEvent('tgiann-inventory:dropItem', function() -- CR: Waiting on tgiann to provide such an event.
+            Wait(500)
+
+            if Config.Item.UniquePhones and CurrentPhoneImei and not HasImeiIdentifier(CurrentPhoneImei) then
+                local _phoneImei = CurrentPhoneImei
+
+                RemovePrimaryPhone(PlayerData.identifier, CurrentPhoneImei)
+
+                if not HasPrimaryPhone then
+                    debugPrint('Removed primary phone item with imei: ' .. _phoneImei)
+                else
+                    debugPrint('Could not remove primary phone item with imei: ' .. _phoneImei)
+                end
+            end
+        end)
+    end
+
+    -- Charging System Integration
+    if Config.Battery?.Enabled and Config.Battery.VehicleCharging?.Enabled then
+        -- Check if player has USB cable
+        function HasUSBCable()
+            local items = getItemsByName(Config.Battery.VehicleCharging?.RequiredItem or "usb_cable")
+            return items and #items > 0
         end
-    end)
+
+        -- Register USB cable usage event for automatic vehicle charging
+        RegisterNetEvent('yseries:useUSBCable', function(itemData)
+            if exports['yseries'].StartVehicleCharging then
+                local result = exports['yseries'].StartVehicleCharging()
+                debugPrint("StartVehicleCharging result:", result)
+            else
+                debugPrint("ERROR: StartVehicleCharging export not found")
+            end
+        end)
+    end
 end)

@@ -28,6 +28,8 @@ end)
 --     }
 -- ]
 RegisterNUICallback('garage:get-vehicles', function(_, cb)
+    if Config.Garages == 'auto' then cb(nil) return end
+
     local vehicles = lib.callback.await('yseries:server:garage:get-vehicles')
 
     vehicles = MapVehiclesData(vehicles)
@@ -36,26 +38,40 @@ RegisterNUICallback('garage:get-vehicles', function(_, cb)
 end)
 
 ---Function to find a spawn point for the vehicle.
-local function FindSpawnLocation(minDist)
+local function findSpawnLocation(minDist)
     if not minDist then
         minDist = 150
     end
 
     local playerCoords = GetEntityCoords(PlayerPedId())
     local nth = 0
+    local maxAttempts = 50 -- Prevent infinite loops
 
     local success, position, heading
     repeat
         nth += 1
         success, position, heading = GetNthClosestVehicleNodeWithHeading(playerCoords.x, playerCoords.y, playerCoords.z,
             nth, 0, 0, 0)
-    until #(playerCoords - position) > minDist or success == false
+
+        -- For close spawning, ensure we're within reasonable range (5-15m)
+        if minDist <= 15 and success then
+            local distance = #(playerCoords - position)
+            if distance >= minDist and distance <= 15.0 then
+                break
+            end
+        end
+    until (minDist > 15 and #(playerCoords - position) > minDist) or success == false or nth > maxAttempts
 
     return position, heading
 end
 
 local function giveVehicleKeys(plate, vehicleEntity)
-    if not DoesEntityExist(vehicleEntity) then return false end
+    if not DoesEntityExist(vehicleEntity) then
+        debugPrint("Vehicle entity does not exist when trying to give keys")
+        return false
+    end
+
+    debugPrint("Giving vehicle keys - Plate: " .. plate .. ", VehicleKeys system: " .. (Config.Valet.VehicleKeys or "none"))
 
     if Config.Valet.VehicleKeys == "qb-vehiclekeys" or Config.Valet.VehicleKeys == "qbx_vehiclekeys" then
         TriggerEvent("vehiclekeys:client:SetOwner", plate)
@@ -80,11 +96,23 @@ local function giveVehicleKeys(plate, vehicleEntity)
         exports["Renewed-Vehiclekeys"]:addKey(plate)
     else
         -- Implement your own vehicle keys system here.
+        debugPrint("No vehicle keys system configured or unsupported system: " .. (Config.Valet.VehicleKeys or "none"))
+        return false
     end
+
+    return true
 end
 
-local function DeliverVehicle(plate, cb)
-    local location, heading = FindSpawnLocation(75)
+local function deliverVehicle(plate, cb)
+    local spawnDistance = Config.Valet.DriveToPlayer and 35 or 5 -- 5-15m for direct spawn, 50m+ for valet driving
+    local location, heading = findSpawnLocation(spawnDistance)
+
+    -- If close spawn failed and we're trying to spawn directly, try a slightly larger distance
+    if not location and not Config.Valet.DriveToPlayer then
+        debugPrint("Close spawn failed, trying slightly further away...")
+        location, heading = findSpawnLocation(45)
+    end
+
     if not location then
         debugPrint("No suitable location found to spawn the vehicle.")
         cb(false)
@@ -105,6 +133,12 @@ local function DeliverVehicle(plate, cb)
     end
 
     local vehicle = CreateFrameworkVehicle(vehicleData, location)
+    if not vehicle or not DoesEntityExist(vehicle) then
+        debugPrint("Failed to create vehicle entity")
+        cb(false)
+        return
+    end
+
     SetEntityHeading(vehicle, heading - 180)
 
     SetVehicleNeedsToBeHotwired(vehicle, false)
@@ -117,44 +151,69 @@ local function DeliverVehicle(plate, cb)
         TriggerServerEvent("jg-advancedgarages:server:register-vehicle-outside", plate, VehToNet(vehicle))
     end
 
-    local model = `S_M_Y_XMech_01`
-    while not HasModelLoaded(model) do
-        RequestModel(model)
-        Wait(500)
+    -- Wait a moment for the vehicle to be fully networked before giving keys
+    Wait(100)
+
+    local keySuccess = giveVehicleKeys(plate, vehicle)
+    debugPrint("Vehicle keys given successfully: " .. tostring(keySuccess))
+
+    -- Check if valet should drive to player or just spawn the vehicle
+    if Config.Valet.DriveToPlayer then
+        local model = `S_M_Y_XMech_01`
+        while not HasModelLoaded(model) do
+            RequestModel(model)
+            Wait(500)
+        end
+
+        local ped = CreatePedInsideVehicle(vehicle, 4, model, -1, true, false)
+        local playerCoords = GetEntityCoords(PlayerPedId())
+        TaskVehicleDriveToCoord(ped, vehicle, playerCoords.x, playerCoords.y, playerCoords.z, 50.0, 0, GetEntityModel(vehicle), 786603, 3.0, 1)
+        SetPedKeepTask(ped, true)
+        SetEntityAsMissionEntity(ped, true, true)
+        SetBlockingOfNonTemporaryEvents(ped, true)
+        SetPedCombatAttributes(ped, 17, true)
+        SetPedAlertness(ped, 0)
+
+        cb(true)
+
+        -- wait for the ped to arrive
+        local blip = AddBlipForEntity(vehicle)
+        SetBlipSprite(blip, 225)
+        SetBlipColour(blip, 5)
+
+        BeginTextCommandSetBlipName("STRING")
+        AddTextComponentSubstringPlayerName("Valet")
+        EndTextCommandSetBlipName(blip)
+
+        while #(GetEntityCoords(ped) - GetEntityCoords(PlayerPedId())) > 10.0 do
+            Wait(1000)
+        end
+
+        RemoveBlip(blip)
+
+        -- make the ped exit the vehicle, then wander in area, and set as no longer needed
+        TaskLeaveVehicle(ped, vehicle, 0)
+        TaskWanderStandard(ped, 10.0, 10)
+        SetEntityAsNoLongerNeeded(ped)
+    else
+        cb(true)
+
+        -- Create a temporary blip to show vehicle location
+        local blip = AddBlipForEntity(vehicle)
+        SetBlipSprite(blip, 225)
+        SetBlipColour(blip, 3) -- Green color for spawned vehicle
+
+        BeginTextCommandSetBlipName("STRING")
+        AddTextComponentSubstringPlayerName("Your Vehicle")
+        EndTextCommandSetBlipName(blip)
+
+        -- Remove blip after 10 seconds
+        SetTimeout(30000, function()
+            RemoveBlip(blip)
+        end)
+
+        debugPrint("Vehicle spawned near player at coordinates: " .. tostring(location))
     end
-
-    local ped = CreatePedInsideVehicle(vehicle, 4, model, -1, true, false)
-    local playerCoords = GetEntityCoords(PlayerPedId())
-    TaskVehicleDriveToCoord(ped, vehicle, playerCoords.x, playerCoords.y, playerCoords.z, 50.0, 0, GetEntityModel(vehicle), 786603, 3.0, 1)
-    SetPedKeepTask(ped, true)
-    SetEntityAsMissionEntity(ped, true, true)
-    SetBlockingOfNonTemporaryEvents(ped, true)
-    SetPedCombatAttributes(ped, 17, true)
-    SetPedAlertness(ped, 0)
-
-    giveVehicleKeys(plate, vehicle)
-
-    cb(true)
-
-    -- wait for the ped to arrive
-    local blip = AddBlipForEntity(vehicle)
-    SetBlipSprite(blip, 225)
-    SetBlipColour(blip, 5)
-
-    BeginTextCommandSetBlipName("STRING")
-    AddTextComponentSubstringPlayerName("Valet")
-    EndTextCommandSetBlipName(blip)
-
-    while #(GetEntityCoords(ped) - GetEntityCoords(PlayerPedId())) > 10.0 do
-        Wait(1000)
-    end
-
-    RemoveBlip(blip)
-
-    -- make the ped exit the vehicle, then wander in area, and set as no longer needed
-    TaskLeaveVehicle(ped, vehicle, 0)
-    TaskWanderStandard(ped, 10.0, 10)
-    SetEntityAsNoLongerNeeded(ped)
 end
 
 RegisterNUICallback('garage:valet', function(plate, cb)
@@ -162,5 +221,5 @@ RegisterNUICallback('garage:valet', function(plate, cb)
         return
     end
 
-    DeliverVehicle(plate, cb)
+    deliverVehicle(plate, cb)
 end)

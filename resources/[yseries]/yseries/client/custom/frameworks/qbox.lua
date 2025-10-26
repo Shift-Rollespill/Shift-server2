@@ -52,6 +52,11 @@ CreateThread(function()
 
     RegisterNetEvent('QBCore:Client:OnJobUpdate', function(jobInfo)
         PlayerData.job = jobInfo
+
+        -- Re-evaluate custom apps for the new job
+        if exports.yseries then
+            exports.yseries:ReevaluateCustomAppsForJob()
+        end
     end)
 
     RegisterNetEvent('QBCore:Client:OnPlayerLoaded', function()
@@ -73,6 +78,7 @@ CreateThread(function()
 
         ToggleOpen(false)
         HasPrimaryPhone = false
+        CurrentPhoneImei = nil
 
         SendUIAction('main:reset-phone-ui')
     end)
@@ -242,7 +248,7 @@ CreateThread(function()
     end
 
     -- * Send a notification to a player.
-    function Notify(source, messageData)
-        lib.notify(source, messageData)
+    function Notify(messageData)
+        lib.notify(messageData)
     end
 end)

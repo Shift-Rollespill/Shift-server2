@@ -117,7 +117,7 @@ Config.Blips = {
         Sprite = 75,
         Color = 4,
         Scale = 0.7,
-        Name = "tatoveringssjappe",
+        Name = "Tatoveringssjappe",
     },
     ["surgeon"] = {
         Show = false,

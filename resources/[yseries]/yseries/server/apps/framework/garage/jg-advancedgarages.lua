@@ -110,9 +110,8 @@ CreateThread(function()
         return false
     end
 
-    function GetVehicle(plate)
-        local src = source
-        local citizenId = Framework.GetPlayerFromId(src)?.identifier
+    function GetVehicle(plate, source)
+        local playerId = Framework.GetPlayerFromId(source)?.identifier
         local vehicleData
 
         if Config.Framework == 'qb' or Config.Framework == 'qbox' then
@@ -121,7 +120,7 @@ CreateThread(function()
                 FROM player_vehicles
                 WHERE citizenid = @citizenid AND plate = @plate AND in_garage = 1
             ]], {
-                ['@citizenid'] = citizenId,
+                ['@citizenid'] = playerId,
                 ['@plate'] = plate
             })
         elseif Config.Framework == 'esx' then
@@ -130,7 +129,7 @@ CreateThread(function()
                 FROM owned_vehicles
                 WHERE owner = @owner AND plate = @plate AND in_garage = 1
             ]], {
-                ['@owner'] = citizenId,
+                ['@owner'] = playerId,
                 ['@plate'] = plate
             })
         end

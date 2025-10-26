@@ -54,6 +54,11 @@ CreateThread(function()
 
     RegisterNetEvent('QBCore:Client:OnJobUpdate', function(jobInfo)
         PlayerData.job = jobInfo
+
+        -- Re-evaluate custom apps for the new job
+        if exports.yseries then
+            exports.yseries:ReevaluateCustomAppsForJob()
+        end
     end)
 
     RegisterNetEvent('QBCore:Client:OnPlayerLoaded', function()
@@ -72,6 +77,7 @@ CreateThread(function()
 
         PlayerData.identifier = nil
         PlayerData.job = nil
+        CurrentPhoneImei = nil
 
         ToggleOpen(false)
         HasPrimaryPhone = false

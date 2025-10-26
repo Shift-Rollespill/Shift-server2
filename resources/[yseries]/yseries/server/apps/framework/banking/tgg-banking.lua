@@ -12,10 +12,9 @@ function RemoveAccountMoney(accountName, amount)
     return exports['tgg-banking']:RemoveSocietyMoney(accountName, amount)
 end
 
-function AddTransaction(sender, recipient, amount, description)
+function AddTransaction(sender, recipient, amount, description, transactionType)
     local toIban = exports['tgg-banking']:GetPersonalAccountByPlayerId(recipient).iban
     local fromIban = exports['tgg-banking']:GetPersonalAccountByPlayerId(sender).iban
-    local transactionType = 'withdraw'
 
     return exports['tgg-banking']:AddTransaction(toIban, fromIban, transactionType, amount, description, sender)
 end

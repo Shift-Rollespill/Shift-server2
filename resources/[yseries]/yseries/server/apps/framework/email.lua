@@ -141,9 +141,8 @@ local function sendEmail(email, toType, to)
     local insertId = insertEmailEntry(email)
     local received, recipientSource = sendEmailNotification(email, insertId)
 
-    if received then
-        TriggerClientEvent('yseries:client:mail:update-mails', recipientSource,
-            email)
+    if received and recipientSource then
+        TriggerClientEvent('yseries:client:mail:update-mails', recipientSource, email)
     end
 
     return insertId, received

@@ -67,9 +67,8 @@ CreateThread(function()
         return vehiclesList
     end
 
-    function GetVehicle(plate)
-        local src = source
-        local identifier = Framework.GetPlayerFromId(src)?.identifier
+    function GetVehicle(plate, source)
+        local playerId = Framework.GetPlayerFromId(source)?.identifier
         local vehicleData
 
         if Config.Framework == 'qb' or Config.Framework == 'qbox' then
@@ -78,7 +77,7 @@ CreateThread(function()
                 FROM `%s`
                 WHERE `%s` = ? AND plate = ? AND garage IS NOT NULL AND impound_data IS NULL
             ]]):format(database['column:vehicle'], database['table:owned_vehicles'], database['column:owner']), {
-                identifier, plate
+                playerId, plate
             })
         elseif Config.Framework == 'esx' then
             vehicleData = MySQL.query.await(([[
@@ -86,7 +85,7 @@ CreateThread(function()
                 FROM `%s`
                 WHERE `%s` = ? AND plate = ? AND garage IS NOT NULL AND impound_data IS NULL
             ]]):format(database['column:vehicle'], database['table:owned_vehicles'], database['column:owner']),
-                { identifier, plate }
+                { playerId, plate }
             )
         end
 

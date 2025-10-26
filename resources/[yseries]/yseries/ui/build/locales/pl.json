@@ -1,7 +1,7 @@
 {
 	"metadata": {
-		"INFO": "This is not used in the phone.",
-		"VERSION": "1.0.21"
+		"INFO": "To nie jest używane w telefonie.",
+		"VERSION": "1.0.3"
 	},
 	"general": {
 		"saveLabel": "Zapisz",
@@ -53,7 +53,11 @@
 		"deviceUnavailable": "Urządzenie niedostępne",
 		"tryAgainIn": "spróbuj ponownie za ",
 		"close": "Zamknij",
-		"clear": "Wyczyść"
+		"clear": "Wyczyść",
+		"lowBatteryLabel": "Słaba bateria",
+		"batteryRemainingLabel": "{{batteryLevel}}% baterii pozostało",
+		"deletedMessage": "Usunięta wiadomość",
+		"confirmDeleteApp": "Czy na pewno chcesz usunąć {{appName}}?"
 	},
 	"welcomeScreen": {
 		"welcomeLabel": "Dzień dobry!",
@@ -88,7 +92,10 @@
 		"systemLabel": "System",
 		"ybuyLabel": "YBuy",
 		"darkchatLabel": "Dark Chat",
-		"promoHubLabel": "Promo Hub"
+		"promoHubLabel": "Promo Hub",
+		"audixLabel": "Audix",
+		"lovrLabel": "Lovr",
+		"newsLabel": "Wiadomości"
 	},
 	"phone": {
 		"keypad": "Klawiatura",
@@ -163,7 +170,11 @@
 		"missedCall": "Nieodebrane połączenie",
 		"missedVideoCall": "Nieodebrane połączenie wideo",
 		"blockedLabel": "Zablokowany",
-		"unblockedLabel": "Odblokowany"
+		"unblockedLabel": "Odblokowany",
+		"loudspeakerOff": "Wyłącz głośnik",
+		"loudspeakerOn": "Włącz głośnik",
+		"muteLabel": "Wycisz mikrofon",
+		"unmuteLabel": "Włącz mikrofon"
 	},
 	"messages": {
 		"messagesTabTitle": "Wiadomości",
@@ -183,7 +194,10 @@
 		"leftGroupLabel": "Opuszczono grupę",
 		"leaveGroup": "Opuść grupę",
 		"confirmLeaveGroup": "Czy na pewno chcesz opuścić tę grupę?",
-		"numberAlreadyExist": "Ten numer już istnieje w grupie"
+		"numberAlreadyExist": "Ten numer już istnieje w grupie",
+		"deleteMessagePrompt": "Czy na pewno chcesz usunąć tę wiadomość?",
+		"messageDeleteFailed": "Nie udało się usunąć wiadomości",
+		"messageDeleted": "Wiadomość usunięta"
 	},
 	"settings": {
 		"settingsTabTitle": "Ustawienia",
@@ -449,7 +463,46 @@
 		"confirmDeletePhoto": "Czy na pewno chcesz usunąć to zdjęcie?",
 		"emptyGallery": "Brak zdjęć.",
 		"galleryTitle": "Galeria",
-		"customUrl": "Własny URL zdjęcia"
+		"customUrl": "Własny URL zdjęcia",
+		"albums": "Albumy",
+		"pictures": "Zdjęcia",
+		"recent": "Ostatnie",
+		"favourites": "Ulubione",
+		"camera": "Aparat",
+		"downloads": "Pobrane",
+		"noPhotosInAlbum": "Brak zdjęć w tym albumie",
+		"createAlbum": "Utwórz album",
+		"albumName": "Nazwa albumu",
+		"cancel": "Anuluj",
+		"create": "Utwórz",
+		"moveToAlbum": "Przenieś do albumu",
+		"copyToAlbum": "Skopiuj do albumu",
+		"selectAlbumToMove": "Wybierz album, do którego chcesz przenieść to zdjęcie",
+		"selectAlbumToCopy": "Wybierz album, do którego chcesz skopiować to zdjęcie",
+		"noCustomAlbums": "Brak dostępnych albumów niestandardowych. Najpierw utwórz album.",
+		"setAsWallpaper": "Ustaw jako tapetę",
+		"moveToAlbumAction": "Przenieś do albumu",
+		"copyToAlbumAction": "Skopiuj do albumu",
+		"photoMovedSuccessfully": "Zdjęcie zostało pomyślnie przeniesione",
+		"photoCopiedSuccessfully": "Zdjęcie zostało pomyślnie skopiowane",
+		"failedToMovePhoto": "Nie udało się przenieść zdjęcia",
+		"failedToCopyPhoto": "Nie udało się skopiować zdjęcia",
+		"albumCreatedSuccessfully": "Album \"{{name}}\" został pomyślnie utworzony",
+		"failedToCreateAlbum": "Nie udało się utworzyć albumu",
+		"failedToCreateAlbumNetwork": "Nie udało się utworzyć albumu - błąd sieci",
+		"confirmDeleteAlbum": "Czy na pewno chcesz usunąć \"{{name}}\"? Wszystkie zdjęcia w tym albumie również zostaną usunięte.",
+		"albumDeletedSuccessfully": "Album został pomyślnie usunięty. {{count}} {{photo}} zostało usunięte.",
+		"photo": "zdjęcie",
+		"photos": "zdjęć",
+		"failedToDeleteAlbum": "Nie udało się usunąć albumu",
+		"failedToDeleteAlbumNetwork": "Nie udało się usunąć albumu - błąd sieci",
+		"item": "element",
+		"items": "elementów",
+		"today": "Dzisiaj",
+		"yesterday": "Wczoraj",
+		"failedToLoadGalleryImages": "Nie udało się załadować zdjęć z galerii",
+		"albumsTitle": "Albumy",
+		"picturesTitle": "Zdjęcia"
 	},
 	"notes": {
 		"notesTitle": "Notatki",
@@ -646,7 +699,12 @@
 		"contactSavedLabel": "Kontakt zapisany",
 		"receiveNewContactShare": "chce udostępnić ci kontakt.",
 		"scanningNearby": "Skanowanie w pobliżu",
-		"shareToNearbyYOSDescription": "Upewnij się, że odbiorca ma włączony Wind Share w panelu szybkiego dostępu i że jego ekran jest włączony."
+		"shareToNearbyYOSDescription": "Upewnij się, że odbiorca ma włączony Wind Share w panelu szybkiego dostępu i że jego ekran jest włączony.",
+		"photoSaveErrorLabel": "Błąd zapisywania zdjęcia",
+		"photoSavedLabel": "Zdjęcie zapisane",
+		"videoSaveErrorLabel": "Błąd zapisywania wideo",
+		"videoSavedLabel": "Wideo zapisane",
+		"noteSavedLabel": "Notatka zapisana"
 	},
 	"instashots": {
 		"privateAccount": "To konto jest prywatne",
@@ -725,6 +783,8 @@
 		"notifFollowedYou": "zaczął/ęła Cię obserwować",
 		"postDeleted": "Post usunięty",
 		"deletePostConfirm": "Czy na pewno chcesz usunąć ten post?",
+		"deleteCommentConfirm": "Czy na pewno chcesz usunąć ten komentarz?",
+		"commentDeleted": "Komentarz usunięty",
 		"accountAlreadyExistsLabel": "Konto z tą nazwą użytkownika już istnieje!",
 		"invalidUsernameOrPasswordLabel": "Nazwa użytkownika lub hasło są nieprawidłowe!",
 		"usernameTooLong": "Nazwa użytkownika jest za długa",
@@ -839,7 +899,9 @@
 		"kickLabel": "Wyrzuć",
 		"removeMemberSuccess": "Członek usunięty",
 		"emptyChannelMembers": "Brak członków na tym kanale",
-		"youAreKicked": "Zostałeś wyrzucony"
+		"youAreKicked": "Zostałeś wyrzucony",
+		"message": "Wiadomość bezpośrednia",
+		"privateMessage": "Wiadomość anonimowa"
 	},
 	"promoHub": {
 		"advertisements": "Reklamy",
@@ -863,5 +925,383 @@
 		"freeTag": "Darmowe",
 		"confirmMessage": "Czy na pewno chcesz wysłać wiadomość do tego użytkownika?",
 		"confirmCall": "Czy na pewno chcesz zadzwonić do tego użytkownika?"
+	},
+	"wallpapers": {
+		"appTitle": "Tapety",
+		"searchPlaceholder": "Szukaj tapet...",
+		"categories": {
+			"featured": "Polecane",
+			"nature": "Natura",
+			"architecture": "Architektura",
+			"abstract": "Abstrakcja",
+			"cars": "Samochody",
+			"minimal": "Minimalizm",
+			"space": "Kosmos",
+			"city": "Miasto",
+			"ocean": "Ocean",
+			"mountains": "Góry"
+		},
+		"loading": "Ładowanie tapet...",
+		"loadingMore": "Ładowanie więcej tapet...",
+		"endMessage": "Brak więcej tapet do wyświetlenia",
+		"noWallpapers": "Nie znaleziono tapet",
+		"byAuthor": "autorstwa {{author}}",
+		"setAsWallpaper": "Ustaw jako Tapetę",
+		"download": "Pobierz",
+		"downloading": "Pobieranie \"{{description}}\"...",
+		"setWallpaper": "Ustaw \"{{description}}\" jako tapetę",
+		"apiKeyMissing": "Brak Klucza API",
+		"apiKeyMissingMessage": "Klucz API Pixabay nie jest skonfigurowany. Skontaktuj się z administratorem, aby skonfigurować klucz API w server/apiKeys.lua",
+		"rateLimitExceeded": "Przekroczono Limit Żądań",
+		"rateLimitMessage": "Zbyt wiele żądań do Pixabay. Spróbuj ponownie za godzinę.",
+		"fetchFailed": "Pobieranie Nieudane",
+		"fetchFailedMessage": "Nie udało się pobrać tapet z Pixabay",
+		"playerNotFound": "Gracz nie znaleziony",
+		"setSuccessWithGallery": "Tapeta ustawiona i zapisana w galerii",
+		"setSuccessNoGallery": "Tapeta ustawiona pomyślnie",
+		"setFailed": "Nie udało się ustawić tapety",
+		"downloadSuccess": "Tapeta zapisana w galerii",
+		"downloadFailed": "Nie udało się zapisać tapety w galerii",
+		"apiKeyInvalid": "Nieprawidłowy klucz API",
+		"apiKeyInvalidMessage": "Nieprawidłowy klucz API. Proszę sprawdzić konfigurację klucza API w server.cfg"
+	},
+	"audix": {
+		"actions": {
+			"addUpvote": "Polub",
+			"delete": "Usuń",
+			"edit": "Edytuj",
+			"removeUpvote": "Usuń polubienie",
+			"useAsAlert": "Użyj jako powiadomienie",
+			"useAsRingtone": "Użyj jako dzwonek"
+		},
+		"addUpvote": "Polub ten dzwonek",
+		"appTitle": "Audix",
+		"categories": {
+			"myUploads": "Moje przesłania",
+			"notifications": "Powiadomienia",
+			"ringtones": "Dzwonki"
+		},
+		"confirmations": {
+			"deleteRingtone": "Czy na pewno chcesz usunąć \"{{name}}\"?",
+			"setAsNotification": "Ustaw \"{{name}}\" jako dźwięk powiadomienia?",
+			"setAsRingtone": "Ustaw \"{{name}}\" jako dzwonek?"
+		},
+		"customSound": "Własny dźwięk",
+		"loading": "Ładowanie dzwonków...",
+		"modal": {
+			"audioUrlLabel": "URL dźwięku",
+			"audioUrlPlaceholder": "Wklej link z Fivemanage, Fivemerr, Dropbox, itp.",
+			"categoryLabel": "Kategoria",
+			"categoryNotification": "Powiadomienie",
+			"categoryRingtone": "Dzwonek",
+			"displayNameLabel": "Nazwa wyświetlana",
+			"displayNamePlaceholder": "Wprowadź nazwę dla swojego dzwonka",
+			"editTitle": "Edytuj dzwonek",
+			"privacyLabel": "Oznacz jako prywatny (widoczny tylko dla Ciebie)",
+			"update": "Aktualizuj",
+			"upload": "Prześlij",
+			"uploadTitle": "Prześlij nowy dźwięk",
+			"uploading": "Zapisywanie..."
+		},
+		"noRingtonesDescription": "Bądź pierwszym, który prześle dzwonek społecznościowy!",
+		"noRingtonesFound": "Nie znaleziono dzwonków",
+		"notifications": {
+			"audioLoadFailed": "Nie udało się załadować dźwięku",
+			"audioPlayFailed": "Nie udało się odtworzyć dźwięku",
+			"deleteFailed": "Nie udało się usunąć dzwonka. Spróbuj ponownie.",
+			"notificationSetFailed": "Nie udało się ustawić dźwięku powiadomienia. Spróbuj ponownie.",
+			"notificationSetSuccess": "Dźwięk powiadomienia ustawiony pomyślnie!",
+			"ringtoneDeleted": "Dzwonek usunięty pomyślnie!",
+			"ringtoneSetFailed": "Nie udało się ustawić dzwonka. Spróbuj ponownie.",
+			"ringtoneSetSuccess": "Dzwonek ustawiony pomyślnie!",
+			"upvoteAdded": "Polubiono pomyślnie",
+			"upvoteFailed": "Nie udało się polubić",
+			"upvoteRemoved": "Polubienie usunięte"
+		},
+		"private": "Prywatny",
+		"removeUpvote": "Usuń polubienie",
+		"searchPlaceholder": "Szukaj dzwonków po nazwie...",
+		"uploadSound": "Prześlij dźwięk",
+		"upvoteCooldown": "Poczekaj przed ponownym głosowaniem",
+		"upvotes": "polubień",
+		"upvoting": "Przetwarzanie...",
+		"validation": {
+			"displayNameRequired": "Nazwa wyświetlana jest wymagana",
+			"invalidUrl": "Użyj Fivemanage, Fivemerr, Dropbox lub bezpośrednich URL-i plików audio",
+			"uploadFailed": "Nie udało się zapisać dzwonka",
+			"urlRequired": "URL jest wymagany"
+		}
+	},
+	"banking": {
+		"accountDetails": "Szczegóły konta",
+		"accountTypes": {
+			"business": "Biznesowe",
+			"personal": "Osobiste",
+			"shared": "Wspólne"
+		},
+		"accounts": "Konta",
+		"balance": "Saldo",
+		"dependencyError": "Usługa bankowa niedostępna",
+		"dependencyErrorMessage": "Zasób bankowy nie został znaleziony lub ma niekompatybilną wersję. Upewnij się, że tgg-banking v1.1.0+ działa.",
+		"iban": "IBAN",
+		"loading": "Ładowanie danych bankowych...",
+		"loadingMore": "Ładowanie więcej...",
+		"noAccounts": "Nie znaleziono kont",
+		"noAccountsDescription": "Skontaktuj się z bankiem, aby otworzyć konto",
+		"noDescription": "Brak opisu",
+		"noMoreTransactions": "Brak więcej transakcji",
+		"noTransactions": "Nie znaleziono transakcji",
+		"refreshSuccess": "Konta odświeżone pomyślnie",
+		"title": "Bankowość",
+		"transactions": {
+			"deposit": "Wpłata",
+			"incoming": "Przychodzący przelew",
+			"outgoing": "Wychodzący przelew",
+			"unknown": "Transakcja",
+			"withdraw": "Wypłata"
+		},
+		"transfer": {
+			"amount": "Kwota",
+			"completed": "Przelew zakończony",
+			"description": "Opis (opcjonalny)",
+			"enterAmount": "Wprowadź kwotę",
+			"enterDescription": "Wprowadź opis",
+			"enterIban": "Wprowadź IBAN",
+			"error": "Przelew nie powiódł się",
+			"errors": {
+				"enterAmount": "Proszę wprowadzić kwotę",
+				"enterIban": "Proszę wprowadzić IBAN odbiorcy",
+				"insufficientFunds": "Niewystarczające środki",
+				"invalidAmount": "Proszę wprowadzić prawidłową kwotę",
+				"sameAccount": "Nie można przelewać na to samo konto",
+				"selectFromAccount": "Proszę wybrać konto do przelewu"
+			},
+			"failed": "Przelew nie powiódł się",
+			"from": "Z",
+			"fromAccount": "Z konta",
+			"ibanPrefix": "IBAN",
+			"networkError": "Wystąpił błąd sieci",
+			"newTransfer": "Nowy przelew",
+			"processing": "Przetwarzanie...",
+			"recipientIban": "IBAN odbiorcy",
+			"selectAccount": "Wybierz konto",
+			"sendMoney": "Wyślij pieniądze",
+			"success": "Przelew zakończony pomyślnie",
+			"summary": "Podsumowanie przelewu",
+			"to": "Do"
+		},
+		"transferTab": "Przelew"
+	},
+	"lovr": {
+		"auth": {
+			"age": "Wiek",
+			"ageNotice": "Musisz mieć 18+ lat, aby korzystać z Lovr",
+			"createAccount": "Utwórz konto",
+			"displayName": "Nazwa wyświetlana",
+			"errors": {
+				"ageTooYoung": "Musisz mieć co najmniej 18 lat",
+				"displayNameTooLong": "Nazwa wyświetlana za długa (maks. 30 znaków)",
+				"generalError": "Wystąpił błąd",
+				"invalidGender": "Proszę wybrać prawidłową płeć",
+				"invalidInterestedIn": "Proszę wybrać prawidłowe preferencje",
+				"loginFailed": "Nieprawidłowa nazwa użytkownika lub hasło",
+				"passwordTooShort": "Hasło musi mieć co najmniej 6 znaków",
+				"registerFailed": "Nazwa użytkownika już istnieje lub rejestracja nie powiodła się",
+				"usernameTooLong": "Nazwa użytkownika za długa (maks. 20 znaków)"
+			},
+			"iAm": "Jestem...",
+			"interestedIn": "Interesuję się...",
+			"joinLovr": "Dołącz do Lovr",
+			"or": "lub",
+			"password": "Hasło",
+			"signIn": "Zaloguj się",
+			"signInInstead": "Zaloguj się zamiast tego",
+			"signUp": "Zarejestruj się",
+			"username": "Nazwa użytkownika",
+			"welcomeBack": "Witaj ponownie"
+		},
+		"confirmation": {
+			"logoutConfirm": "Czy na pewno chcesz się wylogować z Lovr?"
+		},
+		"conversation": {
+			"messagePlaceholder": "Napisz wiadomość..."
+		},
+		"fetchingMessages": "Pobieranie wiadomości",
+		"findingConnections": "Znajdowanie połączeń",
+		"genderOptions": {
+			"female": "Kobieta",
+			"male": "Mężczyzna",
+			"other": "Inne"
+		},
+		"interestOptions": {
+			"both": "Wszyscy",
+			"female": "Kobiety",
+			"male": "Mężczyźni"
+		},
+		"loadingConversations": "Ładowanie konwersacji...",
+		"loadingMatches": "Ładowanie dopasowań...",
+		"match": {
+			"keepSwiping": "Kontynuuj przesuwanie",
+			"match": "Dopasowanie",
+			"sendMessage": "Wyślij wiadomość",
+			"subtitle": "Ty i {{displayName}} polubiliście się nawzajem",
+			"subtitleFallback": "Ty i ktoś polubiliście się nawzajem",
+			"title": "To dopasowanie!",
+			"you": "Ty"
+		},
+		"matches": {
+			"message": "Wiadomość",
+			"noMatches": "Brak dopasowań na razie",
+			"sayHello": "Powiedz cześć!",
+			"startSwiping": "Zacznij przesuwać, aby znaleźć dopasowania!"
+		},
+		"messages": {
+			"noConversations": "Brak konwersacji na razie",
+			"startMatching": "Zacznij dopasowywać, aby rozpocząć konwersacje!"
+		},
+		"navigation": {
+			"matches": "Dopasowania",
+			"messages": "Wiadomości",
+			"swipe": "Przesuwaj"
+		},
+		"notifications": {
+			"profileSaveFailed": "Nie udało się zapisać profilu. Spróbuj ponownie.",
+			"profileSaveSuccess": "Twój profil został pomyślnie zapisany!",
+			"profileUpdated": "Profil zaktualizowany"
+		},
+		"profile": {
+			"addMore": "Dodaj więcej",
+			"addProfilePhotos": "Dodaj zdjęcia profilowe",
+			"age": "Wiek",
+			"bio": "Biografia",
+			"displayName": "Nazwa wyświetlana",
+			"enterAge": "Wprowadź wiek",
+			"enterName": "Wprowadź imię",
+			"gender": "Płeć",
+			"interestedIn": "Interesuję się",
+			"logout": "Wyloguj się",
+			"mainPhotoInfo": "Twoje główne zdjęcie profilowe. Przeciągnij, aby zmienić kolejność.",
+			"photos": "Zdjęcia",
+			"photosSelectedInfo": "{{count}}/6 zdjęć wybranych. Pierwsze zdjęcie to twoje główne zdjęcie profilowe. Przeciągnij, aby zmienić kolejność.",
+			"saveProfile": "Zapisz profil",
+			"saving": "Zapisywanie...",
+			"selectGender": "Wybierz płeć...",
+			"selectPreference": "Wybierz preferencje...",
+			"tellAboutYourself": "Opowiedz ludziom o sobie..."
+		},
+		"profileLabels": {
+			"profile": "Profil",
+			"yourProfile": "Twój profil"
+		},
+		"profileDetail": {
+			"about": "O {{name}}",
+			"lastSeen": "Ostatnio widziany",
+			"sendMessage": "Wyślij wiadomość",
+			"verified": "✓ Zweryfikowany"
+		},
+		"swipeScreen": {
+			"checkBackLater": "Sprawdź ponownie później dla nowych osób!",
+			"findingPeopleForYou": "Znajdowanie osób dla Ciebie do poznania",
+			"loadingProfiles": "Ładowanie profili...",
+			"noMoreProfiles": "Brak więcej profili",
+			"refresh": "Odśwież",
+			"refreshing": "Odświeżanie...",
+			"unknown": "Nieznany"
+		}
+	},
+	"news": {
+		"auth": {
+			"welcomeBack": "Witaj ponownie",
+			"joinNews": "Dołącz do Weazel News",
+			"username": "Nazwa użytkownika",
+			"displayName": "Nazwa wyświetlana",
+			"email": "E-mail",
+			"password": "Hasło",
+			"signIn": "Zaloguj się",
+			"signUp": "Zarejestruj się",
+			"or": "lub",
+			"createAccount": "Utwórz konto",
+			"signInInstead": "Zaloguj się zamiast tego",
+			"errors": {
+				"registerFailed": "Nazwa użytkownika już istnieje lub rejestracja nie powiodła się",
+				"loginFailed": "Nieprawidłowa nazwa użytkownika lub hasło",
+				"usernameTooLong": "Nazwa użytkownika za długa (maks. 20 znaków)",
+				"displayNameTooLong": "Nazwa wyświetlana za długa (maks. 30 znaków)",
+				"passwordTooShort": "Hasło musi mieć co najmniej 6 znaków",
+				"generalError": "Wystąpił błąd"
+			}
+		},
+		"dashboard": {
+			"loading": "Ładowanie artykułów",
+			"loadingMore": "Ładowanie więcej artykułów",
+			"noArticles": "Nie znaleziono artykułów",
+			"noArticlesDesc": "Bądź pierwszym, który opublikuje breaking news!",
+			"createArticle": "Utwórz artykuł"
+		},
+		"articleDetails": {
+			"title": "Artykuł",
+			"views": "wyświetlenia",
+			"published": "Opublikowany",
+			"updated": "Zaktualizowany",
+			"backToDashboard": "Powrót do panelu",
+			"edit": "Edytuj artykuł",
+			"delete": "Usuń artykuł",
+			"confirmDelete": "Czy na pewno chcesz usunąć ten artykuł? Tej akcji nie można cofnąć."
+		},
+		"create": {
+			"title": "Utwórz artykuł",
+			"addPhoto": "Dodaj zdjęcie",
+			"photos": "Zdjęcia",
+			"addMore": "Dodaj więcej",
+			"articleTitle": "Tytuł",
+			"titlePlaceholder": "Wprowadź tytuł artykułu",
+			"category": "Kategoria",
+			"selectCategory": "Wybierz kategorię",
+			"summary": "Podsumowanie",
+			"summaryPlaceholder": "Napisz krótkie podsumowanie...",
+			"content": "Treść",
+			"contentPlaceholder": "Napisz treść artykułu...",
+			"publishArticle": "Opublikuj artykuł",
+			"updateArticle": "Zaktualizuj artykuł",
+			"articleCreated": "Artykuł opublikowany pomyślnie!"
+		},
+		"header": {
+			"login": "Zaloguj się",
+			"profile": "Profil"
+		},
+		"profile": {
+			"personalInfo": "Informacje osobiste",
+			"edit": "Edytuj",
+			"displayName": "Nazwa wyświetlana",
+			"job": "Praca",
+			"memberSince": "Członek od",
+			"displayNamePlaceholder": "Wprowadź nazwę wyświetlaną",
+			"saving": "Zapisywanie",
+			"save": "Zapisz",
+			"cancel": "Anuluj",
+			"logout": "Wyloguj się"
+		},
+		"messages": {
+			"loginRequired": "Zaloguj się, aby tworzyć artykuły",
+			"browsing": "Przeglądaj wiadomości bez konta"
+		},
+		"search": {
+			"title": "Szukaj",
+			"placeholder": "Szukaj artykułów...",
+			"resultsFor": "Wyniki dla",
+			"searching": "Szukanie",
+			"result": "wynik",
+			"results": "wyniki",
+			"noResults": "Brak wyników",
+			"noResultsDesc": "Spróbuj dostosować terminy wyszukiwania lub wróć później po nowe artykuły."
+		},
+		"categories": {
+			"all": "Wszystkie",
+			"general": "Ogólne",
+			"crime": "Przestępczość",
+			"funny": "Śmieszne",
+			"politics": "Polityka",
+			"health": "Zdrowie"
+		}
 	}
 }
