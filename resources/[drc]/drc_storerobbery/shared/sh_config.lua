@@ -31,22 +31,22 @@ Config.takeRewardCooldown = 1100
 
 Config.fingerprint = { item = "fingerprint_tape", remove = true, chance = 100 }
 Config.hackset = { item = "hack_set", remove = true, chance = 100 }
-Config.Lockpick = { enabled = false, item = "crowbar", remove = true, chance = 100 }
+Config.Lockpick = { enabled = true, item = "crowbar", remove = true, chance = 100 }
 
 Config.DirtyMoney = { enabled = false, item = "framework" }
 
-Config.QuasarLockpickMinigame = true -- if you use lockpick resource from quasar set this to true
+Config.QuasarLockpickMinigame = false -- if you use lockpick resource from quasar set this to true
 
 Config.Clerk = {
-    SpeedMultiplier = 1, -- 2 makes it 2x faster | 0.5 makes it 2x slower
-    ShootCooldown = 10000, -- after which time will shooting count
+    SpeedMultiplier = 2, -- 2 makes it 2x faster | 0.5 makes it 2x slower
+    ShootCooldown = 750, -- after which time will shooting count
     SilencedShotBonus = 4,
     NotsilencedShotBonus = 10
 }
 
 Config.Attack = {
     ZeroAmmo = true,    -- Ped will attack when player has 0 ammo in weapon
-    AfterHoldup = true  -- Ped can attack after completing holdup (instead of giving money)
+    AfterHoldup = false  -- Ped can attack after completing holdup (instead of giving money)
 }
 
 Config.EnableOneStoreAtATime = false   -- If true, only one store robbery can run at once
@@ -94,7 +94,7 @@ Config.Stores = {
             Coords = vec3(1966.254, 3741.528, 32.678), -- Keypad object position
             Heading = -151.6, -- Heading of Keypad
             Model = `prop_ld_keypad_01b` -- Keypad Model
-        },
+        }, 
         Ped = { -- Shopkeeper
             Coords = vec4(1959.69, 3740.91, 32.34, 301.17), -- Shopkeeper position
             InteractZone = vec4(1961.02, 3741.83, 32.34, 119.75), -- Distract ped position
@@ -2822,7 +2822,7 @@ Config.Stores = {
                 InteractZone = vec3(-47.52, -1759.54, 28.42), -- InteractZone where player will start animation there
                 Heading = 84.98, -- heading to Cashier
                 Rewards = {
-                    { Item = "money", Amount = {Min = 5000, Max = 8000}, RemovePerTake = 300 },
+                    { Item = "money", Amount = {Min = 5000, Max = 10000}, RemovePerTake = 300 },
                 },
                 Minigame = { oxlib = true, Memorygame = false, lockpick = false},
                 DispatchEvents = {
@@ -3320,7 +3320,7 @@ Config.StartMission = {
 Config.TechGuy = {
     type = "tech",
     time = { enabled = false, from = 22, to = 6 },
-    Ped = {  model = `cs_josef`, coords = vec4(-528.37, -1784.16, 20.56, 328.65), scenario = "WORLD_HUMAN_SMOKING" },
+    Ped = {  model = `cs_josef`, coords = vec4(1599.92, -1700.6, 87.12, 119.71), scenario = "WORLD_HUMAN_SMOKING" },
     Header = locale("tech_guy_shop"),
     Items = {
         {

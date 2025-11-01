@@ -279,11 +279,11 @@
     "dispatch_vault_breached": "Hvelvet ved %s har blitt brutt opp!",
     "dispatch_silent_alarm_triggered": "En stille alarm har blitt utløst ved %s.",
 
-    "label_shooting": "Skyting",
+    "label_shooting": "Skudd avfyrt",
     "label_armed": "Væpnet",
     "label_alarm": "Alarm",
     "label_hacking_failed": "Hacking feilet",
-    "label_alarm_code_incorrect": "Feil alarmkode",
-    "label_robbery": "Ran",
+    "label_alarm_code_incorrect": "Feil kode ved butikkalarm",
+    "label_robbery": "Butikkran pågår",
     "label_shoplifter": "Butikktyv"
 }

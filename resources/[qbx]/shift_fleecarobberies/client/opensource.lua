@@ -10,7 +10,7 @@ function InitStartDoorTarget(obj, robberyLoc)
         OXTarget:addLocalEntity(obj, {
             {
                 name = name,
-                label = 'Start Robbery',
+                label = 'Start fleeca bankran',
                 icon = 'fas fa-gun',
                 distance = 2.5,
                 canInteract = function()
@@ -24,7 +24,7 @@ function InitStartDoorTarget(obj, robberyLoc)
 
         TargetEntities[robberyLoc][obj] = name
     elseif QBTarget then
-        local label = 'Start Robbery' .. robberyLoc
+        local label = 'Start fleeca bankran' .. robberyLoc
 
         QBTarget:AddTargetEntity(obj, {
             options = {

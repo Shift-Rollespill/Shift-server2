@@ -35,101 +35,53 @@ return {
 			vec3(2557.94, 382.05, 108.62),
 			vec3(373.55, 325.56, 103.56),
 		}, targets = {
-			{
-                ped = 'a_f_o_ktown_01',
-                scenario = 'WORLD_HUMAN_STAND_IMPATIENT_UPRIGHT_FACILITY',
-                loc = vec3(-706.039, -914.633, 18.215),
-                heading = 90.458,
+			{   
+                loc = vec3(-706.87, -913.6, 18.47), length = 0.5, width = 3.0, heading = 47.43, minZ = 30.5, maxZ = 32.0, distance = 6
             },
 			{
-                ped = 'a_f_y_soucent_01',
-                scenario = 'WORLD_HUMAN_STAND_IMPATIENT_UPRIGHT_FACILITY',
-                loc = vec3(24.836, -1346.211, 28.496),
-                heading = 273.823,
+                loc = vec3(25.39, -1345.78, 28.75), length = 0.5, width = 3.0, heading = 47.43, minZ = 30.5, maxZ = 32.0, distance = 6
             },
 			{
-                ped = 'a_m_m_indian_01',
-                scenario = 'WORLD_HUMAN_STAND_IMPATIENT_UPRIGHT_FACILITY',
-                loc = vec3(-47.359, -1758.73, 28.421),
-                heading =  46.116,
+                loc = vec3(-47.34, -1757.67, 28.67), length = 0.5, width = 3.0, heading = 47.43, minZ = 30.5, maxZ = 32.0, distance = 6
             },
 			{
-                ped = 'a_f_y_indian_01',
-                scenario = 'WORLD_HUMAN_STAND_IMPATIENT_UPRIGHT_FACILITY',
-                loc = vec3(1164.989, -323.667, 68.205),
-                heading = 98.595,
+                loc = vec3(1164.21, -322.98, 68.38), length = 0.5, width = 3.0, heading = 47.43, minZ = 30.5, maxZ = 32.0, distance = 6
             },
 			{
-                ped = 'a_f_y_vinewood_03',
-                scenario = 'WORLD_HUMAN_STAND_IMPATIENT_UPRIGHT_FACILITY',
-                loc = vec3(373.183, 327.384, 102.566),
-                heading = 254.495,
+                loc = vec3(374.03, 327.63, 103.03), length = 0.5, width = 3.0, heading = 47.43, minZ = 30.5, maxZ = 32.0, distance = 6
             },
 			{
-                ped = 'a_m_m_ktown_01',
-                scenario = 'WORLD_HUMAN_STAND_IMPATIENT_UPRIGHT_FACILITY',
-                loc = vec3(-1819.37, 793.611, 137.08),
-                heading =  131.65,
+                loc = vec3(-1820.44, 793.73, 137.35), length = 0.5, width = 3.0, heading = 47.43, minZ = 30.5, maxZ = 32.0, distance = 6
             },
 			{
-                ped = 'a_m_y_eastsa_02',
-                scenario = 'WORLD_HUMAN_STAND_IMPATIENT_UPRIGHT_FACILITY',
-                loc = vec3(2556.399, 381.284, 107.622),
-                heading =  359.335,
+                loc = vec3(2555.52, 382.02, 108.0), length = 0.5, width = 3.0, heading = 47.43, minZ = 30.5, maxZ = 32.0, distance = 6
             },
 			{
-                ped = 'a_f_o_salton_01',
-                scenario = 'WORLD_HUMAN_STAND_IMPATIENT_UPRIGHT_FACILITY',
-                loc = vec3(2677.484, 3280.185, 54.241),
-                heading =  327.877,
+                loc = vec3(2677.09, 3281.12, 54.64), length = 0.5, width = 3.0, heading = 47.43, minZ = 30.5, maxZ = 32.0, distance = 6
             },
 			{
-                ped = 's_f_y_sweatshop_01',
-                scenario = 'WORLD_HUMAN_STAND_IMPATIENT_UPRIGHT_FACILITY',
-                loc = vec3(1959.975, 3741.091, 31.343),
-                heading =  304.124,
+                loc = vec3(1960.15, 3741.81, 31.59), length = 0.5, width = 3.0, heading = 47.43, minZ = 30.5, maxZ = 32.0, distance = 6
             },
 			{
-                ped = 'g_m_y_mexgoon_02',
-                scenario = 'WORLD_HUMAN_STAND_IMPATIENT_UPRIGHT_FACILITY',
-                loc = vec3(548.752, 2670.474, 41.156),
-                heading =  99.77,
+                loc = vec3(548.3, 2669.63, 41.41), length = 0.5, width = 3.0, heading = 47.43, minZ = 30.5, maxZ = 32.0, distance = 6
             },
 			{
-                ped = 'cs_mrsphillips',
-                scenario = 'WORLD_HUMAN_SMOKING_CLUBHOUSE',
-                loc = vec3(1392.32, 3606.306, 34.10),
-                heading =  198.709,
+                loc = vec3(1393.15, 3605.92, 34.33), length = 0.5, width = 3.0, heading = 47.43, minZ = 30.5, maxZ = 32.0, distance = 6
             },
 			{
-                ped = 'a_f_o_salton_01',
-                scenario = 'WORLD_HUMAN_STAND_IMPATIENT_UPRIGHT_FACILITY',
-                loc = vec3(1728.612, 6415.938, 34.037),
-                heading =   242.241,
+                loc = vec3(1729.35, 6416.25, 34.29), length = 0.5, width = 3.0, heading = 47.43, minZ = 30.5, maxZ = 32.0, distance = 6
             },
 			{
-                ped = 'a_m_m_farmer_01',
-                scenario = 'WORLD_HUMAN_STAND_IMPATIENT_UPRIGHT_FACILITY',
-                loc = vec3(1697.266, 4923.314, 41.063),
-                heading =   331.47,
+                loc = vec3(1698.33, 4923.29, 41.24), length = 0.5, width = 3.0, heading = 47.43, minZ = 30.5, maxZ = 32.0, distance = 6
             },
 			{
-                ped = 'a_m_y_beachvesp_02',
-                scenario = 'WORLD_HUMAN_STAND_IMPATIENT_UPRIGHT_FACILITY',
-                loc = vec3(-3243.257, 1000.474, 11.83),
-                heading =   355.046,
+                loc = vec3(-3243.67, 1001.03, 12.08), length = 0.5, width = 3.0, heading = 47.43, minZ = 30.5, maxZ = 32.0, distance = 6
             },
 			{
-                ped = 'a_m_y_beachvesp_01',
-                scenario = 'WORLD_HUMAN_STAND_IMPATIENT_UPRIGHT_FACILITY',
-                loc = vec3(-3040.08, 584.638, 6.908),
-                heading =   17.934,
+                loc = vec3(-3040.85, 585.0, 7.31), length = 0.5, width = 3.0, heading = 47.43, minZ = 30.5, maxZ = 32.0, distance = 6
             },
 			{
-                ped = 's_f_y_sweatshop_01',
-                scenario = 'WORLD_HUMAN_STAND_IMPATIENT_UPRIGHT_FACILITY',
-                loc = vec3(161.499, 6642.04, 30.698),
-                heading =  223.12,
+                loc = vec3(162.33, 6642.06, 31.15), length = 0.5, width = 3.0, heading = 47.43, minZ = 30.5, maxZ = 32.0, distance = 6
             },
 		},
 	},
@@ -148,7 +100,7 @@ return {
 			{ name = 'cigar', price = 220 },		
 
 		}, locations = {
-			vec3(1135.808, -982.281, 46.415),
+			vec3(1134.08, -982.9, 46.42),
 			vec3(-1222.915, -906.983, 12.326),
 			vec3(-1487.553, -379.107, 40.163),
 			vec3(-2968.243, 390.910, 15.043),
@@ -158,40 +110,22 @@ return {
 			vec3(-2966.412, 391.526, 14.043),
 		}, targets = {
 			{
-                ped = 'a_m_y_soucent_03',
-                scenario = 'WORLD_HUMAN_STAND_IMPATIENT_UPRIGHT_FACILITY',
-                loc = vec3(-1221.451, -907.974, 11.326),
-                heading = 34.865,
+                loc = vec3(-1222.4, -907.74, 11.65), length = 0.5, width = 3.0, heading = 47.43, minZ = 30.5, maxZ = 32.0, distance = 6
             },
 			{
-                ped = 'a_m_o_genstreet_01',
-                scenario = 'WORLD_HUMAN_STAND_IMPATIENT_UPRIGHT_FACILITY',
-                loc = vec3(-1486.721, -377.599, 39.163),
-                heading = 134.444,
+                loc = vec3(-1486.71, -378.49, 39.48), length = 0.5, width = 3.0, heading = 47.43, minZ = 30.5, maxZ = 32.0, distance = 6
             },
 			{
-                ped = 'a_f_o_indian_01',
-                scenario = 'WORLD_HUMAN_STAND_IMPATIENT_UPRIGHT_FACILITY',
-                loc = vec3(1134.287, -983.168, 45.415),
-                heading = 275.97,
+                loc = vec3(1134.79, -982.38, 45.58), length = 0.5, width = 3.0, heading = 47.43, minZ = 30.5, maxZ = 32.0, distance = 6
             },
 			{
-                ped = 'a_m_m_salton_01',
-                scenario = 'WORLD_HUMAN_STAND_IMPATIENT_UPRIGHT_FACILITY',
-                loc = vec3(1165.301, 2710.945, 37.157),
-                heading = 177.103,
+                loc = vec3(1166.03, 2710.25, 37.33), length = 0.5, width = 3.0, heading = 47.43, minZ = 30.5, maxZ = 32.0, distance = 6
             },
 			{
-                ped = 'a_m_y_golfer_01',
-                scenario = 'WORLD_HUMAN_STAND_IMPATIENT_UPRIGHT_FACILITY',
-                loc = vec3(-160.633, 6320.865, 30.586),
-                heading = 315.998,
+                loc = vec3(-160.66, 6321.78, 30.75), length = 0.5, width = 3.0, heading = 47.43, minZ = 30.5, maxZ = 32.0, distance = 6
             },
 			{
-                ped = 'a_f_y_indian_01',
-                scenario = 'WORLD_HUMAN_STAND_IMPATIENT_UPRIGHT_FACILITY',
-                loc = vec3(-2966.412, 391.526, 14.043),
-                heading = 88.237,
+                loc = vec3(-2966.95, 390.95, 15.21), length = 0.5, width = 3.0, heading = 47.43, minZ = 30.5, maxZ = 32.0, distance = 6
             },
 		},
 	},

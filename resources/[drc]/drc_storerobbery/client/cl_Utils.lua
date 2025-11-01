@@ -295,13 +295,13 @@ Minigame = function(storeID, robberyType, extraIndex)
     end
 
     if minigameData.oxlib then
-        success = lib.skillCheck({'easy'}, {'w', 'a', 's', 'd'})
+        success = lib.skillCheck({'easy', 'medium', 'easy', 'medium', 'medium', 'easy'}, {'w', 'a', 's', 'd'})
     elseif minigameData.Memorygame then
-        exports["memorygame"]:thermiteminigame(
-            6, 3, 5, 10,
-            function() success = true end,
-            function() success = false end
-        )
+exports.bl_ui:PrintLock(3, {
+    grid = 4,
+    duration = 10000,
+    target = 4
+})
     elseif minigameData.qb then
         local difficulty = 'medium'
         success = exports['qb-minigames']:Skillbar(difficulty)
