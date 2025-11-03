@@ -6,6 +6,6 @@ Citizen.CreateThread(function()
         if IsControlJustReleased(0, 21) then
             SetRelationshipBetweenGroups(1, 'player', 'player')
         end
-        Citizen.Wait(0)
+        Citizen.Wait(10)
     end
 end)
