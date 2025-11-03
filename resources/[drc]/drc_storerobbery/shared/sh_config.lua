@@ -4,7 +4,7 @@ Config = {}
 Config.Debug = false
 --SERVER SETTINGS
 Config.Framework = "qbox" -- Framework | types: auto-detect, qbcore, qbox, ESX, ox, standalone
-Config.NewESX = true
+Config.NewESX = false
 Config.Inventory = "ox_inventory" -- Inventory | types: auto-detect, qbcore, ESX, ox, standalone
 Config.InteractionType = "target" -- target or textui or 3dtext | which type of interaction you want
 Config.Target = "ox_target" -- Target | types: auto-detect, qb-target, qtarget, ox_target
@@ -23,7 +23,7 @@ Config.Tablet = {
     Item = { enabled = false, name = "tablet" } 
 }
 
-Config.NeededPolice = 0
+Config.NeededPolice = 2
 
 Config.DistractTime = { min = 100, max = 140 } --seconds
 
@@ -46,11 +46,11 @@ Config.Clerk = {
 
 Config.Attack = {
     ZeroAmmo = true,    -- Ped will attack when player has 0 ammo in weapon
-    AfterHoldup = false  -- Ped can attack after completing holdup (instead of giving money)
+    AfterHoldup = true  -- Ped can attack after completing holdup (instead of giving money)
 }
 
-Config.EnableOneStoreAtATime = false   -- If true, only one store robbery can run at once
-Config.OneStoreGlobalCooldown = 600  -- In seconds, how long to wait after finishing a robbery for the next store to be robbable
+Config.EnableOneStoreAtATime = true   -- If true, only one store robbery can run at once
+Config.OneStoreGlobalCooldown = 10800  -- In seconds, how long to wait after finishing a robbery for the next store to be robbable
 
 Config.ActivateCooldown = {
     ShopkeeperAttack = true,
@@ -128,7 +128,6 @@ Config.Stores = {
                 Rewards = {
                      { Item = "beer_box",     Amount = 1 },
                     { Item = "cig_pack",     Amount = 1 },
-                    { Item = "coke",         Amount = 2 },
                     { Item = "sweetcorn",    Amount = 2 },
                     { Item = "mayo",         Amount = 1 },
                     { Item = "milk",         Amount = 1 },
@@ -142,7 +141,7 @@ Config.Stores = {
         Cashier = {
             Coords = vec3(1960.12, 3741.89, 32.53), InteractZone = vec3(1959.43, 3741.48, 31.34), Heading = 295.11, -- Cashier position (object) | InteractZone where player will start animation there | heading to Cashier
             Rewards = {
-                { Item = "money", Amount = {Min = 5000, Max = 8000}, RemovePerTake = 300 },
+                { Item = "money", Amount = {Min = 2000, Max = 5500}, RemovePerTake = 200 },
             },
             Minigame = { oxlib = true, Memorygame = false, lockpick = false },
             DispatchEvents = {
@@ -160,7 +159,7 @@ Config.Stores = {
                 InteractZone = vec3(1960.5, 3739.61, 31.34), -- InteractZone where player will start animation there
                 Heading = 295.11, -- heading to Cashier
                 Rewards = {
-                    { Item = "money", Amount = {Min = 5000, Max = 8000}, RemovePerTake = 300 },
+                    { Item = "money", Amount = {Min = 2500, Max = 6500}, RemovePerTake = 200 },
                 },
                 Minigame = { oxlib = true, Memorygame = false, lockpick = false},
                 DispatchEvents = {
@@ -207,9 +206,9 @@ Config.Stores = {
                 { item = "weld_set", count = 1, remove = true, chance = 50 }
             },
             AddItems = {
-                { Item = "money", Chance = 100.0, MinCount = 10000, MaxCount = 20000 },
-                { Item = "jewels", Chance = 100.0, MinCount = 1, MaxCount = 2 },
-                { Item = "coke", Chance = 50.0, MinCount = 3, MaxCount = 9 }
+                { Item = "money", Chance = 100.0, MinCount = 8000, MaxCount = 15000 },
+                { Item = "jewels", Chance = 100.0, MinCount = 1, MaxCount = 5 },
+                
             },
             DispatchEvents = {
                 PedSpot = { Message = locale("dispatch_shopkeeper_reported"), Chance = 100.0 },
@@ -285,7 +284,6 @@ Config.Stores = {
                 Rewards = {
                     { Item = "apple_juice",  Amount = 2 },
                     { Item = "chips",        Amount = 1 },
-                    { Item = "coke",         Amount = 1 },
                     { Item = "sweetcorn",    Amount = 1 },
                     { Item = "mayo",         Amount = 1 },
                     { Item = "orange_big",   Amount = 2 },
@@ -299,7 +297,7 @@ Config.Stores = {
         Cashier = {
             Coords = vec3(2677.19, 3281.09, 55.46), InteractZone = vec3(2676.71, 3280.23, 54.24), Heading = 330.25, -- Cashier position (object) | InteractZone where player will start animation there | heading to Cashier
             Rewards = {
-                { Item = "money", Amount = {Min = 5000, Max = 8000}, RemovePerTake = 300 },
+                { Item = "money", Amount = {Min = 2000, Max = 5500}, RemovePerTake = 200 },
             },
             Minigame = { oxlib = true, Memorygame = false, lockpick = false },
             DispatchEvents = {
@@ -317,7 +315,7 @@ Config.Stores = {
                 InteractZone = vec3(2677.85, 3279.04, 54.24), -- InteractZone where player will start animation there
                 Heading = 326.7, -- heading to Cashier
                 Rewards = {
-                    { Item = "money", Amount = {Min = 5000, Max = 8000}, RemovePerTake = 300 },
+                    { Item = "money", Amount = {Min = 2500, Max = 6500}, RemovePerTake = 200 },
                 },
                 Minigame = { oxlib = true, Memorygame = false, lockpick = false},
                 DispatchEvents = {
@@ -364,9 +362,9 @@ Config.Stores = {
                 { item = "weld_set", count = 1, remove = true, chance = 50 }
             },
             AddItems = {
-                { Item = "money", Chance = 100.0, MinCount = 10000, MaxCount = 20000 },
-                { Item = "jewels", Chance = 100.0, MinCount = 1, MaxCount = 2 },
-                { Item = "coke", Chance = 50.0, MinCount = 3, MaxCount = 9 }
+                { Item = "money", Chance = 100.0, MinCount = 8000, MaxCount = 15000 },
+                { Item = "jewels", Chance = 100.0, MinCount = 1, MaxCount = 5 },
+                
             },
             DispatchEvents = {
                 PedSpot = { Message = locale("dispatch_shopkeeper_reported"), Chance = 100.0 },
@@ -427,7 +425,7 @@ Config.Stores = {
                 Rewards = {
                     { Item = "beer_box",     Amount = 1 },
                     { Item = "cig_pack",     Amount = 1 },
-                    { Item = "coke",         Amount = 2 },
+                    
                     { Item = "sweetcorn",    Amount = 2 },
                     { Item = "mayo",         Amount = 1 },
                     { Item = "milk",         Amount = 1 },
@@ -442,7 +440,6 @@ Config.Stores = {
                 Rewards = {
                     { Item = "apple_juice",  Amount = 2 },
                     { Item = "chips",        Amount = 1 },
-                    { Item = "coke",         Amount = 1 },
                     { Item = "sweetcorn",    Amount = 1 },
                     { Item = "mayo",         Amount = 1 },
                     { Item = "orange_big",   Amount = 2 },
@@ -456,7 +453,7 @@ Config.Stores = {
         Cashier = {
             Coords = vec3(1729.44, 6416.23, 35.22), InteractZone = vec3(1728.76, 6416.6, 34.04), Heading = 240.94, -- Cashier position (object) | InteractZone where player will start animation there | heading to Cashier
             Rewards = {
-                { Item = "money", Amount = {Min = 5000, Max = 8000}, RemovePerTake = 300 },
+                { Item = "money", Amount = {Min = 2000, Max = 5500}, RemovePerTake = 200 },
             },
             Minigame = { oxlib = true, Memorygame = false, lockpick = false },
             DispatchEvents = {
@@ -474,7 +471,7 @@ Config.Stores = {
                 InteractZone = vec3(1727.8, 6414.64, 34.04), -- InteractZone where player will start animation there
                 Heading = 240.94, -- heading to Cashier
                 Rewards = {
-                    { Item = "money", Amount = {Min = 5000, Max = 8000}, RemovePerTake = 300 },
+                    { Item = "money", Amount = {Min = 2500, Max = 6500}, RemovePerTake = 200 },
                 },
                 Minigame = { oxlib = true, Memorygame = false, lockpick = false},
                 DispatchEvents = {
@@ -521,9 +518,9 @@ Config.Stores = {
                 { item = "weld_set", count = 1, remove = true, chance = 50 }
             },
             AddItems = {
-                { Item = "money", Chance = 100.0, MinCount = 10000, MaxCount = 20000 },
-                { Item = "jewels", Chance = 100.0, MinCount = 1, MaxCount = 2 },
-                { Item = "coke", Chance = 50.0, MinCount = 3, MaxCount = 9 }
+                { Item = "money", Chance = 100.0, MinCount = 8000, MaxCount = 15000 },
+                { Item = "jewels", Chance = 100.0, MinCount = 1, MaxCount = 5 },
+                
             },
             DispatchEvents = {
                 PedSpot = { Message = locale("dispatch_shopkeeper_reported"), Chance = 100.0 },
@@ -613,7 +610,7 @@ Config.Stores = {
         Cashier = {
             Coords = vec3(548.32, 2669.62, 42.34), InteractZone = vec3(549.09, 2669.7, 41.16), Heading = 92.88, -- Cashier position (object) | InteractZone where player will start animation there | heading to Cashier
             Rewards = {
-                { Item = "money", Amount = {Min = 5000, Max = 8000}, RemovePerTake = 300 },
+                { Item = "money", Amount = {Min = 2000, Max = 5500}, RemovePerTake = 200 },
             },
             Minigame = { oxlib = true, Memorygame = false, lockpick = false },
             DispatchEvents = {
@@ -631,7 +628,7 @@ Config.Stores = {
                 InteractZone = vec3(548.75, 2671.79, 41.16), -- InteractZone where player will start animation there
                 Heading = 92.48, -- heading to Cashier
                 Rewards = {
-                    { Item = "money", Amount = {Min = 5000, Max = 8000}, RemovePerTake = 300 },
+                    { Item = "money", Amount = {Min = 2500, Max = 6500}, RemovePerTake = 200 },
                 },
                 Minigame = { oxlib = true, Memorygame = false, lockpick = false},
                 DispatchEvents = {
@@ -678,9 +675,9 @@ Config.Stores = {
                 { item = "weld_set", count = 1, remove = true, chance = 50 }
             },
             AddItems = {
-                { Item = "money", Chance = 100.0, MinCount = 10000, MaxCount = 20000 },
-                { Item = "jewels", Chance = 100.0, MinCount = 1, MaxCount = 2 },
-                { Item = "coke", Chance = 50.0, MinCount = 3, MaxCount = 9 }
+                { Item = "money", Chance = 100.0, MinCount = 8000, MaxCount = 15000 },
+                { Item = "jewels", Chance = 100.0, MinCount = 1, MaxCount = 5 },
+                
             },
             DispatchEvents = {
                 PedSpot = { Message = locale("dispatch_shopkeeper_reported"), Chance = 100.0 },
@@ -771,7 +768,7 @@ Config.Stores = {
         Cashier = {
             Coords = vec3(-3243.78, 1001.08, 13.02), InteractZone = vec3(-3243.79, 1000.15, 11.83), Heading = 353.93, -- Cashier position (object) | InteractZone where player will start animation there | heading to Cashier
             Rewards = {
-                { Item = "money", Amount = {Min = 5000, Max = 8000}, RemovePerTake = 300 },
+                { Item = "money", Amount = {Min = 2000, Max = 5500}, RemovePerTake = 200 },
             },
             Minigame = { oxlib = true, Memorygame = false, lockpick = false },
             DispatchEvents = {
@@ -789,7 +786,7 @@ Config.Stores = {
                 InteractZone = vec3(-3241.66, 1000.1, 11.83), -- InteractZone where player will start animation there
                 Heading = 352.44, -- heading to Cashier
                 Rewards = {
-                    { Item = "money", Amount = {Min = 5000, Max = 8000}, RemovePerTake = 300 },
+                    { Item = "money", Amount = {Min = 2500, Max = 6500}, RemovePerTake = 200 },
                 },
                 Minigame = { oxlib = true, Memorygame = false, lockpick = false},
                 DispatchEvents = {
@@ -836,9 +833,9 @@ Config.Stores = {
                 { item = "weld_set", count = 1, remove = true, chance = 50 }
             },
             AddItems = {
-                { Item = "money", Chance = 100.0, MinCount = 10000, MaxCount = 20000 },
-                { Item = "jewels", Chance = 100.0, MinCount = 1, MaxCount = 2 },
-                { Item = "coke", Chance = 50.0, MinCount = 3, MaxCount = 9 }
+                { Item = "money", Chance = 100.0, MinCount = 8000, MaxCount = 15000 },
+                { Item = "jewels", Chance = 100.0, MinCount = 1, MaxCount = 5 },
+                
             },
             DispatchEvents = {
                 PedSpot = { Message = locale("dispatch_shopkeeper_reported"), Chance = 100.0 },
@@ -929,7 +926,7 @@ Config.Stores = {
         Cashier = {
             Coords = vec3(-3040.79, 584.96, 8.09), InteractZone = vec3(-3040.48, 584.2, 6.91), Heading = 24.93, -- Cashier position (object) | InteractZone where player will start animation there | heading to Cashier
             Rewards = {
-                { Item = "money", Amount = {Min = 5000, Max = 8000}, RemovePerTake = 300 },
+                { Item = "money", Amount = {Min = 2000, Max = 5500}, RemovePerTake = 200 },
             },
             Minigame = { oxlib = true, Memorygame = false, lockpick = false },
             DispatchEvents = {
@@ -947,7 +944,7 @@ Config.Stores = {
                 InteractZone = vec3(-3038.63, 584.91, 6.91), -- InteractZone where player will start animation there
                 Heading = 24.93, -- heading to Cashier
                 Rewards = {
-                    { Item = "money", Amount = {Min = 5000, Max = 8000}, RemovePerTake = 300 },
+                    { Item = "money", Amount = {Min = 2500, Max = 6500}, RemovePerTake = 200 },
                 },
                 Minigame = { oxlib = true, Memorygame = false, lockpick = false},
                 DispatchEvents = {
@@ -994,9 +991,9 @@ Config.Stores = {
                 { item = "weld_set", count = 1, remove = true, chance = 50 }
             },
             AddItems = {
-                { Item = "money", Chance = 100.0, MinCount = 10000, MaxCount = 20000 },
-                { Item = "jewels", Chance = 100.0, MinCount = 1, MaxCount = 2 },
-                { Item = "coke", Chance = 50.0, MinCount = 3, MaxCount = 9 }
+                { Item = "money", Chance = 100.0, MinCount = 8000, MaxCount = 15000 },
+                { Item = "jewels", Chance = 100.0, MinCount = 1, MaxCount = 5 },
+                
             },
             DispatchEvents = {
                 PedSpot = { Message = locale("dispatch_shopkeeper_reported"), Chance = 100.0 },
@@ -1068,7 +1065,7 @@ Config.Stores = {
         Cashier = {
             Coords = vec3(-2966.98, 390.9, 15.15), InteractZone = vec3(-2966.98, 390.9, 15.15), Heading = 83.36, -- Cashier position (object) | InteractZone where player will start animation there | heading to Cashier
             Rewards = {
-                { Item = "money", Amount = {Min = 5000, Max = 8000}, RemovePerTake = 300 },
+                { Item = "money", Amount = {Min = 2000, Max = 5500}, RemovePerTake = 200 },
             },
             Minigame = { oxlib = true, Memorygame = false, lockpick = false },
             DispatchEvents = {
@@ -1113,9 +1110,9 @@ Config.Stores = {
                 { item = "weld_set", count = 1, remove = true, chance = 50 }
             },
             AddItems = {
-                { Item = "money", Chance = 100.0, MinCount = 10000, MaxCount = 20000 },
-                { Item = "jewels", Chance = 100.0, MinCount = 1, MaxCount = 2 },
-                { Item = "coke", Chance = 50.0, MinCount = 3, MaxCount = 9 }
+                { Item = "money", Chance = 100.0, MinCount = 8000, MaxCount = 15000 },
+                { Item = "jewels", Chance = 100.0, MinCount = 1, MaxCount = 5 },
+                
             },
             DispatchEvents = {
                 PedSpot = { Message = locale("dispatch_shopkeeper_reported"), Chance = 100.0 },
@@ -1239,7 +1236,7 @@ Config.Stores = {
         Cashier = {
             Coords = vec3(-1820.47, 793.82, 138.21), InteractZone = vec3(-1819.79, 794.5, 137.08), Heading = 126.58, -- Cashier position (object) | InteractZone where player will start animation there | heading to Cashier
             Rewards = {
-                { Item = "money", Amount = {Min = 5000, Max = 8000}, RemovePerTake = 300 },
+                { Item = "money", Amount = {Min = 2000, Max = 5500}, RemovePerTake = 200 },
             },
             Minigame = { oxlib = true, Memorygame = false, lockpick = false },
             DispatchEvents = {
@@ -1257,7 +1254,7 @@ Config.Stores = {
                 InteractZone = vec3(-1818.8, 793.21, 137.08), -- InteractZone where player will start animation there
                 Heading = 166.7, -- heading to Cashier
                 Rewards = {
-                    { Item = "money", Amount = {Min = 5000, Max = 8000}, RemovePerTake = 300 },
+                    { Item = "money", Amount = {Min = 2500, Max = 6500}, RemovePerTake = 200 },
                 },
                 Minigame = { oxlib = true, Memorygame = false, lockpick = false},
                 DispatchEvents = {
@@ -1303,9 +1300,9 @@ Config.Stores = {
                 { item = "weld_set", count = 1, remove = true, chance = 50 }
             },
             AddItems = {
-                { Item = "money", Chance = 100.0, MinCount = 10000, MaxCount = 20000 },
-                { Item = "jewels", Chance = 100.0, MinCount = 1, MaxCount = 2 },
-                { Item = "coke", Chance = 50.0, MinCount = 3, MaxCount = 9 }
+                { Item = "money", Chance = 100.0, MinCount = 8000, MaxCount = 15000 },
+                { Item = "jewels", Chance = 100.0, MinCount = 1, MaxCount = 5 },
+                
             },
             DispatchEvents = {
                 PedSpot = { Message = locale("dispatch_shopkeeper_reported"), Chance = 100.0 },
@@ -1397,7 +1394,7 @@ Config.Stores = {
         Cashier = {
             Coords = vec3(373.89, 327.74, 103.75), InteractZone = vec3(373.06, 327.86, 102.57), Heading = 255.48, -- Cashier position (object) | InteractZone where player will start animation there | heading to Cashier
             Rewards = {
-                { Item = "money", Amount = {Min = 5000, Max = 8000}, RemovePerTake = 300 },
+                { Item = "money", Amount = {Min = 2000, Max = 5500}, RemovePerTake = 200 },
             },
             Minigame = { oxlib = true, Memorygame = false, lockpick = false },
             DispatchEvents = {
@@ -1415,7 +1412,7 @@ Config.Stores = {
                 InteractZone = vec3(372.78, 325.79, 102.57), -- InteractZone where player will start animation there
                 Heading = 255.48, -- heading to Cashier
                 Rewards = {
-                    { Item = "money", Amount = {Min = 5000, Max = 8000}, RemovePerTake = 300 },
+                    { Item = "money", Amount = {Min = 2500, Max = 6500}, RemovePerTake = 200 },
                 },
                 Minigame = { oxlib = true, Memorygame = false, lockpick = false},
                 DispatchEvents = {
@@ -1462,9 +1459,9 @@ Config.Stores = {
                 { item = "weld_set", count = 1, remove = true, chance = 50 }
             },
             AddItems = {
-                { Item = "money", Chance = 100.0, MinCount = 10000, MaxCount = 20000 },
-                { Item = "jewels", Chance = 100.0, MinCount = 1, MaxCount = 2 },
-                { Item = "coke", Chance = 50.0, MinCount = 3, MaxCount = 9 }
+                { Item = "money", Chance = 100.0, MinCount = 8000, MaxCount = 15000 },
+                { Item = "jewels", Chance = 100.0, MinCount = 1, MaxCount = 5 },
+                
             },
             DispatchEvents = {
                 PedSpot = { Message = locale("dispatch_shopkeeper_reported"), Chance = 100.0 },
@@ -1527,7 +1524,6 @@ Config.Stores = {
                 Rewards = {
                     { Item = "apple_juice",  Amount = 2 },
                     { Item = "chips",        Amount = 1 },
-                    { Item = "coke",         Amount = 1 },
                     { Item = "sweetcorn",    Amount = 1 },
                     { Item = "mayo",         Amount = 1 },
                     { Item = "orange_big",   Amount = 2 },
@@ -1543,7 +1539,6 @@ Config.Stores = {
                 Rewards = {
                     { Item = "apple_juice",  Amount = 2 },
                     { Item = "chips",        Amount = 1 },
-                    { Item = "coke",         Amount = 1 },
                     { Item = "sweetcorn",    Amount = 1 },
                     { Item = "mayo",         Amount = 1 },
                     { Item = "orange_big",   Amount = 2 },
@@ -1559,7 +1554,6 @@ Config.Stores = {
                 Rewards = {
                     { Item = "apple_juice",  Amount = 2 },
                     { Item = "chips",        Amount = 1 },
-                    { Item = "coke",         Amount = 1 },
                     { Item = "sweetcorn",    Amount = 1 },
                     { Item = "mayo",         Amount = 1 },
                     { Item = "orange_big",   Amount = 2 },
@@ -1575,7 +1569,6 @@ Config.Stores = {
                 Rewards = {
                     { Item = "apple_juice",  Amount = 2 },
                     { Item = "chips",        Amount = 1 },
-                    { Item = "coke",         Amount = 1 },
                     { Item = "sweetcorn",    Amount = 1 },
                     { Item = "mayo",         Amount = 1 },
                     { Item = "orange_big",   Amount = 2 },
@@ -1589,7 +1582,7 @@ Config.Stores = {
         Cashier = {
             Coords = vec3(1164.21, -322.89, 69.32), InteractZone = vec3(1165.17, -322.69, 68.21), Heading = 102.0, -- Cashier position (object) | InteractZone where player will start animation there | heading to Cashier
             Rewards = {
-                { Item = "money", Amount = {Min = 5000, Max = 8000}, RemovePerTake = 300 },
+                { Item = "money", Amount = {Min = 2000, Max = 5500}, RemovePerTake = 200 },
             },
             Minigame = { oxlib = true, Memorygame = false, lockpick = false },
             DispatchEvents = {
@@ -1607,7 +1600,7 @@ Config.Stores = {
                 InteractZone = vec3(1165.38, -324.43, 68.211), -- InteractZone where player will start animation there
                 Heading = 123.98, -- heading to Cashier
                 Rewards = {
-                    { Item = "money", Amount = {Min = 5000, Max = 8000}, RemovePerTake = 300 },
+                    { Item = "money", Amount = {Min = 2500, Max = 6500}, RemovePerTake = 200 },
                 },
                 Minigame = { oxlib = true, Memorygame = false, lockpick = false},
                 DispatchEvents = {
@@ -1653,9 +1646,9 @@ Config.Stores = {
                 { item = "weld_set", count = 1, remove = true, chance = 50 }
             },
             AddItems = {
-                { Item = "money", Chance = 100.0, MinCount = 10000, MaxCount = 20000 },
-                { Item = "jewels", Chance = 100.0, MinCount = 1, MaxCount = 2 },
-                { Item = "coke", Chance = 50.0, MinCount = 3, MaxCount = 9 }
+                { Item = "money", Chance = 100.0, MinCount = 8000, MaxCount = 15000 },
+                { Item = "jewels", Chance = 100.0, MinCount = 1, MaxCount = 5 },
+                
             },
             DispatchEvents = {
                 PedSpot = { Message = locale("dispatch_shopkeeper_reported"), Chance = 100.0 },
@@ -1737,7 +1730,7 @@ Config.Stores = {
         Cashier = {
             Coords = vec3(1134.76, -982.37, 46.52), InteractZone = vec3(1133.83, -982.54, 45.421), Heading = 273.15, -- Cashier position (object) | InteractZone where player will start animation there | heading to Cashier
             Rewards = {
-                { Item = "money", Amount = {Min = 5000, Max = 8000}, RemovePerTake = 300 },
+                { Item = "money", Amount = {Min = 2000, Max = 5500}, RemovePerTake = 200 },
             },
             Minigame = { oxlib = true, Memorygame = false, lockpick = false },
             DispatchEvents = {
@@ -1782,9 +1775,9 @@ Config.Stores = {
                 { item = "weld_set", count = 1, remove = true, chance = 50 }
             },
             AddItems = {
-                { Item = "money", Chance = 100.0, MinCount = 10000, MaxCount = 20000 },
-                { Item = "jewels", Chance = 100.0, MinCount = 1, MaxCount = 2 },
-                { Item = "coke", Chance = 50.0, MinCount = 3, MaxCount = 9 }
+                { Item = "money", Chance = 100.0, MinCount = 8000, MaxCount = 15000 },
+                { Item = "jewels", Chance = 100.0, MinCount = 1, MaxCount = 5 },
+                
             },
             DispatchEvents = {
                 PedSpot = { Message = locale("dispatch_shopkeeper_reported"), Chance = 100.0 },
@@ -1917,7 +1910,7 @@ Config.Stores = {
         Cashier = {
             Coords = vec3(-706.64, -913.69, 19.33), InteractZone = vec3(-705.71, -913.68, 18.22), Heading = 88.11, -- Cashier position (object) | InteractZone where player will start animation there | heading to Cashier
             Rewards = {
-                { Item = "money", Amount = {Min = 5000, Max = 8000}, RemovePerTake = 300 },
+                { Item = "money", Amount = {Min = 2000, Max = 5500}, RemovePerTake = 200 },
             },
             Minigame = { oxlib = true, Memorygame = false, lockpick = false },
             DispatchEvents = {
@@ -1935,7 +1928,7 @@ Config.Stores = {
                 InteractZone = vec3(-705.79, -915.32, 18.22), -- InteractZone where player will start animation there
                 Heading = 117.81, -- heading to Cashier
                 Rewards = {
-                    { Item = "money", Amount = {Min = 5000, Max = 8000}, RemovePerTake = 300 },
+                    { Item = "money", Amount = {Min = 2500, Max = 6500}, RemovePerTake = 200 },
                 },
                 Minigame = { oxlib = true, Memorygame = false, lockpick = false},
                 DispatchEvents = {
@@ -1981,9 +1974,9 @@ Config.Stores = {
                 { item = "weld_set", count = 1, remove = true, chance = 50 }
             },
             AddItems = {
-                { Item = "money", Chance = 100.0, MinCount = 10000, MaxCount = 20000 },
-                { Item = "jewels", Chance = 100.0, MinCount = 1, MaxCount = 2 },
-                { Item = "coke", Chance = 50.0, MinCount = 3, MaxCount = 9 }
+                { Item = "money", Chance = 100.0, MinCount = 8000, MaxCount = 15000 },
+                { Item = "jewels", Chance = 100.0, MinCount = 1, MaxCount = 5 },
+                
             },
             DispatchEvents = {
                 PedSpot = { Message = locale("dispatch_shopkeeper_reported"), Chance = 100.0 },
@@ -2065,7 +2058,7 @@ Config.Stores = {
         Cashier = {
             Coords = vec3(-1222.3, -907.87, 12.43), InteractZone = vec3(-1221.87, -908.56, 11.33), Heading = 835.08, -- Cashier position (object) | InteractZone where player will start animation there | heading to Cashier
             Rewards = {
-                { Item = "money", Amount = {Min = 5000, Max = 8000}, RemovePerTake = 300 },
+                { Item = "money", Amount = {Min = 2000, Max = 5500}, RemovePerTake = 200 },
             },
             Minigame = { oxlib = true, Memorygame = false, lockpick = false },
             DispatchEvents = {
@@ -2110,9 +2103,9 @@ Config.Stores = {
                 { item = "weld_set", count = 1, remove = true, chance = 50 }
             },
             AddItems = {
-                { Item = "money", Chance = 100.0, MinCount = 10000, MaxCount = 20000 },
-                { Item = "jewels", Chance = 100.0, MinCount = 1, MaxCount = 2 },
-                { Item = "coke", Chance = 50.0, MinCount = 3, MaxCount = 9 }
+                { Item = "money", Chance = 100.0, MinCount = 8000, MaxCount = 15000 },
+                { Item = "jewels", Chance = 100.0, MinCount = 1, MaxCount = 5 },
+                
             },
             DispatchEvents = {
                 PedSpot = { Message = locale("dispatch_shopkeeper_reported"), Chance = 100.0 },
@@ -2194,7 +2187,7 @@ Config.Stores = {
         Cashier = {
             Coords = vec3(-1486.64, -378.43, 40.27), InteractZone = vec3(-1485.99, -377.79, 39.16), Heading = 129.79, -- Cashier position (object) | InteractZone where player will start animation there | heading to Cashier
             Rewards = {
-                { Item = "money", Amount = {Min = 5000, Max = 8000}, RemovePerTake = 300 },
+                { Item = "money", Amount = {Min = 2000, Max = 5500}, RemovePerTake = 200 },
             },
             Minigame = { oxlib = true, Memorygame = false, lockpick = false },
             DispatchEvents = {
@@ -2239,9 +2232,9 @@ Config.Stores = {
                 { item = "weld_set", count = 1, remove = true, chance = 50 }
             },
             AddItems = {
-                { Item = "money", Chance = 100.0, MinCount = 10000, MaxCount = 20000 },
-                { Item = "jewels", Chance = 100.0, MinCount = 1, MaxCount = 2 },
-                { Item = "coke", Chance = 50.0, MinCount = 3, MaxCount = 9 }
+                { Item = "money", Chance = 100.0, MinCount = 8000, MaxCount = 15000 },
+                { Item = "jewels", Chance = 100.0, MinCount = 1, MaxCount = 5 },
+                
             },
             DispatchEvents = {
                 PedSpot = { Message = locale("dispatch_shopkeeper_reported"), Chance = 100.0 },
@@ -2323,7 +2316,7 @@ Config.Stores = {
         Cashier = {
             Coords = vec3(1165.96, 2710.25, 38.26), InteractZone = vec3(1166.0, 2711.07, 37.16), Heading = 182.82, -- Cashier position (object) | InteractZone where player will start animation there | heading to Cashier
             Rewards = {
-                { Item = "money", Amount = {Min = 5000, Max = 8000}, RemovePerTake = 300 },
+                { Item = "money", Amount = {Min = 2000, Max = 5500}, RemovePerTake = 200 },
             },
             Minigame = { oxlib = true, Memorygame = false, lockpick = false },
             DispatchEvents = {
@@ -2368,9 +2361,9 @@ Config.Stores = {
                 { item = "weld_set", count = 1, remove = true, chance = 50 }
             },
             AddItems = {
-                { Item = "money", Chance = 100.0, MinCount = 10000, MaxCount = 20000 },
-                { Item = "jewels", Chance = 100.0, MinCount = 1, MaxCount = 2 },
-                { Item = "coke", Chance = 50.0, MinCount = 3, MaxCount = 9 }
+                { Item = "money", Chance = 100.0, MinCount = 8000, MaxCount = 15000 },
+                { Item = "jewels", Chance = 100.0, MinCount = 1, MaxCount = 5 },
+                
             },
             DispatchEvents = {
                 PedSpot = { Message = locale("dispatch_shopkeeper_reported"), Chance = 100.0 },
@@ -2461,7 +2454,7 @@ Config.Stores = {
         Cashier = {
             Coords = vec3(25.44, -1345.7, 29.68), InteractZone = vec3(24.22, -1345.03, 28.5), Heading = 268.33, -- Cashier position (object) | InteractZone where player will start animation there | heading to Cashier
             Rewards = {
-                { Item = "money", Amount = {Min = 5000, Max = 8000}, RemovePerTake = 300 },
+                { Item = "money", Amount = {Min = 2000, Max = 5500}, RemovePerTake = 200 },
             },
             Minigame = { oxlib = true, Memorygame = false, lockpick = false },
             DispatchEvents = {
@@ -2479,7 +2472,7 @@ Config.Stores = {
                 InteractZone = vec3(24.1, -1347.35, 28.5), -- InteractZone where player will start animation there
                 Heading = 268.33, -- heading to Cashier
                 Rewards = {
-                    { Item = "money", Amount = {Min = 5000, Max = 8000}, RemovePerTake = 300 },
+                    { Item = "money", Amount = {Min = 2500, Max = 6500}, RemovePerTake = 200 },
                 },
                 Minigame = { oxlib = true, Memorygame = false, lockpick = false},
                 DispatchEvents = {
@@ -2526,9 +2519,9 @@ Config.Stores = {
                 { item = "weld_set", count = 1, remove = true, chance = 50 }
             },
             AddItems = {
-                { Item = "money", Chance = 100.0, MinCount = 10000, MaxCount = 20000 },
-                { Item = "jewels", Chance = 100.0, MinCount = 1, MaxCount = 2 },
-                { Item = "coke", Chance = 50.0, MinCount = 3, MaxCount = 9 }
+                { Item = "money", Chance = 100.0, MinCount = 8000, MaxCount = 15000 },
+                { Item = "jewels", Chance = 100.0, MinCount = 1, MaxCount = 5 },
+                
             },
             DispatchEvents = {
                 PedSpot = { Message = locale("dispatch_shopkeeper_reported"), Chance = 100.0 },
@@ -2622,7 +2615,7 @@ Config.Stores = {
         Cashier = {
             Coords = vec3(2555.64, 381.85, 108.81), InteractZone = vec3(2555.69, 380.97, 107.62), Heading = 357.63, -- Cashier position (object) | InteractZone where player will start animation there | heading to Cashier
             Rewards = {
-                { Item = "money", Amount = {Min = 5000, Max = 8000}, RemovePerTake = 300 },
+                { Item = "money", Amount = {Min = 2000, Max = 5500}, RemovePerTake = 200 },
             },
             Minigame = { oxlib = true, Memorygame = false, lockpick = false },
             DispatchEvents = {
@@ -2640,7 +2633,7 @@ Config.Stores = {
                 InteractZone = vec3(2557.78, 381.05, 107.62), -- InteractZone where player will start animation there
                 Heading = 357.63, -- heading to Cashier
                 Rewards = {
-                    { Item = "money", Amount = {Min = 5000, Max = 8000}, RemovePerTake = 300 },
+                    { Item = "money", Amount = {Min = 2500, Max = 6500}, RemovePerTake = 200 },
                 },
                 Minigame = { oxlib = true, Memorygame = false, lockpick = false},
                 DispatchEvents = {
@@ -2687,9 +2680,9 @@ Config.Stores = {
                 { item = "weld_set", count = 1, remove = true, chance = 50 }
             },
             AddItems = {
-                { Item = "money", Chance = 100.0, MinCount = 10000, MaxCount = 20000 },
-                { Item = "jewels", Chance = 100.0, MinCount = 1, MaxCount = 2 },
-                { Item = "coke", Chance = 50.0, MinCount = 3, MaxCount = 9 }
+                { Item = "money", Chance = 100.0, MinCount = 8000, MaxCount = 15000 },
+                { Item = "jewels", Chance = 100.0, MinCount = 1, MaxCount = 5 },
+                
             },
             DispatchEvents = {
                 PedSpot = { Message = locale("dispatch_shopkeeper_reported"), Chance = 100.0 },
@@ -2803,7 +2796,7 @@ Config.Stores = {
         Cashier = {
             Coords = vec3(-47.199, -1757.670, 29.535), InteractZone = vec3(-46.34, -1758.16, 28.42), Heading = 50.12, -- Cashier position (object) | InteractZone where player will start animation there | heading to Cashier
             Rewards = {
-                { Item = "money", Amount = {Min = 5000, Max = 8000}, RemovePerTake = 300 },
+                { Item = "money", Amount = {Min = 2000, Max = 5500}, RemovePerTake = 200 },
                 { Item = "tablet", Amount = 1, RemovePerTake = 1 }
             },
             Minigame = { oxlib = true, Memorygame = false, lockpick = false },
@@ -2868,9 +2861,9 @@ Config.Stores = {
                 { item = "weld_set", count = 1, remove = true, chance = 50 }
             },
             AddItems = {
-                { Item = "money", Chance = 100.0, MinCount = 10000, MaxCount = 20000 },
-                { Item = "jewels", Chance = 100.0, MinCount = 1, MaxCount = 2 },
-                { Item = "coke", Chance = 50.0, MinCount = 3, MaxCount = 9 }
+                { Item = "money", Chance = 100.0, MinCount = 8000, MaxCount = 15000 },
+                { Item = "jewels", Chance = 100.0, MinCount = 1, MaxCount = 5 },
+                
             },
             DispatchEvents = {
                 PedSpot = { Message = locale("dispatch_shopkeeper_reported"), Chance = 100.0 },
@@ -3303,13 +3296,13 @@ Config.Map = {
 
 Config.StartMission = {
     type = "start",
-    time = { enabled = false, from = 22, to = 6 },
+    time = { enabled = true, from = 22, to = 6 },
     Ped = { model = `s_m_y_dealer_01`, coords = vec4(47.62, -1874.88, 20.89, 201.41), scenario = "PROP_HUMAN_SEAT_CHAIR" },
-    Plan = { label = "plan", item = 'plan', price = 2000 },
+    Plan = { label = "plan", item = 'plan', price = 10000 },
     Vehicle = {
         enabled = true,
         Model = "burrito3",
-        Price = 1000,
+        Price = 5000,
         SpawnPoints = {
             { Coords = vector3(52.4, -1877.92, 21.83 ), Heading = 136.17, Radius = 3.0 },
             --{ Coords = vector3(-167.9, -1697.58, 30.89), Heading = 50.37, Radius = 3.0 },
@@ -3396,7 +3389,6 @@ Config.SellShop = {
         { label = 'Champagne',        item = 'champ',           description = locale("sell_for"), price = 150, MinAmount = 1, MaxAmount = 20},
         { label = 'Potato Chips',     item = 'chips',           description = locale("sell_for"), price = 25,  MinAmount = 1, MaxAmount = 20},
         { label = 'Cigarette Pack',   item = 'cig_pack',        description = locale("sell_for"), price = 75,  MinAmount = 1, MaxAmount = 20},
-        { label = 'Coke',             item = 'coke',            description = locale("sell_for"), price = 1000,  MinAmount = 1, MaxAmount = 20},
         { label = 'Diamond',          item = 'diamond',         description = locale("sell_for"), price = 4000,MinAmount = 1, MaxAmount = 20},
         { label = 'E-Cola Bottle',    item = 'ecola_big',       description = locale("sell_for"), price = 70,  MinAmount = 1, MaxAmount = 20},
         { label = 'E-Cola Can',       item = 'ecola_small',     description = locale("sell_for"), price = 40,  MinAmount = 1, MaxAmount = 20},

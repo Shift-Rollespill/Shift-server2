@@ -119,6 +119,7 @@ AddEventHandler("CarryPeople:cl_stop", function()
 end)
 
 Citizen.CreateThread(function()
+
     while true do
         local sleep = 250
 
@@ -138,4 +139,22 @@ Citizen.CreateThread(function()
 
         Wait(sleep)
     end
+
+	while true do
+		if carry.InProgress then
+			if carry.type == "beingcarried" then
+				if not IsEntityPlayingAnim(PlayerPedId(), carry.personCarried.animDict, carry.personCarried.anim, 3) then
+					TaskPlayAnim(PlayerPedId(), carry.personCarried.animDict, carry.personCarried.anim, 8.0, -8.0, 100000, carry.personCarried.flag, 0, false, false, false)
+				end
+			elseif carry.type == "carrying" then
+				if not IsEntityPlayingAnim(PlayerPedId(), carry.personCarrying.animDict, carry.personCarrying.anim, 3) then
+					TaskPlayAnim(PlayerPedId(), carry.personCarrying.animDict, carry.personCarrying.anim, 8.0, -8.0, 100000, carry.personCarrying.flag, 0, false, false, false)
+				end
+			end
+			Wait(0)
+		else
+			Wait(250)
+		end
+	end
+ main
 end)

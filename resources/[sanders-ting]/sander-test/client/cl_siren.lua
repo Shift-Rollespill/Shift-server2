@@ -91,6 +91,7 @@ function usePowercallAuxSrn(veh)
 end
 ----------------------------------------------------------------------------------------------------
 function CleanupSounds(delta)
+
         if next(state_lxsiren) == nil and next(state_pwrcall) == nil and next(state_airmanu) == nil then
                 count_sndclean_timer = 0
                 return
@@ -101,6 +102,13 @@ function CleanupSounds(delta)
                 return
         end
         count_sndclean_timer = 0
+
+	count_sndclean_timer = count_sndclean_timer + delta
+	if count_sndclean_timer < delay_sndclean_timer then
+		return
+	end
+	count_sndclean_timer = 0
+ main
 	for k, v in pairs(state_lxsiren) do
 		if v > 0 then
 			if not DoesEntityExist(k) or IsEntityDead(k) then
@@ -396,6 +404,7 @@ AddEventHandler("Setlvc_SetAirManuState_clientclick", function(sender, newstate)
 end)
 ----------------------------------------------------------------------------------------------------
 Citizen.CreateThread(function()
+ codex/locate-critical-performance-issues-in-sander-test-3pw842
         local previousTick = GetGameTimer()
         while true do
                 local currentTick = GetGameTimer()
@@ -696,3 +705,296 @@ Citizen.CreateThread(function()
         end
 end)
 
+
+	local previousTick = GetGameTimer()
+	while true do
+			local currentTick = GetGameTimer()
+			local delta = currentTick - previousTick
+			previousTick = currentTick
+
+			local sleep = 250
+
+			CleanupSounds(delta)
+----------------------------------------------------------------------------------------------------
+			----- IS IN VEHICLE -----
+			local playerped = PlayerPedId()		
+			if IsPedInAnyVehicle(playerped, false) then	
+----------------------------------------------------------------------------------------------------
+								sleep = 50
+				----- IS DRIVER -----
+				local veh = GetVehiclePedIsUsing(playerped)	
+				if GetPedInVehicleSeat(veh, -1) == playerped then
+				
+					sleep = 5
+
+					DisableControlAction(0, 84, true) -- INPUT_VEH_PREV_RADIO_TRACK  
+					DisableControlAction(0, 83, true) -- INPUT_VEH_NEXT_RADIO_TRACK 
+					
+					if state_indic[veh] ~= ind_state_o and state_indic[veh] ~= ind_state_l and state_indic[veh] ~= ind_state_r and state_indic[veh] ~= ind_state_h then
+						state_indic[veh] = ind_state_o
+					end
+----------------------------------------------------------------------------------------------------
+					-- INDIC AUTO CONTROL
+					if actv_ind_timer == true then	
+						if state_indic[veh] == ind_state_l or state_indic[veh] == ind_state_r then
+							if GetEntitySpeed(veh) < 6 then
+								count_ind_timer = 0
+							else
+								if count_ind_timer >= delay_ind_timer then
+									count_ind_timer = 0
+									actv_ind_timer = false
+									state_indic[veh] = ind_state_o
+									TogIndicStateForVeh(veh, state_indic[veh])
+									count_bcast_timer = delay_bcast_timer
+								else
+									count_ind_timer = count_ind_timer + delta
+								end
+							end
+						end
+					end
+----------------------------------------------------------------------------------------------------
+					--- IS EMERG VEHICLE ---
+					if GetVehicleClass(veh) == 18 then
+						
+						local actv_manu = false
+						local actv_horn = false
+						
+						DisableControlAction(0, 86, true) -- INPUT_VEH_HORN	
+						DisableControlAction(0, 172, true) -- INPUT_CELLPHONE_UP 
+						--DisableControlAction(0, 173, true) -- INPUT_CELLPHONE_DOWN
+						--DisableControlAction(0, 174, true) -- INPUT_CELLPHONE_LEFT 
+						--DisableControlAction(0, 175, true) -- INPUT_CELLPHONE_RIGHT 
+						DisableControlAction(0, 81, true) -- INPUT_VEH_NEXT_RADIO
+						DisableControlAction(0, 82, true) -- INPUT_VEH_PREV_RADIO
+						DisableControlAction(0, 19, true) -- INPUT_CHARACTER_WHEEL 
+						DisableControlAction(0, 85, true) -- INPUT_VEH_RADIO_WHEEL 
+						DisableControlAction(0, 80, true) -- INPUT_VEH_CIN_CAM 
+					
+						SetVehRadioStation(veh, "OFF")
+						SetVehicleRadioEnabled(veh, false)
+						
+						if state_lxsiren[veh] ~= 1 and state_lxsiren[veh] ~= 2 and state_lxsiren[veh] ~= 3 then
+							state_lxsiren[veh] = 0
+						end
+						if state_pwrcall[veh] ~= true then
+							state_pwrcall[veh] = false
+						end
+						if state_airmanu[veh] ~= 1 and state_airmanu[veh] ~= 2 and state_airmanu[veh] ~= 3 then
+							state_airmanu[veh] = 0
+						end
+						
+						if useFiretruckSiren(veh) and state_lxsiren[veh] == 1 then
+							TogMuteDfltSrnForVeh(veh, false)
+							dsrn_mute = false
+						else
+							TogMuteDfltSrnForVeh(veh, true)
+							dsrn_mute = true
+						end
+						
+						if not IsVehicleSirenOn(veh) and state_lxsiren[veh] > 0 then
+							SetLxSirenStateForVeh(veh, 0)
+							count_bcast_timer = delay_bcast_timer
+						end
+						if not IsVehicleSirenOn(veh) and state_pwrcall[veh] == true then
+							TogPowercallStateForVeh(veh, false)
+							count_bcast_timer = delay_bcast_timer
+						end
+----------------------------------------------------------------------------------------------------
+						----- CONTROLS -----
+						if not IsPauseMenuActive() then
+						
+							-- TOG DFLT SRN LIGHTS
+							if IsDisabledControlJustReleased(0, 85) or IsDisabledControlJustReleased(0, 246) then
+								if IsVehicleSirenOn(veh) then
+									TriggerEvent("lux_vehcontrol:ELSClick", "Off", 0.7) -- Off
+									SetVehicleSiren(veh, false)
+								else
+									TriggerEvent("lux_vehcontrol:ELSClick", "On", 0.5) -- On
+									Citizen.Wait(150)
+									SetVehicleSiren(veh, true)
+									count_bcast_timer = delay_bcast_timer
+								end		
+----------------------------------------------------------------------------------------------------
+							-- TOG LX SIREN
+							elseif IsDisabledControlJustReleased(0, 19) or IsDisabledControlJustReleased(0, 82) then
+								local cstate = state_lxsiren[veh]
+								if cstate == 0 then
+									if IsVehicleSirenOn(veh) then
+										TriggerEvent("lux_vehcontrol:ELSClick", "Upgrade", 0.7) -- Upgrade
+										SetLxSirenStateForVeh(veh, 1)
+										count_bcast_timer = delay_bcast_timer
+									end
+								else
+									TriggerEvent("lux_vehcontrol:ELSClick", "Downgrade", 1) -- Downgrade
+									SetLxSirenStateForVeh(veh, 0)
+									count_bcast_timer = delay_bcast_timer
+								end
+----------------------------------------------------------------------------------------------------
+							-- POWERCALL
+							elseif IsDisabledControlJustReleased(0, 172) then
+								if state_pwrcall[veh] == true then
+									TriggerEvent("lux_vehcontrol:ELSClick", "Downgrade", 1) -- Downgrade
+									TogPowercallStateForVeh(veh, false)
+									count_bcast_timer = delay_bcast_timer
+								else
+									if IsVehicleSirenOn(veh) then
+										TriggerEvent("lux_vehcontrol:ELSClick", "Upgrade", 0.7) -- Upgrade
+										TogPowercallStateForVeh(veh, true)
+										count_bcast_timer = delay_bcast_timer
+									end
+								end
+								
+							end
+----------------------------------------------------------------------------------------------------
+							-- BROWSE LX SRN TONES
+							if state_lxsiren[veh] > 0 then
+								if IsDisabledControlJustReleased(0, 80) or IsDisabledControlJustReleased(0, 81) then
+									if IsVehicleSirenOn(veh) then
+										local cstate = state_lxsiren[veh]
+										local nstate = 1
+										TriggerEvent("lux_vehcontrol:ELSClick", "Upgrade", 0.7)
+										if cstate == 1 then
+											nstate = 2
+										elseif cstate == 2 then
+											nstate = 3
+										else	
+											nstate = 1
+										end
+										SetLxSirenStateForVeh(veh, nstate)
+										count_bcast_timer = delay_bcast_timer
+									end
+								end
+							end
+----------------------------------------------------------------------------------------------------	
+							-- MANU
+							if state_lxsiren[veh] < 1 then
+								if IsDisabledControlPressed(0, 80) or IsDisabledControlPressed(0, 81) then
+									actv_manu = true
+								else
+									actv_manu = false
+								end
+							else
+								actv_manu = false
+							end
+----------------------------------------------------------------------------------------------------
+							-- HORN
+							if IsDisabledControlPressed(0, 86) then
+								actv_horn = true
+							else
+								actv_horn = false
+							end
+						
+						end
+----------------------------------------------------------------------------------------------------
+						---- ADJUST HORN / MANU STATE ----
+						local hmanu_state_new = 0
+						if actv_horn == true and actv_manu == false then
+							hmanu_state_new = 1
+						elseif actv_horn == false and actv_manu == true then
+							hmanu_state_new = 2
+						elseif actv_horn == true and actv_manu == true then
+							hmanu_state_new = 3
+						end
+						if hmanu_state_new == 1 then
+							if not useFiretruckSiren(veh) then
+								if state_lxsiren[veh] > 0 and actv_lxsrnmute_temp == false then
+									srntone_temp = state_lxsiren[veh]
+									SetLxSirenStateForVeh(veh, 0)
+									actv_lxsrnmute_temp = true
+								end
+							end
+----------------------------------------------------------------------------------------------------
+						else
+							if not useFiretruckSiren(veh) then
+								if actv_lxsrnmute_temp == true then
+									SetLxSirenStateForVeh(veh, srntone_temp)
+									actv_lxsrnmute_temp = false
+								end
+							end
+						end
+				if state_airmanu[veh] ~= hmanu_state_new then
+					SetAirManuStateForVehClick(veh, hmanu_state_new)
+					count_bcast_timer = delay_bcast_timer
+				end
+				if IsVehicleSirenOn(veh) or state_lxsiren[veh] > 0 or state_pwrcall[veh] == true or state_airmanu[veh] ~= 0 or actv_manu or actv_horn then
+					sleep = 0
+				end
+			end
+----------------------------------------------------------------------------------------------------
+					--- IS ANY LAND VEHICLE ---	
+					if GetVehicleClass(veh) ~= 14 and GetVehicleClass(veh) ~= 15 and GetVehicleClass(veh) ~= 16 and GetVehicleClass(veh) ~= 21 then
+----------------------------------------------------------------------------------------------------
+						----- CONTROLS -----
+						if not IsPauseMenuActive() then
+----------------------------------------------------------------------------------------------------
+							-- IND L
+							if IsDisabledControlJustReleased(0, 84) then -- INPUT_VEH_PREV_RADIO_TRACK
+								local cstate = state_indic[veh]
+								if cstate == ind_state_l then
+									state_indic[veh] = ind_state_o
+									actv_ind_timer = false
+								else
+									state_indic[veh] = ind_state_l
+									actv_ind_timer = true
+								end
+								TogIndicStateForVeh(veh, state_indic[veh])
+								count_ind_timer = 0
+								count_bcast_timer = delay_bcast_timer	
+----------------------------------------------------------------------------------------------------		
+							-- IND R
+							elseif IsDisabledControlJustReleased(0, 83) then -- INPUT_VEH_NEXT_RADIO_TRACK
+								local cstate = state_indic[veh]
+								if cstate == ind_state_r then
+									state_indic[veh] = ind_state_o
+									actv_ind_timer = false
+								else
+									state_indic[veh] = ind_state_r
+									actv_ind_timer = true
+								end
+								TogIndicStateForVeh(veh, state_indic[veh])
+								count_ind_timer = 0
+								count_bcast_timer = delay_bcast_timer
+----------------------------------------------------------------------------------------------------
+							-- IND H
+							elseif IsControlJustReleased(0, 202) then -- INPUT_FRONTEND_CANCEL / Backspace
+								if GetLastInputMethod(0) then -- last input was with kb
+									local cstate = state_indic[veh]
+									if cstate == ind_state_h then
+										state_indic[veh] = ind_state_o
+									else
+										state_indic[veh] = ind_state_h
+									end
+									TogIndicStateForVeh(veh, state_indic[veh])
+									actv_ind_timer = false
+									count_ind_timer = 0
+									count_bcast_timer = delay_bcast_timer
+								end
+							end
+						end
+----------------------------------------------------------------------------------------------------
+						----- AUTO BROADCAST VEH STATES -----
+						if count_bcast_timer >= delay_bcast_timer then
+							count_bcast_timer = 0
+----------------------------------------------------------------------------------------------------
+							--- IS EMERG VEHICLE ---
+							if GetVehicleClass(veh) == 18 then
+								TriggerServerEvent("lvc_TogDfltSrnMuted_s", dsrn_mute)
+								TriggerServerEvent("lvc_SetLxSirenState_s", state_lxsiren[veh])
+								TriggerServerEvent("lvc_TogPwrcallState_s", state_pwrcall[veh])
+								TriggerServerEvent("lvc_SetAirManuState_s", state_airmanu[veh])
+								TriggerEvent("Setlvc_SetAirManuState_clientclick")
+							end
+----------------------------------------------------------------------------------------------------
+							--- IS ANY OTHER VEHICLE ---
+							TriggerServerEvent("lvc_TogIndicState_s", state_indic[veh])
+						else
+							count_bcast_timer = count_bcast_timer + delta
+						end
+					end
+				end
+			end
+			
+		Citizen.Wait(sleep)
+	end
+end)
+ main

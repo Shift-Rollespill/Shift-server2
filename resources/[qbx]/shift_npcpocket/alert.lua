@@ -1,3 +1,0 @@
--- RegisterNetEvent("my_pickpocket_qbox:client:npcDispatch", function()
---     exports['ps-dispatch']:npcrobbery()
--- end)

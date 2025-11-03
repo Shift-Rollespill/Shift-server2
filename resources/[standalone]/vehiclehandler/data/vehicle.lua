@@ -1,37 +1,41 @@
 return {
-    units = 'mph' ,             -- (mph, kmh)
-    breaktire = true,           -- Enable/Disable breaking off vehicle wheel on impact
-    threshold = {
-        health = 50.0,          -- Health difference needed to break off wheel (LastHealth - CurrentHealth)
-        speed  = 50.0,          -- Speed difference needed to break off wheel (LastSpeed - CurrentSpeed)
-        heavy  = 90.0,          -- Speed difference needed to disable vehicle instantly (LastSpeed - CurrentSpeed)
-    },
-    globalmultiplier = 20.0,    -- Base damage multiplier for all vehicles (lower value = less damage)
-    classmultiplier = {         -- Add-on damage multiplier for vehicle classes
-        [0] =   1.0,            -- 0: Compacts
-                1.0,            -- 1: Sedans
-                1.0,	        -- 2: SUVs
-                0.95,	        -- 3: Coupes
-                1.0,	        -- 4: Muscle
-                0.95,           -- 5: Sports Classics
-                0.95,	        -- 6: Sports
-                0.95,	        -- 7: Super
-                0.47,	        -- 8: Motorcycles
-                0.7,	        -- 9: Off-road
-                0.25,	        -- 10: Industrial
-                0.35,	        -- 11: Utility
-                0.85,	        -- 12: Vans
-                1.0,	        -- 13: Bicycles
-                0.4,	        -- 14: Boats
-                0.7,	        -- 15: Helicopters
-                0.7,	        -- 16: Planes
-                0.75,	        -- 17: Service
-                0.35,	        -- 18: Emergency
-                0.27,	        -- 19: Military
-                0.43,	        -- 20: Commercial
-                0.1,	        -- 21: Trains
-                1.0,	        -- 22: Open Wheel
-    },
+units       = 'kmh',          -- km/t
+breaktire   = true,
+
+threshold = {
+    health = 30.0,            -- forskjell i kjøretøy-helse før hjul kan ryke
+    speed  = 55.0,            -- Δhastighet (km/t) før hjul kan ryke
+    heavy  = 120.0,           -- Δhastighet (km/t) for total disable
+},
+
+-- lavere = mindre skade
+globalmultiplier = 8.0,
+
+classmultiplier = {
+    [0]  = 1.05,  -- Compacts (lette, mindre crumple)
+           1.00,  -- Sedans
+           0.95,  -- SUVs (tyngre, tåler mer)
+           1.00,  -- Coupes
+           1.10,  -- Muscle (eldre konstruksjon)
+           1.05,  -- Sports Classics
+           0.95,  -- Sports (nyere sikkerhet)
+           0.90,  -- Super (monocoque, god sikkerhet)
+           1.60,  -- Motorcycles (svært sårbare)
+           0.90,  -- Off-road (robuste rammer)
+           0.70,  -- Industrial
+           0.80,  -- Utility
+           0.95,  -- Vans
+           2.00,  -- Bicycles
+           0.80,  -- Boats
+           0.90,  -- Helicopters
+           0.90,  -- Planes
+           0.85,  -- Service
+           0.90,  -- Emergency (forsterket)
+           0.60,  -- Military
+           0.80,  -- Commercial (lastebiler/busser)
+           0.30,  -- Trains
+           1.20,  -- Open Wheel (følsomme, høy skade)
+},
     regulated = {               -- Prevent controls for vehicle class while flipped/airborne
         [0] =   true,           -- 0: Compacts
                 true,           -- 1: Sedans

@@ -3,9 +3,13 @@ return {
         name = 'thermite',
         amount = 1,
         remove = {
-            onFail = true,
             onUse = true,
-        }
+        },
+        name = 'usb_varehus',
+        amount = 1,
+        remove = {
+            onUse = true,
+        },
     },
 
     lootMin = 1, -- Minimum amount of different items player can get
@@ -60,10 +64,10 @@ return {
     },
 
     logging = {
-        enabled = false,
-        system = 'ox_lib', -- ox_lib logger or discord (not recommended)
+        enabled = true,
+        system = 'discord', -- ox_lib logger or discord (not recommended)
 
         -- Only used for discord logging
-        webhookURL = ''
+        webhookURL = 'https://discord.com/api/webhooks/1434129575541080155/5GN6QbZ11U5wiDLIPhdoEfddcUl0lxmm1Hq21VqyNrLO_rXaCvozfWC71ps_Y50my-Uc'
     },
 }
