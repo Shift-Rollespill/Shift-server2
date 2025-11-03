@@ -1,4 +1,4 @@
-shared_script '@WaveShield/resource/waveshield.js' --this line was automatically written by WaveShield
+shared_script '@WaveShield/resource/waveshield.js'
 
 fx_version 'bodacious'
 game 'common'

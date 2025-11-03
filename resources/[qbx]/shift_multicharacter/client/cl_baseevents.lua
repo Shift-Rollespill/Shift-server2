@@ -15,10 +15,18 @@ end)
 
 RegisterNetEvent('ZSX_Multicharacter:Listener:MainFinishedWork')
 AddEventHandler('ZSX_Multicharacter:Listener:MainFinishedWork', function()
-    --Execute code whenever it's first initialization when NetworkIsPlayerActive() native returns true
     SetCanAttackFriendly(PlayerPedId(), true, false)
     NetworkSetFriendlyFireOption(true)
+
+    -- HUD start etter at du er ferdig med multichar
+    Wait(1000)
+    if GetResourceState('0r-hud-v3') == 'started' then
+        TriggerEvent('hud:client:OnPlayerLoaded')
+    else
+        StartResource('0r-hud-v3')
+    end
 end)
+
 
 RegisterNetEvent('ZSX_Multicharacter:Listener:MulticharacterInitialized')
 AddEventHandler('ZSX_Multicharacter:Listener:MulticharacterInitialized', function(isLogout)

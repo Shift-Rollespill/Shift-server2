@@ -3263,6 +3263,13 @@ return {
     close = true,
     description = 'USB for å rane fleeca bank',
 },
+['usb_varehus'] = {
+    label = 'USB Varehus',
+    weight = 1,
+    stack = true,
+    close = true,
+    description = 'En USB for å rane varehus?'
+}, 
 ['thermite_bomb'] = {
     label = 'Termittbombe',
     weight = 5,
@@ -4104,5 +4111,32 @@ return {
 ['crowbar'] = {label = 'Crowbar', description = '', weight = 15, stack = true},
 ['fingerprint_tape'] = {label = 'Fingerprint collector', description = '', weight = 15, stack = true},
 ['plan'] = {label = 'Plan', description = '', weight = 15, stack = true},
+
+-- Ipad
+['smartpad'] = {
+    label = 'Tablet',
+    weight = 2000,
+    stack = false,
+    consume = 0,
+    unique = true,
+    close = true,
+    description = 'En smart tablet som lar deg gjøre mye ting',
+    server = {
+        export = 'kibra-smartpad.useTablet'
+    },
+    image = 'tablet.png'
+},
+    
+['powerbank'] = {
+    label = 'Powerbank',
+    weight = 200,
+    stack = false,
+    close = true,
+    description = 'Kapasitet: 10000mAh | Output: 5V/2.1A | USB Type-C.',
+    server = {
+        export = 'kibra-smartpad.usePowerbank'
+    },
+    image = 'powerbank.png'
+},
 
 }

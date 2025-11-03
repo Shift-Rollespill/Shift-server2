@@ -84,7 +84,7 @@ Config.Context = {
 
 Config.MDT = { -- this config sets up OPTIONAL photo upload to MDT systems/reports
     DRX = false, -- this uploads photos to DRX evidence & specific reports
-    PS = true, -- this uploads photos to ps-mdt reports
+    PS = false, -- this uploads photos to ps-mdt reports
 }
 
 Config.DB = { -- this config sets what table you are using to store vehicle evidence

@@ -24,6 +24,7 @@ lua54("yes")
 
 escrow_ignore({
 	"shared/default_clothings.lua",
+	"shared/configuration.lua",
 	"#Installation/**/**",
 })
 
