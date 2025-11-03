@@ -1,3 +1,17 @@
+
+Citizen.CreateThread(function()
+    for i = 1, 12 do
+        EnableDispatchService(i, false)
+    end
+
+    while true do
+        local playerId = PlayerId()
+        if GetPlayerWantedLevel(playerId) > 0 then
+            SetPlayerWantedLevel(playerId, 0, false)
+            SetPlayerWantedLevelNow(playerId, false)
+            SetPlayerWantedLevelNoDrop(playerId, 0, false)
+        end
+        Wait(1000)
 local function disableDispatch()
     for i = 1, 12 do
         EnableDispatchService(i, false)
@@ -22,24 +36,6 @@ local function initialise()
     disableDispatch()
     SetMaxWantedLevel(0)
     enforceWantedLevel()
-end
 
-AddEventHandler('onResourceStart', function(resource)
-    if resource == GetCurrentResourceName() then
-        initialise()
-    end
-end)
-
-CreateThread(function()
-    initialise()
-
-    while true do
-        local wantedWasCleared = enforceWantedLevel()
-
-        if wantedWasCleared then
-            Wait(1000)
-        else
-            Wait(5000)
-        end
     end
 end)

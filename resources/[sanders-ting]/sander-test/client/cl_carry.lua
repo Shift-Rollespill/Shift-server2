@@ -90,9 +90,26 @@ AddEventHandler("CarryPeople:syncTarget", function(targetSrc)
 	local targetPed = GetPlayerPed(GetPlayerFromServerId(targetSrc))
 	carry.InProgress = true
 	ensureAnimDict(carry.personCarried.animDict)
-	AttachEntityToEntity(PlayerPedId(), targetPed, 0, carry.personCarried.attachX, carry.personCarried.attachY, carry.personCarried.attachZ, 0.5, 0.5, 180, false, false, false, false, 2, false)
+	AttachEntityToEntity(
+		PlayerPedId(),
+		targetPed,
+		0,
+		carry.personCarried.attachX,
+		carry.personCarried.attachY,
+		carry.personCarried.attachZ,
+		0.5,
+		0.5,
+		180,
+		false,
+		false,
+		false,
+		false,
+		2,
+		false
+	)
 	carry.type = "beingcarried"
 end)
+
 
 RegisterNetEvent("CarryPeople:cl_stop")
 AddEventHandler("CarryPeople:cl_stop", function()
@@ -113,7 +130,9 @@ Citizen.CreateThread(function()
 					TaskPlayAnim(PlayerPedId(), carry.personCarrying.animDict, carry.personCarrying.anim, 8.0, -8.0, 100000, carry.personCarrying.flag, 0, false, false, false)
 				end
 			end
+			Wait(0)
+		else
+			Wait(250)
 		end
-		Wait(0)
 	end
 end)

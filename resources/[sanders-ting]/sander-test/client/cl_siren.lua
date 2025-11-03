@@ -22,14 +22,14 @@ CONTROLS
 ]]
 
 local count_bcast_timer = 0
-local delay_bcast_timer = 200
+local delay_bcast_timer = 2000
 
 local count_sndclean_timer = 0
-local delay_sndclean_timer = 400
+local delay_sndclean_timer = 4000
 
 local actv_ind_timer = false
 local count_ind_timer = 0
-local delay_ind_timer = 180
+local delay_ind_timer = 1800
 
 local actv_lxsrnmute_temp = false
 local srntone_temp = 0
@@ -90,49 +90,49 @@ function usePowercallAuxSrn(veh)
 	return false
 end
 ----------------------------------------------------------------------------------------------------
-function CleanupSounds()
-	if count_sndclean_timer > delay_sndclean_timer then
-		count_sndclean_timer = 0
-		for k, v in pairs(state_lxsiren) do
-			if v > 0 then
-				if not DoesEntityExist(k) or IsEntityDead(k) then
-					if snd_lxsiren[k] ~= nil then
-						StopSound(snd_lxsiren[k])
-						ReleaseSoundId(snd_lxsiren[k])
-						snd_lxsiren[k] = nil
-						state_lxsiren[k] = nil
-					end
+function CleanupSounds(delta)
+	count_sndclean_timer = count_sndclean_timer + delta
+	if count_sndclean_timer < delay_sndclean_timer then
+		return
+	end
+	count_sndclean_timer = 0
+	for k, v in pairs(state_lxsiren) do
+		if v > 0 then
+			if not DoesEntityExist(k) or IsEntityDead(k) then
+				if snd_lxsiren[k] ~= nil then
+					StopSound(snd_lxsiren[k])
+					ReleaseSoundId(snd_lxsiren[k])
+					snd_lxsiren[k] = nil
+					state_lxsiren[k] = nil
 				end
 			end
 		end
+	end
 ----------------------------------------------------------------------------------------------------
-		for k, v in pairs(state_pwrcall) do
-			if v == true then
-				if not DoesEntityExist(k) or IsEntityDead(k) then
-					if snd_pwrcall[k] ~= nil then
-						StopSound(snd_pwrcall[k])
-						ReleaseSoundId(snd_pwrcall[k])
-						snd_pwrcall[k] = nil
-						state_pwrcall[k] = nil
-					end
+	for k, v in pairs(state_pwrcall) do
+		if v == true then
+			if not DoesEntityExist(k) or IsEntityDead(k) then
+				if snd_pwrcall[k] ~= nil then
+					StopSound(snd_pwrcall[k])
+					ReleaseSoundId(snd_pwrcall[k])
+					snd_pwrcall[k] = nil
+					state_pwrcall[k] = nil
 				end
 			end
 		end
+	end
 ----------------------------------------------------------------------------------------------------
-		for k, v in pairs(state_airmanu) do
-			if v == true then
-				if not DoesEntityExist(k) or IsEntityDead(k) or IsVehicleSeatFree(k, -1) then
-					if snd_airmanu[k] ~= nil then
-						StopSound(snd_airmanu[k])
-						ReleaseSoundId(snd_airmanu[k])
-						snd_airmanu[k] = nil
-						state_airmanu[k] = nil
-					end
+	for k, v in pairs(state_airmanu) do
+		if v == true then
+			if not DoesEntityExist(k) or IsEntityDead(k) or IsVehicleSeatFree(k, -1) then
+				if snd_airmanu[k] ~= nil then
+					StopSound(snd_airmanu[k])
+					ReleaseSoundId(snd_airmanu[k])
+					snd_airmanu[k] = nil
+					state_airmanu[k] = nil
 				end
 			end
 		end
-	else
-		count_sndclean_timer = count_sndclean_timer + 1
 	end
 end
 ----------------------------------------------------------------------------------------------------
@@ -310,6 +310,7 @@ AddEventHandler("lvc_TogIndicState_c", function(sender, newstate)
 		end
 	end
 end)
+
 ----------------------------------------------------------------------------------------------------
 AddEventHandler('lux_vehcontrol:ELSClick', function(soundFile, soundVolume)
 SendNUIMessage({
@@ -390,18 +391,27 @@ AddEventHandler("Setlvc_SetAirManuState_clientclick", function(sender, newstate)
 end)
 ----------------------------------------------------------------------------------------------------
 Citizen.CreateThread(function()
+	local previousTick = GetGameTimer()
 	while true do
-			
-			CleanupSounds()
+			local currentTick = GetGameTimer()
+			local delta = currentTick - previousTick
+			previousTick = currentTick
+
+			local sleep = 250
+
+			CleanupSounds(delta)
 ----------------------------------------------------------------------------------------------------
 			----- IS IN VEHICLE -----
-			local playerped = GetPlayerPed(-1)		
+			local playerped = PlayerPedId()		
 			if IsPedInAnyVehicle(playerped, false) then	
 ----------------------------------------------------------------------------------------------------
+								sleep = 50
 				----- IS DRIVER -----
 				local veh = GetVehiclePedIsUsing(playerped)	
 				if GetPedInVehicleSeat(veh, -1) == playerped then
 				
+					sleep = 5
+
 					DisableControlAction(0, 84, true) -- INPUT_VEH_PREV_RADIO_TRACK  
 					DisableControlAction(0, 83, true) -- INPUT_VEH_NEXT_RADIO_TRACK 
 					
@@ -415,14 +425,14 @@ Citizen.CreateThread(function()
 							if GetEntitySpeed(veh) < 6 then
 								count_ind_timer = 0
 							else
-								if count_ind_timer > delay_ind_timer then
+								if count_ind_timer >= delay_ind_timer then
 									count_ind_timer = 0
 									actv_ind_timer = false
 									state_indic[veh] = ind_state_o
 									TogIndicStateForVeh(veh, state_indic[veh])
 									count_bcast_timer = delay_bcast_timer
 								else
-									count_ind_timer = count_ind_timer + 1
+									count_ind_timer = count_ind_timer + delta
 								end
 							end
 						end
@@ -587,11 +597,14 @@ Citizen.CreateThread(function()
 								end
 							end
 						end
-						if state_airmanu[veh] ~= hmanu_state_new then
-							SetAirManuStateForVehClick(veh, hmanu_state_new)
-							count_bcast_timer = delay_bcast_timer
-						end	
-					end
+				if state_airmanu[veh] ~= hmanu_state_new then
+					SetAirManuStateForVehClick(veh, hmanu_state_new)
+					count_bcast_timer = delay_bcast_timer
+				end
+				if IsVehicleSirenOn(veh) or state_lxsiren[veh] > 0 or state_pwrcall[veh] == true or state_airmanu[veh] ~= 0 or actv_manu or actv_horn then
+					sleep = 0
+				end
+			end
 ----------------------------------------------------------------------------------------------------
 					--- IS ANY LAND VEHICLE ---	
 					if GetVehicleClass(veh) ~= 14 and GetVehicleClass(veh) ~= 15 and GetVehicleClass(veh) ~= 16 and GetVehicleClass(veh) ~= 21 then
@@ -645,7 +658,7 @@ Citizen.CreateThread(function()
 						end
 ----------------------------------------------------------------------------------------------------
 						----- AUTO BROADCAST VEH STATES -----
-						if count_bcast_timer > delay_bcast_timer then
+						if count_bcast_timer >= delay_bcast_timer then
 							count_bcast_timer = 0
 ----------------------------------------------------------------------------------------------------
 							--- IS EMERG VEHICLE ---
@@ -660,12 +673,12 @@ Citizen.CreateThread(function()
 							--- IS ANY OTHER VEHICLE ---
 							TriggerServerEvent("lvc_TogIndicState_s", state_indic[veh])
 						else
-							count_bcast_timer = count_bcast_timer + 1
+							count_bcast_timer = count_bcast_timer + delta
 						end
 					end
 				end
 			end
 			
-		Citizen.Wait(0)
+		Citizen.Wait(sleep)
 	end
 end)
