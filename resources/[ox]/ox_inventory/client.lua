@@ -336,7 +336,7 @@ function client.openInventory(inv, data)
             rightInventory = currentInventory,
         },
     })
-    TriggerEvent("ms-itemclothes:ShowPed", false)
+    TriggerEvent("ms-itemclothes:ShowPed", true)
 
     if not currentInventory.coords and not inv == "container" then
         currentInventory.coords = GetEntityCoords(playerPed)
@@ -916,7 +916,6 @@ local invHotkeys = false
 
 ---@type function?
 local function registerCommands()
-
 
     local primary = lib.addKeybind({
         name = "inv",
