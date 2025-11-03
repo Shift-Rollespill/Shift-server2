@@ -4,6 +4,24 @@ Citizen.CreateThread(function()
         EnableDispatchService(i, false)
     end
 
+
+    local idleDelay = 5000
+
+    while true do
+        local playerId = PlayerId()
+        local wantedLevel = GetPlayerWantedLevel(playerId)
+
+        if wantedLevel > 0 then
+            SetPlayerWantedLevel(playerId, 0, false)
+            SetPlayerWantedLevelNow(playerId, false)
+            SetPlayerWantedLevelNoDrop(playerId, 0, false)
+            idleDelay = 1000
+        else
+            idleDelay = 5000
+        end
+
+        Wait(idleDelay)
+
     while true do
         local playerId = PlayerId()
         if GetPlayerWantedLevel(playerId) > 0 then
@@ -37,5 +55,6 @@ local function initialise()
     SetMaxWantedLevel(0)
     enforceWantedLevel()
 
+ main
     end
 end)
