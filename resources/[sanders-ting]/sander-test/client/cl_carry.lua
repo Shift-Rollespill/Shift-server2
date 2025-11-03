@@ -90,9 +90,26 @@ AddEventHandler("CarryPeople:syncTarget", function(targetSrc)
 	local targetPed = GetPlayerPed(GetPlayerFromServerId(targetSrc))
 	carry.InProgress = true
 	ensureAnimDict(carry.personCarried.animDict)
-	AttachEntityToEntity(PlayerPedId(), targetPed, 0, carry.personCarried.attachX, carry.personCarried.attachY, carry.personCarried.attachZ, 0.5, 0.5, 180, false, false, false, false, 2, false)
+	AttachEntityToEntity(
+		PlayerPedId(),
+		targetPed,
+		0,
+		carry.personCarried.attachX,
+		carry.personCarried.attachY,
+		carry.personCarried.attachZ,
+		0.5,
+		0.5,
+		180,
+		false,
+		false,
+		false,
+		false,
+		2,
+		false
+	)
 	carry.type = "beingcarried"
 end)
+
 
 RegisterNetEvent("CarryPeople:cl_stop")
 AddEventHandler("CarryPeople:cl_stop", function()
@@ -102,18 +119,23 @@ AddEventHandler("CarryPeople:cl_stop", function()
 end)
 
 Citizen.CreateThread(function()
-	while true do
-		if carry.InProgress then
-			if carry.type == "beingcarried" then
-				if not IsEntityPlayingAnim(PlayerPedId(), carry.personCarried.animDict, carry.personCarried.anim, 3) then
-					TaskPlayAnim(PlayerPedId(), carry.personCarried.animDict, carry.personCarried.anim, 8.0, -8.0, 100000, carry.personCarried.flag, 0, false, false, false)
-				end
-			elseif carry.type == "carrying" then
-				if not IsEntityPlayingAnim(PlayerPedId(), carry.personCarrying.animDict, carry.personCarrying.anim, 3) then
-					TaskPlayAnim(PlayerPedId(), carry.personCarrying.animDict, carry.personCarrying.anim, 8.0, -8.0, 100000, carry.personCarrying.flag, 0, false, false, false)
-				end
-			end
-		end
-		Wait(0)
-	end
+    while true do
+        local sleep = 250
+
+        if carry.InProgress then
+            sleep = 50
+            local playerPed = PlayerPedId()
+            if carry.type == "beingcarried" then
+                if not IsEntityPlayingAnim(playerPed, carry.personCarried.animDict, carry.personCarried.anim, 3) then
+                    TaskPlayAnim(playerPed, carry.personCarried.animDict, carry.personCarried.anim, 8.0, -8.0, 100000, carry.personCarried.flag, 0, false, false, false)
+                end
+            elseif carry.type == "carrying" then
+                if not IsEntityPlayingAnim(playerPed, carry.personCarrying.animDict, carry.personCarrying.anim, 3) then
+                    TaskPlayAnim(playerPed, carry.personCarrying.animDict, carry.personCarrying.anim, 8.0, -8.0, 100000, carry.personCarrying.flag, 0, false, false, false)
+                end
+            end
+        end
+
+        Wait(sleep)
+    end
 end)
