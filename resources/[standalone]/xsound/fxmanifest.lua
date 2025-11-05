@@ -47,4 +47,5 @@ files {
 
 	"html/sounds/*.ogg",
 	"html/sounds/*.mp3",
+	"html/sounds/*.wav",
 }

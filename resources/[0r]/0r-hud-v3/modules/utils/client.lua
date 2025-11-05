@@ -14,7 +14,7 @@ function Utils.Notify(title, type, duration, description)
         title = title,
         description = description,
         duration = duration,
-        position = 'center-right',
+        position = 'top-right',
         type = type,
     })
 end

@@ -291,9 +291,9 @@ return {
             { name = 'fingerprinttape', price = 50 },
             { name = 'microfibercloth', price = 50 },
         }, locations = {
-            vec3(481.06, -1006.22, 29.69),
+            vec3(-582.42, -627.56, 26.47),
         }, targets = {
-            { ped = 's_m_y_armymech_01', loc = vec3(481.06, -1006.22, 29.69), length = 0.5, width = 3.0, heading = 47.43, minZ = 30.5, maxZ = 32.0, distance = 6 },
+            { ped = 's_m_y_armymech_01', loc = vec3(-582.42, -627.56, 26.47), length = 0.5, width = 3.0, heading = 220.8, minZ = 30.5, maxZ = 32.0, distance = 6 },
         }
     },
 
