@@ -39,16 +39,16 @@ local fov = (fov_max+fov_min)*0.5
 local vision_state = 0 -- 0 is normal, 1 is nightmode, 2 is thermal vision
 
 Citizen.CreateThread(function() -- Register ped decorators used to pass some variables from heli pilot to other players (variable settings: 1=false, 2=true)
-	while true do
-	Citizen.Wait(0)
-		if NetworkIsSessionStarted() then
-			DecorRegister("SpotvectorX", 3) -- For direction of manual spotlight
-			DecorRegister("SpotvectorY", 3)
-			DecorRegister("SpotvectorZ", 3)
-			DecorRegister("Target", 3) -- Backup method of target ID
-			return
-		end
-	end
+        while true do
+                Citizen.Wait(200)
+                if NetworkIsSessionStarted() then
+                        DecorRegister("SpotvectorX", 3) -- For direction of manual spotlight
+                        DecorRegister("SpotvectorY", 3)
+                        DecorRegister("SpotvectorZ", 3)
+                        DecorRegister("Target", 3) -- Backup method of target ID
+                        return
+                end
+        end
 end)
 
 Citizen.CreateThread(function()
