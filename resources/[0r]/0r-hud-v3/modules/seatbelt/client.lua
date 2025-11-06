@@ -53,7 +53,7 @@ function seatbelt.ToggleSeatBelt(state)
     end
     local message = locale(isSeatbeltOn and 'seatbelt_on' or 'seatbelt_off')
     Utils.Notify(message, 'inform')
-    TriggerEvent('InteractSound_CL:PlayOnOne', isSeatbeltOn and 'buckle' or 'unbuckle', 0.25)
+    TriggerEvent('InteractSound_CL:PlayOnOne', isSeatbeltOn and 'buckle_left' or 'unbuckle', 0.25)
 end
 
 ---Get current seat belt state
