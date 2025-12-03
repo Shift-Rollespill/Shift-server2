@@ -325,6 +325,7 @@ button:active {
 .hotbar-item-slot {
   background-repeat: no-repeat;
   background-position: center;
+  background-size: contain;
   border-radius: 0;
   image-rendering: -webkit-optimize-contrast;
   position: relative;

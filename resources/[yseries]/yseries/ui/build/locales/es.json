@@ -1,7 +1,7 @@
 {
 	"metadata": {
 		"INFO": "Esto no se usa en el teléfono.",
-		"VERSION": "1.0.3"
+		"VERSION": "1.4.0"
 	},
 	"general": {
 		"saveLabel": "Guardar",
@@ -30,6 +30,7 @@
 		"minutesShoftForm": "min",
 		"dismissLabel": "Descartar",
 		"sendPhotoLabel": "Enviar una foto",
+		"sendVideoLabel": "Enviar un video",
 		"voiceMessageLabel": "Mensaje de voz",
 		"newTrasferLabel": "Nueva transferencia",
 		"transferRequestLabel": "Solicitud de transferencia",
@@ -182,6 +183,7 @@
 		"contactsLabel": "Contactos",
 		"conversationLabel": "Conversaciones",
 		"photoLabel": "Foto",
+		"videoLabel": "Video",
 		"voiceMessageLabel": "Mensaje de voz",
 		"sharedLocationLabel": "Ubicación compartida",
 		"emptyConversationLabel": "No hay mensajes",
@@ -554,6 +556,7 @@
 		"tweetYourReplyLabel": "Publica tu respuesta",
 		"replyLabel": "Responder",
 		"postBntLabel": "Publicar",
+		"repostBtnLabel": "Republicar",
 		"postTweetPlaceholder": "¿Qué está pasando?",
 		"enterMessageLabel": "Escribe un mensaje",
 		"sharedLocationLabel": "Ubicación compartida",
@@ -1035,14 +1038,25 @@
 	"banking": {
 		"accountDetails": "Detalles de la cuenta",
 		"accountTypes": {
-			"business": "Empresa",
 			"personal": "Personal",
-			"shared": "Compartida"
+			"shared": "Compartida",
+			"business": "Empresa",
+			"savings": "Ahorros"
 		},
+		"savingsInfo": "Información de cuenta de ahorros",
+		"savingsMaturityDate": "Fecha de vencimiento",
+		"savingsDaysRemaining": "días restantes",
+		"savingsAccumulatedInterest": "Intereses acumulados",
+		"savingsProjectedTotal": "Total proyectado",
+		"savingsMatured": "Vencido",
 		"accounts": "Cuentas",
 		"balance": "Saldo",
-		"dependencyError": "Servicio bancario no disponible",
-		"dependencyErrorMessage": "Recurso bancario no encontrado o versión incompatible. Asegúrese de que tgg-banking v1.1.0+ esté ejecutándose.",
+		"dependencyError": "Aplicación bancaria no disponible",
+		"dependencyErrorMessage": "Esta aplicación requiere tgg-banking como dependencia.\nVersión mínima: v1.2.3\n\nAlternativa: Use YPay que se integra con cualquier sistema bancario.\n\nObtener TGG Banking",
+		"unavailable": {
+			"title": "Servicio bancario no disponible",
+			"message": "El servicio bancario no está disponible actualmente. Asegúrese de que el recurso tgg-banking esté iniciado y la versión sea >= v1.2.3 e intente nuevamente."
+		},
 		"iban": "IBAN",
 		"loading": "Cargando datos bancarios...",
 		"loadingMore": "Cargando más...",
@@ -1301,7 +1315,193 @@
 			"crime": "Crimen",
 			"funny": "Divertido",
 			"politics": "Política",
-			"health": "Salud"
+			"health": "Salud",
+			"ulykker": "Accidentes"
+		}
+	},
+	"markets": {
+		"auth": {
+			"welcomeTo": "Bienvenido a",
+			"markets": "Markets",
+			"startTrading": "Comienza a operar",
+			"now": "ahora",
+			"username": "Nombre de usuario",
+			"password": "Contraseña",
+			"confirmPassword": "Confirmar contraseña",
+			"logIn": "Iniciar sesión",
+			"createAccount": "Crear cuenta",
+			"pleaseWait": "Por favor espera...",
+			"dontHaveAccount": "¿No tienes una cuenta?",
+			"signUp": "Registrarse",
+			"alreadyHaveAccount": "¿Ya tienes una cuenta?",
+			"logInLink": "Iniciar sesión",
+			"passwordMismatch": "Las contraseñas no coinciden",
+			"errors": {
+				"loginFailed": "Inicio de sesión fallido. Por favor, inténtalo de nuevo.",
+				"registerFailed": "Registro fallido. Por favor, inténtalo de nuevo.",
+				"connectionError": "Error de conexión. Por favor, inténtalo de nuevo."
+			}
+		},
+		"errors": {
+			"invalidParameters": "Parámetros inválidos",
+			"playerNotFound": "Jugador no encontrado",
+			"notLoggedIn": "No iniciado sesión",
+			"insufficientFunds": "Fondos insuficientes",
+			"failedToProcessPayment": "Error al procesar el pago",
+			"transactionVerificationFailed": "Verificación de transacción fallida"
+		},
+		"messages": {
+			"purchaseSuccessful": "Compra exitosa",
+			"saleSuccessful": "Venta exitosa"
+		},
+		"loading": "Cargando...",
+		"unavailable": {
+			"title": "Markets Temporalmente No Disponible",
+			"message": "El servicio Markets no está disponible actualmente. Por favor, inténtalo de nuevo más tarde o contacta con soporte si el problema persiste.",
+			"icon": "📊"
+		},
+		"tabs": {
+			"home": "Inicio",
+			"crypto": "Cripto",
+			"stocks": "Acciones",
+			"settings": "Configuración"
+		},
+		"menu": "Menú",
+		"dashboard": {
+			"loadingPortfolio": "Cargando cartera...",
+			"noHoldings": "Aún no hay tenencias. ¡Comienza a operar para construir tu cartera!",
+			"totalPortfolioValue": "Valor Total de la Cartera",
+			"hideBalance": "Ocultar saldo",
+			"showBalance": "Mostrar saldo",
+			"buy": "Comprar",
+			"sell": "Vender",
+			"transfer": "Transferir",
+			"history": "Historial"
+		},
+		"crypto": {
+			"loading": "Cargando...",
+			"noCryptocurrencies": "No hay criptomonedas disponibles"
+		},
+		"stocks": {
+			"loading": "Cargando...",
+			"marketClosed": "El mercado está cerrado actualmente",
+			"marketClosedReason": "El mercado está cerrado. Horario de operaciones: 09:30 - 16:00 EST",
+			"noStocks": "No hay acciones disponibles"
+		},
+		"settings": {
+			"loadingSettings": "Cargando configuración...",
+			"privacy": {
+				"title": "Privacidad",
+				"mode": "Modo de Privacidad",
+				"description": "Difuminar información sensible como tenencias y valores de cartera",
+				"toggleLabel": "Alternar modo de privacidad"
+			},
+			"logout": "Cerrar sesión"
+		},
+		"filters": {
+			"topGainers": "Mayores Ganancias",
+			"topLosers": "Mayores Pérdidas",
+			"oneHour": "1 Hora",
+			"twentyFourHour": "24 Horas",
+			"oneWeek": "1 Semana",
+			"thirtyDays": "30 Días"
+		},
+		"portfolio": {
+			"noHoldingsYet": "Aún no hay tenencias de {{marketType}}.\n¡Comienza a operar para construir tu cartera!",
+			"invested": "Invertido",
+			"avgBuyPrice": "Precio Promedio de Compra",
+			"profitLoss": "Ganancia/Pérdida",
+			"return": "Retorno",
+			"sellSymbol": "Vender {{symbol}}"
+		},
+		"assetDetails": {
+			"wallet": "Cartera {{symbol}}",
+			"buySymbol": "Comprar {{symbol}}",
+			"sellSymbol": "Vender {{symbol}}",
+			"marketClosed": "El mercado está cerrado actualmente",
+			"marketClosedReason": "El mercado está cerrado. Horario de operaciones: 09:30 - 16:00 EST",
+			"timeRanges": {
+				"live": "EN VIVO",
+				"1h": "1H",
+				"1d": "1D",
+				"1w": "1S",
+				"1m": "1M"
+			},
+			"currency": "USD"
+		},
+		"modals": {
+			"cryptoPicker": {
+				"title": "Seleccionar Activo",
+				"titleTransfer": "Seleccionar Activo para Transferir",
+				"searchPlaceholder": "Buscar activos...",
+				"loading": "Cargando activos...",
+				"noAssets": "No se encontraron activos"
+			},
+			"buySell": {
+				"titleBuy": "Comprar {{symbol}}",
+				"titleSell": "Vender {{symbol}}",
+				"purchaseAmount": "Monto de Compra",
+				"sellAmount": "Monto de Venta",
+				"available": "Disponible: {{amount}}",
+				"availableShares": "Disponible: {{shares}} acciones",
+				"amount": "Monto",
+				"total": "Total",
+				"totalValue": "Valor Total",
+				"proceed": "Continuar",
+				"shares": "acciones",
+				"max": "MÁX",
+				"confirmationBuy": "¿Estás seguro de que quieres comprar {{assetDisplay}} por {{totalCost}}?",
+				"confirmationSell": "¿Estás seguro de que quieres vender {{assetDisplay}} por {{totalCost}}?"
+			},
+			"transfer": {
+				"title": "Transferir {{symbol}}",
+				"recipientUsername": "Nombre de Usuario del Destinatario",
+				"recipientPlaceholder": "Ingresa nombre de usuario",
+				"validating": "Validando...",
+				"userNotFound": "✗ Usuario no encontrado",
+				"transferAmount": "Monto de Transferencia",
+				"available": "Disponible: {{amount}}",
+				"availableShares": "Disponible: {{shares}} acciones",
+				"amount": "Monto",
+				"currentPrice": "Precio Actual",
+				"totalValue": "Valor Total",
+				"transferFee": "Tarifa de Transferencia (0,1%)",
+				"transfer": "Transferir",
+				"confirmation": "¿Estás seguro de que quieres transferir {{assetDisplay}} a {{recipient}}? (Tarifa: {{fee}})",
+				"invalidRecipient": "Por favor ingresa un nombre de usuario de destinatario válido",
+				"invalidAmount": "Por favor ingresa un monto válido",
+				"wholeNumbersRequired": "Las acciones deben ser números enteros",
+				"transferSuccessful": "Transferencia exitosa",
+				"transferFailed": "Transferencia fallida"
+			},
+			"transactionHistory": {
+				"title": "Historial de Transacciones",
+				"loading": "Cargando...",
+				"noTransactions": "No se encontraron transacciones",
+				"types": {
+					"buyCrypto": "Comprar Cripto",
+					"buyStock": "Comprar Acción",
+					"sellCrypto": "Vender Cripto",
+					"sellStock": "Vender Acción",
+					"transferTo": "Transferir a {{username}}",
+					"receivedFrom": "Recibido de {{username}}"
+				},
+				"sharesOf": "{{shares}} acciones de {{symbol}}"
+			}
+		},
+		"chart": {
+			"loading": "Cargando datos del gráfico...",
+			"noData": "No hay datos del gráfico disponibles"
+		},
+		"assetSelector": {
+			"placeholder": "Seleccionar un activo",
+			"searchPlaceholder": "Buscar activos...",
+			"noAssets": "No se encontraron activos"
+		},
+		"misc": {
+			"openDeveloperInfo": "Abrir información del desarrollador",
+			"shares": "acciones"
 		}
 	}
 }
+

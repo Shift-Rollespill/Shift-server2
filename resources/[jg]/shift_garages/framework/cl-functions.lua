@@ -339,6 +339,9 @@ function Framework.Client.VehicleGiveKeys(plate, vehicleEntity, origin)
 
   if Config.VehicleKeys == "qb-vehiclekeys" then
     TriggerEvent("vehiclekeys:client:SetOwner", plate)
+  elseif Config.VehicleKeys == "qbx_vehiclekeys" then
+    TriggerEvent("vehiclekeys:client:SetOwner", plate)
+    -- lib.callback.await("qbx_vehiclekeys:server:giveKeys", false, VehToNet(vehicleEntity))
   elseif Config.VehicleKeys == "jaksam-vehicles-keys" then
     TriggerServerEvent("vehicles_keys:selfGiveVehicleKeys", plate)
   elseif Config.VehicleKeys == "mk_vehiclekeys" then
@@ -479,7 +482,7 @@ function Framework.Client.GetPlate(vehicle)
   if not plate or plate == nil or plate == "" then return false end
 
   if GetResourceState("brazzers-fakeplates") == "started" then
-    local originalPlate = lib.callback.await("brazzers-fakeplates:getPlateFromFakePlate", false, plate)
+    local originalPlate = lib.callback.await("jg-advancedgarages:server:brazzers-get-plate-from-fakeplate", false, plate)
     if originalPlate then plate = originalPlate end
   end
 

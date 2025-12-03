@@ -147,8 +147,8 @@ local function deliverVehicle(plate, cb)
     SetVehicleEngineOn(vehicle, true, true, false)
     SetEntityAsMissionEntity(vehicle, true, true)
 
-    if Config.Garages == "jg-advancedgarages" then
-        TriggerServerEvent("jg-advancedgarages:server:register-vehicle-outside", plate, VehToNet(vehicle))
+    if Config.Garages == "shift_garages" then
+        TriggerServerEvent("shift_garages:server:register-vehicle-outside", plate, VehToNet(vehicle))
     end
 
     -- Wait a moment for the vehicle to be fully networked before giving keys

@@ -36,5 +36,5 @@ end
 ---@param keepItems string | table
 function WSB.inventory.clearInventory(source, identifier, keepItems)
     exports['qs-inventory']:ClearInventory(source, keepItems)
-    TriggerClientEvent('wasabi_ambulance:weaponRemove', source)
+    TriggerClientEvent('shift_ambulance:weaponRemove', source)
 end

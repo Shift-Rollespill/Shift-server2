@@ -52,3 +52,16 @@ CreateThread(function()
     AddTextComponentString("Epex Advokatkontor") -- Set the name of the blip
     EndTextCommandSetBlipName(blip)
 end)
+
+CreateThread(function()
+    local blip = AddBlipForCoord(-1232.1, -1439.55, 3.37) -- Set your desired coordinates here
+    SetBlipSprite(blip, 606) -- Change the blip icon
+    SetBlipDisplay(blip, 4)
+    SetBlipScale(blip, 0.6)
+    SetBlipColour(blip, 7) -- Change the color (1 = Red, check FiveM docs for more colors)
+    SetBlipAsShortRange(blip, true)
+    
+    BeginTextCommandSetBlipName("STRING")
+    AddTextComponentString("DigitalDen") -- Set the name of the blip
+    EndTextCommandSetBlipName(blip)
+end)

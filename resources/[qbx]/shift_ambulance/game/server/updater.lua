@@ -9,7 +9,7 @@ local resourceName = 'shift_ambulance'
 ---@diagnostic disable-next-line: missing-parameter
 local version = GetResourceMetadata(GetCurrentResourceName(), 'version')
 local repoLink = 'https://api.github.com/repos/wasabi-versions/' .. resource .. '/releases/latest'
-local reqBridge = '1.3.6'
+local reqBridge = '1.5.0'
 
 local function getRepoVersion()
     local repoVersion = false

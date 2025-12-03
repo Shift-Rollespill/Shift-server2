@@ -35,7 +35,7 @@ Config.UIColor = '#2C9FE7' -- Can be 'red', 'blue', or a hex '#FF0000'
 
 -- Which style do you want to use for death UI?(Current options: 1, 2, 3, 4, 5)
 -- Check docs for examples of all types! https://docs.wasabiscripts.com
-Config.DeathScreenType = 5
+Config.DeathScreenType = 3
 -- If you want to use the previous death screen(Draw text, not recommended) see docs
 
 Config.ShowEMSCountOnDeath = true -- Show active ambulance count in death UI? (Gives count in death screen of all jobs active from Config.ambulanceJobs)
@@ -53,9 +53,9 @@ Config.ambulanceJobs = {       -- Jobs that are considered ambulance jobs (If un
 Config.MuteDeadPlayers = false -- If a player is dead, should he be muted?
 
 -- Logs
-Config.DeathLogs = false  -- Enable death logs via Discord webhook?(Set up in configuration/deathlogs.lua)
-Config.ReviveLogs = false -- Enable admin revive logs via Discord webhook? (Linked specifically to admin revives / will not log ALL revives)
-Config.CombatLogs = false -- Enable combat logs via Discord webhook? (Logs when players are injured by other players)
+Config.DeathLogs = true  -- Enable death logs via Discord webhook?(Set up in configuration/deathlogs.lua)
+Config.ReviveLogs = true -- Enable admin revive logs via Discord webhook? (Linked specifically to admin revives / will not log ALL revives)
+Config.CombatLogs = true -- Enable combat logs via Discord webhook? (Logs when players are injured by other players)
 Config.LogIPs = false     -- If Config.DeathLogs/Config.ReviveLogs enabled, do you want to logs IP addresses as well?
 
 -- Stretcher Settings
@@ -74,14 +74,14 @@ Config.OccupyingStretcherOffSet = { -- Offset for occupying stretcher
 
 
 Config.BagProp = `xm_prop_x17_bag_med_01a`
-Config.UseRadialMenu = true             -- Enable use of radial menu built in to ox_lib? (REQUIRES OX_LIB 3.0 OR HIGHER - Editable)
+Config.UseRadialMenu = fatruelse             -- Enable use of radial menu built in to ox_lib? (REQUIRES OX_LIB 3.0 OR HIGHER - Editable)
 Config.EnableAnimReset = false           -- If your death animation does not run correctly, then enable this
 Config.MobileMenu = {                    -- Enabling this will use menu rather than context menu!
     enabled = true,                     -- Use a mobile menu rather than context? (Use arrow keys to navigate menu rather than mouse)
     position =
     'bottom-right'                       -- Choose where menu is positioned. Options : 'top-left' or 'top-right' or 'bottom-left' or 'bottom-right'
 }
-Config.ProgressCircle = true             -- Set to false to use a progress bar, set to true for progress circle(For checking in, diagnosing, etc)
+Config.ProgressCircle = falce             -- Set to false to use a progress bar, set to true for progress circle(For checking in, diagnosing, etc)
 Config.ProgressCircleLocation = 'bottom' -- Where you want the progress circle located (if enabled)
 -- Choices: 'bottom' and 'middle'
 
@@ -141,22 +141,32 @@ Config.AmbulanceOffsets = {
     }
 }
 
-Config.GPSBlips = {
-    enabled = false,      -- Enabled?
-    item = false,        -- Item required? Note: You have to use it then
-    sprites = {
-        none = 443,        -- Blip for when not in a vehicle
-        car = 672,        -- Blip for when in vehicles
-        bike = 226,      -- Blip for when on bikes
-        boat = 427,      -- Blip for when in boats
-        helicopter = 43, -- Blip for when in helicopters
-        plane = 307,     -- Blip for when in planes
-    },
-    settings = {
-        color = 1,
-        scale = 0.75,
-        short = false,
-        category = 7
+Config.GPSBlips = { -- Requires wasabi_gps, get it free here: https://wasabiscripts.com/product/7093977
+    enabled = false, -- Enabled?
+    jobs = {        --- wasabi_gps job registration
+        ['ambulance'] = {
+            -- item = 'gps', -- optional item required to use gps
+            subscribers = { --- who can see these blips?
+                'ambulance',
+                'police',
+                -- 'fire'
+            },
+            blipSettings = { --- what does the blip look like?
+                color = 17, -- Orange
+                scale = 1.0,
+                short = true,
+                category = 7
+            }
+        },
+        -- ['fire'] = {
+        --     subscribers = { 'fire', 'ambulance' }, --- who can see these blips?
+        --     blipSettings = {
+        --         color = 17,                        -- Orange
+        --         scale = 1.0,
+        --         short = false,
+        --         category = 7
+        --     }
+        -- },
     }
 }
 
@@ -179,7 +189,7 @@ Config.KnockoutFeature = {
     enabled = false,           -- Enable knockout features? (player's can knock eachother out using fist fighting)
     regainHealth = 20,      -- Amount of health to regain while knocked out (Set to false to disable)
     healthForKnockout = 150,   -- At what HP will player knockout from fist fighting
-    fistDamageModifier = 0.25, -- How much damage will fist cause? (1.0 is default, 0.5 is half as strong, etc)
+    fistDamageModifier = 0.25, -- How much damage will fist cause? (1.0 is default, 0.5 is half as strong, etc) Set to false to disable
     duration = 7 * seconds     -- Time to be knocked out when occurs?
 }
 
@@ -188,7 +198,7 @@ Config.LastStand = true                -- Enable a 2 stage death. Where initiall
 Config.DisableLastStandCrawl = true   -- Disable crawling within last stand
 Config.LastStandTickTime = 5 * seconds -- Everytime this time passes while in last stand,
 ----------------------------------------- a random amount(8-15) amount of health will be deducted to similuate bleeding out
-Config.DisableHeadShotKill = false     -- When enabled, a player who is shot in the head will still go into last stand (Recommended to leave false)
+Config.DisableHeadShotKill = true     -- When enabled, a player who is shot in the head will still go into last stand (Recommended to leave false)
 Config.StayInVehicleOnDeath = true
 -- Live injury
 Config.EnableLiveInjury = true                             -- Enable live injury system?
@@ -215,7 +225,7 @@ Config.InjuryNotification = true                 -- Enable injury notification?
 Config.InjuryNotificationFrequency = 1 * minutes -- How often to notify player of injury
 Config.BlackoutEffect = false                    -- Enable blackout, Ragdoll caused by live injury
 
-Config.DisableNoJumpInjury = true               -- Disable when being injured that you cant job on occasion
+Config.DisableNoJumpInjury = false               -- Disable when being injured that you cant job on occasion
 Config.EnablePainPills = true                    -- Enable pain pills? Used to aliviate injurys temporarily
 
 Config.PainPills = {                             -- Add more as you please. The level field simulates the severity of the narcodic; exceed 10 and it could be deadly
@@ -272,12 +282,28 @@ Config.EnviMedic = {
     enabled = false -- Enable to make Envi-Medic to work with shift_ambulance
 }
 
+Config.EnviZombies = {
+    ---------------------------------------------------
+    --            If you use Envi Zombies:           --
+    --         https://envi-scripts.tebex.io/        --
+    ---------------------------------------------------
+    autoDetect = false, -- Enable to make Envi-Zombies to work with shift_ambulance knockout loop
+}
+
 Config.NassPaintball = {
     ------------------------------------
     --   If you use Nass Paintball:   --
     --    https://store.nass.dev/     --
     ------------------------------------
     autoDetect = true -- Auto detect if player is in paintball area and disable injury/death system
+}
+
+Config.NassFighting = {
+    ------------------------------------
+    --   If you use Nass Fighting:   --
+    --    https://store.nass.dev/     --
+    ------------------------------------
+    autoDetect = true -- Auto detect if player is using fighting system and disable knockout loop
 }
 
 Config.mInsurance = {
@@ -344,7 +370,7 @@ Config.Bandages = {
 Config.EMSItems = {
     revive = {
         item = 'defib', -- Item used for reviving
-        remove = true  -- Remove item when using?
+        remove = false  -- Remove item when using?
     },
     heal = {
         item = 'medikit',       -- Item used for healing
@@ -398,11 +424,11 @@ Config.lowHealthAlert = {
     }
 }
 
-Config.EnableStandaloneCheckIns = true -- Enable stand-alone check-in locations? For grandmas, prisons, whatever
+Config.EnableStandaloneCheckIns = false -- Enable stand-alone check-in locations? For grandmas, prisons, whatever
 Config.CheckIfJailed = {
-    enabled = true,                    -- Check if player is jailed before respawning? (If using standalone check-in)
+    enabled = false,                    -- Check if player is jailed before respawning? (If using standalone check-in)
     location = 'Prison',                -- If player is jailed, they will respawn on this location. Location name must be the table name from Config.StandaloneCheckIns below
-    resource = 'qb-prison'                       -- Options: 'wasabi_police' (if you are using our police job's built-in jail system) / 'qb-prison' / 'rcore_prison' / 'tk_jail' / 'r_prison' / You can add your own in client/cl_customize.lua
+    resource = ''                       -- Options: 'wasabi_police' (if you are using our police job's built-in jail system) / 'qb-prison' / 'rcore_prison' / 'tk_jail' / 'r_prison' / You can add your own in client/cl_customize.lua
 }
 
 Config.StandaloneCheckIns = {
@@ -419,7 +445,7 @@ Config.StandaloneCheckIns = {
         HotKey = 38,                                  -- Default: 38 (E) (If target below is not enabled)
         Target = {
             enabled = true,                           -- Enable Target? (Can be customized in wasabi_bridge/customize/cl_customize.lua the target system)
-            label = 'Check In',
+            label = 'Sjekk inn',
             coords = vec3(1729.03, 2563.33, 45.56),
             heading = 63.26,
             distance = 5.0,
@@ -451,110 +477,168 @@ Config.Locations = {
 
         Blip = {
             Enabled = true,
-            Coords = vec3(300.08, -584.89, 43.26),
+            Coords = vec3(324.15, -583.14, 44.20),
             Sprite = 61,
             Color = 2,
-            Scale = 0.8,
-            String = 'Oslo Universitessykehus'
+            Scale = 1.0,
+            String = 'Oslo universitetssykehus'
         },
 
-        clockInAndOut = {
-            enabled = true,                       -- Enable clocking in and out at a set location? (If using ESX you must have a off duty job for Config.ambulanceJob with same grades - example in main _install_first directory)
-            coords = vec3(1746.90, 3637.55, 35.14 -1.12), -- Location of where to go on and off duty(If not using target)
+    clockInAndOut = {
+            enabled = false,                       -- Enable clocking in and out at a set location? (If using ESX you must have a off duty job for Config.ambulanceJob with same grades - example in main _install_first directory)
+            locations = {                          -- Location of where to go on and off duty(If not using target)
+                {
+                    coords = vec3(334.75, -580.24, 43.28),
+                    jobLock = false                 -- Set to false to allow all jobs to access, or set to job name to restrict access
+                },
+                -- Add more non-target locations here if needed (if target is not enabled)
+            },
             label = '[E] - Go On/Off Duty',        -- Text to display(If not using target)
             distance = 3.0,                        -- Distance to display text UI(If not using target)
             target = {
                 enabled = true,                   -- If enabled, the location and distance above will be obsolete
-                label = 'Gå på/av Vakt',
-                coords = vec3(317.31, -582.37, 44.06 -1.12), 
-                heading = 337.07,
-                width = 2.0,
-                length = 1.0,
-                minZ = 43.28 - 0.9,
-                maxZ = 43.28 + 0.9
+                label = 'Go On/Off Duty',
+                locationsArray = {
+                    {
+                        coords = vec3(334.75, -580.24, 43.28),
+                        heading = 337.07,
+                        width = 2.0,
+                        length = 1.0,
+                        minZ = 43.28 - 0.9,
+                        maxZ = 43.28 + 0.9,
+                        jobLock = false
+                    },
+
+                    -- Add more locations here if needed
+                },
             }
         },
         -- Personal Locker. Supports inventories: ox_inventory, qb-inventory, and qs-inventory
         -- Custom inventories can easily be added in wasabi_bridge/inventories/
         PersonalLocker = {
             enabled = false,                        -- Enable personal locker(stash)
-            jobLock = 'ambulance',                  -- Job lock?
-            coords = vec(317.84, -600.16, 43.26),   -- Location of where to access personal locker (If target is disabled)
+            locations = {                           -- Location of where to access personal locker (If target is disabled)
+                {
+                    coords = vec3(298.61, -598.28, 43.28),
+                    jobLock = false                 -- Set to false to allow all jobs to access, or set to job name to restrict access
+                },
+
+                -- Add more non-target locations here if needed (if target is not enabled)
+            },
             label = '[E] - Access Personal Locker', -- Text to display(If not using target)
             maxWeight = 5000,                       -- Total Weight of the personalLocker
             slots = 30,                             -- Number of slots available in the Personal Locker
             distance = 2.0,                         -- Distance to display text UI(If not using target)
             target = {
-                enabled = false,                    -- If enabled, the location and distance above will be obsolete
+                enabled = true,                    -- If enabled, the location and distance above will be obsolete
                 label = 'Access Locker',
-                coords = vector3(317.84, -600.16, 43.26),
-                heading = 70.18,
-                width = 2.0,
-                length = 1.0,
-                minZ = 43.38 - 0.9,
-                maxZ = 43.38 + 0.9
+                locationsArray = {
+                    {
+                        coords = vec3(298.61, -598.28, 43.28),
+                        heading = 70.18,
+                        width = 2.0,
+                        length = 1.0,
+                        minZ = 43.28 - 0.9,
+                        maxZ = 43.28 + 0.9,
+                        jobLock = false
+                    },
+
+                    -- Add more locations here if needed
+                }
             }
         },
 
-
         BossMenu = {
-            Enabled = true,                        -- Enabled boss menu?
-            Coords = vec3(340.16, -576.04, 43.26), -- Location of boss menu (If not using target)
+            Enabled = false,                        -- Enabled boss menu?
+            locations = {                          -- Location of boss menu (If not using target)
+                {
+                    coords = vec3(335.59, -594.33, 43.21),
+                    jobLock = false                 -- Set to false to allow all jobs to access, or set to job name to restrict access
+                },
+                -- Add more non-target locations here if needed (if target is not enabled)
+            },
             Label = '[E] - Access Boss Menu',      -- Text UI label string (If not using target)
             Distance = 2.5,                        -- Distance to allow access/prompt with text UI (If not using target)
             Target = {
-                enabled = true,                   -- Enable Target? (Can be customized in wasabi_bridge/customize/cl_customize.lua the target system)
-                label = 'Åpne sjefsmenyen',
-                coords = vec3(329.31, -597.98, 44.09 -1),
-                heading = 269.85,
-                width = 2.0,
-                length = 1.0,
-                minZ = 43.21 - 0.9,
-                maxZ = 43.21 + 0.9
+                enabled = false,                   -- Enable Target? (Can be customized in wasabi_bridge/customize/cl_customize.lua the target system)
+                label = 'Access Boss Menu',
+                locationsArray = {
+                    {
+                        coords = vec3(335.59, -594.33, 43.21),
+                        heading = 269.85,
+                        width = 2.0,
+                        length = 1.0,
+                        minZ = 43.21 - 0.9,
+                        maxZ = 43.21 + 0.9,
+                        jobLock = false
+                    },
+
+                    -- Add more locations here if needed
+                }
             }
         },
 
         CheckIn = {                                      -- Hospital check-in
             Enabled = true,                              -- Enable ped and check-in area?
-            Ped = 's_m_m_scientist_01',                  -- Check in ped
-            Coords = vec3(312.88, -583.49, 42.27), -- Coords of ped
-            Distance = 5.00,                             -- Distance to show textUI (If target is not enabled below)
-            Heading = 111.0,                             -- Heading of ped
-            Cost = 0,                                  -- Cost of using hospital check-in. Set to false for free
+            locations = {
+                {
+                    ped = 's_m_m_scientist_01',                     -- Check in ped (false for no ped)
+                    coords = vec3(-326.2, -587.84, 32.39),
+                    heading = 216.5,
+                    jobLock = false                      -- Set to false to allow all jobs to access, or set to job name to restrict access
+                },
+
+                -- Add more non-target locations here if needed (if target is not enabled)
+            },
+            Distance = 4.85,                             -- Distance to show textUI (If target is not enabled below)
+            Cost = 500,                                  -- Cost of using hospital check-in. Set to false for free
             Duration = 15 * seconds,                     -- Time it takes to spend in hospital bed
             MaxOnDuty = 3,                               -- If this amount or less you can use, otherwise it will tell you that EMS is avaliable(Set to false to always enable check-in)
             PayAccount = 'bank',                         -- Account dead player pays from to check-in
             PayHospital = false,                         -- Payments made to check-in go to the company society/account? (ex. 'society_ambulance' for ESX and 'ambulance' for QBCore or false for no)
-            Label = '[E] - Sjekk inn',                    -- label of text UI if target is not enabled below
+            Label = '[E] - Check In',                    -- label of text UI if target is not enabled below
             HotKey = 38,                                 -- Default: 38 (E) (If target below is not enabled)
             Target = {
-                enabled = false,                          -- Enable Target? (Can be customized in wasabi_bridge/customize/cl_customize.lua the target system)
+                enabled = true,                          -- Enable Target? (Can be customized in wasabi_bridge/customize/cl_customize.lua the target system)
                 label = 'Sjekk inn',
-                coords = vec3(309.52, -584.8, 43.26),
-                heading = 17,
-                distance = 2.0,
-                width = 0.5,
-                length = 0.3,
-                minZ = 39.46,
-                maxZ = 43.46
+                locationsArray = {
+
+                    {
+                        ped = 's_m_m_scientist_01',                     -- Check in ped (false for no ped)
+                        coords = vec3(-326.2, -587.84, 31.79),
+                        heading = 216.5,
+                        distance = 5.0,
+                        width = 2.0,
+                        length = 1.0,
+                        minZ = 43.28 - 0.9,
+                        maxZ = 43.28 + 0.9,
+                        jobLock = false
+                    },
+
+                    -- {
+                    --     ped = 's_m_m_scientist_01',
+                    --     coords = vec3(311.45, -594.2, 43.28-0.9),
+                    --     heading = 335.87,
+                    --     distance = 5.0,
+                    --     width = 2.0,
+                    --     length = 1.0,
+                    --     minZ = 43.28 - 0.9,
+                    --     maxZ = 43.28 + 0.9,
+                    --     jobLock = false
+                    -- },
+
+                    -- Add more locations here if needed
+                }
+
             },
             DisableHospitalBeds = false,                                                       -- Disable hospital beds for check-in at this location?(Player will spend Duration checking in before respawning in RespawnNoBedLocation when set to true)
             RespawnNoBedLocation = { coords = vec3(316.66, -581.3, 43.28), heading = 339.02 }, -- Coords and heading of where to spawn player if DisableHospitalBeds is set to true or beds are full
             HospitalBeds = {
                 --              { coords = vec3(332.62, -587.17, 42.84+0.3), heading = 160.0 },
-                { coords = vec3(343.99, -590.28, 43.93 -1), heading = 248.69 },
-                { coords = vec3(343.18, -593.66, 43.94 -1), heading = 248.69 },
-                { coords = vec3(338.15, -595.54, 43.94 -1),  heading = 159.95 },
-                { coords = vec3(334.97, -594.22, 43.94 -1), heading = 159.95 },
-                { coords = vec3(332.33, -589.29, 43.94 -1), heading = 72.08 },
-                -- { coords = vec3(-453.27, -1001.87, 29.87 -1.35), heading = 92.98 },
-                -- { coords = vec3(-453.28, -996.57, 29.87 -1.35), heading = 92.98 },
-                -- { coords = vec3(-453.33, -991.96, 29.87 -1.35), heading = 92.98 },
---                { coords = vec3(309.35, -577.38, 42.84 + 0.3), heading = 340.0 },
---                { coords = vec3(361.36, -581.3, 42.83 + 0.3),  heading = 250.0 },
---                { coords = vec3(359.54, -586.23, 42.84 + 0.3), heading = 250.0 },
---                { coords = vec3(354.44, -600.19, 42.85 + 0.3), heading = 250.0 },
---                { coords = vec3(324.26, -582.8, 42.84 + 0.3),  heading = 340.0 },
+                { coords = vec3(-348.05, -603.91, 37.19), heading = 33.07 },
+                { coords = vec3(-347.16, -608.16, 37.19), heading = 124.65 },
+                { coords = vec3(-345.01, -611.46, 37.19),  heading = 123.8 },
+                { coords = vec3(-341.14, -613.06, 38.19),  heading = 210.71 },
                 -- Stock qb-ambulance hospital bed coords:
                 --                { coords = vec3(353.1, -584.6, 43.11), heading = 152.08 },
                 --                { coords = vec3(356.79, -585.86, 43.11), heading = 152.08 },
@@ -570,10 +654,34 @@ Config.Locations = {
 
         Cloakroom = {
             Enabled = false,
-            Coords = vec3(300.6, -597.7, 42.1), -- Coords of cloakroom
+            locations = {                                -- Coords of cloakroom
+                {
+                    coords = vec3(308.58, -595.31, 43.28),
+                    jobLock = false                      -- Set to false to allow all jobs to access, or set to job name to restrict access
+                },
+                -- Add more non-target locations here if needed (if target is not enabled)
+            },
             Label = '[E] - Change Clothes',     -- String of text ui of cloakroom
             HotKey = 38,                        -- Default: 38 (E)
             Range = 1.5,                        -- Range away from coords you can use.
+            Target = {
+                enabled = false,                          -- Enable Target? (Can be customized in wasabi_bridge/customize/cl_customize.lua the target system)
+                label = 'Change Clothes',
+                locationsArray = {
+                    {
+                        coords = vec3(308.58, -595.31, 43.28),
+                        heading = 63.26,
+                        distance = 5.0,
+                        width = 2.0,
+                        length = 1.0,
+                        minZ = 43.28 - 0.9,
+                        maxZ = 43.28 + 0.9,
+                        jobLock = false
+                    },
+
+                    -- Add more locations here if needed
+                }
+            },
             Uniforms = {                        -- Uniform choices
                 [1] = {                         -- Order it will display
                     label = 'Medic',            -- Name of outfit that will display in menu
@@ -654,28 +762,55 @@ Config.Locations = {
             }
         },
 
-        MedicalSupplies = {                                                   -- EMS Shop for supplies
+        MedicalSupplies = {                                                     -- EMS Shop for supplies
             Enabled = true,                                                     -- If set to false, rest of this table do not matter
-            Ped = 's_m_m_doctor_01',                                            -- Ped to target
-            Coords = vec3(320.43, -600.66, 43.26 -1),                       -- Coords of ped/target
-            Heading = 48.17,                                                   -- Heading of ped
+            locations = {                                                      -- Coords of ped/target
+                {
+                    ped = 's_m_m_doctor_01',                                    -- Ped to target (false for no ped)
+                    coords = vec3(306.63, -601.44, 43.28 - 0.95),
+                    heading = 337.64,
+                    jobLock = false                                             -- Set to false to allow all jobs to access, or set to job name to restrict access
+                },
+                -- Add more non-target locations here if needed (if target is not enabled)
+            },
+            Distance = 2.5,                                                    -- Distance to show textUI (If target is not enabled below)
+            Label = '[E] - Access Medical Supplies',
+            Target = {
+                enabled = true,                          -- Enable Target? (Can be customized in wasabi_bridge/customize/cl_customize.lua the target system)
+                label = 'Access Medical Supplies',
+                locationsArray = {
+                    {
+                        ped = 's_m_m_doctor_01',                                    -- Ped to target (false for no ped)
+                        coords = vec3(306.63, -601.44, 43.28 - 0.95),
+                        heading = 337.64,
+                        distance = 5.0,
+                        width = 2.0,
+                        length = 1.0,
+                        minZ = 43.28 - 0.9,
+                        maxZ = 43.28 + 0.9,
+                        jobLock = false
+                    },
+
+                    -- Add more locations here if needed
+                }
+            },
+
             Supplies = {                                                        -- Supplies
-                { item = 'medbag',     label = 'Medic bag',   price = 1000 }, -- Pretty self explanatory, price may be set to 'false' to make free
-                { item = 'medikit',    label = 'Første hjelpsskrin', price = 250 },
-                { item = 'morphine30', label = 'Morfin 30MG', price = 100 },
-                { item = 'morphine15', label = 'morfin 15MG', price = 45 },
+                { item = 'medbag',     label = 'Medical Bag',   price = 1000 }, -- Pretty self explanatory, price may be set to 'false' to make free
+                { item = 'medikit',    label = 'First-Aid Kit', price = 250 },
+                { item = 'morphine30', label = 'Morphine 30MG', price = 100 },
+                { item = 'morphine15', label = 'Morphine 15MG', price = 45 },
                 { item = 'perc30',     label = 'Percocet 30MG', price = 60 },
                 { item = 'perc10',     label = 'Percocet 10MG', price = 40 },
                 { item = 'perc5',      label = 'Percocet 5MG',  price = 30 },
                 { item = 'vic10',      label = 'Vicodin 10MG',  price = 30 },
                 { item = 'vic5',       label = 'Vicodin 5MG',   price = 15 },
-                { item = 'crutch',       label = 'Krykker',   price = 250 },
-                { item = 'Radio',       label = 'Radio',   price = 500 },
-                { item = 'binoculars',       label = 'Kikkert',   price = 1000 },
-                { item = 'weapon_flashlight',       label = 'Lommelykt',   price = 1000 },
             }
         },
 
+        Vehicles = {                                   -- Vehicle Garage
+            Enabled = true,                            -- Enable? False if you have you're own way for medics to obtain vehicles.
+            
         Vehicles = {                                   -- Vehicle Garage
             Enabled = true,                            -- Enable? False if you have you're own way for medics to obtain vehicles.
             Zone = {
@@ -772,6 +907,7 @@ Config.Locations = {
             }
         },
     },
+}
 }
 
 --[[ IMPORTANT THIS COULD BREAK SOMETHING ]]

@@ -1,5 +1,4 @@
-shared_script '@WaveShield/resource/include.lua'
-shared_script '@WaveShield/resource/waveshield.js'
+
 
 --[[ FX Information ]]--
 fx_version 'cerulean'

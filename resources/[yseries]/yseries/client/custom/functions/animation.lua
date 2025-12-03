@@ -236,7 +236,7 @@ function DoPhoneAnimation(anim, extraDict, override)
         if expExist and ysOpen then return end
     end
 
-    debugPrint('DoPhoneAnimation', anim, extraDict, override)
+    -- debugPrint('DoPhoneAnimation', anim, extraDict, override)
 
     local ped = PlayerPedId()
     local AnimationLib = 'cellphone@'

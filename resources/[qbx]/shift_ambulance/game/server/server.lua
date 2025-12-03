@@ -8,6 +8,10 @@ plyRequests, deadPlayers, DeathInjury, Outfits, PlayerInjury, HospitalBeds, Disc
 
 ActiveEMS = {}
 
+local reviveTimer = {}
+local standaloneCheckInTimer = {}
+local dutyCooldowns = {}
+
 CreateThread(function()
     for k, v in pairs(Config.Locations) do
         if v.CheckIn.Enabled then
@@ -44,6 +48,43 @@ CreateThread(function()
         GlobalState.HospitalBeds = HospitalBeds
     end
 end)
+
+local function getEmsCount()
+    local players = GetPlayers()
+    local count = 0
+    for i = 1, #players do
+        local playerID = tonumber(players[i])
+        local player = wsb.getPlayer(playerID)
+        if player then
+            local job, _grade = wsb.hasGroup(playerID, Config.ambulanceJobs)
+            if wsb.framework == 'qb' then
+                if not player.PlayerData.job.onduty then job = nil end
+            end
+            if job then
+                count = count + 1
+                ActiveEMS[wsb.getIdentifier(playerID)] = true
+            end
+        end
+    end
+    return count
+end
+
+local function updateEMSCount(amount)
+    if not ActiveEMSCount then ActiveEMSCount = getEmsCount() end
+    ActiveEMSCount = ActiveEMSCount + amount
+end
+
+local function sendEMSCount(src)
+    TriggerClientEvent('shift_ambulance:setEMSOnline', src or -1, ActiveEMSCount)
+end
+
+AddEventHandler('onResourceStart', function(resourceName)
+    if (GetCurrentResourceName() ~= resourceName) then return end
+    Wait(2500)
+    ActiveEMSCount = getEmsCount()
+    sendEMSCount()
+end)
+
 
 wsb.registerCallback('shift_ambulance:requestBed', function(source, cb, hospital)
     local src = source
@@ -88,19 +129,6 @@ function ClearPlayerBeds(id)
     end
 end
 
-local function sendEMSCount(src)
-    local count = 0
-    if ActiveEMS and next(ActiveEMS) then
-        for identifier, active in pairs(ActiveEMS) do
-            if active then
-                count = count + 1
-            end
-        end
-    end
-
-    TriggerClientEvent('shift_ambulance:setEMSOnline', src or -1, count)
-end
-
 AddEventHandler('playerDropped', function()
     local src = source
     local identifier = wsb.getIdentifier(src)
@@ -118,13 +146,15 @@ AddEventHandler('playerDropped', function()
         end
 
         if ActiveEMS[identifier] then
+            ActiveEMSCount -= 1
             ActiveEMS[identifier] = false
             sendEMSCount()
         end
     end
-    if deadPlayers[src] then 
-        TriggerEvent('shift_ambulance:logCombat', src) 
-        deadPlayers[src] = nil end
+    if deadPlayers[src] then
+        TriggerEvent('shift_ambulance:logCombat', src)
+        deadPlayers[src] = nil
+    end
     if DeathInjury[src] then DeathInjury[src] = nil end
     if PlayerInjury[src] then PlayerInjury[src] = nil end
     if plyRequests[src] then
@@ -132,6 +162,10 @@ AddEventHandler('playerDropped', function()
         TriggerClientEvent('shift_ambulance:syncRequests', -1, plyRequests, true)
     end
     ClearPlayerBeds(src)
+
+    if reviveTimer[tostring(src)] then reviveTimer[tostring(src)] = nil end
+    if standaloneCheckInTimer[tostring(src)] then standaloneCheckInTimer[tostring(src)] = nil end
+    if dutyCooldowns[tostring(src)] then dutyCooldowns[tostring(src)] = nil end
 end)
 
 addCommas = function(n)
@@ -238,6 +272,7 @@ RegisterNetEvent('shift_ambulance:requestSync', function(restartTrigger)
 
     if not hasJob and ActiveEMS[identifier] then
         ActiveEMS[identifier] = false
+        updateEMSCount(-1)
         sendEMSCount()
         return
     elseif hasJob then
@@ -249,8 +284,11 @@ RegisterNetEvent('shift_ambulance:requestSync', function(restartTrigger)
                 return
             end
         end
-        ActiveEMS[identifier] = true
-        sendEMSCount()
+        if not ActiveEMS[identifier] and not (hasJob:find("off", 1, true) ~= nil) then
+            updateEMSCount(1)
+            ActiveEMS[identifier] = true
+            sendEMSCount()
+        end
     else
         sendEMSCount(src)
     end
@@ -434,9 +472,16 @@ wsb.registerCallback('shift_ambulance:checkDeath', function(source, cb)
     end
 end)
 
-
 RegisterNetEvent('shift_ambulance:tryStandaloneRevive', function(locationID)
     local src = source
+
+    if standaloneCheckInTimer[tostring(src)] and GetGameTimer() - standaloneCheckInTimer[tostring(src)] < 900 then
+        print((Strings.kick_checkin_standalone_cooldown_print or '%s tried to trigger event shift_ambulance:tryStandaloneRevive before the cooldown.'):format(src))
+        wsb.kickPlayer(src, Strings.kick_checkin_cooldown or 'Your actions have been deemed suspicious.')
+        return
+    end
+    standaloneCheckInTimer[tostring(src)] = GetGameTimer()
+
     local locationData = Config.StandaloneCheckIns[locationID]
     if not locationData then return end
     local cost, account = locationData.Cost, locationData.PayAccount
@@ -454,29 +499,46 @@ RegisterNetEvent('shift_ambulance:tryStandaloneRevive', function(locationID)
     end
 end)
 
-RegisterServerEvent('shift_ambulance:tryRevive', function(hospital)
+RegisterServerEvent('shift_ambulance:tryRevive', function(hospital, index)
     local src = source
+    if not src then return end
+
+    if reviveTimer[tostring(src)] and GetGameTimer() - reviveTimer[tostring(src)] < 900 then
+        print((Strings.kick_checkin_cooldown_print or '%s tried to trigger event shift_ambulance:tryRevive before the cooldown.'):format(src))
+        wsb.kickPlayer(src, Strings.kick_checkin_cooldown or 'Your actions have been deemed suspicious.')
+        return
+    end
+    reviveTimer[tostring(src)] = GetGameTimer()
+
     local hospitalData = Config.Locations[hospital].CheckIn
-    if not hospitalData then return end
-    local max, cost, account = hospitalData.MaxOnDuty, hospitalData.Cost, hospitalData.PayAccount
-    local players = GetPlayers()
-    local ems = 0
-    for i = 1, #players, 1 do
-        local player = tonumber(players[i])
-        if wsb.hasGroup(player, Config.ambulanceJobs or Config.ambulanceJob) then
-            if wsb.framework == 'qb' then
-                local qbPlayer = wsb.getPlayer(player)
-                if qbPlayer and qbPlayer.PlayerData.job.onduty then ems = ems + 1 end
-            else
-                ems = ems + 1
-            end
+
+    local coords = nil
+    if not hospitalData or not hospitalData.Enabled then return end
+
+    if hospitalData.Target.enabled then
+        if hospitalData.Target.coords then
+            coords = hospitalData.Target.coords
+
+        elseif hospitalData.Target.locationsArray then
+            coords = hospitalData.Target.locationsArray[index] and hospitalData.Target.locationsArray[index].coords or nil
+        end
+    else
+        if hospitalData.Coords or hospitalData.coords then
+            coords = hospitalData.Coords or hospitalData.coords
+        elseif hospitalData.locations then
+            coords = hospitalData.locations and hospitalData.locations[index] and hospitalData.locations[index].coords or nil
         end
     end
-    if max then
-        if ems >= max then
-            TriggerClientEvent('wasabi_bridge:notify', src, Strings.max_ems, Strings.max_ems_desc, 'error')
-            return
-        end
+
+    if not coords then return end
+
+    if type(coords) == 'vector4' then coords = vector3(coords.x, coords.y, coords.z) end
+    if #(GetEntityCoords(GetPlayerPed(src)) - coords) > 30.0 then return end
+
+    local max, cost, account = hospitalData.MaxOnDuty, hospitalData.Cost, hospitalData.PayAccount
+    if max and ActiveEMSCount >= max then
+        TriggerClientEvent('wasabi_bridge:notify', src, Strings.max_ems, Strings.max_ems_desc, 'error')
+        return
     end
     if cost then
         local success = ChargePlayer(src, account, cost, hospitalData.PayHospital)
@@ -567,6 +629,15 @@ RegisterNetEvent('shift_ambulance:billPlayer', function(target, amount)
 end)
 
 RegisterNetEvent('shift_ambulance:svToggleDuty', function()
+    local src = source
+    if not src then return end
+    if dutyCooldowns[tostring(src)] and GetGameTimer() - dutyCooldowns[tostring(src)] < 1000 then
+        wsb.kickPlayer(src, Strings.kick_duty_cooldown or 'You must wait at least 1 second before toggling duty again.')
+        print((Strings.kick_print_duty_cooldown or '%s tried to trigger event shift_ambulance:svToggleDuty before the cooldown.'):format(src))
+        return
+    else
+        dutyCooldowns[tostring(src)] = GetGameTimer()
+    end
     local jobs = Config.ambulanceJobs or Config.ambulanceJob
     if wsb.framework == 'esx' then
         if type(jobs) == 'table' then
@@ -575,20 +646,28 @@ RegisterNetEvent('shift_ambulance:svToggleDuty', function()
                 jobs[jobLength + i] = 'off' .. jobs[i]
             end
         else
-            jobs = {jobs, 'off' .. jobs }
+            jobs = { jobs, 'off' .. jobs }
         end
     end
-    local hasJob, grade = wsb.hasGroup(source, jobs)
+    local hasJob, grade = wsb.hasGroup(src, jobs)
     if not hasJob or not grade then return end
 
-    local onDuty = wsb.toggleDuty(source, hasJob, grade)
+    local onDuty = wsb.toggleDuty(src, hasJob, grade)
+    local identifier = wsb.getIdentifier(src)
     if not onDuty then return end
     if onDuty == 'on' then
-        TriggerClientEvent('wasabi_bridge:notify', source, Strings.on_duty, Strings.on_duty_desc, 'success')
-        TriggerEvent('shift_ambulance:addEMSToGPS', source)
+        updateEMSCount(1)
+        ActiveEMS[identifier] = true
+        sendEMSCount()     
+        TriggerClientEvent('wasabi_bridge:notify', src, Strings.on_duty, Strings.on_duty_desc, 'success')
+        TriggerEvent('shift_ambulance:addEMSToGPS', src)
     else
-        TriggerEvent('shift_ambulance:removeEMSFromGPS', source)
-        TriggerClientEvent('wasabi_bridge:notify', source, Strings.off_duty, Strings.off_duty_desc, 'error')
+        if not ActiveEMS[identifier] then return end
+        updateEMSCount(-1)
+        ActiveEMS[identifier] = false
+        sendEMSCount()
+        TriggerEvent('shift_ambulance:removeEMSFromGPS', src)
+        TriggerClientEvent('wasabi_bridge:notify', src, Strings.off_duty, Strings.off_duty_desc, 'error')
     end
 end)
 
@@ -617,6 +696,32 @@ wsb.registerCallback('shift_ambulance:requestCivilianOutfit', function(source, c
     local outfit = Outfits[identifier]
     Outfits[identifier] = nil
     cb(outfit)
+end)
+
+wsb.registerCallback('shift_ambulance:registerStash', function(source, cb, data)
+    local station = data.station
+    local location = Config.Locations[station] and Config.Locations[station][data.location] or nil
+    if not location then return end
+
+    local coords = nil
+    if location.target.enabled then
+        if location.target.locationsArray then
+            if not location.target.locationsArray[data.locationIndex] then return end
+            coords = location.target.locationsArray[data.locationIndex].coords
+        elseif location.target.coords then
+            coords = location.target.coords
+        end
+    elseif location.locations then
+        if not location.locations[data.locationIndex] then return end
+        coords = location.locations[data.locationIndex].coords
+    else
+        coords = location.coords
+    end
+
+    if #(GetEntityCoords(GetPlayerPed(source)) - coords) > 8 then return end
+    if not wsb.hasGroup(source, Config.ambulanceJobs or Config.ambulanceJob) then return end
+    TriggerEvent('wasabi_bridge:registerStash', data)
+    return true
 end)
 
 wsb.registerUsableItem(Config.EMSItems.medbag, function(source)
@@ -651,6 +756,29 @@ if Config.Bandages.enabled then
     end)
 end
 
+for id, hospital in pairs(Config.Locations) do
+    if hospital.MedicalSupplies.Enabled then
+        local items = hospital.MedicalSupplies.Supplies
+        for _, item in pairs(items) do
+            item.name = item.name or item.item
+            item.amount = item.amount or 99
+        end
+
+        local jobLock = {}
+        for i = 1, #Config.ambulanceJobs do
+            local job = Config.ambulanceJobs[i]
+            jobLock[job] = 0
+        end
+        TriggerEvent('wasabi_bridge:registerShop', {
+            identifier = id .. '_medsupplies',
+            groups = jobLock,
+            name = Strings.request_supplies_target,
+            inventory = items,
+            location = { hospital.MedicalSupplies.Coords },
+        })
+    end
+end
+
 CreateThread(function()
     for k, v in pairs(Config.TreatmentItems) do
         wsb.registerUsableItem(v, function(source)
@@ -681,4 +809,31 @@ exports('diagnosePlayer', function(target)
     if DeathInjury[target] then return DeathInjury[target] end
     if PlayerInjury[target] then return PlayerInjury[target] end
     return false
+end)
+
+CreateThread(function()
+    if Config.GPSBlips.enabled then
+        if not GetResourceState("wasabi_gps"):find('start') then
+            warn('^1[shift_ambulance]^7 wasabi_gps is not running, GPS Blips will not work')
+            return
+        end
+
+        while GetResourceState("wasabi_gps") ~= "started" do
+            Wait(100)
+        end
+
+        for job, options in pairs(Config.GPSBlips.jobs) do
+            options.job = job
+            exports.wasabi_gps:registerJob(options)
+        end
+    end
+end)
+
+-- Knockout System
+exports('disableKnockoutLoop', function(source, bool)
+    TriggerClientEvent('wasabi_knockout:disableKnockout', source, bool)
+end)
+
+exports('manuallyKnockout', function(source, bool)
+    TriggerClientEvent('wasabi_knockout:manuallyKnockout', source, bool)
 end)

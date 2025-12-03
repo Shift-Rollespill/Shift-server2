@@ -28,3 +28,15 @@ Config.Radio.RestrictedChannels = {
         ambulance = true
     },
 }
+
+Config.QuickReply = {}
+Config.QuickReply.DefaultMessages = {
+    "Send meg en melding.",
+    "Kan du ringe tilbake senere?",
+    "Jeg ringer deg tilbake.",
+    "Er opptatt akkurat nå, kan ikke svare.",
+    "Kan vi ta det senere?",
+    "Jeg er på vei, ringer deg når jeg er fremme.",
+    "Beklager, kan ikke svare akkurat nå.",
+}
+

@@ -1,7 +1,7 @@
 {
 	"metadata": {
 		"INFO": "這在電話中不使用。",
-		"VERSION": "1.0.3"
+		"VERSION": "1.4.0"
 	},
 	"general": {
 		"saveLabel": "儲存",
@@ -30,6 +30,7 @@
 		"minutesShoftForm": "分鐘",
 		"dismissLabel": "關閉",
 		"sendPhotoLabel": "發送照片",
+		"sendVideoLabel": "發送影片",
 		"voiceMessageLabel": "語音消息",
 		"newTrasferLabel": "新轉帳",
 		"transferRequestLabel": "轉帳請求",
@@ -182,6 +183,7 @@
 		"contactsLabel": "聯絡人",
 		"conversationLabel": "對話",
 		"photoLabel": "照片",
+		"videoLabel": "影片",
 		"voiceMessageLabel": "語音留言",
 		"sharedLocationLabel": "共享位置",
 		"emptyConversationLabel": "沒有消息",
@@ -554,6 +556,7 @@
 		"tweetYourReplyLabel": "回覆你的推特",
 		"replyLabel": "回覆",
 		"postBntLabel": "貼文",
+		"repostBtnLabel": "轉發",
 		"postTweetPlaceholder": "發生了什麼事?",
 		"enterMessageLabel": "輸入訊息",
 		"sharedLocationLabel": "分享位置",
@@ -1035,14 +1038,25 @@
 	"banking": {
 		"accountDetails": "帳戶詳細資料",
 		"accountTypes": {
-			"business": "商業",
 			"personal": "個人",
-			"shared": "共用"
+			"shared": "共用",
+			"business": "商業",
+			"savings": "儲蓄"
 		},
+		"savingsInfo": "儲蓄帳戶資訊",
+		"savingsMaturityDate": "到期日",
+		"savingsDaysRemaining": "剩餘天數",
+		"savingsAccumulatedInterest": "累積利息",
+		"savingsProjectedTotal": "預估總額",
+		"savingsMatured": "已到期",
 		"accounts": "帳戶",
 		"balance": "餘額",
-		"dependencyError": "銀行服務無法使用",
-		"dependencyErrorMessage": "找不到銀行資源或版本不相容。請確保 tgg-banking v1.1.0+ 正在執行。",
+		"dependencyError": "銀行應用程式無法使用",
+		"dependencyErrorMessage": "此應用程式需要 tgg-banking 作為依賴項。\n最低版本：v1.2.3\n\n替代方案：使用可與任何銀行系統整合的 YPay。\n\n取得 TGG Banking",
+		"unavailable": {
+			"title": "銀行服務無法使用",
+			"message": "銀行服務目前無法使用。請確保 tgg-banking 資源已啟動且版本 >= v1.2.3，然後重試。"
+		},
 		"iban": "IBAN",
 		"loading": "載入銀行資料中...",
 		"loadingMore": "載入更多中...",
@@ -1301,7 +1315,193 @@
 			"crime": "犯罪",
 			"funny": "有趣",
 			"politics": "政治",
-			"health": "健康"
+			"health": "健康",
+			"ulykker": "事故"
+		}
+	},
+	"markets": {
+		"auth": {
+			"welcomeTo": "歡迎來到",
+			"markets": "Markets",
+			"startTrading": "開始交易",
+			"now": "現在",
+			"username": "使用者名稱",
+			"password": "密碼",
+			"confirmPassword": "確認密碼",
+			"logIn": "登入",
+			"createAccount": "建立帳戶",
+			"pleaseWait": "請稍候...",
+			"dontHaveAccount": "沒有帳戶？",
+			"signUp": "註冊",
+			"alreadyHaveAccount": "已有帳戶？",
+			"logInLink": "登入",
+			"passwordMismatch": "密碼不相符",
+			"errors": {
+				"loginFailed": "登入失敗。請重試。",
+				"registerFailed": "註冊失敗。請重試。",
+				"connectionError": "連線錯誤。請重試。"
+			}
+		},
+		"errors": {
+			"invalidParameters": "無效參數",
+			"playerNotFound": "找不到玩家",
+			"notLoggedIn": "未登入",
+			"insufficientFunds": "資金不足",
+			"failedToProcessPayment": "處理付款失敗",
+			"transactionVerificationFailed": "交易驗證失敗"
+		},
+		"messages": {
+			"purchaseSuccessful": "購買成功",
+			"saleSuccessful": "出售成功"
+		},
+		"loading": "載入中...",
+		"unavailable": {
+			"title": "Markets 暫時無法使用",
+			"message": "Markets 服務目前無法使用。請稍後再試，或如果問題持續存在，請聯絡支援。",
+			"icon": "📊"
+		},
+		"tabs": {
+			"home": "首頁",
+			"crypto": "加密貨幣",
+			"stocks": "股票",
+			"settings": "設定"
+		},
+		"menu": "選單",
+		"dashboard": {
+			"loadingPortfolio": "載入投資組合中...",
+			"noHoldings": "尚無持倉。開始交易以建立您的投資組合！",
+			"totalPortfolioValue": "投資組合總價值",
+			"hideBalance": "隱藏餘額",
+			"showBalance": "顯示餘額",
+			"buy": "購買",
+			"sell": "出售",
+			"transfer": "轉帳",
+			"history": "歷史記錄"
+		},
+		"crypto": {
+			"loading": "載入中...",
+			"noCryptocurrencies": "沒有可用的加密貨幣"
+		},
+		"stocks": {
+			"loading": "載入中...",
+			"marketClosed": "市場目前關閉",
+			"marketClosedReason": "市場已關閉。交易時間：09:30 - 16:00 EST",
+			"noStocks": "沒有可用的股票"
+		},
+		"settings": {
+			"loadingSettings": "載入設定中...",
+			"privacy": {
+				"title": "隱私",
+				"mode": "隱私模式",
+				"description": "模糊化敏感資訊，如持倉和投資組合價值",
+				"toggleLabel": "切換隱私模式"
+			},
+			"logout": "登出"
+		},
+		"filters": {
+			"topGainers": "漲幅最大",
+			"topLosers": "跌幅最大",
+			"oneHour": "1 小時",
+			"twentyFourHour": "24 小時",
+			"oneWeek": "1 週",
+			"thirtyDays": "30 天"
+		},
+		"portfolio": {
+			"noHoldingsYet": "尚無 {{marketType}} 持倉。\n開始交易以建立您的投資組合！",
+			"invested": "已投資",
+			"avgBuyPrice": "平均買入價",
+			"profitLoss": "損益",
+			"return": "報酬率",
+			"sellSymbol": "出售 {{symbol}}"
+		},
+		"assetDetails": {
+			"wallet": "{{symbol}} 錢包",
+			"buySymbol": "購買 {{symbol}}",
+			"sellSymbol": "出售 {{symbol}}",
+			"marketClosed": "市場目前關閉",
+			"marketClosedReason": "市場已關閉。交易時間：09:30 - 16:00 EST",
+			"timeRanges": {
+				"live": "即時",
+				"1h": "1小時",
+				"1d": "1天",
+				"1w": "1週",
+				"1m": "1月"
+			},
+			"currency": "USD"
+		},
+		"modals": {
+			"cryptoPicker": {
+				"title": "選擇資產",
+				"titleTransfer": "選擇要轉帳的資產",
+				"searchPlaceholder": "搜尋資產...",
+				"loading": "載入資產中...",
+				"noAssets": "找不到資產"
+			},
+			"buySell": {
+				"titleBuy": "購買 {{symbol}}",
+				"titleSell": "出售 {{symbol}}",
+				"purchaseAmount": "購買金額",
+				"sellAmount": "出售金額",
+				"available": "可用：{{amount}}",
+				"availableShares": "可用：{{shares}} 股",
+				"amount": "金額",
+				"total": "總計",
+				"totalValue": "總價值",
+				"proceed": "繼續",
+				"shares": "股",
+				"max": "最大",
+				"confirmationBuy": "您確定要以 {{totalCost}} 購買 {{assetDisplay}} 嗎？",
+				"confirmationSell": "您確定要以 {{totalCost}} 出售 {{assetDisplay}} 嗎？"
+			},
+			"transfer": {
+				"title": "轉帳 {{symbol}}",
+				"recipientUsername": "收件者使用者名稱",
+				"recipientPlaceholder": "輸入使用者名稱",
+				"validating": "驗證中...",
+				"userNotFound": "✗ 找不到使用者",
+				"transferAmount": "轉帳金額",
+				"available": "可用：{{amount}}",
+				"availableShares": "可用：{{shares}} 股",
+				"amount": "金額",
+				"currentPrice": "目前價格",
+				"totalValue": "總價值",
+				"transferFee": "轉帳手續費 (0.1%)",
+				"transfer": "轉帳",
+				"confirmation": "您確定要將 {{assetDisplay}} 轉帳給 {{recipient}} 嗎？（手續費：{{fee}}）",
+				"invalidRecipient": "請輸入有效的收件者使用者名稱",
+				"invalidAmount": "請輸入有效的金額",
+				"wholeNumbersRequired": "股票股數必須為整數",
+				"transferSuccessful": "轉帳成功",
+				"transferFailed": "轉帳失敗"
+			},
+			"transactionHistory": {
+				"title": "交易歷史",
+				"loading": "載入中...",
+				"noTransactions": "找不到交易",
+				"types": {
+					"buyCrypto": "購買加密貨幣",
+					"buyStock": "購買股票",
+					"sellCrypto": "出售加密貨幣",
+					"sellStock": "出售股票",
+					"transferTo": "轉帳給 {{username}}",
+					"receivedFrom": "從 {{username}} 收到"
+				},
+				"sharesOf": "{{shares}} 股 {{symbol}}"
+			}
+		},
+		"chart": {
+			"loading": "載入圖表資料中...",
+			"noData": "沒有可用的圖表資料"
+		},
+		"assetSelector": {
+			"placeholder": "選擇資產",
+			"searchPlaceholder": "搜尋資產...",
+			"noAssets": "找不到資產"
+		},
+		"misc": {
+			"openDeveloperInfo": "開啟開發者資訊",
+			"shares": "股"
 		}
 	}
 }
+

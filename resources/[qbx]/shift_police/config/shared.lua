@@ -44,12 +44,12 @@ return {
             vec3(453.9, -972.63, 30.59),
         },
         fingerprint = {
-            vec3(473.61, -1005.61, 26.21),
+            vec3(-575.94, -612.27, 28.44),
         },
         evidence = { -- Not currently used, use ox_inventory evidence system
         },
         stations = {
-            {label = 'Oslo politikammer', coords = vec3(434.0, -983.0, 30.7)},
+            {label = 'Oslo politikammer', coords = vec3(-576.61, -630.59, 45.06)},
             {label = 'Hønefoss politistasjon', coords = vec3(1853.4, 3684.5, 34.3)},
             --{label = 'Vinewood Police Station', coords = vec3(637.1, 1.6, 81.8)},
             -- {label = 'Vespucci Police Station', coords = vec3(-1092.6, -808.1, 19.3)},

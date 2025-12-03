@@ -1,7 +1,7 @@
 {
 	"metadata": {
 		"INFO": "Ez nem használatos a telefonban.",
-		"VERSION": "1.0.3"
+		"VERSION": "1.4.0"
 	},
 	"general": {
 		"saveLabel": "Mentés",
@@ -30,6 +30,7 @@
 		"minutesShoftForm": "perc",
 		"dismissLabel": "Elutasítás",
 		"sendPhotoLabel": "Kép küldése",
+		"sendVideoLabel": "Videó küldése",
 		"voiceMessageLabel": "Hangüzenet",
 		"newTrasferLabel": "Új átutalás",
 		"transferRequestLabel": "Átutalási kérelem",
@@ -182,6 +183,7 @@
 		"contactsLabel": "Kapcsolatok",
 		"conversationLabel": "Beszélgetések",
 		"photoLabel": "Fotó",
+		"videoLabel": "Videó",
 		"voiceMessageLabel": "Hangüzenet",
 		"sharedLocationLabel": "Megosztott hely",
 		"emptyConversationLabel": "Nincsenek üzenetek",
@@ -554,6 +556,7 @@
 		"tweetYourReplyLabel": "Tweetelje a válaszát",
 		"replyLabel": "Válasz",
 		"postBntLabel": "Bejegyzés",
+		"repostBtnLabel": "Újraposztolás",
 		"postTweetPlaceholder": "Mi történik?",
 		"enterMessageLabel": "Írja be az üzenetet",
 		"sharedLocationLabel": "Megosztott hely",
@@ -1035,14 +1038,25 @@
 	"banking": {
 		"accountDetails": "Fiók részletei",
 		"accountTypes": {
-			"business": "Üzleti",
 			"personal": "Személyes",
-			"shared": "Megosztott"
+			"shared": "Megosztott",
+			"business": "Üzleti",
+			"savings": "Megtakarítás"
 		},
+		"savingsInfo": "Megtakarítási információk",
+		"savingsMaturityDate": "Lejárati dátum",
+		"savingsDaysRemaining": "hátralévő nap",
+		"savingsAccumulatedInterest": "Felhalmozott kamat",
+		"savingsProjectedTotal": "Várható összesen",
+		"savingsMatured": "Lejárt",
 		"accounts": "Fiókok",
 		"balance": "Egyenleg",
-		"dependencyError": "Banki szolgáltatás nem elérhető",
-		"dependencyErrorMessage": "Banki erőforrás nem található vagy inkompatibilis verzió. Kérjük, győződjön meg róla, hogy a tgg-banking v1.1.0+ fut.",
+		"dependencyError": "Banki alkalmazás nem elérhető",
+		"dependencyErrorMessage": "Ez az alkalmazás a tgg-banking függőségét igényli.\nMinimális verzió: v1.2.3\n\nAlternatíva: Használja az YPay-t, amely bármilyen bankrendszerrel integrálható.\n\nTGG Banking beszerzése",
+		"unavailable": {
+			"title": "Banki szolgáltatás nem elérhető",
+			"message": "A banki szolgáltatás jelenleg nem elérhető. Kérjük, győződjön meg róla, hogy a tgg-banking erőforrás el van indítva és a verzió >= v1.2.3, majd próbálja újra."
+		},
 		"iban": "IBAN",
 		"loading": "Banki adatok betöltése...",
 		"loadingMore": "Továbbiak betöltése...",
@@ -1301,7 +1315,193 @@
 			"crime": "Bűnügy",
 			"funny": "Vicces",
 			"politics": "Politika",
-			"health": "Egészség"
+			"health": "Egészség",
+			"ulykker": "Balesetek"
+		}
+	},
+	"markets": {
+		"auth": {
+			"welcomeTo": "Üdvözöljük a",
+			"markets": "Markets",
+			"startTrading": "Kezdj el kereskedni",
+			"now": "most",
+			"username": "Felhasználónév",
+			"password": "Jelszó",
+			"confirmPassword": "Jelszó megerősítése",
+			"logIn": "Bejelentkezés",
+			"createAccount": "Fiók létrehozása",
+			"pleaseWait": "Kérjük várjon...",
+			"dontHaveAccount": "Nincs fiókod?",
+			"signUp": "Regisztráció",
+			"alreadyHaveAccount": "Már van fiókod?",
+			"logInLink": "Bejelentkezés",
+			"passwordMismatch": "A jelszavak nem egyeznek",
+			"errors": {
+				"loginFailed": "Bejelentkezés sikertelen. Kérjük, próbálja újra.",
+				"registerFailed": "Regisztráció sikertelen. Kérjük, próbálja újra.",
+				"connectionError": "Kapcsolati hiba. Kérjük, próbálja újra."
+			}
+		},
+		"errors": {
+			"invalidParameters": "Érvénytelen paraméterek",
+			"playerNotFound": "Játékos nem található",
+			"notLoggedIn": "Nincs bejelentkezve",
+			"insufficientFunds": "Elégtelen pénzösszeg",
+			"failedToProcessPayment": "A fizetés feldolgozása sikertelen",
+			"transactionVerificationFailed": "Tranzakció ellenőrzése sikertelen"
+		},
+		"messages": {
+			"purchaseSuccessful": "Vásárlás sikeres",
+			"saleSuccessful": "Eladás sikeres"
+		},
+		"loading": "Betöltés...",
+		"unavailable": {
+			"title": "Markets Ideiglenesen Nem Elérhető",
+			"message": "A Markets szolgáltatás jelenleg nem elérhető. Kérjük, próbálja újra később, vagy lépjen kapcsolatba az ügyfélszolgálattal, ha a probléma továbbra is fennáll.",
+			"icon": "📊"
+		},
+		"tabs": {
+			"home": "Kezdőlap",
+			"crypto": "Kripto",
+			"stocks": "Részvények",
+			"settings": "Beállítások"
+		},
+		"menu": "Menü",
+		"dashboard": {
+			"loadingPortfolio": "Portfólió betöltése...",
+			"noHoldings": "Még nincsenek tartások. Kezdj el kereskedni, hogy felépítsd a portfóliód!",
+			"totalPortfolioValue": "Teljes Portfólió Érték",
+			"hideBalance": "Egyenleg elrejtése",
+			"showBalance": "Egyenleg megjelenítése",
+			"buy": "Vásárlás",
+			"sell": "Eladás",
+			"transfer": "Átutalás",
+			"history": "Előzmények"
+		},
+		"crypto": {
+			"loading": "Betöltés...",
+			"noCryptocurrencies": "Nincs elérhető kriptovaluta"
+		},
+		"stocks": {
+			"loading": "Betöltés...",
+			"marketClosed": "A piac jelenleg zárva van",
+			"marketClosedReason": "A piac zárva van. Kereskedési idő: 09:30 - 16:00 EST",
+			"noStocks": "Nincs elérhető részvény"
+		},
+		"settings": {
+			"loadingSettings": "Beállítások betöltése...",
+			"privacy": {
+				"title": "Adatvédelem",
+				"mode": "Adatvédelmi mód",
+				"description": "Elmosás érzékeny információk, mint a tartások és portfólió értékek",
+				"toggleLabel": "Adatvédelmi mód váltása"
+			},
+			"logout": "Kijelentkezés"
+		},
+		"filters": {
+			"topGainers": "Legnagyobb Növekedés",
+			"topLosers": "Legnagyobb Csökkenés",
+			"oneHour": "1 Óra",
+			"twentyFourHour": "24 Óra",
+			"oneWeek": "1 Hét",
+			"thirtyDays": "30 Nap"
+		},
+		"portfolio": {
+			"noHoldingsYet": "Még nincsenek {{marketType}} tartások.\nKezdj el kereskedni, hogy felépítsd a portfóliód!",
+			"invested": "Befektetve",
+			"avgBuyPrice": "Átlagos Vételi Ár",
+			"profitLoss": "Nyereség/Veszteség",
+			"return": "Hozam",
+			"sellSymbol": "{{symbol}} eladása"
+		},
+		"assetDetails": {
+			"wallet": "{{symbol}} Tárca",
+			"buySymbol": "{{symbol}} vásárlása",
+			"sellSymbol": "{{symbol}} eladása",
+			"marketClosed": "A piac jelenleg zárva van",
+			"marketClosedReason": "A piac zárva van. Kereskedési idő: 09:30 - 16:00 EST",
+			"timeRanges": {
+				"live": "ÉLŐ",
+				"1h": "1Ó",
+				"1d": "1N",
+				"1w": "1H",
+				"1m": "1H"
+			},
+			"currency": "USD"
+		},
+		"modals": {
+			"cryptoPicker": {
+				"title": "Eszköz kiválasztása",
+				"titleTransfer": "Átutalásra kiválasztandó eszköz",
+				"searchPlaceholder": "Eszközök keresése...",
+				"loading": "Eszközök betöltése...",
+				"noAssets": "Nincs találat"
+			},
+			"buySell": {
+				"titleBuy": "{{symbol}} vásárlása",
+				"titleSell": "{{symbol}} eladása",
+				"purchaseAmount": "Vételi összeg",
+				"sellAmount": "Eladási összeg",
+				"available": "Elérhető: {{amount}}",
+				"availableShares": "Elérhető: {{shares}} részvény",
+				"amount": "Összeg",
+				"total": "Összesen",
+				"totalValue": "Teljes érték",
+				"proceed": "Folytatás",
+				"shares": "részvény",
+				"max": "MAX",
+				"confirmationBuy": "Biztosan meg szeretnéd vásárolni a {{assetDisplay}}-t {{totalCost}} összegért?",
+				"confirmationSell": "Biztosan meg szeretnéd adni a {{assetDisplay}}-t {{totalCost}} összegért?"
+			},
+			"transfer": {
+				"title": "{{symbol}} átutalása",
+				"recipientUsername": "Címzett felhasználónév",
+				"recipientPlaceholder": "Adja meg a felhasználónevet",
+				"validating": "Érvényesítés...",
+				"userNotFound": "✗ Felhasználó nem található",
+				"transferAmount": "Átutalási összeg",
+				"available": "Elérhető: {{amount}}",
+				"availableShares": "Elérhető: {{shares}} részvény",
+				"amount": "Összeg",
+				"currentPrice": "Jelenlegi ár",
+				"totalValue": "Teljes érték",
+				"transferFee": "Átutalási díj (0,1%)",
+				"transfer": "Átutalás",
+				"confirmation": "Biztosan át szeretnéd utalni a {{assetDisplay}}-t {{recipient}}-nak? (Díj: {{fee}})",
+				"invalidRecipient": "Kérjük, adjon meg egy érvényes címzett felhasználónevet",
+				"invalidAmount": "Kérjük, adjon meg egy érvényes összeget",
+				"wholeNumbersRequired": "A részvényeknek egész számoknak kell lenniük",
+				"transferSuccessful": "Átutalás sikeres",
+				"transferFailed": "Átutalás sikertelen"
+			},
+			"transactionHistory": {
+				"title": "Tranzakció előzmények",
+				"loading": "Betöltés...",
+				"noTransactions": "Nincs tranzakció",
+				"types": {
+					"buyCrypto": "Kripto vásárlása",
+					"buyStock": "Részvény vásárlása",
+					"sellCrypto": "Kripto eladása",
+					"sellStock": "Részvény eladása",
+					"transferTo": "Átutalás {{username}}-nak",
+					"receivedFrom": "{{username}}-tól kapott"
+				},
+				"sharesOf": "{{shares}} részvény {{symbol}}"
+			}
+		},
+		"chart": {
+			"loading": "Grafikon adatok betöltése...",
+			"noData": "Nincs elérhető grafikon adat"
+		},
+		"assetSelector": {
+			"placeholder": "Eszköz kiválasztása",
+			"searchPlaceholder": "Eszközök keresése...",
+			"noAssets": "Nincs találat"
+		},
+		"misc": {
+			"openDeveloperInfo": "Fejlesztői információk megnyitása",
+			"shares": "részvény"
 		}
 	}
 }
+

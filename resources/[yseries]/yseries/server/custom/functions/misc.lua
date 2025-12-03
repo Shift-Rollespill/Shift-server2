@@ -1,6 +1,9 @@
-RegisterNetEvent('yseries:server:toggle-phone', function(state)
-    debugPrint('RegisterNetEvent: yseries:client:toggle-phone', state)
+RegisterNetEvent('yseries:server:toggle-phone', function(state, currentPhoneImei)
     -- * A callback function that you can use as you want when the phone is toggled.
+end)
+
+RegisterNetEvent('yseries:server:set-soft-open', function(softOpen)
+    -- * A callback function that you can use as you want when the phone is soft open. Happens when a notification is received or a call and the phone is not fully opened.
 end)
 
 -- Function to check if the phone number already exists in the database
@@ -17,8 +20,6 @@ end
 local function getRandomValue(tbl)
     if #tbl == 0 then return nil end
 
-    math.randomseed(os.time())
-
     -- Generate a random index and return the corresponding value
     local index = math.random(1, #tbl)
     return tbl[index]
@@ -29,15 +30,13 @@ function GeneratePhoneNumber()
     local exists = true
 
     while exists do
-        -- Velg et tilfeldig norsk mobilprefiks
-        phone = getRandomValue(Config.Sim.NumberPrefix)
+        phone = getRandomValue(Config.Sim.NumberPrefix) --[[@as string]]
 
-        -- Generer resten av tallene (totalt 9 siffer inkl. prefiks)
         for _ = 1, Config.Sim.NumberLength do
             phone = phone .. tostring(math.random(0, 9))
         end
 
-        -- Sjekk at nummeret ikke allerede finnes
+        -- Check if the generated number exists in the database
         exists = checkPhoneNumberExists(phone)
     end
 

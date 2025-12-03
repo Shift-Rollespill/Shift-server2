@@ -58,7 +58,7 @@ end
 ---@param keepItems string | table
 function WSB.inventory.clearInventory(source, identifier, keepItems)
     exports["tgiann-inventory"]:ClearInventory(source)
-    TriggerClientEvent('wasabi_ambulance:weaponRemove', source)
+    TriggerClientEvent('shift_ambulance:weaponRemove', source)
 
     local invData = exports["tgiann-inventory"]:GetPlayerItems(source)
     for _, item in pairs(invData) do

@@ -1,11 +1,9 @@
-shared_script '@WaveShield/resource/include.lua'
-
 fx_version "cerulean"
 game "gta5"
 lua54 "yes"
 
 description "For support or other queries: discord.gg/jgscripts"
-version 'v3.2.1'
+version 'v3.2.5'
 author "JG Scripts"
 
 dependencies {

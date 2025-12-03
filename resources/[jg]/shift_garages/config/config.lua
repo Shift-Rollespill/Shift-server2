@@ -14,17 +14,17 @@ Config.Framework = "Qbox" -- or "QBCore", "Qbox", "ESX"
 Config.FuelSystem = "cdn-fuel" -- or "LegacyFuel", "ps-fuel", "lj-fuel", "ox_fuel", "cdn-fuel", "hyon_gas_station", "okokGasStation", "nd_fuel", "myFuel", "ti_fuel", "Renewed-Fuel", "rcore_fuel", "none"
 Config.VehicleKeys = "qb-vehiclekeys" -- or "qb-vehiclekeys", "MrNewbVehicleKeys", "jaksam-vehicles-keys", "qs-vehiclekeys", "mk_vehiclekeys", "wasabi_carlock", "cd_garage", "okokGarage", "t1ger_keys", "Renewed", "tgiann-hotwire" "none"
 Config.Notifications = "ox_lib" -- or "default", "okokNotify", "ox_lib", "ps-ui"
-Config.Banking = "Renewed-Banking" -- or "qb-banking", "qb-management", "esx_addonaccount", "Renewed-Banking", "okokBanking", "fd_banking"
+Config.Banking = "tgg-banking" -- or "qb-banking", "qb-management", "esx_addonaccount", "Renewed-Banking", "okokBanking", "fd_banking"
 Config.Gangs = "auto" -- "qb-gangs", "rcore_gangs"
 
 -- Draw text UI prompts (key binding control IDs here: https://docs.fivem.net/docs/game-references/controls/)
 Config.DrawText = "ox_lib" -- or "jg-textui", "qb-DrawText", "okokTextUI", "ox_lib", "ps-ui"
 Config.OpenGarageKeyBind = 38
-Config.OpenGaragePrompt = "[E] Åpne garasje"
+Config.OpenGaragePrompt = "Åpne garasje"
 Config.OpenImpoundKeyBind = 38
-Config.OpenImpoundPrompt = "[E] Åpne inntauing"
+Config.OpenImpoundPrompt = "Åpne inntauing"
 Config.InsertVehicleKeyBind = 38
-Config.InsertVehiclePrompt = "[E] Parker kjøretøy"
+Config.InsertVehiclePrompt = "Parker kjøretøy"
 Config.ExitInteriorKeyBind = 38
 Config.ExitInteriorPrompt = "[E] Gå ut av garasje"
 
@@ -34,7 +34,7 @@ Config.Target = "ox_target" -- or "qb-target"
 Config.TargetPed = "s_m_y_valet_01"
 
 -- Radial
-Config.UseRadialMenu = false
+Config.UseRadialMenu = true
 Config.RadialMenu = "ox_lib"
 
 
@@ -55,7 +55,7 @@ Config.SaveVehiclePropsOnInsert = true
 Config.SpawnVehiclesWithServerSetter = false
 
 -- Vehicle Transfers
-Config.GarageVehicleTransferCost = 2500 -- Cost to transfer between garages
+Config.GarageVehicleTransferCost = 5000 -- Cost to transfer between garages
 Config.TransferHidePlayerNames = false
 Config.EnableTransfers = {
   betweenGarages = true,

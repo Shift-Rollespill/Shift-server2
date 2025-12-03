@@ -1,7 +1,7 @@
 {
 	"metadata": {
 		"INFO": "To nie jest używane w telefonie.",
-		"VERSION": "1.0.3"
+		"VERSION": "1.4.0"
 	},
 	"general": {
 		"saveLabel": "Zapisz",
@@ -30,6 +30,7 @@
 		"minutesShoftForm": "min",
 		"dismissLabel": "Odrzuć",
 		"sendPhotoLabel": "Wyślij zdjęcie",
+		"sendVideoLabel": "Wyślij wideo",
 		"voiceMessageLabel": "Wiadomość głosowa",
 		"newTrasferLabel": "Uznanie rachunku",
 		"transferRequestLabel": "Prośba o przelew",
@@ -182,6 +183,7 @@
 		"contactsLabel": "Kontakty",
 		"conversationLabel": "Konwersacje",
 		"photoLabel": "Zdjęcie",
+		"videoLabel": "Wideo",
 		"voiceMessageLabel": "Wiadomość głosowa",
 		"sharedLocationLabel": "Lokalizacja",
 		"emptyConversationLabel": "Brak wiadomości",
@@ -554,6 +556,7 @@
 		"tweetYourReplyLabel": "Opublikuj swoją odpowiedź.",
 		"replyLabel": "Odpowiedz",
 		"postBntLabel": "Opublikuj",
+		"repostBtnLabel": "Udostępnij ponownie",
 		"postTweetPlaceholder": "Jak leci?",
 		"enterMessageLabel": "Wprowadź wiadomość",
 		"sharedLocationLabel": "Shared location",
@@ -1035,14 +1038,25 @@
 	"banking": {
 		"accountDetails": "Szczegóły konta",
 		"accountTypes": {
-			"business": "Biznesowe",
 			"personal": "Osobiste",
-			"shared": "Wspólne"
+			"shared": "Wspólne",
+			"business": "Biznesowe",
+			"savings": "Oszczędnościowe"
 		},
+		"savingsInfo": "Informacje o koncie oszczędnościowym",
+		"savingsMaturityDate": "Data zapadalności",
+		"savingsDaysRemaining": "dni pozostało",
+		"savingsAccumulatedInterest": "Narastające odsetki",
+		"savingsProjectedTotal": "Prognozowana suma",
+		"savingsMatured": "Zapadłe",
 		"accounts": "Konta",
 		"balance": "Saldo",
-		"dependencyError": "Usługa bankowa niedostępna",
-		"dependencyErrorMessage": "Zasób bankowy nie został znaleziony lub ma niekompatybilną wersję. Upewnij się, że tgg-banking v1.1.0+ działa.",
+		"dependencyError": "Aplikacja bankowa niedostępna",
+		"dependencyErrorMessage": "Ta aplikacja wymaga tgg-banking jako zależności.\nMinimalna wersja: v1.2.3\n\nAlternatywa: Użyj YPay, który integruje się z dowolnym systemem bankowym.\n\nPobierz TGG Banking",
+		"unavailable": {
+			"title": "Usługa bankowa niedostępna",
+			"message": "Usługa bankowa jest obecnie niedostępna. Upewnij się, że zasób tgg-banking jest uruchomiony i wersja jest >= v1.2.3, a następnie spróbuj ponownie."
+		},
 		"iban": "IBAN",
 		"loading": "Ładowanie danych bankowych...",
 		"loadingMore": "Ładowanie więcej...",
@@ -1301,7 +1315,194 @@
 			"crime": "Przestępczość",
 			"funny": "Śmieszne",
 			"politics": "Polityka",
-			"health": "Zdrowie"
+			"health": "Zdrowie",
+			"ulykker": "Wypadki"
+			
+		}
+	},
+	"markets": {
+		"auth": {
+			"welcomeTo": "Witamy w",
+			"markets": "Markets",
+			"startTrading": "Zacznij handlować",
+			"now": "teraz",
+			"username": "Nazwa użytkownika",
+			"password": "Hasło",
+			"confirmPassword": "Potwierdź hasło",
+			"logIn": "Zaloguj się",
+			"createAccount": "Utwórz konto",
+			"pleaseWait": "Proszę czekać...",
+			"dontHaveAccount": "Nie masz konta?",
+			"signUp": "Zarejestruj się",
+			"alreadyHaveAccount": "Masz już konto?",
+			"logInLink": "Zaloguj się",
+			"passwordMismatch": "Hasła nie pasują",
+			"errors": {
+				"loginFailed": "Logowanie nie powiodło się. Spróbuj ponownie.",
+				"registerFailed": "Rejestracja nie powiodła się. Spróbuj ponownie.",
+				"connectionError": "Błąd połączenia. Spróbuj ponownie."
+			}
+		},
+		"errors": {
+			"invalidParameters": "Nieprawidłowe parametry",
+			"playerNotFound": "Gracz nie znaleziony",
+			"notLoggedIn": "Nie zalogowano",
+			"insufficientFunds": "Niewystarczające środki",
+			"failedToProcessPayment": "Nie udało się przetworzyć płatności",
+			"transactionVerificationFailed": "Weryfikacja transakcji nie powiodła się"
+		},
+		"messages": {
+			"purchaseSuccessful": "Zakup udany",
+			"saleSuccessful": "Sprzedaż udana"
+		},
+		"loading": "Ładowanie...",
+		"unavailable": {
+			"title": "Markets Tymczasowo Niedostępne",
+			"message": "Usługa Markets jest obecnie niedostępna. Spróbuj ponownie później lub skontaktuj się z pomocą techniczną, jeśli problem będzie się utrzymywał.",
+			"icon": "📊"
+		},
+		"tabs": {
+			"home": "Strona główna",
+			"crypto": "Krypto",
+			"stocks": "Akcje",
+			"settings": "Ustawienia"
+		},
+		"menu": "Menu",
+		"dashboard": {
+			"loadingPortfolio": "Ładowanie portfela...",
+			"noHoldings": "Brak jeszcze inwestycji. Zacznij handlować, aby zbudować swój portfel!",
+			"totalPortfolioValue": "Całkowita wartość portfela",
+			"hideBalance": "Ukryj saldo",
+			"showBalance": "Pokaż saldo",
+			"buy": "Kup",
+			"sell": "Sprzedaj",
+			"transfer": "Transfer",
+			"history": "Historia"
+		},
+		"crypto": {
+			"loading": "Ładowanie...",
+			"noCryptocurrencies": "Brak dostępnych kryptowalut"
+		},
+		"stocks": {
+			"loading": "Ładowanie...",
+			"marketClosed": "Rynek jest obecnie zamknięty",
+			"marketClosedReason": "Rynek jest zamknięty. Godziny handlu: 09:30 - 16:00 EST",
+			"noStocks": "Brak dostępnych akcji"
+		},
+		"settings": {
+			"loadingSettings": "Ładowanie ustawień...",
+			"privacy": {
+				"title": "Prywatność",
+				"mode": "Tryb prywatności",
+				"description": "Rozmyj wrażliwe informacje, takie jak inwestycje i wartości portfela",
+				"toggleLabel": "Przełącz tryb prywatności"
+			},
+			"logout": "Wyloguj się"
+		},
+		"filters": {
+			"topGainers": "Największe wzrosty",
+			"topLosers": "Największe spadki",
+			"oneHour": "1 Godzina",
+			"twentyFourHour": "24 Godziny",
+			"oneWeek": "1 Tydzień",
+			"thirtyDays": "30 Dni"
+		},
+		"portfolio": {
+			"noHoldingsYet": "Brak jeszcze inwestycji w {{marketType}}.\nZacznij handlować, aby zbudować swój portfel!",
+			"invested": "Zainwestowano",
+			"avgBuyPrice": "Śr. Cena zakupu",
+			"profitLoss": "Zysk/Strata",
+			"return": "Zwrot",
+			"sellSymbol": "Sprzedaj {{symbol}}"
+		},
+		"assetDetails": {
+			"wallet": "Portfel {{symbol}}",
+			"buySymbol": "Kup {{symbol}}",
+			"sellSymbol": "Sprzedaj {{symbol}}",
+			"marketClosed": "Rynek jest obecnie zamknięty",
+			"marketClosedReason": "Rynek jest zamknięty. Godziny handlu: 09:30 - 16:00 EST",
+			"timeRanges": {
+				"live": "NA ŻYWO",
+				"1h": "1G",
+				"1d": "1D",
+				"1w": "1T",
+				"1m": "1M"
+			},
+			"currency": "USD"
+		},
+		"modals": {
+			"cryptoPicker": {
+				"title": "Wybierz aktywo",
+				"titleTransfer": "Wybierz aktywo do transferu",
+				"searchPlaceholder": "Szukaj aktywów...",
+				"loading": "Ładowanie aktywów...",
+				"noAssets": "Nie znaleziono aktywów"
+			},
+			"buySell": {
+				"titleBuy": "Kup {{symbol}}",
+				"titleSell": "Sprzedaj {{symbol}}",
+				"purchaseAmount": "Kwota zakupu",
+				"sellAmount": "Kwota sprzedaży",
+				"available": "Dostępne: {{amount}}",
+				"availableShares": "Dostępne: {{shares}} akcji",
+				"amount": "Kwota",
+				"total": "Razem",
+				"totalValue": "Wartość całkowita",
+				"proceed": "Kontynuuj",
+				"shares": "akcji",
+				"max": "MAKS",
+				"confirmationBuy": "Czy na pewno chcesz kupić {{assetDisplay}} za {{totalCost}}?",
+				"confirmationSell": "Czy na pewno chcesz sprzedać {{assetDisplay}} za {{totalCost}}?"
+			},
+			"transfer": {
+				"title": "Transfer {{symbol}}",
+				"recipientUsername": "Nazwa użytkownika odbiorcy",
+				"recipientPlaceholder": "Wprowadź nazwę użytkownika",
+				"validating": "Weryfikowanie...",
+				"userNotFound": "✗ Użytkownik nie znaleziony",
+				"transferAmount": "Kwota transferu",
+				"available": "Dostępne: {{amount}}",
+				"availableShares": "Dostępne: {{shares}} akcji",
+				"amount": "Kwota",
+				"currentPrice": "Aktualna cena",
+				"totalValue": "Wartość całkowita",
+				"transferFee": "Opłata za transfer (0,1%)",
+				"transfer": "Transfer",
+				"confirmation": "Czy na pewno chcesz przelać {{assetDisplay}} do {{recipient}}? (Opłata: {{fee}})",
+				"invalidRecipient": "Proszę wprowadzić prawidłową nazwę użytkownika odbiorcy",
+				"invalidAmount": "Proszę wprowadzić prawidłową kwotę",
+				"wholeNumbersRequired": "Akcje muszą być liczbami całkowitymi",
+				"transferSuccessful": "Transfer udany",
+				"transferFailed": "Transfer nie powiódł się"
+			},
+			"transactionHistory": {
+				"title": "Historia transakcji",
+				"loading": "Ładowanie...",
+				"noTransactions": "Nie znaleziono transakcji",
+				"types": {
+					"buyCrypto": "Kup Krypto",
+					"buyStock": "Kup Akcję",
+					"sellCrypto": "Sprzedaj Krypto",
+					"sellStock": "Sprzedaj Akcję",
+					"transferTo": "Transfer do {{username}}",
+					"receivedFrom": "Otrzymano od {{username}}"
+				},
+				"sharesOf": "{{shares}} akcji {{symbol}}"
+			}
+		},
+		"chart": {
+			"loading": "Ładowanie danych wykresu...",
+			"noData": "Brak dostępnych danych wykresu"
+		},
+		"assetSelector": {
+			"placeholder": "Wybierz aktywo",
+			"searchPlaceholder": "Szukaj aktywów...",
+			"noAssets": "Nie znaleziono aktywów"
+		},
+		"misc": {
+			"openDeveloperInfo": "Otwórz informacje dla deweloperów",
+			"shares": "akcji"
 		}
 	}
 }
+

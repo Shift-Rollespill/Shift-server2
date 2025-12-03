@@ -4,8 +4,12 @@ function OnRevive()
     if not IsDead then return end
     -- * Enable phone usage.
     debugPrint('Player is revived, enabling phone usage')
-    PhoneDisabled = false
     IsDead = false
+
+    PhoneDisabled = false
+
+    -- Set state bag directly from client (more efficient than server event)
+    LocalPlayer.state.phoneDisabled = false
 end
 
 function OnDeath()
@@ -46,8 +50,9 @@ function OnDeath()
     -- * ========================== * --
 
     -- * Disable phone usage.
-    PhoneDisabled = true
     IsDead = true
+
+    LocalPlayer.state.phoneDisabled = true
 end
 
 if Config.Framework == 'qbox' then
@@ -85,7 +90,7 @@ elseif Config.Framework == 'esx' then
         'ars_ambulancejob:healPlayer',
         'brutal_ambulancejob:revive',
         'esx_ambulancejob:revive',
-        'wasabi_ambulance:revive'
+        'shift_ambulance:revive'
     }
 
     for i = 1, #events do RegisterNetEvent(events[i], function() OnRevive() end) end

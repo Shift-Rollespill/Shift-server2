@@ -40,7 +40,220 @@ return {
         {
             item = 'laptop',
             price = math.random(50, 100)
-        }
+        },
+        {
+    item = 'iron',
+    price = math.random(50, 100)
+},
+{
+    item = 'aluminum',
+    price = math.random(50, 100)
+},
+{
+    item = 'rubber',
+    price = math.random(50, 100)
+},
+{
+    item = 'glass',
+    price = math.random(50, 100)
+},
+{
+    item = 'copper',
+    price = math.random(50, 100)
+},
+{
+    item = 'steel',
+    price = math.random(50, 100)
+},
+{
+    item = 'plastic',
+    price = math.random(50, 100)
+},
+{
+    item = 'metalscrap',
+    price = math.random(50, 100)
+},
+{
+    item = 'uncut_emerald',
+    price = math.random(100, 200)
+},
+{
+    item = 'uncut_ruby',
+    price = math.random(100, 200)
+},
+{
+    item = 'uncut_diamond',
+    price = math.random(200, 300)
+},
+{
+    item = 'uncut_sapphire',
+    price = math.random(100, 200)
+},
+{
+    item = 'emerald',
+    price = math.random(150, 300)
+},
+{
+    item = 'ruby',
+    price = math.random(150, 300)
+},
+{
+    item = 'diamond',
+    price = math.random(300, 500)
+},
+{
+    item = 'sapphire',
+    price = math.random(150, 300)
+},
+{
+    item = 'gold_ring',
+    price = math.random(200, 500)
+},
+{
+    item = 'diamond_ring',
+    price = math.random(500, 700)
+},
+{
+    item = 'ruby_ring',
+    price = math.random(200, 400)
+},
+{
+    item = 'sapphire_ring',
+    price = math.random(200, 400)
+},
+{
+    item = 'emerald_ring',
+    price = math.random(200, 400)
+},
+{
+    item = 'silver_ring',
+    price = math.random(150, 300)
+},
+{
+    item = 'diamond_ring_silver',
+    price = math.random(300, 500)
+},
+{
+    item = 'ruby_ring_silver',
+    price = math.random(200, 400)
+},
+{
+    item = 'sapphire_ring_silver',
+    price = math.random(200, 400)
+},
+{
+    item = 'emerald_ring_silver',
+    price = math.random(200, 400)
+},
+{
+    item = 'goldchain',
+    price = math.random(300, 500)
+},
+{
+    item = 'diamond_necklace',
+    price = math.random(500, 800)
+},
+{
+    item = 'ruby_necklace',
+    price = math.random(300, 600)
+},
+{
+    item = 'sapphire_necklace',
+    price = math.random(300, 600)
+},
+{
+    item = 'emerald_necklace',
+    price = math.random(300, 600)
+},
+{
+    item = 'silverchain',
+    price = math.random(200, 400)
+},
+{
+    item = 'diamond_necklace_silver',
+    price = math.random(300, 600)
+},
+{
+    item = 'ruby_necklace_silver',
+    price = math.random(300, 600)
+},
+{
+    item = 'sapphire_necklace_silver',
+    price = math.random(300, 600)
+},
+{
+    item = 'emerald_necklace_silver',
+    price = math.random(300, 600)
+},
+{
+    item = 'goldearring',
+    price = math.random(150, 400)
+},
+{
+    item = 'diamond_earring',
+    price = math.random(200, 500)
+},
+{
+    item = 'ruby_earring',
+    price = math.random(150, 400)
+},
+{
+    item = 'sapphire_earring',
+    price = math.random(150, 400)
+},
+{
+    item = 'emerald_earring',
+    price = math.random(150, 400)
+},
+{
+    item = 'silverearring',
+    price = math.random(100, 300)
+},
+{
+    item = 'diamond_earring_silver',
+    price = math.random(200, 500)
+},
+{
+    item = 'ruby_earring_silver',
+    price = math.random(150, 400)
+},
+{
+    item = 'sapphire_earring_silver',
+    price = math.random(150, 400)
+},
+{
+    item = 'emerald_earring_silver',
+    price = math.random(150, 400)
+},
+{
+    item = 'carbon',
+    price = math.random(50, 100)
+},
+{
+    item = 'ironore',
+    price = math.random(50, 100)
+},
+{
+    item = 'copperore',
+    price = math.random(50, 100)
+},
+{
+    item = 'goldore',
+    price = math.random(100, 200)
+},
+{
+    item = 'silverore',
+    price = math.random(100, 200)
+},
+{
+    item = 'goldingot',
+    price = math.random(200, 400)
+},
+{
+    item = 'silveringot',
+    price = math.random(200, 400)
+}
+
     },
     meltingItems = { -- meltTime is amount of time in minutes per item
         {

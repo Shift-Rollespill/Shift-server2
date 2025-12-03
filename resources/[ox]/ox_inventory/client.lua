@@ -336,7 +336,6 @@ function client.openInventory(inv, data)
             rightInventory = currentInventory,
         },
     })
-    TriggerEvent("ms-itemclothes:ShowPed", true)
 
     if not currentInventory.coords and not inv == "container" then
         currentInventory.coords = GetEntityCoords(playerPed)
@@ -1064,9 +1063,6 @@ local function registerCommands()
 end
 
 function client.closeInventory(server)
-    TriggerEvent("ms-itemclothes:ShowPed", false)
-    -- because somehow people are triggering this when the inventory isn't loaded
-    -- and they're incapable of debugging, and I can't repro on a fresh install
     if not client.interval then
         return
     end

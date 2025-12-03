@@ -153,4 +153,10 @@ Config.News = {}
 
 Config.News.Jobs = { 'reporter', 'weazel' }
 
-Config.News.Categories = { 'general', 'crime', 'funny', 'politics', 'health' }
+Config.News.Categories = { 'general', 'crime', 'funny', 'politics', 'health', 'ulykker' }
+
+Config.Audix = {}
+
+-- Whether you want to restrict Audix ringtone uploads to admin only.
+-- If true, only admins can upload songs.
+Config.Audix.AdminOnlyUpload = true

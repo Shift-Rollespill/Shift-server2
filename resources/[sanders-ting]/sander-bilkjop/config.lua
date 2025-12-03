@@ -3,17 +3,17 @@ Config = {}
 Config.Dealers = {
     {
         model = "prop_laptop_01a",
-        coords = vector4(443.12, -992.51, 26.01, 9.07),
+        coords = vec4(-579.28, -608.99, 27.38, 184.81),
         name = "Politiets forhandler",
         group = "police",
         groupType = "job",
         spawnType = "prop",
-        spawnCoords = vec4(428.16, -980.66, 25.68, 233.48),
+        spawnCoords = vec4(-556.54, -614.65, 26.33, 272.18),
         key = "politi"
     },
     { -- UP
         model = "",
-        coords = vector4(443.12, -992.51, 26.01, 9.07),
+        coords = vec4(-579.28, -608.99, 27.38, 184.81),
         name = "SU Forhandler",
         group = "up",
         groupType = "gang",

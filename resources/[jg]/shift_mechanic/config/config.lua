@@ -7,7 +7,7 @@ Config.Notifications = "ox_lib" -- or "default", "ox_lib", "ps-ui", "okokNotify"
 Config.ProgressBar = "ox-bar" -- or "ox-circle", "ox-bar", "qb"
 Config.SkillCheck = "ox" -- or "ox", "qb"
 Config.DrawText = "ox_lib" -- or "jg-textui", "ox_lib", "okokTextUI", "ps-ui", "qb"
-Config.SocietyBanking = "tgg-banking" -- or "okokBanking", "fd_banking", "Renewed-Banking", "tgg-banking", "qb-banking", "qb-management", "esx_addonaccount"
+Config.SocietyBanking = "shift_banking" -- or "okokBanking", "fd_banking", "Renewed-Banking", "shift_banking", "qb-banking", "qb-management", "esx_addonaccount"
 
 -- Localisation
 Config.Locale = "en"

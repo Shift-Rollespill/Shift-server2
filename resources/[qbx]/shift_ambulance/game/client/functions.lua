@@ -1067,92 +1067,124 @@ pickupBag = function()
 end
 
 medicalSuppliesMenu = function(id)
-	if isPlayerDead() then return end
-	if wsb.hasGroup(Config.ambulanceJobs or Config.ambulanceJob) then
-		local supplies = Config.Locations[id].MedicalSupplies.Supplies
-		local Options = {}
-		for i = 1, #supplies do
-			if wsb.inventorySystem then
-				Options[#Options + 1] = {
-					name = supplies[i].item,
-					price = supplies[i].price or 0,
-				}
-			else
-				if supplies[i].price then
-					Options[#Options + 1] = {
-						title = supplies[i].label .. ' - ' .. Strings.currency .. '' .. addCommas(supplies[i].price),
-						description = '',
-						arrow = false,
-						event = 'shift_ambulance:buyItem',
-						args = { hospital = id, item = supplies[i].item, price = supplies[i].price }
-					}
-				else
-					Options[#Options + 1] = {
-						title = supplies[i].label,
-						description = '',
-						arrow = false,
-						event = 'shift_ambulance:buyItem',
-						args = { hospital = id, item = supplies[i].item }
-					}
-				end
-			end
-		end
-		if wsb.inventorySystem then
-			wsb.inventory.openShop({
-				identifier = id .. '_medsupplies',
-				name = Strings.request_supplies_target,
-				inventory = Options
-			})
-			return
-		end
-		if Config.MobileMenu.enabled then
-			wsb.showMenu({
-				id = 'ems_supply_menu',
-				position = Config.MobileMenu.position,
-				title = Strings.request_supplies_target,
-				color = Config.UIColor,
-				options = Options
-			})
-			return
-		end
-		wsb.showContextMenu({
-			id = 'ems_supply_menu',
-			color = Config.UIColor,
-			title = Strings.request_supplies_target,
-			options = Options
-		})
-	end
+    if isPlayerDead() then return end
+    if wsb.hasGroup(Config.ambulanceJobs or Config.ambulanceJob) then
+        local supplies = Config.Locations[id].MedicalSupplies.Supplies
+        if wsb.inventorySystem then
+            wsb.inventory.openShop({
+                identifier = id .. '_medsupplies',
+                name = Strings.request_supplies_target,
+            })
+            return
+        end
+        local Options = {}
+        for i = 1, #supplies do
+            if wsb.inventorySystem then
+                Options[#Options + 1] = {
+                    name = supplies[i].item,
+                    price = supplies[i].price or 0,
+                }
+            else
+                if supplies[i].price then
+                    Options[#Options + 1] = {
+                        title = supplies[i].label .. ' - ' .. Strings.currency .. '' .. addCommas(supplies[i].price),
+                        description = '',
+                        arrow = false,
+                        event = 'shift_ambulance:buyItem',
+                        args = { hospital = id, item = supplies[i].item, price = supplies[i].price }
+                    }
+                else
+                    Options[#Options + 1] = {
+                        title = supplies[i].label,
+                        description = '',
+                        arrow = false,
+                        event = 'shift_ambulance:buyItem',
+                        args = { hospital = id, item = supplies[i].item }
+                    }
+                end
+            end
+        end
+        if Config.MobileMenu.enabled then
+            wsb.showMenu({
+                id = 'ems_supply_menu',
+                position = Config.MobileMenu.position,
+                title = Strings.request_supplies_target,
+                color = Config.UIColor,
+                options = Options
+            })
+            return
+        end
+        wsb.showContextMenu({
+            id = 'ems_supply_menu',
+            color = Config.UIColor,
+            title = Strings.request_supplies_target,
+            options = Options
+        })
+    end
 end
 
 
 --PersonalLocker
-function OpenPersonalStash(station)
-	if not Config.Locations[station] or not Config.Locations[station].PersonalLocker then return end
+function OpenPersonalStash(station, locationIndex)
+	if not Config.Locations[station] or not Config.Locations[station].PersonalLocker or not Config.Locations[station].PersonalLocker.enabled then return end
 	if not wsb.inventorySystem then return end
 	if not wsb.hasGroup(Config.ambulanceJobs or Config.ambulanceJob) then return end
 	local stashid = station .. '_' .. wsb.getIdentifier()
-
+	if wsb.awaitServerCallback('shift_ambulance:registerStash', {
+        name = stashid,
+        slots = 30,
+        maxWeight = 50000,
+        station = station,
+		locationIndex = locationIndex,
+        location = 'PersonalLocker'
+        
+    }) then 
 	wsb.inventory.openStash({
 		name = stashid,
 		maxWeight = Config.Locations[station].PersonalLocker.maxWeight,
 		slots = Config.Locations[station].PersonalLocker.slots
 	})
+	end
 end
 
-openVehicleMenu = function(hosp)
+openVehicleMenu = function(hosp, locationIndex)
 	if isPlayerDead() then return end
 	if not wsb.hasGroup(Config.ambulanceJobs or Config.ambulanceJob) then return end
+	
+	locationIndex = locationIndex or 1
+	
+	local vehicleConfig = Config.Locations[hosp].Vehicles
+	local vehicleLocations = {}
+	
+	if vehicleConfig.locations then
+		vehicleLocations = vehicleConfig.locations
+	elseif vehicleConfig.Zone then
+		-- old format single location
+		vehicleLocations[1] = {
+			Zone = vehicleConfig.Zone,
+			Spawn = vehicleConfig.Spawn,
+			Options = vehicleConfig.Options,
+			jobLock = vehicleConfig.jobLock or false
+		}
+	end
+	
+	local location = vehicleLocations[locationIndex]
+	if not location or not location.Options then
+		print('[shift_ambulance] : Vehicle location not found or misconfigured')
+		return
+	end
+	
 	local data, grade
 	local _, level = wsb.getGroup()
-	if level > #Config.Locations[hosp].Vehicles.Options then
-		grade = #Config.Locations[hosp].Vehicles.Options
-		data = Config.Locations[hosp].Vehicles.Options[#Config.Locations[hosp].Vehicles.Options]
-	elseif not Config.Locations[hosp].Vehicles.Options[level] then
+	if level > #location.Options then
+		grade = #location.Options
+		data = location.Options[#location.Options]
+	elseif not location.Options[level] then
 		print('[shift_ambulance] : Ambulance garage not set up properly for job grade: ' .. level)
 		return
 	else
 		grade = level
-		data = Config.Locations[hosp].Vehicles.Options[level]
+		data = location.Options[level]
 	end
 	local Options = {}
 	for k, v in pairs(data) do
@@ -1163,7 +1195,7 @@ openVehicleMenu = function(hosp)
 				icon = 'car',
 				arrow = true,
 				event = 'shift_ambulance:spawnVehicle',
-				args = { hospital = hosp, model = k, grade = grade }
+				args = { hospital = hosp, model = k, grade = grade, locationIndex = locationIndex }
 			}
 		elseif v.category == 'air' then
 			Options[#Options + 1] = {
@@ -1172,7 +1204,7 @@ openVehicleMenu = function(hosp)
 				icon = 'helicopter',
 				arrow = true,
 				event = 'shift_ambulance:spawnVehicle',
-				args = { hospital = hosp, model = k, grade = grade, category = v.category }
+				args = { hospital = hosp, model = k, grade = grade, category = v.category, locationIndex = locationIndex }
 			}
 		end
 	end
@@ -1907,3 +1939,12 @@ end
 RegisterNetEvent('shift_ambulance:clearPlayerInjury', ClearPatientSymptoms)
 
 exports('clearPlayerInjury', ClearPatientSymptoms)
+
+
+exports('disableKnockoutLoop', function(bool)
+	TriggerEvent('wasabi_knockout:disableKnockout', bool)
+end)
+
+exports('manuallyKnockout', function(bool)
+	TriggerEvent('wasabi_knockout:manuallyKnockout', bool)
+end)

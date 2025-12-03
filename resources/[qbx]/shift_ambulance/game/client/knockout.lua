@@ -1,27 +1,49 @@
 -----------------For support, scripts, and more----------------
 --------------- https://discord.gg/wasabiscripts  -------------
 ---------------------------------------------------------------
-
 if not Config.KnockoutFeature or not Config.KnockoutFeature.enabled then return end
-local knockedOut
+local knockedOut, disableKnockout
 
-CreateThread(function()
-    SetWeaponDamageModifier(`WEAPON_UNARMED`, (Config.KnockoutFeature.fistDamageModifier+0.0))
-end)
+if Config.KnockoutFeature.fistDamageModifier then
+    CreateThread(function()
+        SetWeaponDamageModifier(`WEAPON_UNARMED`, (Config.KnockoutFeature.fistDamageModifier + 0.0))
+    end)
+end
+
+local function disableKnockoutLoop(bool)
+    disableKnockout = bool
+end
+
+local function manuallyKnockout(bool)
+    local ped = PlayerPedId()
+    if not knockedOut and bool then
+        TriggerEvent('wasabi_bridge:notify', Strings.knocked_out, Strings.knocked_out_desc, 'error')
+        SetPedToRagdoll(ped, 1000, 1000, 0, false, false, false)
+        ShakeGameplayCam('LARGE_EXPLOSION_SHAKE', 2.5)
+        knockedOut = true
+    else
+        knockedOut = false
+    end
+end
+
+RegisterNetEvent('wasabi_knockout:disableKnockout', disableKnockoutLoop)
+RegisterNetEvent('wasabi_knockout:manuallyKnockout', manuallyKnockout)
 
 CreateThread(function()
     while true do
         local sleep = 1000
-        local ped = PlayerPedId()
-        if IsPedInMeleeCombat(ped) and not knockedOut then
-            sleep = 0
-            if GetEntityHealth(ped) < Config.KnockoutFeature.healthForKnockout then
-                TriggerEvent('wasabi_bridge:notify', Strings.knocked_out, Strings.knocked_out_desc, 'error')
-                SetPedToRagdoll(ped, 1000, 1000, 0, false, false, false)
-                ShakeGameplayCam('LARGE_EXPLOSION_SHAKE', 2.5)
-                knockedOut = true
-                Wait(Config.KnockoutFeature.duration)
-                knockedOut = false
+        if not disableKnockout then
+            local ped = PlayerPedId()
+            if IsPedInMeleeCombat(ped) and not knockedOut then
+                sleep = 0
+                if GetEntityHealth(ped) < Config.KnockoutFeature.healthForKnockout and not KnockOutBypass() then
+                    TriggerEvent('wasabi_bridge:notify', Strings.knocked_out, Strings.knocked_out_desc, 'error')
+                    SetPedToRagdoll(ped, 1000, 1000, 0, false, false, false)
+                    ShakeGameplayCam('LARGE_EXPLOSION_SHAKE', 2.5)
+                    knockedOut = true
+                    Wait(Config.KnockoutFeature.duration)
+                    knockedOut = false
+                end
             end
         end
         Wait(sleep)
@@ -44,7 +66,7 @@ CreateThread(function()
             ShakeGameplayCam('VIBRATE_SHAKE', 1.0)
             local health = GetEntityHealth(wsb.cache.ped)
             if regainHealth and health <= regainHealth then
-                SetEntityHealth(wsb.cache.ped, (health+2))
+                SetEntityHealth(wsb.cache.ped, (health + 2))
             end
         elseif not knockedOut and wasKnockedOut then
             wasKnockedOut = nil

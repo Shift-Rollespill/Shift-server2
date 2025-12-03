@@ -156,6 +156,12 @@ return {
 		{ name = 'fertilizer', price = 129},
 		{ name = 'water_can', price = 79},
 		{ name = 'drill', price = 2990},
+        { name = 'goldpan', price = 3990},
+		{ name = 'pickaxe', price = 2000},
+		{ name = 'miningdrill', price = 9000},
+		{ name = 'mininglaser', price = 23000},
+		{ name = 'drillbit', price = 1990},
+		
 		}, locations = {
 			vec3(2748.0, 3473.0, 55.67),
 			vec3(342.99, -1298.26, 32.51)
@@ -356,34 +362,32 @@ return {
 	},
 
 DigitalDen = {
-        name = 'Elektronikk Butikk',
-		blip = {
-			id = 606, colour = 7, scale = 0.6
-		},
+        name = 'Kjøp Elektronikk',
+		-- blip = {
+		-- 	id = 606, colour = 7, scale = 0.6
+		-- },
         inventory = {
-            { name = 'yphone_natural', price = 1750 },
-            { name = 'yphone_black', price = 1750 },
-            { name = 'yphone_white', price = 1750 },
-            { name = 'yphone_blue', price = 1750 },
-            { name = 'yflip_mint', price = 1750 },
-            { name = 'yflip_gold', price = 1750 },
-            { name = 'yflip_graphite', price = 1750 },
-            { name = 'yflip_lavender', price = 1750 },
-			{ name = 'y24_black', price = 1750 },
-			{ name = 'y24_silver', price = 1750 },
-			{ name = 'y24_violet', price = 1750 },
-			{ name = 'y24_yellow', price = 1750 },
+            { name = 'yphone_natural', price = 7750 },
+            { name = 'yphone_black', price = 7750 },
+            { name = 'yphone_white', price = 6750 },
+            { name = 'yphone_blue', price = 8750 },
+            { name = 'yflip_mint', price = 5750 },
+            { name = 'yflip_gold', price = 6750 },
+            { name = 'yflip_graphite', price = 6750 },
+            { name = 'yflip_lavender', price = 9750 },
+			{ name = 'y24_black', price = 6750 },
+			{ name = 'y24_silver', price = 8750 },
+			{ name = 'y24_violet', price = 7850 },
+			{ name = 'y24_yellow', price = 6950 },
 			{ name = 'yphone_fold_black', price = 4750 },
 			{ name = 'yfold_black', price = 4750 },
             { name = 'radio', price = 750 },
 			{ name = 'radiocell', price = 455 },
-			{ name = 'usb-cable', price = 200 },
         }, locations = {
-            vec3(-2925.78, 6243.04, 9.6),
+            
 			vec3(-1232.1, -1439.55, 3.37)
         }
 		  , targets = {
-         { ped = 'u_m_y_guido_01', loc = vector3(-2925.78, 6243.04, 8.6), length = 0.6, width = 0.5, heading = 227.0362, minZ = 3.373, maxZ = 4, distance = 4.0 },
 		 { ped = 'u_m_y_guido_01', loc = vector3(-1232.1, -1439.55, 3.37), length = 0.6, width = 0.5, heading = 218.38, minZ = 3.373, maxZ = 4, distance = 4.0 },
         }
     },
@@ -463,46 +467,14 @@ DigitalDen = {
 			['lienlink'] = 0
 		},
 		   inventory = {
-			{ name = 'engine_oil', price = 700 },
-            { name = 'tyre_replacement', price = 1300 },
-            { name = 'clutch_replacement', price = 1900 },
-            { name = 'air_filter', price = 400 },
-            { name = 'spark_plug', price = 300 },
-            { name = 'brakepad_replacement', price = 1500 },
-            { name = 'suspension_parts', price = 2500 },
-            { name = 'i4_engine', price = 6300 },
-            { name = 'v6_engine', price = 8800 },
-            { name = 'v8_engine', price = 12500 },
-            { name = 'v12_engine', price = 19000 },
-            { name = 'turbocharger', price = 5000 },
-            { name = 'ev_motor', price = 7500 },
-            { name = 'ev_battery', price = 10000 },
-            { name = 'ev_coolant', price = 800 },
-            { name = 'awd_drivetrain', price = 3800 },
-            { name = 'rwd_drivetrain', price = 3200 },
-            { name = 'fwd_drivetrain', price = 2500 },
-            { name = 'slick_tyres', price = 1900 },
-            { name = 'semi_slick_tyres', price = 1500 },
-            { name = 'offroad_tyres', price = 1300 },
-            { name = 'drift_tuning_kit', price = 4500 },
-            { name = 'ceramic_brakes', price = 5000 },
-            { name = 'lighting_controller', price = 1000 },
-            { name = 'stancing_kit', price = 2500 },
-            { name = 'cosmetic_part', price = 5000 },
-            { name = 'respray_kit', price = 1000 },
-            { name = 'vehicle_wheels', price = 1500 },
-            { name = 'tyre_smoke_kit', price = 800 },
-            { name = 'bulletproof_tyres', price = 20000 },
-            { name = 'extras_kit', price = 2000 },
-            { name = 'nitrous_bottle', price = 10000 },
-            { name = 'empty_nitrous_bottle', price = 300 },
-            { name = 'nitrous_install_kit', price = 2500 },
-            { name = 'cleaning_kit', price = 600 },
-            { name = 'repair_kit', price = 1300 },
-            { name = 'duct_tape', price = 200 },
-            { name = 'performance_part', price = 3800 },
-            { name = 'mechanic_tablet', price = 6300 },
-            { name = 'manual_gearbox', price = 3200 },
+			{ name = 'motor_box', price = 10000 },
+			{ name = 'drivetrain_box', price = 5000 },
+			{ name = 'ev_box', price = 7000 },
+			{ name = 'tuning_box', price = 2000 },
+			{ name = 'service_box', price = 4000 },
+			{ name = 'cosmetic_box', price = 4500 },
+			{ name = 'kontroll_box', price = 2000 },
+
 		}, locations = {
 			vec3(1120.56, -1324.13, 34.96),
 		}, targets = {
@@ -515,17 +487,14 @@ DigitalDen = {
 			['lienlink'] = 0
 		},
 		   inventory = {
-			{ name = 'cranberry_box', price = 200 },
-			{ name = 'amaretto_box', price = 800 },
-			{ name = 'midori_box', price = 800 },
-			{ name = 'prosecco_box', price = 1000 },
-			{ name = 'crisps_box', price = 250 },
+			{ name = 'blueberry_box', price = 200 },
+			{ name = 'chips_box', price = 250 },
 			{ name = 'orange_box', price = 200 },
 			{ name = 'lime_box', price = 150 },
 			{ name = 'lemon_box', price = 150 },
 			{ name = 'meat_box', price = 500 },
 			{ name = 'nachos_box', price = 250 },
-			{ name = 'potato_box', price = 200 },
+			{ name = 'potatoes_box', price = 200 },
 			{ name = 'lettuce_box', price = 150 },
 			{ name = 'cheddar_box', price = 400 },
 			{ name = 'chocolate_box', price = 300 },
@@ -556,6 +525,7 @@ DigitalDen = {
 			{ name = 'rice_box', price = 200 },
 			{ name = 'sake_box', price = 600 },
 		    { name = 'noodles_box', price = 250 },
+			{ name = 'burger-milk_box', price = 500 },
 		}, locations = {
 			vec3(1121.19, -1315.95, 34.96),
 		}, targets = {
@@ -577,6 +547,14 @@ DigitalDen = {
 			{ name = 'pickle_box', price = 150 },
 			{ name = 'onion_box', price = 150 },
 			{ name = 'bacon_box', price = 500 },
+
+			{ name = 'motor_box', price = 10000 },
+			{ name = 'drivetrain_box', price = 5000 },
+			{ name = 'ev_box', price = 7000 },
+			{ name = 'tuning_box', price = 2000 },
+			{ name = 'service_box', price = 4000 },
+			{ name = 'cosmetic_box', price = 4500 },
+			{ name = 'kontroll_box', price = 2000 },
 		}, locations = {
 			vec3(1133.17, -1311.86, 34.96),
 		}, targets = {
@@ -592,11 +570,8 @@ DigitalDen = {
 			{ name = 'raw_meat_box', price = 400 },
             { name = 'meat_box', price = 500 },
             { name = 'lettuce_box', price = 150 },
-            { name = 'chopped_lettuce_box', price = 200 },
             { name = 'cucumber_box', price = 150 },
-            { name = 'chopped_cucumber_box', price = 200 },
             { name = 'avocado_box', price = 300 },
-            { name = 'chopped_avocado_box', price = 400 },
             { name = 'dressing_box', price = 200 },
             { name = 'tortilla_box', price = 250 },
             { name = 'taco_shell_box', price = 300 },
@@ -604,6 +579,8 @@ DigitalDen = {
             { name = 'taco_chips_box', price = 250 },
             { name = 'chicken_box', price = 400 },
             { name = 'cooked_chicken_box', price = 500 },
+			{ name = 'burger-milk_box', price = 500 },
+			{ name = 'sugar_box', price = 150 },
 		}, locations = {
 			vec3(1127.17, -1311.88, 34.96),
 		}, targets = {

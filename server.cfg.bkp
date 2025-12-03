@@ -26,6 +26,12 @@ sets TikTok "https://www.tiktok.com/@shiftrollespill"
 sets YouTube "https://www.youtube.com/@ShiftRollespill"
 sets Website "Kommer"
 
+## [txAdmin CFG validator]: onesync MUST only be set in the txAdmin settings page.
+# set onesync on
+set sv_pedstreamdistance 500
+set sv_vehiclestreamdistance 500
+set resources_use_high_memory true
+
 
 # Voice config
 exec voice.cfg
@@ -161,6 +167,9 @@ exec misc.cfg
 # ==========================================================
 
 # YSeries Logging Webhooks - Add these to your server.cfg
+set marketsApiKey "d4m2m3hr01qr851rhpegd4m2m3hr01qr851rhpf0" ## Trading
+set yseriesPexelsApiKey "4OoAKJf5mXEvNWXczdeirkPEu9xVu9b39AF6Zh9NqlEtO7hi9qKxC3vy" ##wallpaper
+
 set yseriesInstashotsPostsLogs "https://discord.com/api/webhooks/1386461980227010790/Cby2w_13K4WoEzAkvcGkwJ15L0ludjiY27a6LYKuReic_D7oxXm8x-CbKNUN_vbgucCC"
 set yseriesInstashotsMessagesLogs "https://discord.com/api/webhooks/1386462176331563071/l11pLQTjx-x42uixWYmQjQCRvyeI4qQGT54QFFqn46W43TMZJcSLC5Vi0hqrCJdm9m2P"
 set yseriesYPostsLogs "https://discord.com/api/webhooks/1386462272922194060/nPblK4fnnu-7DF7280--mr1x6vCnit0Y7E5_4EQyNhlS0PYC9HdyRs0pJ3-_ryMc84kB"

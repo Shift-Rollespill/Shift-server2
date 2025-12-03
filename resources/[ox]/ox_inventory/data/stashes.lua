@@ -1,13 +1,13 @@
 return {
 	{
-		coords = vec3(461.73, -1004.87, 30.69),
+		coords = vector3(-557.9, -632.63, 32.56),
 		target = {
-			loc = vec3(461.73, -1004.87, 30.69),
-			length = 4.2,
-			width = 0.2,
-			heading = 0,
-  minZ = 27.69,
-  maxZ = 31.69,
+			loc = vector3(-557.9, -632.63, 32.56),
+			length = 1,
+			width = 4.6,
+			heading = 270,
+  minZ = 31.16,
+  maxZ = 35.16,
 			label = 'Åpne personlig lager'
 		},
 		name = 'policelocker',
@@ -180,5 +180,60 @@ return {
 	slots = 39,
 	weight = 1000000,
 	groups = {['mechanic3'] = 0}
+},
+
+-- Taco
+
+{
+	coords = vec3(14.43, -1600.45, 27.39),
+	target = {
+		loc = vec3(14.43, -1600.45, 27.39),
+		length = 0.5,
+		width = 0.3,
+		heading = 227.87,
+  minZ = 25.44,
+  maxZ = 29.44,
+		label = 'Åpne taco Brett'
+	},
+	name = 'Brett',
+	label = 'Brett',
+	owner = true,
+	slots = 5,
+	weight = 50000,
+},
+{
+	coords = vec3(12.62, -1602.32, 27.39),
+	target = {
+		loc = vec3(12.62, -1602.32, 27.39),
+		length = 0.5,
+		width = 0.3,
+		heading = 227.87,
+  minZ = 25.44,
+  maxZ = 29.44,
+		label = 'Åpne taco Brett'
+	},
+	name = 'Brett',
+	label = 'Brett',
+	owner = true,
+	slots = 5,
+	weight = 50000,
+},
+{
+	coords = vec3(13.82, -1596.31, 28.39),
+	target = {
+		loc = vec3(13.82, -1596.31, 28.39),
+		length = 1.4,
+		width = 5.5,
+		heading = 49.63,
+  minZ = 26.59,
+  maxZ = 30.59,
+		label = 'Åpne lagring'
+	},
+	name = 'Brett',
+	label = 'Brett',
+	owner = true,
+	slots = 50,
+	weight = 500000,
+	groups = {['taco'] = 0}
 },
 }

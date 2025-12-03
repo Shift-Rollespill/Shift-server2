@@ -162,4 +162,32 @@ end
 exports('FixScreen', export_fixScreen)
 exportHandler('yseries', 'FixScreen', export_fixScreen)
 
+---@param phoneImei string The phone IMEI to get screen damage for
+---@return table|nil Returns table with screen damage level and touchscreen status, or nil if no damage or invalid IMEI
+local function export_getScreenDamage(phoneImei)
+    if not phoneImei then
+        return nil
+    end
+
+    local result = getPhoneDamage(phoneImei)
+    if not result.success then
+        return nil
+    end
+
+    local damageData = result.data
+
+    -- Return nil if no screen damage exists
+    if not damageData.screen then
+        return nil
+    end
+
+    -- Return screen damage level and touchscreen status
+    return {
+        level = damageData.screen,
+        breakTouchscreen = damageData.breakTouchscreen or false
+    }
+end
+exports('GetScreenDamage', export_getScreenDamage)
+exportHandler('yseries', 'GetScreenDamage', export_getScreenDamage)
+
 -- #endregion

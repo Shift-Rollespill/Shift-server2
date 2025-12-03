@@ -46,6 +46,10 @@ end
 local PhoneCooldown = false
 local PhoneCooldownTime = 1000 -- number in ms. 1000ms = 1 second
 
+--- Checks if there is an active video call that prevents closing the phone.
+--- @return boolean True if there is an active video call, false otherwise
+local function IsVideoCallActive() return PhoneData?.CallData?.InCall and PhoneData?.CallData?.TargetData?.isVideoCall == true end
+
 RegisterKeyMapping('phone', Config.KeyBinds.Open.Description, 'keyboard', Config.KeyBinds.Open.Bind)
 RegisterCommand('phone', function()
     if PhoneCooldown then
@@ -58,7 +62,19 @@ RegisterCommand('phone', function()
         return
     end
 
-    if PhoneOpen and not SoftOpen and not IsAccountLive() then
+    -- Allow closing during setup (chooseOsOpen) even if PhoneOpen is not set
+    -- chooseOsOpen is defined in cl_main.lua as a global variable
+    if ChooseOsOpen then
+        ToggleOpen(false)
+        -- Set the cooldown when the phone is closed
+        PhoneCooldown = true
+        SetTimeout(PhoneCooldownTime, function()
+            PhoneCooldown = false
+        end)
+        return
+    end
+
+    if PhoneOpen and not SoftOpen and not IsAccountLive() and not IsVideoCallActive() then
         ToggleOpen(false)
         -- Set the cooldown when the phone is closed
         PhoneCooldown = true

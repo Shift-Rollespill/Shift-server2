@@ -5,18 +5,26 @@ if not Config.Language then Config.Language = 'en' end
 if Config.Language ~= 'en' then return end
 
 Strings = {
-    no_society_account = '[^3WARNING^0] Samfunnskonto eksisterer ikke for: %s',
-    ems_worker = 'Ambulansearbeider',
-    not_authorized = 'Ikke Autorisert',
-    not_authorized_desc = 'Du har ikke tillatelse til å bruke dette!',
-    not_on_duty = 'Ikke På Vakt',
-    not_on_duty_desc = 'Du er ikke på vakt!',
-    gps_enabled = 'GPS Aktivert',
-    gps_enabled_desc = 'Du har aktivert GPS-en din',
-    gps_disabled = 'GPS Deaktivert',
-    gps_disabled_desc = 'Du har deaktivert GPS-en din',
-    
-    possible_cause = 'Mulig Årsak',
+kick_checkin_cooldown = 'Dine handlinger har blitt vurdert som mistenkelige.',
+kick_checkin_cooldown_print = '%s forsøkte å utløse eventen shift_ambulance:tryRevive før nedkjølingsperioden var over.',
+kick_checkin_standalone_cooldown_print = '%s forsøkte å utløse eventen shift_ambulance:tryStandaloneRevive før nedkjølingsperioden var over.',
+toggle_duty_cooldown = 'Veksle vaktnedkjøling',
+toggle_duty_cooldown_desc = 'Du må vente minst 2 sekunder før du kan bytte vakt igjen.',
+kick_print_duty_cooldown = '%s forsøkte å utløse eventen shift_ambulance:svToggleDuty før nedkjølingsperioden var over.',
+kick_duty_cooldown = 'Du må vente minst 1 sekund før du kan bytte vakt igjen.',
+
+no_society_account = '[^3ADVARSEL^0] Society-konto finnes ikke for: %s',
+ems_worker = 'Ambulansearbeider',
+not_authorized = 'Ikke autorisert',
+not_authorized_desc = 'Du er ikke autorisert til å bruke dette!',
+not_on_duty = 'Ikke på vakt',
+not_on_duty_desc = 'Du er ikke på vakt!',
+gps_enabled = 'GPS aktivert',
+gps_enabled_desc = 'Du har aktivert GPS-en din',
+gps_disabled = 'GPS deaktivert',
+gps_disabled_desc = 'Du har deaktivert GPS-en din',
+
+possible_cause = 'Mulig årsak',
     
     full_name = 'Navn',
     pulse = 'Puls',

@@ -2,18 +2,18 @@
 Config = {}
 
 -- Jobbnavn som kreves
-Config.jobName = "pizzathis"
+Config.jobName = "taco"
 
 -- Lagring / stash
-Config.storageName = "taco_storage"
-Config.storageSlots = 50
-Config.storageWeight = 50000 -- gram
+-- Config.storageName = "taco_storage"
+-- Config.storageSlots = 50
+-- Config.storageWeight = 150000 -- gram
 
--- Trays
-Config.trays = {
-    { id = "taco_tray1", label = "Taco Brett 1", coords = vec3(16.21, -1598.74, 29.38) },
-    { id = "taco_tray2", label = "Taco Brett 2", coords = vec3(16.80, -1597.20, 29.38) },
-}
+-- -- Trays
+-- Config.trays = {
+--     { id = "taco_tray1", label = "Taco Brett 1", coords = vec3(14.35, -1600.2, 29.4) },
+--     { id = "taco_tray2", label = "Taco Brett 2", coords = vec3(12.56, -1602.32, 29.4) },
+-- }
 
 -- Koordinater (støtter vec3 eller vec4: vec4(x,y,z,heading) bruker heading, vec3 fallback)
 Config.coords = {
@@ -42,7 +42,7 @@ Config.recipes = {
         label = "Kuttet agurk",
         station = "chop",
         cookTime = 3000,
-        image = "nui://ox_inventory/web/images/cucumber.png",
+        image = "nui://ox_inventory/web/images/chopped_cucumber.png",
         ingredients = { cucumber = 1 },
         result = { item = "chopped_cucumber", count = 1 }
     },
@@ -50,7 +50,7 @@ Config.recipes = {
         label = "Kuttet avokado",
         station = "chop",
         cookTime = 3000,
-        image = "nui://ox_inventory/web/images/avocado.png",
+        image = "nui://ox_inventory/web/images/chopped_avocado.png",
         ingredients = { avocado = 1 },
         result = { item = "chopped_avocado", count = 1 }
     },
@@ -60,15 +60,15 @@ Config.recipes = {
         label = "Stekt kjøtt",
         station = "grill",
         cookTime = 5000,
-        image = "nui://ox_inventory/web/images/meat.png",
+        image = "nui://ox_inventory/web/images/meat_deig.png",
         ingredients = { raw_meat = 1 },
-        result = { item = "cooked_meat", count = 1 }
+        result = { item = "meat_deig", count = 1 }
     },
     cooked_chicken = {
         label = "Stekt kylling",
         station = "grill",
         cookTime = 5000,
-        image = "nui://ox_inventory/web/images/chicken.png",
+        image = "nui://ox_inventory/web/images/cooked_chicken.png",
         ingredients = { chicken = 1 },
         result = { item = "cooked_chicken", count = 1 }
     },
@@ -78,17 +78,17 @@ Config.recipes = {
         label = "Taco i lefse (Okse)",
         station = "grill",
         cookTime = 8000,
-        image = "nui://ox_inventory/web/images/taco.png",
+        image = "nui://ox_inventory/web/images/taco_lefse.png",
         ingredients = { tortilla = 1, chopped_lettuce = 1, chopped_cucumber = 1, chopped_avocado = 1, cooked_meat = 1 },
-        result = { item = "taco_lefse_beef", count = 1 }
+        result = { item = "taco_lefse", count = 1 }
     },
     taco_shell_beef = {
         label = "Taco i skjell (Okse)",
         station = "grill",
         cookTime = 8000,
-        image = "nui://ox_inventory/web/images/taco.png",
+        image = "nui://ox_inventory/web/images/taco_shell_2.png",
         ingredients = { taco_shell = 1, chopped_lettuce = 1, chopped_cucumber = 1, chopped_avocado = 1, cooked_meat = 1 },
-        result = { item = "taco_shell_beef", count = 1 }
+        result = { item = "taco_shell_2", count = 1 }
     },
     taco_lefse_chicken = {
         label = "Taco i lefse (Kylling)",
@@ -96,13 +96,13 @@ Config.recipes = {
         cookTime = 8000,
         image = "nui://ox_inventory/web/images/taco.png",
         ingredients = { tortilla = 1, chopped_lettuce = 1, chopped_cucumber = 1, chopped_avocado = 1, cooked_chicken = 1 },
-        result = { item = "taco_lefse_chicken", count = 1 }
+        result = { item = "taco_chicken", count = 1 }
     },
     taco_shell_chicken = {
         label = "Taco i skjell (Kylling)",
         station = "grill",
         cookTime = 8000,
-        image = "nui://ox_inventory/web/images/taco.png",
+        image = "nui://ox_inventory/web/images/taco_shell_chicken.png",
         ingredients = { taco_shell = 1, chopped_lettuce = 1, chopped_cucumber = 1, chopped_avocado = 1, cooked_chicken = 1 },
         result = { item = "taco_shell_chicken", count = 1 }
     },
@@ -110,15 +110,15 @@ Config.recipes = {
         label = "Nachos",
         station = "grill",
         cookTime = 6000,
-        image = "nui://ox_inventory/web/images/nachos.png",
+        image = "nui://ox_inventory/web/images/nplate.png",
         ingredients = { cheese = 1, taco_chips = 1, dressing = 1, cooked_meat = 1, chopped_avocado = 1 },
-        result = { item = "nachos", count = 1 }
+        result = { item = "nplate", count = 1 }
     },
     taco_salad = {
         label = "Taco salat",
         station = "grill",
         cookTime = 6000,
-        image = "nui://ox_inventory/web/images/salad.png",
+        image = "nui://ox_inventory/web/images/taco_salad.png",
         ingredients = { chopped_lettuce = 1, chopped_cucumber = 1, chopped_avocado = 1, cheese = 1, taco_chips = 1, cooked_meat = 1 },
         result = { item = "taco_salad", count = 1 }
     },
@@ -152,7 +152,7 @@ Config.recipes = {
         label = "Pepsi 1,5L",
         station = "drinks",
         cookTime = 3000,
-        image = "nui://ox_inventory/web/images/pepsi.png",
+        image = "nui://ox_inventory/web/images/pepsi_15l.png",
         ingredients = { sugar = 1, water = 1 },
         result = { item = "pepsi_15l", count = 1 }
     },

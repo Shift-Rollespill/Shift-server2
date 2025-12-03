@@ -13,7 +13,7 @@ Config = Config or {}
 
 -- With these settings, a full charge will last around 2 hours.
 Config.Battery = {}
-Config.Battery.Enabled = true         -- Enable battery on the phone, you'll need to use the exports to charge it.
+Config.Battery.Enabled = false         -- Enable battery on the phone, you'll need to use the exports to charge it.
 Config.Battery.DrainInterval = {
     Active = { 50, 60 },               -- Always keep 2 numbers in the array. Min and Max seconds to drain 1% of the battery.
     Inactive = { 80, 120 }             -- Always keep 2 numbers in the array. Min and Max seconds to drain 1% of the battery.
@@ -24,10 +24,10 @@ Config.Battery.ChargingRate = 5 -- Percentage per minute when charging
 
 -- Vehicle Charging System
 Config.Battery.VehicleCharging = {
-    Enabled = true,             -- Enable vehicle charging
+    Enabled = false,             -- Enable vehicle charging
     RequiredItem = "usb_cable", -- Required item to charge in vehicle
     ChargingRate = 8,           -- Percentage per minute when charging in vehicle(default)
-    EngineRequired = true,      -- Vehicle engine must be running
+    EngineRequired =true,      -- Vehicle engine must be running
     MinEngineHealth = 300,      -- Minimum engine health required for charging
     VehicleTypes = {            -- Vehicle types that support charging
         [0] = true,             -- Compacts

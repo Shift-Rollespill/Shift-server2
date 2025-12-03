@@ -1,4 +1,3 @@
-shared_script '@WaveShield/resource/waveshield.js'
 
 fx_version 'bodacious'
 

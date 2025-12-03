@@ -24,7 +24,8 @@
 ApiKeys = {
     Image = GetConvar("yseriesApiKeyImage", "SET_YOUR_API_KEY_IN_SERVER.CFG"),
     Video = GetConvar("yseriesApiKeyVideo", "SET_YOUR_API_KEY_IN_SERVER.CFG"),
-    Audio = GetConvar("yseriesApiKeyAudio", "SET_YOUR_API_KEY_IN_SERVER.CFG")
+    Audio = GetConvar("yseriesApiKeyAudio", "SET_YOUR_API_KEY_IN_SERVER.CFG"),
+    Logs = GetConvar("yseriesApiKeyLogs", "SET_YOUR_API_KEY_IN_SERVER.CFG")
 }
 
 -- The Discord webhook that will be used to send the posts to the Discord channel.
@@ -45,3 +46,27 @@ LogsWebhooks = {                                                                
 -- How to setup Pexels API Key - https://docs.teamsgg.dev/paid-scripts/phone/configure/wallpapers-app
 -- Get your FREE Pexels API key at: https://www.pexels.com/api/
 WallpapersAppApiKey = GetConvar("yseriesPexelsApiKey", "SET_YOUR_PEXELS_API_KEY_IN_SERVER.CFG")
+
+--[[
+╔═══════════════════════════════════════════════════════════════════════════════════════════╗
+║                         RTC RELAY CONFIGURATION                                           ║
+╠═══════════════════════════════════════════════════════════════════════════════════════════╣
+║  Dynamic RTC Relay allows you to generate TURN server credentials dynamically             ║
+║  for each video call session, improving security and reliability.                         ║
+║                                                                                           ║
+║  Setup Instructions:                                                                      ║
+║  1. Create a Cloudflare account at https://www.cloudflare.com/                            ║
+║  2. Navigate to Realtime > TURN Server in the Cloudflare dashboard                        ║
+║  3. Create a new TURN key and copy the Turn Token ID and API Token                        ║
+║  4. Add these credentials to server/apiKeys.lua                                           ║
+║  5. Set Config.RTCRelay.enabled = true                                                    ║
+║                                                                                           ║
+║  Phone documentation: https://docs.teamsgg.dev/paid-scripts/phone/configure/video-calls   ║
+║  Documentation: https://developers.cloudflare.com/realtime/turn/                          ║
+╚═══════════════════════════════════════════════════════════════════════════════════════════╝
+--]]
+
+RTCRelaySecrets = {
+    token = GetConvar("yseriesRTCRelayToken", nil),  -- Turn Token ID from Cloudflare
+    apiKey = GetConvar("yseriesRTCRelayApiKey", nil) -- API Token from Cloudflare
+}

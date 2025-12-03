@@ -11,7 +11,7 @@ Config = Config or {}
 --]]
 
 
-Config.Garages = "jg-advancedgarages"
+Config.Garages = "shift_garages"
 --[[
     The garages script you use.
     If yours is not supported you can follow these steps to integrate it.
@@ -24,7 +24,7 @@ Config.Garages = "jg-advancedgarages"
         * qb-garages - https://github.com/qbcore-framework/qb-houses
         * qbx_garages - https://github.com/Qbox-project/qbx_garages
         * esx_garage - https://github.com/esx-framework/esx_garage
-        * jg-advancedgarages - https://jgscripts.com/scripts/advanced-garages
+        * shift_garages - https://jgscripts.com/scripts/advanced-garages
         * vms_garagesv2 - https://www.vames-store.com/category/scripts
     ]]
 

@@ -1,7 +1,7 @@
 CreateThread(function()
-    if Config.Garages ~= 'jg-advancedgarages' then return end
+    if Config.Garages ~= 'shift_garages' then return end
 
-    debugPrint("Using jg-advancedgarages")
+    debugPrint("Using shift_garages")
 
     function GetVehicleLabel(model)
         local vehicleLabel = GetDisplayNameFromVehicleModel(model):lower()

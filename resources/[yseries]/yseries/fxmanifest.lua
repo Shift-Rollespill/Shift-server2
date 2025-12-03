@@ -1,10 +1,8 @@
-shared_script '@WaveShield/resource/include.lua'
-
 fx_version 'cerulean'
 
 description 'YSeries Bundle'
 author 'TeamsGG Development'
-version '1.1.3'
+version '1.4.4'
 
 lua54 'yes'
 

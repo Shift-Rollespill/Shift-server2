@@ -1,7 +1,7 @@
 {
 	"metadata": {
 		"INFO": "Dette brukes ikke i telefonen.",
-		"VERSION": "1.0.3"
+		"VERSION": "1.4.0"
 	},
 	"general": {
 		"saveLabel": "Lagre",
@@ -30,6 +30,7 @@
 		"minutesShoftForm": "min",
 		"dismissLabel": "Avvis",
 		"sendPhotoLabel": "Send et bilde",
+		"sendVideoLabel": "Send en video",
 		"voiceMessageLabel": "Lyd-melding",
 		"newTrasferLabel": "Ny overføring",
 		"transferRequestLabel": "Overføringsforespørsel",
@@ -182,6 +183,7 @@
 		"contactsLabel": "Kontakter",
 		"conversationLabel": "Samtaler",
 		"photoLabel": "Bilde",
+		"videoLabel": "Video",
 		"voiceMessageLabel": "Talemelding",
 		"sharedLocationLabel": "Delt plassering",
 		"emptyConversationLabel": "Ingen meldinger",
@@ -554,6 +556,7 @@
 		"tweetYourReplyLabel": "Tweet ditt svar",
 		"replyLabel": "Svar",
 		"postBntLabel": "Post",
+		"repostBtnLabel": "Repost",
 		"postTweetPlaceholder": "Hva skjer?",
 		"enterMessageLabel": "Skriv melding",
 		"sharedLocationLabel": "Delt plassering",
@@ -1035,14 +1038,25 @@
 	"banking": {
 		"accountDetails": "Kontodetaljer",
 		"accountTypes": {
-			"business": "Bedrift",
 			"personal": "Personlig",
-			"shared": "Delt"
+			"shared": "Delt",
+			"business": "Bedrift",
+			"savings": "Sparekonto"
 		},
+		"savingsInfo": "Sparekontoinformasjon",
+		"savingsMaturityDate": "Forfallsdato",
+		"savingsDaysRemaining": "dager igjen",
+		"savingsAccumulatedInterest": "Akkumulert rente",
+		"savingsProjectedTotal": "Projisert total",
+		"savingsMatured": "Forfalt",
 		"accounts": "Kontoer",
 		"balance": "Saldo",
-		"dependencyError": "Banktjeneste utilgjengelig",
-		"dependencyErrorMessage": "Bankressurs ikke funnet eller ukompatibel versjon. Sørg for at tgg-banking v1.1.0+ kjører.",
+		"dependencyError": "Bankapp utilgjengelig",
+		"dependencyErrorMessage": "Denne appen krever tgg-banking som en avhengighet.\nMinimum versjon: v1.2.3\n\nAlternativ: Bruk YPay som integrerer med ethvert banksystem.\n\nFå TGG Banking",
+		"unavailable": {
+			"title": "Banktjeneste utilgjengelig",
+			"message": "Banktjenesten er for øyeblikket utilgjengelig. Sørg for at tgg-banking-ressursen er startet og versjonen er >= v1.2.3 og prøv igjen."
+		},
 		"iban": "IBAN",
 		"loading": "Laster bankdata...",
 		"loadingMore": "Laster mer...",
@@ -1301,7 +1315,193 @@
 			"crime": "Kriminalitet",
 			"funny": "Morsomt",
 			"politics": "Politikk",
-			"health": "Helse"
+			"health": "Helse",
+			"ulykker": "Hendelser"
+		}
+	},
+	"markets": {
+		"auth": {
+			"welcomeTo": "Velkommen til",
+			"markets": "Markets",
+			"startTrading": "Begynn å handle",
+			"now": "nå",
+			"username": "Brukernavn",
+			"password": "Passord",
+			"confirmPassword": "Bekreft passord",
+			"logIn": "Logg inn",
+			"createAccount": "Opprett konto",
+			"pleaseWait": "Vennligst vent...",
+			"dontHaveAccount": "Har du ikke en konto?",
+			"signUp": "Registrer deg",
+			"alreadyHaveAccount": "Har du allerede en konto?",
+			"logInLink": "Logg inn",
+			"passwordMismatch": "Passordene stemmer ikke",
+			"errors": {
+				"loginFailed": "Innlogging mislyktes. Vennligst prøv igjen.",
+				"registerFailed": "Registrering mislyktes. Vennligst prøv igjen.",
+				"connectionError": "Tilkoblingsfeil. Vennligst prøv igjen."
+			}
+		},
+		"errors": {
+			"invalidParameters": "Ugyldige parametere",
+			"playerNotFound": "Spiller ikke funnet",
+			"notLoggedIn": "Ikke innlogget",
+			"insufficientFunds": "Utilstrekkelige midler",
+			"failedToProcessPayment": "Kunne ikke behandle betaling",
+			"transactionVerificationFailed": "Transaksjonsverifisering mislyktes"
+		},
+		"messages": {
+			"purchaseSuccessful": "Kjøp vellykket",
+			"saleSuccessful": "Salg vellykket"
+		},
+		"loading": "Laster...",
+		"unavailable": {
+			"title": "Markets Midlertidig Utilgjengelig",
+			"message": "Markets-tjenesten er for øyeblikket utilgjengelig. Vennligst prøv igjen senere eller kontakt støtte hvis problemet vedvarer.",
+			"icon": "📊"
+		},
+		"tabs": {
+			"home": "Hjem",
+			"crypto": "Krypto",
+			"stocks": "Aksjer",
+			"settings": "Innstillinger"
+		},
+		"menu": "Meny",
+		"dashboard": {
+			"loadingPortfolio": "Laster portefølje...",
+			"noHoldings": "Ingen beholdninger ennå. Begynn å handle for å bygge porteføljen din!",
+			"totalPortfolioValue": "Total Portefølje Verdi",
+			"hideBalance": "Skjul saldo",
+			"showBalance": "Vis saldo",
+			"buy": "Kjøp",
+			"sell": "Selg",
+			"transfer": "Overfør",
+			"history": "Historikk"
+		},
+		"crypto": {
+			"loading": "Laster...",
+			"noCryptocurrencies": "Ingen kryptovalutaer tilgjengelig"
+		},
+		"stocks": {
+			"loading": "Laster...",
+			"marketClosed": "Markedet er for øyeblikket stengt",
+			"marketClosedReason": "Markedet er stengt. Handelsklokkeslett: 09:30 - 16:00 EST",
+			"noStocks": "Ingen aksjer tilgjengelig"
+		},
+		"settings": {
+			"loadingSettings": "Laster innstillinger...",
+			"privacy": {
+				"title": "Personvern",
+				"mode": "Personvermodus",
+				"description": "Uklare sensitive opplysninger som beholdninger og porteføljeverdier",
+				"toggleLabel": "Veksle personvermodus"
+			},
+			"logout": "Logg ut"
+		},
+		"filters": {
+			"topGainers": "Topp Vinnere",
+			"topLosers": "Topp Tapere",
+			"oneHour": "1 Time",
+			"twentyFourHour": "24 Timer",
+			"oneWeek": "1 Uke",
+			"thirtyDays": "30 Dager"
+		},
+		"portfolio": {
+			"noHoldingsYet": "Ingen {{marketType}} beholdninger ennå.\nBegynn å handle for å bygge porteføljen din!",
+			"invested": "Investert",
+			"avgBuyPrice": "Gjennomsnittlig kjøpspris",
+			"profitLoss": "Fortjeneste/Tap",
+			"return": "Avkastning",
+			"sellSymbol": "Selg {{symbol}}"
+		},
+		"assetDetails": {
+			"wallet": "{{symbol}} Lommebok",
+			"buySymbol": "Kjøp {{symbol}}",
+			"sellSymbol": "Selg {{symbol}}",
+			"marketClosed": "Markedet er for øyeblikket stengt",
+			"marketClosedReason": "Markedet er stengt. Handelsklokkeslett: 09:30 - 16:00 EST",
+			"timeRanges": {
+				"live": "LIVE",
+				"1h": "1T",
+				"1d": "1D",
+				"1w": "1U",
+				"1m": "1M"
+			},
+			"currency": "USD"
+		},
+		"modals": {
+			"cryptoPicker": {
+				"title": "Velg eiendel",
+				"titleTransfer": "Velg eiendel å overføre",
+				"searchPlaceholder": "Søk eiendeler...",
+				"loading": "Laster eiendeler...",
+				"noAssets": "Ingen eiendeler funnet"
+			},
+			"buySell": {
+				"titleBuy": "Kjøp {{symbol}}",
+				"titleSell": "Selg {{symbol}}",
+				"purchaseAmount": "Kjøpsbeløp",
+				"sellAmount": "Salgsbeløp",
+				"available": "Tilgjengelig: {{amount}}",
+				"availableShares": "Tilgjengelig: {{shares}} aksjer",
+				"amount": "Beløp",
+				"total": "Totalt",
+				"totalValue": "Totalverdi",
+				"proceed": "Fortsett",
+				"shares": "aksjer",
+				"max": "MAKS",
+				"confirmationBuy": "Er du sikker på at du vil kjøpe {{assetDisplay}} for {{totalCost}}?",
+				"confirmationSell": "Er du sikker på at du vil selge {{assetDisplay}} for {{totalCost}}?"
+			},
+			"transfer": {
+				"title": "Overfør {{symbol}}",
+				"recipientUsername": "Mottaker Brukernavn",
+				"recipientPlaceholder": "Skriv inn brukernavn",
+				"validating": "Validerer...",
+				"userNotFound": "✗ Bruker ikke funnet",
+				"transferAmount": "Overføringsbeløp",
+				"available": "Tilgjengelig: {{amount}}",
+				"availableShares": "Tilgjengelig: {{shares}} aksjer",
+				"amount": "Beløp",
+				"currentPrice": "Nåværende pris",
+				"totalValue": "Totalverdi",
+				"transferFee": "Overføringsgebyr (0,1%)",
+				"transfer": "Overfør",
+				"confirmation": "Er du sikker på at du vil overføre {{assetDisplay}} til {{recipient}}? (Gebyr: {{fee}})",
+				"invalidRecipient": "Vennligst skriv inn et gyldig mottaker brukernavn",
+				"invalidAmount": "Vennligst skriv inn et gyldig beløp",
+				"wholeNumbersRequired": "Aksjer må være hele tall",
+				"transferSuccessful": "Overføring vellykket",
+				"transferFailed": "Overføring mislyktes"
+			},
+			"transactionHistory": {
+				"title": "Transaksjonshistorikk",
+				"loading": "Laster...",
+				"noTransactions": "Ingen transaksjoner funnet",
+				"types": {
+					"buyCrypto": "Kjøp Krypto",
+					"buyStock": "Kjøp Aksje",
+					"sellCrypto": "Selg Krypto",
+					"sellStock": "Selg Aksje",
+					"transferTo": "Overfør til {{username}}",
+					"receivedFrom": "Mottatt fra {{username}}"
+				},
+				"sharesOf": "{{shares}} aksjer av {{symbol}}"
+			}
+		},
+		"chart": {
+			"loading": "Laster diagramdata...",
+			"noData": "Ingen diagramdata tilgjengelig"
+		},
+		"assetSelector": {
+			"placeholder": "Velg en eiendel",
+			"searchPlaceholder": "Søk eiendeler...",
+			"noAssets": "Ingen eiendeler funnet"
+		},
+		"misc": {
+			"openDeveloperInfo": "Åpne utviklerinfo",
+			"shares": "aksjer"
 		}
 	}
 }
+

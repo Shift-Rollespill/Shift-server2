@@ -1,7 +1,7 @@
 {
 	"metadata": {
 		"INFO": "Dies wird nicht im Telefon verwendet.",
-		"VERSION": "1.0.3"
+		"VERSION": "1.4.0"
 	},
 	"general": {
 		"saveLabel": "Speichern",
@@ -30,6 +30,7 @@
 		"minutesShoftForm": "Min",
 		"dismissLabel": "Verwerfen",
 		"sendPhotoLabel": "Foto senden",
+		"sendVideoLabel": "Video senden",
 		"voiceMessageLabel": "Sprachnachricht",
 		"newTrasferLabel": "Neue Überweisung",
 		"transferRequestLabel": "Überweisungsanfrage",
@@ -182,6 +183,7 @@
 		"contactsLabel": "Kontakte",
 		"conversationLabel": "Konversationen",
 		"photoLabel": "Foto",
+		"videoLabel": "Video",
 		"voiceMessageLabel": "Sprachnachricht",
 		"sharedLocationLabel": "Geteilter Standort",
 		"emptyConversationLabel": "Keine Nachrichten",
@@ -554,9 +556,12 @@
 		"tweetYourReplyLabel": "Gebe Deine Antwort ein",
 		"replyLabel": "Antwort",
 		"postBntLabel": "Veröffentlichen",
+		"repostBtnLabel": "Reposten",
 		"postTweetPlaceholder": "Was ist los?",
 		"enterMessageLabel": "Nachricht eingeben",
 		"sharedLocationLabel": "Geteilter Standort",
+		"photoLabel": "Foto",
+		"videoLabel": "Video",
 		"emptyConversationLabel": "Keine Nachrichten",
 		"editProfileBtnLabel": "Profil bearbeiten",
 		"followersLabel": "Follower",
@@ -583,13 +588,13 @@
 		"notifLikedYourPost": "hat Ihren Beitrag gelikt",
 		"notifRetweet": "hat Ihren Beitrag retweetet",
 		"notifRepliedToPost": "hat auf Ihren Beitrag geantwortet",
-		"replyingToLabel": "Respondiendo a",
-		"deletePostConfirm": "¿Estás seguro de que quieres eliminar esta publicación?",
-		"postDeleted": "Publicación eliminada",
-		"usernameTooLong": "El nombre de usuario es demasiado largo",
-		"displayNameTooLong": "El nombre completo es demasiado largo",
-		"passwordTooShort": "La contraseña es demasiado corta. Mín. 6 caracteres",
-		"editProfileLabel": "Editar perfil",
+		"replyingToLabel": "Antworten an",
+		"deletePostConfirm": "Sind Sie sicher, dass Sie diesen Beitrag löschen möchten?",
+		"postDeleted": "Beitrag gelöscht",
+		"usernameTooLong": "Benutzername ist zu lang",
+		"displayNameTooLong": "Vollständiger Name ist zu lang",
+		"passwordTooShort": "Passwort ist zu kurz. Min. 6 Zeichen",
+		"editProfileLabel": "Profil bearbeiten",
 		"newReplyLabel": "Neue Antwort von {{username}} an {{ownerUsername}}",
 		"newPostLabel": "Neuer Beitrag von {{username}}"
 	},
@@ -1033,16 +1038,29 @@
 		}
 	},
 	"banking": {
+		"title": "Banking",
+		"accounts": "Konten",
+		"transferTab": "Überweisung",
 		"accountDetails": "Kontodetails",
 		"accountTypes": {
-			"business": "Geschäftlich",
 			"personal": "Persönlich",
-			"shared": "Gemeinsam"
+			"shared": "Gemeinsam",
+			"business": "Geschäftlich",
+			"savings": "Sparkonto"
 		},
-		"accounts": "Konten",
+		"savingsInfo": "Sparkontoinformationen",
+		"savingsMaturityDate": "Fälligkeitsdatum",
+		"savingsDaysRemaining": "Tage verbleibend",
+		"savingsAccumulatedInterest": "Angesammelte Zinsen",
+		"savingsProjectedTotal": "Projizierter Gesamtbetrag",
+		"savingsMatured": "Fällig",
 		"balance": "Saldo",
-		"dependencyError": "Banking-Service nicht verfügbar",
-		"dependencyErrorMessage": "Banking-Ressource nicht gefunden oder inkompatible Version. Stellen Sie sicher, dass tgg-banking v1.1.0+ läuft.",
+		"dependencyError": "Banking-App nicht verfügbar",
+		"dependencyErrorMessage": "Diese App erfordert tgg-banking als Abhängigkeit.\nMindestversion: v1.2.3\n\nAlternative: Verwenden Sie YPay, das mit jedem Banksystem integriert.\n\nTGG Banking erhalten",
+		"unavailable": {
+			"title": "Banking-Service nicht verfügbar",
+			"message": "Der Banking-Service ist derzeit nicht verfügbar. Bitte stellen Sie sicher, dass die tgg-banking-Ressource gestartet ist und die Version >= v1.2.3 ist, und versuchen Sie es erneut."
+		},
 		"iban": "IBAN",
 		"loading": "Bankdaten werden geladen...",
 		"loadingMore": "Lade mehr...",
@@ -1052,13 +1070,12 @@
 		"noMoreTransactions": "Keine weiteren Transaktionen",
 		"noTransactions": "Keine Transaktionen gefunden",
 		"refreshSuccess": "Konten erfolgreich aktualisiert",
-		"title": "Banking",
 		"transactions": {
 			"deposit": "Einzahlung",
+			"withdraw": "Auszahlung",
 			"incoming": "Eingehende Überweisung",
 			"outgoing": "Ausgehende Überweisung",
-			"unknown": "Transaktion",
-			"withdraw": "Auszahlung"
+			"unknown": "Transaktion"
 		},
 		"transfer": {
 			"amount": "Betrag",
@@ -1089,8 +1106,7 @@
 			"success": "Überweisung erfolgreich abgeschlossen",
 			"summary": "Überweisungszusammenfassung",
 			"to": "An"
-		},
-		"transferTab": "Überweisung"
+		}
 	},
 	"lovr": {
 		"auth": {
@@ -1301,7 +1317,192 @@
 			"crime": "Verbrechen",
 			"funny": "Lustig",
 			"politics": "Politik",
-			"health": "Gesundheit"
+			"health": "Gesundheit",
+			"ulykker": "Unfälle"
+		}
+	},
+	"markets": {
+		"auth": {
+			"welcomeTo": "Willkommen bei",
+			"markets": "Markets",
+			"startTrading": "Mit dem Handel beginnen",
+			"now": "jetzt",
+			"username": "Benutzername",
+			"password": "Passwort",
+			"confirmPassword": "Passwort bestätigen",
+			"logIn": "Anmelden",
+			"createAccount": "Konto erstellen",
+			"pleaseWait": "Bitte warten...",
+			"dontHaveAccount": "Hast du noch kein Konto?",
+			"signUp": "Registrieren",
+			"alreadyHaveAccount": "Hast du bereits ein Konto?",
+			"logInLink": "Anmelden",
+			"passwordMismatch": "Passwörter stimmen nicht überein",
+			"errors": {
+				"loginFailed": "Anmeldung fehlgeschlagen. Bitte versuchen Sie es erneut.",
+				"registerFailed": "Registrierung fehlgeschlagen. Bitte versuchen Sie es erneut.",
+				"connectionError": "Verbindungsfehler. Bitte versuchen Sie es erneut."
+			}
+		},
+		"errors": {
+			"invalidParameters": "Ungültige Parameter",
+			"playerNotFound": "Spieler nicht gefunden",
+			"notLoggedIn": "Nicht angemeldet",
+			"insufficientFunds": "Unzureichende Mittel",
+			"failedToProcessPayment": "Zahlungsverarbeitung fehlgeschlagen",
+			"transactionVerificationFailed": "Transaktionsverifizierung fehlgeschlagen"
+		},
+		"messages": {
+			"purchaseSuccessful": "Kauf erfolgreich",
+			"saleSuccessful": "Verkauf erfolgreich"
+		},
+		"loading": "Laden...",
+		"unavailable": {
+			"title": "Markets vorübergehend nicht verfügbar",
+			"message": "Der Markets-Service ist derzeit nicht verfügbar. Bitte versuchen Sie es später erneut oder kontaktieren Sie den Support, wenn das Problem weiterhin besteht.",
+			"icon": "📊"
+		},
+		"tabs": {
+			"home": "Startseite",
+			"crypto": "Krypto",
+			"stocks": "Aktien",
+			"settings": "Einstellungen"
+		},
+		"menu": "Menü",
+		"dashboard": {
+			"loadingPortfolio": "Portfolio wird geladen...",
+			"noHoldings": "Noch keine Bestände. Beginnen Sie mit dem Handel, um Ihr Portfolio aufzubauen!",
+			"totalPortfolioValue": "Gesamter Portfoliowert",
+			"hideBalance": "Guthaben ausblenden",
+			"showBalance": "Guthaben anzeigen",
+			"buy": "Kaufen",
+			"sell": "Verkaufen",
+			"transfer": "Übertragen",
+			"history": "Verlauf"
+		},
+		"crypto": {
+			"loading": "Laden...",
+			"noCryptocurrencies": "Keine Kryptowährungen verfügbar"
+		},
+		"stocks": {
+			"loading": "Laden...",
+			"marketClosed": "Markt ist derzeit geschlossen",
+			"marketClosedReason": "Markt ist geschlossen. Handelszeiten: 09:30 - 16:00 EST",
+			"noStocks": "Keine Aktien verfügbar"
+		},
+		"settings": {
+			"loadingSettings": "Einstellungen werden geladen...",
+			"privacy": {
+				"title": "Datenschutz",
+				"mode": "Datenschutzmodus",
+				"description": "Sensible Informationen wie Bestände und Portfoliowerte verschwimmen",
+				"toggleLabel": "Datenschutzmodus umschalten"
+			},
+			"logout": "Abmelden"
+		},
+		"filters": {
+			"topGainers": "Top Gewinner",
+			"topLosers": "Top Verlierer",
+			"oneHour": "1 Stunde",
+			"twentyFourHour": "24 Stunden",
+			"oneWeek": "1 Woche",
+			"thirtyDays": "30 Tage"
+		},
+		"portfolio": {
+			"noHoldingsYet": "Noch keine {{marketType}}-Bestände.\nBeginnen Sie mit dem Handel, um Ihr Portfolio aufzubauen!",
+			"invested": "Investiert",
+			"avgBuyPrice": "Durchschn. Kaufpreis",
+			"profitLoss": "Gewinn/Verlust",
+			"return": "Rendite",
+			"sellSymbol": "{{symbol}} verkaufen"
+		},
+		"assetDetails": {
+			"wallet": "{{symbol}} Wallet",
+			"buySymbol": "{{symbol}} kaufen",
+			"sellSymbol": "{{symbol}} verkaufen",
+			"marketClosed": "Markt ist derzeit geschlossen",
+			"marketClosedReason": "Markt ist geschlossen. Handelszeiten: 09:30 - 16:00 EST",
+			"timeRanges": {
+				"live": "LIVE",
+				"1h": "1H",
+				"1d": "1T",
+				"1w": "1W",
+				"1m": "1M"
+			},
+			"currency": "USD"
+		},
+		"modals": {
+			"cryptoPicker": {
+				"title": "Asset auswählen",
+				"titleTransfer": "Asset zum Übertragen auswählen",
+				"searchPlaceholder": "Assets suchen...",
+				"loading": "Assets werden geladen...",
+				"noAssets": "Keine Assets gefunden"
+			},
+			"buySell": {
+				"titleBuy": "{{symbol}} kaufen",
+				"titleSell": "{{symbol}} verkaufen",
+				"purchaseAmount": "Kaufbetrag",
+				"sellAmount": "Verkaufsbetrag",
+				"available": "Verfügbar: {{amount}}",
+				"availableShares": "Verfügbar: {{shares}} Aktien",
+				"amount": "Betrag",
+				"total": "Gesamt",
+				"totalValue": "Gesamtwert",
+				"proceed": "Fortfahren",
+				"shares": "Aktien",
+				"max": "MAX",
+				"confirmationBuy": "Sind Sie sicher, dass Sie {{assetDisplay}} für {{totalCost}} kaufen möchten?",
+				"confirmationSell": "Sind Sie sicher, dass Sie {{assetDisplay}} für {{totalCost}} verkaufen möchten?"
+			},
+			"transfer": {
+				"title": "{{symbol}} übertragen",
+				"recipientUsername": "Empfänger-Benutzername",
+				"recipientPlaceholder": "Benutzername eingeben",
+				"validating": "Validiere...",
+				"userNotFound": "✗ Benutzer nicht gefunden",
+				"transferAmount": "Übertragungsbetrag",
+				"available": "Verfügbar: {{amount}}",
+				"availableShares": "Verfügbar: {{shares}} Aktien",
+				"amount": "Betrag",
+				"currentPrice": "Aktueller Preis",
+				"totalValue": "Gesamtwert",
+				"transferFee": "Übertragungsgebühr (0,1%)",
+				"transfer": "Übertragen",
+				"confirmation": "Sind Sie sicher, dass Sie {{assetDisplay}} an {{recipient}} übertragen möchten? (Gebühr: {{fee}})",
+				"invalidRecipient": "Bitte geben Sie einen gültigen Empfänger-Benutzernamen ein",
+				"invalidAmount": "Bitte geben Sie einen gültigen Betrag ein",
+				"wholeNumbersRequired": "Aktien müssen ganze Zahlen sein",
+				"transferSuccessful": "Übertragung erfolgreich",
+				"transferFailed": "Übertragung fehlgeschlagen"
+			},
+			"transactionHistory": {
+				"title": "Transaktionsverlauf",
+				"loading": "Laden...",
+				"noTransactions": "Keine Transaktionen gefunden",
+				"types": {
+					"buyCrypto": "Krypto kaufen",
+					"buyStock": "Aktie kaufen",
+					"sellCrypto": "Krypto verkaufen",
+					"sellStock": "Aktie verkaufen",
+					"transferTo": "Übertragung an {{username}}",
+					"receivedFrom": "Erhalten von {{username}}"
+				},
+				"sharesOf": "{{shares}} Aktien von {{symbol}}"
+			}
+		},
+		"chart": {
+			"loading": "Diagrammdaten werden geladen...",
+			"noData": "Keine Diagrammdaten verfügbar"
+		},
+		"assetSelector": {
+			"placeholder": "Asset auswählen",
+			"searchPlaceholder": "Assets suchen...",
+			"noAssets": "Keine Assets gefunden"
+		},
+		"misc": {
+			"openDeveloperInfo": "Entwicklerinformationen öffnen",
+			"shares": "Aktien"
 		}
 	}
 }

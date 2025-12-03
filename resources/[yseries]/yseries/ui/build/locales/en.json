@@ -1,7 +1,7 @@
 {
 	"metadata": {
 		"INFO": "This is not used in the phone.",
-		"VERSION": "1.0.3"
+		"VERSION": "1.4.0"
 	},
 	"general": {
 		"saveLabel": "Save",
@@ -30,6 +30,7 @@
 		"minutesShoftForm": "min",
 		"dismissLabel": "Dismiss",
 		"sendPhotoLabel": "Send a photo",
+		"sendVideoLabel": "Send a video",
 		"voiceMessageLabel": "Voice message",
 		"newTrasferLabel": "New transfer",
 		"transferRequestLabel": "Transfer request",
@@ -151,7 +152,8 @@
 			"crime": "Crime",
 			"funny": "Funny",
 			"politics": "Politics",
-			"health": "Health"
+			"health": "Health",
+			"ulykker": "Accidents"
 		}
 	},
 	"welcomeScreen": {
@@ -277,6 +279,7 @@
 		"contactsLabel": "Contacts",
 		"conversationLabel": "Conversations",
 		"photoLabel": "Photo",
+		"videoLabel": "Video",
 		"voiceMessageLabel": "Voice message",
 		"sharedLocationLabel": "Shared location",
 		"emptyConversationLabel": "No messages",
@@ -649,9 +652,12 @@
 		"tweetYourReplyLabel": "Post your reply",
 		"replyLabel": "Reply",
 		"postBntLabel": "Post",
+		"repostBtnLabel": "Repost",
 		"postTweetPlaceholder": "What's happening?",
 		"enterMessageLabel": "Enter message",
 		"sharedLocationLabel": "Shared location",
+		"photoLabel": "Photo",
+		"videoLabel": "Video",
 		"emptyConversationLabel": "No messages",
 		"editProfileBtnLabel": "Edit profile",
 		"followersLabel": "Followers",
@@ -990,6 +996,7 @@
 		"location": "Location",
 		"sharedLocation": "Shared location",
 		"sendPhoto": "Send a photo",
+		"sendVideo": "Send a video",
 		"confirmRemoveMember": "Are you sure you want to remove this member?",
 		"kickLabel": "Kick",
 		"removeMemberSuccess": "Member removed",
@@ -1252,13 +1259,24 @@
 		"balance": "Balance",
 		"iban": "IBAN",
 		"loading": "Loading banking data...",
-		"dependencyError": "Banking Service Unavailable",
-		"dependencyErrorMessage": "Banking resource not found or incompatible version. Please ensure tgg-banking v1.1.0+ is running.",
+		"dependencyError": "Banking App Unavailable",
+		"dependencyErrorMessage": "This app requires tgg-banking as a dependency.\nMinimum version: v1.2.3\n\nAlternative: Use YPay which integrates with any banking system.\n\nGet TGG Banking",
+		"unavailable": {
+			"title": "Banking Service Unavailable",
+			"message": "The Banking service is currently unavailable. Please ensure tgg-banking resource is started and the version is >= v1.2.3 and try again."
+		},
 		"accountTypes": {
 			"personal": "Personal",
 			"shared": "Shared",
-			"business": "Business"
+			"business": "Business",
+			"savings": "Savings"
 		},
+		"savingsInfo": "Savings Information",
+		"savingsMaturityDate": "Maturity Date",
+		"savingsDaysRemaining": "days remaining",
+		"savingsAccumulatedInterest": "Accumulated Interest",
+		"savingsProjectedTotal": "Projected Total",
+		"savingsMatured": "Matured",
 		"noAccounts": "No accounts found",
 		"noAccountsDescription": "Contact your bank to open an account",
 		"refreshSuccess": "Accounts refreshed successfully",
@@ -1302,6 +1320,190 @@
 				"invalidAmount": "Please enter a valid amount",
 				"insufficientFunds": "Insufficient funds"
 			}
+		}
+	},
+	"markets": {
+		"auth": {
+			"welcomeTo": "Welcome to",
+			"markets": "Markets",
+			"startTrading": "Start trading",
+			"now": "now",
+			"username": "Username",
+			"password": "Password",
+			"confirmPassword": "Confirm password",
+			"logIn": "Log in",
+			"createAccount": "Create account",
+			"pleaseWait": "Please wait...",
+			"dontHaveAccount": "Don't have an account?",
+			"signUp": "Sign up",
+			"alreadyHaveAccount": "Already have an account?",
+			"logInLink": "Log in",
+			"passwordMismatch": "Passwords do not match",
+			"errors": {
+				"loginFailed": "Login failed. Please try again.",
+				"registerFailed": "Registration failed. Please try again.",
+				"connectionError": "Connection error. Please try again."
+			}
+		},
+		"errors": {
+			"invalidParameters": "Invalid parameters",
+			"playerNotFound": "Player not found",
+			"notLoggedIn": "Not logged in",
+			"insufficientFunds": "Insufficient funds",
+			"failedToProcessPayment": "Failed to process payment",
+			"transactionVerificationFailed": "Transaction verification failed"
+		},
+		"messages": {
+			"purchaseSuccessful": "Purchase successful",
+			"saleSuccessful": "Sale successful"
+		},
+		"loading": "Loading...",
+		"unavailable": {
+			"title": "Markets Temporarily Unavailable",
+			"message": "The Markets service is currently unavailable. Please try again later or contact support if the issue persists.",
+			"icon": "📊"
+		},
+		"tabs": {
+			"home": "Home",
+			"crypto": "Crypto",
+			"stocks": "Stocks",
+			"settings": "Settings"
+		},
+		"menu": "Menu",
+		"dashboard": {
+			"loadingPortfolio": "Loading portfolio...",
+			"noHoldings": "No holdings yet. Start trading to build your portfolio!",
+			"totalPortfolioValue": "Total Portfolio Value",
+			"hideBalance": "Hide balance",
+			"showBalance": "Show balance",
+			"buy": "Buy",
+			"sell": "Sell",
+			"transfer": "Transfer",
+			"history": "History"
+		},
+		"crypto": {
+			"loading": "Loading...",
+			"noCryptocurrencies": "No cryptocurrencies available"
+		},
+		"stocks": {
+			"loading": "Loading...",
+			"marketClosed": "Market is currently closed",
+			"marketClosedReason": "Market is closed. Trading hours: 09:30 - 16:00 EST",
+			"noStocks": "No stocks available"
+		},
+		"settings": {
+			"loadingSettings": "Loading settings...",
+			"privacy": {
+				"title": "Privacy",
+				"mode": "Privacy Mode",
+				"description": "Blur sensitive information like holdings and portfolio values",
+				"toggleLabel": "Toggle privacy mode"
+			},
+			"logout": "Logout"
+		},
+		"filters": {
+			"topGainers": "Top Gainers",
+			"topLosers": "Top Losers",
+			"oneHour": "1 Hour",
+			"twentyFourHour": "24 Hour",
+			"oneWeek": "1 Week",
+			"thirtyDays": "30 Days"
+		},
+		"portfolio": {
+			"noHoldingsYet": "No {{marketType}} holdings yet.\nStart trading to build your portfolio!",
+			"invested": "Invested",
+			"avgBuyPrice": "Avg. Buy Price",
+			"profitLoss": "Profit/Loss",
+			"return": "Return",
+			"sellSymbol": "Sell {{symbol}}"
+		},
+		"assetDetails": {
+			"wallet": "{{symbol}} Wallet",
+			"buySymbol": "Buy {{symbol}}",
+			"sellSymbol": "Sell {{symbol}}",
+			"marketClosed": "Market is currently closed",
+			"marketClosedReason": "Market is closed. Trading hours: 09:30 - 16:00 EST",
+			"timeRanges": {
+				"live": "LIVE",
+				"1h": "1H",
+				"1d": "1D",
+				"1w": "1W",
+				"1m": "1M"
+			},
+			"currency": "USD"
+		},
+		"modals": {
+			"cryptoPicker": {
+				"title": "Select Asset",
+				"titleTransfer": "Select Asset to Transfer",
+				"searchPlaceholder": "Search assets...",
+				"loading": "Loading assets...",
+				"noAssets": "No assets found"
+			},
+			"buySell": {
+				"titleBuy": "Buy {{symbol}}",
+				"titleSell": "Sell {{symbol}}",
+				"purchaseAmount": "Purchase Amount",
+				"sellAmount": "Sell Amount",
+				"available": "Available: {{amount}}",
+				"availableShares": "Available: {{shares}} shares",
+				"amount": "Amount",
+				"total": "Total",
+				"totalValue": "Total Value",
+				"proceed": "Proceed",
+				"shares": "shares",
+				"max": "MAX",
+				"confirmationBuy": "Are you sure you want to buy {{assetDisplay}} for {{totalCost}}?",
+				"confirmationSell": "Are you sure you want to sell {{assetDisplay}} for {{totalCost}}?"
+			},
+			"transfer": {
+				"title": "Transfer {{symbol}}",
+				"recipientUsername": "Recipient Username",
+				"recipientPlaceholder": "Enter username",
+				"validating": "Validating...",
+				"userNotFound": "✗ User not found",
+				"transferAmount": "Transfer Amount",
+				"available": "Available: {{amount}}",
+				"availableShares": "Available: {{shares}} shares",
+				"amount": "Amount",
+				"currentPrice": "Current Price",
+				"totalValue": "Total Value",
+				"transferFee": "Transfer Fee (0.1%)",
+				"transfer": "Transfer",
+				"confirmation": "Are you sure you want to transfer {{assetDisplay}} to {{recipient}}? (Fee: {{fee}})",
+				"invalidRecipient": "Please enter a valid recipient username",
+				"invalidAmount": "Please enter a valid amount",
+				"wholeNumbersRequired": "Stock shares must be whole numbers",
+				"transferSuccessful": "Transfer successful",
+				"transferFailed": "Transfer failed"
+			},
+			"transactionHistory": {
+				"title": "Transaction History",
+				"loading": "Loading...",
+				"noTransactions": "No transactions found",
+				"types": {
+					"buyCrypto": "Buy Crypto",
+					"buyStock": "Buy Stock",
+					"sellCrypto": "Sell Crypto",
+					"sellStock": "Sell Stock",
+					"transferTo": "Transfer to {{username}}",
+					"receivedFrom": "Received from {{username}}"
+				},
+				"sharesOf": "{{shares}} shares of {{symbol}}"
+			}
+		},
+		"chart": {
+			"loading": "Loading chart data...",
+			"noData": "No chart data available"
+		},
+		"assetSelector": {
+			"placeholder": "Select an asset",
+			"searchPlaceholder": "Search assets...",
+			"noAssets": "No assets found"
+		},
+		"misc": {
+			"openDeveloperInfo": "Open developer info",
+			"shares": "shares"
 		}
 	}
 }

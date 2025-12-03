@@ -110,41 +110,28 @@ RegisterNetEvent('taco:server:toggleDuty', function()
     TriggerEvent('taco:server:log', src, 'toggle_duty')
 end)
 
--- Open storage (only job)
-RegisterNetEvent('taco:server:openStorage', function()
-    local src = source
-    local Player = QBCore.Functions.GetPlayer(src)
-    if not Player then return end
-    if not Player.PlayerData or not Player.PlayerData.job or Player.PlayerData.job.name ~= Config.jobName then
-        TriggerClientEvent('QBCore:Notify', src, 'Du jobber ikke her!', 'error')
-        return
-    end
-    -- open stash on client
-    TriggerClientEvent('ox_inventory:openInventory', src, 'stash', { id = Config.storageName })
-    TriggerEvent('taco:server:log', src, 'open_storage', { stash = Config.storageName })
-end)
+-- Open storage
+-- RegisterNetEvent('taco:server:openStorage', function()
+--     local src = source
+--     local Player = QBCore.Functions.GetPlayer(src)
+--     if not Player then return end
+--     if not Player.PlayerData or not Player.PlayerData.job or Player.PlayerData.job.name ~= Config.jobName then
+--         TriggerClientEvent('QBCore:Notify', src, 'Du jobber ikke her!', 'error')
+--         return
+--     end
+--     TriggerClientEvent('ox_inventory:openInventory', src, 'stash', { id = Config.storageName })
+--     TriggerEvent('taco:server:log', src, 'open_storage', { stash = Config.storageName })
+-- end)
 
--- Open tray (everyone)
-RegisterNetEvent('taco:server:openTray', function(trayId)
-    local src = source
-    if not trayId or type(trayId) ~= 'string' then
-        TriggerClientEvent('QBCore:Notify', src, 'Ugyldig brett', 'error')
-        return
-    end
-    TriggerClientEvent('ox_inventory:openInventory', src, 'stash', { id = trayId })
-    TriggerEvent('taco:server:log', src, 'open_tray', { tray = trayId })
-end)
+-- -- Open tray
+-- RegisterNetEvent('taco:server:openTray', function(trayId)
+--     local src = source
+--     if not trayId or type(trayId) ~= 'string' then
+--         TriggerClientEvent('QBCore:Notify', src, 'Ugyldig brett', 'error')
+--         return
+--     end
+--     TriggerClientEvent('ox_inventory:openInventory', src, 'stash', { id = trayId })
+--     TriggerEvent('taco:server:log', src, 'open_tray', { tray = trayId })
+-- end)
 
--- Attempt auto-register stash on resource start if RegisterStash is available
-AddEventHandler('onResourceStart', function(resourceName)
-    if resourceName ~= GetCurrentResourceName() then return end
-    local ok, _ = pcall(function()
-        if exports.ox_inventory and type(exports.ox_inventory.RegisterStash) == 'function' then
-            exports.ox_inventory:RegisterStash(Config.storageName, 'Taco Storage', Config.storageSlots, Config.storageWeight, { groups = { [Config.jobName] = 0 } })
-            for _, t in ipairs(Config.trays or {}) do
-                exports.ox_inventory:RegisterStash(t.id, t.label or t.id, 10, 20000, { shared = true })
-            end
-        end
-    end)
-    if ok then print("[taco_server] Attempted auto-register stash.") end
-end)
+

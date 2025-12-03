@@ -8,7 +8,7 @@ cfg.routeData = {
         level = 1,
         seats_required = 6, 
         rewards = {
-            money = 275,
+            money = 605,
             experience = 450,
         },
         stops = {
@@ -87,7 +87,7 @@ cfg.routeData = {
         level = 1,
         seats_required = 6, 
         rewards = {
-            money = 300,
+            money = 600,
             experience = 500,
         },
         stops = {
@@ -166,7 +166,7 @@ cfg.routeData = {
         level = 2,
         seats_required = 6, 
         rewards = {
-            money = 325,
+            money = 800,
             experience = 475,
         },
         stops = {
@@ -245,7 +245,7 @@ cfg.routeData = {
         level = 3,
         seats_required = 6, 
         rewards = {
-            money = 400,
+            money = 1000,
             experience = 475,
         },
         stops = {
@@ -324,7 +324,7 @@ cfg.routeData = {
         level = 4,
         seats_required = 8, 
         rewards = {
-            money = 450,
+            money = 1250,
             experience = 550,
         },
         stops = {
@@ -403,7 +403,7 @@ cfg.routeData = {
         level = 4,
         seats_required = 8, 
         rewards = {
-            money = 500,
+            money = 1200,
             experience = 650,
         },
         stops = {
@@ -482,7 +482,7 @@ cfg.routeData = {
         level = 5,
         seats_required = 8, 
         rewards = {
-            money = 550,
+            money = 1550,
             experience = 675,
         },
         stops = {
@@ -560,7 +560,7 @@ cfg.routeData = {
         level = 5,
         seats_required = 8, 
         rewards = {
-            money = 600,
+            money = 1600,
             experience = 750,
         },
         stops = {
@@ -639,7 +639,7 @@ cfg.routeData = {
         level = 6,
         seats_required = 12, 
         rewards = {
-            money = 650,
+            money = 1650,
             experience = 800,
         },
         stops = {
@@ -717,7 +717,7 @@ cfg.routeData = {
         level = 7,
         seats_required = 12, 
         rewards = {
-            money = 580,
+            money = 1980,
             experience = 775,
         },
         stops = {
@@ -796,7 +796,7 @@ cfg.routeData = {
         level = 8,
         seats_required = 14, 
         rewards = {
-            money = 600,
+            money = 2100,
             experience = 600,
         },
         stops = {
@@ -875,7 +875,7 @@ cfg.routeData = {
         level = 8,
         seats_required = 14, 
         rewards = {
-            money = 825,
+            money = 2525,
             experience = 1000,
         },
         stops = {
@@ -954,7 +954,7 @@ cfg.routeData = {
         level = 9,
         seats_required = 14, 
         rewards = {
-            money = 900,
+            money = 2900,
             experience = 1200,
         },
         stops = {
@@ -1033,7 +1033,7 @@ cfg.routeData = {
         level = 10,
         seats_required = 8, 
         rewards = {
-            money = 1175,
+            money = 3175,
             experience = 1650,
         },
         stops = {
@@ -1112,7 +1112,7 @@ cfg.routeData = {
         level = 10,
         seats_required = 8, 
         rewards = {
-            money = 1200,
+            money = 3200,
             experience = 1600,
         },
         stops = {

@@ -9,6 +9,142 @@ local function sendDisplayMetadata(data)
 	})
 end
 
+local attachedProp = nil
+
+-- Funksjon for å feste prop
+local function attachProp()
+    removeAttachedProp() -- sørger for å ikke ha flere samtidig
+
+    local ped = PlayerPedId()
+
+    RequestAnimDict("anim@heists@box_carry@")
+    while not HasAnimDictLoaded("anim@heists@box_carry@") do
+        Wait(10)
+    end
+    TaskPlayAnim(ped, "anim@heists@box_carry@", "idle", 3.0, -1, -1, 49, 0, false, false, false)
+
+    local model = `prop_cs_cardbox_01`
+    RequestModel(model)
+    while not HasModelLoaded(model) do Wait(10) end
+
+    attachedProp = CreateObject(model, 0, 0, 0, true, true, false)
+    AttachEntityToEntity(
+        attachedProp,
+        ped,
+        GetPedBoneIndex(ped, 28422),
+        0.010, -0.100, -0.159,
+        20.000, 0.000, 0.000,
+        true, true, false, true, 1, true
+    )
+end
+
+-- Funksjon for å fjerne prop
+function removeAttachedProp()
+    if attachedProp then
+        DeleteEntity(attachedProp)
+        attachedProp = nil
+    end
+    ClearPedTasks(PlayerPedId())
+end
+
+-- Funksjonen som sjekker inventory
+local function hasAnyBox()
+    local counts = exports.ox_inventory:Search('count', {
+'sunflower_oil_box',
+'frozen_fries_box',
+'ham_box',
+'rucola_box',
+'sausage_box',
+'tomato_box',
+'tuna_box',
+'wurstel_box',
+'artichoke_box',
+'basil_box',
+'tomatos_box',
+'dough_box',
+'fries_pizza_box',
+'lettuce_box',
+'mushroom_box',
+'olive_box',
+'onion_box',
+'patty_box',
+'pepper_box',
+'pepperoni_box',
+'bacon_box',
+'pickle_box',
+'chips_box',
+'chocolate_box',
+'cubasil_box',
+'lemon_box',
+'mintleaf_box',
+'lime_box',
+'meat_box',
+'mint_box',
+'nachos_box',
+'orange_box',
+'peach_box',
+'potatoes_box',
+'strawberry_box',
+'cheddar_box',
+'chips_box',
+'chocolate_box',
+'lemon_box',
+'lettuce_box_2',
+'lime_box',
+'meat_box',
+'mint_box',
+'nachos_box',
+'orange_box',
+'peach_box',
+'potatoes_box',
+'strawberry_box',
+'blueberry_box',
+'boba_box',
+'burger-milk_box',
+'burger-onion_box',
+'flour_box',
+'matcha_box',
+'noodles_box',
+'nori_box',
+'orange_cat_box',
+'rice_box',
+'sake_box',
+'strawberry_cat_box',
+'sugar_box',
+'tofu_box',
+'motor_box',
+'drivetrain_box',
+'ev_box',
+'tuning_box',
+'service_box',
+'cosmetic_box',
+'kontroll_box',
+
+    })
+
+    if type(counts) == 'table' then
+        for _, v in pairs(counts) do
+            if v > 0 then
+                return true
+            end
+        end
+    end
+    return false
+end
+
+-- Loopen som sjekker hvert sekund
+CreateThread(function()
+    while true do
+        Wait(1000)
+        if hasAnyBox() and not attachedProp then
+            attachProp()
+        elseif not hasAnyBox() and attachedProp then
+            removeAttachedProp()
+        end
+    end
+end)
+
+
 --- use array of single key value pairs to dictate order
 ---@param metadata string | table<string, string> | table<string, string>[]
 ---@param value? string
@@ -320,82 +456,6 @@ Item('bodyarmor_3', function(data, slot) -- Adds 100% of body armor
 end)
 
 
-Item('raw_meat_box', function(event, item, inventory, data, slot)
-    if event == 'usedItem' then
-        Inventory.AddItem(inventory, 'raw_meat', 10)
-        Inventory.RemoveItem(inventory, 'raw_meat_box', 1, nil, slot)
-    end
-end)
-
-Item('lettuce_box_3', function(event, item, inventory, data, slot)
-    if event == 'usedItem' then
-        Inventory.AddItem(inventory, 'lettuce', 10)
-        Inventory.RemoveItem(inventory, 'lettuce_box_3', 1, nil, slot)
-    end
-end)
-
-Item('cucumber_box', function(event, item, inventory, data, slot)
-    if event == 'usedItem' then
-        Inventory.AddItem(inventory, 'cucumber', 10)
-        Inventory.RemoveItem(inventory, 'cucumber_box', 1, nil, slot)
-    end
-end)
-
-Item('dressing_box', function(event, item, inventory, data, slot)
-    if event == 'usedItem' then
-        Inventory.AddItem(inventory, 'dressing', 10)
-        Inventory.RemoveItem(inventory, 'dressing_box', 1, nil, slot)
-    end
-end)
-
-Item('avocado_box', function(event, item, inventory, data, slot)
-    if event == 'usedItem' then
-        Inventory.AddItem(inventory, 'avocado', 10)
-        Inventory.RemoveItem(inventory, 'avocado_box', 1, nil, slot)
-    end
-end)
-
-Item('tortilla_box', function(event, item, inventory, data, slot)
-    if event == 'usedItem' then
-        Inventory.AddItem(inventory, 'tortilla', 10)
-        Inventory.RemoveItem(inventory, 'tortilla_box', 1, nil, slot)
-    end
-end)
-
-Item('taco_shell_box', function(event, item, inventory, data, slot)
-    if event == 'usedItem' then
-        Inventory.AddItem(inventory, 'taco_shell', 10)
-        Inventory.RemoveItem(inventory, 'taco_shell_box', 1, nil, slot)
-    end
-end)
-
-Item('cheese_box', function(event, item, inventory, data, slot)
-    if event == 'usedItem' then
-        Inventory.AddItem(inventory, 'cheese', 10)
-        Inventory.RemoveItem(inventory, 'cheese_box', 1, nil, slot)
-    end
-end)
-
-Item('taco_chips_box', function(event, item, inventory, data, slot)
-    if event == 'usedItem' then
-        Inventory.AddItem(inventory, 'taco_chips', 10)
-        Inventory.RemoveItem(inventory, 'taco_chips_box', 1, nil, slot)
-    end
-end)
-
-Item('chicken_box', function(event, item, inventory, data, slot)
-    if event == 'usedItem' then
-        Inventory.AddItem(inventory, 'chicken', 10)
-        Inventory.RemoveItem(inventory, 'chicken_box', 1, nil, slot)
-    end
-end)
-
-Item('tacopose_box', function(event, item, inventory, data, slot)
-    if event == 'usedItem' then
-        Inventory.AddItem(inventory, 'tacopose', 1)
-        Inventory.RemoveItem(inventory, 'tacopose_box', 1, nil, slot)
-    end
-end)
 
 
 

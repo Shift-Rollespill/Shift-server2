@@ -1,19 +1,20 @@
-if Config.Companies.Banking ~= 'customized' then return end
+if Config.Companies.Banking ~= 'tgg-banking' then return end
 
 function GetAccountMoney(accountName)
-    -- Implement the function to get the account money
-    return nil
+    return exports['tgg-banking']:GetSocietyAccountMoney(accountName)
 end
 
 function AddAccountMoney(accountName, amount)
-    -- Implement the function to add money to the account
-    return false
+    return exports['tgg-banking']:AddSocietyMoney(accountName, amount)
 end
 
 function RemoveAccountMoney(accountName, amount)
-    -- Implement the function to remove money from the account
-    return false
+    return exports['tgg-banking']:RemoveSocietyMoney(accountName, amount)
 end
 
-function AddTransaction(sender, recipient, amount, description)
+function AddTransaction(sender, recipient, amount, description, transactionType)
+    local toIban = exports['tgg-banking']:GetPersonalAccountByPlayerId(recipient).iban
+    local fromIban = exports['tgg-banking']:GetPersonalAccountByPlayerId(sender).iban
+
+    return exports['tgg-banking']:AddTransaction(toIban, fromIban, transactionType, amount, description, sender)
 end

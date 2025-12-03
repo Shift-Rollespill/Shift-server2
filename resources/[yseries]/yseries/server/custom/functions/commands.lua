@@ -1,6 +1,10 @@
 local allowedApps = {
     ['y'] = true,
     ['instashots'] = true,
+    ['darkchat'] = true,
+    ['lovr'] = true,
+    ['ycloud'] = true,
+    ['news'] = true,
 }
 
 lib.addCommand('toggleVerified', {
@@ -115,7 +119,7 @@ lib.addCommand('changePassword', {
         {
             name = 'app',
             type = 'string',
-            help = 'The app name: options - (y, instashots)'
+            help = 'The app name: options - (y, instashots, darkchat, lovr, ycloud, news)'
         },
         {
             name = 'username',
@@ -139,7 +143,7 @@ lib.addCommand('changePassword', {
         return
     end
 
-    if not password and string.len(tostring(password)) < 6 then
+    if not password or string.len(tostring(password)) < 6 then
         return
     end
 

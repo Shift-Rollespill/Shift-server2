@@ -20,17 +20,17 @@ Config.Companies.PoliceJob = 'police' -- The job name of the police job.
     * renewed-banking: If you are using the latest version of renewed-banking.
     * custom: If you are using a custom or not supported banking script. NOTE: You need to implement the banking functions for your script.
 ]]
-Config.Companies.Banking = 'auto'
+Config.Companies.Banking = 'tgg-banking'
 
 Config.Companies.Services = {
     {
         job = Config.Companies.PoliceJob,
-        name = "Police",
-        icon = "https://cdn-icons-png.flaticon.com/64/7693/7693100.png",
+        name = "Politiet",
+        icon = "https://cdn-icons-png.flaticon.com/512/5600/5600529.png",
         canCall = true,    -- if true, players can call the company
         canMessage = true, -- if true, players can message the company
         location = {
-            name = "Mission Row",
+            name = "Sentrum stasjon",
             coords = {
                 x = 428.9,
                 y = -984.5,

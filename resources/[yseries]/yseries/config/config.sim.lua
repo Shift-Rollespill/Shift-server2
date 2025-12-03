@@ -43,8 +43,8 @@ Config.Sim.ItemName = "ys_sim_card"
 
 -- This config will generate number in the format of -- 088 XXXX (default)
 -- Refer to `server/custom/functions/misc.lua` if you want to customize the phone number generation.
-Config.Sim.NumberPrefix = { "479", "481", "482", "483", "484", "485", "486", "487", "488", "489" }
-Config.Sim.NumberLength = 6                      -- Length of phone numbers (excluding prefix, default - 4)
+Config.Sim.NumberPrefix = { "9", "4" }
+Config.Sim.NumberLength = 7                      -- Length of phone numbers (excluding prefix, default - 4)
 
 Config.Calls = {}
 

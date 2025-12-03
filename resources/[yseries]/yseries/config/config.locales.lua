@@ -11,7 +11,7 @@ Config = Config or {}
 --]]
 
 
-Config.DefaultLocale = "en" -- Default locale for the phone
+Config.DefaultLocale = "no" -- Default locale for the phone
 
 Config.Locales = {
     {

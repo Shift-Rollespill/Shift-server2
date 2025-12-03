@@ -1,12 +1,12 @@
 CreateThread(function()
-    if Config.Garages ~= 'jg-advancedgarages' then return end
+    if Config.Garages ~= 'shift_garages' then return end
 
     local _Framework
     if Config.Framework == 'qb' or Config.Framework == 'qbox' then
         _Framework = exports['qb-core']:GetCoreObject()
     end
 
-    debugPrint("Using jg-advancedgarages")
+    debugPrint("Using shift_garages")
 
     function GetPlayerVehicles(source)
         if Config.Framework == 'qb' or Config.Framework == 'qbox' then
@@ -163,7 +163,7 @@ CreateThread(function()
     end)
 
     local function getGarageById(garageId)
-        local allGarages = exports['jg-advancedgarages']:getAllGarages()
+        local allGarages = exports['shift_garages']:getAllGarages()
         for i = 1, #allGarages do
             if allGarages[i].label == garageId then
                 return allGarages[i]

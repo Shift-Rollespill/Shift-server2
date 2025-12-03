@@ -192,55 +192,55 @@
   "apps": [
     {
       "key": "phone",
-      "name": "Phone",
+      "name": "Telefon",
       "loreAvailable": true,
       "defaultApp": true
     },
     {
       "key": "messages",
-      "name": "Messages",
+      "name": "Meldinger",
       "loreAvailable": true,
       "defaultApp": true
     },
     {
       "key": "settings",
-      "name": "Settings",
+      "name": "Innstillinger",
       "loreAvailable": true,
       "defaultApp": true
     },
     {
       "key": "camera",
-      "name": "Camera",
+      "name": "Kamera",
       "loreAvailable": true,
       "defaultApp": true
     },
     {
       "key": "notes",
-      "name": "Notes",
+      "name": "Notater",
       "loreAvailable": true,
       "defaultApp": true
     },
     {
       "key": "clock",
-      "name": "Clock",
+      "name": "Klokke",
       "loreAvailable": true,
       "defaultApp": true
     },
     {
       "key": "calculator",
-      "name": "Calculator",
+      "name": "Kalkulator",
       "loreAvailable": true,
       "defaultApp": true
     },
     {
       "key": "gallery",
-      "name": "Gallery",
+      "name": "Bilder",
       "loreAvailable": true,
       "defaultApp": true
     },
     {
       "key": "contacts",
-      "name": "Contacts",
+      "name": "Kontakter",
       "loreAvailable": true,
       "defaultApp": true
     },
@@ -252,18 +252,18 @@
     },
     {
       "key": "companies",
-      "name": "Companies",
+      "name": "Bedrifter",
       "defaultApp": true
     },
     {
       "key": "maps",
-      "name": "Maps",
+      "name": "Kart",
       "loreAvailable": true,
       "defaultApp": true
     },
     {
       "key": "homes",
-      "name": "Home",
+      "name": "Eiendom",
       "defaultApp": true
     },
     {
@@ -273,25 +273,19 @@
     },
     {
       "key": "garage",
-      "name": "Garage",
+      "name": "Garasje",
       "defaultApp": true
     },
     {
       "key": "playstore",
-      "name": "Addapp",
+      "name": "Apper",
       "loreAvailable": true,
       "defaultApp": true
     },
     {
       "key": "y",
       "name": "Y",
-      "description": "Social • News",
-      "defaultApp": false
-    },
-    {
-      "key": "radio",
-      "name": "Radio",
-      "description": "Communication",
+      "description": "Sosialt • Underholdning",
       "defaultApp": false
     },
     {
@@ -302,26 +296,26 @@
     },
     {
       "key": "groups",
-      "name": "Groups",
-      "description": "Activities • Events",
+      "name": "Grupper",
+      "description": "Aktiviteter • Arrangementer",
       "defaultApp": false
     },
     {
       "key": "instashots",
       "name": "Instashots",
-      "description": "Social • Stories",
+      "description": "Sosialt • Stories",
       "defaultApp": false
     },
     {
       "key": "youtube",
       "name": "YouToo",
-      "description": "Media • Entertainment",
+      "description": "Video • Underholdning",
       "defaultApp": false
     },
     {
       "key": "darkchat",
-      "name": "Dark Chat",
-      "description": "Communication",
+      "name": "Spy chat",
+      "description": "Kommunikasjon",
       "defaultApp": false
     },
     {
@@ -333,31 +327,37 @@
     {
       "key": "wallpapers",
       "name": "Wallify",
-      "description": "Wallpapers",
+      "description": "Bakgrunn",
       "defaultApp": false
     },
     {
       "key": "audix",
       "name": "Audix",
-      "description": "Community • Ringtones",
+      "description": "ringetoner",
       "defaultApp": false
     },
     {
       "key": "lovr",
       "name": "Lovr",
-      "description": "Social • Dating",
+      "description": "Sosialt • Dating",
       "defaultApp": false
     },
     {
       "key": "banking",
-      "name": "Banking",
-      "description": "Banking",
+      "name": "Mobilbank",
+      "description": "Bank",
+      "defaultApp": false
+    },
+    {
+      "key": "markets",
+      "name": "Markets",
+      "description": "Finanse • Trading",
       "defaultApp": false
     },
     {
       "key": "news",
       "name": "News",
-      "description": "News",
+      "description": "Nyheter",
       "defaultApp": false
     }
   ]

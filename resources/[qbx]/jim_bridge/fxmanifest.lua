@@ -1,4 +1,4 @@
-shared_script '@WaveShield/resource/include.lua'
+
 
 name "Jim_Bridge"
 author "Jimathy"

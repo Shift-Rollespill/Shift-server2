@@ -302,14 +302,16 @@ end)
 -- Brazzers-FakePlates
 --
 
-lib.callback.register("brazzers-fakeplates:getPlateFromFakePlate", function(_, fakeplate)
-  local result = MySQL.scalar.await("SELECT plate FROM player_vehicles WHERE fakeplate = ?", {fakeplate})
-  if result then return result end
-  return false
-end)
+if GetResourceState("brazzers-fakeplates") == "started" then
+  lib.callback.register("jg-advancedgarages:server:brazzers-get-plate-from-fakeplate", function(_, fakeplate)
+    local result = MySQL.scalar.await("SELECT plate FROM player_vehicles WHERE fakeplate = ?", {fakeplate})
+    if result then return result end
+    return false
+  end)
 
-lib.callback.register("brazzers-fakeplates:getFakePlateFromPlate", function(_, plate)
-  local result = MySQL.scalar.await("SELECT fakeplate FROM player_vehicles WHERE plate = ?", {plate})
-  if result then return result end
-  return false
-end)
+  lib.callback.register("jg-advancedgarages:server:brazzers-get-fakeplate-from-plate", function(_, plate)
+    local result = MySQL.scalar.await("SELECT fakeplate FROM player_vehicles WHERE plate = ?", {plate})
+    if result then return result end
+    return false
+  end)
+end

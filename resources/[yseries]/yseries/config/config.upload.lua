@@ -1,5 +1,29 @@
 Config = Config or {}
 
+--[[
+╔═══════════════════════════════════════════════════════════════════════════════════════════╗
+║                         RTC RELAY CONFIGURATION                                           ║
+╠═══════════════════════════════════════════════════════════════════════════════════════════╣
+║  Dynamic RTC Relay allows you to generate TURN server credentials dynamically             ║
+║  for each video call session, improving security and reliability.                         ║
+║                                                                                           ║
+║  Setup Instructions:                                                                      ║
+║  1. Create a Cloudflare account at https://www.cloudflare.com/                            ║
+║  2. Navigate to Realtime > TURN Server in the Cloudflare dashboard                        ║
+║  3. Create a new TURN key and copy the Turn Token ID and API Token                        ║
+║  4. Add these credentials to server/apiKeys.lua                                           ║
+║  5. Set Config.RTCRelay.enabled = true                                                    ║
+║                                                                                           ║
+║  Phone documentation: https://docs.teamsgg.dev/paid-scripts/phone/configure/video-calls   ║
+║  Documentation: https://developers.cloudflare.com/realtime/turn/                          ║
+╚═══════════════════════════════════════════════════════════════════════════════════════════╝
+--]]
+
+Config.RTCRelay = {}
+Config.RTCRelay.Enabled = false         -- Enable dynamic RTC relay? (requires Cloudflare credentials)
+Config.RTCRelay.Provider = "cloudflare" -- Currently only "cloudflare" is supported
+Config.RTCRelay.StripStun = false       -- Remove STUN servers when using dynamic relay? (not recommended)
+Config.RTCRelay.CredentialTTL = 86400   -- Time-to-live for credentials in seconds (default: 24 hours, max: 86400)
 
 --[[
 ╔══════════════════════════════════════════════════════════════════╗
@@ -9,7 +33,6 @@ Config = Config or {}
 ║   https://docs.teamsgg.dev/paid-scripts/phone/configure/camera   ║
 ╚══════════════════════════════════════════════════════════════════╝
 --]]
-
 
 -- Whether the player will be able to upload files from external sources(links) as media.
 Config.AllowExternalUpload = {
@@ -33,9 +56,9 @@ Config.Upload = {}
 -- Quick installation guide of Fivemanage - https://youtu.be/GL7HBlA9i4s
 -- Custom is a custom upload method that you can use to upload files to your own server. If you're not sure how to use it, use *Fivemanage*.
 Config.Upload.Method = { -- Options: (Discord, Fivemanage, Fivemerr, Custom).
-    Image = "Fivemanage",
-    Video = "Fivemanage",
-    Audio = "Fivemanage"
+    Image = "Fivemerr",
+    Video = "Fivemerr",
+    Audio = "Fivemerr"
 }
 
 Config.Upload.Quality = 0.85 -- The quality of the uploaded image. *default - 0.95. *range - 0.0 - 1.0

@@ -38,8 +38,8 @@ Config.Terminals = {
 
 Config.Peds = {
     {
-        model = 's_m_y_cop_01',
-        coords = vec4(-585.98, -615.25, 32.56, 92.44),
+        model = 'hm_pablo',
+        coords = vec4(-585.82, -615.46, 32.68, 85.65),
         camOffset = vec3(-0.6, -0.4, 0.6),
         locationId = 'sentrum stasjon',
         label = "Snakk med Stian",

@@ -102,8 +102,9 @@ if Config.Garages == 'auto' then
         'qb-garages',
         'qbx_garages',
         'esx_garage',
-        'jg-advancedgarages',
+        'shift_garages',
         'vms_garagesv2',
+        'cd_garage',
     }
 
     for i = 1, #garages do

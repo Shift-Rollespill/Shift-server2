@@ -1,4 +1,4 @@
-shared_script '@WaveShield/resource/include.lua'
+
 
 -----------------For support, scripts, and more----------------
 --------------- https://discord.gg/wasabiscripts  -------------

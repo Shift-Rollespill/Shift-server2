@@ -1,7 +1,7 @@
 {
 	"metadata": {
 		"INFO": "Bu telefonda kullanılmaz.",
-		"VERSION": "1.0.3"
+		"VERSION": "1.4.0"
 	},
 	"general": {
 		"saveLabel": "Kaydet",
@@ -30,6 +30,7 @@
 		"minutesShoftForm": "Dakika",
 		"dismissLabel": "Dağıt",
 		"sendPhotoLabel": "Fotoğraf Gönder",
+		"sendVideoLabel": "Video Gönder",
 		"voiceMessageLabel": "Sesli Mesaj",
 		"newTrasferLabel": "Yeni Transfer",
 		"transferRequestLabel": "Transfer İsteği",
@@ -182,6 +183,7 @@
 		"contactsLabel": "Rehber",
 		"conversationLabel": "Konuşmalar",
 		"photoLabel": "Fotoğraf",
+		"videoLabel": "Video",
 		"voiceMessageLabel": "Sesli Mesaj",
 		"sharedLocationLabel": "Paylaşılan Lokasyon",
 		"emptyConversationLabel": "Mesaj Yok",
@@ -554,6 +556,7 @@
 		"tweetYourReplyLabel": "Yanıtınızı Tweetleyin",
 		"replyLabel": "Yanıtla",
 		"postBntLabel": "Paylaş",
+		"repostBtnLabel": "Yeniden Paylaş",
 		"postTweetPlaceholder": "Ne oluyor?",
 		"enterMessageLabel": "Mesaj Yaz",
 		"sharedLocationLabel": "Paylaşılan Lokasyon",
@@ -1035,14 +1038,25 @@
 	"banking": {
 		"accountDetails": "Hesap Detayları",
 		"accountTypes": {
-			"business": "İş",
 			"personal": "Kişisel",
-			"shared": "Paylaşımlı"
+			"shared": "Paylaşımlı",
+			"business": "İş",
+			"savings": "Tasarruf"
 		},
+		"savingsInfo": "Tasarruf Bilgileri",
+		"savingsMaturityDate": "Vade Tarihi",
+		"savingsDaysRemaining": "kalan gün",
+		"savingsAccumulatedInterest": "Biriken Faiz",
+		"savingsProjectedTotal": "Tahmini Toplam",
+		"savingsMatured": "Vadesi Dolmuş",
 		"accounts": "Hesaplar",
 		"balance": "Bakiye",
-		"dependencyError": "Banka Hizmeti Kullanılamıyor",
-		"dependencyErrorMessage": "Banka kaynağı bulunamadı veya uyumsuz sürüm. Lütfen tgg-banking v1.1.0+ çalıştığından emin olun.",
+		"dependencyError": "Banka Uygulaması Kullanılamıyor",
+		"dependencyErrorMessage": "Bu uygulama tgg-banking'i bağımlılık olarak gerektirir.\nMinimum sürüm: v1.2.3\n\nAlternatif: Herhangi bir banka sistemiyle entegre olan YPay'i kullanın.\n\nTGG Banking'i Al",
+		"unavailable": {
+			"title": "Banka Hizmeti Kullanılamıyor",
+			"message": "Banka hizmeti şu anda kullanılamıyor. Lütfen tgg-banking kaynağının başlatıldığından ve sürümün >= v1.2.3 olduğundan emin olun ve tekrar deneyin."
+		},
 		"iban": "IBAN",
 		"loading": "Banka verileri yükleniyor...",
 		"loadingMore": "Daha fazla yükleniyor...",
@@ -1301,7 +1315,193 @@
 			"crime": "Suç",
 			"funny": "Komik",
 			"politics": "Politika",
-			"health": "Sağlık"
+			"health": "Sağlık",
+			"ulykker": "Kazalar"
+		}
+	},
+	"markets": {
+		"auth": {
+			"welcomeTo": "Hoş geldiniz",
+			"markets": "Markets",
+			"startTrading": "İşlem yapmaya başla",
+			"now": "şimdi",
+			"username": "Kullanıcı Adı",
+			"password": "Şifre",
+			"confirmPassword": "Şifreyi Onayla",
+			"logIn": "Giriş Yap",
+			"createAccount": "Hesap Oluştur",
+			"pleaseWait": "Lütfen bekleyin...",
+			"dontHaveAccount": "Hesabınız yok mu?",
+			"signUp": "Kayıt Ol",
+			"alreadyHaveAccount": "Zaten hesabınız var mı?",
+			"logInLink": "Giriş Yap",
+			"passwordMismatch": "Şifreler eşleşmiyor",
+			"errors": {
+				"loginFailed": "Giriş başarısız. Lütfen tekrar deneyin.",
+				"registerFailed": "Kayıt başarısız. Lütfen tekrar deneyin.",
+				"connectionError": "Bağlantı hatası. Lütfen tekrar deneyin."
+			}
+		},
+		"errors": {
+			"invalidParameters": "Geçersiz parametreler",
+			"playerNotFound": "Oyuncu bulunamadı",
+			"notLoggedIn": "Giriş yapılmadı",
+			"insufficientFunds": "Yetersiz bakiye",
+			"failedToProcessPayment": "Ödeme işleme başarısız",
+			"transactionVerificationFailed": "İşlem doğrulama başarısız"
+		},
+		"messages": {
+			"purchaseSuccessful": "Satın alma başarılı",
+			"saleSuccessful": "Satış başarılı"
+		},
+		"loading": "Yükleniyor...",
+		"unavailable": {
+			"title": "Markets Geçici Olarak Kullanılamıyor",
+			"message": "Markets hizmeti şu anda kullanılamıyor. Lütfen daha sonra tekrar deneyin veya sorun devam ederse destek ile iletişime geçin.",
+			"icon": "📊"
+		},
+		"tabs": {
+			"home": "Ana Sayfa",
+			"crypto": "Kripto",
+			"stocks": "Hisse Senetleri",
+			"settings": "Ayarlar"
+		},
+		"menu": "Menü",
+		"dashboard": {
+			"loadingPortfolio": "Portföy yükleniyor...",
+			"noHoldings": "Henüz yatırım yok. Portföyünüzü oluşturmak için işlem yapmaya başlayın!",
+			"totalPortfolioValue": "Toplam Portföy Değeri",
+			"hideBalance": "Bakiyeyi gizle",
+			"showBalance": "Bakiyeyi göster",
+			"buy": "Satın Al",
+			"sell": "Sat",
+			"transfer": "Transfer",
+			"history": "Geçmiş"
+		},
+		"crypto": {
+			"loading": "Yükleniyor...",
+			"noCryptocurrencies": "Kripto para birimi mevcut değil"
+		},
+		"stocks": {
+			"loading": "Yükleniyor...",
+			"marketClosed": "Piyasa şu anda kapalı",
+			"marketClosedReason": "Piyasa kapalı. İşlem saatleri: 09:30 - 16:00 EST",
+			"noStocks": "Hisse senedi mevcut değil"
+		},
+		"settings": {
+			"loadingSettings": "Ayarlar yükleniyor...",
+			"privacy": {
+				"title": "Gizlilik",
+				"mode": "Gizlilik Modu",
+				"description": "Yatırımlar ve portföy değerleri gibi hassas bilgileri bulanıklaştır",
+				"toggleLabel": "Gizlilik modunu aç/kapat"
+			},
+			"logout": "Çıkış Yap"
+		},
+		"filters": {
+			"topGainers": "En Çok Kazananlar",
+			"topLosers": "En Çok Kaybedenler",
+			"oneHour": "1 Saat",
+			"twentyFourHour": "24 Saat",
+			"oneWeek": "1 Hafta",
+			"thirtyDays": "30 Gün"
+		},
+		"portfolio": {
+			"noHoldingsYet": "Henüz {{marketType}} yatırımı yok.\nPortföyünüzü oluşturmak için işlem yapmaya başlayın!",
+			"invested": "Yatırılan",
+			"avgBuyPrice": "Ort. Satın Alma Fiyatı",
+			"profitLoss": "Kar/Zarar",
+			"return": "Getiri",
+			"sellSymbol": "{{symbol}} Sat"
+		},
+		"assetDetails": {
+			"wallet": "{{symbol}} Cüzdan",
+			"buySymbol": "{{symbol}} Satın Al",
+			"sellSymbol": "{{symbol}} Sat",
+			"marketClosed": "Piyasa şu anda kapalı",
+			"marketClosedReason": "Piyasa kapalı. İşlem saatleri: 09:30 - 16:00 EST",
+			"timeRanges": {
+				"live": "CANLI",
+				"1h": "1S",
+				"1d": "1G",
+				"1w": "1H",
+				"1m": "1A"
+			},
+			"currency": "USD"
+		},
+		"modals": {
+			"cryptoPicker": {
+				"title": "Varlık Seç",
+				"titleTransfer": "Transfer Edilecek Varlığı Seç",
+				"searchPlaceholder": "Varlık ara...",
+				"loading": "Varlıklar yükleniyor...",
+				"noAssets": "Varlık bulunamadı"
+			},
+			"buySell": {
+				"titleBuy": "{{symbol}} Satın Al",
+				"titleSell": "{{symbol}} Sat",
+				"purchaseAmount": "Satın Alma Tutarı",
+				"sellAmount": "Satış Tutarı",
+				"available": "Mevcut: {{amount}}",
+				"availableShares": "Mevcut: {{shares}} hisse",
+				"amount": "Tutar",
+				"total": "Toplam",
+				"totalValue": "Toplam Değer",
+				"proceed": "Devam Et",
+				"shares": "hisse",
+				"max": "MAKS",
+				"confirmationBuy": "{{assetDisplay}} için {{totalCost}} satın almak istediğinizden emin misiniz?",
+				"confirmationSell": "{{assetDisplay}} için {{totalCost}} satmak istediğinizden emin misiniz?"
+			},
+			"transfer": {
+				"title": "{{symbol}} Transfer Et",
+				"recipientUsername": "Alıcı Kullanıcı Adı",
+				"recipientPlaceholder": "Kullanıcı adı girin",
+				"validating": "Doğrulanıyor...",
+				"userNotFound": "✗ Kullanıcı bulunamadı",
+				"transferAmount": "Transfer Tutarı",
+				"available": "Mevcut: {{amount}}",
+				"availableShares": "Mevcut: {{shares}} hisse",
+				"amount": "Tutar",
+				"currentPrice": "Güncel Fiyat",
+				"totalValue": "Toplam Değer",
+				"transferFee": "Transfer Ücreti (%0,1)",
+				"transfer": "Transfer",
+				"confirmation": "{{assetDisplay}}'i {{recipient}}'a transfer etmek istediğinizden emin misiniz? (Ücret: {{fee}})",
+				"invalidRecipient": "Lütfen geçerli bir alıcı kullanıcı adı girin",
+				"invalidAmount": "Lütfen geçerli bir tutar girin",
+				"wholeNumbersRequired": "Hisse senetleri tam sayı olmalıdır",
+				"transferSuccessful": "Transfer başarılı",
+				"transferFailed": "Transfer başarısız"
+			},
+			"transactionHistory": {
+				"title": "İşlem Geçmişi",
+				"loading": "Yükleniyor...",
+				"noTransactions": "İşlem bulunamadı",
+				"types": {
+					"buyCrypto": "Kripto Satın Al",
+					"buyStock": "Hisse Senedi Satın Al",
+					"sellCrypto": "Kripto Sat",
+					"sellStock": "Hisse Senedi Sat",
+					"transferTo": "{{username}}'a transfer",
+					"receivedFrom": "{{username}}'dan alındı"
+				},
+				"sharesOf": "{{symbol}}'den {{shares}} hisse"
+			}
+		},
+		"chart": {
+			"loading": "Grafik verileri yükleniyor...",
+			"noData": "Grafik verisi mevcut değil"
+		},
+		"assetSelector": {
+			"placeholder": "Varlık seç",
+			"searchPlaceholder": "Varlık ara...",
+			"noAssets": "Varlık bulunamadı"
+		},
+		"misc": {
+			"openDeveloperInfo": "Geliştirici bilgilerini aç",
+			"shares": "hisse"
 		}
 	}
 }
+

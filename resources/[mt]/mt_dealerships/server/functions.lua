@@ -6,35 +6,35 @@ webhooks = {
 
 addAccountMoney = function(account, amount)
     local src = source
-    if Config.banking == 'shift_banking' then
-        local acc = exports['shift_banking']:GetSocietyAccount(account)
+    if Config.banking == 'tgg-banking' then
+        local acc = exports['tgg-banking']:GetSocietyAccount(account)
         if not acc then
-            local created = exports['shift_banking']:CreateBusinessAccount(account, 0, account, "#00A8FF")
+            local created = exports['tgg-banking']:CreateBusinessAccount(account, 0, account, "#00A8FF")
             if not created or not created.success then
-                print(('[shift_banking] Klarte ikke å opprette konto for %s'):format(account))
+                print(('[tgg-banking] Klarte ikke å opprette konto for %s'):format(account))
                 return
             end
         end
 
-        exports['shift_banking']:AddSocietyMoney(account, amount)
+        exports['tgg-banking']:AddSocietyMoney(account, amount)
     end
 end
 
 
 removeAccountMoney = function(account, amount)
     local src = source
-    if Config.banking == 'shift_banking' then
-        local acc = exports['shift_banking']:GetSocietyAccount(account)
+    if Config.banking == 'tgg-banking' then
+        local acc = exports['tgg-banking']:GetSocietyAccount(account)
         if not acc then
-            print(('[shift_banking] Ingen konto funnet for %s - prøver å opprette...'):format(account))
-            local created = exports['shift_banking']:CreateBusinessAccount(account, 0, account, "#00A8FF")
+            print(('[tgg-banking] Ingen konto funnet for %s - prøver å opprette...'):format(account))
+            local created = exports['tgg-banking']:CreateBusinessAccount(account, 0, account, "#00A8FF")
             if not created or not created.success then
-                print(('[shift_banking] Feil: kunne ikke opprette konto for %s'):format(account))
+                print(('[tgg-banking] Feil: kunne ikke opprette konto for %s'):format(account))
                 return
             end
         end
 
-        exports['shift_banking']:RemoveSocietyMoney(account, amount)
+        exports['tgg-banking']:RemoveSocietyMoney(account, amount)
     end
 end
 
@@ -45,17 +45,17 @@ end
 getAccountMoney = function(account)
     local value = 0
 
-    if Config.banking == 'shift_banking' then
-        local acc = exports['shift_banking']:GetSocietyAccount(account)
+    if Config.banking == 'tgg-banking' then
+        local acc = exports['tgg-banking']:GetSocietyAccount(account)
         if acc and acc.balance then
             value = acc.balance
         else
             -- Konto finnes ikke, prøv å opprette
-            local created = exports['shift_banking']:CreateBusinessAccount(account, 0, account, "#00A8FF")
+            local created = exports['tgg-banking']:CreateBusinessAccount(account, 0, account, "#00A8FF")
             if created and created.account then
                 value = created.account.balance or 0
             else
-                print(('[shift_banking] Konto %s finnes ikke og kunne ikke opprettes.'):format(account))
+                print(('[tgg-banking] Konto %s finnes ikke og kunne ikke opprettes.'):format(account))
             end
         end
 

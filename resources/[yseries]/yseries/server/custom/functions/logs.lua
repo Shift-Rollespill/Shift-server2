@@ -2,6 +2,64 @@ local logQueue = {}
 
 local defaultAvatarUrl = 'https://r2.fivemanage.com/tQ3N61asBhnHrsT4FJakP/image/d1.png'
 
+---@param embed table The Discord embed structure
+---@param app string The app name
+---@return table The Fivemanage log payload
+local function convertEmbedToFivemanage(embed, app)
+    -- Determine log level based on app or color
+    local level = 'info'
+    if app == 'special' then
+        level = 'error'
+    elseif app == 'darkchat' then
+        level = 'warn'
+    end
+
+    -- Build message from title and description
+    local message = ''
+    if embed.title and embed.description then
+        message = embed.title .. ' - ' .. embed.description
+    elseif embed.title then
+        message = embed.title
+    elseif embed.description then
+        message = embed.description
+    else
+        message = 'Log entry from ' .. app
+    end
+
+    -- Convert embed fields to metadata
+    local metadata = {
+        app = app,
+        timestamp = embed.footer and embed.footer.text or os.date('%c'),
+        author = embed.author and embed.author.name or 'YSeries',
+    }
+
+    -- Add all fields to metadata
+    if embed.fields then
+        for _, field in ipairs(embed.fields) do
+            if field.name and field.value then
+                -- Remove markdown code blocks from value
+                local cleanValue = field.value:gsub('```', '')
+                metadata[field.name:gsub(':', ''):gsub('%s+', '_'):lower()] = cleanValue
+            end
+        end
+    end
+
+    -- Add image URL if present
+    if embed.image and embed.image.url then
+        metadata.image_url = embed.image.url
+    end
+
+    local resourceName = GetCurrentResourceName()
+    resourceName = (resourceName and resourceName ~= '') and tostring(resourceName) or 'unknown'
+
+    return {
+        level = level,
+        message = message,
+        resource = resourceName,
+        metadata = metadata
+    }
+end
+
 local function createYBuyLog(embed, data, plyIdentLog)
     local price = data.price == -1 and 'Free' or data.price .. Config.CurrencySymbol
 
@@ -234,9 +292,22 @@ RegisterNetEvent('yseries:server:logs:create', function(app, displayName, title,
         end
     end
 
-    local webhook = LogsWebhooks[app]
-    if not webhook then
-        debugPrint('Tried to post a log that doesn\'t have webhook configured for app: ' .. app)
+    -- Check provider and validate accordingly
+    local provider = Config.Logs.Provider or 'discord'
+
+    if provider == 'discord' then
+        local webhook = LogsWebhooks[app]
+        if not webhook or webhook == "SET_YOUR_API_KEY_IN_SERVER.CFG" then
+            debugPrint('Tried to post a log that doesn\'t have webhook configured for app: ' .. app)
+            return
+        end
+    elseif provider == 'fivemanage' then
+        if not ApiKeys.Logs or ApiKeys.Logs == "SET_YOUR_API_KEY_IN_SERVER.CFG" then
+            debugPrint('Tried to post a log but Fivemanage API key is not configured')
+            return
+        end
+    else
+        debugPrint('Invalid log provider: ' .. tostring(provider))
         return
     end
 
@@ -287,25 +358,57 @@ RegisterNetEvent('yseries:server:logs:create', function(app, displayName, title,
     end
 
     if not logQueue[app] then logQueue[app] = {} end
-    logQueue[app][#logQueue[app] + 1] = { webhook = webhook, data = embed }
+
+    -- Store log entry with provider information
+    local logEntry = {
+        provider = provider,
+        data = embed,
+        displayName = displayName,
+        app = app
+    }
+
+    -- For Discord, also store webhook
+    if provider == 'discord' then
+        logEntry.webhook = LogsWebhooks[app]
+    end
+
+    logQueue[app][#logQueue[app] + 1] = logEntry
 
     -- Process the logQueue when it reaches a certain size or based on other criteria
     if #logQueue[app] >= 10 then
-        postData = {
-            username = displayName,
-            avatar_url = Config.Logs.Avatars[app:gsub("_posts", ""):gsub("_messages", "")] or defaultAvatarUrl,
-            embeds = {},
-        }
+        if provider == 'discord' then
+            postData = {
+                username = displayName,
+                avatar_url = Config.Logs.Avatars[app:gsub("_posts", ""):gsub("_messages", "")] or defaultAvatarUrl,
+                embeds = {},
+            }
 
-        if _tag then
-            postData.content = _tag
+            if _tag then
+                postData.content = _tag
+            end
+
+            for i = 1, #logQueue[app] do
+                postData.embeds[#postData.embeds + 1] = logQueue[app][i].data
+            end
+
+            PerformHttpRequest(logQueue[app][1].webhook, function() end, 'POST', json.encode(postData), { ['Content-Type'] = 'application/json' })
+        elseif provider == 'fivemanage' then
+            -- Send each log individually to Fivemanage
+            for i = 1, #logQueue[app] do
+                local fivemanagePayload = convertEmbedToFivemanage(logQueue[app][i].data, app)
+                local headers = {
+                    ['Content-Type'] = 'application/json',
+                    ['Authorization'] = ApiKeys.Logs,
+                    ['X-Fivemanage-Dataset'] = 'default'
+                }
+                PerformHttpRequest('https://api.fivemanage.com/api/logs', function(statusCode, response, headers)
+                    if statusCode ~= 200 and statusCode ~= 201 then
+                        debugPrint('Failed to send log to Fivemanage: ' .. tostring(statusCode))
+                    end
+                end, 'POST', json.encode(fivemanagePayload), headers)
+            end
         end
 
-        for i = 1, #logQueue[app] do
-            postData.embeds[#postData.embeds + 1] = logQueue[app][i].data
-        end
-
-        PerformHttpRequest(logQueue[app][1].webhook, function() end, 'POST', json.encode(postData), { ['Content-Type'] = 'application/json' })
         logQueue[app] = {}
     end
 
@@ -323,21 +426,42 @@ CreateThread(function()
         timer = timer + 5
         if timer >= Config.Logs.Timeout then -- If 60 seconds(default) have passed, post the logs.
             timer = 0
+            local provider = Config.Logs.Provider or 'discord'
+
             for name, queue in pairs(logQueue) do
                 if #queue > 0 then
-                    local postData = {
-                        username = queue[1].data.author.name or 'YSeries',
-                        avatar_url = queue[1].data.author.icon_url or defaultAvatarUrl,
-                        embeds = {}
-                    }
+                    if provider == 'discord' then
+                        local postData = {
+                            username = queue[1].data.author.name or 'YSeries',
+                            avatar_url = queue[1].data.author.icon_url or defaultAvatarUrl,
+                            embeds = {}
+                        }
 
-                    for i = 1, #queue do
-                        -- Directly add the embed from each log entry in the queue
-                        postData.embeds[#postData.embeds + 1] = queue[i].data
+                        for i = 1, #queue do
+                            -- Directly add the embed from each log entry in the queue
+                            postData.embeds[#postData.embeds + 1] = queue[i].data
+                        end
+
+                        -- Send the logs to Discord
+                        if queue[1].webhook then
+                            PerformHttpRequest(queue[1].webhook, function() end, 'POST', json.encode(postData), { ['Content-Type'] = 'application/json' })
+                        end
+                    elseif provider == 'fivemanage' then
+                        -- Send each log individually to Fivemanage
+                        for i = 1, #queue do
+                            local fivemanagePayload = convertEmbedToFivemanage(queue[i].data, name)
+                            local headers = {
+                                ['Content-Type'] = 'application/json',
+                                ['Authorization'] = ApiKeys.Logs,
+                                ['X-Fivemanage-Dataset'] = 'default'
+                            }
+                            PerformHttpRequest('https://api.fivemanage.com/api/logs', function(statusCode, response, headers)
+                                if statusCode ~= 200 and statusCode ~= 201 then
+                                    debugPrint('Failed to send log to Fivemanage: ' .. tostring(statusCode))
+                                end
+                            end, 'POST', json.encode(fivemanagePayload), headers)
+                        end
                     end
-
-                    -- Send the logs to Discord
-                    PerformHttpRequest(queue[1].webhook, function() end, 'POST', json.encode(postData), { ['Content-Type'] = 'application/json' })
 
                     -- Clear the queue for this name after sending
                     logQueue[name] = {}

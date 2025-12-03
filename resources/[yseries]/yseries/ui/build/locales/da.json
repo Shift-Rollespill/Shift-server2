@@ -1,7 +1,7 @@
 {
 	"metadata": {
 		"INFO": "Dette bruges ikke i telefonen.",
-		"VERSION": "1.0.3"
+		"VERSION": "1.4.0"
 	},
 	"general": {
 		"saveLabel": "Gem",
@@ -30,6 +30,7 @@
 		"minutesShoftForm": "min",
 		"dismissLabel": "Afvis",
 		"sendPhotoLabel": "Send et billede",
+		"sendVideoLabel": "Send en video",
 		"voiceMessageLabel": "Lydmeddelelse",
 		"newTrasferLabel": "Ny overførsel",
 		"transferRequestLabel": "Overførselsanmodning",
@@ -182,6 +183,7 @@
 		"contactsLabel": "Kontakter",
 		"conversationLabel": "Samtaler",
 		"photoLabel": "Billede",
+		"videoLabel": "Video",
 		"voiceMessageLabel": "Lydmeddelelse",
 		"sharedLocationLabel": "Delt placering",
 		"emptyConversationLabel": "Ingen beskeder",
@@ -591,7 +593,8 @@
 		"newReplyLabel": "Nyt svar fra {{username}} til {{ownerUsername}}",
 		"newPostLabel": "Nyt opslag fra {{username}}",
 		"noTrendingHastagsLabel": "Ingen trending hashtags sidste uge",
-		"postBntLabel": "Opslag"
+		"postBntLabel": "Opslag",
+		"repostBtnLabel": "Genopslå"
 	},
 	"mail": {
 		"confirmDeleteMailLabel": "Er du sikker på, at du vil slette denne e-mail?",
@@ -1035,14 +1038,25 @@
 	"banking": {
 		"accountDetails": "Kontodetaljer",
 		"accountTypes": {
-			"business": "Forretning",
 			"personal": "Personlig",
-			"shared": "Delt"
+			"shared": "Delt",
+			"business": "Forretning",
+			"savings": "Opsparing"
 		},
+		"savingsInfo": "Opsparingsinformation",
+		"savingsMaturityDate": "Udløbsdato",
+		"savingsDaysRemaining": "dage tilbage",
+		"savingsAccumulatedInterest": "Akkumuleret rente",
+		"savingsProjectedTotal": "Projiceret total",
+		"savingsMatured": "Udløbet",
 		"accounts": "Konti",
 		"balance": "Saldo",
-		"dependencyError": "Banktjeneste utilgængelig",
-		"dependencyErrorMessage": "Bankressource ikke fundet eller inkompatibel version. Sørg for at tgg-banking v1.1.0+ kører.",
+		"dependencyError": "Bankapp utilgængelig",
+		"dependencyErrorMessage": "Denne app kræver tgg-banking som en afhængighed.\nMinimum version: v1.2.3\n\nAlternativ: Brug YPay, der integrerer med ethvert banksystem.\n\nFå TGG Banking",
+		"unavailable": {
+			"title": "Banktjeneste utilgængelig",
+			"message": "Banktjenesten er i øjeblikket utilgængelig. Sørg for, at tgg-banking-ressourcen er startet, og versionen er >= v1.2.3, og prøv igen."
+		},
 		"iban": "IBAN",
 		"loading": "Indlæser bankdata...",
 		"loadingMore": "Indlæser mere...",
@@ -1247,7 +1261,8 @@
 			"funny": "Sjovt",
 			"general": "Generelt",
 			"health": "Sundhed",
-			"politics": "Politik"
+			"politics": "Politik",
+			"ulykker": "Ulykker"
 		},
 		"create": {
 			"addMore": "Tilføj flere",
@@ -1303,5 +1318,190 @@
 			"searching": "Søger",
 			"title": "Søg"
 		}
+	},
+	"markets": {
+		"auth": {
+			"welcomeTo": "Velkommen til",
+			"markets": "Markets",
+			"startTrading": "Begynd at handle",
+			"now": "nu",
+			"username": "Brugernavn",
+			"password": "Adgangskode",
+			"confirmPassword": "Bekræft adgangskode",
+			"logIn": "Log ind",
+			"createAccount": "Opret konto",
+			"pleaseWait": "Vent venligst...",
+			"dontHaveAccount": "Har du ikke en konto?",
+			"signUp": "Tilmeld dig",
+			"alreadyHaveAccount": "Har du allerede en konto?",
+			"logInLink": "Log ind",
+			"passwordMismatch": "Adgangskoderne matcher ikke",
+			"errors": {
+				"loginFailed": "Login mislykkedes. Prøv venligst igen.",
+				"registerFailed": "Registrering mislykkedes. Prøv venligst igen.",
+				"connectionError": "Forbindelsesfejl. Prøv venligst igen."
+			}
+		},
+		"errors": {
+			"invalidParameters": "Ugyldige parametre",
+			"playerNotFound": "Spiller ikke fundet",
+			"notLoggedIn": "Ikke logget ind",
+			"insufficientFunds": "Utilstrækkelige midler",
+			"failedToProcessPayment": "Kunne ikke behandle betaling",
+			"transactionVerificationFailed": "Transaktionsverificering mislykkedes"
+		},
+		"messages": {
+			"purchaseSuccessful": "Køb succesfuldt",
+			"saleSuccessful": "Salg succesfuldt"
+		},
+		"loading": "Indlæser...",
+		"unavailable": {
+			"title": "Markets Midlertidigt Utilgængelig",
+			"message": "Markets-tjenesten er i øjeblikket utilgængelig. Prøv venligst igen senere eller kontakt support, hvis problemet fortsætter.",
+			"icon": "📊"
+		},
+		"tabs": {
+			"home": "Hjem",
+			"crypto": "Krypto",
+			"stocks": "Aktier",
+			"settings": "Indstillinger"
+		},
+		"menu": "Menu",
+		"dashboard": {
+			"loadingPortfolio": "Indlæser portefølje...",
+			"noHoldings": "Ingen beholdninger endnu. Begynd at handle for at bygge din portefølje!",
+			"totalPortfolioValue": "Total Porteføljeværdi",
+			"hideBalance": "Skjul saldo",
+			"showBalance": "Vis saldo",
+			"buy": "Køb",
+			"sell": "Sælg",
+			"transfer": "Overfør",
+			"history": "Historik"
+		},
+		"crypto": {
+			"loading": "Indlæser...",
+			"noCryptocurrencies": "Ingen kryptovalutaer tilgængelige"
+		},
+		"stocks": {
+			"loading": "Indlæser...",
+			"marketClosed": "Markedet er i øjeblikket lukket",
+			"marketClosedReason": "Markedet er lukket. Handelsklokkeslet: 09:30 - 16:00 EST",
+			"noStocks": "Ingen aktier tilgængelige"
+		},
+		"settings": {
+			"loadingSettings": "Indlæser indstillinger...",
+			"privacy": {
+				"title": "Privatliv",
+				"mode": "Privatlivstilstand",
+				"description": "Sløre følsomme oplysninger som beholdninger og porteføljeværdier",
+				"toggleLabel": "Skift privatlivstilstand"
+			},
+			"logout": "Log ud"
+		},
+		"filters": {
+			"topGainers": "Top Vindere",
+			"topLosers": "Top Tabere",
+			"oneHour": "1 Time",
+			"twentyFourHour": "24 Timer",
+			"oneWeek": "1 Uge",
+			"thirtyDays": "30 Dage"
+		},
+		"portfolio": {
+			"noHoldingsYet": "Ingen {{marketType}} beholdninger endnu.\nBegynd at handle for at bygge din portefølje!",
+			"invested": "Investeret",
+			"avgBuyPrice": "Gennemsnitlig købspris",
+			"profitLoss": "Fortjeneste/Tab",
+			"return": "Afkast",
+			"sellSymbol": "Sælg {{symbol}}"
+		},
+		"assetDetails": {
+			"wallet": "{{symbol}} Tegnebog",
+			"buySymbol": "Køb {{symbol}}",
+			"sellSymbol": "Sælg {{symbol}}",
+			"marketClosed": "Markedet er i øjeblikket lukket",
+			"marketClosedReason": "Markedet er lukket. Handelsklokkeslet: 09:30 - 16:00 EST",
+			"timeRanges": {
+				"live": "LIVE",
+				"1h": "1T",
+				"1d": "1D",
+				"1w": "1U",
+				"1m": "1M"
+			},
+			"currency": "USD"
+		},
+		"modals": {
+			"cryptoPicker": {
+				"title": "Vælg aktiv",
+				"titleTransfer": "Vælg aktiv at overføre",
+				"searchPlaceholder": "Søg aktiver...",
+				"loading": "Indlæser aktiver...",
+				"noAssets": "Ingen aktiver fundet"
+			},
+			"buySell": {
+				"titleBuy": "Køb {{symbol}}",
+				"titleSell": "Sælg {{symbol}}",
+				"purchaseAmount": "Købsbeløb",
+				"sellAmount": "Salgsbeløb",
+				"available": "Tilgængelig: {{amount}}",
+				"availableShares": "Tilgængelig: {{shares}} aktier",
+				"amount": "Beløb",
+				"total": "I alt",
+				"totalValue": "Totalværdi",
+				"proceed": "Fortsæt",
+				"shares": "aktier",
+				"max": "MAKS",
+				"confirmationBuy": "Er du sikker på, at du vil købe {{assetDisplay}} for {{totalCost}}?",
+				"confirmationSell": "Er du sikker på, at du vil sælge {{assetDisplay}} for {{totalCost}}?"
+			},
+			"transfer": {
+				"title": "Overfør {{symbol}}",
+				"recipientUsername": "Modtager Brugernavn",
+				"recipientPlaceholder": "Indtast brugernavn",
+				"validating": "Validerer...",
+				"userNotFound": "✗ Bruger ikke fundet",
+				"transferAmount": "Overførselsbeløb",
+				"available": "Tilgængelig: {{amount}}",
+				"availableShares": "Tilgængelig: {{shares}} aktier",
+				"amount": "Beløb",
+				"currentPrice": "Nuværende pris",
+				"totalValue": "Totalværdi",
+				"transferFee": "Overførselsgebyr (0,1%)",
+				"transfer": "Overfør",
+				"confirmation": "Er du sikker på, at du vil overføre {{assetDisplay}} til {{recipient}}? (Gebyr: {{fee}})",
+				"invalidRecipient": "Indtast venligst et gyldigt modtager brugernavn",
+				"invalidAmount": "Indtast venligst et gyldigt beløb",
+				"wholeNumbersRequired": "Aktier skal være hele tal",
+				"transferSuccessful": "Overførsel succesfuld",
+				"transferFailed": "Overførsel mislykkedes"
+			},
+			"transactionHistory": {
+				"title": "Transaktionshistorik",
+				"loading": "Indlæser...",
+				"noTransactions": "Ingen transaktioner fundet",
+				"types": {
+					"buyCrypto": "Køb Krypto",
+					"buyStock": "Køb Aktie",
+					"sellCrypto": "Sælg Krypto",
+					"sellStock": "Sælg Aktie",
+					"transferTo": "Overfør til {{username}}",
+					"receivedFrom": "Modtaget fra {{username}}"
+				},
+				"sharesOf": "{{shares}} aktier af {{symbol}}"
+			}
+		},
+		"chart": {
+			"loading": "Indlæser diagramdata...",
+			"noData": "Ingen diagramdata tilgængelige"
+		},
+		"assetSelector": {
+			"placeholder": "Vælg et aktiv",
+			"searchPlaceholder": "Søg aktiver...",
+			"noAssets": "Ingen aktiver fundet"
+		},
+		"misc": {
+			"openDeveloperInfo": "Åbn udviklerinfo",
+			"shares": "aktier"
+		}
 	}
 }
+

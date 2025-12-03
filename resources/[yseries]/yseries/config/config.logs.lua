@@ -11,8 +11,9 @@ Config = Config or {}
 --]]
 
 
-Config.Logs = {}         -- The webhook that will be used to send the posts to the discord channel.
-Config.Logs.Timeout = 60 -- The amount of time in seconds that the logs will be queued before being sent to the discord channel.
+Config.Logs = {}                 -- The webhook that will be used to send the posts to the discord channel.
+Config.Logs.Provider = 'discord' -- Options: 'discord', 'fivemanage'
+Config.Logs.Timeout = 30         -- The amount of time in seconds that the logs will be queued before being sent to the discord channel.
 Config.Logs.Webhooks = {
     -- Logs webhooks are moved in - `server\apiKeys.lua`
 }

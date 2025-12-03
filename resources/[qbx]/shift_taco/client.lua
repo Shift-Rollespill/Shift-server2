@@ -122,13 +122,6 @@ RegisterNetEvent('QBCore:Client:OnJobUpdate', function(job)
     end
 end)
 
--- client triggers for opening (backup)
-RegisterNetEvent('taco:client:openStorage', function()
-    exports.ox_inventory:openInventory('stash', { id = Config.storageName })
-end)
-RegisterNetEvent('taco:client:openTray', function(trayId)
-    exports.ox_inventory:openInventory('stash', { id = trayId })
-end)
 
 -- setup targets
 local function setupTargets()
@@ -137,7 +130,6 @@ local function setupTargets()
         { coords = Config.coords.chop, label = 'Kutte', icon = 'fa-utensil-knife', action = function() openMenu('taco_chop', 'Kuttebord', 'chop') end },
         { coords = Config.coords.drinks, label = 'Drikkestasjon', icon = 'fa-glass-water', action = function() openMenu('taco_drinks', 'Drikker', 'drinks') end },
         { coords = Config.coords.sink, label = 'Vask hender', icon = 'fa-hand-holding-water', action = doWashHands },
-        { coords = Config.coords.storage, label = 'Åpne lagring', icon = 'fa-boxes-stacked', action = function() TriggerServerEvent('taco:server:openStorage') end },
         { coords = Config.coords.duty, label = 'Gå på / av vakt', icon = 'fa-user-clock', action = function() TriggerServerEvent('taco:server:toggleDuty') end },
         { coords = Config.coords.boss, label = 'Sjefsmeny', icon = 'fa-briefcase', action = function() TriggerEvent('qb-bossmenu:client:OpenMenu') end },
     }

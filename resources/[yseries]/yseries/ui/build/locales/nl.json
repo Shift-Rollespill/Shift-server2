@@ -1,7 +1,7 @@
 {
 	"metadata": {
 		"INFO": "Dit wordt niet gebruikt in de telefoon.",
-		"VERSION": "1.0.3"
+		"VERSION": "1.4.0"
 	},
 	"general": {
 		"saveLabel": "Opslaan",
@@ -30,6 +30,7 @@
 		"minutesShoftForm": "min",
 		"dismissLabel": "Afwijzen",
 		"sendPhotoLabel": "Stuur een foto",
+		"sendVideoLabel": "Stuur een video",
 		"voiceMessageLabel": "Spraakbericht",
 		"newTrasferLabel": "Nieuwe overschrijving",
 		"transferRequestLabel": "Overplaatsingsverzoek",
@@ -182,6 +183,7 @@
 		"contactsLabel": "Contacten",
 		"conversationLabel": "Gesprekken",
 		"photoLabel": "Foto",
+		"videoLabel": "Video",
 		"voiceMessageLabel": "Spraakbericht",
 		"sharedLocationLabel": "Gedeelde locatie",
 		"emptyConversationLabel": "Geen Berichten",
@@ -554,6 +556,7 @@
 		"tweetYourReplyLabel": "Twat je antwoord",
 		"replyLabel": "Antwoord",
 		"postBntLabel": "Berichten",
+		"repostBtnLabel": "Reposten",
 		"postTweetPlaceholder": "Wat is er gaande?",
 		"enterMessageLabel": "Voer bericht in",
 		"sharedLocationLabel": "Gedeelde locatie",
@@ -1035,14 +1038,25 @@
 	"banking": {
 		"accountDetails": "Accountdetails",
 		"accountTypes": {
-			"business": "Zakelijk",
 			"personal": "Persoonlijk",
-			"shared": "Gedeeld"
+			"shared": "Gedeeld",
+			"business": "Zakelijk",
+			"savings": "Spaarrekening"
 		},
+		"savingsInfo": "Spaarrekeninginformatie",
+		"savingsMaturityDate": "Vervaldatum",
+		"savingsDaysRemaining": "dagen resterend",
+		"savingsAccumulatedInterest": "Opgebouwde rente",
+		"savingsProjectedTotal": "Geprojecteerd totaal",
+		"savingsMatured": "Vervallen",
 		"accounts": "Accounts",
 		"balance": "Saldo",
-		"dependencyError": "Bankservice niet beschikbaar",
-		"dependencyErrorMessage": "Bankresource niet gevonden of incompatibele versie. Zorg ervoor dat tgg-banking v1.1.0+ draait.",
+		"dependencyError": "Bankapp niet beschikbaar",
+		"dependencyErrorMessage": "Deze app vereist tgg-banking als afhankelijkheid.\nMinimale versie: v1.2.3\n\nAlternatief: Gebruik YPay dat integreert met elk banksysteem.\n\nKrijg TGG Banking",
+		"unavailable": {
+			"title": "Bankservice niet beschikbaar",
+			"message": "De bankservice is momenteel niet beschikbaar. Zorg ervoor dat de tgg-banking resource is gestart en de versie >= v1.2.3 is en probeer het opnieuw."
+		},
 		"iban": "IBAN",
 		"loading": "Bankgegevens laden...",
 		"loadingMore": "Meer laden...",
@@ -1301,7 +1315,193 @@
 			"crime": "Misdaad",
 			"funny": "Grappig",
 			"politics": "Politiek",
-			"health": "Gezondheid"
+			"health": "Gezondheid",
+			"ulykker": "Ongevallen"
+		}
+	},
+	"markets": {
+		"auth": {
+			"welcomeTo": "Welkom bij",
+			"markets": "Markets",
+			"startTrading": "Begin met handelen",
+			"now": "nu",
+			"username": "Gebruikersnaam",
+			"password": "Wachtwoord",
+			"confirmPassword": "Bevestig wachtwoord",
+			"logIn": "Inloggen",
+			"createAccount": "Account aanmaken",
+			"pleaseWait": "Even geduld...",
+			"dontHaveAccount": "Geen account?",
+			"signUp": "Aanmelden",
+			"alreadyHaveAccount": "Al een account?",
+			"logInLink": "Inloggen",
+			"passwordMismatch": "Wachtwoorden komen niet overeen",
+			"errors": {
+				"loginFailed": "Inloggen mislukt. Probeer het opnieuw.",
+				"registerFailed": "Registratie mislukt. Probeer het opnieuw.",
+				"connectionError": "Verbindingsfout. Probeer het opnieuw."
+			}
+		},
+		"errors": {
+			"invalidParameters": "Ongeldige parameters",
+			"playerNotFound": "Speler niet gevonden",
+			"notLoggedIn": "Niet ingelogd",
+			"insufficientFunds": "Onvoldoende saldo",
+			"failedToProcessPayment": "Betaling verwerken mislukt",
+			"transactionVerificationFailed": "Transactieverificatie mislukt"
+		},
+		"messages": {
+			"purchaseSuccessful": "Aankoop succesvol",
+			"saleSuccessful": "Verkoop succesvol"
+		},
+		"loading": "Laden...",
+		"unavailable": {
+			"title": "Markets Tijdelijk Niet Beschikbaar",
+			"message": "De Markets-service is momenteel niet beschikbaar. Probeer het later opnieuw of neem contact op met ondersteuning als het probleem aanhoudt.",
+			"icon": "📊"
+		},
+		"tabs": {
+			"home": "Home",
+			"crypto": "Crypto",
+			"stocks": "Aandelen",
+			"settings": "Instellingen"
+		},
+		"menu": "Menu",
+		"dashboard": {
+			"loadingPortfolio": "Portfolio laden...",
+			"noHoldings": "Nog geen bezittingen. Begin met handelen om je portfolio op te bouwen!",
+			"totalPortfolioValue": "Totale Portfoliowaarde",
+			"hideBalance": "Saldo verbergen",
+			"showBalance": "Saldo tonen",
+			"buy": "Kopen",
+			"sell": "Verkopen",
+			"transfer": "Overdragen",
+			"history": "Geschiedenis"
+		},
+		"crypto": {
+			"loading": "Laden...",
+			"noCryptocurrencies": "Geen cryptovaluta's beschikbaar"
+		},
+		"stocks": {
+			"loading": "Laden...",
+			"marketClosed": "Markt is momenteel gesloten",
+			"marketClosedReason": "Markt is gesloten. Handelsuren: 09:30 - 16:00 EST",
+			"noStocks": "Geen aandelen beschikbaar"
+		},
+		"settings": {
+			"loadingSettings": "Instellingen laden...",
+			"privacy": {
+				"title": "Privacy",
+				"mode": "Privacymodus",
+				"description": "Vervaag gevoelige informatie zoals bezittingen en portfoliowaarden",
+				"toggleLabel": "Privacymodus in-/uitschakelen"
+			},
+			"logout": "Uitloggen"
+		},
+		"filters": {
+			"topGainers": "Top Winnaars",
+			"topLosers": "Top Verliezers",
+			"oneHour": "1 Uur",
+			"twentyFourHour": "24 Uur",
+			"oneWeek": "1 Week",
+			"thirtyDays": "30 Dagen"
+		},
+		"portfolio": {
+			"noHoldingsYet": "Nog geen {{marketType}} bezittingen.\nBegin met handelen om je portfolio op te bouwen!",
+			"invested": "Geïnvesteerd",
+			"avgBuyPrice": "Gem. Aankoopprijs",
+			"profitLoss": "Winst/Verlies",
+			"return": "Rendement",
+			"sellSymbol": "Verkoop {{symbol}}"
+		},
+		"assetDetails": {
+			"wallet": "{{symbol}} Portemonnee",
+			"buySymbol": "Koop {{symbol}}",
+			"sellSymbol": "Verkoop {{symbol}}",
+			"marketClosed": "Markt is momenteel gesloten",
+			"marketClosedReason": "Markt is gesloten. Handelsuren: 09:30 - 16:00 EST",
+			"timeRanges": {
+				"live": "LIVE",
+				"1h": "1U",
+				"1d": "1D",
+				"1w": "1W",
+				"1m": "1M"
+			},
+			"currency": "USD"
+		},
+		"modals": {
+			"cryptoPicker": {
+				"title": "Activa selecteren",
+				"titleTransfer": "Te overdragen activa selecteren",
+				"searchPlaceholder": "Zoek activa...",
+				"loading": "Activa laden...",
+				"noAssets": "Geen activa gevonden"
+			},
+			"buySell": {
+				"titleBuy": "Koop {{symbol}}",
+				"titleSell": "Verkoop {{symbol}}",
+				"purchaseAmount": "Aankoopbedrag",
+				"sellAmount": "Verkoopbedrag",
+				"available": "Beschikbaar: {{amount}}",
+				"availableShares": "Beschikbaar: {{shares}} aandelen",
+				"amount": "Bedrag",
+				"total": "Totaal",
+				"totalValue": "Totale waarde",
+				"proceed": "Doorgaan",
+				"shares": "aandelen",
+				"max": "MAX",
+				"confirmationBuy": "Weet je zeker dat je {{assetDisplay}} wilt kopen voor {{totalCost}}?",
+				"confirmationSell": "Weet je zeker dat je {{assetDisplay}} wilt verkopen voor {{totalCost}}?"
+			},
+			"transfer": {
+				"title": "Overdragen {{symbol}}",
+				"recipientUsername": "Ontvanger Gebruikersnaam",
+				"recipientPlaceholder": "Voer gebruikersnaam in",
+				"validating": "Valideren...",
+				"userNotFound": "✗ Gebruiker niet gevonden",
+				"transferAmount": "Overdrachtsbedrag",
+				"available": "Beschikbaar: {{amount}}",
+				"availableShares": "Beschikbaar: {{shares}} aandelen",
+				"amount": "Bedrag",
+				"currentPrice": "Huidige prijs",
+				"totalValue": "Totale waarde",
+				"transferFee": "Overdrachtskosten (0,1%)",
+				"transfer": "Overdragen",
+				"confirmation": "Weet je zeker dat je {{assetDisplay}} wilt overdragen naar {{recipient}}? (Kosten: {{fee}})",
+				"invalidRecipient": "Voer een geldige ontvanger gebruikersnaam in",
+				"invalidAmount": "Voer een geldig bedrag in",
+				"wholeNumbersRequired": "Aandelen moeten hele getallen zijn",
+				"transferSuccessful": "Overdracht succesvol",
+				"transferFailed": "Overdracht mislukt"
+			},
+			"transactionHistory": {
+				"title": "Transactiegeschiedenis",
+				"loading": "Laden...",
+				"noTransactions": "Geen transacties gevonden",
+				"types": {
+					"buyCrypto": "Koop Crypto",
+					"buyStock": "Koop Aandeel",
+					"sellCrypto": "Verkoop Crypto",
+					"sellStock": "Verkoop Aandeel",
+					"transferTo": "Overdragen naar {{username}}",
+					"receivedFrom": "Ontvangen van {{username}}"
+				},
+				"sharesOf": "{{shares}} aandelen van {{symbol}}"
+			}
+		},
+		"chart": {
+			"loading": "Grafiekgegevens laden...",
+			"noData": "Geen grafiekgegevens beschikbaar"
+		},
+		"assetSelector": {
+			"placeholder": "Selecteer een activum",
+			"searchPlaceholder": "Zoek activa...",
+			"noAssets": "Geen activa gevonden"
+		},
+		"misc": {
+			"openDeveloperInfo": "Ontwikkelaarsinformatie openen",
+			"shares": "aandelen"
 		}
 	}
 }
+
