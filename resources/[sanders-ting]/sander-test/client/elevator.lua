@@ -1,7 +1,3 @@
-local config = require('config')
-lib.locale()
-
-
 CreateThread(function()
 	for elevatorName, elevatorFloors in pairs(config.elevators) do
 		for index, floor in pairs(elevatorFloors) do

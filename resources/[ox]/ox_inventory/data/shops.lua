@@ -440,7 +440,6 @@ DigitalDen = {
 		},
 		   inventory = {
 			{ name = 'pizza_box_box', price = 300 },
-            { name = 'pizza_slice_box', price = 250 },
             { name = 'dough_box', price = 400 },
             { name = 'sausage_box', price = 500 },
             { name = 'artichoke_box', price = 350 },
@@ -449,7 +448,6 @@ DigitalDen = {
             { name = 'mushroom_box', price = 350 },
             { name = 'olive_box', price = 250 },
             { name = 'pepper_box', price = 250 },
-            { name = 'rawham_box', price = 600 },
             { name = 'pepperoni_box', price = 500 },
             { name = 'wurstel_box', price = 500 },
             { name = 'basil_box', price = 200 },
@@ -578,7 +576,6 @@ DigitalDen = {
             { name = 'cheese_box', price = 350 },
             { name = 'taco_chips_box', price = 250 },
             { name = 'chicken_box', price = 400 },
-            { name = 'cooked_chicken_box', price = 500 },
 			{ name = 'burger-milk_box', price = 500 },
 			{ name = 'sugar_box', price = 150 },
 		}, locations = {

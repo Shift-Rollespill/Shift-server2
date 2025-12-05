@@ -243,7 +243,6 @@ return {
             }
         },
     },
-},
 
 {
     -- Vehicle Driver / Passengers FPP Configs --
@@ -283,7 +282,7 @@ return {
         `WEAPON_SNSPISTOL_MK2`,
         `WEAPON_VINTAGEPISTOL`,
     },
-}
+},
 
 return {
 
@@ -306,7 +305,7 @@ return {
 			{
 				floortitle = 'Level 0', 
 				label = 'Hovedinngang og resepsjon.',				
-				coords = vectortor3(-564.5, -632.28, 32.56), 
+				coords = vector3(-564.5, -632.28, 32.56), 
 				heading = 358.82,
 				joblock = { 
 					["police"] = 0,
@@ -374,4 +373,13 @@ return {
 
 		},
 	},
-}
+
+Config.EnteringVehicle = true -- Forced First person if the player is driving a vehicle. (Only the Driver, not the other players.
+
+Config.Options = {
+    Vehicle = true, -- Forced First Person when you are aiming inside of a vehicle only.
+    ForcedFirst = false, -- Forced First Person when the player is Aiming/Shooting.
+    Bike = true, -- Enables forced first person when Aiming/Shooting On a Bike.
+},
+},
+},

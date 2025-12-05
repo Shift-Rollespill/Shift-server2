@@ -111,7 +111,7 @@ return {
     end,
 
     removeSocietyMoney = function(society, amount)
-        return exports['shift_banking']:RemoveSocietyMoney(society, amount)
+        return exports['tgg-banking']:RemoveSocietyMoney(society, amount)
     end,
 
     ---Paycheck function

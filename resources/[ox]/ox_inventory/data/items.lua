@@ -5190,6 +5190,26 @@ return {
     }
 },
 
+['pizza_box_box'] = {
+    label = 'Pizza-boks',
+    weight = 50000,
+    description = "Inneholder pizza bokser.",
+    stack = false,
+    close = true,
+    client = {
+        anim = { dict = 'anim@heists@box_carry@', clip = 'idle', flag = 49 },
+        prop = { model = 'prop_cs_cardbox_01', pos = vec3(0.010,-0.100,-0.159), rot = vec3(20.0,0.0,0.0), bone = 28422 },
+        disable = { move = false, car = false, combat = false },
+        usetime = 5000,
+        server = {
+            remove = true,
+            give = {
+                { item = 'pizza_box_box', count = 10 },
+            }
+        }
+    }
+},
+
 -- DRC storerobbery
 ['apple_juice'] = {label = 'Apple Juice', description = '', weight = 5, stack = true},
 ['beer_box'] = {label = 'Beer Box', description = '', weight = 20, stack = true},
@@ -5442,5 +5462,30 @@ goldpan = { label = "Gullvaskepanne", weight = 10, stack = true, close = false, 
     client = { image = "goldpan.png", }
 },
 
+-- Rahe boosting
+['boostingtablet'] = {
+    label = 'Boosting‑nettbrett',
+    weight = 0,
+    description = "Ser ut som noe er installert på dette.",
+    client = {
+        export = 'rahe-boosting.boostingtablet',
+    }
+},
+['hackingdevice'] = {
+    label = 'Hacker‑enhet',
+    weight = 0,
+    description = 'Lar deg omgå kjøretøyets sikkerhetssystemer.',
+    client = {
+        export = 'rahe-boosting.hackingdevice',
+    }
+},
+['gpshackingdevice'] = {
+    label = 'GPS‑hacker‑enhet',
+    weight = 0,
+    description = 'Hvis du ønsker å deaktivere GPS‑systemer i kjøretøy.',
+    client = {
+        export = 'rahe-boosting.gpshackingdevice',
+    }
+},
 
 }

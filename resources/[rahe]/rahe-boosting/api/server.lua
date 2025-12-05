@@ -68,6 +68,7 @@ function giveItem(playerId, itemId, amount)
     if framework == 'ESX' then
 
     elseif framework == 'QB' then
+        exports.ox_inventory:AddItem(playerId, itemId, amount)
 
     else
         -- CUSTOM

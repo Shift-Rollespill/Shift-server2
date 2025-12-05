@@ -52,6 +52,7 @@ local function hasAnyBox()
     local counts = exports.ox_inventory:Search('count', {
 'sunflower_oil_box',
 'frozen_fries_box',
+'pizza_box_box',
 'ham_box',
 'rucola_box',
 'sausage_box',

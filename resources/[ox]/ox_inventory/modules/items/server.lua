@@ -480,8 +480,15 @@ end)
 -- Ham
 Item('ham_box', function(event, item, inventory, data, slot)
     if event == 'usedItem' then
-        Inventory.AddItem(inventory, 'ham', 10)
+        Inventory.AddItem(inventory, 'rawham', 10)
         Inventory.RemoveItem(inventory, 'ham_box', 1, nil, slot)
+    end
+end)
+--pizza_box_box
+Item('pizza_box_box', function(event, item, inventory, data, slot)
+    if event == 'usedItem' then
+        Inventory.AddItem(inventory, 'pizza_box', 10)
+        Inventory.RemoveItem(inventory, 'pizza_box_box', 1, nil, slot)
     end
 end)
 
