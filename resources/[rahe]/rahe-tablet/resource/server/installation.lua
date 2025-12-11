@@ -81,3 +81,35 @@ function installApplication(playerId, appId, tabletSlot)
 end
 
 exports('installApplication', installApplication)
+
+RegisterNetEvent('rahe-tablet:server:installApp', function(slot, useMetadata)
+    local src = source
+    if not slot or not slot.slot or not slot.metadata.appId then
+        return
+    end
+
+    local tabletSlots = exports.ox_inventory:Search(src, 'slots', shConfig.itemId)
+    if not next(tabletSlots) then
+        lib.notify(src, { 
+            title = ("You don't have a tablet to install the application '%s' onto."):format(slot.metadata.appName), 
+            type = 'error' 
+        })
+        return
+    end
+
+    local canInstall = canStartInstallation(src, slot.metadata.appId, tabletSlots[1].slot)
+    if canInstall ~= true then
+        lib.notify(src, { title = canInstall, type = 'error' })
+        return
+    end
+
+    if not exports.ox_inventory:RemoveItem(src, slot.name, 1, useMetadata and slot.metadata or nil, slot.slot) then
+        return
+    end
+
+    installApplication(src, slot.metadata.appId, tabletSlots[1].slot)
+    lib.notify(src, { 
+        title = ("You have installed the application '%s' onto your tablet."):format(slot.metadata.appName), 
+        type = 'success' 
+    })
+end)

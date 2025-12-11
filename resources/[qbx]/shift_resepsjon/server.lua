@@ -272,7 +272,7 @@ if licences[itemType] == true then
         description = ("Du har allerede %s."):format(itemLabels[itemType]),
         type = "error"
     })
-    TriggerClientEvent("police_lobby:client:receiveLicenses", src, licences)
+    TriggerClientEvent("police_lobby:client:receiveLicenses", src, metadata)
     return
 end
 
@@ -305,7 +305,7 @@ TriggerClientEvent('ox_lib:notify', src, {
     type = "success"
 })
 
-TriggerClientEvent("police_lobby:client:receiveLicenses", src, licences)
+TriggerClientEvent("police_lobby:client:receiveLicenses", src, metadata)
 
     end)
 
@@ -325,7 +325,7 @@ print(("[DEBUG] %s sine lisenser: %s"):format(
 ))
 
     -- Sender resultatet tilbake til klienten
-    TriggerClientEvent("police_lobby:client:receiveLicenses", src, licences)
+    TriggerClientEvent("police_lobby:client:receiveLicenses", src, metadata)
 end)
 
 AddEventHandler('QBCore:Server:PlayerLoaded', function(Player)

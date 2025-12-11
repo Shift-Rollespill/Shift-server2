@@ -58,9 +58,9 @@ Config.Workplaces = {
         description = "Liker du katter og å lage mat? Da er denne jobben for deg."
     },
     kebab = {
-        label = "Alhabis Kebab",
+        label = "Taco Farmer",
         webhook = "https://discord.com/api/webhooks/...",
-        description = "Kebab er god det."
+        description = "Taco er godt det."
     },
     burgershot = {
         label = "Burger shot",
@@ -82,11 +82,6 @@ Config.Workplaces = {
         webhook = "https://discord.com/api/webhooks/...",
         description = "Ønsker du å få betalt for og riste på rumpen? Samtidig som du kan lage mat, er dette det beste stedet for deg!"
     },
-    taxi = {
-        label = "Oslo Taxi",
-        webhook = "https://discord.com/api/webhooks/...",
-        description = "Liker du og kjøre bil svart, men ikke ønsker det noe mer? Da er dette perfekt for deg!"
-    },
     cardealer2 = {
         label = "Luxury Auto",
         webhook = "https://discord.com/api/webhooks/...",
@@ -103,7 +98,7 @@ Config.Workplaces = {
         description = "Perfekt for deg som liker 2 julinger, eller 3 da.."
     },
     popsdiner = {
-        label = "Rex auto /Dinner",
+        label = "Rex Auto & Dinner",
         webhook = "https://discord.com/api/webhooks/...",
         description = "Liker du å mekke på biler samtidig som du kan lage deg noe burgre på jobb?"
     },
@@ -113,12 +108,12 @@ Config.Workplaces = {
         description = "Liker du å mekke på biler?"
     },
     mechanic2 = {
-        label = "Pitstop Garage",
+        label = "Hayes Auto",
         webhook = "https://discord.com/api/webhooks/...",
         description = "Liker du å mekke på biler?"
     },
     lawyer = {
-        label = "EPEX Advokat",
+        label = "Oslo Advokatfirma",
         webhook = "https://discord.com/api/webhooks/...",
         description = "Liker du og argumentere og vinne saker? Perfekt"
     },

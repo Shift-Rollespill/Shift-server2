@@ -208,8 +208,8 @@ function createTarget(type, targets, id, loc, bossroles, stashCraft)
 			end,
 			icon = target.icon or (type == "DuiSign" and "fas fa-circle-check" or "fas fa-chair"),
 			label = (target.label or  type == "DuiSign" and locale("targetinfo", "duiAdd") or (((type == "Poles" or type == "DanceTables") and locale("targetinfo", "dance")) or locale("targetinfo", "sit")))..(debugMode and " ["..name.."]" or "")..((loc.StashCraft and loc.StashCraft == target.stashName) and "*" or ""),
-			job = ((type == "BossMenus" or type == "BossStash" or type == "DuiSign") and bossroles) or ((type ~= "Toilets" and type ~= "WashHands" and type ~= "PublicStash" and type ~= "Chairs" and type ~= "Menu" and type ~= "Poles" and type ~= "Strippers" and type ~= "DanceTables") and loc.job or nil),
-			gang = ((type == "BossMenus" or type == "BossStash" or type == "DuiSign") and bossroles) or ((type ~= "Toilets" and type ~= "WashHands" and type ~= "PublicStash" and type ~= "Chairs" and type ~= "Menu" and type ~= "Poles" and type ~= "Strippers" and type ~= "DanceTables") and loc.gang or nil),
+			job = ((type == "BossMenus" or type == "BossStash" or type == "DuiSign") and bossroles) or ((type ~= "Toilets" and type ~= "WashHands" and type ~= "PublicStash"  and type ~= "Menu" and type ~= "Poles" and type ~= "Strippers" and type ~= "DanceTables") and loc.job or nil),
+			gang = ((type == "BossMenus" or type == "BossStash" or type == "DuiSign") and bossroles) or ((type ~= "Toilets" and type ~= "WashHands" and type ~= "PublicStash" and type ~= "Menu" and type ~= "Poles" and type ~= "Strippers" and type ~= "DanceTables") and loc.gang or nil),
 		}, }
 		-- extra conditonal options
 		if type == "Payments" then

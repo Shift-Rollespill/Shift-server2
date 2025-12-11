@@ -34,7 +34,7 @@ Config.Blip = {
     Display = 4, -- keep 4
     Scale = 0.6, -- Size of blip
     Colour = 69, -- colour
-    Name = "Gardener" -- Blip name
+    Name = "Gartner" -- Blip name
 }
 
 Config.CustomerBlip = {

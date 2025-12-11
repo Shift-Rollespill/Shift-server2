@@ -33,7 +33,7 @@ shConfig = {
 
     -- If applications can be configured to require installation or not. Related settings are also: appInstallTarget, appInstallTimer.
     -- If this is set to false, then installRequired will be ignored for applications. If set to true, installRequired will be taken into account.
-    installEnabled = false,
+    installEnabled = true,
 
     -- Possible values: 'player', 'metadata'
     -- If 'player' - the installed apps will be saved onto the player's character identifier. Installed applications will be available on all tablets.

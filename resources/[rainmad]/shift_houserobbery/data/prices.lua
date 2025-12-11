@@ -13,12 +13,12 @@ cfg.buy = {
 cfg.sell = {
     ['gold_watch'] = {
         label = 'Gold Watch',
-        price = 900,
+        price = 1900,
         moneyType = 'cash', -- 'cash' | 'money' | 'black_money'
     },
     ['stolen_micro_01'] = {
         label = 'Classic Microwave',
-        price = 450,
+        price = 1450,
         moneyType = 'cash', -- 'cash' | 'money' | 'black_money'
         tradeItems = {
             ['steel'] = {
@@ -29,7 +29,7 @@ cfg.sell = {
     },
     ['stolen_micro_02'] = {
         label = 'Modern Microwave',
-        price = 550,
+        price = 1550,
         moneyType = 'cash', -- 'cash' | 'money' | 'black_money'
         tradeItems = {
             ['steel'] = {
@@ -40,7 +40,7 @@ cfg.sell = {
     },
     ['stolen_vcr_01'] = {
         label = 'VCR Player',
-        price = 150,
+        price = 1150,
         moneyType = 'cash', -- 'cash' | 'money' | 'black_money'
         tradeItems = {
             ['steel'] = {
@@ -51,7 +51,7 @@ cfg.sell = {
     },
     ['stolen_tv_03'] = {
         label = 'CRT Television',
-        price = 350,
+        price = 1350,
         moneyType = 'cash', -- 'cash' | 'money' | 'black_money'
         tradeItems = {
             ['steel'] = {
@@ -62,7 +62,7 @@ cfg.sell = {
     },
     ['stolen_tv_flat_03'] = {
         label = 'LED Television',
-        price = 650,
+        price = 2650,
         moneyType = 'cash', -- 'cash' | 'money' | 'black_money'
         tradeItems = {
             ['steel'] = {
@@ -73,7 +73,7 @@ cfg.sell = {
     },
     ['stolen_console_01'] = {
         label = 'Gaming Console',
-        price = 750,
+        price = 1750,
         moneyType = 'cash', -- 'cash' | 'money' | 'black_money'
         tradeItems = {
             ['steel'] = {
@@ -84,7 +84,7 @@ cfg.sell = {
     },
     ['stolen_mp3_dock'] = {
         label = 'Music Dock',
-        price = 200,
+        price = 1200,
         moneyType = 'cash', -- 'cash' | 'money' | 'black_money'
         tradeItems = {
             ['steel'] = {
@@ -95,7 +95,7 @@ cfg.sell = {
     },
     ['stolen_kettle_01'] = {
         label = 'Electric Kettle',
-        price = 150,
+        price = 1150,
         moneyType = 'cash', -- 'cash' | 'money' | 'black_money'
         tradeItems = {
             ['steel'] = {
@@ -106,7 +106,7 @@ cfg.sell = {
     },
     ['stolen_toaster_01'] = {
         label = 'Classic Toaster',
-        price = 100,
+        price = 1100,
         moneyType = 'cash', -- 'cash' | 'money' | 'black_money'
         tradeItems = {
             ['steel'] = {
@@ -117,7 +117,7 @@ cfg.sell = {
     },
     ['stolen_toaster_02'] = {
         label = 'Modern Toaster',
-        price = 150,
+        price = 1150,
         moneyType = 'cash', -- 'cash' | 'money' | 'black_money'
         tradeItems = {
             ['steel'] = {
@@ -128,7 +128,7 @@ cfg.sell = {
     },
     ['stolen_boombox_01'] = {
         label = 'Portable Boombox',
-        price = 250,
+        price = 2250,
         moneyType = 'cash', -- 'cash' | 'money' | 'black_money'
         tradeItems = {
             ['steel'] = {
@@ -139,7 +139,7 @@ cfg.sell = {
     },
     ['stolen_laptop_01a'] = {
         label = 'Laptop',
-        price = 850,
+        price = 3850,
         moneyType = 'cash', -- 'cash' | 'money' | 'black_money'
         tradeItems = {
             ['steel'] = {
@@ -150,7 +150,7 @@ cfg.sell = {
     },
     ['stolen_tv_flat_01'] = {
         label = 'Smart Television',
-        price = 950,
+        price = 3950,
         moneyType = 'cash', -- 'cash' | 'money' | 'black_money'
         tradeItems = {
             ['steel'] = {
@@ -161,7 +161,7 @@ cfg.sell = {
     },
     ['stolen_telescope_01'] = {
         label = 'Astronomy Telescope',
-        price = 600,
+        price = 2600,
         moneyType = 'cash', -- 'cash' | 'money' | 'black_money'
         tradeItems = {
             ['steel'] = {
@@ -172,7 +172,7 @@ cfg.sell = {
     },
     ['stolen_mixer_01'] = {
         label = 'Stand Mixer',
-        price = 400,
+        price = 1400,
         moneyType = 'cash', -- 'cash' | 'money' | 'black_money'
         tradeItems = {
             ['steel'] = {
@@ -183,7 +183,7 @@ cfg.sell = {
     },
     ['stolen_kscales_01'] = {
         label = 'Digital Scales',
-        price = 200,
+        price = 1200,
         moneyType = 'cash', -- 'cash' | 'money' | 'black_money'
         tradeItems = {
             ['steel'] = {
@@ -194,7 +194,7 @@ cfg.sell = {
     },
     ['stolen_printer_01'] = {
         label = 'All-in-One Printer',
-        price = 500,
+        price = 2500,
         moneyType = 'cash', -- 'cash' | 'money' | 'black_money'
         tradeItems = {
             ['steel'] = {
@@ -205,7 +205,7 @@ cfg.sell = {
     },
     ['stolen_monitor_01'] = {
         label = 'LCD Monitor',
-        price = 450,
+        price = 4250,
         moneyType = 'cash', -- 'cash' | 'money' | 'black_money'
         tradeItems = {
             ['steel'] = {
@@ -216,7 +216,7 @@ cfg.sell = {
     },
     ['stolen_mmaudio_01'] = {
         label = 'Audio System',
-        price = 550,
+        price = 1550,
         moneyType = 'cash', -- 'cash' | 'money' | 'black_money'
         tradeItems = {
             ['steel'] = {
@@ -227,7 +227,7 @@ cfg.sell = {
     },
     ['stolen_tapeplayer_01'] = {
         label = 'Radio Cassette Player',
-        price = 150,
+        price = 1150,
         moneyType = 'cash', -- 'cash' | 'money' | 'black_money'
         tradeItems = {
             ['steel'] = {
@@ -238,7 +238,7 @@ cfg.sell = {
     },
     ['stolen_hairdryer_01'] = {
         label = 'Professional Hair Dryer',
-        price = 200,
+        price = 2100,
         moneyType = 'cash', -- 'cash' | 'money' | 'black_money'
         tradeItems = {
             ['steel'] = {
@@ -249,7 +249,7 @@ cfg.sell = {
     },
     ['stolen_coffemac_02'] = {
         label = 'Coffee Maker',
-        price = 300,
+        price = 1300,
         moneyType = 'cash', -- 'cash' | 'money' | 'black_money'
         tradeItems = {
             ['steel'] = {

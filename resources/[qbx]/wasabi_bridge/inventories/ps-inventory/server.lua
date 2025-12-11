@@ -44,3 +44,24 @@ end
 function WSB.inventory.clearInventory(source, identifier, keepItems)
     exports['ps-inventory']:ClearInventory(source, keepItems)
 end
+
+local registeredShops = {}
+AddEventHandler('wasabi_bridge:registerShop', function(data)
+    --[[
+    data = {
+        identifier = 'shop_identifier',
+        name = 'Shop Name',
+        inventory = {
+            { name = 'item_name', price = 100 },
+        }
+    }
+    ]]
+    local invokingResource = GetInvokingResource()
+    if not invokingResource then return end
+    if invokingResource:sub(1, 7) ~= 'wasabi_' then return end
+    registeredShops[data.identifier] = ConvertShopData(data)
+end)
+
+WSB.registerCallback('wasabi_bridge:getShopDetails', function(_source, cb, data)
+    return registeredShops[data.identifier] or false
+end)

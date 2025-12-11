@@ -40,7 +40,7 @@ Config.Models = { [`prop_postbox_01a`] = true }
 
 Config.Station = {
   StartJob = vec4(133.0846, 96.6472, 82.5077, 165.9935),
-  VehicleReturn = vec3(0.0, 0.0, 0.0)
+  VehicleReturn = vec3(113.71, 94.36, 80.79)
 }
 
 
@@ -53,151 +53,138 @@ Config.PackageMissions = {
            vec4(116.5942, 99.3684, 80.9223, 253.9421)
     },
     Missions = {
-  {
-    CustomerLocation = vec4(144.0351, -113.3718, 62.6999, 72.9381),
-    Package = {
-        name = "Mr. Randal",
-        description = "Beskrivelse for Mr. Randals pakke",
-        health = 100
+        {
+            CustomerLocation = vec4(144.1, -113.27, 61.7, 76.3),
+            Package = {
+                name = "Mr. Randal",
+                description = "Description for Mr. Randal's package",
+                health = 100
+            },
+            Rewards = {
+              Salary = { min = 260, max = 875 }, --between 100 and 500
+              Experience = 1
+            }
+        },
+        {
+            CustomerLocation = vec4(-245.38, 156.24, 73.06, 271.47),
+            Package = {
+                name = "Mrs. Smith",
+                description = "Description for Mrs. Smith's package",
+                health = 100
+            },
+          Rewards = {
+            Salary = { min = 240, max = 640 }, --between 100 and 500
+            Experience = 1
+          }
+        },
+        {
+            CustomerLocation = vec4(-263.05, 95.31, 68.31, 275.2),
+            Package = {
+                name = "Ms. Johnson",
+                description = "Description for Ms. Johnson's package",
+                health = 100
+            },
+          Rewards = {
+            Salary = { min = 230, max = 680 }, --between 100 and 500
+            Experience = 1
+          }
+        },
+        {
+            CustomerLocation = vec4(-67.33, 29.25, 71.21, 332.24),
+            Package = {
+                name = "Mrs. Williams",
+                description = "Description for Mrs. Williams's package",
+                health = 100
+            },
+            Rewards = {
+              Salary = { min = 235, max = 800 }, --between 100 and 500
+              Experience = 1
+            }
+        },
+        {
+            CustomerLocation = vec4(349.32, 173.34, 102.09, 217.7),
+            Package = {
+                name = "Miss Thompson",
+                description = "Description for Miss Thompson's package",
+                health = 100
+            },
+          Rewards = {
+            Salary = { min = 250, max = 1050 }, --between 100 and 500
+            Experience = 1
+          }
+        },
+        {
+            CustomerLocation = vec4(318.51, 196.96, 103.32, 104.31),
+            Package = {
+                name = "Mr. Martinez",
+                description = "Description for Mr. Martinez's package",
+                health = 100
+            },
+            Rewards = {
+              Salary = { min = 100, max = 500 }, --between 100 and 500
+              Experience = 1
+            }
+        },
+        {
+            CustomerLocation = vec4(-159.62, 283.76, 92.76, 182.92),
+            Package = {
+                name = "Dr. Jenkins",
+                description = "Description for Dr. Jenkins's package",
+                health = 100
+            },
+          Rewards = {
+            Salary = { min = 510, max = 1200 }, --between 100 and 500
+            Experience = 1
+          }
+        },
+        {
+            CustomerLocation = vec4(-82.44, 146.22, 80.48, 74.34),
+            Package = {
+                name = "Prof. Rodriguez",
+                description = "Description for Prof. Rodriguez's package",
+                health = 100
+            },
+          Rewards = {
+            Salary = { min = 200, max = 870 }, --between 100 and 500
+            Experience = 1
+          } 
+        },
+        {
+            CustomerLocation = vec4(-16.99, 165.9, 94.0, 279.97),
+            Package = {
+                name = "Mr. Wilson",
+                description = "Description for Mr. Wilson's package",
+                health = 100
+            },
+            Rewards = {
+              Salary = { min = 230, max = 980 }, --between 100 and 500
+              Experience = 1
+            }
+        },
+        {
+            CustomerLocation = vec4(193.23, 103.09, 92.55, 161.84),
+            Package = {
+                name = "Mrs. Davis",
+                description = "Description for Mrs. Davis's package",
+                health = 100
+            },
+          Rewards = {
+            Salary = { min = 120, max = 700 }, --between 100 and 500
+            Experience = 1
+          }
+        },
+        {
+            CustomerLocation = vec4(-96.48, 43.6, 70.71, 329.11),
+            Package = {
+                name = "Mr. Taylor",
+                description = "Description for Mr. Taylor's package",
+                health = 100
+            },
+          Rewards = {
+            Salary = { min = 300, max = 1350 }, --between 100 and 500
+            Experience = 1
+          }
+        }
     },
-    Rewards = {
-        Salary = { min = 500, max = 1450 }, -- mellom 200 og 450
-        Experience = 1
-    }
-},
-{
-    CustomerLocation = vec4(-245.8687, 156.3511, 74.0553, 271.4615),
-    Package = {
-        name = "Mrs. Smith",
-        description = "Beskrivelse for Mrs. Smiths pakke",
-        health = 100
-    },
-    Rewards = {
-        Salary = { min = 550, max = 1500 }, -- mellom 250 og 500
-        Experience = 1
-    }
-},
-{
-    CustomerLocation = vec4(-264.1396, 92.0514, 68.2702, 277.5085),
-    Package = {
-        name = "Ms. Johnson",
-        description = "Beskrivelse for Ms. Johnsons pakke",
-        health = 100
-    },
-    Rewards = {
-        Salary = { min = 220, max = 1280 }, -- mellom 220 og 480
-        Experience = 1
-    }
-},
-{
-    CustomerLocation = vec4(-67.7084, 28.5968, 71.2096, 337.2853),
-    Package = {
-        name = "Mrs. Williams",
-        description = "Beskrivelse for Mrs. Williams pakke",
-        health = 100
-    },
-    Rewards = {
-        Salary = { min = 450, max = 1320 }, -- mellom 250 og 520
-        Experience = 1
-    }
-},
-{
-    CustomerLocation = vec4(349.3533, 173.3884, 102.0949, 212.1818),
-    Package = {
-        name = "Miss Thompson",
-        description = "Beskrivelse for Miss Thompsons pakke",
-        health = 100
-    },
-    Rewards = {
-        Salary = { min = 530, max = 1170 }, -- mellom 230 og 470
-        Experience = 1
-    }
-},
-{
-    CustomerLocation = vec4(320.5, 200.1, 104.2, 180.0),
-    Package = {
-        name = "Mr. Martinez",
-        description = "Beskrivelse for Mr. Martinez pakke",
-        health = 100
-    },
-    Rewards = {
-        Salary = { min = 240, max = 900 }, -- mellom 240 og 500
-        Experience = 1
-    }
-},
-{
-    CustomerLocation = vec4(-158.47, 285.43, 93.76, 178.41),
-    Package = {
-        name = "Dr. Jenkins",
-        description = "Beskrivelse for Dr. Jenkins pakke",
-        health = 100
-    },
-    Rewards = {
-        Salary = { min = 420, max = 1060 }, -- mellom 220 og 460
-        Experience = 1
-    }
-},
-{
-    CustomerLocation = vec4(-100.4, 140.9, 81.5, 260.0),
-    Package = {
-        name = "Prof. Rodriguez",
-        description = "Beskrivelse for Prof. Rodriguezs pakke",
-        health = 100
-    },
-    Rewards = {
-        Salary = { min = 360, max = 1140 }, -- mellom 260 og 540
-        Experience = 1
-    }
-},
-{
-    CustomerLocation = vec4(21.13, 174.63, 100.72, 78.84),
-    Package = {
-        name = "Mr. Wilson",
-        description = "Beskrivelse for Mr. Wilsons pakke",
-        health = 100
-    },
-    Rewards = {
-        Salary = { min = 430, max = 780 }, -- mellom 230 og 480
-        Experience = 1
-    }
-},
-{
-    CustomerLocation = vec4(191.17, 84.06, 88.04, 74.0),
-    Package = {
-        name = "Mrs. Davis",
-        description = "Beskrivelse for Mrs. Davis pakke",
-        health = 100
-    },
-    Rewards = {
-        Salary = { min = 310, max = 860 }, -- mellom 210 og 460
-        Experience = 1
-    }
-},
-{
-    CustomerLocation = vec4(-52.86, 79.59, 71.62, 342.14),
-    Package = {
-        name = "Mr. Taylor",
-        description = "Beskrivelse for Mr. Taylors pakke",
-        health = 100
-    },
-    Rewards = {
-        Salary = { min = 340, max = 590 }, -- mellom 240 og 490
-        Experience = 1
-    }
-},
-{
-    CustomerLocation = vec4(-732.92, 593.91, 142.24, 330.18),
-    Package = {
-        name = "Mr. Lenes",
-        description = "Beskrivelse for Oliver Lenes pakke",
-        health = 100
-    },
-    Rewards = {
-        Salary = { min = 280, max = 690 }, -- mellom 240 og 490
-        Experience = 1
-    }
 }
-      },
-    
-    }
     

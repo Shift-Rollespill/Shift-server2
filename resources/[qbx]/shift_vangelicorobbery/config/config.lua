@@ -36,7 +36,7 @@ Config.C4Time = 5000          -- Time in ms to detonate the C4 after placement a
 
 Config.MinimumCops = {        -- Minimum amount of cops required to start the robbery
     jobs = { 'police', },
-    amount = 1,
+    amount = 0,
 }
 
 Config.End = {
@@ -77,8 +77,8 @@ Config.Selling = {
 Config.CopsNotifications = {
     jobs = { 'police', },
     onRobbertyStart = {
-        title = 'Active Robbery',
-        desc = 'Vangelico is being robbed! Hurry!',
+        title = 'Aktivt juvelran',
+        desc = 'Juvel butiken i sentrum er under ran!',
     }
 }
 

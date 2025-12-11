@@ -10,10 +10,10 @@ function utils.notify(message, type)
 end
 
 function utils.thermiteMinigame()
-    local success = exports.bl_ui:MineSweeper(5, {
-        grid = 8,
+    local success = exports.bl_ui:MineSweeper(3, {
+        grid = 4,
         duration = 10000,
-        target = 4,
+        target = 3,
         previewDuration = 1000
     })
 

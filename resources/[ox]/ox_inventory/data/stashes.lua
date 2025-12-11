@@ -236,4 +236,24 @@ return {
 	weight = 500000,
 	groups = {['taco'] = 0}
 },
+
+-- Vanilla Unicorn
+{
+	coords = vec3(127.86, -1281.95, 29.27),
+	target = {
+		loc = vec3(127.86, -1281.95, 29.27),
+		length = 0.8,
+		width = 0.8,
+		heading = 123.4,
+  minZ = 25.32,
+  maxZ = 29.32,
+		label = 'Mat lager'
+	},
+	name = 'Mat lager',
+	label = 'Mat lager',
+	owner = true,
+	slots = 50,
+	weight = 500000,
+	groups = {['vanilla'] = 0},
+},
 }

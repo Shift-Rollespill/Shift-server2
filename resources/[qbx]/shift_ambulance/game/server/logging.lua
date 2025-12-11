@@ -57,7 +57,7 @@ end
 local sendDeathToDiscord = function(victim, cause, killer)
     if not Config.DeathLogs then return end
     if SConfig.deathLogs.webhook == 'CHANGE_ME' or SConfig.deathLogs.webhook == '' then
-        print('Death logs enabled but webhook link is not set in config!')
+        print('[shift_ambulance] - Death logs enabled but webhook link is not set in config!')
         return
     end
     local victimInfo = LogPlayerInfo(victim)
@@ -106,7 +106,7 @@ local sendReviveToDiscord = function(source, target)
     if not Config.ReviveLogs then return end
     if not source or source == 0 then return end
     if SConfig.reviveLogs.webhook == 'CHANGE_ME' or SConfig.reviveLogs.webhook == '' then
-        print('Revive logs enabled but webhook link is not set in config!')
+        print('[shift_ambulance] - Revive logs enabled but webhook link is not set in config!')
         return
     end
 
@@ -154,7 +154,7 @@ end
 local function sendCombatLogToDiscord(player)
     if not Config.CombatLogs then return end
     if SConfig.combatLogs.webhook == 'CHANGE_ME' or SConfig.combatLogs.webhook == '' then
-        print('Combat logs enabled but webhook link is not set in config!')
+        print('[shift_ambulance] - Combat logs enabled but webhook link is not set in config!')
         return
     end
 

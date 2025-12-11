@@ -12,17 +12,17 @@ config = {
     -- List of applications that will be displayed in the tablet.
     -- Keep in mind applications can also be dynamically added into here from other scripts using exports['rahe-tablet']:addApplication(data).
     applications = {
-        --{
-            --id = 'application_id'
-            --label = 'Application',
-            --icon = 'application.png',
-            --requireInstall = false,
-            --open = {
-                --type = 'event',
-                --value = 'eventToOpenApp'
-                --data = {}
-            --}
-        --}
+        -- {
+        --     id = 'application_id'
+        --     label = 'Application',
+        --     icon = 'application.png',
+        --     requireInstall = true,
+        --     open = {
+        --         type = 'event',
+        --         value = 'eventToOpenApp'
+        --         data = {}
+        --     }
+        -- }
     },
 
     -- When the player has never enabled/disabled any of his settings, he will use the following settings.

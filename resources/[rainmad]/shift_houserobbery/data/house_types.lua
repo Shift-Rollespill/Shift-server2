@@ -64,7 +64,7 @@ cfg.houseTypes = {
             },
         },
         resident = {
-            chance = 100,
+            chance = 70,
             model = `a_m_y_sunbathe_01`,
             coord = vec4(262.37, -1004.11, -98.26, 179.53),
             anim = {
@@ -144,7 +144,7 @@ cfg.houseTypes = {
             },
         },
         resident = {
-            chance = 100,
+            chance = 80,
             model = `a_m_y_sunbathe_01`,
             coord = vec4(349.36, -996.12, -98.54, 266.78),
             anim = {

@@ -468,6 +468,17 @@ Config.Blips = {
         offset = false,
         flash = false
     },
+        ['warehouse'] = {
+        radius = 0,
+        sprite = 473,
+        color = 1,
+        scale = 0.6,
+        length = 2,
+        sound = 'Lose_1st',
+        sound2 = 'GTAO_FM_Events_Soundset',
+        offset = false,
+        flash = false
+    },
 }
 
 Config.Colors = {

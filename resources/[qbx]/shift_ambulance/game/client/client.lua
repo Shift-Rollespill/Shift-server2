@@ -1456,7 +1456,33 @@ CreateThread(function()
         end
         if v.MedicalSupplies.Enabled then
 
-            if v.MedicalSupplies.Target and v.MedicalSupplies.Target.enabled then
+            if v.MedicalSupplies.Coords and Config.targetSystem then
+
+                if v.MedicalSupplies.Ped then
+                    createPersistentPed(v.MedicalSupplies.Ped, v.MedicalSupplies.Coords, v.MedicalSupplies.Heading)
+                end
+            
+                wsb.target.boxZone(k .. '_medsup_' .. '1', v.MedicalSupplies.Coords, 1.0, 1.0, {
+                    heading = v.MedicalSupplies.Heading,
+                    minZ = v.MedicalSupplies.Coords.z - 1.5,
+                    maxZ = v.MedicalSupplies.Coords.z + 1.5,
+                    job = Config.ambulanceJob or JobArrayToTarget(),
+                    distance = 1.5,
+                    options = {
+                        {
+                            name = k .. '_medsup_' .. '1',
+                            type = 'client',
+                            job = Config.ambulanceJob or JobArrayToTarget(),
+                            groups = Config.ambulanceJob or JobArrayToTarget(),
+                            distance = 1.5,
+                            event = 'shift_ambulance:medicalSuppliesMenu',
+                            icon = 'fa-solid fa-suitcase-medical',
+                            label = Strings.request_supplies_target,
+                            hospital = k
+                        }
+                    }
+                })
+            elseif v.MedicalSupplies.Target and v.MedicalSupplies.Target.enabled then
                 local locationsArray = normalizeTargetLocations(v.MedicalSupplies.Target, nil, v.MedicalSupplies.Ped or false)
                 local function createMedicalSuppliesTarget(i, location)
                     local jobRestriction = location.jobLock or Config.ambulanceJob or JobArrayToTarget()
@@ -2034,6 +2060,7 @@ AddEventHandler('shift_ambulance:attemptCheckin', function(data)
     if hospital.CheckIn.DisableHospitalBeds then cooldown = hospital.CheckIn.Duration + 1000 end
     if GetGameTimer() - checkInTimer > cooldown then
         checkInTimer = GetGameTimer()
+
         TriggerServerEvent('shift_ambulance:tryRevive', data.hospital, data.coordsId or nil)
     else
         TriggerEvent('wasabi_bridge:notify', Strings.checkin_cooldown, Strings.checkin_cooldown_desc, 'error')

@@ -44,10 +44,10 @@ local function addPawnShop(id, shopConfig)
         debug = shopConfig.debugPoly,
         options = {
             {
-                name = 'PawnShop' .. id,
+                name = 'Pantelåneren',
                 event = 'qb-pawnshop:client:openMenu',
                 icon = 'fas fa-ring',
-                label = 'PawnShop ' .. id,
+                label = 'Pantelåneren',
                 distance = shopConfig.distance
             }
         }

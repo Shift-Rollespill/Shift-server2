@@ -1975,15 +1975,6 @@ return {
     weight = 100,
 },
 
-['gatecrack'] = {
-    label = 'Portåpner',
-    weight = 1000,
-},
-
-['cryptostick'] = {
-    label = 'Krypto-stick',
-    weight = 100,
-},
 
 ['trojan_usb'] = {
     label = 'Trojan USB',
@@ -5461,7 +5452,6 @@ drillbit = { label = "Borspiss", weight = 10, stack = true, close = false, descr
 goldpan = { label = "Gullvaskepanne", weight = 10, stack = true, close = false, description = "Ikke bekymre deg, du finner gull til slutt!",
     client = { image = "goldpan.png", }
 },
-
 -- Rahe boosting
 ['boostingtablet'] = {
     label = 'Boosting‑nettbrett',
@@ -5487,5 +5477,133 @@ goldpan = { label = "Gullvaskepanne", weight = 10, stack = true, close = false, 
         export = 'rahe-boosting.gpshackingdevice',
     }
 },
+
+-- Rahe racing
+['racingtablet'] = {
+    label = 'Racing tablet',
+    weight = 500,
+    description = 'Seems like something to do with cars.',
+    stack = false,
+    client = {
+        export = 'rahe-racing.racingtablet',
+    }
+},
+
+-- Rahe tablet
+['app_tablet'] = {
+    label = 'Tablet',
+    weight = 0,
+    description = '',
+    stack = false,
+    client = {
+        export = 'rahe-tablet.tablet'
+    }
+},
+
+-- USB sticks
+['usb_racing'] = {
+    label = 'Racing Pinne',
+    weight = 1,
+    stack = true,
+    close = true,
+    description = 'USB for å installere racing appen på tableten din.',
+    client = {
+        export = 'rahe-tablet.usb_install'
+    }
+},
+['usb_boosting'] = {
+    label = 'Boosting Pinne',
+    weight = 1,
+    stack = true,
+    close = true,
+    description = 'USB for å installere boosting appen på tableten din.',
+    client = {
+        export = 'rahe-tablet.usb_install'
+    }
+},
+
+-- Salg
+['battery_9v'] = {
+    label = 'battery 9v',
+    weight = 1,
+    stack = true,
+    close = true,
+},
+
+['drone'] = {
+    label = 'drone',
+    weight = 1,
+    stack = true,
+    close = true,
+},
+
+['datadrive'] = {
+    label = 'datadrive',
+    weight = 1,
+    stack = true,
+    close = true,
+    description = 'datadrive'
+},
+
+['cryptostick'] = {
+    label = 'cryptostick',
+    weight = 1,
+    stack = true,
+    close = true,
+    description = 'cryptostick'
+},
+
+['laptop5'] = {
+    label = 'laptop',
+    weight = 1,
+    stack = true,
+    close = true,
+    description = 'laptop'
+},
+
+['vrheadset'] = {
+    label = 'vrheadset',
+    weight = 1,
+    stack = true,
+    close = true,
+    description = 'vrheadset'
+},
+
+['antiquecoin'] = {
+    label = 'antiquecoin',
+    weight = 1,
+    stack = true,
+    close = true,
+    description = 'antiquecoin'
+},
+
+['condon'] = {
+    label = 'condon',
+    weight = 1,
+    stack = true,
+    close = true,
+    description = 'condon'
+},
+
+['goldchain2'] = {
+    label = 'goldchain2',
+    weight = 1,
+    stack = true,
+    close = true,
+    description = 'goldchain2'
+},
+
+-- Teddy
+['teddy'] = {
+    label = 'teddy',
+    weight = 1,
+    stack = true,
+    close = true,
+    description = 'teddy'
+},
+
+
+
+
 
 }

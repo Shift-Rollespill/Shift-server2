@@ -4,48 +4,48 @@ local config = require 'config.client'
 ------- Events --------
 -----------------------
 
-if config.vehicleSeats then
-    lib.onCache('vehicle', function(vehicle)
-        if vehicle then
-            setupVehicleMenu(true)
-            local vehicleSeats = {}
-            local veh = vehicle
-            local amountOfSeats = GetVehicleModelNumberOfSeats(GetEntityModel(veh))
+-- if config.vehicleSeats then
+--     lib.onCache('vehicle', function(vehicle)
+--         if vehicle then
+--             setupVehicleMenu(true)
+--             local vehicleSeats = {}
+--             local veh = vehicle
+--             local amountOfSeats = GetVehicleModelNumberOfSeats(GetEntityModel(veh))
 
-            local seatTable = {
-                [1] = locale('options.driver_seat'),
-                [2] = locale('options.passenger_seat'),
-                [3] = locale('options.rear_left_seat'),
-                [4] = locale('options.rear_right_seat')
-            }
+--             local seatTable = {
+--                 [1] = locale('options.driver_seat'),
+--                 [2] = locale('options.passenger_seat'),
+--                 [3] = locale('options.rear_left_seat'),
+--                 [4] = locale('options.rear_right_seat')
+--             }
 
-            for i = 1, amountOfSeats do
-                vehicleSeats[#vehicleSeats + 1] = {
-                    id = 'vehicleSeat' .. i,
-                    label = seatTable[i] or locale('options.other_seats'),
-                    icon = 'caret-up',
-                    onSelect = function()
-                        if cache.vehicle then
-                            TriggerEvent('radialmenu:client:ChangeSeat', i,
-                                seatTable[i] or locale('options.other_seats'))
-                        else
-                            exports.qbx_core:Notify(locale('error.not_in_vehicle'), 'error')
-                        end
-                        lib.hideRadial()
-                    end
-                }
-            end
+            -- for i = 1, amountOfSeats do
+            --     vehicleSeats[#vehicleSeats + 1] = {
+            --         id = 'vehicleSeat' .. i,
+            --         label = seatTable[i] or locale('options.other_seats'),
+            --         icon = 'caret-up',
+            --         onSelect = function()
+            --             if cache.vehicle then
+            --                 TriggerEvent('radialmenu:client:ChangeSeat', i,
+            --                     seatTable[i] or locale('options.other_seats'))
+            --             else
+            --                 exports.qbx_core:Notify(locale('error.not_in_vehicle'), 'error')
+            --             end
+            --             lib.hideRadial()
+            --         end
+            --     }
+            -- end
 
-            lib.registerRadial({
-                id = 'vehicleSeatsMenu',
-                items = vehicleSeats
-            })
-        else
-            setupVehicleMenu(false)
-        end
-    end)
+        --     lib.registerRadial({
+        --         id = 'vehicleSeatsMenu',
+        --         items = vehicleSeats
+        --     })
+        -- else
+            -- setupVehicleMenu(false)
+--         end
+--     end)
 
-end
+-- end
 
 -----------------------
 ------ Functions ------
@@ -119,9 +119,10 @@ function setupVehicleMenu(seat)
         end
     }}
 
-    vehicleItems[#vehicleItems + 1] = convert(config.vehicleDoors)
+    -- vehicleItems[#vehicleItems + 1] = convert(config.vehicleDoors)
 
-    vehicleItems[#vehicleItems + 1] = convert(config.vehicleWindows)
+    -- vehicleItems[#vehicleItems + 1] = convert(config.vehicleWindows)
+    vehicleItems[#vehicleItems + 1] = convert(config.vehMenu)
 
     if config.enableExtraMenu then
         vehicleItems[#vehicleItems + 1] = convert(config.vehicleExtras)

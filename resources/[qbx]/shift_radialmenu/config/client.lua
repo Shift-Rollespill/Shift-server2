@@ -303,98 +303,105 @@ return {
 
     gangItems = {},
 
-    vehicleDoors = {
-        id = 'vehicleDoors',
-        icon = 'car-side',
-        label = 'Kjøretøy Dører',
-        items = {
-            {
-                id = 'door0',
-                icon = 'car-side',
-                label = 'Fører Dør',
-                event = 'qb-radialmenu:client:openDoor',
-                args = 0,
-            },
-            {
-                id = 'door1',
-                icon = 'car-side',
-                label = 'Passasjer Dør',
-                event = 'qb-radialmenu:client:openDoor',
-                args = 1,
-            },
-            {
-                id = 'door2',
-                icon = 'car-side',
-                label = 'Venstre bakdør',
-                event = 'qb-radialmenu:client:openDoor',
-                args = 2,
-            },
-            {
-                id = 'door3',
-                icon = 'car-side',
-                label = 'Høyre bakdør',
-                event = 'qb-radialmenu:client:openDoor',
-                args = 3,
-            },
-            {
-                id = 'door4',
-                icon = 'car-side',
-                label = 'Panser',
-                event = 'qb-radialmenu:client:openDoor',
-                args = 4,
-            },
-            {
-                id = 'door5',
-                icon = 'car-side',
-                label = 'Bagasjerom',
-                event = 'qb-radialmenu:client:openDoor',
-                args = 5,
-            },
-        },
+    -- vehicleDoors = {
+    --     id = 'vehicleDoors',
+    --     icon = 'car-side',
+    --     label = 'Kjøretøy Dører',
+    --     items = {
+    --         {
+    --             id = 'door0',
+    --             icon = 'car-side',
+    --             label = 'Fører Dør',
+    --             event = 'qb-radialmenu:client:openDoor',
+    --             args = 0,
+    --         },
+    --         {
+    --             id = 'door1',
+    --             icon = 'car-side',
+    --             label = 'Passasjer Dør',
+    --             event = 'qb-radialmenu:client:openDoor',
+    --             args = 1,
+    --         },
+    --         {
+    --             id = 'door2',
+    --             icon = 'car-side',
+    --             label = 'Venstre bakdør',
+    --             event = 'qb-radialmenu:client:openDoor',
+    --             args = 2,
+    --         },
+    --         {
+    --             id = 'door3',
+    --             icon = 'car-side',
+    --             label = 'Høyre bakdør',
+    --             event = 'qb-radialmenu:client:openDoor',
+    --             args = 3,
+    --         },
+    --         {
+    --             id = 'door4',
+    --             icon = 'car-side',
+    --             label = 'Panser',
+    --             event = 'qb-radialmenu:client:openDoor',
+    --             args = 4,
+    --         },
+    --         {
+    --             id = 'door5',
+    --             icon = 'car-side',
+    --             label = 'Bagasjerom',
+    --             event = 'qb-radialmenu:client:openDoor',
+    --             args = 5,
+    --         },
+    --     },
+    -- },
+
+    -- vehicleWindows = {
+    --     id = 'vehicleWindows',
+    --     icon = 'car-side',
+    --     label = 'Kjøretøy Vinduer',
+    --     items = {
+    --         {
+    --             id = 'window0',
+    --             icon = 'car-side',
+    --             label = 'Fører vindu',
+    --             event = 'qbx_radialmenu:client:toggleWindows',
+    --             args = 0,
+    --         },
+    --         {
+    --             id = 'window1',
+    --             icon = 'car-side',
+    --             label = 'Passasjer vindu',
+    --             event = 'qbx_radialmenu:client:toggleWindows',
+    --             args = 1,
+    --         },
+    --         {
+    --             id = 'window2',
+    --             icon = 'car-side',
+    --             label = 'Ventre bakvindu',
+    --             event = 'qbx_radialmenu:client:toggleWindows',
+    --             args = 2,
+    --         },
+    --         {
+    --             id = 'window3',
+    --             icon = 'car-side',
+    --             label = 'Høyre bakvindu',
+    --             event = 'qbx_radialmenu:client:toggleWindows',
+    --             args = 3,
+    --         },
+    --     },
+    -- },
+
+    vehMenu = {
+        id = 'vehMenu',
+        icon = 'car',
+        label = 'Kjøretøy Meny',
+        event = 'vehcontrol:openExternal',
     },
 
-    vehicleWindows = {
-        id = 'vehicleWindows',
-        icon = 'car-side',
-        label = 'Kjøretøy Vinduer',
-        items = {
-            {
-                id = 'window0',
-                icon = 'car-side',
-                label = 'Fører vindu',
-                event = 'qbx_radialmenu:client:toggleWindows',
-                args = 0,
-            },
-            {
-                id = 'window1',
-                icon = 'car-side',
-                label = 'Passasjer vindu',
-                event = 'qbx_radialmenu:client:toggleWindows',
-                args = 1,
-            },
-            {
-                id = 'window2',
-                icon = 'car-side',
-                label = 'Ventre bakvindu',
-                event = 'qbx_radialmenu:client:toggleWindows',
-                args = 2,
-            },
-            {
-                id = 'window3',
-                icon = 'car-side',
-                label = 'Høyre bakvindu',
-                event = 'qbx_radialmenu:client:toggleWindows',
-                args = 3,
-            },
-        },
-    },
-
-    vehicleSeats = {
-        id = 'vehicleSeats',
-        icon = 'chair',
-        label = 'Kjøretøy Seter',
-        menu = 'vehicleSeatsMenu'
-    },
+    -- vehicleSeats = {
+    --     id = 'vehicleSeats',
+    --     icon = 'chair',
+    --     label = 'Kjøretøy Seter',
+    --     menu = 'vehicleSeatsMenu'
+    -- },
 
     vehicleExtras = {
         id = 'vehicleExtras',

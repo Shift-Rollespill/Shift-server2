@@ -30,7 +30,9 @@ function ChargePlayer(src, account, cost, PayHospital)
         wsb.removeMoney(src, account, newCost)
         if PayHospital then
             local management = Config.OldQBManagement and 'qb-management' or 'qb-banking'
-            exports[management]:AddMoney(PayHospital, newCost)
+            if PayHospital and type(PayHospital) == "string" then
+    exports['tgg-banking']:AddSocietyMoney(PayHospital, newCost)
+end
         end
         return true --Force revive_patient
     elseif funds < newCost then
@@ -41,7 +43,9 @@ function ChargePlayer(src, account, cost, PayHospital)
         if PayHospital then
             if wsb.framework == 'qb' then
                 local management = Config.OldQBManagement and 'qb-management' or 'qb-banking'
-                exports[management]:AddMoney(PayHospital, newCost)
+                if PayHospital and type(PayHospital) == "string" then
+    exports['tgg-banking']:AddSocietyMoney(PayHospital, newCost)
+end
             else --wsb.framework == 'esx'
                 TriggerEvent('esx_addonaccount:getSharedAccount', PayHospital, function(account)
                     if account then

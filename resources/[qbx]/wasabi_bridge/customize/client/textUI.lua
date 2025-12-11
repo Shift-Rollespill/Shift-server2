@@ -2,6 +2,11 @@
 --------------- https://discord.gg/wasabiscripts  -------------
 ---------------------------------------------------------------
 
+-- Checking for if Complete UI Kit is running
+-- Get it here: https://wasabiscripts.com/product/7037645
+local wasabi_uikit, uikitFound = GetResourceState('wasabi_uikit'), false
+if wasabi_uikit == 'started' or wasabi_uikit == 'starting' then uikitFound = true end
+
 -- Customize this to customize text UI accross all Wasabi Scripts
 
 -- Text UI
@@ -21,9 +26,21 @@ function WSB.showTextUI(msg, options)
     -- }
 
     -- Remove under this to use your own text UI --
-    textUI = msg
+
     -- Remove above this if you are using your own menu system / want to use ox_lib
 
+    --[[ Remove this line if you are using lation_ui: https://lationscripts.com/product/modern-ui
+    local lation_ui = GetResourceState('lation_ui')
+    if lation_ui ~= 'started' and lation_ui ~= 'starting' then
+        print('^0[^3WARNING^0] ^1lation_ui^0 is not running, please ensure it is started before using ^wsb.showTextUI or use default!^0')
+        return
+    end
+    exports.lation_ui:showText({description = msg})
+    textUI = msg
+    ]] -- Remove this line if you are using lation_ui
+
+
+    
     local oxLib = GetResourceState('ox_lib')
     if oxLib ~= 'started' and oxLib ~= 'starting' then
         print(
@@ -32,14 +49,26 @@ function WSB.showTextUI(msg, options)
     end
     exports.ox_lib:showTextUI(msg)
     textUI = msg
+    
 end
 
 -- Hide text UI
 function WSB.hideTextUI()
     -- Remove under this to use your own text UI --
-    textUI = false
+
     -- Remove above this if you are using your own menu system / want to use ox_lib
 
+    --[[ Remove this line if you are using lation_ui: https://lationscripts.com/product/modern-ui
+    local lation_ui = GetResourceState('lation_ui')
+    if lation_ui ~= 'started' and lation_ui ~= 'starting' then
+        print('^0[^3WARNING^0] ^1lation_ui^0 is not running, please ensure it is started before using ^wsb.hideTextUI or use default!^0')
+        return
+    end
+    exports.lation_ui:hideText()
+    textUI = false
+    ]] -- Remove this line if you are using lation_ui
+
+    
     local oxLib = GetResourceState('ox_lib')
     if oxLib ~= 'started' and oxLib ~= 'starting' then
         print(
@@ -48,6 +77,7 @@ function WSB.hideTextUI()
     end
     exports.ox_lib:hideTextUI()
     textUI = false
+    
 end
 
 -- Checking for text UI

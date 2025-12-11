@@ -806,3 +806,23 @@ local function mrpdmessage()
     TriggerServerEvent('ps-dispatch:server:notify', dispatchData)
 end
 exports('mrpdmessage', mrpdmessage)
+
+local function warehouse()
+    local coords = GetEntityCoords(cache.ped)
+
+    local dispatchData = {
+        message = "Varehus ran pågår",
+        codeName = 'warehouse',
+        code = '3',
+        icon = 'fa-solid fa-building-shield',
+        priority = 2,
+        coords = coords,
+        gender = GetPlayerGender(),
+        street = GetStreetAndZone(coords),
+        alertTime = nil,
+        jobs = { 'leo'}
+    }
+
+    TriggerServerEvent('ps-dispatch:server:notify', dispatchData)
+end
+exports('warehouse', warehouse)

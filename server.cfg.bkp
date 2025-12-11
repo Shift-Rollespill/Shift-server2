@@ -10,8 +10,8 @@ sv_scriptHookAllowed 1
 setr cl_customCrosshair false
 ## You MAY edit the following:
 sv_licenseKey "cfxk_1g9lHF4EVciQ6Nk7Bq7ys_2UmTox"
-sv_hostname "SHIFT ROLLESPILL"
-sets sv_projectName "SHIFT ROLLESPILL"
+sv_hostname "Shift Rollespill"
+sets sv_projectName "Shift Rollespill"
 sets sv_projectDesc "En ny server som vil blåse alle av banen!"
 sets locale "nb-NO" # replace with your language and location code, like en-US, pt-BR, etc
 load_server_icon myLogo.png
@@ -135,6 +135,7 @@ ensure [0r]
 start xsound
 start 0r-hud-v3
 
+ensure vertex-hub
 ensure ox_compat
 
 ## Permissions ##
@@ -144,6 +145,7 @@ add_principal identifier.fivem:9032474 group.admin #Jonas
 add_principal identifier.discord:784510705889181718 group.admin #Jonas
 add_principal identifier.discord:535460229236654081 group.admin #olive
 add_principal identifier.fivem:16559519 group.admin #olive
+add_principal identifier.discord:870946492523880450 group.admin #Finnair
 
 add_ace resource.rcore_whiteboard command.add_ace allow
 add_ace resource.rcore_whiteboard command.add_principal allow

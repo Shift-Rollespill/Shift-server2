@@ -1,5 +1,3 @@
-
-
 -----------------For support, scripts, and more----------------
 --------------- https://discord.gg/wasabiscripts  -------------
 ---------------------------------------------------------------
@@ -11,7 +9,7 @@ lua54 'yes'
 
 description 'Wasabi ESX/QBCore Advanced Ambulance Job'
 author 'wasabirobby'
-version '1.12.2'
+version '1.14.2'
 
 ui_page 'nui/index.html'
 files { 'nui/*', 'nui/**/*' }
@@ -28,8 +26,11 @@ provides { 'esx_ambulancejob', 'qb-ambulancejob' }
 
 escrow_ignore {
   'game/**/*.lua',
-  'game/configuration/locales/*.lua',
-  'game/data.lua'
+  'game/configuration/locales/*.lua'
 }
+
+
+
+
 
 dependency '/assetpacks'

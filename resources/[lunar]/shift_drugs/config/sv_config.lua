@@ -8,7 +8,7 @@ Config.Target = 'ox_target' --['ox_target'/'qtarget'/'qb-target'/false]
 Config.Weed = {
 	IllegalSeller = {
 		Label = 'Illegal Seller',
-		Coords = vector4(385.94, 419.41, 144.26, 86.74),
+		Coords = vec4(-544.98, 694.68, 146.07, 299.0),
 		Blip = false,
 		Ped = `s_m_y_dealer_01`,
 		Items = {
@@ -28,8 +28,8 @@ Config.Weed = {
 	 	-- },
 	 	Ped = `s_m_m_gardener_01`,
 	 	Items = {
-	 		{ name = 'water_can', price = 10, account = 'money', icon = 'droplet' },
-	 		{ name = 'fertilizer', price = 10, account = 'money', icon = 'mound' },
+	 		{ name = 'water_can', price = 100, account = 'money', icon = 'droplet' },
+	 		{ name = 'fertilizer', price = 100, account = 'money', icon = 'mound' },
 	 		{ name = 'trowel', price = 500, account = 'money', icon = 'trowel' }
 	 	}
 	 },
@@ -104,7 +104,7 @@ Config.Cocaine = {
 	Spawning = {
 		Locations = {
 			{
-				Coords = vector3(1570.2491, 2139.9065, 80.0015),
+				Coords = vec3(3679.24, 4946.35, 17.81),
 				Radius = 20.0
 			}
 		},
@@ -116,8 +116,8 @@ Config.Cocaine = {
 		HarvestDuration = 10000
 	},
 	Teleport = {
-		Enter = { coords = vector4(2545.3186, 2592.0464, 37.9575, 113.3682), target = vector3(2545.5535, 2592.0950, 38.1316) },
-		Exit = { coords = vector4(1088.6548, -3188.1760, -38.9935, 180.0), target = vector3(1088.7278, -3186.9387, -38.7989) }
+		Enter = { coords = vec4(2389.19, 3341.65, 47.94, 43.99), target = vec3(2389.11, 3342.05, 47.95) },
+		Exit = { coords = vector4(1088.6548, -3188.1760, -38.9935, 180.0), target = vec3(1088.63, -3187.09, -38.84) }
 	},
 	Processing = {
 		{
@@ -133,7 +133,7 @@ Config.Cocaine = {
 				Name = 'coke_cut_coccutter'
 			},
 			RequiredItems = {
-				{ name = 'coke_leaf', count = 1 }
+				{ name = 'coke_leaf', count = 2 }
 			},
 			GiveItems = {
 				{ name = 'coke', min = 1, max = 5 }
@@ -148,10 +148,10 @@ Config.Cocaine = {
 		},
 		{
 			Radius = 1.5,
-			Prompt = 'Pakker cocaine',
+			Prompt = 'Pakker kokain',
 			Icon = 'hand',
 			Progress = {
-				Message = 'Pakker cocaine...',
+				Message = 'Pakker kokain...',
 				Duration = 12500
 			},
 			Animation = {
@@ -164,7 +164,7 @@ Config.Cocaine = {
 			GiveItems = {
 				{ name = 'coke_bag', count = 1 }
 			},
-			ErrorMessage = 'Du trenger 10 gram av cocaine.',
+			ErrorMessage = 'Du trenger 10 gram av kokain.',
 			ForceVisible = false, -- Force visible when outside of the lab
 			Locations = {
 				vector3(1100.3899, -3199.4888, -39.1922),
@@ -175,7 +175,7 @@ Config.Cocaine = {
 
 Config.Meth = {
 	Teleport = {
-		Enter = { coords = vector4(905.7838, 3586.1545, 33.5459, 357.8882), target = vector3(905.7555, 3585.8103, 33.6322) },
+		Enter = { coords = vec4(192.09, -2226.59, 6.98, 272.93), target = vec3(192.09, -2226.59, 6.98) },
 		Exit = { coords = vector4(997.6501, -3200.7190, -36.3937, 275.0), target = vector3(996.4160, -3200.6804, -36.1011) }
 	},
 	Processing = {
@@ -414,14 +414,14 @@ Config.DoorSales = {
 --You can add your own effects here
 Config.UsableDrugs = {
 	['weed_joint'] = {
-		Progress = 'Røyker joint...',
+		Progress = 'Røyker en joint...',
 		Animation = { --ox_lib progress animation table
 			scenario = 'WORLD_HUMAN_SMOKING'
 		},
 		Duration = 60000 --Effect duration
 	},
 	['meth_bag'] = {
-		Progress = 'Røyker joint...',
+		Progress = 'Røyker en pose meth...',
 		Animation = { --ox_lib progress animation table
 			scenario = 'WORLD_HUMAN_SMOKING_POT'
 		},

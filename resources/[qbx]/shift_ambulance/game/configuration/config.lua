@@ -29,13 +29,13 @@ Config.CheckForUpdates = true -- Check for updates? Who would not want to know u
 -- 'cs' (Czech)
 -- If you would like us to add a language, join our discord and create a ticket!
 -- All locale strings can be found in /game/configuration/locales/
-Config.Language = 'en'
+Config.Language = 'no'
 Config.UIColor = '#2C9FE7' -- Can be 'red', 'blue', or a hex '#FF0000'
 -- Config.DeathScreenEffects = true -- OBSOLETE RIGHT NOW
 
 -- Which style do you want to use for death UI?(Current options: 1, 2, 3, 4, 5)
 -- Check docs for examples of all types! https://docs.wasabiscripts.com
-Config.DeathScreenType = 3
+Config.DeathScreenType = 5
 -- If you want to use the previous death screen(Draw text, not recommended) see docs
 
 Config.ShowEMSCountOnDeath = true -- Show active ambulance count in death UI? (Gives count in death screen of all jobs active from Config.ambulanceJobs)
@@ -74,14 +74,14 @@ Config.OccupyingStretcherOffSet = { -- Offset for occupying stretcher
 
 
 Config.BagProp = `xm_prop_x17_bag_med_01a`
-Config.UseRadialMenu = fatruelse             -- Enable use of radial menu built in to ox_lib? (REQUIRES OX_LIB 3.0 OR HIGHER - Editable)
+Config.UseRadialMenu = true             -- Enable use of radial menu built in to ox_lib? (REQUIRES OX_LIB 3.0 OR HIGHER - Editable)
 Config.EnableAnimReset = false           -- If your death animation does not run correctly, then enable this
 Config.MobileMenu = {                    -- Enabling this will use menu rather than context menu!
     enabled = true,                     -- Use a mobile menu rather than context? (Use arrow keys to navigate menu rather than mouse)
     position =
     'bottom-right'                       -- Choose where menu is positioned. Options : 'top-left' or 'top-right' or 'bottom-left' or 'bottom-right'
 }
-Config.ProgressCircle = falce             -- Set to false to use a progress bar, set to true for progress circle(For checking in, diagnosing, etc)
+Config.ProgressCircle = false             -- Set to false to use a progress bar, set to true for progress circle(For checking in, diagnosing, etc)
 Config.ProgressCircleLocation = 'bottom' -- Where you want the progress circle located (if enabled)
 -- Choices: 'bottom' and 'middle'
 
@@ -148,7 +148,6 @@ Config.GPSBlips = { -- Requires wasabi_gps, get it free here: https://wasabiscri
             -- item = 'gps', -- optional item required to use gps
             subscribers = { --- who can see these blips?
                 'ambulance',
-                'police',
                 -- 'fire'
             },
             blipSettings = { --- what does the blip look like?
@@ -186,7 +185,7 @@ Config.DeathAnimation = {
 
 -- Knockout Feature (If you want players to be knocked out)
 Config.KnockoutFeature = {
-    enabled = false,           -- Enable knockout features? (player's can knock eachother out using fist fighting)
+    enabled = true,           -- Enable knockout features? (player's can knock eachother out using fist fighting)
     regainHealth = 20,      -- Amount of health to regain while knocked out (Set to false to disable)
     healthForKnockout = 150,   -- At what HP will player knockout from fist fighting
     fistDamageModifier = 0.25, -- How much damage will fist cause? (1.0 is default, 0.5 is half as strong, etc) Set to false to disable
@@ -225,7 +224,7 @@ Config.InjuryNotification = true                 -- Enable injury notification?
 Config.InjuryNotificationFrequency = 1 * minutes -- How often to notify player of injury
 Config.BlackoutEffect = false                    -- Enable blackout, Ragdoll caused by live injury
 
-Config.DisableNoJumpInjury = false               -- Disable when being injured that you cant job on occasion
+Config.DisableNoJumpInjury = true               -- Disable when being injured that you cant job on occasion
 Config.EnablePainPills = true                    -- Enable pain pills? Used to aliviate injurys temporarily
 
 Config.PainPills = {                             -- Add more as you please. The level field simulates the severity of the narcodic; exceed 10 and it could be deadly
@@ -295,7 +294,7 @@ Config.NassPaintball = {
     --   If you use Nass Paintball:   --
     --    https://store.nass.dev/     --
     ------------------------------------
-    autoDetect = true -- Auto detect if player is in paintball area and disable injury/death system
+    autoDetect = false -- Auto detect if player is in paintball area and disable injury/death system
 }
 
 Config.NassFighting = {
@@ -303,7 +302,7 @@ Config.NassFighting = {
     --   If you use Nass Fighting:   --
     --    https://store.nass.dev/     --
     ------------------------------------
-    autoDetect = true -- Auto detect if player is using fighting system and disable knockout loop
+    autoDetect = false -- Auto detect if player is using fighting system and disable knockout loop
 }
 
 Config.mInsurance = {
@@ -331,7 +330,7 @@ Config.ChargeForRevive = {
     enabled = false,                -- Charge players to revive after the timer expires when they hold E to revive?
     cost = 500,                     -- Cost to revive if enabled
     payAccount = 'bank',            -- Account to pay from
-    allowNegativeBalance = false    -- QB ONLY: Allow negative balance if player does not have enough money?
+    allowNegativeBalance = true    -- QB ONLY: Allow negative balance if player does not have enough money?
 }
 
 Config.removeItemsOnDeath = false -- Must have supported inventory or add function to sv_customize.lua OR add inventory to wasabi_bridge.
@@ -445,7 +444,7 @@ Config.StandaloneCheckIns = {
         HotKey = 38,                                  -- Default: 38 (E) (If target below is not enabled)
         Target = {
             enabled = true,                           -- Enable Target? (Can be customized in wasabi_bridge/customize/cl_customize.lua the target system)
-            label = 'Sjekk inn',
+            label = 'Check In',
             coords = vec3(1729.03, 2563.33, 45.56),
             heading = 63.26,
             distance = 5.0,
@@ -468,8 +467,8 @@ Config.StandaloneCheckIns = {
 Config.Locations = {
     Pillbox = {
         RespawnPoint = { -- When player dies and bleeds out; they will revive at nearest hospital; Define the coords of this hospital here.
-            coords = vec3(317.8, -585.14, 44.2),
-            heading = 332.22,
+            coords = vec3(-348.13, -603.96, 38.19),
+            heading = 34.0,
             -- Even if you have useCheckInInstead to true, you must still define these coords for finding closest hospital
             -- If you want to use check-in instead of respawning at this location(Otherwise will just spawn at the coords above)
             useCheckInInstead = true
@@ -477,15 +476,15 @@ Config.Locations = {
 
         Blip = {
             Enabled = true,
-            Coords = vec3(324.15, -583.14, 44.20),
+            Coords = vec3(-326.29, -587.63, 33.04),
             Sprite = 61,
             Color = 2,
-            Scale = 1.0,
-            String = 'Oslo universitetssykehus'
+            Scale = 0.7,
+            String = 'Ullevål Sykehus'
         },
 
     clockInAndOut = {
-            enabled = false,                       -- Enable clocking in and out at a set location? (If using ESX you must have a off duty job for Config.ambulanceJob with same grades - example in main _install_first directory)
+            enabled = true,                       -- Enable clocking in and out at a set location? (If using ESX you must have a off duty job for Config.ambulanceJob with same grades - example in main _install_first directory)
             locations = {                          -- Location of where to go on and off duty(If not using target)
                 {
                     coords = vec3(334.75, -580.24, 43.28),
@@ -497,11 +496,11 @@ Config.Locations = {
             distance = 3.0,                        -- Distance to display text UI(If not using target)
             target = {
                 enabled = true,                   -- If enabled, the location and distance above will be obsolete
-                label = 'Go On/Off Duty',
+                label = 'Gå på/av vakt',
                 locationsArray = {
                     {
-                        coords = vec3(334.75, -580.24, 43.28),
-                        heading = 337.07,
+                        coords = vec3(-325.06, -587.95, 32.87),
+                        heading = 129.73,
                         width = 2.0,
                         length = 1.0,
                         minZ = 43.28 - 0.9,
@@ -516,10 +515,10 @@ Config.Locations = {
         -- Personal Locker. Supports inventories: ox_inventory, qb-inventory, and qs-inventory
         -- Custom inventories can easily be added in wasabi_bridge/inventories/
         PersonalLocker = {
-            enabled = false,                        -- Enable personal locker(stash)
+            enabled = true,                        -- Enable personal locker(stash)
             locations = {                           -- Location of where to access personal locker (If target is disabled)
                 {
-                    coords = vec3(298.61, -598.28, 43.28),
+                    coords = vec3(-331.69, -578.72, 32.23),
                     jobLock = false                 -- Set to false to allow all jobs to access, or set to job name to restrict access
                 },
 
@@ -531,16 +530,16 @@ Config.Locations = {
             distance = 2.0,                         -- Distance to display text UI(If not using target)
             target = {
                 enabled = true,                    -- If enabled, the location and distance above will be obsolete
-                label = 'Access Locker',
+                label = 'Personlig Skap',
                 locationsArray = {
                     {
-                        coords = vec3(298.61, -598.28, 43.28),
-                        heading = 70.18,
-                        width = 2.0,
-                        length = 1.0,
-                        minZ = 43.28 - 0.9,
-                        maxZ = 43.28 + 0.9,
-                        jobLock = false
+                        coords = vec3(-331.41, -578.55, 32.77),
+                        heading = 305.84,
+                        width = 3.2,
+                        length = 0.2,
+                        minZ = 29.87,
+                        maxZ = 33.87,
+                        jobLock = "ambulance"
                     },
 
                     -- Add more locations here if needed
@@ -583,19 +582,20 @@ Config.Locations = {
             locations = {
                 {
                     ped = 's_m_m_scientist_01',                     -- Check in ped (false for no ped)
-                    coords = vec3(-326.2, -587.84, 32.39),
-                    heading = 216.5,
+                    coords = vec3(-326.29, -587.63, 31.78),
+                    heading = 215.41,
                     jobLock = false                      -- Set to false to allow all jobs to access, or set to job name to restrict access
                 },
+
 
                 -- Add more non-target locations here if needed (if target is not enabled)
             },
             Distance = 4.85,                             -- Distance to show textUI (If target is not enabled below)
-            Cost = 500,                                  -- Cost of using hospital check-in. Set to false for free
+            Cost = 600,                                  -- Cost of using hospital check-in. Set to false for free
             Duration = 15 * seconds,                     -- Time it takes to spend in hospital bed
-            MaxOnDuty = 3,                               -- If this amount or less you can use, otherwise it will tell you that EMS is avaliable(Set to false to always enable check-in)
+            MaxOnDuty = 1,                               -- If this amount or less you can use, otherwise it will tell you that EMS is avaliable(Set to false to always enable check-in)
             PayAccount = 'bank',                         -- Account dead player pays from to check-in
-            PayHospital = false,                         -- Payments made to check-in go to the company society/account? (ex. 'society_ambulance' for ESX and 'ambulance' for QBCore or false for no)
+            PayHospital = "ambulance",                        -- Payments made to check-in go to the company society/account? (ex. 'society_ambulance' for ESX and 'ambulance' for QBCore or false for no)
             Label = '[E] - Check In',                    -- label of text UI if target is not enabled below
             HotKey = 38,                                 -- Default: 38 (E) (If target below is not enabled)
             Target = {
@@ -605,8 +605,8 @@ Config.Locations = {
 
                     {
                         ped = 's_m_m_scientist_01',                     -- Check in ped (false for no ped)
-                        coords = vec3(-326.2, -587.84, 31.79),
-                        heading = 216.5,
+                        coords = vec3(-326.29, -587.63, 31.78),
+                        heading = 215.41,
                         distance = 5.0,
                         width = 2.0,
                         length = 1.0,
@@ -614,18 +614,6 @@ Config.Locations = {
                         maxZ = 43.28 + 0.9,
                         jobLock = false
                     },
-
-                    -- {
-                    --     ped = 's_m_m_scientist_01',
-                    --     coords = vec3(311.45, -594.2, 43.28-0.9),
-                    --     heading = 335.87,
-                    --     distance = 5.0,
-                    --     width = 2.0,
-                    --     length = 1.0,
-                    --     minZ = 43.28 - 0.9,
-                    --     maxZ = 43.28 + 0.9,
-                    --     jobLock = false
-                    -- },
 
                     -- Add more locations here if needed
                 }
@@ -635,10 +623,13 @@ Config.Locations = {
             RespawnNoBedLocation = { coords = vec3(316.66, -581.3, 43.28), heading = 339.02 }, -- Coords and heading of where to spawn player if DisableHospitalBeds is set to true or beds are full
             HospitalBeds = {
                 --              { coords = vec3(332.62, -587.17, 42.84+0.3), heading = 160.0 },
-                { coords = vec3(-348.05, -603.91, 37.19), heading = 33.07 },
-                { coords = vec3(-347.16, -608.16, 37.19), heading = 124.65 },
-                { coords = vec3(-345.01, -611.46, 37.19),  heading = 123.8 },
-                { coords = vec3(-341.14, -613.06, 38.19),  heading = 210.71 },
+                { coords = vec3(-348.13, -603.96, 37.19), heading = 34.0 },
+
+                { coords = vec3(-347.22, -608.16, 37.19), heading = 128.89 },
+                { coords = vec3(-345.02, -611.42, 37.19), heading = 128.89 },
+
+                { coords = vec3(-341.14, -613.03, 37.19), heading = 213.74 },
+
                 -- Stock qb-ambulance hospital bed coords:
                 --                { coords = vec3(353.1, -584.6, 43.11), heading = 152.08 },
                 --                { coords = vec3(356.79, -585.86, 43.11), heading = 152.08 },
@@ -763,7 +754,7 @@ Config.Locations = {
         },
 
         MedicalSupplies = {                                                     -- EMS Shop for supplies
-            Enabled = true,                                                     -- If set to false, rest of this table do not matter
+            Enabled = false,                                                     -- If set to false, rest of this table do not matter
             locations = {                                                      -- Coords of ped/target
                 {
                     ped = 's_m_m_doctor_01',                                    -- Ped to target (false for no ped)
@@ -774,15 +765,15 @@ Config.Locations = {
                 -- Add more non-target locations here if needed (if target is not enabled)
             },
             Distance = 2.5,                                                    -- Distance to show textUI (If target is not enabled below)
-            Label = '[E] - Access Medical Supplies',
+            Label = '[E] - Medisinske forsyninger',
             Target = {
-                enabled = true,                          -- Enable Target? (Can be customized in wasabi_bridge/customize/cl_customize.lua the target system)
-                label = 'Access Medical Supplies',
+                enabled = false,                          -- Enable Target? (Can be customized in wasabi_bridge/customize/cl_customize.lua the target system)
+                label = 'Medisinske forsyninger',
                 locationsArray = {
                     {
                         ped = 's_m_m_doctor_01',                                    -- Ped to target (false for no ped)
-                        coords = vec3(306.63, -601.44, 43.28 - 0.95),
-                        heading = 337.64,
+                        coords = vec3(-345.54, -584.8, 31.77),
+                        heading = 215.34,
                         distance = 5.0,
                         width = 2.0,
                         length = 1.0,
@@ -811,103 +802,90 @@ Config.Locations = {
         Vehicles = {                                   -- Vehicle Garage
             Enabled = true,                            -- Enable? False if you have you're own way for medics to obtain vehicles.
             
-        Vehicles = {                                   -- Vehicle Garage
-            Enabled = true,                            -- Enable? False if you have you're own way for medics to obtain vehicles.
-            Zone = {
-                coords = vec3(351.93, -588.14, 74.16), -- Area to prompt vehicle garage
-                range = 5.5,                           -- Range it will prompt from coords above
-                label = '[E] - Ta ut kjøretøy',
-                return_label = '[E] - Ta inn kjøretøyet'
-            },
-            Spawn = {
-                land = {
-                    coords = vec3(296.16, -607.67, 43.25),
-                    heading = 68.43
-                },
-                air = {
-                    coords = vec3(351.24, -587.67, 74.55),
-                    heading = 289.29
-                }
-            },
-            Options = {
-                [0] = {                    -- Job grade as table name
-                    ['haw139'] = {         -- Car/Helicopter/Vehicle Spawn Code/Model Name
-                        label = 'Ambulanse helikopter',
-                        category = 'air',  -- Options are 'land' and 'air'
+            locations = {
+
+                {
+                    Zone = {
+                        coords = vec3(298.54, -606.79, 43.27), -- Area to prompt vehicle garage
+                        range = 5.5,                           -- Range it will prompt from coords above
+                        label = '[E] - Access Garage',
+                        return_label = '[E] - Return Vehicle'
                     },
+                    Spawn = {
+                        -- land = {
+                        --     coords = vec3(296.16, -607.67, 43.25),
+                        --     heading = 68.43
+                        -- },
+                        air = {
+                            coords = vec3(351.24, -587.67, 74.55),
+                            heading = 289.29
+                        }
+                    },
+                    jobLock = "ambulance",  -- Set to 'ambulance' or a table of jobs to restrict access to specific jobs
+                    Options = {
+                        [0] = {                    -- Job grade as table name
+                            ['polmav'] = {         -- Car/Helicopter/Vehicle Spawn Code/Model Name
+                                label = 'Maverick',
+                                category = 'air',  -- Options are 'land' and 'air'
+                            },
+                        },
+
+                        [1] = {
+                            ['polmav'] = {         -- Car/Helicopter/Vehicle Spawn Code/Model Name
+                                label = 'Maverick',
+                                category = 'air',  -- Options are 'land' and 'air'
+                            },
+                        },
+
+                        [2] = {
+
+                            ['polmav'] = {         -- Car/Helicopter/Vehicle Spawn Code/Model Name
+                                label = 'Maverick',
+                                category = 'air',  -- Options are 'land' and 'air'
+                            },
+                        }
+                    }
                 },
 
-                [1] = {
-                    ['haw139'] = {         -- Car/Helicopter/Vehicle Spawn Code/Model Name
-                        label = 'Ambulanse helikopter',
-                        category = 'air',  -- Options are 'land' and 'air'
-                    },
-                },
+                -- Add garages to this hospital here (example below)
 
-                [2] = {
-                    ['haw139'] = {         -- Car/Helicopter/Vehicle Spawn Code/Model Name
-                        label = 'Ambulanse helikopter',
-                        category = 'air',  -- Options are 'land' and 'air'
-                    },
-                },
-                [3] = {
-                    ['haw139'] = {         -- Car/Helicopter/Vehicle Spawn Code/Model Name
-                        label = 'Ambulanse helikopter',
-                        category = 'air',  -- Options are 'land' and 'air'
-                    },
-                },
-                [4] = {
-                    ['haw139'] = {         -- Car/Helicopter/Vehicle Spawn Code/Model Name
-                        label = 'Ambulanse helikopter',
-                        category = 'air',  -- Options are 'land' and 'air'
-                    },
-                },
-                [5] = {
-                    ['haw139'] = {         -- Car/Helicopter/Vehicle Spawn Code/Model Name
-                        label = 'Ambulanse helikopter',
-                        category = 'air',  -- Options are 'land' and 'air'
-                    },
-                },
-                [6] = {
-                    ['haw139'] = {         -- Car/Helicopter/Vehicle Spawn Code/Model Name
-                        label = 'Ambulanse helikopter',
-                        category = 'air',  -- Options are 'land' and 'air'
-                    },
-                },
-                [7] = {
-                    ['haw139'] = {         -- Car/Helicopter/Vehicle Spawn Code/Model Name
-                        label = 'Ambulanse helikopter',
-                        category = 'air',  -- Options are 'land' and 'air'
-                    },
-                },
-                [8] = {
-                    ['haw139'] = {         -- Car/Helicopter/Vehicle Spawn Code/Model Name
-                        label = 'Ambulanse helikopter',
-                        category = 'air',  -- Options are 'land' and 'air'
-                    },
-                },
-                [9] = {
-                    ['haw139'] = {         -- Car/Helicopter/Vehicle Spawn Code/Model Name
-                        label = 'Ambulanse helikopter',
-                        category = 'air',  -- Options are 'land' and 'air'
-                    },
-                },
-                [10] = {
-                    ['haw139'] = {         -- Car/Helicopter/Vehicle Spawn Code/Model Name
-                        label = 'Ambulanse helikopter',
-                        category = 'air',  -- Options are 'land' and 'air'
-                    },
-                },
-                [11] = {
-                    ['haw139'] = {         -- Car/Helicopter/Vehicle Spawn Code/Model Name
-                        label = 'Ambulanse helikopter',
-                        category = 'air',  -- Options are 'land' and 'air'
-                    },
-                },
+                -- EXAMPLE: Add more garage locations here if needed
+                -- {
+                --     Zone = {
+                --         coords = vec3(0.0, 0.0, 0.0),  -- Different garage location
+                --         range = 5.5,
+                --         label = '[E] - Access Garage',
+                --         return_label = '[E] - Return Vehicle'
+                --     },
+                --     Spawn = {
+                --         land = {
+                --             coords = vec3(0.0, 0.0, 0.0),
+                --             heading = 0.0
+                --         },
+                --         air = {
+                --             coords = vec3(0.0, 0.0, 0.0),
+                --             heading = 0.0
+                --         }
+                --     },
+                --     jobLock = false,  -- Set to 'ambulance' or table of jobs to restrict
+                --     Options = {
+                --         [0] = {
+                --             ['ambulance'] = {
+                --                 label = 'Ambulance',
+                --                 category = 'land',
+                --             },
+                --         },
+                --         [1] = {
+                --             ['ambulance'] = {
+                --                 label = 'Ambulance',
+                --                 category = 'land',
+                --             },
+                --         },
+                --     }
+                -- },
             }
-        },
-    },
-}
+        }
+    }
 }
 
 --[[ IMPORTANT THIS COULD BREAK SOMETHING ]]

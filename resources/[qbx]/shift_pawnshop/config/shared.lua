@@ -1,13 +1,13 @@
 return {
     pawnLocation = {
-        {
-            coords = vector3(412.34, 314.81, 103.13),
-            size = vector3(1.5, 1.8, 2.0),
-            heading = 207.0,
-            debugPoly = false,
-            distance = 3.0
-        }
-    },
+    {
+        coords = vector3(-43.33, -202.38, 45.79),
+        size = vector3(1.5, 1.8, 2.0),
+        heading = 207.0,
+        debugPoly = false,
+        distance = 3.0,
+    }
+},
     pawnItems = {
         {
             item = 'goldchain',
@@ -252,7 +252,44 @@ return {
 {
     item = 'silveringot',
     price = math.random(200, 400)
-}
+},
+{
+    item = 'battery_9v',
+    price = math.random(50, 150)
+},
+{
+    item = 'drone',
+    price = math.random(500, 1000)
+},
+{
+    item = 'datadrive',
+    price = math.random(100, 300)
+},
+{
+    item = 'cryptostick',
+    price = math.random(200, 500)
+},
+{
+    item = 'laptop5',
+    price = math.random(800, 1500)
+},
+{
+    item = 'vrheadset',
+    price = math.random(400, 900)
+},
+{
+    item = 'antiquecoin',
+    price = math.random(100, 300)
+},
+{
+    item = 'condon',
+    price = math.random(10, 50)
+},
+{
+    item = 'goldchain2',
+    price = math.random(300, 700)
+},
+
 
     },
     meltingItems = { -- meltTime is amount of time in minutes per item

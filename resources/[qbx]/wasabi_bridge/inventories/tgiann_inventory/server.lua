@@ -9,16 +9,27 @@ WSB.inventorySystem = 'tgiann-inventory'
 WSB.inventory = {}
 
 local registeredShops = {}
-RegisterNetEvent('wasabi_bridge:registerShop', function(data)
-    local src = source
-    if registeredShops[data.identifier] then
-        exports["tgiann-inventory"]:OpenInventory(src, 'shop', data.identifier, data.identifier)
-        return
-    end
-
+AddEventHandler('wasabi_bridge:registerShop', function(data)
+    --[[
+    data = {
+        identifier = 'shop_identifier',
+        name = 'Shop Name',
+        inventory = {
+            { name = 'item_name', price = 100 },
+        }
+    }
+    ]]
+    local invokingResource = GetInvokingResource()
+    if not invokingResource then return end
+    if invokingResource:sub(1, 7) ~= 'wasabi_' then return end
     exports["tgiann-inventory"]:RegisterShop(data.identifier, data.inventory)
-    registeredShops[data.identifier] = data
-    exports["tgiann-inventory"]:OpenInventory(src, 'shop', data.identifier, data.identifier)
+    registeredShops[data.identifier] = true
+end)
+
+RegisterNetEvent('wasabi_bridge:openShop', function(identifier)
+    local src = source
+    if not src or not registeredShops[identifier] then return end
+    exports["tgiann-inventory"]:OpenShop(src, identifier)
 end)
 
 function WSB.inventory.getItemSlot(source, itemName)
@@ -44,26 +55,9 @@ function WSB.inventory.setItemMetadata(source, slot, metadata)
     exports["tgiann-inventory"]:UpdateItemMetadata(source, item.name, slot, metadata)
 end
 
-local function isInList(item, list)
-    for _, value in ipairs(list) do
-        if value == item then
-            return true
-        end
-    end
-    return false
-end
-
 ---Clears specified inventory
 ---@param source number
 ---@param keepItems string | table
 function WSB.inventory.clearInventory(source, identifier, keepItems)
-    exports["tgiann-inventory"]:ClearInventory(source)
-    TriggerClientEvent('shift_ambulance:weaponRemove', source)
-
-    local invData = exports["tgiann-inventory"]:GetPlayerItems(source)
-    for _, item in pairs(invData) do
-        if item.count > 0 and not isInList(item.name, keepItems) then
-            exports["tgiann-inventory"]:RemoveItem(source, item.name, item.count, item.key)
-        end
-    end
+    exports["tgiann-inventory"]:ClearInventory(source, type(keepItems) == 'table' and next(keepItems) and keepItems or nil)
 end

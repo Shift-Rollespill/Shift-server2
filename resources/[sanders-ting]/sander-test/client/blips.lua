@@ -44,7 +44,7 @@ CreateThread(function()
     local blip = AddBlipForCoord(-592.45, -712.02, 131.04) -- Set your desired coordinates here
     SetBlipSprite(blip, 76) -- Change the blip icon
     SetBlipDisplay(blip, 4)
-    SetBlipScale(blip, 0.8)
+    SetBlipScale(blip, 0.6)
     SetBlipColour(blip, 5) -- Change the color (1 = Red, check FiveM docs for more colors)
     SetBlipAsShortRange(blip, true)
     
@@ -63,5 +63,53 @@ CreateThread(function()
     
     BeginTextCommandSetBlipName("STRING")
     AddTextComponentString("DigitalDen") -- Set the name of the blip
+    EndTextCommandSetBlipName(blip)
+end)
+CreateThread(function()
+    local blip = AddBlipForCoord(1128.33, -1321.57, 34.96) -- Set your desired coordinates here
+    SetBlipSprite(blip, 77) -- Change the blip icon
+    SetBlipDisplay(blip, 4)
+    SetBlipScale(blip, 0.6)
+    SetBlipColour(blip, 3) -- Change the color (1 = Red, check FiveM docs for more colors)
+    SetBlipAsShortRange(blip, true)
+    
+    BeginTextCommandSetBlipName("STRING")
+    AddTextComponentString("LienLink") -- Set the name of the blip
+    EndTextCommandSetBlipName(blip)
+end)
+CreateThread(function()
+    local blip = AddBlipForCoord(541.63, 103.93, 96.55) -- Set your desired coordinates here
+    SetBlipSprite(blip, 267) -- Change the blip icon
+    SetBlipDisplay(blip, 4)
+    SetBlipScale(blip, 0.6)
+    SetBlipColour(blip, 1) -- Change the color (1 = Red, check FiveM docs for more colors)
+    SetBlipAsShortRange(blip, true)
+    
+    BeginTextCommandSetBlipName("STRING")
+    AddTextComponentString("PizzaThis") -- Set the name of the blip
+    EndTextCommandSetBlipName(blip)
+end)
+CreateThread(function()
+    local blip = AddBlipForCoord(-1191.42, -890.97, 19.98) -- Set your desired coordinates here
+    SetBlipSprite(blip, 106) -- Change the blip icon
+    SetBlipDisplay(blip, 4)
+    SetBlipScale(blip, 0.6)
+    SetBlipColour(blip, 5) -- Change the color (1 = Red, check FiveM docs for more colors)
+    SetBlipAsShortRange(blip, true)
+    
+    BeginTextCommandSetBlipName("STRING")
+    AddTextComponentString("Burgershot") -- Set the name of the blip
+    EndTextCommandSetBlipName(blip)
+end)
+CreateThread(function()
+    local blip = AddBlipForCoord(68.5, -261.37, 48.2) -- Set your desired coordinates here
+    SetBlipSprite(blip, 474) -- Change the blip icon
+    SetBlipDisplay(blip, 4)
+    SetBlipScale(blip, 0.6)
+    SetBlipColour(blip, 2) -- Change the color (1 = Red, check FiveM docs for more colors)
+    SetBlipAsShortRange(blip, true)
+    
+    BeginTextCommandSetBlipName("STRING")
+    AddTextComponentString("Eindomsmegler") -- Set the name of the blip
     EndTextCommandSetBlipName(blip)
 end)

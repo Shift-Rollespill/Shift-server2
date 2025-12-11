@@ -88,3 +88,31 @@ for _, resource in ipairs(supportedResources) do
         addApplication(resource)
     end
 end
+
+exports('usb_install', function(data, slot)
+    local metadata = {}
+    if data.name == 'usb_blue' then
+        metadata = {
+            appId = 'rahe-racing',
+            appName = 'Racing'
+        }
+    elseif data.name == 'usb_red' then
+        metadata = {
+            appId = 'rahe-boosting',
+            appName = 'Boosting'
+        }    
+    elseif data.name == 'usb_drifting' then
+        metadata = {
+            appId = 'rahe-drifting',
+            appName = 'Drifting'
+        }
+    elseif data.name == 'usb_trucking' then
+        metadata = {
+            appId = 'kub_trucking',
+            appName = 'Trucking'
+        }
+    end
+
+    slot.metadata = metadata
+    TriggerServerEvent('rahe-tablet:server:installApp', slot, false)
+end)

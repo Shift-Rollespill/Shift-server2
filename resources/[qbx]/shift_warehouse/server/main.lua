@@ -123,6 +123,9 @@ RegisterNetEvent('peak_warehouse:server:startRobbery', function()
 
     serverConfig.interactLocations.electricalBox.isBusy = true
 
+
+
+
     local success = lib.callback.await('peak_warehouse:client:startRobbery', source)
     if not success then 
         serverConfig.interactLocations.electricalBox.isBusy = false

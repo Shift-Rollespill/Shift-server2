@@ -65,3 +65,57 @@ exports.ox_target:addBoxZone({
         }
     }
 })
+
+-- helse
+exports.ox_target:addBoxZone({
+    coords = vec3(-347.19, -589.18, 32.77),
+    size = vec3(1, 1, 1),
+    rotation = 0.0,
+    debug = false,
+    options = {
+        {
+            name = 'ped_menu_open',
+            icon = 'fas fa-user',
+            label = 'Åpne klesmeny',
+            onSelect = function()
+                TriggerEvent("illenium-appearance:client:openClothingShop", OpenClothingShop)
+            end
+        }
+    }
+})
+
+-- Vanilla
+exports.ox_target:addBoxZone({
+    coords = vec3(107.93, -1304.72, 27.79),
+    size = vec3(1, 1, 1),
+    rotation = 0.0,
+    debug = false,
+    options = {
+        {
+            name = 'ped_menu_open',
+            icon = 'fas fa-user',
+            label = 'Åpne klesmeny',
+            onSelect = function()
+                TriggerEvent("illenium-appearance:client:openClothingShop", OpenClothingShop)
+            end
+        }
+    }
+})
+
+-- race & auto
+exports.ox_target:addBoxZone({
+    coords = vec3(153.11, -3014.25, 6.04),
+    size = vec3(1, 1, 1),
+    rotation = 0.0,
+    debug = false,
+    options = {
+        {
+            name = 'ped_menu_open',
+            icon = 'fas fa-user',
+            label = 'Åpne klesmeny',
+            onSelect = function()
+                TriggerEvent("illenium-appearance:client:openClothingShop", OpenClothingShop)
+            end
+        }
+    }
+})

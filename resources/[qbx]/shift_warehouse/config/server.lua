@@ -1,32 +1,37 @@
 return {
     requiredItem = {
-        name = 'thermite',
+        name = 'c4_bomb',
         amount = 1,
         remove = {
+            onFail = true,
             onUse = true,
-        },
-        name = 'usb_varehus',
-        amount = 1,
-        remove = {
-            onUse = true,
-        },
+        }
     },
 
     lootMin = 1, -- Minimum amount of different items player can get
     lootMax = 6, -- Maximum amount of different items player can get
 
     items = {
-        { name = 'metalscrap', chance = 60, min = 5, max = 14 },
-        { name = 'plastic', chance = 50, min = 5, max = 15 },
-        { name = 'copper', chance = 85, min = 5, max = 20 },
-        { name = 'cryptostick', chance = 30, min = 2, max = 6 },
-        { name = 'usb_stick', chance = 15, min = 1, max = 1 },
-        { name = 'glass_cutter', chance = 10, min = 1, max = 2 },
-        { name = 'safe_cracker', chance = 10, min = 1, max = 1 },
-        { name = 'usb_boosting', chance = 5, min = 1, max = 1 },
+    { name = 'metalscrap', chance = 60, min = 5, max = 14 },
+    { name = 'plastic', chance = 40, min = 5, max = 15 },
+    { name = 'copper', chance = 75, min = 5, max = 20 },
+    { name = 'usb_stick', chance = 15, min = 1, max = 1 },
+    { name = 'glass_cutter', chance = 10, min = 1, max = 2 },
+    { name = 'safe_cracker', chance = 10, min = 1, max = 1 },
+    { name = 'usb_boosting', chance = 5, min = 1, max = 1 },
+
+    { name = 'battery_9v',   chance = 20, min = 1, max = 3 },
+    { name = 'drone',        chance = 20, min = 2, max = 3 },
+    { name = 'datadrive',    chance = 35, min = 1, max = 4 },
+    { name = 'cryptostick',  chance = 20, min = 1, max = 2 },
+    { name = 'laptop5',      chance = 15, min = 2, max = 4 },
+    { name = 'vrheadset',    chance = 20, min = 1, max = 3 },
+    { name = 'antiquecoin',  chance = 30, min = 1, max = 4 },
+    { name = 'condon',       chance = 20, min = 1, max = 2 },
+    { name = 'goldchain2',   chance = 30, min = 2, max = 4 },
     },
 
-    requiredCops = 2,
+    requiredCops = 0,
 
     interactLocations = {
         interior = { coords = vec3(1027.5515, -3101.7664, -38.9999) },
@@ -68,6 +73,6 @@ return {
         system = 'discord', -- ox_lib logger or discord (not recommended)
 
         -- Only used for discord logging
-        webhookURL = 'https://discord.com/api/webhooks/1434129575541080155/5GN6QbZ11U5wiDLIPhdoEfddcUl0lxmm1Hq21VqyNrLO_rXaCvozfWC71ps_Y50my-Uc'
+        webhookURL = 'https://discord.com/api/webhooks/1417527229365358655/nhPiQqcZjOuQNarnjo9yPeQeiMpqSXs28PQfsg-Dp3AeGjmkZG6V0jjIeVk5LEjt9fXk'
     },
 }

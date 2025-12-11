@@ -171,18 +171,6 @@ blip = {
   scale = 0.6
 },
 },
-['Hønefoss politistasjon'] = {
-coords = vector3(1877.8041, 3715.4543, 33.2500),
-spawn = vector4(1884.7948, 3718.5339, 32.6893, 31.5443),
-distance = 4,
-type = 'car',
-hideBlip = true,
-blip = {
-  id = 357,
-  color = 0,
-  scale = 0.6
-},
-},
 ['Ullevål politistasjon'] = {
 coords = vector3(381.83, -1633.47, 29.29),
 spawn = vector4(385.0, -1634.32, 29.29, 320.0),
@@ -362,9 +350,9 @@ blip = {
 },
 },
 ['Helse Sør-Øst kundeparkering'] = {
-coords = vector3(317.16, -550.52, 28.75),
-spawn = vector4(321.06, -549.98, 28.75, 275.48),
-distance = 7,
+coords = vector3(-291.63, -636.29, 32.77),
+spawn = vector4(-291.69, -635.71, 32.41, 0.24),
+distance = 9,
 type = 'car',
 hideBlip = true,
 blip = {
@@ -385,18 +373,6 @@ blip = {
   scale = 0.6
 },
 },
-['Helse Sør-Øst kundeparkering 2'] = {
-coords = vector3(297.05, -606.76, 43.32),
-spawn = vector4(292.77, -605.04, 43.27, 66.96),
-distance = 7,
-type = 'car',
-hideBlip = true,
-blip = {
-  id = 357,
-  color = 0,
-  scale = 0.6
-},
-},
 ['Oslo Pier parkeringsplass'] = {
 coords = vector3(-1604.39453125, -884.55120849609, 9.55748462677),
 spawn = vector4(-1598.0316162109, -881.48760986328, 9.7804412841797, 315.13861083984),
@@ -409,10 +385,10 @@ blip = {
   scale = 0.6
 },
 },  
-['Hønefoss sykehus ansattparkering'] = {
-coords = vector3(1712.64, 3619.10, 34.88),
-spawn = vector4(1712.64, 3619.10, 34.88, 289.29),
-distance = 5,
+['Oslo sykehus ansattparkering'] = {
+coords = vector3(-312.2, -581.99, 27.63),
+spawn = vector4(-312.25, -582.04, 27.42, 289.58),
+distance = 9,
 type = 'car',
 hideBlip = true,
 blip = {
@@ -421,7 +397,7 @@ blip = {
   scale = 0.6
 },
 },  
-['Hønefoss politi ansattparkering'] = {
+['Hønefoss parkering'] = {
 coords = vector3(1855.63, 3710.00, 33.75),
 spawn = vector4(1855.21, 3710.01, 33.75, 120.13),
 distance = 5,
@@ -444,27 +420,11 @@ blip = {
   color = 0,
   scale = 0.7
 },
-hideMarkers = true,
-markers = { id = 21, size = { x = 0.3, y = 0.3, z = 0.3 }, color = { r = 255, g = 255, b = 255, a = 120 }, bobUpAndDown = 0, faceCamera = 0, rotate = 1, drawOnEnts = 0 },
-},
-["Sentrum helse sør-øst ansattparkering"] = {
-coords = vector3(335.8550, -574.8159, 28.7422),
-spawn = vector4(335.8550, -574.8159, 28.7422, 337.3245),
-distance = 5,
-type = "car",
-hideBlip = true,
-blip = {
-  id = 357,
-  color = 0,
-  scale = 0.6
-},
-hideMarkers = true,
-markers = { id = 21, size = { x = 0.3, y = 0.3, z = 0.3 }, color = { r = 255, g = 255, b = 255, a = 120 }, bobUpAndDown = 0, faceCamera = 0, rotate = 1, drawOnEnts = 0 },
-},  
-["Sentrum politistasjon ansattparkering"] = {
-coords = vec3(420.78, -981.58, 23.07),
-spawn = vec4(421.05, -981.57, 23.06, 90.57),
-distance = 6,
+}, 
+["Oslo politistasjon ansattparkering"] = {
+coords = vec3(-556.46, -609.56, 26.33),
+spawn = vec4(-556.36, -609.4, 25.88, 180.32),
+distance = 9,
 type = "car",
 hideBlip = true,
 blip = {

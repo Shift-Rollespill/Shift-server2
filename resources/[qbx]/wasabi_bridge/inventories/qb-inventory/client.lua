@@ -46,18 +46,15 @@ end
 
 function WSB.inventory.openShop(data)
     --[[
-    data = {
-        identifier = 'shop_identifier',
-        name = 'Shop Name',
-        inventory = {
-            { name = 'item_name', price = 100 },
-        }
+        For security, you need to register shops on the server side
+        using server only event 'wasabi_bridge:registerShop'
+        see server.lua of this inventory for more information
     ]]
     if not OldInventory then
-        TriggerServerEvent('wasabi_bridge:registerShop', data)
+        TriggerServerEvent('wasabi_bridge:openShop', data)
         return
     end
 
-    local shopData = ConvertShopData(data)
+    local shopData = WSB.awaitServerCallback('wasabi_bridge:getShopDetails', data)
     TriggerServerEvent("inventory:server:OpenInventory", "shop", data.identifier, shopData)
 end

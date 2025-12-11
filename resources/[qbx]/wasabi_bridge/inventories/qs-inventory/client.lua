@@ -39,7 +39,7 @@ data = {
     }
 }
 ]]
-    local shopData = ConvertShopData(data)
+    local shopData = WSB.awaitServerCallback('wasabi_bridge:getShopDetails', data)
 
     TriggerServerEvent("inventory:server:OpenInventory", "shop", data.name, shopData)
 end

@@ -1,7 +1,7 @@
 Locations = Locations or {}
 
 Locations["defvanilla"] = {
-    enable = true,
+    enable = false,
     job = "vanilla",
     label = "Vanilla Unicorn",
     autoClock = { enter = true, exit = true, },
@@ -31,7 +31,7 @@ Locations["defvanilla"] = {
     },
     --StashCraft = "",
     Stash = {
-        --
+
     },
     PublicStash = {
         -- Counters
@@ -60,12 +60,6 @@ Locations["defvanilla"] = {
             icon = "fas fa-box-open",
             shopName = "UniDrinkfrige",
             items = Shops.vanillaDrinkItems,
-        },
-        {   prop = { model = "v_med_cor_minifridge", coords = vec4(129.34, -1279.91, 30.33, 140.0) },
-            label = locale("targetinfo", "open_food_fridge"),
-            icon = "fas fa-box-open",
-            shopName = "UniFoodfrige",
-            items = Shops.vanillaFoodItems,
         },
     },
     Crafting = {

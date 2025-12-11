@@ -1,37 +1,38 @@
 {
     "notify": {
-        "cooldown": "Cooldown er aktiv...",
-        "not_enough_police": "Ikke nok politi er i byen...",
-        "already_blown": "Elskapet er allerede sprengt...",
-        "dont_have_item": "Du har ikke den nødvendige gjenstanden...",
-        "failed": "Du klarte ikke å hacke systemet...",
-        "item_removed": "Gjenstanden ble fjernet...",
-        "c4_placed": "C4 er plassert, hold avstand!",
-        "gate_unlocked": "Porten er låst opp",
-        "entrance_closed": "Inngangen er lukket...",
-        "not_hacked": "Systemet er ikke hacket — hva driver du med her, kompis?",
-        "successfully_searched": "Du har søkt i boksen!",
-        "already_searched": "Denne boksen er allerede gjennomsøkt...",
-        "exit_locked": "Utgangen er låst...",
-        "successfully_locked": "Du har låst inngangen",
-        "successfully_hacked": "Du har hacket laptopen",
-        "failed_hack": "Du klarte ikke å hacke laptopen...",
-        "already_hacked": "Laptopen er allerede hacket...",
-        "already_doing": "Noen holder allerede på med dette..."
+    "cooldown": "Nedkjøling er aktiv...",
+    "not_enough_police": "Ikke nok politi er pålogget...",
+    "already_blown": "Strømboksen er allerede sprengt...",
+    "dont_have_item": "Du har ikke gjenstanden som kreves...",
+    "failed": "Du klarte ikke å hacke systemet...",
+    "item_removed": "Gjenstanden ble fjernet...",
+    "c4_placed": "C4 er plassert, hold avstand!",
+    "gate_unlocked": "Porten er låst opp",
+    "entrance_closed": "Inngangen er stengt...",
+    "not_hacked": "Systemet er ikke hacket, hva gjør du her gutt?",
+    "successfully_searched": "Du har søkt gjennom boksen!",
+    "already_searched": "Denne boksen har allerede blitt gjennomsøkt...",
+    "exit_locked": "Utgangen er låst...",
+    "successfully_locked": "Du har låst inngangen",
+    "successfully_hacked": "Du har hacket laptopen",
+    "failed_hack": "Du klarte ikke å hacke laptopen...",
+    "already_hacked": "Laptopen er allerede hacket...",
+    "already_doing": "Noen gjør allerede dette..."
+
     },
     "progress": {
-        "searching_box": "Søker i boksen...",
+        "searching_box": "Søker gjennom boksen...",
         "placing_c4": "Plasserer C4..."
     },
     "interaction": {
         "place_c4": "Plasser C4",
-        "search_box": "Søk i boksen",
-        "exit_warehouse": "Gå ut av lageret",
+        "search_box": "Søk gjennom boksen",
+        "exit_warehouse": "Forlat lageret",
         "enter_warehouse": "Gå inn i lageret",
         "hack_laptop": "Hack laptopen",
         "lock_gates": "Lås portene"
     },
     "exploit": {
-        "exploiting_server": "Utnytter serveren (dvs. uautorisert bruk av Lua-executors)"
+        "exploiting_server": "Exploiting the server (aka unauthorized use of Lua executors)"
     }
 }

@@ -2,7 +2,7 @@ Shops = Shops or {}
 
 Shops.vanillaDrinkItems = {
     label = "Drinks Store",
-    slots = 18,
+    slots = 14,
     items = {
         { name = "cranberry", price = 0, amount = 50, info = {}, type = "item", slot = 1, },
         { name = "gin", price = 0, amount = 50, info = {}, type = "item", slot = 2, },
@@ -18,10 +18,6 @@ Shops.vanillaDrinkItems = {
         { name = "sprunklight", price = 0, amount = 50, info = {}, type = "item", slot = 12, },
         { name = "ecola", price = 0, amount = 50, info = {}, type = "item", slot = 13, },
         { name = "ecolalight", price = 0, amount = 50, info = {}, type = "item", slot = 14, },
-        { name = "crisps", price = 0, amount = 50, info = {}, type = "item", slot = 15, },
-        { name = "orange", price = 0, amount = 50, info = {}, type = "item", slot = 16, },
-        { name = "lime", price = 0, amount = 50, info = {}, type = "item", slot = 17, },
-        { name = "lemon", price = 0, amount = 50, info = {}, type = "item", slot = 18, },
     },
 }
 

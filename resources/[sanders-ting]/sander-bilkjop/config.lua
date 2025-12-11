@@ -61,6 +61,16 @@ Config.Dealers = {
         spawnCoords = vector4(343.28, -576.31, 28.74, 65.15),
         key = "helse" 
     },
+        { -- Lienlink
+        model = "mp_m_weapwork_01",
+        coords = vec4(1134.96, -1306.72, 33.96, 135.04),
+        name = "LienLink forhandler",
+        group = "lienlink",
+        groupType = "job",
+        spawnType = "ped",
+        spawnCoords = vector4(1143.6, -1287.37, 34.62, 180.83),
+        key = "LienLink"
+    },
 }
 
 
@@ -77,8 +87,8 @@ Config.Vehicles = {
 { vehicle = "vsodysseys", label = "Odyssey Sivil", price = 4500, rank = 1 },      
 { vehicle = "vsrhinehart", label = "Übermacht Rhinehart", price = 6500, rank = 1 },
 { vehicle = "vsrhineharts", label = "Übermacht Rhinehart Sivil", price = 7000, rank = 1 }, 
-{ vehicle = "vsscout", label = "Scout", price = 8000, rank = 1 },
-{ vehicle = "vscross60", label = "Bolvo Cross60", price = 12000, rank = 1 },
+{ vehicle = "shfscout1", label = "Scout", price = 8000, rank = 1 },
+{ vehicle = "gstkmb1pol", label = "Bolvo V90", price = 8000, rank = 1 },
 
 -- Rank 2
 { vehicle = "vsstreiter", label = "Streiter", price = 9000, rank = 2 },
@@ -166,6 +176,16 @@ Config.Vehicles = {
             { vehicle = "vsgranger", label = "Granger", price = 75000, rank = 1 },
             { vehicle = "vsxlss", label = "Sivil XLS", price = 65000, rank = 4 }, 
                       
+        }
+    },
+        ["lienlink"] = {
+        group = "lienlink",
+        groupType = "job",
+        vehicles = {
+            { vehicle = "gbvoyagerb", label = "LienLink trailer", price = 35000, rank = 0 },
+            { vehicle = "Gbesperta", label = "LienLink Transit", price = 15000, rank = 0 },
+
+
         }
     },
 }

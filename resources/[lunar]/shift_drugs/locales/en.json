@@ -45,9 +45,9 @@
     "success_water": "Du har vannet marihuanaen.",
     "success_fertilizer": "Du har gjødslet marihuanaen.",
     "pick_drug": "Hvilket stoff vil du pakke?",
-    "package_weed": "Pakker marihuana...",
-    "package_meth": "Pakker metamfetamin...",
-    "package_coke": "Pakker kokain...",
+    "package_weed": "Pakk marihuana...",
+    "package_meth": "Pakk metamfetamin...",
+    "package_coke": "Pakk kokain...",
     "package_nothing": "Du har ingenting å pakke.",
     "max_planted": "Du har plantet maksimalt antall marihuana.",
     "plant": "Plant marihuana"

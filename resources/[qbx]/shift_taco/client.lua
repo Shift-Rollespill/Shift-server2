@@ -174,7 +174,7 @@ local function setupBlips()
     SetBlipColour(blip, 46)
     SetBlipAsShortRange(blip, true)
     BeginTextCommandSetBlipName("STRING")
-    AddTextComponentString("Taco Shop")
+    AddTextComponentString(Config.blipName)
     EndTextCommandSetBlipName(blip)
 end
 

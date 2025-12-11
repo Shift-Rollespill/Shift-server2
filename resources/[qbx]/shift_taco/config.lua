@@ -3,6 +3,7 @@ Config = {}
 
 -- Jobbnavn som kreves
 Config.jobName = "taco"
+Config.blipName = "Taco Farmer"
 
 -- Lagring / stash
 -- Config.storageName = "taco_storage"
@@ -141,19 +142,19 @@ Config.recipes = {
         result = { item = "milkshake", count = 1 }
     },
     cola_15l = {
-        label = "Cola 1,5L",
+        label = "Ecola",
         station = "drinks",
-        cookTime = 3000,
+        cookTime = 3000, 
         image = "nui://ox_inventory/web/images/cola.png",
         ingredients = { sugar = 1, water = 1 },
-        result = { item = "cola_15l", count = 1 }
+        result = { item = "ecola", count = 1 }
     },
     pepsi_15l = {
-        label = "Pepsi 1,5L",
+        label = "Ecola lite",
         station = "drinks",
         cookTime = 3000,
-        image = "nui://ox_inventory/web/images/pepsi_15l.png",
+        image = "nui://ox_inventory/web/images/ecolalight.png",
         ingredients = { sugar = 1, water = 1 },
-        result = { item = "pepsi_15l", count = 1 }
+        result = { item = "ecolalight", count = 1 }
     },
 }

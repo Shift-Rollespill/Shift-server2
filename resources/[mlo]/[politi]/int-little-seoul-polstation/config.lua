@@ -4,4 +4,4 @@ Config = {}
 Config.CellType = "EU"
 
 -- Enable or disable metal detectors in the lobby
-Config.EnableMetalDetectors = true
+Config.EnableMetalDetectors = false

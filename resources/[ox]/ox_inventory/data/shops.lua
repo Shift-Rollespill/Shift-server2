@@ -9,7 +9,20 @@ return {
 			{ name = 'phatc_rib', price = 45 },
 			{ name = 'donut_chc', price = 25 },
 			{ name = 'donut_sby', price = 25 },
+			{ name = 'banana', price = 25 },
+			{ name = 'apple', price = 25 },
+			{ name = 'ps_qs', price = 25 },
 			
+			{ name = 'pizza_dmt', price = 25 },
+			{ name = 'pizza_mgt', price = 25 },
+			{ name = 'pizza_msh', price = 25 },
+			{ name = 'pizza_chs', price = 25 },
+			{ name = 'pizza_pep', price = 25 },
+			{ name = 'hotdog', price = 25 },
+			
+
+
+			{ name = 'coffee', price = 30 },
 			{ name = 'water', price = 25 },
 			{ name = 'ecola', price = 30 },
 			{ name = 'sprunk', price = 30 },
@@ -21,8 +34,8 @@ return {
 			{ name = 'cig_69brand', price = 145 },
 			{ name = 'cig_redwood', price = 145 },
 			{ name = 'cig_debonaire', price = 145 },
+			{ name = 'lighter', price = 45 },
 			
-
 		}, locations = {
 			vec3(25.7, -1347.3, 29.49),
 			vec3(-3038.71, 585.9, 7.9),
@@ -276,7 +289,7 @@ return {
             { name = 'WEAPON_FN509', price = 2000, metadata = { registered = true, serial = 'POL' }, license = 'weapon', grade = 2 },
 			{ name = 'WEAPON_GLOCK19', price = 1000, metadata = { registered = true, serial = 'POL' }, license = 'weapon', grade = 1 },
             { name = 'WEAPON_FM42', price = 25000, metadata = { registered = true, serial = 'POL' }, license = 'weapon', grade = 5 },
-			{ name = 'WEAPON_CARBINERIFLE_MK2', price = 25000, metadata = { registered = true, serial = 'POL' }, license = 'weapon', grade = 6 },
+			--{ name = 'WEAPON_CARBINERIFLE_MK2', price = 25000, metadata = { registered = true, serial = 'POL' }, license = 'weapon', grade = 6 },
             { name = 'WEAPON_SMG', price = 7500, metadata = { registered = true, serial = 'POL' }, license = 'weapon', grade = 2 },
             { name = 'at_suppressor_heavy', price = 2500, grade = 5 },     -- Tung suppressor
             { name = 'WEAPON_BZGAS', price = 500, grade = 5 }, -- Tåregass
@@ -304,36 +317,60 @@ return {
     },
 
 	Medicine = {
-		name = 'Medicine Cabinet',
+		name = 'Medisinsk lager',
 		groups = {
 			['ambulance'] = 0
 		},
-		blip = {
-			id = 403, colour = 69, scale = 0.8
-		}, inventory = {
-			{ name = 'medikit', price = 26 },           
-			{ name = 'bandage', price = 5 }
-		}, locations = {
-			vec3(306.3687, -601.5139, 43.28406)
-		}, targets = {
+        inventory = {          
+			{ name = 'bandage',    price = 80 },
+			{ name = 'medbag',     price = 1000 },
+            { name = 'medikit',    price = 250 },
+            { name = 'morphine30', price = 100 },
+            { name = 'morphine15', price = 145 },
+            { name = 'perc30',     price = 260 },
+            { name = 'perc10',     price = 240 },
+            { name = 'perc5',      price = 130 },
+            { name = 'vic10',      price = 230 },
+            { name = 'vic5',       price = 215 },
 
+			
+		}, locations = {
+			vec3(-345.54, -584.8, 31.77)
+		}, targets = {
+            { ped = 's_m_m_doctor_01', loc = vec3(-345.54, -584.8, 31.77), heading = 215.34},
+		}
+	},
+		Medicine2 = {
+		name = 'Apotek',
+
+        inventory = {          
+			{ name = 'bandage',    price = 180 },
+            { name = 'medikit',    price = 2500 },
+			{ name = 'teddy',       price = 99 },
+
+
+			
+		}, locations = {
+			vec3(-308.94, -588.37, 31.6)
+		}, targets = {
+            { ped = 's_m_m_doctor_01', loc = vec3(-308.94, -588.37, 31.6), heading = 149.57 , scenario = 'WORLD_HUMAN_SEAT_LEDGE_EATING' },
 		}
 	},
 
-	BlackMarketArms = {
-		name = 'Black Market (Arms)',
-		inventory = {
-			{ name = 'WEAPON_DAGGER', price = 5000, metadata = { registered = false	}, currency = 'black_money' },
-			{ name = 'WEAPON_CERAMICPISTOL', price = 50000, metadata = { registered = false }, currency = 'black_money' },
-			{ name = 'at_suppressor_light', price = 50000, currency = 'black_money' },
-			{ name = 'ammo-rifle', price = 1000, currency = 'black_money' },
-			{ name = 'ammo-rifle2', price = 1000, currency = 'black_money' }
-		}, locations = {
-			vec3(309.09, -913.75, 56.46)
-		}, targets = {
+	-- BlackMarketArms = {
+	-- 	name = 'Black Market (Arms)',
+	-- 	inventory = {
+	-- 		{ name = 'WEAPON_DAGGER', price = 5000, metadata = { registered = false	}, currency = 'black_money' },
+	-- 		{ name = 'WEAPON_CERAMICPISTOL', price = 50000, metadata = { registered = false }, currency = 'black_money' },
+	-- 		{ name = 'at_suppressor_light', price = 50000, currency = 'black_money' },
+	-- 		{ name = 'ammo-rifle', price = 1000, currency = 'black_money' },
+	-- 		{ name = 'ammo-rifle2', price = 1000, currency = 'black_money' }
+	-- 	}, locations = {
+	-- 		vec3(309.09, -913.75, 56.46)
+	-- 	}, targets = {
 
-		}
-	},
+	-- 	}
+	-- },
 
 	Boostings = {
 		name = 'Boosting',
@@ -354,7 +391,7 @@ return {
 		name = 'Drikkeautomat',
 		inventory = {
 			{ name = 'water', price = 30 },
-			{ name = 'cola', price = 35 },
+			{ name = 'ecola', price = 35 },
 		},
 		model = {
 			`prop_vend_soda_02`, `prop_vend_fridge01`, `prop_vend_water_01`, `prop_vend_soda_01`
@@ -485,7 +522,7 @@ DigitalDen = {
 			['lienlink'] = 0
 		},
 		   inventory = {
-			{ name = 'blueberry_box', price = 200 },
+			{ name = 'strawberry_box', price = 200 },
 			{ name = 'chips_box', price = 250 },
 			{ name = 'orange_box', price = 200 },
 			{ name = 'lime_box', price = 150 },

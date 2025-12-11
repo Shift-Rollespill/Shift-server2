@@ -4,17 +4,17 @@
 	<Item type="CHandlingData">
       <handlingName>vsodysseyw3</handlingName>
       <fMass value="1660.000000" />
-      <fInitialDragCoeff value="10.7500" />
+      <fInitialDragCoeff value="8.7500" />
       <fPercentSubmerged value="85.000000" />
       <vecCentreOfMassOffset x="0.000000" y="-0.0750" z="-0.22500" />
       <vecInertiaMultiplier x="1.000000" y="1.60000" z="1.70000" />
       <fDriveBiasFront value="1.000000" />
       <nInitialDriveGears value="8" />
-      <fInitialDriveForce value="0.33900" />
+      <fInitialDriveForce value="0.409000" />
       <fDriveInertia value="1.000000" />
       <fClutchChangeRateScaleUpShift value="5.00000" />
       <fClutchChangeRateScaleDownShift value="5.0000" />
-      <fInitialDriveMaxFlatVel value="157.20000" />
+      <fInitialDriveMaxFlatVel value="187.20000" />
       <fBrakeForce value="0.88500" />
       <fBrakeBiasFront value="0.540000" />
       <fHandBrakeForce value="0.620000" />

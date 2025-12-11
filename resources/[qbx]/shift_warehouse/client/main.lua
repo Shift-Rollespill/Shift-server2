@@ -87,6 +87,7 @@ end)
 
 lib.callback.register('peak_warehouse:client:createC4', function()
     local coords = serverConfig.interactLocations.electricalBox.coords
+    
 
     local c4Prop = CreateObject(`prop_c4_final_green`, coords.x , coords.y, coords.z, false, false, true)
     SetEntityHeading(c4Prop, 0.0)
@@ -97,6 +98,7 @@ lib.callback.register('peak_warehouse:client:createC4', function()
     if c4Prop and DoesEntityExist(c4Prop) then
         DeleteEntity(c4Prop)
     end
+     exports['ps-dispatch']:warehouse()
 
     AddExplosion(coords.x, coords.y - 0.5, coords.z, 5, 1.0, true, false, 1.0)
 
@@ -204,6 +206,7 @@ local function createObjects()
                         icon = 'fas fa-search',
                         onSelect = function()
                             TriggerServerEvent('peak_warehouse:server:searchBox', index)
+                            wait(5)
                         end
                     }
                 },
@@ -259,6 +262,8 @@ CreateThread(function()
                         label = locale('interaction.enter_warehouse'),
                         onSelect = function()
                             TriggerServerEvent('peak_warehouse:server:enterWarehouse')
+
+
                         end
                     }
                 }

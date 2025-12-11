@@ -36,9 +36,9 @@ Config.Blip = {
     Pos = {224.5012, 121.4229, 102.6104},
     Sprite = 354,
     Display = 4,
-    Scale = 1.0, 
+    Scale = 0.8, 
     Colour = 3,
-    ShortRange = false,
+    ShortRange = true,
     Name = "Elektriker jobb"
 }
 

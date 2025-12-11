@@ -11,14 +11,14 @@ end
 
 --- @param source integer
 function bridge.hasPoliceJob(source)
-    local hasJob = exports.qbx_core:HasPrimaryGroup(source, 'police')
-    if not hasJob then return false end
-
-    return true
+    return exports.qbx_core:HasPrimaryGroup(source, 'police') or false
 end
 
-RegisterNetEvent('QBCore:Server:OnPlayerLoaded', function()
-    OnPlayerLoaded()
+-- Disse eventene trenger ingen LocalPlayer bruk.
+AddEventHandler('QBCore:Server:OnPlayerLoaded', function(playerId)
+    -- Her kan du gjøre noe server-side når en spiller loader
+    -- men du kan IKKE bruke LocalPlayer
+    print(('Player %s loaded'):format(playerId))
 end)
 
 return bridge

@@ -1,8 +1,8 @@
 return {
     interact = 'ox_target', -- ox_target, interact, sleepless_interact
 
-    minCooldown = 300, -- In minutes
-    maxCooldown = 300, -- In minutes
+    minCooldown = 30, -- In minutes
+    maxCooldown = 60, -- In minutes
 
     debugPoly = false,
 
@@ -28,8 +28,8 @@ return {
     
     guardConfig = {
         spawnGuards = true,
-        accuracy = 100,
-        armor = 200,
+        accuracy = 80,
+        armor = 100,
         health = 200,
         sufferHeadshots = false,
         alertness = 2,

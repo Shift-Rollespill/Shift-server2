@@ -1,20 +1,33 @@
+
 local bridge = {}
+local QBCore = exports['qb-core']:GetCoreObject()
 
 --- @param source integer
 function bridge.getPlayer(source)
-    return exports.qbx_core:GetPlayer(source)
+    return QBCore.Functions.GetPlayer(source)
 end
 
 function bridge.checkCopCount()
-    return exports.qbx_core:GetDutyCountType('leo')
+    local amount = 0
+    local players = QBCore.Functions.GetQBPlayers()
+
+    for _, player in pairs(players) do
+        if player.PlayerData.job.type == 'leo' and player.PlayerData.job.onduty then
+            amount += 1
+        end
+    end
+    return amount
 end
 
 --- @param source integer
 function bridge.hasPoliceJob(source)
-    local hasJob = exports.qbx_core:HasPrimaryGroup(source, 'police')
-    if not hasJob then return false end
+    local player = QBCore.Functions.GetPlayer(source)
 
-    return true
+    if player.PlayerData.job.name == 'police' then
+        return true
+    end
+
+    return nil
 end
 
 RegisterNetEvent('QBCore:Server:OnPlayerLoaded', function()

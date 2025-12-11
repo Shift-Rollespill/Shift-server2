@@ -245,20 +245,20 @@ svConfig = {
     },
 
     storeItems = {
-        ['racingtablet'] = {
-            cashRequired = 1500,
-            cryptoRequired = 300,
-            availablePerRestart = 5,
-            isSoldOut = false,
-            title = "Racing tablet",
-            description = "Lets you compete and start different races.",
-            iconFile = 'racingtablet.png',
-            receiveItemIds = {
-                [1] = 'racingtablet'
-            }
-        },
-        ['harness'] = {
-            cashRequired = 750,
+        -- ['racingtablet'] = {
+        --     cashRequired = 1500,
+        --     cryptoRequired = 300,
+        --     availablePerRestart = 5,
+        --     isSoldOut = false,
+        --     title = "Racing tablet",
+        --     description = "Lets you compete and start different races.",
+        --     iconFile = 'racingtablet.png',
+        --     receiveItemIds = {
+        --         [1] = 'racingtablet'
+        --     }
+        -- },
+--[[        ['harness'] = {
+            cashRequired = 7500,
             cryptoRequired = 150,
             availablePerRestart = 5,
             isSoldOut = false,
@@ -268,93 +268,93 @@ svConfig = {
             receiveItemIds = {
                 [1] = 'harness'
             }
-        },
-        ['nos'] = {
-            cashRequired = 1000,
-            cryptoRequired = 200,
-            availablePerRestart = 5,
-            isSoldOut = false,
-            title = "Nitrous oxide",
-            description = "When you need that extra bit of boost.",
-            iconFile = 'nitrous-oxide.png',
-            receiveItemIds = {
-                [1] = 'nitrous'
-            }
-        },
-        ['spart'] = {
-            cashRequired = 640,
-            cryptoRequired = 130,
-            availablePerRestart = 5,
-            isSoldOut = false,
-            title = "Spare parts crate (S)",
-            description = "Consists of different spare parts for S class vehicles.",
-            iconFile = 'pallet-of-boxes.png',
-            receiveItemIds = {
-                [1] = 'transmission_part_s',
-                [2] = 'electronics_part_s',
-                [3] = 'radiator_part_s',
-                [4] = 'clutch_part_s',
-                [5] = 'brakes_part_s',
-                [6] = 'axle_part_s',
-                [7] = 'fuel_injector_part_s',
-                [8] = 'tire_part_s',
-            }
-        },
-        ['apart'] = {
-            cashRequired = 400,
-            cryptoRequired = 80,
-            availablePerRestart = 5,
-            isSoldOut = false,
-            title = "Spare parts crate (A)",
-            description = "Consists of different spare parts for S class vehicles.",
-            iconFile = 'pallet-of-boxes.png',
-            receiveItemIds = {
-                [1] = 'transmission_part_a',
-                [2] = 'electronics_part_a',
-                [3] = 'radiator_part_a',
-                [4] = 'clutch_part_a',
-                [5] = 'brakes_part_a',
-                [6] = 'axle_part_a',
-                [7] = 'fuel_injector_part_a',
-                [8] = 'tire_part_a',
-            }
-        },
-        ['lockpick'] = {
-            cashRequired = 50,
-            cryptoRequired = 10,
-            availablePerRestart = 5,
-            isSoldOut = false,
-            title = "Lockpick",
-            description = "A low-quality lockpick which will get the job done.",
-            iconFile = 'lockpick.png',
-            receiveItemIds = {
-                [1] = 'lockpick'
-            }
-        },
-        ['fakeplate'] = {
-            cashRequired = 1500,
-            cryptoRequired = 300,
-            availablePerRestart = 5,
-            isSoldOut = false,
-            title = "Fake license plate",
-            description = "You can mount it on vehicles to remain anonymous.",
-            iconFile = 'plate.png',
-            receiveItemIds = {
-                [1] = 'fakeplate'
-            }
-        },
-        ['repairkit'] = {
-            cashRequired = 100,
-            cryptoRequired = 20,
-            availablePerRestart = 5,
-            isSoldOut = false,
-            title = "Repair kit",
-            description = "Will get your car moving when you break down.",
-            iconFile = 'repair-kit.png',
-            receiveItemIds = {
-                [1] = 'repairkit'
-            }
-        }
+        },]]
+        -- ['nos'] = {
+        --     cashRequired = 1000,
+        --     cryptoRequired = 200,
+        --     availablePerRestart = 5,
+        --     isSoldOut = false,
+        --     title = "Nitrous oxide",
+        --     description = "When you need that extra bit of boost.",
+        --     iconFile = 'nitrous-oxide.png',
+        --     receiveItemIds = {
+        --         [1] = 'nitrous'
+        --     }
+        -- },
+        -- ['spart'] = {
+        --     cashRequired = 640,
+        --     cryptoRequired = 130,
+        --     availablePerRestart = 5,
+        --     isSoldOut = false,
+        --     title = "Spare parts crate (S)",
+        --     description = "Consists of different spare parts for S class vehicles.",
+        --     iconFile = 'pallet-of-boxes.png',
+        --     receiveItemIds = {
+        --         [1] = 'transmission_part_s',
+        --         [2] = 'electronics_part_s',
+        --         [3] = 'radiator_part_s',
+        --         [4] = 'clutch_part_s',
+        --         [5] = 'brakes_part_s',
+        --         [6] = 'axle_part_s',
+        --         [7] = 'fuel_injector_part_s',
+        --         [8] = 'tire_part_s',
+        --     }
+        -- },
+        -- ['apart'] = {
+        --     cashRequired = 400,
+        --     cryptoRequired = 80,
+        --     availablePerRestart = 5,
+        --     isSoldOut = false,
+        --     title = "Spare parts crate (A)",
+        --     description = "Consists of different spare parts for S class vehicles.",
+        --     iconFile = 'pallet-of-boxes.png',
+        --     receiveItemIds = {
+        --         [1] = 'transmission_part_a',
+        --         [2] = 'electronics_part_a',
+        --         [3] = 'radiator_part_a',
+        --         [4] = 'clutch_part_a',
+        --         [5] = 'brakes_part_a',
+        --         [6] = 'axle_part_a',
+        --         [7] = 'fuel_injector_part_a',
+        --         [8] = 'tire_part_a',
+        --     }
+        -- },
+        -- ['lockpick'] = {
+        --     cashRequired = 50,
+        --     cryptoRequired = 10,
+        --     availablePerRestart = 5,
+        --     isSoldOut = false,
+        --     title = "Lockpick",
+        --     description = "A low-quality lockpick which will get the job done.",
+        --     iconFile = 'lockpick.png',
+        --     receiveItemIds = {
+        --         [1] = 'lockpick'
+        --     }
+        -- },
+        -- ['fakeplate'] = {
+        --     cashRequired = 1500,
+        --     cryptoRequired = 300,
+        --     availablePerRestart = 5,
+        --     isSoldOut = false,
+        --     title = "Fake license plate",
+        --     description = "You can mount it on vehicles to remain anonymous.",
+        --     iconFile = 'plate.png',
+        --     receiveItemIds = {
+        --         [1] = 'fakeplate'
+        --     }
+        -- },
+        -- ['repairkit'] = {
+        --     cashRequired = 100,
+        --     cryptoRequired = 20,
+        --     availablePerRestart = 5,
+        --     isSoldOut = false,
+        --     title = "Repair kit",
+        --     description = "Will get your car moving when you break down.",
+        --     iconFile = 'repair-kit.png',
+        --     receiveItemIds = {
+        --         [1] = 'repairkit'
+        --     }
+        -- }
     }
 }
 
