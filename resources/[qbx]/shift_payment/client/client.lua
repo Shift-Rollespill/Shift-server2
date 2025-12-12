@@ -1,6 +1,8 @@
 ---@type QBX.Core
 local QBCore = exports['qb-core']:GetCoreObject()
 local tempOrders = {}
+local cachedNearbyPlayers = {}
+
 local orderedCategories = { "Drikke", "Varm mat", "Dessert", "Ukategorisert" }
 
 local cachedNearbyPlayers = {}

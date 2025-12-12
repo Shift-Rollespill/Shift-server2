@@ -57,7 +57,7 @@ Config.recipes = {
     },
 
     -- grill / cook
-    cooked_meat = {
+    meat_deig = {
         label = "Stekt kjøtt",
         station = "grill",
         cookTime = 5000,
@@ -80,7 +80,7 @@ Config.recipes = {
         station = "grill",
         cookTime = 8000,
         image = "nui://ox_inventory/web/images/taco_lefse.png",
-        ingredients = { tortilla = 1, chopped_lettuce = 1, chopped_cucumber = 1, chopped_avocado = 1, cooked_meat = 1 },
+        ingredients = { tortilla = 1, chopped_lettuce = 1, chopped_cucumber = 1, chopped_avocado = 1, meat_deig = 1 },
         result = { item = "taco_lefse", count = 1 }
     },
     taco_shell_beef = {
@@ -88,7 +88,7 @@ Config.recipes = {
         station = "grill",
         cookTime = 8000,
         image = "nui://ox_inventory/web/images/taco_shell_2.png",
-        ingredients = { taco_shell = 1, chopped_lettuce = 1, chopped_cucumber = 1, chopped_avocado = 1, cooked_meat = 1 },
+        ingredients = { taco_shell = 1, chopped_lettuce = 1, chopped_cucumber = 1, chopped_avocado = 1, meat_deig = 1 },
         result = { item = "taco_shell_2", count = 1 }
     },
     taco_lefse_chicken = {
@@ -112,7 +112,7 @@ Config.recipes = {
         station = "grill",
         cookTime = 6000,
         image = "nui://ox_inventory/web/images/nplate.png",
-        ingredients = { cheese = 1, taco_chips = 1, dressing = 1, cooked_meat = 1, chopped_avocado = 1 },
+        ingredients = { cheese = 1, taco_chips = 1, dressing = 1, meat_deig = 1, chopped_avocado = 1 },
         result = { item = "nplate", count = 1 }
     },
     taco_salad = {
@@ -120,7 +120,7 @@ Config.recipes = {
         station = "grill",
         cookTime = 6000,
         image = "nui://ox_inventory/web/images/taco_salad.png",
-        ingredients = { chopped_lettuce = 1, chopped_cucumber = 1, chopped_avocado = 1, cheese = 1, taco_chips = 1, cooked_meat = 1 },
+        ingredients = { chopped_lettuce = 1, chopped_cucumber = 1, chopped_avocado = 1, cheese = 1, taco_chips = 1, meat_deig = 1 },
         result = { item = "taco_salad", count = 1 }
     },
 

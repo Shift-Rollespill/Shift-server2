@@ -140,7 +140,7 @@ return {
 	},
 	name = 'Mekanikkutsyr',
 	label = 'Mekanikkutsyr - Auto Exotic',
-	owner = true,
+	owner = false,
 	slots = 39,
 	weight = 1000000,
 	groups = {['mechanic'] = 0}
@@ -158,7 +158,7 @@ return {
 	},
 	name = 'Mekanikkutsyr',
 	label = 'Mekanikkutsyr - Hayes Auto',
-	owner = true,
+	owner = false,
 	slots = 39,
 	weight = 1000000,
 	groups = {['mechanic2'] = 0}
@@ -176,7 +176,7 @@ return {
 	},
 	name = 'Mekanikkutsyr',
 	label = 'Mekanikkutsyr - Rex Diner & Auto',
-	owner = true,
+	owner = false,
 	slots = 39,
 	weight = 1000000,
 	groups = {['mechanic3'] = 0}
@@ -197,7 +197,7 @@ return {
 	},
 	name = 'Brett',
 	label = 'Brett',
-	owner = true,
+	owner = false,
 	slots = 5,
 	weight = 50000,
 },
@@ -229,9 +229,9 @@ return {
   maxZ = 30.59,
 		label = 'Åpne lagring'
 	},
-	name = 'Brett',
-	label = 'Brett',
-	owner = true,
+	name = 'Matlager',
+	label = 'Matlager',
+	owner = false,
 	slots = 50,
 	weight = 500000,
 	groups = {['taco'] = 0}
@@ -251,7 +251,7 @@ return {
 	},
 	name = 'Mat lager',
 	label = 'Mat lager',
-	owner = true,
+	owner = false,
 	slots = 50,
 	weight = 500000,
 	groups = {['vanilla'] = 0},

@@ -4,11 +4,11 @@
 	<Item type="CHandlingData">
       <handlingName>vsodysseys</handlingName>
       <fMass value="1660.000000" />
-      <fInitialDragCoeff value="10.7500" />
+      <fInitialDragCoeff value="8.7500" />
       <fPercentSubmerged value="85.000000" />
       <vecCentreOfMassOffset x="0.000000" y="-0.0750" z="-0.22500" />
       <vecInertiaMultiplier x="1.000000" y="1.60000" z="1.70000" />
-      <fDriveBiasFront value="1.000000" />
+      <fDriveBiasFront value="0.400000" />
       <nInitialDriveGears value="8" />
       <fInitialDriveForce value="0.33900" />
       <fDriveInertia value="1.000000" />

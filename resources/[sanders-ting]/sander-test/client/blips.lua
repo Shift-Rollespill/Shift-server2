@@ -49,7 +49,7 @@ CreateThread(function()
     SetBlipAsShortRange(blip, true)
     
     BeginTextCommandSetBlipName("STRING")
-    AddTextComponentString("Epex Advokatkontor") -- Set the name of the blip
+    AddTextComponentString("Oslo Advokatene") -- Set the name of the blip
     EndTextCommandSetBlipName(blip)
 end)
 

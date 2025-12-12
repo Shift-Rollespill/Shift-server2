@@ -53,12 +53,12 @@ Config.Dealers = {
     },
     {
         model = "s_m_m_doctor_01",
-        coords = vector4(333.15, -585.07, 27.87, 65.44),
+        coords = vec4(-293.42, -588.69, 26.78, 4.42),
         name = "Helse forhandeler",
         group = "ambulance",
         groupType = "job",
         spawnType = "ped",
-        spawnCoords = vector4(343.28, -576.31, 28.74, 65.15),
+        spawnCoords = vec4(-307.71, -565.31, 27.63, 97.06),
         key = "helse" 
     },
         { -- Lienlink
