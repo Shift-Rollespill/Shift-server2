@@ -5,7 +5,7 @@ local interiors = {
         sets = {
             ["mxc_pizzathis_windows_off"] = false,
             ["mxc_pizzathis_windows_on"] = true,
-            ["mxc_pizzathis_kitchendetails"] = true,
+            ["mxc_pizzathis_kitchendetails"] = false,
         }
     },
     ["mxc_pizzathis_atleestreet"] = {
@@ -13,7 +13,7 @@ local interiors = {
         sets = {
             ["mxc_pizzathis_windows_off"] = true,
             ["mxc_pizzathis_windows_on"] = false,
-            ["mxc_pizzathis_kitchendetails"] = true,
+            ["mxc_pizzathis_kitchendetails"] = false,
         }
     },
     ["mxc_pizzathis_delperro"] = {
@@ -21,7 +21,7 @@ local interiors = {
         sets = {
             ["mxc_pizzathis_windows_off"] = true,
             ["mxc_pizzathis_windows_on"] = false,
-            ["mxc_pizzathis_kitchendetails"] = true,
+            ["mxc_pizzathis_kitchendetails"] = false,
         }
     },
 }

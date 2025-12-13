@@ -119,3 +119,21 @@ exports.ox_target:addBoxZone({
         }
     }
 })
+
+-- burger shot
+exports.ox_target:addBoxZone({
+    coords = vec3(-1179.81, -894.05, 12.8),
+    size = vec3(1, 1, 1),
+    rotation = 0.0,
+    debug = false,
+    options = {
+        {
+            name = 'ped_menu_open',
+            icon = 'fas fa-user',
+            label = 'Åpne klesmeny',
+            onSelect = function()
+                TriggerEvent("illenium-appearance:client:openClothingShop", OpenClothingShop)
+            end
+        }
+    }
+})

@@ -220,7 +220,7 @@ Config.Kitchens = {
             end
         end
     },
-    ["map4all-rexdiner"] = {
+    ["as_rex_diner"] = {
         jobs = {
             -- ["mechanic"] = 1, -- [job_name] = job_grade
             -- ["mechanic2"] = 1
@@ -229,12 +229,13 @@ Config.Kitchens = {
             -- 
             -- "mechanic", -- job_name
             -- "mechanic2"
+            ["mechanic3"] = 1
         },
         required = {
-            resource = "map4all-rexs-diner"
+            resource = "as_rex_diner"
         },
         exec = function()
-            CreateBurgerTable(vec3(2538.357, 2586.34058, 37.89484), vec3(0.0, 0.0, 20.0), {
+            CreateBurgerTable(vec3(2536.14, 2579.11, 38.15), vec3(0.0, 0.0, 20.0), {
                 tableHidden = true,
                 containers = {
                     [1] = "mxc_kitchen_prop_burger_littlecontainer_salad",
