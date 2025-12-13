@@ -22,9 +22,11 @@ Config.BossMenus = {
     mechanic2 = {
         vector3(258.67, -1813.4, 31.23),
     },
-    popsdiner = {
-        vector3(2543.13, 2579.38, 39.30 -1),
+    mechanic3 = {
+         vector3(2531.98, 2640.16, 37.75),
+         vector3(2543.13, 2579.38, 39.30 -1),
     },
+   
     realestate = {
         vector3(79.42, -265.73, 48.95 -1),
     },
@@ -44,6 +46,7 @@ Config.BossMenus = {
     vanilla = {
         vec3(95.93, -1293.01, 29.07),
     },
+
 }
 
 Config.GangMenus = {

@@ -72,65 +72,76 @@ end)
 RegisterNetEvent('shift_betaling:server:chargeCustomer', function(employeeId, job, orderData, method)
     local customerSrc = source
     local customer = QBCore.Functions.GetPlayer(customerSrc)
-    local employee = QBCore.Functions.GetPlayer(tonumber(employeeId))
-    if not customer or not employee then return end
+    if not customer then return end
+
+    -- Valider at ansatte finnes og har riktig jobb
+    local employee = QBCore.Functions.GetPlayerByCitizenId(employeeId)
+    if not employee or employee.PlayerData.job.name ~= job then
+        return
+    end
 
     local total = 0
     local itemList = {}
 
-    -- Beregn total med antall per vare
     for _, item in ipairs(orderData.items or {}) do
-        local menuItem = getMenuItem(job, item.item)
-        if not menuItem then return end
-
         local amount = tonumber(item.amount or 1)
-        local itemTotal = menuItem.price * amount
+        local price = tonumber(item.price)
+
+        if not price or price <= 0 then return end
+
+        local itemTotal = price * amount
         total += itemTotal
 
-        table.insert(itemList, string.format('%s x%s = kr%s', menuItem.item, amount, itemTotal))
+        table.insert(itemList, string.format('%s x%s = kr%s', item.item, amount, itemTotal))
     end
 
     if total <= 0 then return end
 
-    -- Prosentjustering (rabatt eller avgift)
-    local percentage = orderData.percentage or 0
+    local percentage = tonumber(orderData.percentage) or 0
     local adjustment = (percentage / 100) * total
-    local adjustedTotal = total - adjustment
+    local adjustedTotal = math.floor(total - adjustment)
 
     local balance = customer.Functions.GetMoney(method)
     if balance < adjustedTotal then
         lib.notify(customerSrc, { description = 'Du har ikke nok penger.', type = 'error' })
-        lib.notify(employee.PlayerData.source, { description = 'Kunden har ikke nok penger.', type = 'error' })
         return
     end
 
-    -- Trekker og gir provisjon
-    customer.Functions.RemoveMoney(method, adjustedTotal, 'business-charge')
-    employee.Functions.AddMoney('cash', math.floor(adjustedTotal * 0.4), 'business-commission')
+    -- Trekk penger fra kunden
+    customer.Functions.RemoveMoney(method, adjustedTotal, 'business-payment')
 
-    lib.notify(employee.PlayerData.source, {
-        description = ('Du fikk kr%s i provisjon.'):format(math.floor(adjustedTotal * 0.4)),
-        type = 'success'
-    })
+    -- Legg penger på society-konto
+    local success = exports['tgg-banking']:AddSocietyMoney(job, adjustedTotal)
+    if not success then
+        lib.notify(customerSrc, { description = 'Feil ved overføring til bedrift.', type = 'error' })
+        return
+    end
 
-    -- Lagre bestilling
-    local itemsJson = json.encode(orderData.items or {})
-    MySQL.insert.await([[
-        INSERT INTO business_orders (job, description, items, employee_id, is_invoiced)
-        VALUES (?, ?, ?, ?, 1)
-    ]], {
+    -- Logg transaksjon
+    exports['tgg-banking']:AddTransaction(
         job,
-        orderData.description or "",
-        itemsJson,
-        employee.PlayerData.citizenid
-    })
+        customer.PlayerData.citizenid,
+        'custom',
+        adjustedTotal,
+        'Betaling til ' .. job,
+        customer.PlayerData.citizenid
+    )
 
-    -- Oppsummering til kunde
+    -- Lagre bestilling som fakturert
+MySQL.update.await([[
+    UPDATE business_orders
+    SET is_invoiced = 1
+    WHERE id = ?
+]], { orderData.id })
+
+
+    -- Kvittering
     lib.notify(customerSrc, {
         description = ('Du betalte kr%s for:\n%s'):format(adjustedTotal, table.concat(itemList, '\n')),
         type = 'success'
     })
 end)
+
 
 -- Kunden velger betalingsmåte
 RegisterNetEvent('shift_betaling:server:askCustomerPayment', function(customerId, job, orderData)

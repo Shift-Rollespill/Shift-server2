@@ -32,14 +32,14 @@ Config.dealerships.cardealer = { -- Dealership ID, NEEDS TO BE THE SAME AS THE J
     },
     catalogues = { -- The catalogues to the players see the vehicle and emplooyes change the vehicle on showrrom
         { coords = vec3(-1023.56, -1368.08, 5.55), radius = 0.3, vehicleCoords = vec4(-1020.98, -1367.11, 5.3, 92.25), vehicle = 'hachura', vehicleColor = 54, propCoords = vec4(-1023.56, -1368.08, 4.55, 254.53), prop = 'xm_prop_x17_lectern_01' },
-        { coords = vec3(-1024.17, -1372.45, 5.55), radius = 0.3, vehicleCoords = vec4(-1021.48, -1371.09, 5.29, 88.99), vehicle = 'issi3', vehicleColor = 53, propCoords = vec4(-1024.17, -1372.45, 5.55, 255.47), prop = 'xm_prop_x17_lectern_01' },
+        { coords = vec3(-1024.1700439453, -1372.4499511719, 5.55), radius = 0.3, vehicleCoords = vec4(-1021.48, -1371.09, 5.29, 88.99), vehicle = 'issi3', vehicleColor = 53, propCoords = vec4(-1024.1700439453, -1372.4499511719, 4.5555396080017, 255.47), prop = 'xm_prop_x17_lectern_01' },
 
-        { coords = vec3(-1026.19, -1363.14, 5.55), radius = 0.3, vehicleCoords = vec4(-1026.79, -1360.37, 5.29, 150.26), vehicle = 'rhinehart', vehicleColor = 62, propCoords = vec4(-1026.19, -1363.14, 5.55, 348.3), prop = 'xm_prop_x17_lectern_01' },
-        { coords = vec3(-1029.88, -1360.83, 5.55), radius = 0.3, vehicleCoords = vec4(-1030.44, -1358.43, 5.3, 151.98), vehicle = 'asteropers', vehicleColor = 4, propCoords = vec4(-1029.88, -1360.83, 5.55, 354.32), prop = 'xm_prop_x17_lectern_01' },
+        { coords = vec3(-1026.1899414062, -1363.1400146484, 5.55), radius = 0.3, vehicleCoords = vec4(-1026.79, -1360.37, 5.29, 150.26), vehicle = 'rhinehart', vehicleColor = 62, propCoords = vec4(-1026.1899414062, -1363.1400146484, 4.5555396080017, 348.3), prop = 'xm_prop_x17_lectern_01' },
+        { coords = vec3(-1030.4997558594, -1361.6434326172, 5.55), radius = 0.3, vehicleCoords = vec4(-1030.44, -1358.43, 5.3, 151.98), vehicle = 'asteropers', vehicleColor = 4, propCoords = vec4(-1030.4997558594, -1361.6434326172, 4.5555396080017, 341.86), prop = 'xm_prop_x17_lectern_01' },
 
-        { coords = vec3(-1042.3, -1363.4, 5.55), radius = 0.3, vehicleCoords = vec4(-1045.19, -1363.8, 5.3, 255.9), vehicle = 'toros', vehicleColor = 147, propCoords = vec4(-1042.3, -1363.4, 5.55, 77.18), prop = 'xm_prop_x17_lectern_01' },
-        { coords = vec3(-1043.1, -1366.66, 5.55), radius = 0.3, vehicleCoords = vec4(-1046.25, -1367.22, 5.29, 255.09), vehicle = 'buffalo4', vehicleColor = 73, propCoords = vec4(-1043.1, -1366.66, 5.55, 77.35), prop = 'xm_prop_x17_lectern_01' },
-        { coords = vec3(-1044.26, -1370.62, 5.55), radius = 0.3, vehicleCoords = vec4(-1047.35, -1371.25, 5.29, 255.93), vehicle = 'growler', vehicleColor = 65, propCoords = vec4(-1044.26, -1370.62, 5.55, 74.0), prop = 'xm_prop_x17_lectern_01' },
+        { coords = vec3(-1042.123, -1363.440, 5.55), radius = 0.3, vehicleCoords = vec4(-1045.19, -1363.8, 5.3, 255.9), vehicle = 'toros', vehicleColor = 147, propCoords = vec4(-1042.123, -1363.440, 4.556, 76.357), prop = 'xm_prop_x17_lectern_01' },
+        { coords = vec3(-1043.0053710938, -1366.6812744141, 5.55), radius = 0.3, vehicleCoords = vec4(-1046.25, -1367.22, 5.29, 255.09), vehicle = 'buffalo4', vehicleColor = 73, propCoords = vec4(-1043.0053710938, -1366.6812744141, 4.5555396080017, 77.322), prop = 'xm_prop_x17_lectern_01' },
+        { coords = vec3(-1044.091, -1370.668, 5.55), radius = 0.3, vehicleCoords = vec4(-1047.35, -1371.25, 5.29, 255.93), vehicle = 'growler', vehicleColor = 65, propCoords = vec4(-1044.091, -1370.668, 4.556, 75.538), prop = 'xm_prop_x17_lectern_01' },
         
         { coords = vec3(-1020.54, -1359.99, 5.0), radius = 0.3, vehicleCoords = vec4(-1027.44, -1403.47, 4.95, 164.4), vehicle = 'dubsta4x4', vehicleColor = 147},
         { coords = vec3(-1021.54, -1377.55, 5.01), radius = 0.3, vehicleCoords = vec4(-1025.09, -1395.09, 4.95, 164.39), vehicle = 'dubsta3', vehicleColor = 147},

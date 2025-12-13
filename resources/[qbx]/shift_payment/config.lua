@@ -223,4 +223,75 @@ Config.Businesses = {
     },
         }             
     },
+
+        rexauto = {
+        label = "Rex Auto",
+        position = {vec3(2542.53, 2638.94, 38.12)},
+        menuPosition = {},
+        jobs = { "mechanic3" },
+        menus = {
+                {
+        item = "Reprasjon",
+        description = "Reprasjon av kjøretøy",
+        price = 500,  -- Pris i NOK
+        category = "Mekaniker"
+    },
+        }             
+    },
+        rexdiner = {
+        label = "Rex Auto",
+        position = {vec3(2536.84, 2586.74, 38.7)},
+        menuPosition = {vec3(2536.84, 2587.15, 38.7)},
+        jobs = { "mechanic3" },
+        menus = {
+    {
+        item = "Liten meny",
+        description = "Liten meny 5 valgfri mat 5 valgfri drikke",
+        price = 900,  -- Pris i NOK
+        category = "Menyer"
+    },
+    {
+        item = "Medium meny",
+        description = "Medium meny 10 valgfri mat 10 valgfri drikke",
+        price = 1800,  -- Pris i NOK
+        category = "Menyer"
+    },
+    {
+        item = "Stor meny",
+        description = "Stor meny 20 valgfri mat 20 valgfri drikke",
+        price = 2800,  -- Pris i NOK
+        category = "Menyer"
+    },
+        }             
+    },
+
+        hayesauto = {
+        label = "Hayes Auto",
+        position = {vec3(272.17, -1821.43, 26.98)},
+        menuPosition = {},
+        jobs = { "mechanic2" },
+        menus = {
+                {
+        item = "Reprasjon",
+        description = "Reprasjon av kjøretøy",
+        price = 500,  -- Pris i NOK
+        category = "Mekaniker"
+    },
+        }             
+    },
+    
+        autoexotic = {
+        label = "Auto Exotic",
+        position = {vec3(543.44665527344, -200.08795166016, 54.280776977539)},
+        menuPosition = {},
+        jobs = { "mechanic" },
+        menus = {
+                {
+        item = "Reprasjon",
+        description = "Reprasjon av kjøretøy",
+        price = 500,  -- Pris i NOK
+        category = "Mekaniker"
+    },
+        }             
+    },
 }

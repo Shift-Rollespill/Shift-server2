@@ -46,7 +46,7 @@ Config.BankLocations = {
     },
     [7] = { -- Fleeca Bank
         model = 'ig_barry',
-        coords = vector4(1174.8, 2708.2, 38.09, 178.52),
+        coords = vector4(985.89, 2647.54, 39.62, 353.56),
         bankName = 'fleeca'
     },
     [8] = { -- Blaine County Savings(Paleto)

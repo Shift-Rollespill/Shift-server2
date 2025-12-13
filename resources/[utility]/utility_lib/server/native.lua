@@ -579,13 +579,13 @@
         if type(value) == "function" then
             for k, v in pairs(t) do
                 if value(v) then
-                    return k, v
+                    return v, k
                 end
             end
         else
             for k, v in pairs(t) do
                 if value == v then
-                    return k, v
+                    return v, k
                 end
             end
         end
@@ -614,6 +614,28 @@
         end
         
         return values
+    end
+
+    -- Uses table.clone for fast shallow copying (memcpy) before checking and doing actual deepcopy for nested tables
+    -- Handles circular references via seen table
+    -- Significantly faster (~50%) than doing actual deepcopy for flat or lightly-nested structures
+    ---@param orig table
+    ---@return table
+    table.deepcopy = function(orig, seen)
+        if type(orig) ~= "table" then return orig end
+        seen = seen or {}
+        if seen[orig] then return seen[orig] end
+
+        local copy = table.clone(orig)
+        seen[orig] = copy
+
+        for k, v in next, orig do
+            if type(v) == "table" then
+                copy[k] = table.deepcopy(v, seen)
+            end
+        end
+
+        return copy
     end
 
     math.round = function(number, decimals)
@@ -737,7 +759,7 @@
         local bottomright = slice + sliceCollumns - 1
         local bottomleft = slice + sliceCollumns + 1
 
-        return {top, bottom, left, right, topright, topleft, bottomright, bottomleft}
+        return {math.floor(top), math.floor(bottom), math.floor(left), math.floor(right), math.floor(topright), math.floor(topleft), math.floor(bottomright), math.floor(bottomleft)}
     end
 
 --// UtilityNet //--
@@ -745,51 +767,27 @@ local CreatedEntities = {}
 UtilityNet = {}
 
 UtilityNet.ForEachEntity = function(fn, slices)
-    if slices then
-        local entities = UtilityNet.GetEntities(slices)
-
-        for i = 1, #slices do
-            local _entities = entities[slices[i]]
-            local n = 0
-            
-            if _entities then
-                -- Manual pairs loop for performance
-                local k,v = next(_entities)
-
-                while k do
-                    n = n + 1
-                    local ret = fn(v, k)
-        
-                    if ret ~= nil then
-                        return ret
-                    end
-                    k,v = next(_entities, k)
-                end
-            end
-        end
-    else
-        local entities = UtilityNet.GetEntities()
-
-        if not entities then
-            return
-        end
-
+    local _entities = UtilityNet.GetEntities(slices)
+    local n = 0
+    
+    if _entities then
         -- Manual pairs loop for performance
-        local sliceI,slice = next(entities)
+        local _k, _v = next(_entities)
 
-        while sliceI do
-            local k2, v = next(slice)
-            while k2 do
-                local ret = fn(v, k2)
+        while _k do
+            local k,v = next(_v)
 
+            while k do
+                n = n + 1
+                local ret = fn(v, k)
+    
                 if ret ~= nil then
                     return ret
                 end
-
-                k2,v = next(slice, k2)
+                k,v = next(_entities[_k], k)
             end
 
-            sliceI, slice = next(entities, sliceI)
+            _k, _v = next(_entities, _k)
         end
     end
 end
@@ -816,6 +814,24 @@ UtilityNet.DeleteEntity = function(uNetId)
     return exports["utility_lib"]:DeleteEntity(uNetId)
 end
 
+
+UtilityNet.AttachToEntity = function(uNetId, to, boneIdOrName, pos, rot, useSoftPinning, collision, rotationOrder, syncRot)
+    local params = {boneServer = boneIdOrName, pos = pos, rot = rot, useSoftPinning = useSoftPinning, collision = collision, rotationOrder = rotationOrder, syncRot = syncRot}
+    params.isUtilityNet = true
+
+    return exports["utility_lib"]:AttachTo(uNetId, to, params)
+end
+
+UtilityNet.AttachToNetId = function(uNetId, netId, bone, pos, rot, useSoftPinning, collision, rotationOrder, syncRot)
+    local params = {bone = bone, pos = pos, rot = rot, useSoftPinning = useSoftPinning, collision = collision, rotationOrder = rotationOrder, syncRot = syncRot}
+
+    return exports["utility_lib"]:AttachTo(uNetId, netId, params)
+end
+
+UtilityNet.DetachEntity = function(uNetId)
+    return exports["utility_lib"]:DetachEntity(uNetId)
+end
+
 -- Returns the slice the entity is in
 UtilityNet.InternalFindFromNetId = function(uNetId)
     return exports["utility_lib"]:InternalFindFromNetId(uNetId)
@@ -824,7 +840,7 @@ end
 UtilityNet.DoesUNetIdExist = function(uNetId)
     local entity = UtilityNet.InternalFindFromNetId(uNetId)
 
-    return entity or false
+    return entity ~= nil
 end
 
 UtilityNet.GetEntityCoords = function(uNetId)
@@ -851,20 +867,20 @@ UtilityNet.GetEntityModel = function(uNetId)
     end
 end
 
-UtilityNet.GetEntities = function()
-    return exports["utility_lib"]:GetEntities()
+UtilityNet.GetEntities = function(slices)
+    return exports["utility_lib"]:GetEntities(slices)
 end
 
 UtilityNet.SetModelRenderDistance = function(model, distance)
     return exports["utility_lib"]:SetModelRenderDistance(model, distance)
 end
 
-UtilityNet.SetEntityCoords = function(uNetId, newCoords)
-    return exports["utility_lib"]:SetEntityCoords(uNetId, newCoords)
+UtilityNet.SetEntityCoords = function(uNetId, newCoords, skipPositionUpdate)
+    return exports["utility_lib"]:SetEntityCoords(uNetId, newCoords, skipPositionUpdate)
 end
 
-UtilityNet.SetEntityRotation = function(uNetId, newRotation)
-    return exports["utility_lib"]:SetEntityRotation(uNetId, newRotation)
+UtilityNet.SetEntityRotation = function(uNetId, newRotation, skipRotationUpdate)
+    return exports["utility_lib"]:SetEntityRotation(uNetId, newRotation, skipRotationUpdate)
 end
 
 UtilityNet.DetachEntity = function(uNetId)
@@ -937,7 +953,25 @@ getValueAsStateTable = function(id, baseKey, depth)
     })
 end
 
+UtilityNet.AddStateBagChangeHandler = function(uNetId, func)
+    return AddEventHandler("Utility:Net:UpdateStateValue", function(s_uNetId, key, value)
+        if uNetId == s_uNetId then
+            func(key, value)
+        end
+    end)
+end
+
+UtilityNet.RemoveStateBagChangeHandler = function(eventData)
+    if eventData and eventData.key and eventData.name then
+        RemoveEventHandler(eventData)
+    end
+end
+
 UtilityNet.State = function(id)
+    if not id then
+        error("UtilityNet.State: id is required, got nil", 2)
+    end
+
     local state = setmetatable({
         raw = function(self)
             return exports["utility_lib"]:GetEntityStateValue(id)

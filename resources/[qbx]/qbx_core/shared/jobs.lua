@@ -714,4 +714,36 @@ return {
             },
         },
     },
+
+        ['lawyer'] = {
+		label = 'Oslo Advokatene',
+		defaultDuty = true,
+		offDutyPay = false,
+		grades = {
+            [0] = {
+                name = 'Lærling',
+                payment = 750
+            },
+            [1] = {
+                name = 'Advokat',
+                payment = 1000
+            },
+            [2] = {
+                name = 'Advokatfullmektig',
+                payment = 1250
+            },
+            [3] = {
+                name = 'Ass. daglig leder',
+                isboss = true,
+                bankAuth = true,
+                payment = 2000
+            },
+            [4] = {
+                name = 'Daglig leder',
+                isboss = true,
+                bankAuth = true,
+                payment = 2700
+            },
+        },
+	},
 }

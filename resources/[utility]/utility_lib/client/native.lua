@@ -85,8 +85,18 @@ end
         disable = disable ~= nil and disable or true
 
         if Keys[string.upper(group)] then
+            if control == nil then
+                control = true
+            end
+
             return old_DisableControlAction(0, Keys[string.upper(group)], control)
         else
+            if group > 2 then
+                disable = control
+                control = group
+                group = 0
+            end
+
             return old_DisableControlAction(group, control, disable) -- Retro compatibility
         end
     end
@@ -124,8 +134,10 @@ end
         local input = "keyboard"
         key = key:lower()
 
-        if key:find("mouse_") or key:find("iom_wheel") then
+        if key:find("mouse_") then
             input = "mouse_button"
+        elseif key:find("iom_wheel") then
+            input = "mouse_wheel"
         elseif key:find("_index") then
             input = "pad_digitalbutton"
         elseif key:find("iom_axis") then
@@ -150,14 +162,27 @@ end
         _DrawNotification(false, true)
     end
 
-    ButtonNotification = function(msg)
+    ButtonNotification = function(msg, beep)
         if string.match(msg, "{.*}") then
-            msg = string.multigsub(msg, {"{A}","{B}", "{C}", "{D}", "{E}", "{F}", "{G}", "{H}", "{L}", "{M}", "{N}", "{O}", "{P}", "{Q}", "{R}", "{S}", "{T}", "{U}", "{V}", "{W}", "{X}", "{Y}", "{Z}"}, {"~INPUT_VEH_FLY_YAW_LEFT~", "~INPUT_SPECIAL_ABILITY_SECONDARY~", "~INPUT_LOOK_BEHIND~", "~INPUT_MOVE_LR~", "~INPUT_CONTEXT~", "~INPUT_ARREST~", "~INPUT_DETONATE~", "~INPUT_VEH_ROOF~", "~INPUT_CELLPHONE_CAMERA_FOCUS_LOCK~", "~INPUT_INTERACTION_MENU~", "~INPUT_REPLAY_ENDPOINT~" , "~INPUT_FRONTEND_PAUSE~", "~INPUT_FRONTEND_LB~", "~INPUT_RELOAD~", "~INPUT_MOVE_DOWN_ONLY~", "~INPUT_MP_TEXT_CHAT_ALL~", "~INPUT_REPLAY_SCREENSHOT~", "~INPUT_NEXT_CAMERA~", "~INPUT_MOVE_UP_ONLY~", "~INPUT_VEH_HOTWIRE_LEFT~", "~INPUT_VEH_DUCK~", "~INPUT_MP_TEXT_CHAT_TEAM~", "~INPUT_HUD_SPECIAL~"})
+            msg = string.multigsub(msg, 
+                {"{A}", "{B}", "{C}", "{D}", "{E}", "{F}", "{G}", "{H}", "{L}", "{M}", "{N}", "{O}", "{P}", "{Q}", "{R}",
+                    "{S}", "{T}", "{U}", "{V}", "{W}", "{X}", "{Y}", "{Z}" },
+                {"~INPUT_VEH_FLY_YAW_LEFT~", "~INPUT_SPECIAL_ABILITY_SECONDARY~", "~INPUT_LOOK_BEHIND~",
+                    "~INPUT_MOVE_RIGHT_ONLY~", "~INPUT_CONTEXT~", "~INPUT_ARREST~", "~INPUT_DETONATE~", "~INPUT_VEH_ROOF~",
+                    "~INPUT_CELLPHONE_CAMERA_FOCUS_LOCK~", "~INPUT_INTERACTION_MENU~", "~INPUT_REPLAY_ENDPOINT~",
+                    "~INPUT_FRONTEND_PAUSE~", "~INPUT_FRONTEND_LB~", "~INPUT_RELOAD~", "~INPUT_MOVE_DOWN_ONLY~",
+                    "~INPUT_MP_TEXT_CHAT_ALL~", "~INPUT_REPLAY_SCREENSHOT~", "~INPUT_NEXT_CAMERA~", "~INPUT_MOVE_UP_ONLY~",
+                    "~INPUT_VEH_HOTWIRE_LEFT~", "~INPUT_VEH_DUCK~", "~INPUT_MP_TEXT_CHAT_TEAM~", "~INPUT_HUD_SPECIAL~" }
+            )
         end
             
+        if not beep then
+            beep = true
+        end
+
         _AddTextEntry('ButtonNotification'..string.len(msg), msg)
         _BeginTextCommandDisplayHelp('ButtonNotification'..string.len(msg))
-        _EndTextCommandDisplayHelp(0, false, true, -1)
+        _EndTextCommandDisplayHelp(0, false, beep, -1)
     end
 
     ButtonFor = function(msg, ms)
@@ -766,8 +791,8 @@ end
         return GetSliceIdFromColRow(col, row)
     end
 
-    function GetEntitySlice(ped)
-        return GetSliceFromCoords(GetEntityCoords(ped))
+    function GetEntitySlice(entity)
+        return GetSliceFromCoords(GetEntityCoords(entity))
     end
 
     function GetPlayerSlice(player)
@@ -800,7 +825,7 @@ end
         local bottomright = slice + sliceCollumns - 1
         local bottomleft = slice + sliceCollumns + 1
     
-        return {top, bottom, left, right, topright, topleft, bottomright, bottomleft}
+        return {math.floor(top), math.floor(bottom), math.floor(left), math.floor(right), math.floor(topright), math.floor(topleft), math.floor(bottomright), math.floor(bottomleft)}
     end
 
     function DrawDebugSlice(slice, drawSorroundings, zOffset)
@@ -1411,13 +1436,13 @@ end
         if type(value) == "function" then
             for k, v in pairs(t) do
                 if value(v) then
-                    return k, v
+                    return v, k
                 end
             end
         else
             for k, v in pairs(t) do
                 if value == v then
-                    return k, v
+                    return v, k
                 end
             end
         end
@@ -1446,6 +1471,28 @@ end
         end
         
         return values
+    end
+    
+    -- Uses table.clone for fast shallow copying (memcpy) before checking and doing actual deepcopy for nested tables
+    -- Handles circular references via seen table
+    -- Significantly faster (~50%) than doing actual deepcopy for flat or lightly-nested structures
+    ---@param orig table
+    ---@return table
+    table.deepcopy = function(orig, seen)
+        if type(orig) ~= "table" then return orig end
+        seen = seen or {}
+        if seen[orig] then return seen[orig] end
+
+        local copy = table.clone(orig)
+        seen[orig] = copy
+
+        for k, v in next, orig do
+            if type(v) == "table" then
+                copy[k] = table.deepcopy(v, seen)
+            end
+        end
+
+        return copy
     end
 
     math.round = function(number, decimals)
@@ -2299,7 +2346,7 @@ end
             return "utility_heist:"..type.."_trolly:"..math.random(1, 10000) -- example: utility_heist:cash_trolly:3910
         end
         
-        CreateTrolly = function(type, coords, giveCash, notify, repeatedlyPress, minSpeed, maxSpeed, networked)
+        CreateTrolly = function(trollyType, coords, giveCash, notify, repeatedlyPress, minSpeed, maxSpeed, networked)
             if type(repeatedlyPress) == "number" then -- For backwards compatibility
                 networked = maxSpeed
                 maxSpeed = minSpeed
@@ -2307,14 +2354,14 @@ end
             end
 
             local obj = nil
-            local id = GenerateTrollyId(type) -- Pseudo random id
+            local id = GenerateTrollyId(trollyType) -- Pseudo random id
         
             -- Object creation
-            if type == "cash" then
+            if trollyType == "cash" then
                 obj = CreateObject("hei_prop_hei_cash_trolly_01", coords, networked)
-            elseif type == "gold" then
+            elseif trollyType == "gold" then
                 obj = CreateObject("ch_prop_gold_trolly_01a", coords, networked)
-            elseif type == "diamond" then
+            elseif trollyType == "diamond" then
                 obj = CreateObject("ch_prop_diamond_trolly_01a", coords, networked)
             end
             
@@ -2987,10 +3034,14 @@ local CreatedEntities = {}
 
 local old_GetEntityArchetypeName = GetEntityArchetypeName
 GetEntityArchetypeName = function(entity)
+    if not entity or not DoesEntityExist(entity) then
+        return ""
+    end
+    
     local res = old_GetEntityArchetypeName(entity)
 
     if res == "" then
-        return Entity(entity).state.abstract_model or res
+        return Entity(entity)?.state?.abstract_model or res
     else
         return res
     end
@@ -2998,49 +3049,27 @@ end
 
 --#region API
 UtilityNet.ForEachEntity = function(fn, slices)
-    if slices then
-        for i = 1, #slices do
-            local _entities = UtilityNet.GetEntities(slices[i])
-            local n = 0
-            
-            if _entities then
-                -- Manual pairs loop for performance
-                local k,v = next(_entities)
-
-                while k do
-                    n = n + 1
-                    local ret = fn(v, k)
-        
-                    if ret ~= nil then
-                        return ret
-                    end
-                    k,v = next(_entities, k)
-                end
-            end
-        end
-    else
-        local entities = UtilityNet.GetEntities()
-
-        if not entities then
-            return
-        end
-
+    local _entities = UtilityNet.GetEntities(slices)
+    local n = 0
+    
+    if _entities then
         -- Manual pairs loop for performance
-        local sliceI,slice = next(entities)
+        local _k, _v = next(_entities)
 
-        while sliceI do
-            local k2, v = next(slice)
-            while k2 do
-                local ret = fn(v, k2)
+        while _k do
+            local k,v = next(_v)
 
+            while k do
+                n = n + 1
+                local ret = fn(v, k)
+    
                 if ret ~= nil then
                     return ret
                 end
-
-                k2,v = next(slice, k2)
+                k,v = next(_entities[_k], k)
             end
 
-            sliceI, slice = next(entities, sliceI)
+            _k, _v = next(_entities, _k)
         end
     end
 end
@@ -3051,8 +3080,12 @@ UtilityNet.SetDebug = function(state)
     local localEntities = {}
     Citizen.CreateThread(function()
         while UtilityNetDebug do
+            local coords = GetEntityCoords(PlayerPedId())
+            local slice = GetSliceFromCoords(coords)
+            local slices = GetSurroundingSlices(slice)
+
             localEntities = {}
-            
+
             UtilityNet.ForEachEntity(function(v)
                 if v.createdBy == GetCurrentResourceName() then
                     local obj = UtilityNet.GetEntityFromUNetId(v.id)
@@ -3093,7 +3126,7 @@ UtilityNet.CreateEntity = function(model, coords, options)
 
     -- Set resource name in options
     options = options or {}
-    options.resource = GetCurrentResourceName()
+    options.createdBy = GetCurrentResourceName()
 
     local callId = math.random(0, 10000000)
     local event = nil
@@ -3156,18 +3189,16 @@ UtilityNet.GetClosestNetIdOfType = function(coords, radius, model)
     local slices = GetSurroundingSlices(slice)
 
     -- Iterate only through near slices to improve performance
-    for k, v in pairs(slices) do
-        UtilityNet.ForEachEntity(function(entity)
-            if entity.model == model then
-                local distance = #(coords - entity.coords)
-    
-                if distance < radius and distance < minDist then
-                    minDist = distance
-                    closest = entity.id
-                end
+    UtilityNet.ForEachEntity(function(entity)
+        if entity.model == model then
+            local distance = #(coords - entity.coords)
+
+            if distance < radius and distance < minDist then
+                minDist = distance
+                closest = entity.id
             end
-        end, {v})
-    end
+        end
+    end, {slice, table.unpack(slices)})
 
     return closest
 end
@@ -3185,20 +3216,31 @@ end
 
 UtilityNet.AttachToEntity = function(uNetId, object, bone, pos, rot, useSoftPinning, collision, rotationOrder, syncRot)
     local params = {bone = bone, pos = pos, rot = rot, useSoftPinning = useSoftPinning, collision = collision, rotationOrder = rotationOrder, syncRot = syncRot}
+    params.isUtilityNet = true
 
-    if DoesEntityExist(object) and NetworkGetEntityIsNetworked(object) then
-        TriggerServerEvent("Utility:Net:AttachToEntity", uNetId, NetworkGetNetworkIdFromEntity(object), params)
-    else
-        params.isUtilityNet = true
-        TriggerServerEvent("Utility:Net:AttachToEntity", uNetId, object, params)
+    TriggerServerEvent("Utility:Net:AttachTo", uNetId, object, params)
+end
+
+UtilityNet.AttachToNetId = function(uNetId, netId, bone, pos, rot, useSoftPinning, collision, rotationOrder, syncRot)
+    local params = {bone = bone, pos = pos, rot = rot, useSoftPinning = useSoftPinning, collision = collision, rotationOrder = rotationOrder, syncRot = syncRot}
+
+    if not NetworkDoesNetworkIdExist(netId) then
+        error("Invalid network id", 2)
+        return
     end
+
+    TriggerServerEvent("Utility:Net:AttachTo", uNetId, netId, params)
 end
 
 UtilityNet.DetachEntity = function(uNetId)
     local obj = UtilityNet.GetEntityFromUNetId(uNetId)
-    local coords = GetEntityCoords(obj)
 
-    TriggerServerEvent("Utility:Net:DetachEntity", uNetId, coords)
+    if not IsEntityAttached(obj) then
+        error("Entity "..uNetId.." ("..obj..") is not attached to anything", 2)
+        return
+    end
+
+    TriggerServerEvent("Utility:Net:DetachEntity", uNetId)
 
     while IsEntityAttached(obj) do
         Citizen.Wait(1)
@@ -3211,18 +3253,18 @@ UtilityNet.DetachEntity = function(uNetId)
 end
 
 -- Using a latent event to prevent blocking the network channel
-UtilityNet.SetEntityCoords = function(uNetId, coords)
+UtilityNet.SetEntityCoords = function(uNetId, coords, skipPositionUpdate)
     TriggerLatentServerEvent("Utility:Net:SetEntityCoords", 5120, uNetId, coords)
 
     -- Instantly sync for local obj
-    TriggerEvent("Utility:Net:RefreshCoords", uNetId, coords)
+    TriggerEvent("Utility:Net:RefreshCoords", uNetId, coords, skipPositionUpdate)
 end
 
-UtilityNet.SetEntityRotation = function(uNetId, rot)
-    TriggerLatentServerEvent("Utility:Net:SetEntityRotation", 5120, uNetId, rot)
+UtilityNet.SetEntityRotation = function(uNetId, rot, skipRotationUpdate)
+    TriggerLatentServerEvent("Utility:Net:SetEntityRotation", 5120, uNetId, rot, skipRotationUpdate)
 
     -- Instantly sync for local obj
-    TriggerEvent("Utility:Net:RefreshRotation", uNetId, rot)
+    TriggerEvent("Utility:Net:RefreshRotation", uNetId, rot, skipRotationUpdate)
 end
 
 UtilityNet.SetEntityModel = function(uNetId, model)
@@ -3279,21 +3321,50 @@ end
 
 UtilityNet.DoesUNetIdExist = function(uNetId)
     local entity = UtilityNet.InternalFindFromNetId(uNetId)
-    return entity or false
+    return entity ~= nil
 end
 
 --#region State
+local changeHandlers = {}
+local changeEventHandler = nil
+
 UtilityNet.AddStateBagChangeHandler = function(uNetId, func)
-    return RegisterNetEvent("Utility:Net:UpdateStateValue", function(s_uNetId, key, value)
-        if uNetId == s_uNetId then
-            func(key, value)
-        end
-    end)
+    if not changeHandlers[uNetId] then
+        changeHandlers[uNetId] = {}
+    end
+
+    table.insert(changeHandlers[uNetId], func)
+
+    if not changeEventHandler then
+        changeEventHandler = RegisterNetEvent("Utility:Net:UpdateStateValue", function(s_uNetId, key, value)
+            local handlers = changeHandlers[s_uNetId]
+
+            if not handlers then
+                return
+            end
+
+            for _, handler in pairs(handlers) do
+                handler(key, value)
+            end
+        end)
+    end
+
+    return func
 end
 
-UtilityNet.RemoveStateBagChangeHandler = function(eventData)
-    if eventData and eventData.key and eventData.name then
-        RemoveEventHandler(eventData)
+UtilityNet.RemoveStateBagChangeHandler = function(handler)
+    for uNetId, handlers in pairs(changeHandlers) do
+        for i, h in pairs(handlers) do
+            if h == handler then
+                table.remove(handlers, i)
+                return
+            end
+        end
+    end
+
+    if not next(changeHandlers) then
+        RemoveEventHandler(changeEventHandler)
+        changeEventHandler = nil
     end
 end
 
@@ -3327,12 +3398,40 @@ UtilityNet.GetUNetIdFromEntity = function(entity)
     return exports["utility_lib"]:GetUNetIdFromEntity(entity)
 end
 
+UtilityNet.GetuNetIdCreator = function(uNetId)
+    return exports["utility_lib"]:GetuNetIdCreator(uNetId)
+end
+
+UtilityNet.GetEntityCreator = function(entity)
+    return exports["utility_lib"]:GetEntityCreator(entity)
+end
+
 UtilityNet.InternalFindFromNetId = function(uNetId)
     return exports["utility_lib"]:InternalFindFromNetId(uNetId)
 end
 
-UtilityNet.GetEntities = function(slice)
-    return exports["utility_lib"]:GetEntities(slice)
+UtilityNet.GetEntities = function(slices)
+    return exports["utility_lib"]:GetEntities(slices)
+end
+
+-- Filter is a table that can have:
+-- where: table(key, value)
+-- select: table(key)
+--
+-- example:
+--[[
+{
+    where = {
+        ["createdBy"] = "utility_something",
+    },
+    select = {
+        "id",
+        "model",
+    }            
+}   
+]]
+UtilityNet.GetServerEntities = function(_filter)
+    return exports["utility_lib"]:GetServerEntities(_filter)
 end
 --#endregion
 

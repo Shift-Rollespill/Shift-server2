@@ -1,5 +1,3 @@
-
-
 game "gta5"
 fx_version "cerulean"
 lua54 "yes"
@@ -18,6 +16,7 @@ client_scripts {
     "configs/interactions.lua",
 
     "build/client/functions/*.lua",
+    "build/client/objects/*.lua",
     "build/client/objects/shared/**.lua",
     "build/client/objects/furniture/**.lua",
     "build/client/objects/pickups/**.lua",
@@ -55,7 +54,8 @@ files {
 escrow_ignore {
     "configs/*.lua",
     "configs/expansions/*.lua",
-    "[items]/**.lua"
+    "[items]/**.lua",
+    "[compatibility]/**.*",
 }
 
 leap_ignore {

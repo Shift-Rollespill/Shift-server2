@@ -3,7 +3,7 @@ local QBCore = exports['qb-core']:GetCoreObject()
 local tempOrders = {}
 local cachedNearbyPlayers = {}
 
-local orderedCategories = { "Drikke", "Varm mat", "Dessert", "Ukategorisert" }
+local orderedCategories = { "Drikke", "Varm mat", "Dessert", "Mekaniker", "Utstyr", "Ukategorisert" }
 
 local cachedNearbyPlayers = {}
 
@@ -223,6 +223,7 @@ function openItemSelector(job)
         local imagePath = getItemImage(m.item, itemInfo)  -- Fetch image using updated function
         local description = ('kr%s - %s'):format(m.price, m.description or '')
 
+
         table.insert(categories[category], {
             title = label,
             description = description,
@@ -272,30 +273,56 @@ function openItemSelector(job)
     })
 
     -- Kategorimenyer med tilbake-knapp inne i kategoriene
-    for cat, items in pairs(categories) do
-        table.insert(categoryOptions, {
-            title = cat,
-            icon = 'fas fa-cogs',  -- Velg passende ikon
-            onSelect = function()
-                -- Legg til tilbake-knapp i hver kategori
-                table.insert(items, {
-                    title = "Tilbake",
-                    icon = "fas fa-arrow-left",  -- Tilbake ikon
-                    onSelect = function()
-                        openItemSelector(job)  -- Gå tilbake til valg av varer
-                    end
-                })
+-- Kategorimenyer med tilbake-knapp og egendefinert vare
+for cat, items in pairs(categories) do
+    -- Legg til egendefinert vare i kategorien
+    table.insert(items, {
+        title = 'Opprett egendefinert vare',
+        icon = 'fa-solid fa-pen',
+        onSelect = function()
+            local input = lib.inputDialog('Egendefinert vare', {
+                { type = 'input', label = 'Varenavn', required = true },
+                { type = 'number', label = 'Pris (kr)', min = 1, required = true },
+                { type = 'number', label = 'Antall', min = 1, default = 1 }
+            })
 
-                -- Registrer kategori menyen
-                lib.registerContext({
-                    id = 'add_items_' .. job .. '_' .. cat,
-                    title = cat .. ' - ' .. business.label,
-                    options = items
-                })
-                lib.showContext('add_items_' .. job .. '_' .. cat)
-            end
-        })
-    end
+            if not input then return end
+
+            table.insert(tempOrders[job].items, {
+                item = input[1],
+                price = tonumber(input[2]),
+                amount = tonumber(input[3]) or 1,
+                custom = true
+            })
+
+            openCart(job)
+        end
+    })
+
+    -- Legg til tilbake-knapp i kategorien
+    table.insert(items, {
+        title = "Tilbake",
+        icon = "fas fa-arrow-left",
+        onSelect = function()
+            openItemSelector(job)
+        end
+    })
+
+    -- Legg kategorien inn i hovedmenyen
+    table.insert(categoryOptions, {
+        title = cat,
+        icon = 'fas fa-cogs',
+        onSelect = function()
+            lib.registerContext({
+                id = 'add_items_' .. job .. '_' .. cat,
+                title = cat .. ' - ' .. Config.Businesses[job].label,
+                options = items
+            })
+            lib.showContext('add_items_' .. job .. '_' .. cat)
+        end
+    })
+end
+
 
     -- Registrer hovedmeny med kategorier og tilbake-knapp på toppen
     lib.registerContext({

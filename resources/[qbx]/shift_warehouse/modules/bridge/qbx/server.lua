@@ -1,24 +1,35 @@
 local bridge = {}
 
---- @param source integer
+-- Spilleren har lastet inn
+RegisterNetEvent('QBCore:Client:OnPlayerLoaded', function()
+    LocalPlayer.state.isLoggedIn = true
+    print("Player loaded!")
+end)
+
+-- Spilleren logger ut
+RegisterNetEvent('QBCore:Client:OnPlayerUnload', function()
+    LocalPlayer.state.isLoggedIn = false
+    print("Player unloaded!")
+end)
+
+-- Sjekk om spilleren har lastet inn
+function bridge.hasPlayerLoaded()
+    return LocalPlayer.state.isLoggedIn
+end
+
+-- Hent spillerdata
 function bridge.getPlayer(source)
     return exports.qbx_core:GetPlayer(source)
 end
 
+-- Sjekk antall politi på vakt
 function bridge.checkCopCount()
     return exports.qbx_core:GetDutyCountType('leo')
 end
 
---- @param source integer
+-- Sjekk om spiller har politi-jobb
 function bridge.hasPoliceJob(source)
     return exports.qbx_core:HasPrimaryGroup(source, 'police') or false
 end
-
--- Disse eventene trenger ingen LocalPlayer bruk.
-AddEventHandler('QBCore:Server:OnPlayerLoaded', function(playerId)
-    -- Her kan du gjøre noe server-side når en spiller loader
-    -- men du kan IKKE bruke LocalPlayer
-    print(('Player %s loaded'):format(playerId))
-end)
 
 return bridge

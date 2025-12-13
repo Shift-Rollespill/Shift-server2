@@ -44,6 +44,7 @@ UpdateStateValueForListeners = function(uNetId, key, value)
     end
 
     for k,v in pairs(EntitiesStates[uNetId].listeners) do
+        TriggerEvent("Utility:Net:UpdateStateValue", uNetId, key, value)
         TriggerClientEvent("Utility:Net:UpdateStateValue", v, uNetId, key, value)
     end
 end
@@ -73,7 +74,7 @@ end
 
 RemoveStateListenerFromAll = function(source)
     for k,v in pairs(EntitiesStates) do
-        RemoveStateListener(source, k)
+        TriggerEvent("Utility:Net:RemoveStateListener", k, source)
     end
 end
 
@@ -153,7 +154,11 @@ RegisterNetEvent("Utility:Net:ListenStateUpdates", function(uNetId)
     ListenStateUpdates(source, uNetId)
 end)
 
-RegisterNetEvent("Utility:Net:RemoveStateListener", function(uNetId)
+RegisterNetEvent("Utility:Net:RemoveStateListener", function(uNetId, __source)
+    if not source then
+        source = __source
+    end
+
     RemoveStateListener(source, uNetId)
 end)
 
@@ -161,13 +166,43 @@ RegisterNetEvent("Utility:Net:GetState", function(uNetId)
     local source = source
 
     if not EntitiesStates[uNetId] then
-        error("GetState: No state found for "..uNetId)
+        warn("GetState: No state found for "..uNetId)
         TriggerClientEvent("Utility:Net:GetState"..uNetId, source, nil)
         return
     end
 
     ListenStateUpdates(source, uNetId)
-    TriggerClientEvent("Utility:Net:GetState"..uNetId, source, EntitiesStates[uNetId].states)
+    TriggerLatentClientEvent("Utility:Net:GetState"..uNetId, source, -1, EntitiesStates[uNetId].states)
+end)
+
+local _EMPTY_STATE = {}
+RegisterNetEvent("Utility:Net:GetStates", function(uNetIds)
+    local source = source
+    local states = {}
+
+    for k,v in pairs(uNetIds) do
+        if not EntitiesStates[v] then
+            states[v] = _EMPTY_STATE
+        else
+            ListenStateUpdates(source, v)
+            states[v] = EntitiesStates[v].states
+        end
+    end
+
+    TriggerLatentClientEvent("Utility:Net:GetStates", source, -1, states)
+end)
+
+-- Single value
+RegisterNetEvent("Utility:Net:GetStateValue", function(uNetId, key)
+    local source = source
+
+    if not EntitiesStates[uNetId] then
+        warn("GetStateValue: No state found for "..uNetId)
+        TriggerClientEvent("Utility:Net:GetStateValue"..uNetId, source, nil)
+        return
+    end
+
+    TriggerLatentClientEvent("Utility:Net:GetStateValue"..uNetId, source, -1, EntitiesStates[uNetId].states[key])
 end)
 --#endregion
 
@@ -175,6 +210,11 @@ end)
 AddEventHandler("playerDropped", function(reason)
     RemoveStateListenerFromAll(source)
 end)
+
+exports("GetEntityListeners", function(uNetId)
+    return EntitiesStates[uNetId]?.listeners    
+end)
+exports("TriggerEventForListeners", TriggerEventForListeners)
 
 exports("GetEntityStateValue", GetEntityStateValue)
 exports("SetEntityStateValue", SetEntityStateValue)

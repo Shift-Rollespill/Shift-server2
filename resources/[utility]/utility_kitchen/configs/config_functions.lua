@@ -149,6 +149,15 @@ Config.Functions = {
     --end,
 
     --[[
+    -- Client side!
+    --- @param filter table
+    --- @return boolean
+    CustomJobCheck = function(filter)
+            
+    end,
+    ]]
+
+    --[[
     TargetAddModel = function(models, options)
 
     end,

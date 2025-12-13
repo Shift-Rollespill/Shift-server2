@@ -46,7 +46,7 @@ Config.Items = {
 
             local hamburger = CreateHamburgerFromLayers(item.metadata.layers, true)
             local player = PlayerPedId()
-            AttachEntityToEntity(hamburger, player, GetPedBoneIndex(player, 0x49D9), vec3(0.10, 0.03, 0.04), vec3(-85.0, 137.0, -0.07), false, false, true, false, 2, true)
+            AttachEntityToEntity(hamburger, player, GetPedBoneIndex(player, 0x49D9), vec3(0.10, 0.03, 0.04), vec3(-85.0, 137.0, -0.07), false, false, false, false, 2, true)
 
             Citizen.Wait(5000)
 

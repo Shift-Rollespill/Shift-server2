@@ -137,3 +137,22 @@ exports.ox_target:addBoxZone({
         }
     }
 })
+
+-- Auto exotic
+exports.ox_target:addBoxZone({
+    coords = vec3(538.76, -167.73, 53.51),
+    size = vec3(1, 1, 1),
+    rotation = 0.0,
+    debug = false,
+    options = {
+        {
+            name = 'ped_menu_open',
+            icon = 'fas fa-user',
+            label = 'Åpne klesmeny',
+            onSelect = function()
+                TriggerEvent("illenium-appearance:client:openClothingShop", OpenClothingShop)
+            end
+        }
+    }
+})
+

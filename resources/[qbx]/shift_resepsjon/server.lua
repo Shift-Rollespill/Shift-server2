@@ -332,9 +332,16 @@ AddEventHandler('QBCore:Server:PlayerLoaded', function(Player)
     local citizenid = Player.PlayerData.citizenid
     local metadataLicences = Player.PlayerData.metadata.licences or {}
 
-    -- Hvis du ønsker å oppdatere spillerens lisens i databasen:
     local jsonStr = json.encode(metadataLicences)
-    MySQL.execute("UPDATE player_licenses SET licences = ? WHERE citizenid = ?", { jsonStr, citizenid })
+
+    exports.oxmysql:execute(
+        "UPDATE player_licenses SET licences = ? WHERE citizenid = ?",
+        { jsonStr, citizenid },
+        function(affectedRows)
+            print(("[DEBUG] Oppdatert %s rader for %s"):format(affectedRows, citizenid))
+        end
+    )
 end)
+
 
 

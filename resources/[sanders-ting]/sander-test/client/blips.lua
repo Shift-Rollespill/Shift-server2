@@ -101,6 +101,8 @@ CreateThread(function()
     AddTextComponentString("Burgershot") -- Set the name of the blip
     EndTextCommandSetBlipName(blip)
 end)
+
+
 CreateThread(function()
     local blip = AddBlipForCoord(68.5, -261.37, 48.2) -- Set your desired coordinates here
     SetBlipSprite(blip, 474) -- Change the blip icon
@@ -111,5 +113,19 @@ CreateThread(function()
     
     BeginTextCommandSetBlipName("STRING")
     AddTextComponentString("Eindomsmegler") -- Set the name of the blip
+    EndTextCommandSetBlipName(blip)
+end)
+
+-- Rex diner
+CreateThread(function()
+    local blip = AddBlipForCoord(2534.25, 2586.35, 38.66) -- Set your desired coordinates here
+    SetBlipSprite(blip, 739) -- Change the blip icon
+    SetBlipDisplay(blip, 4)
+    SetBlipScale(blip, 0.6)
+    SetBlipColour(blip, 26) -- Change the color (1 = Red, check FiveM docs for more colors)
+    SetBlipAsShortRange(blip, true)
+    
+    BeginTextCommandSetBlipName("STRING")
+    AddTextComponentString("Rex Diner") -- Set the name of the blip
     EndTextCommandSetBlipName(blip)
 end)
