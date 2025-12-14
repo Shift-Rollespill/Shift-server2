@@ -50,7 +50,7 @@ return {
         },
         stations = {
             {label = 'Oslo politikammer', coords = vec3(-576.61, -630.59, 45.06)},
-            {label = 'Hønefoss politistasjon', coords = vec3(1853.4, 3684.5, 34.3)},
+            {label = 'Hønefoss politistasjon', coords = vec3(1058.21, 2720.39, 38.66)},
             --{label = 'Vinewood Police Station', coords = vec3(637.1, 1.6, 81.8)},
             -- {label = 'Vespucci Police Station', coords = vec3(-1092.6, -808.1, 19.3)},
             {label = 'Grünerløkka politistasjon', coords = vec3(368.0, -1618.8, 29.3)},

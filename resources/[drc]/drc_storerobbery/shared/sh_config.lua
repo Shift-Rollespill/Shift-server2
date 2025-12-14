@@ -31,7 +31,7 @@ Config.takeRewardCooldown = 1100
 
 Config.fingerprint = { item = "fingerprint_tape", remove = true, chance = 100 }
 Config.hackset = { item = "hack_set", remove = true, chance = 100 }
-Config.Lockpick = { enabled = true, item = "crowbar", remove = true, chance = 100 }
+Config.Lockpick = { enabled = true, item = "weapon_crowbar", remove = false, chance = 100 }
 
 Config.DirtyMoney = { enabled = false, item = "framework" }
 

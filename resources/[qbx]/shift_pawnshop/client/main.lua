@@ -7,6 +7,34 @@ local isMelting = false ---@type boolean
 local canTake = false ---@type boolean
 local meltTimeSeconds = 0 ---@type number
 
+local function spawnPawnPed(pedModel, coords, heading, shopId)
+    RequestModel(pedModel)
+    while not HasModelLoaded(pedModel) do
+        Wait(10)
+    end
+
+    local ped = CreatePed(4, pedModel, coords.x, coords.y, coords.z, heading, false, true)
+    SetEntityAsMissionEntity(ped, true, true)
+    SetBlockingOfNonTemporaryEvents(ped, true)
+    FreezeEntityPosition(ped, true)
+    SetEntityInvincible(ped, true)
+    TaskSetBlockingOfNonTemporaryEvents(ped, true)
+    TaskStartScenarioInPlace(ped, 'WORLD_HUMAN_STAND_IMPATIENT', 0, true)
+
+    -- Bruk addLocalEntity for å legge target på akkurat denne peden
+    exports.ox_target:addLocalEntity(ped, {
+        {
+            name = 'pawn_shop_' .. shopId,
+            icon = 'fas fa-ring',
+            label = 'Pantelåneren',
+            event = 'qb-pawnshop:client:openMenu',
+            distance = 2.5
+        }
+    })
+end
+
+
+
 ---@param id number
 ---@param shopConfig {coords: vector3, size: vector3, heading: number, debugPoly: boolean, distance: number}
 local function addPawnShop(id, shopConfig)
@@ -36,27 +64,13 @@ local function addPawnShop(id, shopConfig)
         })
         return
     end
-
-    exports.ox_target:addBoxZone({
-        coords = shopConfig.coords,
-        size = shopConfig.size,
-        rotation = shopConfig.heading,
-        debug = shopConfig.debugPoly,
-        options = {
-            {
-                name = 'Pantelåneren',
-                event = 'qb-pawnshop:client:openMenu',
-                icon = 'fas fa-ring',
-                label = 'Pantelåneren',
-                distance = shopConfig.distance
-            }
-        }
-    })
 end
 
 CreateThread(function()
     for i = 1, #sharedConfig.pawnLocation do
         local shopConfig = sharedConfig.pawnLocation[i]
+
+        -- Blip som før
         local blip = AddBlipForCoord(shopConfig.coords.x, shopConfig.coords.y, shopConfig.coords.z)
         SetBlipSprite(blip, 431)
         SetBlipDisplay(blip, 4)
@@ -67,7 +81,18 @@ CreateThread(function()
         AddTextComponentSubstringPlayerName(locale('info.title'))
         EndTextCommandSetBlipName(blip)
 
-        addPawnShop(i, shopConfig)
+        -- Spawn ped med target
+if shopConfig.ped then
+    spawnPawnPed(shopConfig.ped, shopConfig.coords, shopConfig.heading, i, {
+        icon = 'fas fa-ring',
+        label = 'Pantelåneren',
+        event = 'qb-pawnshop:client:openMenu',
+        distance = shopConfig.distance or 2.5
+    })
+else
+    addPawnShop(i, shopConfig)
+end
+
     end
 end)
 

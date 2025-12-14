@@ -388,6 +388,8 @@ return {
         },
 	},
 
+
+    
     ['cardealer'] = {
         label = 'PDM',
         defaultDuty = true,
@@ -499,6 +501,43 @@ return {
             },
         },
     },
+        ['cardealer3'] = {
+        label = 'Larry\'s Cars',
+        defaultDuty = true,
+        offDutyPay = false,
+        grades = {
+            [0] = {
+                name = 'Lærling',
+                payment = 1400
+            },
+            [1] = {
+                name = 'Ansatt',
+                payment = 1700
+            },
+            [2] = {
+                name = 'Erfaren bilselger',
+                payment = 2000
+            },
+            [3] = {
+                name = 'Daglig leder',
+                isboss = true,
+                bankAuth = true,
+                payment = 2250
+            },
+            [4] = {
+                name = 'Sjef',
+                isboss = true,
+                bankAuth = true,
+                payment = 2500
+             },
+            [5] = {
+                name = 'Eier',
+                isboss = true,
+                bankAuth = true,
+                payment = 3000
+            },
+        },
+    },
     ['mechanic'] = {
         label = 'Auto Exotic',
         type = 'exotic',
@@ -566,6 +605,39 @@ return {
     ['mechanic3'] = {
         label = 'Rex Diner & Auto',
         type = 'rexdinner',
+		defaultDuty = true,
+		offDutyPay = false,
+		grades = {
+            [0] = {
+                name = 'Lærling',
+                payment = 1575
+            },
+			[1] = {
+                name = 'Mekaniker',
+                payment = 2250
+            },
+			[2] = {
+                name = 'Erfaren mekaniker',
+                payment = 2800
+            },
+			[4] = {
+                name = 'Daglig leder',
+                isboss = true,
+                bankAuth = true,
+                payment = 3600
+            },
+			[5] = {
+                name = 'Eier',
+				isboss = true,
+                bankAuth = true,
+                payment = 4000
+            },
+        },
+	},
+
+        ['mechanic4'] = {
+        label = 'Auto Repairs',
+        type = 'Autorepairs',
 		defaultDuty = true,
 		offDutyPay = false,
 		grades = {

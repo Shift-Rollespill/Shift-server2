@@ -294,4 +294,19 @@ Config.Businesses = {
     },
         }             
     },
+
+        mechanic4 = {
+        label = "Auto Repairs",
+        position = {vec3(1165.6484375, 2649.9152832031, 37.729316711426)},
+        menuPosition = {},
+        jobs = { "mechanic4" },
+        menus = {
+                {
+        item = "Reprasjon",
+        description = "Reprasjon av kjøretøy",
+        price = 500,  -- Pris i NOK
+        category = "Mekaniker"
+    },
+        }             
+    },
 }

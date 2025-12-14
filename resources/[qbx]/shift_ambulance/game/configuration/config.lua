@@ -885,6 +885,350 @@ Config.Locations = {
                 -- },
             }
         }
+    },
+
+        Route68 = {
+        RespawnPoint = { -- When player dies and bleeds out; they will revive at nearest hospital; Define the coords of this hospital here.
+            coords = vec3(-348.13, -603.96, 38.19),
+            heading = 34.0,
+            -- Even if you have useCheckInInstead to true, you must still define these coords for finding closest hospital
+            -- If you want to use check-in instead of respawning at this location(Otherwise will just spawn at the coords above)
+            useCheckInInstead = true
+        },
+
+        Blip = {
+            Enabled = true,
+            Coords = vec3(-326.29, -587.63, 33.04),
+            Sprite = 61,
+            Color = 2,
+            Scale = 0.7,
+            String = 'Ullevål Sykehus'
+        },
+
+    clockInAndOut = {
+            enabled = true,                       -- Enable clocking in and out at a set location? (If using ESX you must have a off duty job for Config.ambulanceJob with same grades - example in main _install_first directory)
+            locations = {                          -- Location of where to go on and off duty(If not using target)
+                {
+                    coords = vec3(334.75, -580.24, 43.28),
+                    jobLock = false                 -- Set to false to allow all jobs to access, or set to job name to restrict access
+                },
+                -- Add more non-target locations here if needed (if target is not enabled)
+            },
+            label = '[E] - Go On/Off Duty',        -- Text to display(If not using target)
+            distance = 3.0,                        -- Distance to display text UI(If not using target)
+            target = {
+                enabled = true,                   -- If enabled, the location and distance above will be obsolete
+                label = 'Gå på/av vakt',
+                locationsArray = {
+                    {
+                        coords = vec3(-325.06, -587.95, 32.87),
+                        heading = 129.73,
+                        width = 2.0,
+                        length = 1.0,
+                        minZ = 43.28 - 0.9,
+                        maxZ = 43.28 + 0.9,
+                        jobLock = false
+                    },
+
+                    -- Add more locations here if needed
+                },
+            }
+        },
+        -- Personal Locker. Supports inventories: ox_inventory, qb-inventory, and qs-inventory
+        -- Custom inventories can easily be added in wasabi_bridge/inventories/
+        PersonalLocker = {
+            enabled = true,                        -- Enable personal locker(stash)
+            locations = {                           -- Location of where to access personal locker (If target is disabled)
+                {
+                    coords = vec3(1107.86, 2727.99, 38.71),
+                    jobLock = false                 -- Set to false to allow all jobs to access, or set to job name to restrict access
+                },
+
+                -- Add more non-target locations here if needed (if target is not enabled)
+            },
+            label = '[E] - Access Personal Locker', -- Text to display(If not using target)
+            maxWeight = 5000,                       -- Total Weight of the personalLocker
+            slots = 30,                             -- Number of slots available in the Personal Locker
+            distance = 2.0,                         -- Distance to display text UI(If not using target)
+            target = {
+                enabled = true,                    -- If enabled, the location and distance above will be obsolete
+                label = 'Personlig Skap',
+                locationsArray = {
+                    {
+                        coords = vec3(1107.86, 2727.99, 38.71),
+                        heading = 172.7,
+                        width = 0.6,
+                        length = 2.2,
+                          minZ = 35.71,
+                          maxZ = 39.71,
+                        jobLock = "ambulance"
+                    },
+
+                    -- Add more locations here if needed
+                }
+            }
+        },
+
+        BossMenu = {
+            Enabled = false,                        -- Enabled boss menu?
+            locations = {                          -- Location of boss menu (If not using target)
+                {
+                    coords = vec3(335.59, -594.33, 43.21),
+                    jobLock = false                 -- Set to false to allow all jobs to access, or set to job name to restrict access
+                },
+                -- Add more non-target locations here if needed (if target is not enabled)
+            },
+            Label = '[E] - Access Boss Menu',      -- Text UI label string (If not using target)
+            Distance = 2.5,                        -- Distance to allow access/prompt with text UI (If not using target)
+            Target = {
+                enabled = false,                   -- Enable Target? (Can be customized in wasabi_bridge/customize/cl_customize.lua the target system)
+                label = 'Access Boss Menu',
+                locationsArray = {
+                    {
+                        coords = vec3(335.59, -594.33, 43.21),
+                        heading = 269.85,
+                        width = 2.0,
+                        length = 1.0,
+                        minZ = 43.21 - 0.9,
+                        maxZ = 43.21 + 0.9,
+                        jobLock = false
+                    },
+
+                    -- Add more locations here if needed
+                }
+            }
+        },
+
+        CheckIn = {                                      -- Hospital check-in
+            Enabled = true,                              -- Enable ped and check-in area?
+            locations = {
+                {
+                    ped = 's_m_m_scientist_01',                     -- Check in ped (false for no ped)
+                    coords = vec3(1101.18, 2724.9, 37.22),
+                    heading = 215.41,
+                    jobLock = false                      -- Set to false to allow all jobs to access, or set to job name to restrict access
+                },
+
+
+                -- Add more non-target locations here if needed (if target is not enabled)
+            },
+            Distance = 4.85,                             -- Distance to show textUI (If target is not enabled below)
+            Cost = 600,                                  -- Cost of using hospital check-in. Set to false for free
+            Duration = 15 * seconds,                     -- Time it takes to spend in hospital bed
+            MaxOnDuty = 1,                               -- If this amount or less you can use, otherwise it will tell you that EMS is avaliable(Set to false to always enable check-in)
+            PayAccount = 'bank',                         -- Account dead player pays from to check-in
+            PayHospital = "ambulance",                        -- Payments made to check-in go to the company society/account? (ex. 'society_ambulance' for ESX and 'ambulance' for QBCore or false for no)
+            Label = '[E] - Check In',                    -- label of text UI if target is not enabled below
+            HotKey = 38,                                 -- Default: 38 (E) (If target below is not enabled)
+            Target = {
+                enabled = true,                          -- Enable Target? (Can be customized in wasabi_bridge/customize/cl_customize.lua the target system)
+                label = 'Sjekk inn',
+                locationsArray = {
+
+                    {
+                        ped = 's_m_m_scientist_01',                     -- Check in ped (false for no ped)
+                        coords = vec3(1101.18, 2724.9, 37.72),
+                        heading = 142.57,
+                        distance = 5.0,
+                        width = 2.0,
+                        length = 1.0,
+                        minZ = 43.28 - 0.9,
+                        maxZ = 43.28 + 0.9,
+                        jobLock = false
+                    },
+
+                    -- Add more locations here if needed
+                }
+
+            },
+            DisableHospitalBeds = false,                                                       -- Disable hospital beds for check-in at this location?(Player will spend Duration checking in before respawning in RespawnNoBedLocation when set to true)
+            RespawnNoBedLocation = { coords = vec3(1102.56, 2741.24, 37.39), heading = 172.29 }, -- Coords and heading of where to spawn player if DisableHospitalBeds is set to true or beds are full
+            HospitalBeds = {
+                --              { coords = vec3(332.62, -587.17, 42.84+0.3), heading = 160.0 },
+                { coords = vec3(1102.56, 2741.24, 38.39), heading = 356.73},
+
+                { coords = vec3(1105.63, 2741.04, 38.39), heading = 356.73 },
+                { coords = vec3(1108.66, 2741.04, 38.39), heading = 356.73},
+
+                { coords = vec3(-341.14, -613.03, 38.19), heading = 356.73 },
+
+                { coords = vec3(1102.65, 2733.41, 38.39), heading = 172.29 },
+                { coords = vec3(1107.14, 2733.24, 38.39), heading = 172.29 },
+
+                -- Stock qb-ambulance hospital bed coords:
+                --                { coords = vec3(353.1, -584.6, 43.11), heading = 152.08 },
+                --                { coords = vec3(356.79, -585.86, 43.11), heading = 152.08 },
+                --                { coords = vec3(354.12, -593.12, 43.1), heading = 336.32 },
+                --                { coords = vec3(350.79, -591.8, 43.1), heading = 336.32 },
+                --                { coords = vec3(346.99, -590.48, 43.1), heading = 336.32 },
+                --                { coords = vec3(360.32, -587.19, 43.02), heading = 152.08 },
+                --                { coords = vec3(349.82, -583.33, 43.02), heading = 152.08 },
+                --                { coords = vec3(326.98, -576.17, 43.02), heading = 152.08 }
+            }
+
+        },
+
+        Cloakroom = {
+            Enabled = false,
+            locations = {                                -- Coords of cloakroom
+                {
+                    coords = vec3(308.58, -595.31, 43.28),
+                    jobLock = false                      -- Set to false to allow all jobs to access, or set to job name to restrict access
+                },
+                -- Add more non-target locations here if needed (if target is not enabled)
+            },
+            Label = '[E] - Change Clothes',     -- String of text ui of cloakroom
+            HotKey = 38,                        -- Default: 38 (E)
+            Range = 1.5,                        -- Range away from coords you can use.
+            Target = {
+                enabled = false,                          -- Enable Target? (Can be customized in wasabi_bridge/customize/cl_customize.lua the target system)
+                label = 'Change Clothes',
+                locationsArray = {
+                    {
+                        coords = vec3(308.58, -595.31, 43.28),
+                        heading = 63.26,
+                        distance = 5.0,
+                        width = 2.0,
+                        length = 1.0,
+                        minZ = 43.28 - 0.9,
+                        maxZ = 43.28 + 0.9,
+                        jobLock = false
+                    },
+
+                    -- Add more locations here if needed
+                }
+            },
+            Uniforms = {                        -- Uniform choices
+                [1] = {                         -- Order it will display
+                    label = 'Medic',            -- Name of outfit that will display in menu
+                    minGrade = 0,               -- Min grade level that can access? Set to 0 or false for everyone to use
+                    male = {                    -- Male variation
+                        clothing = {
+                            -- Components / 0: Face 1: Mask 2: Hair 3: Torso 4: Leg 5: Parachute / bag 6: Shoes 7: Accessory 8: Undershirt 9: Kevlar 10: Badge 11: Torso 2
+                            -- https://docs.fivem.net/natives/?_0xD4F7B05C
+                            { component = 11, drawable = 15, texture = 0 }, -- Torso
+                            { component = 8,  drawable = 58, texture = 0 }, -- Shirt
+                            { component = 4,  drawable = 35, texture = 0 }, -- Pants
+                            { component = 6,  drawable = 24, texture = 0 }, -- Shoes
+                            { component = 3,  drawable = 15, texture = 0 }, -- Arms
+                        },
+                        props = {
+                            -- Components / 0: Hats 1: Glasses 2: Ears 6: Watches 7: Bracelets
+                            -- https://docs.fivem.net/natives/?_0x93376B65A266EB5F
+
+                            --    { component = 0, drawable = 0, texture = 0 }, -- Hats
+                        }
+                    },
+                    female = {
+                        clothing = {
+                            -- Components / 0: Face 1: Mask 2: Hair 3: Torso 4: Leg 5: Parachute / bag 6: Shoes 7: Accessory 8: Undershirt 9: Kevlar 10: Badge 11: Torso 2
+                            -- https://docs.fivem.net/natives/?_0xD4F7B05C
+                            { component = 11, drawable = 15, texture = 0 }, -- Torso
+                            { component = 8,  drawable = 58, texture = 0 }, -- Shirt
+                            { component = 4,  drawable = 35, texture = 0 }, -- Pants
+                            { component = 6,  drawable = 24, texture = 0 }, -- Shoes
+                            { component = 3,  drawable = 15, texture = 0 }, -- Arms
+                        },
+                        props = {
+                            -- Components / 0: Hats 1: Glasses 2: Ears 6: Watches 7: Bracelets
+                            -- https://docs.fivem.net/natives/?_0x93376B65A266EB5F
+
+                            --    { component = 0, drawable = 0, texture = 0 }, -- Hats
+                        }
+                    }
+                },
+                [2] = {
+                    label = 'Doctor',
+                    minGrade = 1, -- Min grade level that can access? Set to 0 or false for everyone to use
+                    male = {
+                        clothing = {
+                            -- Components / 0: Face 1: Mask 2: Hair 3: Torso 4: Leg 5: Parachute / bag 6: Shoes 7: Accessory 8: Undershirt 9: Kevlar 10: Badge 11: Torso 2
+                            -- https://docs.fivem.net/natives/?_0xD4F7B05C
+                            { component = 11, drawable = 15, texture = 0 }, -- Torso
+                            { component = 8,  drawable = 58, texture = 0 }, -- Shirt
+                            { component = 4,  drawable = 35, texture = 0 }, -- Pants
+                            { component = 6,  drawable = 24, texture = 0 }, -- Shoes
+                            { component = 3,  drawable = 15, texture = 0 }, -- Arms
+                        },
+                        props = {
+                            -- Components / 0: Hats 1: Glasses 2: Ears 6: Watches 7: Bracelets
+                            -- https://docs.fivem.net/natives/?_0x93376B65A266EB5F
+
+                            --    { component = 0, drawable = 0, texture = 0 }, -- Hats
+                        }
+                    },
+                    female = {
+                        clothing = {
+                            -- Components / 0: Face 1: Mask 2: Hair 3: Torso 4: Leg 5: Parachute / bag 6: Shoes 7: Accessory 8: Undershirt 9: Kevlar 10: Badge 11: Torso 2
+                            -- https://docs.fivem.net/natives/?_0xD4F7B05C
+                            { component = 11, drawable = 15, texture = 0 }, -- Torso
+                            { component = 8,  drawable = 58, texture = 0 }, -- Shirt
+                            { component = 4,  drawable = 35, texture = 0 }, -- Pants
+                            { component = 6,  drawable = 24, texture = 0 }, -- Shoes
+                            { component = 3,  drawable = 15, texture = 0 }, -- Arms
+                        },
+                        props = {
+                            -- Components / 0: Hats 1: Glasses 2: Ears 6: Watches 7: Bracelets
+                            -- https://docs.fivem.net/natives/?_0x93376B65A266EB5F
+
+                            --    { component = 0, drawable = 0, texture = 0 }, -- Hats
+                        }
+                    }
+                },
+            }
+        },
+
+        MedicalSupplies = {                                                     -- EMS Shop for supplies
+            Enabled = false,                                                     -- If set to false, rest of this table do not matter
+            locations = {                                                      -- Coords of ped/target
+                {
+                    ped = 's_m_m_doctor_01',                                    -- Ped to target (false for no ped)
+                    coords = vec3(306.63, -601.44, 43.28 - 0.95),
+                    heading = 337.64,
+                    jobLock = false                                             -- Set to false to allow all jobs to access, or set to job name to restrict access
+                },
+                -- Add more non-target locations here if needed (if target is not enabled)
+            },
+            Distance = 2.5,                                                    -- Distance to show textUI (If target is not enabled below)
+            Label = '[E] - Medisinske forsyninger',
+            Target = {
+                enabled = false,                          -- Enable Target? (Can be customized in wasabi_bridge/customize/cl_customize.lua the target system)
+                label = 'Medisinske forsyninger',
+                locationsArray = {
+                    {
+                        ped = 's_m_m_doctor_01',                                    -- Ped to target (false for no ped)
+                        coords = vec3(-345.54, -584.8, 31.77),
+                        heading = 215.34,
+                        distance = 5.0,
+                        width = 2.0,
+                        length = 1.0,
+                        minZ = 43.28 - 0.9,
+                        maxZ = 43.28 + 0.9,
+                        jobLock = false
+                    },
+
+                    -- Add more locations here if needed
+                }
+            },
+
+            Supplies = {                                                        -- Supplies
+                { item = 'medbag',     label = 'Medical Bag',   price = 1000 }, -- Pretty self explanatory, price may be set to 'false' to make free
+                { item = 'medikit',    label = 'First-Aid Kit', price = 250 },
+                { item = 'morphine30', label = 'Morphine 30MG', price = 100 },
+                { item = 'morphine15', label = 'Morphine 15MG', price = 45 },
+                { item = 'perc30',     label = 'Percocet 30MG', price = 60 },
+                { item = 'perc10',     label = 'Percocet 10MG', price = 40 },
+                { item = 'perc5',      label = 'Percocet 5MG',  price = 30 },
+                { item = 'vic10',      label = 'Vicodin 10MG',  price = 30 },
+                { item = 'vic5',       label = 'Vicodin 5MG',   price = 15 },
+            }
+        },
+
+        Vehicles = {                                   -- Vehicle Garage
+            Enabled = false,                            -- Enable? False if you have you're own way for medics to obtain vehicles.
+            
+            locations = {}
+        }
     }
 }
 

@@ -17,7 +17,6 @@ return {
     { name = 'copper', chance = 75, min = 5, max = 20 },
     { name = 'usb_stick', chance = 15, min = 1, max = 1 },
     { name = 'glass_cutter', chance = 10, min = 1, max = 2 },
-    { name = 'safe_cracker', chance = 10, min = 1, max = 1 },
     { name = 'usb_boosting', chance = 5, min = 1, max = 1 },
 
     { name = 'battery_9v',   chance = 20, min = 1, max = 3 },

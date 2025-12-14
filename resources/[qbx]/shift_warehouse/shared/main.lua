@@ -3,7 +3,6 @@ local bridgeResources = {
     ['ND_Core'] = 'nd',
     ['ox_core'] = 'ox',
     ['qbx_core'] = 'qbx', 
-    ['qb-core'] = 'qb', 
 }
 
 local function getBridge()

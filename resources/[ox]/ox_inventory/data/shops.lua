@@ -11,6 +11,7 @@ return {
 			{ name = 'donut_sby', price = 25 },
 			{ name = 'banana', price = 25 },
 			{ name = 'apple', price = 25 },
+            { name = 'phatc_bch', price = 45 },
 			{ name = 'ps_qs', price = 25 },
 			
 			{ name = 'pizza_dmt', price = 25 },
@@ -20,7 +21,9 @@ return {
 			{ name = 'pizza_pep', price = 25 },
 			{ name = 'hotdog', price = 25 },
 			
-
+            { name = 'coffee_mocha', price = 35 },
+            { name = 'coffee_cpcno', price = 35 },
+            { name = 'coffee_amrcno', price = 35 },
 
 			{ name = 'coffee', price = 30 },
 			{ name = 'water', price = 25 },
@@ -30,11 +33,11 @@ return {
 			{ name = 'ejunk', price = 35 },
 			
 			{ name = 'wallet', price = 150 },
-			{ name = 'vape', price = 299 },
-			{ name = 'cig_69brand', price = 145 },
-			{ name = 'cig_redwood', price = 145 },
-			{ name = 'cig_debonaire', price = 145 },
-			{ name = 'lighter', price = 45 },
+			-- { name = 'vape', price = 299 },
+			-- { name = 'cig_69brand', price = 145 },
+			-- { name = 'cig_redwood', price = 145 },
+			-- { name = 'cig_debonaire', price = 145 },
+			-- { name = 'lighter', price = 45 },
 			
 		}, locations = {
 			vec3(25.7, -1347.3, 29.49),
@@ -96,6 +99,9 @@ return {
 			{
                 loc = vec3(162.33, 6642.06, 31.15), length = 0.5, width = 3.0, heading = 47.43, minZ = 30.5, maxZ = 32.0, distance = 6
             },
+						{
+                loc = vec3(1200.97, 2649.38, 37.26), length = 0.5, width = 3.0, heading = 37.56, minZ = 30.5, maxZ = 32.0, distance = 6
+            },
 		},
 	},
 
@@ -107,10 +113,16 @@ return {
 			{ name = 'water', price = 25 },
 			{ name = 'rancho_beer', price = 95 },
 			{ name = 'dusche_beer', price = 99 },
-			{ name = 'stronzo_beer', price = 99 },
-			{ name = 'patriot_beer', price = 89 },
-			
-			{ name = 'cigar', price = 220 },		
+			{ name = 'patriot_beer', price = 89 },	
+
+			{ name = 'blarny_beer', price = 95 },
+            { name = 'beer', price = 50 },
+            { name = 'ambeer', price = 60 },
+            { name = 'dusche', price = 60 },
+            { name = 'logger', price = 65 },
+            { name = 'pisswasser', price = 60 },
+            { name = 'pisswasser2', price = 60 },
+            { name = 'pisswasser3', price = 60 },
 
 		}, locations = {
 			vec3(1134.08, -982.9, 46.42),
@@ -149,7 +161,7 @@ return {
 		blip = {
 			id = 402, colour = 69, scale = 0.8
 		}, inventory = {
-		{ name = 'lockpick', price = 50},
+		{ name = 'lockpick', price = 150},
 		{ name = 'advancedlockpick', price = 250},
 		{ name = 'diving_fill', price = 5000},
 		{ name = 'diving_gear', price = 1250},
@@ -174,6 +186,9 @@ return {
 		{ name = 'miningdrill', price = 9000},
 		{ name = 'mininglaser', price = 23000},
 		{ name = 'drillbit', price = 1990},
+		{ name = 'cable_cutter', price = 600},
+		{ name = 'app_tablet', price = 6600},
+		{ name = 'weapon_crowbar', price = 1200},
 		
 		}, locations = {
 			vec3(2748.0, 3473.0, 55.67),
@@ -200,8 +215,8 @@ return {
 			-- { name = 'WEAPON_CERAMICPISTOL', price = 1000, metadata = { registered = true }, license = 'weapon' },
 			-- { name = 'WEAPON_PISTOLXM3', price = 1000, metadata = { registered = true }, license = 'weapon' },
 			-- { name = 'WEAPON_PISTOL', price = 1000, metadata = { registered = true }, license = 'weapon' },
-			{ name = 'WEAPON_KNIFE', price = 200 },
-			{ name = 'WEAPON_BAT', price = 100 },
+			{ name = 'WEAPON_KNIFE', price = 3000 },
+			{ name = 'WEAPON_BAT', price = 1500 },
 
 			-- { name = 'ammo-9', price = 6 },
 			
@@ -313,6 +328,8 @@ return {
             vec3(-582.42, -627.56, 26.47),
         }, targets = {
             { ped = 's_m_y_armymech_01', loc = vec3(-582.42, -627.56, 26.47), length = 0.5, width = 3.0, heading = 220.8, minZ = 30.5, maxZ = 32.0, distance = 6 },
+			{ ped = 's_m_y_armymech_01', loc = vec3(1068.09, 2727.43, 37.65), length = 0.5, width = 3.0, heading = 3.27, minZ = 30.5, maxZ = 32.0, distance = 6, scenario = 'WORLD_HUMAN_CLIPBOARD'},
+			{ ped = 's_m_y_armymech_01', loc = vec3(361.61, -1601.64, 24.45), length = 0.5, width = 3.0, heading = 273.0, minZ = 30.5, maxZ = 32.0, distance = 6, scenario = 'WORLD_HUMAN_CLIPBOARD'},
         }
     },
 

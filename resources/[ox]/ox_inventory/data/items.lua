@@ -3226,13 +3226,6 @@ return {
     close = true,
     description = 'Verdiskapbryter',
 },
-['glass_cutter'] = {
-    label = 'Glasskutter',
-    weight = 25,
-    stack = false,
-    close = true,
-    description = 'Glasskutter',
-},
 ['diamond_necklace'] = {
     label = 'Diamanthalskjede',
     weight = 5,
@@ -3597,9 +3590,6 @@ return {
 },
 ['sangria'] = { label = "Sangria", weight = 200, stack = true, close = true, description = "Fruktig vinpunsj",
     client = { image = "sangria.png", event = "shift_vanillaunicorn:client:Consume", }
-},
-['screwdriver'] = { label = "Skrutrekker", weight = 200, stack = true, close = true, description = "Vodka med appelsinjuice",
-    client = { image = "screwdriver.png", event = "shift_vanillaunicorn:client:Consume", }
 },
 ['strawdaquiri'] = { label = "Jordbær Daquiri", weight = 200, stack = true, close = true, description = "Frossen jordbær-cocktail",
     client = { image = "strawdaquiri.png", event = "shift_vanillaunicorn:client:Consume", }
@@ -5602,8 +5592,140 @@ goldpan = { label = "Gullvaskepanne", weight = 10, stack = true, close = false, 
     description = 'teddy'
 },
 
+-- Route 68 robbery
+['goldbull'] = {
+	label = 'Golden coins',
+	weight = 100,
+	stack = true,
+	close = false,
+	description = 'Some golden coins',
+},
+['gold_bar'] = {
+	label = 'Gold Bar',
+	weight = 100,
+	stack = true,
+	close = false,
+	description = 'Bars made from gold',
+},
+['diamond'] = {
+	label = 'Diamond',
+	weight = 50,
+	stack = true,
+	close = false,
+	description = 'Diamond',
+},
+['large_drill'] = {
+	label = 'Drill',
+	weight = 2050,
+	stack = false,
+	close = false,
+	description = 'A large industrial drill',
+},
+['thermaldrill'] = {
+	label = 'Thermal drill',
+	weight = 2050,
+	stack = false,
+	close = false,
+	description = 'A large industrial thermal drill',
+},
+['pinkdiamond'] = {
+		label = 'Pink diamond',
+		description = "Very expensive pink diamond",
+		weight = 1000,
+		stack = true,
+		close = true
+	},
+['panther'] = {
+		label = 'Panther statue',
+		description = "Very expensive panther statue",
+		weight = 1000,
+		stack = true,
+		close = true
+	},
+['pbottle'] = {
+		label = 'Bottle',
+		description = "Very expensive bottle, covered with small diamonds",
+		weight = 1000,
+		stack = true,
+		close = true
+	},
+['pnecklace'] = {
+		label = 'Necklace',
+		description = "Very expensive necklace, covered with expensive diamonds",
+		weight = 1000,
+		stack = true,
+		close = true
+	},
+['pmonkey'] = {
+		label = 'Monkey statue',
+		description = "Very expensive statue of monkey, made of pure gold!",
+		weight = 1000,
+		stack = true,
+		close = true
+	},
+['necklace'] = {
+		label = 'Necklace',
+		description = "Necklace made of pure gold",
+		weight = 1000,
+		stack = true,
+		close = true
+	},
+['ring'] = {
+		label = 'Ring',
+		description = "Ring, made out of diamonds",
+		weight = 1000,
+		stack = true,
+		close = true
+	},
+['rolex'] = {
+		label = 'Rolex',
+		description = "Special golden edition of Rolex watch",
+		weight = 1000,
+		stack = true,
+		close = true
+	},
+['hack_usb'] = {
+		label = 'Hacking USB',
+		weight = 50,
+		stack = false,
+		close = false,
+		description = 'En USB-enhet som brukes til hacking.',
+	},
 
 
+["ruby"] = {
+    label = "Red Ruby",
+    weight = 1,
+},
+["panther"] = {
+    label = "Panter Statue",
+    weight = 1,
+},
+["emerald"] = {
+    label = "Emerald",
+    weight = 1,
+},
+["golden_banana"] = {
+    label = "Gylden Banan",
+    weight = 1,
+},
 
+["cable_cutter"] = {
+    label = "Kabel Kutter",
+    weight = 1,
+    stack = true,
+    description = "Brukes til å kutte kabler. Men til hva?",
+},
+["glass_cutter"] = {
+    label = "Glass Kutter",
+    weight = 1,
+    stack = true,
+    description = "Brukes til å kutte glass. Har juvelen noe glass?",
+},
 
+["screwdriver"] = {
+    label = "Skrutrekker",
+    weight = 1,
+    stack = true,
+},
 }

@@ -12,7 +12,7 @@ setr cl_customCrosshair false
 sv_licenseKey "cfxk_1g9lHF4EVciQ6Nk7Bq7ys_2UmTox"
 sv_hostname "Shift Rollespill"
 sets sv_projectName "Shift Rollespill"
-sets sv_projectDesc "En ny server som vil blåse alle av banen!"
+sets sv_projectDesc "Bli med i dag!"
 sets locale "nb-NO" # replace with your language and location code, like en-US, pt-BR, etc
 load_server_icon myLogo.png
 set sv_enforceGameBuild 3258

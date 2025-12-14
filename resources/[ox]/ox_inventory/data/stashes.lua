@@ -284,4 +284,25 @@ return {
 	weight = 1000000,
 	groups = {['mechanic2'] = 0}
 },
+
+-- Auto repairs
+
+{
+	coords = vec3(1175.22, 2635.43, 37.83),
+	target = {
+		loc = vec3(1175.22, 2635.43, 37.83),
+		length = 0.4,
+		width = 1.4,
+		heading = 180.81,
+  minZ = 34.63,
+  maxZ = 38.63,
+		label = 'Mekanikkutstyr'
+	},
+	name = 'Mekanikkutsyr',
+	label = 'Mekanikkutsyr - Auto repairs',
+	owner = false,
+	slots = 39,
+	weight = 1000000,
+	groups = {['mechanic3'] = 0}
+}
 }

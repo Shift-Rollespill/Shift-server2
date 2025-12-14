@@ -90,7 +90,7 @@ Config.ShuttersManagement = {
     item = "screwdriver", -- Set to nil or an empty to string to disable it
     
     -- This will be a restricted command, so make sure to give ACE permissions to a group/identifier that can use it
-    command = "shutters", -- Set to nil or an empty to string to disable it
+    command = nil, -- Set to nil or an empty to string to disable it
     
     distance = 30.0,
 }
