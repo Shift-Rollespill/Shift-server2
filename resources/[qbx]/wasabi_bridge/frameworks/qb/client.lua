@@ -49,86 +49,56 @@ AddEventHandler('gameEventTriggered', function(event, data)
 end)
 
 RegisterNetEvent('QBCore:Player:SetPlayerData', function(newPlayerData)
-    if not source or source == '' or GetInvokingResource() then return end
+    if source ~= '' and GetInvokingResource() ~= 'qb-core' then return end
     SwitchHandler('QBCore:Player:SetPlayerData', newPlayerData)
 end)
 
 ---@diagnostic disable: duplicate-set-field
 function WSB.serverCallback(name, cb, ...)
-    Callback(name, false, cb, ...)
+    QBCore.Functions.TriggerCallback(name, cb, ...)
 end
-
 
 function WSB.awaitServerCallback(name, ...)
-    local results = { Callback.awaitResponse(name, false, ...) }
-    return table.unpack(results)
+    local args = { ... }
+    local promise = promise.new()
+    QBCore.Functions.TriggerCallback(name, function(...)
+        promise:resolve(...)
+    end, table.unpack(args))
+    return table.unpack({ Citizen.Await(promise) })
 end
 
-function WSB.registerCallback(name, fn)
-    Callback.register(name, function(source, ...)
-         local responded = false
-         local response = nil
-         
-         local cb = function(...)
-             responded = true
-             response = {...}
-         end
-         
-         local ok, ret = pcall(function(...) 
-             return table.pack(fn(source, cb, ...)) 
-         end, ...)
- 
-         if responded then
-             return table.unpack(response)
-         elseif ret ~= nil then
-             return table.unpack(ret, 1, ret.n)
-         end
- 
-         if not ok then
-             print(("[wsb] callback %s threw an error: %s"):format(name, ret))
-         end
-     end)
- end
-
--- function WSB.awaitServerCallback(name, ...)
---     local args = { ... }
---     local promise = promise.new() 
---     QBCore.Functions.TriggerCallback(name, function(...)
---         promise:resolve(table.pack(...)) 
---     end, table.unpack(args))
---     local result = Citizen.Await(promise)
---     return table.unpack(result, 1, result.n)
--- end
-
 function WSB.hasGroup(filter)
-    if not WSB.playerData then return end
     local groups = { 'job', 'gang' }
     local type = type(filter)
 
     if type == 'string' then
         for i = 1, #groups do
             local data = WSB.playerData[groups[i]]
+
             if data and data.name == filter then
                 return data.name, data.grade.level
             end
         end
-    elseif type == 'table' then
+    else
         local tabletype = table.type(filter)
+
         if tabletype == 'hash' then
             for i = 1, #groups do
                 local data = WSB.playerData[groups[i]]
-                if data then
-                    local grade = filter[data.name]
-                    if grade and grade <= data.grade.level then
-                        return data.name, data.grade.level
-                    end
+                local grade
+                if data then grade = filter[data.name] end
+
+                if data and grade and grade <= data.grade.level then
+                    return data.name, data.grade.level
                 end
             end
         elseif tabletype == 'array' then
             for i = 1, #filter do
                 local group = filter[i]
+
                 for j = 1, #groups do
                     local data = WSB.playerData[groups[j]]
+
                     if data and data.name == group then
                         return data.name, data.grade.level
                     end

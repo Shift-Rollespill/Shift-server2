@@ -91,12 +91,12 @@ end
 
 exports('usb_install', function(data, slot)
     local metadata = {}
-    if data.name == 'usb_blue' then
+    if data.name == 'usb_racing' then
         metadata = {
             appId = 'rahe-racing',
             appName = 'Racing'
         }
-    elseif data.name == 'usb_red' then
+    elseif data.name == 'usb_boosting' then
         metadata = {
             appId = 'rahe-boosting',
             appName = 'Boosting'

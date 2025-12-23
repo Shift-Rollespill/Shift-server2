@@ -17,7 +17,7 @@ cfg.interaction = {
     controlId = 38,
     text = 'E',
     colors = {
-        background = { r = 241, g = 93, b = 56, a = 255 },
+        background = { r = 44, g = 159, b = 231, a = 255 },
         text = { r = 226, g = 232, b = 240, a = 255 },
     },
 }

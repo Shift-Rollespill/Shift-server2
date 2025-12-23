@@ -6,6 +6,7 @@
 
 -- Add car keys
 function WSB.giveCarKeys(plate, _model, _vehicle)
+    print(GetResourceState('wasabi_carlock'))
     if GetResourceState('wasabi_carlock') == 'started' then
         return exports.wasabi_carlock:GiveKey(plate) -- Leave like this if using wasabi_carlock
     end

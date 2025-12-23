@@ -42,7 +42,7 @@ Config = {
 
     -- Chips, Inventory Settings
     UseVirtualChips = false, -- false: use inventory for chips, true: use virtual chips which are saved in the casino_players table
-    InventoryResource = Inventory.AutoChoose, -- name of the inventory resource, set to Inventory.Framework if you want to use frameworks' inventory functions
+    InventoryResource = Inventory.OX, -- name of the inventory resource, set to Inventory.Framework if you want to use frameworks' inventory functions
     --[[
     choose InventoryResource = Inventory.AutoChoose for auto choose, or choose between:
     Inventory.Framework for built in inventory functions

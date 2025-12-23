@@ -38,12 +38,12 @@ cfg.searchRewards = {
             money = {          -- do not change "money" text -- if you don't want money to come out, put it in the comment line
                 type = 'cash', -- 'cash', 'money', 'black_money'
                 chance = 100,
-                amount = 100,  -- number | table  -- {1, 10} = Random amount between 1 and 10
+                amount = 9000,  -- number | table  -- {1, 10} = Random amount between 1 and 10
             },
             ['gold_watch'] = {
                 label = 'Gold Watch',
                 chance = 70,
-                amount = 1, -- number | table  -- {1, 10} = Random amount between 1 and 10
+                amount = 4, -- number | table  -- {1, 10} = Random amount between 1 and 10
             },
         },
     },
@@ -56,7 +56,7 @@ cfg.safeRewards = {
         money = {          -- do not change "money" text -- if you don't want money to come out, put it in the comment line
             type = 'cash', -- 'cash', 'money', 'black_money'
             chance = 100,
-            amount = 100,  -- number | table  -- {1, 10} = Random amount between 1 and 10
+            amount = 6000,  -- number | table  -- {1, 10} = Random amount between 1 and 10
         },
         ['gold_watch'] = {
             label = 'Gold Watch',

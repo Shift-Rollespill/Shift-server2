@@ -24,20 +24,14 @@ function WSB.getPlayerFromIdentifier(identifier)
     return player
 end
 
-function WSB.getPlayerIdFromIdentifier(identifier)
-    local player = ESX.GetPlayerFromIdentifier(identifier)
-    if not player then return false end
-    return player.source
-end
-
 function WSB.getPlayers()
     return ESX.GetExtendedPlayers()
 end
 
 function WSB.getAllJobs()
-    local jobs = ESX.GetJobs()
+    local jobs = ESX and ESX.Jobs or nil
     local returnTb = {}
-    if not jobs or not next(jobs) then return end
+    if not jobs or #jobs < 1 then return end
     for k, v in pairs(jobs) do
         returnTb[k] = { label = v.label }
         for a, b in pairs(v.grades) do
@@ -53,35 +47,8 @@ function WSB.getAllJobs()
     return returnTb
 end
 
-function WSB.awaitClientCallback(name, source, ...)
-    local results = { Callback.awaitResponse(name, source, ...) }
-    return table.unpack(results)
-end
-
-function WSB.registerCallback(name, fn)
-   Callback.register(name, function(source, ...)
-        local responded = false
-        local response = nil
-        
-        local cb = function(...)
-            responded = true
-            response = {...}
-        end
-        
-        local ok, ret = pcall(function(...) 
-            return table.pack(fn(source, cb, ...)) 
-        end, ...)
-
-        if responded then
-            return table.unpack(response)
-        elseif ret ~= nil then
-            return table.unpack(ret, 1, ret.n)
-        end
-
-        if not ok then
-            print(("[wsb] callback %s threw an error: %s"):format(name, ret))
-        end
-    end)
+function WSB.registerCallback(name, cb)
+    ESX.RegisterServerCallback(name, cb)
 end
 
 function WSB.kickPlayer(source, reason)
@@ -98,17 +65,19 @@ end
 
 function WSB.hasGroup(source, filter)
     local player = WSB.getPlayer(source)
-    if not player or not player.job then return end
+    if not player then return end
     local type = type(filter)
 
     if type == 'string' then
         if player.job.name == filter then
             return player.job.name, player.job.grade
         end
-    elseif type == 'table' then
+    else
         local tabletype = table.type(filter)
+
         if tabletype == 'hash' then
             local grade = filter[player.job.name]
+
             if grade and grade <= player.job.grade then
                 return player.job.name, player.job.grade
             end
@@ -181,12 +150,6 @@ function WSB.getName(source)
     return player.getName()
 end
 
-function WSB.getNameFromPlayerObj(player)
-    if not player then return end
-    return
-        player.getName()
-end
-
 function WSB.registerUsableItem(item, cb)
     ESX.RegisterUsableItem(item, cb)
 end
@@ -210,17 +173,6 @@ end
 function WSB.hasItem(source, _item)
     local player = WSB.getPlayer(source)
     if not player then return end
-
-    -- Default ESX inventory/Cheeza inventory support
-    -- Uncomment  under this if you want to use the default ESX inventory/Cheeza inventory
-
-    -- local itemName = string.upper(_item)
-    -- if itemName:sub(1, 7) == 'WEAPON_' then
-    --     return player.hasWeapon(itemName) or false
-    -- end
-
-    -- Uncomment above this if you want to use the default ESX inventory/Cheeza inventory
-
     local item = player.getInventoryItem(_item)
     return item?.amount or item?.count or 0
 end

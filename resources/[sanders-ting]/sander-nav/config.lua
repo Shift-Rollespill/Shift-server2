@@ -48,7 +48,7 @@ Config.Workplaces = {
         description = "Helsefag tilbyr spenning og muligheten til og redde liv."
     },
     realestate = {
-        label = "Dynast 8",
+        label = "Behram’S",
         webhook = "https://discord.com/api/webhooks/...",
         description = "Ønsker du deg en jobb som eiendomsmegler slik at vi kan få et hus å bo i?"
     },
@@ -57,7 +57,7 @@ Config.Workplaces = {
         webhook = "https://discord.com/api/webhooks/...",
         description = "Liker du katter og å lage mat? Da er denne jobben for deg."
     },
-    kebab = {
+    taco = {
         label = "Taco Farmer",
         webhook = "https://discord.com/api/webhooks/...",
         description = "Taco er godt det."
@@ -71,11 +71,6 @@ Config.Workplaces = {
         label = "Pizza This",
         webhook = "https://discord.com/api/webhooks/...",
         description = "Liker du grandiosa?"
-    },
-    bahama = {
-        label = "Bahamas Mamas",
-        webhook = "https://discord.com/api/webhooks/...",
-        description = "Ønsker du å få betalt for og riste på rumpen? Samtidig som du kan lage mat, er dette det beste stedet for deg!"
     },
     vanilla = {
         label = "Vanilla Unicorn",
@@ -92,12 +87,12 @@ Config.Workplaces = {
         webhook = "https://discord.com/api/webhooks/...",
         description = "Liker du biler? "
     },
-    outlawmotor = {
+    outlaw = {
         label = "Outlaw Motors",
         webhook = "https://discord.com/api/webhooks/...",
         description = "Perfekt for deg som liker 2 julinger, eller 3 da.."
     },
-    popsdiner = {
+    mechanic3 = {
         label = "Rex Auto & Dinner",
         webhook = "https://discord.com/api/webhooks/...",
         description = "Liker du å mekke på biler samtidig som du kan lage deg noe burgre på jobb?"
@@ -116,5 +111,10 @@ Config.Workplaces = {
         label = "Oslo Advokatfirma",
         webhook = "https://discord.com/api/webhooks/...",
         description = "Liker du og argumentere og vinne saker? Perfekt"
+    },
+    lienlink = {
+        label = "Lien Link",
+        webhook = "https://discord.com/api/webhooks/...",
+        description = "Her må du ofre både vennskap og kroppsdeler..."
     },
 }

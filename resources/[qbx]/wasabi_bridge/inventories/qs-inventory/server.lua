@@ -36,17 +36,5 @@ end
 ---@param keepItems string | table
 function WSB.inventory.clearInventory(source, identifier, keepItems)
     exports['qs-inventory']:ClearInventory(source, keepItems)
-    TriggerClientEvent('shift_ambulance:weaponRemove', source)
+    TriggerClientEvent('wasabi_ambulance:weaponRemove', source)
 end
-
-local registeredShops = {}
-AddEventHandler('wasabi_bridge:registerShop', function(data)
-    local invokingResource = GetInvokingResource()
-    if not invokingResource then return end
-    if invokingResource:sub(1, 7) ~= 'wasabi_' then return end
-    registeredShops[data.identifier] = ConvertShopData(data)
-end)
-
-WSB.registerCallback('wasabi_bridge:getShopDetails', function(_source, cb, data)
-    return registeredShops[data.identifier] or false
-end)

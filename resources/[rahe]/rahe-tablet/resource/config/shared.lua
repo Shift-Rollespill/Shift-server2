@@ -2,7 +2,7 @@ shConfig = {
     -- Set the framework that you're using. Possible values: 'AUTO', 'ESX', 'QB', 'CUSTOM'
     -- When using the 'AUTO' value, the system will automatically detect if you are running QB or ESX.
     -- When using the 'CUSTOM' value, you will have to fill the functions yourself in /framework/server.lua.
-    framework = 'AUTO',
+    framework = 'QB',
 
     -- How should the tablet be opened. Possible values: 'command', 'inventory'
     -- When using the 'command' value, the tablet will be openable with the command '/tablet'.
