@@ -8,21 +8,21 @@ Config.debug = false
 Config.esxSettings = {
     enabled = false,
     -- Whether or not to use the new ESX export method
-    useNewESXExport = true,
+    useNewESXExport = false,
 
     -- Enable this if you're using a very old version of ESX
     oldEsx = false,
 }
 
 Config.qbSettings = {
-    enabled = true,
+    enabled = false,
     -- Whether or not to use the new QBCore export method
     useNewQBExport = true,
 }
 
 -- Only enable when NOT using ESX or QBCore
 Config.oxInventory = {
-    enabled = false,
+    enabled = true,
 }
 
 -- Item config
@@ -34,11 +34,11 @@ Config.items = {
 -- Commands used to trigger rope placements
 Config.commands = {
     towing = {
-        enabled = false,
+        enabled = true,
         command = 'towrope',
     },
     winch = {
-        enabled = false,
+        enabled = true,
         command = 'winch',
     }
 }
