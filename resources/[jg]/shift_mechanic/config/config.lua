@@ -57,7 +57,7 @@ Config.StanceMinCamber = 0.0
 Config.StanceMaxCamber = 0.5
 Config.StanceMinTrackWidth = 0.5
 Config.StanceMaxTrackWidth = 1.25
-Config.StanceNearbyVehiclesFreqMs = 500
+Config.StanceNearbyVehiclesFreqMs = 0
 
 -- Repairs
 Config.AllowFixingAtOwnedMechanicsIfNoOneOnDuty = false
@@ -92,7 +92,7 @@ Config.ManualHighRPMNotifications = true
 
 -- Misc
 Config.UniqueBlips = true
-Config.ModsPricesAsPercentageOfVehicleValue = true -- Enable pricing tuning items as % of vehicle value - it tries jg-dealerships, then QBShared, then the vehicles meta file automagically for pricing data
+Config.ModsPricesAsPercentageOfVehicleValue = false -- Enable pricing tuning items as % of vehicle value - it tries jg-dealerships, then QBShared, then the vehicles meta file automagically for pricing data
 Config.AdminsHaveEmployeePermissions = true -- admins can use tablet & interact with mechanics like an owner
 Config.MechanicEmployeesCanSelfServiceMods = false -- set to true to allow mechanic employees to bypass the "place order" system at their own mechanic
 Config.FullRepairAdminCommand = "vfix"
@@ -119,17 +119,17 @@ Config.MechanicLocations = {
       scale = 0.7
     },
     mods = {
-      repair           = { enabled = true, price = 500, percentVehVal = 0.01 },
-      performance      = { enabled = true, price = 500, percentVehVal = 0.01, priceMult = 0.1 },
-      cosmetics        = { enabled = true, price = 500, percentVehVal = 0.01, priceMult = 0.1 },
-      stance           = { enabled = true, price = 500, percentVehVal = 0.01 },
-      respray          = { enabled = true, price = 500, percentVehVal = 0.01 },
-      wheels           = { enabled = true, price = 500, percentVehVal = 0.01, priceMult = 0.1 },
-      neonLights       = { enabled = true, price = 500, percentVehVal = 0.01 },
-      headlights       = { enabled = true, price = 500, percentVehVal = 0.01 },
-      tyreSmoke        = { enabled = true, price = 500, percentVehVal = 0.01 },
-      bulletproofTyres = { enabled = true, price = 500, percentVehVal = 0.01 },
-      extras           = { enabled = true, price = 500, percentVehVal = 0.01 }
+      repair           = { enabled = true, price = 0, percentVehVal = 0.01 },
+      performance      = { enabled = true, price = 0, percentVehVal = 0.01, priceMult = 0.1 },
+      cosmetics        = { enabled = true, price = 0, percentVehVal = 0.01, priceMult = 0.1 },
+      stance           = { enabled = true, price = 0, percentVehVal = 0.01 },
+      respray          = { enabled = true, price = 0, percentVehVal = 0.01 },
+      wheels           = { enabled = true, price = 0, percentVehVal = 0.01, priceMult = 0.1 },
+      neonLights       = { enabled = true, price = 0, percentVehVal = 0.01 },
+      headlights       = { enabled = true, price = 0, percentVehVal = 0.01 },
+      tyreSmoke        = { enabled = true, price = 0, percentVehVal = 0.01 },
+      bulletproofTyres = { enabled = true, price = 0, percentVehVal = 0.01 },
+      extras           = { enabled = true, price = 0, percentVehVal = 0.01 }
     },
   },]]
   AutoExotic = {
@@ -157,74 +157,74 @@ Config.MechanicLocations = {
       scale = 0.7
     },
     mods = {
-      repair           = { enabled = true, price = 500, percentVehVal = 0.01 },
-      performance      = { enabled = true, price = 500, percentVehVal = 0.01, priceMult = 0.1 },
-      cosmetics        = { enabled = true, price = 500, percentVehVal = 0.01, priceMult = 0.1 },
-      stance           = { enabled = true, price = 500, percentVehVal = 0.01 },
-      respray          = { enabled = true, price = 500, percentVehVal = 0.01 },
-      wheels           = { enabled = true, price = 500, percentVehVal = 0.01, priceMult = 0.1 },
-      neonLights       = { enabled = true, price = 500, percentVehVal = 0.01 },
-      headlights       = { enabled = true, price = 500, percentVehVal = 0.01 },
-      tyreSmoke        = { enabled = true, price = 500, percentVehVal = 0.01 },
-      bulletproofTyres = { enabled = true, price = 500, percentVehVal = 0.01 },
-      extras           = { enabled = true, price = 500, percentVehVal = 0.01 }
+      repair           = { enabled = true, price = 0, percentVehVal = 0.01 },
+      performance      = { enabled = true, price = 0, percentVehVal = 0.01, priceMult = 0.1 },
+      cosmetics        = { enabled = true, price = 0, percentVehVal = 0.01, priceMult = 0.1 },
+      stance           = { enabled = false, price = 0, percentVehVal = 0.01 },
+      respray          = { enabled = true, price = 0, percentVehVal = 0.01 },
+      wheels           = { enabled = true, price = 0, percentVehVal = 0.01, priceMult = 0.1 },
+      neonLights       = { enabled = false, price = 0, percentVehVal = 0.01 },
+      headlights       = { enabled = false, price = 0, percentVehVal = 0.01 },
+      tyreSmoke        = { enabled = false, price = 0, percentVehVal = 0.01 },
+      bulletproofTyres = { enabled = false, price = 0, percentVehVal = 0.01 },
+      extras           = { enabled = true, price = 0, percentVehVal = 0.01 }
     },
     tuning = {
       engineSwaps      = { enabled = true, requiresItem = true },
       drivetrains      = { enabled = true, requiresItem = true },
-      turbocharging    = { enabled = true, requiresItem = true },
+      turbocharging    = { enabled = false, requiresItem = true },
       tyres            = { enabled = true, requiresItem = true },
       brakes           = { enabled = true, requiresItem = true },
-      driftTuning      = { enabled = true, requiresItem = true },
+      driftTuning      = { enabled = false, requiresItem = true },
       gearboxes        = { enabled = true, requiresItem = true },
     },
-    carLifts = { -- only usable by employees
-      vector4(0, 0, 0, 0)
-    },
-    shops = {
-      {
-        name = "Servicing Supplies",
-        coords = vector3(0, 0, 0),
-        size = 2.0,
-        usePed = false,
-        pedModel = "s_m_m_lathandy_01",
-        marker = { id = 21, size = { x = 0.3, y = 0.3, z = 0.3 }, color = { r = 255, g = 255, b = 255, a = 120 }, bobUpAndDown = 0, faceCamera = 0, rotate = 1, drawOnEnts = 0 },
-        items = {
-          { name = "engine_oil", label = "Engine Oil", price = 50 },
-          { name = "tyre_replacement", label = "Tyre Replacement", price = 2500 },
-          { name = "clutch_replacement", label = "Clutch Replacement", price = 3000 },
-          { name = "air_filter", label = "Air Filter", price = 300 },
-          { name = "spark_plug", label = "Spark Plug", price = 100 },
-          { name = "suspension_parts", label = "Suspension Parts", price = 2500 },
-          { name = "brakepad_replacement", label = "Brakepad Replacement", price = 1500 },
-        },
-      },
-      {
-        name = "Advanced Upgrades",
-        coords = vector3(-343.79, -139.92, 39.01),
-        size = 2.0,
-        usePed = false,
-        pedModel = "s_m_m_lathandy_01",
-        marker = { id = 21, size = { x = 0.3, y = 0.3, z = 0.3 }, color = { r = 255, g = 255, b = 255, a = 120 }, bobUpAndDown = 0, faceCamera = 0, rotate = 1, drawOnEnts = 0 },
-        items = {
-          { name = "turbocharger", label = "Turbo Charger", price = 25000 },
-          { name = "v8_engine", label = "V8 Engine Upgrade", price = 40000 },
-          { name = "ceramic_brakes", label = "Ceramic Brakes", price = 15000 },
-        },
-      }
-    },
-    stashes = {
-      {
-        name = "Parts Bin",
-        coords = vector3(-339.24, -132.2, 39.01),
-        size = 2.0,
-        usePed = false,
-        pedModel = "s_m_m_lathandy_01",
-        marker = { id = 21, size = { x = 0.3, y = 0.3, z = 0.3 }, color = { r = 255, g = 255, b = 255, a = 120 }, bobUpAndDown = 0, faceCamera = 0, rotate = 1, drawOnEnts = 0 },
-        slots = 10,
-        weight = 50000,
-      },
-    }
+    -- carLifts = { -- only usable by employees
+    --   vector4(555.61, -190.76, 54.51, 269.56)
+    -- },
+    -- shops = {
+    --   {
+    --     name = "Servicing Supplies",
+    --     coords = vector3(0, 0, 0),
+    --     size = 2.0,
+    --     usePed = false,
+    --     pedModel = "s_m_m_lathandy_01",
+    --     marker = { id = 21, size = { x = 0.3, y = 0.3, z = 0.3 }, color = { r = 255, g = 255, b = 255, a = 120 }, bobUpAndDown = 0, faceCamera = 0, rotate = 1, drawOnEnts = 0 },
+    --     items = {
+    --       { name = "engine_oil", label = "Engine Oil", price = 50 },
+    --       { name = "tyre_replacement", label = "Tyre Replacement", price = 20 },
+    --       { name = "clutch_replacement", label = "Clutch Replacement", price = 3000 },
+    --       { name = "air_filter", label = "Air Filter", price = 300 },
+    --       { name = "spark_plug", label = "Spark Plug", price = 100 },
+    --       { name = "suspension_parts", label = "Suspension Parts", price = 20 },
+    --       { name = "brakepad_replacement", label = "Brakepad Replacement", price = 10 },
+    --     },
+    --   },
+    --   {
+    --     name = "Advanced Upgrades",
+    --     coords = vector3(-343.79, -139.92, 39.01),
+    --     size = 2.0,
+    --     usePed = false,
+    --     pedModel = "s_m_m_lathandy_01",
+    --     marker = { id = 21, size = { x = 0.3, y = 0.3, z = 0.3 }, color = { r = 255, g = 255, b = 255, a = 120 }, bobUpAndDown = 0, faceCamera = 0, rotate = 1, drawOnEnts = 0 },
+    --     items = {
+    --       { name = "turbocharger", label = "Turbo Charger", price = 200 },
+    --       { name = "v8_engine", label = "V8 Engine Upgrade", price = 40000 },
+    --       { name = "ceramic_brakes", label = "Ceramic Brakes", price = 100 },
+    --     },
+    --   }
+    -- },
+    -- stashes = {
+    --   {
+    --     name = "Parts Bin",
+    --     coords = vector3(-339.24, -132.2, 39.01),
+    --     size = 2.0,
+    --     usePed = false,
+    --     pedModel = "s_m_m_lathandy_01",
+    --     marker = { id = 21, size = { x = 0.3, y = 0.3, z = 0.3 }, color = { r = 255, g = 255, b = 255, a = 120 }, bobUpAndDown = 0, faceCamera = 0, rotate = 1, drawOnEnts = 0 },
+    --     slots = 10,
+    --     weight = 000,
+    --   },
+    -- }
   },
 
   HayesAuto = {
@@ -235,12 +235,12 @@ Config.MechanicLocations = {
     commission = 0, -- %, 10 = 10%
     locations = {
       {
-        coords = vec3(268.67, -1810.53, 26.24),
+        coords = vector3(268.67, -1810.53, 26.24),
         size = 6.5,
         showBlip = true,
       },
       {
-        coords = vec3(272.52, -1813.94, 26.24),
+        coords = vector3(272.52, -1813.94, 26.24),
         size = 3.0,
         showBlip = false,
         employeeOnly = false,
@@ -252,74 +252,74 @@ Config.MechanicLocations = {
       scale = 0.7
     },
     mods = {
-      repair           = { enabled = true, price = 500, percentVehVal = 0.01 },
-      performance      = { enabled = true, price = 500, percentVehVal = 0.01, priceMult = 0.1 },
-      cosmetics        = { enabled = true, price = 500, percentVehVal = 0.01, priceMult = 0.1 },
-      stance           = { enabled = true, price = 500, percentVehVal = 0.01 },
-      respray          = { enabled = true, price = 500, percentVehVal = 0.01 },
-      wheels           = { enabled = true, price = 500, percentVehVal = 0.01, priceMult = 0.1 },
-      neonLights       = { enabled = true, price = 500, percentVehVal = 0.01 },
-      headlights       = { enabled = true, price = 500, percentVehVal = 0.01 },
-      tyreSmoke        = { enabled = true, price = 500, percentVehVal = 0.01 },
-      bulletproofTyres = { enabled = true, price = 500, percentVehVal = 0.01 },
-      extras           = { enabled = true, price = 500, percentVehVal = 0.01 }
+      repair           = { enabled = true, price = 0, percentVehVal = 0.01 },
+      performance      = { enabled = true, price = 0, percentVehVal = 0.01, priceMult = 0.1 },
+      cosmetics        = { enabled = true, price = 0, percentVehVal = 0.01, priceMult = 0.1 },
+      stance           = { enabled = false, price = 0, percentVehVal = 0.01 },
+      respray          = { enabled = true, price = 0, percentVehVal = 0.01 },
+      wheels           = { enabled = true, price = 0, percentVehVal = 0.01, priceMult = 0.1 },
+      neonLights       = { enabled = false, price = 0, percentVehVal = 0.01 },
+      headlights       = { enabled = false, price = 0, percentVehVal = 0.01 },
+      tyreSmoke        = { enabled = false, price = 0, percentVehVal = 0.01 },
+      bulletproofTyres = { enabled = false, price = 0, percentVehVal = 0.01 },
+      extras           = { enabled = true, price = 0, percentVehVal = 0.01 }
     },
     tuning = {
       engineSwaps      = { enabled = true, requiresItem = true },
       drivetrains      = { enabled = true, requiresItem = true },
-      turbocharging    = { enabled = true, requiresItem = true },
+      turbocharging    = { enabled = false, requiresItem = true },
       tyres            = { enabled = true, requiresItem = true },
       brakes           = { enabled = true, requiresItem = true },
-      driftTuning      = { enabled = true, requiresItem = true },
+      driftTuning      = { enabled = false, requiresItem = true },
       gearboxes        = { enabled = true, requiresItem = true },
     },
-    carLifts = { -- only usable by employees
-      vector4(0, 0, 0, 0)
-    },
-    shops = {
-      {
-        name = "Servicing Supplies",
-        coords = vector3(0, 0, 0),
-        size = 2.0,
-        usePed = false,
-        pedModel = "s_m_m_lathandy_01",
-        marker = { id = 21, size = { x = 0.3, y = 0.3, z = 0.3 }, color = { r = 255, g = 255, b = 255, a = 120 }, bobUpAndDown = 0, faceCamera = 0, rotate = 1, drawOnEnts = 0 },
-        items = {
-          { name = "engine_oil", label = "Engine Oil", price = 50 },
-          { name = "tyre_replacement", label = "Tyre Replacement", price = 2500 },
-          { name = "clutch_replacement", label = "Clutch Replacement", price = 3000 },
-          { name = "air_filter", label = "Air Filter", price = 300 },
-          { name = "spark_plug", label = "Spark Plug", price = 100 },
-          { name = "suspension_parts", label = "Suspension Parts", price = 2500 },
-          { name = "brakepad_replacement", label = "Brakepad Replacement", price = 1500 },
-        },
-      },
-      {
-        name = "Advanced Upgrades",
-        coords = vector3(-343.79, -139.92, 39.01),
-        size = 2.0,
-        usePed = false,
-        pedModel = "s_m_m_lathandy_01",
-        marker = { id = 21, size = { x = 0.3, y = 0.3, z = 0.3 }, color = { r = 255, g = 255, b = 255, a = 120 }, bobUpAndDown = 0, faceCamera = 0, rotate = 1, drawOnEnts = 0 },
-        items = {
-          { name = "turbocharger", label = "Turbo Charger", price = 25000 },
-          { name = "v8_engine", label = "V8 Engine Upgrade", price = 40000 },
-          { name = "ceramic_brakes", label = "Ceramic Brakes", price = 15000 },
-        },
-      }
-    },
-    stashes = {
-      {
-        name = "Parts Bin",
-        coords = vector3(-339.24, -132.2, 39.01),
-        size = 2.0,
-        usePed = false,
-        pedModel = "s_m_m_lathandy_01",
-        marker = { id = 21, size = { x = 0.3, y = 0.3, z = 0.3 }, color = { r = 255, g = 255, b = 255, a = 120 }, bobUpAndDown = 0, faceCamera = 0, rotate = 1, drawOnEnts = 0 },
-        slots = 10,
-        weight = 50000,
-      },
-    }
+    -- carLifts = { -- only usable by employees
+    --   vector4(0, 0, 0, 0)
+    -- },
+    -- shops = {
+    --   {
+    --     name = "Servicing Supplies",
+    --     coords = vector3(0, 0, 0),
+    --     size = 2.0,
+    --     usePed = false,
+    --     pedModel = "s_m_m_lathandy_01",
+    --     marker = { id = 21, size = { x = 0.3, y = 0.3, z = 0.3 }, color = { r = 255, g = 255, b = 255, a = 120 }, bobUpAndDown = 0, faceCamera = 0, rotate = 1, drawOnEnts = 0 },
+    --     items = {
+    --       { name = "engine_oil", label = "Engine Oil", price = 50 },
+    --       { name = "tyre_replacement", label = "Tyre Replacement", price = 20 },
+    --       { name = "clutch_replacement", label = "Clutch Replacement", price = 3000 },
+    --       { name = "air_filter", label = "Air Filter", price = 300 },
+    --       { name = "spark_plug", label = "Spark Plug", price = 100 },
+    --       { name = "suspension_parts", label = "Suspension Parts", price = 20 },
+    --       { name = "brakepad_replacement", label = "Brakepad Replacement", price = 10 },
+    --     },
+    --   },
+    --   {
+    --     name = "Advanced Upgrades",
+    --     coords = vector3(-343.79, -139.92, 39.01),
+    --     size = 2.0,
+    --     usePed = false,
+    --     pedModel = "s_m_m_lathandy_01",
+    --     marker = { id = 21, size = { x = 0.3, y = 0.3, z = 0.3 }, color = { r = 255, g = 255, b = 255, a = 120 }, bobUpAndDown = 0, faceCamera = 0, rotate = 1, drawOnEnts = 0 },
+    --     items = {
+    --       { name = "turbocharger", label = "Turbo Charger", price = 200 },
+    --       { name = "v8_engine", label = "V8 Engine Upgrade", price = 40000 },
+    --       { name = "ceramic_brakes", label = "Ceramic Brakes", price = 100 },
+    --     },
+    --   }
+    -- },
+    -- stashes = {
+    --   {
+    --     name = "Parts Bin",
+    --     coords = vector3(-339.24, -132.2, 39.01),
+    --     size = 2.0,
+    --     usePed = false,
+    --     pedModel = "s_m_m_lathandy_01",
+    --     marker = { id = 21, size = { x = 0.3, y = 0.3, z = 0.3 }, color = { r = 255, g = 255, b = 255, a = 120 }, bobUpAndDown = 0, faceCamera = 0, rotate = 1, drawOnEnts = 0 },
+    --     slots = 10,
+    --     weight = 000,
+    --   },
+    -- }
   },
 
 RexAuto = {
@@ -347,74 +347,175 @@ RexAuto = {
       scale = 0.7
     },
     mods = {
-      repair           = { enabled = true, price = 500, percentVehVal = 0.01 },
-      performance      = { enabled = true, price = 500, percentVehVal = 0.01, priceMult = 0.1 },
-      cosmetics        = { enabled = true, price = 500, percentVehVal = 0.01, priceMult = 0.1 },
-      stance           = { enabled = true, price = 500, percentVehVal = 0.01 },
-      respray          = { enabled = true, price = 500, percentVehVal = 0.01 },
-      wheels           = { enabled = true, price = 500, percentVehVal = 0.01, priceMult = 0.1 },
-      neonLights       = { enabled = true, price = 500, percentVehVal = 0.01 },
-      headlights       = { enabled = true, price = 500, percentVehVal = 0.01 },
-      tyreSmoke        = { enabled = true, price = 500, percentVehVal = 0.01 },
-      bulletproofTyres = { enabled = true, price = 500, percentVehVal = 0.01 },
-      extras           = { enabled = true, price = 500, percentVehVal = 0.01 }
+      repair           = { enabled = true, price = 0, percentVehVal = 0.01 },
+      performance      = { enabled = true, price = 0, percentVehVal = 0.01, priceMult = 0.1 },
+      cosmetics        = { enabled = true, price = 0, percentVehVal = 0.01, priceMult = 0.1 },
+      stance           = { enabled = false, price = 0, percentVehVal = 0.01 },
+      respray          = { enabled = true, price = 0, percentVehVal = 0.01 },
+      wheels           = { enabled = true, price = 0, percentVehVal = 0.01, priceMult = 0.1 },
+      neonLights       = { enabled = false, price = 0, percentVehVal = 0.01 },
+      headlights       = { enabled = false, price = 0, percentVehVal = 0.01 },
+      tyreSmoke        = { enabled = false, price = 0, percentVehVal = 0.01 },
+      bulletproofTyres = { enabled = false, price = 0, percentVehVal = 0.01 },
+      extras           = { enabled = true, price = 0, percentVehVal = 0.01 }
     },
     tuning = {
       engineSwaps      = { enabled = true, requiresItem = true },
       drivetrains      = { enabled = true, requiresItem = true },
-      turbocharging    = { enabled = true, requiresItem = true },
+      turbocharging    = { enabled = false, requiresItem = true },
       tyres            = { enabled = true, requiresItem = true },
       brakes           = { enabled = true, requiresItem = true },
-      driftTuning      = { enabled = true, requiresItem = true },
+      driftTuning      = { enabled = false, requiresItem = true },
       gearboxes        = { enabled = true, requiresItem = true },
     },
-    carLifts = { -- only usable by employees
-      vector4(0, 0, 0, 0)
-    },
-    shops = {
+    -- carLifts = { -- only usable by employees
+    --   vector4(0, 0, 0, 0)
+    -- },
+    -- shops = {
+    --   {
+    --     name = "Servicing Supplies",
+    --     coords = vector3(0, 0, 0),
+    --     size = 2.0,
+    --     usePed = false,
+    --     pedModel = "s_m_m_lathandy_01",
+    --     marker = { id = 21, size = { x = 0.3, y = 0.3, z = 0.3 }, color = { r = 255, g = 255, b = 255, a = 120 }, bobUpAndDown = 0, faceCamera = 0, rotate = 1, drawOnEnts = 0 },
+    --     items = {
+    --       { name = "engine_oil", label = "Engine Oil", price = 50 },
+    --       { name = "tyre_replacement", label = "Tyre Replacement", price = 20 },
+    --       { name = "clutch_replacement", label = "Clutch Replacement", price = 3000 },
+    --       { name = "air_filter", label = "Air Filter", price = 300 },
+    --       { name = "spark_plug", label = "Spark Plug", price = 100 },
+    --       { name = "suspension_parts", label = "Suspension Parts", price = 20 },
+    --       { name = "brakepad_replacement", label = "Brakepad Replacement", price = 10 },
+    --     },
+    --   },
+    --   {
+    --     name = "Advanced Upgrades",
+    --     coords = vector3(-343.79, -139.92, 39.01),
+    --     size = 2.0,
+    --     usePed = false,
+    --     pedModel = "s_m_m_lathandy_01",
+    --     marker = { id = 21, size = { x = 0.3, y = 0.3, z = 0.3 }, color = { r = 255, g = 255, b = 255, a = 120 }, bobUpAndDown = 0, faceCamera = 0, rotate = 1, drawOnEnts = 0 },
+    --     items = {
+    --       { name = "turbocharger", label = "Turbo Charger", price = 200 },
+    --       { name = "v8_engine", label = "V8 Engine Upgrade", price = 40000 },
+    --       { name = "ceramic_brakes", label = "Ceramic Brakes", price = 100 },
+    --     },
+    --   }
+    -- },
+    -- stashes = {
+    --   {
+    --     name = "Parts Bin",
+    --     coords = vector3(-339.24, -132.2, 39.01),
+    --     size = 2.0,
+    --     usePed = false,
+    --     pedModel = "s_m_m_lathandy_01",
+    --     marker = { id = 21, size = { x = 0.3, y = 0.3, z = 0.3 }, color = { r = 255, g = 255, b = 255, a = 120 }, bobUpAndDown = 0, faceCamera = 0, rotate = 1, drawOnEnts = 0 },
+    --     slots = 10,
+    --     weight = 000,
+    --   }
+    -- }
+  },
+
+Raceauto = {
+    type = "owned",
+    job = "raceauto",
+    jobManagementRanks = {4},
+    logo = "ls_customs.png",
+    commission = 0, -- %, 10 = 10%
+    locations = {
       {
-        name = "Servicing Supplies",
-        coords = vector3(0, 0, 0),
-        size = 2.0,
-        usePed = false,
-        pedModel = "s_m_m_lathandy_01",
-        marker = { id = 21, size = { x = 0.3, y = 0.3, z = 0.3 }, color = { r = 255, g = 255, b = 255, a = 120 }, bobUpAndDown = 0, faceCamera = 0, rotate = 1, drawOnEnts = 0 },
-        items = {
-          { name = "engine_oil", label = "Engine Oil", price = 50 },
-          { name = "tyre_replacement", label = "Tyre Replacement", price = 2500 },
-          { name = "clutch_replacement", label = "Clutch Replacement", price = 3000 },
-          { name = "air_filter", label = "Air Filter", price = 300 },
-          { name = "spark_plug", label = "Spark Plug", price = 100 },
-          { name = "suspension_parts", label = "Suspension Parts", price = 2500 },
-          { name = "brakepad_replacement", label = "Brakepad Replacement", price = 1500 },
-        },
+        coords = vector3(145.05, -3030.26, 6.44),
+        size = 6.5,
+        showBlip = true,
       },
       {
-        name = "Advanced Upgrades",
-        coords = vector3(-343.79, -139.92, 39.01),
-        size = 2.0,
-        usePed = false,
-        pedModel = "s_m_m_lathandy_01",
-        marker = { id = 21, size = { x = 0.3, y = 0.3, z = 0.3 }, color = { r = 255, g = 255, b = 255, a = 120 }, bobUpAndDown = 0, faceCamera = 0, rotate = 1, drawOnEnts = 0 },
-        items = {
-          { name = "turbocharger", label = "Turbo Charger", price = 25000 },
-          { name = "v8_engine", label = "V8 Engine Upgrade", price = 40000 },
-          { name = "ceramic_brakes", label = "Ceramic Brakes", price = 15000 },
-        },
+        coords = vector3(135.96, -3030.89, 6.43),
+        size = 3.0,
+        showBlip = false,
+        employeeOnly = false,
+      },
+      {
+        coords = vector3(125.02, -3047.55, 6.43),
+        size = 3.0,
+        showBlip = false,
+        employeeOnly = false,
       }
     },
-    stashes = {
-      {
-        name = "Parts Bin",
-        coords = vector3(-339.24, -132.2, 39.01),
-        size = 2.0,
-        usePed = false,
-        pedModel = "s_m_m_lathandy_01",
-        marker = { id = 21, size = { x = 0.3, y = 0.3, z = 0.3 }, color = { r = 255, g = 255, b = 255, a = 120 }, bobUpAndDown = 0, faceCamera = 0, rotate = 1, drawOnEnts = 0 },
-        slots = 10,
-        weight = 50000,
-      }
-    }
+    blip = {
+      id = 446,
+      color = 3,
+      scale = 0.7
+    },
+    mods = {
+      repair           = { enabled = true, price = 0, percentVehVal = 0.01 },
+      performance      = { enabled = true, price = 0, percentVehVal = 0.01, priceMult = 1.3 },
+      cosmetics        = { enabled = true, price = 0, percentVehVal = 0.01, priceMult = 0.1 },
+      stance           = { enabled = true, price = 0, percentVehVal = 0.01 },
+      respray          = { enabled = false, price = 0, percentVehVal = 0.01 },
+      wheels           = { enabled = false, price = 0, percentVehVal = 0.01, priceMult = 0.1 },
+      neonLights       = { enabled = true, price = 0, percentVehVal = 0.01 },
+      headlights       = { enabled = true, price = 0, percentVehVal = 0.01 },
+      tyreSmoke        = { enabled = false, price = 0, percentVehVal = 0.01 },
+      bulletproofTyres = { enabled = false, price = 0, percentVehVal = 0.01 },
+      extras           = { enabled = true, price = 0, percentVehVal = 0.01 }
+    },
+    tuning = {
+      engineSwaps      = { enabled = true, requiresItem = true },
+      drivetrains      = { enabled = false, requiresItem = true },
+      turbocharging    = { enabled = true, requiresItem = true },
+      tyres            = { enabled = true, requiresItem = true },
+      brakes           = { enabled = false, requiresItem = true },
+      driftTuning      = { enabled = true, requiresItem = true },
+      gearboxes        = { enabled = false, requiresItem = true },
+    },
+    -- carLifts = { -- only usable by employees
+    --   vector4(0, 0, 0, 0)
+    -- },
+    -- shops = {
+    --   {
+    --     name = "Servicing Supplies",
+    --     coords = vector3(0, 0, 0),
+    --     size = 2.0,
+    --     usePed = false,
+    --     pedModel = "s_m_m_lathandy_01",
+    --     marker = { id = 21, size = { x = 0.3, y = 0.3, z = 0.3 }, color = { r = 255, g = 255, b = 255, a = 120 }, bobUpAndDown = 0, faceCamera = 0, rotate = 1, drawOnEnts = 0 },
+    --     items = {
+    --       { name = "engine_oil", label = "Engine Oil", price = 50 },
+    --       { name = "tyre_replacement", label = "Tyre Replacement", price = 20 },
+    --       { name = "clutch_replacement", label = "Clutch Replacement", price = 3000 },
+    --       { name = "air_filter", label = "Air Filter", price = 300 },
+    --       { name = "spark_plug", label = "Spark Plug", price = 100 },
+    --       { name = "suspension_parts", label = "Suspension Parts", price = 20 },
+    --       { name = "brakepad_replacement", label = "Brakepad Replacement", price = 10 },
+    --     },
+    --   },
+    --   {
+    --     name = "Advanced Upgrades",
+    --     coords = vector3(-343.79, -139.92, 39.01),
+    --     size = 2.0,
+    --     usePed = false,
+    --     pedModel = "s_m_m_lathandy_01",
+    --     marker = { id = 21, size = { x = 0.3, y = 0.3, z = 0.3 }, color = { r = 255, g = 255, b = 255, a = 120 }, bobUpAndDown = 0, faceCamera = 0, rotate = 1, drawOnEnts = 0 },
+    --     items = {
+    --       { name = "turbocharger", label = "Turbo Charger", price = 200 },
+    --       { name = "v8_engine", label = "V8 Engine Upgrade", price = 40000 },
+    --       { name = "ceramic_brakes", label = "Ceramic Brakes", price = 100 },
+    --     },
+    --   }
+    -- },
+    -- stashes = {
+    --   {
+    --     name = "Parts Bin",
+    --     coords = vector3(-339.24, -132.2, 39.01),
+    --     size = 2.0,
+    --     usePed = false,
+    --     pedModel = "s_m_m_lathandy_01",
+    --     marker = { id = 21, size = { x = 0.3, y = 0.3, z = 0.3 }, color = { r = 255, g = 255, b = 255, a = 120 }, bobUpAndDown = 0, faceCamera = 0, rotate = 1, drawOnEnts = 0 },
+    --     slots = 10,
+    --     weight = 000,
+    --   }
+    -- }
   }
 }
 

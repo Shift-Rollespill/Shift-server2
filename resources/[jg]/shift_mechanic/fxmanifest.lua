@@ -1,4 +1,4 @@
-
+shared_script '@WaveShield/resource/include.lua'
 
 fx_version "cerulean"
 game "gta5"
@@ -11,7 +11,7 @@ author "JG Scripts"
 dependencies {
   "oxmysql",
   "ox_lib",
-  "shift_vehiclemileage",
+  "jg-vehiclemileage",
   "/server:7290",
   "/onesync",
 }

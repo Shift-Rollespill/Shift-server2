@@ -87,7 +87,7 @@ Config.SyphonPoliceCallChance = 25 -- Math.Random(1, 100) Default: 25%
 Config.SyphonDispatchSystem = "ps-dispatch" -- Options: "ps-dispatch", "qb-dispatch", "qb-default" (just blips) or "custom" (Custom: you must configure yourself!)
 
 --- Jerry Can -----
-Config.UseJerryCan = true -- Enable the Jerry Can functionality. Will only work if properly installed.
+Config.UseJerryCan = false -- Enable the Jerry Can functionality. Will only work if properly installed.
 Config.JerryCanCap = 50 -- Maximum amount (in L) the jerrycan can fit! (Default: 50L)
 Config.JerryCanPrice = 200 -- The price of a jerry can, not including tax.
 Config.JerryCanGas = 25 -- The amount of Gas that the Jerry Can you purchase comes with. This should not be bigger that your Config.JerryCanCap!
@@ -185,39 +185,39 @@ Config.NoFuelUsage = { -- This is for you to put vehicles that you don't want to
 }
 
 Config.Classes = { -- Class multipliers. If you want SUVs to use less fuel, you can change it to anything under 1.0, and vise versa.
-	[0] = 0.8, -- Compacts
-	[1] = 0.7, -- Sedans
+	[0] = 1.0, -- Compacts
+	[1] = 1.0, -- Sedans
 	[2] = 1.0, -- SUVs
-	[3] = 0.9, -- Coupes
-	[4] = 0.9, -- Muscle
+	[3] = 1.0, -- Coupes
+	[4] = 1.0, -- Muscle
 	[5] = 1.0, -- Sports Classics
 	[6] = 1.0, -- Sports
 	[7] = 1.0, -- Super
-	[8] = 0.8, -- Motorcycles
-	[9] = 0.7, -- Off-road
+	[8] = 1.0, -- Motorcycles
+	[9] = 1.0, -- Off-road
 	[10] = 1.0, -- Industrial
-	[11] = 0.8, -- Utility
+	[11] = 1.0, -- Utility
 	[12] = 1.0, -- Vans
 	[13] = 0.0, -- Cycles
-	[14] = 0.7, -- Boats
-	[15] = 0.7, -- Helicopters
+	[14] = 1.0, -- Boats
+	[15] = 5.0, -- Helicopters
 	[16] = 1.0, -- Planes
-	[17] = 0.8, -- Service
-	[18] = 0.7, -- Emergency
+	[17] = 1.0, -- Service
+	[18] = 1.0, -- Emergency
 	[19] = 1.0, -- Military
 	[20] = 1.0, -- Commercial
 	[21] = 1.0, -- Trains
 }
 
 Config.FuelUsage = { -- The left part is at percentage RPM, and the right is how much fuel (divided by 10) you want to remove from the tank every second
-	[1.0] = 1.3,
-	[0.9] = 1.1,
-	[0.8] = 0.9,
-	[0.7] = 0.8,
-	[0.6] = 0.7,
-	[0.5] = 0.5,
-	[0.4] = 0.3,
-	[0.3] = 0.2,
+	[1.0] = 0.7,
+	[0.9] = 0.6,
+	[0.8] = 0.5,
+	[0.7] = 0.4,
+	[0.6] = 0.3,
+	[0.5] = 0.3,
+	[0.4] = 0.2,
+	[0.3] = 0.1,
 	[0.2] = 0.1,
 	[0.1] = 0.1,
 	[0.0] = 0.0,
@@ -230,10 +230,10 @@ Config.AirAndWaterVehicleFueling = {
         [1] = {
             ['PolyZone'] = {
                 ['coords'] = {
-                    vector2(475.54, -975.19),
-                    vector2(488.77, -975.83),
-                    vector2(488.31, -990.8),
-                    vector2(473.35, -991.18),
+                    vector2(-580.13, -639.15),
+                    vector2(-602.47, -639.51),
+                    vector2(-602.33, -617.65),
+                    vector2(-581.28, -617.61),
                 },
                 ['minmax'] = {
                     ['min'] = 40,
@@ -251,21 +251,18 @@ Config.AirAndWaterVehicleFueling = {
             },
             ['prop'] = {
                 ['model'] = 'prop_gas_pump_1d',
-                ['coords'] = vector4(473.58, -981.35, 40.01, 267.88),
+                ['coords'] = vector4(-579.67, -628.95, 44.06, 86.79),
             }
         },
         -- Pillbox Hospital
         [2] = {
             ['PolyZone'] = {
                 ['coords'] = {
-                    vector2(340.46, -580.02),
-                    vector2(351.11, -575.06),
-                    vector2(360.2, -578.35),
-                    vector2(364.99, -588.36),
-                    vector2(361.57, -597.44),
-                    vector2(351.71, -601.99),
-                    vector2(342.19, -598.38), 
-                    vector2(337.23, -587.49),
+		vector2(-311.0, -573.0),
+		vector2(-299.0, -574.0),
+		vector2(-299.0, -574.0),
+		vector2(-300.0, -585.0),
+		vector2(-310.0, -585.0),
                 },
                 ['minmax'] = {
                     ['min'] = 72.50,
@@ -283,7 +280,7 @@ Config.AirAndWaterVehicleFueling = {
             },
             ['prop'] = {
                 ['model'] = 'prop_gas_pump_1d',
-                ['coords'] = vector4(362.65, -592.64, 73.16, 71.26),
+                ['coords'] = vector4(-312.13, -579.38, 50.25, 269.53),
             }
         },
         -- Cental Los Santos Medical Center
@@ -1224,30 +1221,30 @@ Config.GasStations = { -- Configuration options for various gas station related 
         electricchargercoords  = vector4(1208.26, 2649.46, 36.85, 222.32),
         label = "Harmony Globe Oil",
     },
+    -- [20] = {
+    --     zones = {
+    --         vector2(1026.14, 2669.70),
+    --         vector2(1028.03, 2640.91),
+    --         vector2(1058.33, 2640.53),
+    --         vector2(1055.30, 2668.94)
+    --     },
+    --     minz = 38.24,
+    --     maxz = 40.55,
+    --     pumpheightadd = 1.5, --  For Config.PumpHose
+    --     pedmodel = "a_m_m_indian_01",
+    --     cost = 100000,
+    --     shutoff = false,
+    --     pedcoords = {
+    --         x = 1039.44, 
+    --         y = 2664.37,
+    --         z = 38.55,
+    --         h = 10.07,
+    --     },
+    --     electriccharger = nil,
+    --     electricchargercoords = vector4(1033.32, 2662.91, 38.55, 95.38),
+    --     label = "Route 68 Globe Oil",
+    -- },
     [20] = {
-        zones = {
-            vector2(1026.14, 2669.70),
-            vector2(1028.03, 2640.91),
-            vector2(1058.33, 2640.53),
-            vector2(1055.30, 2668.94)
-        },
-        minz = 38.24,
-        maxz = 40.55,
-        pumpheightadd = 1.5, --  For Config.PumpHose
-        pedmodel = "a_m_m_indian_01",
-        cost = 100000,
-        shutoff = false,
-        pedcoords = {
-            x = 1039.44, 
-            y = 2664.37,
-            z = 38.55,
-            h = 10.07,
-        },
-        electriccharger = nil,
-        electricchargercoords = vector4(1033.32, 2662.91, 38.55, 95.38),
-        label = "Route 68 Globe Oil",
-    },
-    [21] = {
         zones = {
             vector2(269.70, 2606.44),
             vector2(275.38, 2585.23),
@@ -1271,7 +1268,7 @@ Config.GasStations = { -- Configuration options for various gas station related 
         electricchargercoords = vector4(267.96, 2599.47, 43.69, 5.8),
         label = "Route 68 Workshop Globe Oil",
     },
-    [22] = {
+    [21] = {
         zones = {
             vector2(46.59, 2795.45),
             vector2(27.65, 2775.76),
@@ -1294,7 +1291,7 @@ Config.GasStations = { -- Configuration options for various gas station related 
         electricchargercoords = vector4(50.21, 2787.38, 56.88, 147.2),
         label = "Route 68 Xero",
     },
-    [23] = {
+    [22] = {
         zones = {
             vector2(-2562.12, 2340.53),
             vector2(-2560.98, 2299.62),
@@ -1317,7 +1314,7 @@ Config.GasStations = { -- Configuration options for various gas station related 
         electricchargercoords = vector4(-2570.04, 2317.1, 32.22, 21.29),
         label = "Route 68 Ron",
     },
-    [24] = {
+    [23] = {
         zones = {
             vector2(2544.00, 2622.72),
             vector2(2543.91, 2610.73),
@@ -1341,7 +1338,7 @@ Config.GasStations = { -- Configuration options for various gas station related 
         electricchargercoords = vector4(2549.17, 2637.90, 36.96, 178.51),
         label = "Rex's Diner Globe Oil",
     },
-    [25] = {
+    [24] = {
         zones = {
             vector2(2540.15, 373.86),
             vector2(2538.26, 345.83),
@@ -1364,7 +1361,7 @@ Config.GasStations = { -- Configuration options for various gas station related 
         electricchargercoords = vector4(2561.24, 357.3, 107.62, 266.65),
         label = "Palmino Freeway Ron",
     },
-    [26] = {
+    [25] = {
         zones = {
             vector2(-1820.41, 767.31),
             vector2(-1775.49, 802.95),
@@ -1386,7 +1383,7 @@ Config.GasStations = { -- Configuration options for various gas station related 
         electricchargercoords = vector4(-1819.22, 798.51, 137.16, 315.13),
         label = "North Rockford LTD",
     },
-    [27] = {
+    [26] = {
         zones = {
             vector2(-354.55, -1452.65),
             vector2(-354.17, -1499.62),

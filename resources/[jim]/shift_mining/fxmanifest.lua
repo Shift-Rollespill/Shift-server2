@@ -1,3 +1,5 @@
+shared_script '@WaveShield/resource/include.lua'
+
 name "Jim-Mining"
 author "Jimathy"
 version "3.0.12"

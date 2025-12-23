@@ -1456,7 +1456,7 @@
       <id value="8112" />	 	  
       <kitType>MKT_SPECIAL</kitType>
       <visibleMods>
-        <Item>
+        <!-- <Item>
           <modelName>voyagerb_liv1</modelName>
           <modShopLabel>VOYAGERB_LIV1</modShopLabel>
           <linkedModels />
@@ -1590,8 +1590,8 @@
           <turnOffExtra value="false" />
           <disableBonnetCamera value="false" />
           <allowBonnetSlide value="true" />
-        </Item>
-        <Item>
+        </Item>-->
+        <Item> 
           <modelName>voyagerb_roof1</modelName>
           <modShopLabel>VOYAGER_ROOF1</modShopLabel>
           <linkedModels />
@@ -2692,7 +2692,7 @@
       <id value="8113" />	 	  
       <kitType>MKT_SPECIAL</kitType>
       <visibleMods>
-        <Item>
+        <!-- <Item>
           <modelName>voyagerb2_liv1</modelName>
           <modShopLabel>VOYAGERB2_LIV1</modShopLabel>
           <linkedModels />
@@ -2826,7 +2826,7 @@
           <turnOffExtra value="false" />
           <disableBonnetCamera value="false" />
           <allowBonnetSlide value="true" />
-        </Item>
+        </Item> -->
         <Item>
           <modelName>voyagerb_roof9</modelName>
           <modShopLabel>VOYAGER_ROOF9</modShopLabel>

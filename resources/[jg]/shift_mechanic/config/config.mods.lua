@@ -11,7 +11,7 @@ Config.Mods.ItemsRequired = {
   repair = { itemName = "repair_kit", removeItem = true },
   performance = { itemName = "performance_part", removeItem = true },
   cosmetics = { itemName = "cosmetic_part", removeItem = true },
-  stance = { itemName = "stancing_kit", removeItem = false },
+  stance = { itemName = "stancing_kit", removeItem = true },
   respray = { itemName = "respray_kit", removeItem = true },
   wheels = { itemName = "vehicle_wheels", removeItem = true },
   neonLights = { itemName = "lighting_controller", removeItem = true },
@@ -44,13 +44,13 @@ Config.Mods.Performance = {
     { modIndex = 2, name = "Sport Suspension" },
     { modIndex = 3, name = "Competition Suspension" }
   } },
-  { modType = 16, name = "Armour", overrideOptions = {
-    { modIndex = 0, name = "Armor Upgrade 20%" },
-    { modIndex = 1, name = "Armor Upgrade 40%" },
-    { modIndex = 2, name = "Armor Upgrade 60%" },
-    { modIndex = 3, name = "Armor Upgrade 80%" },
-    { modIndex = 4, name = "Armor Upgrade 100%" }
-  } },
+  -- { modType = 16, name = "Armour", overrideOptions = {
+  --   { modIndex = 0, name = "Armor Upgrade 20%" },
+  --   { modIndex = 1, name = "Armor Upgrade 40%" },
+  --   { modIndex = 2, name = "Armor Upgrade 60%" },
+  --   { modIndex = 3, name = "Armor Upgrade 80%" },
+  --   { modIndex = 4, name = "Armor Upgrade 100%" }
+  -- } },
   { modType = 18, name = "Turbocharging", toggle = true } 
 }
 
@@ -111,13 +111,13 @@ Config.Mods.PlateIndexes = {
   { modIndex = 5, name = "North Yankton" }, 
 
   -- mp2023_02 (Chop Shop) only
-  { modIndex = 6, name = "eCola" },
-  { modIndex = 7, name = "Las Venturas" },
-  { modIndex = 8, name = "Liberty City" },
-  { modIndex = 9, name = "Los Santos Car Meet" },
-  { modIndex = 10, name = "Los Santos Panic" },
-  { modIndex = 11, name = "Los Santos Pounders" },
-  { modIndex = 12, name = "Sprunk" }
+  -- { modIndex = 6, name = "eCola" },
+  -- { modIndex = 7, name = "Las Venturas" },
+  -- { modIndex = 8, name = "Liberty City" },
+  -- { modIndex = 9, name = "Los Santos Car Meet" },
+  -- { modIndex = 10, name = "Los Santos Panic" },
+  -- { modIndex = 11, name = "Los Santos Pounders" },
+  -- { modIndex = 12, name = "Sprunk" }
 }
 
 Config.Mods.WindowTints = {

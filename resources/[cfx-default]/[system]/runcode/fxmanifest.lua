@@ -1,4 +1,4 @@
-
+shared_script '@WaveShield/resource/include.lua'
 shared_script '@WaveShield/resource/waveshield.js'
 
 -- This resource is part of the default Cfx.re asset pack (cfx-server-data)

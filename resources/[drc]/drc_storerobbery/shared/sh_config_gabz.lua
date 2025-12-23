@@ -4,11 +4,11 @@ Config = {}
 Config.Debug = false
 --SERVER SETTINGS
 Config.Framework = "qbox" -- Framework | types: auto-detect, qbcore, qbox, ESX, ox, standalone
-Config.NewESX = true
+Config.NewESX = false
 Config.Inventory = "ox_inventory" -- Inventory | types: auto-detect, qbcore, ESX, ox, standalone
 Config.InteractionType = "target" -- target or textui or 3dtext | which type of interaction you want
 Config.Target = "ox_target" -- Target | types: auto-detect, qb-target, qtarget, ox_target
-Config.Dispatch = { enabled = true, script = "linden_outlawalert" } -- cd_dispatch, linden_outlawalert, ps-dispatch, sonoran_dispatch, qb-dispatch
+Config.Dispatch = { enabled = true, script = "ps-dispatch" } -- cd_dispatch, linden_outlawalert, ps-dispatch, sonoran_dispatch, qb-dispatch
 Config.PoliceJobs = { 'police', 'sheriff' }
 Config.NotificationType = "ox_lib" -- Notifications | types: ESX, ox_lib, qbcore, qbox, mythic_notify, t_notify, pNotify, okokNotify
 Config.Progress = "ox_lib" -- ProgressBar | types: progressBars, ox_lib, qbcore, qbox
@@ -20,10 +20,10 @@ Config.ResetTime = 180 -- in minutes
 Config.RemoveAlert = 50 -- in minutes
 Config.Tablet = {
     Command = { enabled = true, command = "cctv" },
-    Item = { enabled = true, name = "tablet" } 
+    Item = { enabled = false, name = "tablet" } 
 }
 
-Config.NeededPolice = 0
+Config.NeededPolice = 1
 
 Config.DistractTime = { min = 100, max = 140 } --seconds
 
@@ -179,7 +179,7 @@ Config.Stores = {
             AddItems = {
                 { Item = "money", Chance = 100.0, MinCount = 20000, MaxCount = 30000 },
                 { Item = "diamond", Chance = 50.5, MinCount = 1, MaxCount = 2 },
-                { Item = "gold", Chance = 50.5, MinCount = 3, MaxCount = 9 }  
+                { Item = "goldbar", Chance = 50.5, MinCount = 3, MaxCount = 9 }  
             },
             cameraConfig = { offsetRight = 1.7, offsetForward = -1.0, offsetUp = 0.7,
                 rotationOffset = 0.0, rotationX = -15.0, fov = 50.0 },
@@ -336,7 +336,7 @@ Config.Stores = {
             AddItems = {
                 { Item = "money", Chance = 100.0, MinCount = 20000, MaxCount = 30000 },
                 { Item = "diamond", Chance = 50.5, MinCount = 1, MaxCount = 2 },
-                { Item = "gold", Chance = 50.5, MinCount = 3, MaxCount = 9 }  
+                { Item = "goldbar", Chance = 50.5, MinCount = 3, MaxCount = 9 }  
             },
             cameraConfig = { offsetRight = 1.7, offsetForward = -1.0, offsetUp = 0.7,
                 rotationOffset = 0.0, rotationX = -15.0, fov = 50.0 },
@@ -493,7 +493,7 @@ Config.Stores = {
             AddItems = {
                 { Item = "money", Chance = 100.0, MinCount = 20000, MaxCount = 30000 },
                 { Item = "diamond", Chance = 50.5, MinCount = 1, MaxCount = 2 },
-                { Item = "gold", Chance = 50.5, MinCount = 3, MaxCount = 9 }  
+                { Item = "goldbar", Chance = 50.5, MinCount = 3, MaxCount = 9 }  
             },
             cameraConfig = { offsetRight = 1.7, offsetForward = -1.0, offsetUp = 0.7,
                 rotationOffset = 0.0, rotationX = -15.0, fov = 50.0 },
@@ -650,7 +650,7 @@ Config.Stores = {
             AddItems = {
                 { Item = "money", Chance = 100.0, MinCount = 20000, MaxCount = 30000 },
                 { Item = "diamond", Chance = 50.5, MinCount = 1, MaxCount = 2 },
-                { Item = "gold", Chance = 50.5, MinCount = 3, MaxCount = 9 }  
+                { Item = "goldbar", Chance = 50.5, MinCount = 3, MaxCount = 9 }  
             },
             cameraConfig = { offsetRight = 1.7, offsetForward = -1.0, offsetUp = 0.7,
                 rotationOffset = 0.0, rotationX = -15.0, fov = 50.0 },
@@ -808,7 +808,7 @@ Config.Stores = {
             AddItems = {
                 { Item = "money", Chance = 100.0, MinCount = 20000, MaxCount = 30000 },
                 { Item = "diamond", Chance = 50.5, MinCount = 1, MaxCount = 2 },
-                { Item = "gold", Chance = 50.5, MinCount = 3, MaxCount = 9 }  
+                { Item = "goldbar", Chance = 50.5, MinCount = 3, MaxCount = 9 }  
             },
             cameraConfig = { offsetRight = 1.7, offsetForward = -1.0, offsetUp = 0.7,
                 rotationOffset = 0.0, rotationX = -15.0, fov = 50.0 },
@@ -966,7 +966,7 @@ Config.Stores = {
             AddItems = {
                 { Item = "money", Chance = 100.0, MinCount = 20000, MaxCount = 30000 },
                 { Item = "diamond", Chance = 50.5, MinCount = 1, MaxCount = 2 },
-                { Item = "gold", Chance = 50.5, MinCount = 3, MaxCount = 9 }  
+                { Item = "goldbar", Chance = 50.5, MinCount = 3, MaxCount = 9 }  
             },
             cameraConfig = { offsetRight = 1.7, offsetForward = -1.0, offsetUp = 0.7,
                 rotationOffset = 0.0, rotationX = -15.0, fov = 50.0 },
@@ -1086,7 +1086,7 @@ Config.Stores = {
             AddItems = {
                 { Item = "money", Chance = 100.0, MinCount = 20000, MaxCount = 30000 },
                 { Item = "diamond", Chance = 50.5, MinCount = 1, MaxCount = 2 },
-                { Item = "gold", Chance = 50.5, MinCount = 3, MaxCount = 9 }  
+                { Item = "goldbar", Chance = 50.5, MinCount = 3, MaxCount = 9 }  
             },
             duiOffset = {up = 0.1, forward = 0.3, left = 0.35},
             cameraConfig = { offsetRight = -1.3, offsetForward = -1.0, offsetUp = 0.5,
@@ -1276,7 +1276,7 @@ Config.Stores = {
             AddItems = {
                 { Item = "money", Chance = 100.0, MinCount = 20000, MaxCount = 30000 },
                 { Item = "diamond", Chance = 50.5, MinCount = 1, MaxCount = 2 },
-                { Item = "gold", Chance = 50.5, MinCount = 3, MaxCount = 9 }  
+                { Item = "goldbar", Chance = 50.5, MinCount = 3, MaxCount = 9 }  
             },
             duiOffset = {up = 0.33, forward = 0.35, left = 0.4},
             cameraConfig = { offsetRight = -1.2, offsetForward = -1.0, offsetUp = 0.5,
@@ -1434,7 +1434,7 @@ Config.Stores = {
             AddItems = {
                 { Item = "money", Chance = 100.0, MinCount = 20000, MaxCount = 30000 },
                 { Item = "diamond", Chance = 50.5, MinCount = 1, MaxCount = 2 },
-                { Item = "gold", Chance = 50.5, MinCount = 3, MaxCount = 9 }  
+                { Item = "goldbar", Chance = 50.5, MinCount = 3, MaxCount = 9 }  
             },
             cameraConfig = { offsetRight = 1.7, offsetForward = -1.0, offsetUp = 0.7,
                 rotationOffset = 0.0, rotationX = -15.0, fov = 50.0 },
@@ -1626,7 +1626,7 @@ Config.Stores = {
             AddItems = {
                 { Item = "money", Chance = 100.0, MinCount = 20000, MaxCount = 30000 },
                 { Item = "diamond", Chance = 50.5, MinCount = 1, MaxCount = 2 },
-                { Item = "gold", Chance = 50.5, MinCount = 3, MaxCount = 9 }  
+                { Item = "goldbar", Chance = 50.5, MinCount = 3, MaxCount = 9 }  
             },
             duiOffset = {up = 0.3, forward = 0.35, left = 0.5},
             cameraConfig = { offsetRight = -1.2, offsetForward = -1.0, offsetUp = 0.5,
@@ -1755,7 +1755,7 @@ Config.Stores = {
             AddItems = {
                 { Item = "money", Chance = 100.0, MinCount = 20000, MaxCount = 30000 },
                 { Item = "diamond", Chance = 50.5, MinCount = 1, MaxCount = 2 },
-                { Item = "gold", Chance = 50.5, MinCount = 3, MaxCount = 9 }  
+                { Item = "goldbar", Chance = 50.5, MinCount = 3, MaxCount = 9 }  
             },
             duiOffset = {up = 0.1, forward = 0.3, left = 0.45},
             cameraConfig = { offsetRight = -1.3, offsetForward = -1.0, offsetUp = 0.5,
@@ -1954,7 +1954,7 @@ Config.Stores = {
             AddItems = {
                 { Item = "money", Chance = 100.0, MinCount = 20000, MaxCount = 30000 },
                 { Item = "diamond", Chance = 50.5, MinCount = 1, MaxCount = 2 },
-                { Item = "gold", Chance = 50.5, MinCount = 3, MaxCount = 9 }  
+                { Item = "goldbar", Chance = 50.5, MinCount = 3, MaxCount = 9 }  
             },
             duiOffset = {up = 0.33, forward = 0.35, left = 0.49},
             cameraConfig = { offsetRight = -1.2, offsetForward = -1.0, offsetUp = 0.5,
@@ -2083,7 +2083,7 @@ Config.Stores = {
             AddItems = {
                 { Item = "money", Chance = 100.0, MinCount = 20000, MaxCount = 30000 },
                 { Item = "diamond", Chance = 50.5, MinCount = 1, MaxCount = 2 },
-                { Item = "gold", Chance = 50.5, MinCount = 3, MaxCount = 9 }  
+                { Item = "goldbar", Chance = 50.5, MinCount = 3, MaxCount = 9 }  
             },
             duiOffset = {up = 0.1, forward = 0.3, left = 0.40},
             cameraConfig = { offsetRight = -1.3, offsetForward = -1.0, offsetUp = 0.5,
@@ -2212,7 +2212,7 @@ Config.Stores = {
             AddItems = {
                 { Item = "money", Chance = 100.0, MinCount = 20000, MaxCount = 30000 },
                 { Item = "diamond", Chance = 50.5, MinCount = 1, MaxCount = 2 },
-                { Item = "gold", Chance = 50.5, MinCount = 3, MaxCount = 9 }  
+                { Item = "goldbar", Chance = 50.5, MinCount = 3, MaxCount = 9 }  
             },
             duiOffset = {up = 0.1, forward = 0.3, left = 0.4},
             cameraConfig = { offsetRight = -1.3, offsetForward = -1.0, offsetUp = 0.5,
@@ -2341,7 +2341,7 @@ Config.Stores = {
             AddItems = {
                 { Item = "money", Chance = 100.0, MinCount = 20000, MaxCount = 30000 },
                 { Item = "diamond", Chance = 50.5, MinCount = 1, MaxCount = 2 },
-                { Item = "gold", Chance = 50.5, MinCount = 3, MaxCount = 9 }  
+                { Item = "goldbar", Chance = 50.5, MinCount = 3, MaxCount = 9 }  
             },
             duiOffset = {up = 0.1, forward = 0.42, left = 0.3},
             cameraConfig = { offsetRight = -1.3, offsetForward = -1.0, offsetUp = 0.5,
@@ -2498,7 +2498,7 @@ Config.Stores = {
             AddItems = {
                 { Item = "money", Chance = 100.0, MinCount = 20000, MaxCount = 30000 },
                 { Item = "diamond", Chance = 50.5, MinCount = 1, MaxCount = 2 },
-                { Item = "gold", Chance = 50.5, MinCount = 3, MaxCount = 9 }  
+                { Item = "goldbar", Chance = 50.5, MinCount = 3, MaxCount = 9 }  
             },
             cameraConfig = { offsetRight = 1.7, offsetForward = -1.0, offsetUp = 0.7,
                 rotationOffset = 0.0, rotationX = -15.0, fov = 50.0 },
@@ -2659,7 +2659,7 @@ Config.Stores = {
             AddItems = {
                 { Item = "money", Chance = 100.0, MinCount = 20000, MaxCount = 30000 },
                 { Item = "diamond", Chance = 50.5, MinCount = 1, MaxCount = 2 },
-                { Item = "gold", Chance = 50.5, MinCount = 3, MaxCount = 9 }  
+                { Item = "goldbar", Chance = 50.5, MinCount = 3, MaxCount = 9 }  
             },
             cameraConfig = { offsetRight = 1.7, offsetForward = -1.0, offsetUp = 0.7,
                 rotationOffset = 0.0, rotationX = -15.0, fov = 50.0 },
@@ -2841,7 +2841,7 @@ Config.Stores = {
             AddItems = {
                 { Item = "money", Chance = 100.0, MinCount = 20000, MaxCount = 30000 },
                 { Item = "diamond", Chance = 50.5, MinCount = 1, MaxCount = 2 },
-                { Item = "gold", Chance = 50.5, MinCount = 3, MaxCount = 9 }  
+                { Item = "goldbar", Chance = 50.5, MinCount = 3, MaxCount = 9 }  
             },
             duiOffset = {up = 0.3, forward = 0.35, left = 0.4},
             cameraConfig = { offsetRight = -1.2, offsetForward = -1.0, offsetUp = 0.5,
@@ -3397,7 +3397,7 @@ Config.SellShop = {
         { label = 'E-Cola Can',       item = 'ecola_small',     description = locale("sell_for"), price = 40,  MinAmount = 1, MaxAmount = 20},
         { label = 'Fish Sticks',      item = 'fishsticks',      description = locale("sell_for"), price = 25,  MinAmount = 1, MaxAmount = 20},
         { label = 'Flour Bag',        item = 'flour',           description = locale("sell_for"), price = 20,  MinAmount = 1, MaxAmount = 20},
-        { label = 'Gold Bar',         item = 'gold',            description = locale("sell_for"), price = 3000,MinAmount = 1, MaxAmount = 20},
+        { label = 'goldbar Bar',         item = 'goldbar',            description = locale("sell_for"), price = 3000,MinAmount = 1, MaxAmount = 20},
         { label = 'Jewels',           item = 'jewels',          description = locale("sell_for"), price = 4200,MinAmount = 1, MaxAmount = 20},
         { label = 'Mayonnaise Jar',   item = 'mayo',            description = locale("sell_for"), price = 25,  MinAmount = 1, MaxAmount = 20},
         { label = 'Milk Bottle',      item = 'milk',            description = locale("sell_for"), price = 40,  MinAmount = 1, MaxAmount = 20},

@@ -20,7 +20,7 @@ Config.Gangs = "auto" -- "qb-gangs", "rcore_gangs"
 -- Draw text UI prompts (key binding control IDs here: https://docs.fivem.net/docs/game-references/controls/)
 Config.DrawText = "ox_lib" -- or "jg-textui", "qb-DrawText", "okokTextUI", "ox_lib", "ps-ui"
 Config.OpenGarageKeyBind = 38
-Config.OpenGaragePrompt = "Åpne garasje"
+Config.OpenGaragePrompt = "[E] Åpne garasje"
 Config.OpenImpoundKeyBind = 38
 Config.OpenImpoundPrompt = "Åpne inntauing"
 Config.InsertVehicleKeyBind = 38
@@ -34,7 +34,7 @@ Config.Target = "ox_target" -- or "qb-target"
 Config.TargetPed = "s_m_y_valet_01"
 
 -- Radial
-Config.UseRadialMenu = true
+Config.UseRadialMenu = false
 Config.RadialMenu = "ox_lib"
 
 
@@ -463,32 +463,11 @@ blip = {
 hideMarkers = true,
 markers = { id = 21, size = { x = 0.3, y = 0.3, z = 0.3 }, color = { r = 255, g = 255, b = 255, a = 120 }, bobUpAndDown = 0, faceCamera = 0, rotate = 1, drawOnEnts = 0 },
 },
-}
 
--- Private Garages
-Config.PrivGarageCreateCommand = "privategarages"
-Config.PrivGarageCreateJobRestriction = {"realestate"}
-Config.PrivGarageEnableInteriors = true
-Config.PrivGarageHideBlips = false
-Config.PrivGarageBlip = {
-  id = 357,
-  color = 0,
-  scale = 0.7
-}
-
--- Job Garages
-Config.JobGarageShowBlips = true
-Config.JobGarageSetVehicleCommand = "setjobvehicle" -- admin only
-Config.JobGarageRemoveVehicleCommand = "removejobvehicle" -- admin only
-Config.JobGarageUniqueBlips = false
-Config.JobGarageUniqueLocations = true
-Config.JobGarageEnableInteriors = true
-Config.JobGarageLocations = { -- IMPORTANT - Every garage name must be unique
-["Mechanic"] = {
-  coords = vector3(157.86, -3005.9, 7.03),
-  spawn = vector4(165.26, -3014.94, 5.9, 268.8),
+["Lienlink"] = {
+  coords = vector3(1126.29, -1293.97, 34.07),
+  spawn = vector4(1126.29, -1293.97, 34.07, 270.48),
   distance = 15,
-  job = {"mechanic"},
   type = "car",
   hideBlip = true,
   blip = {
@@ -516,47 +495,46 @@ Config.JobGarageLocations = { -- IMPORTANT - Every garage name must be unique
   markers = { id = 21, size = { x = 0.3, y = 0.3, z = 0.3 }, color = { r = 255, g = 255, b = 255, a = 120 }, bobUpAndDown = 0, faceCamera = 0, rotate = 1, drawOnEnts = 0 },
   vehiclesType = "owned", -- Use owned vehicles that can anyone in this society can access - more details: https://docs.jgscripts.com/advanced-garages/job-and-gang-garages
 },
-
-["Lien Link"] = {
-  coords = vector3(1126.29, -1293.97, 34.07),
-  spawn = vector4(1126.29, -1293.97, 34.07, 270.48),
-  distance = 8,
-  job = {"lienlink"},
-  type = "car",
-  hideBlip = true,
-  blip = {
-    id = 357,
-    color = 0,
-    scale = 0.7
-  },
-  hideMarkers = true,
-  markers = { id = 21, size = { x = 0.3, y = 0.3, z = 0.3 }, color = { r = 255, g = 255, b = 255, a = 120 }, bobUpAndDown = 0, faceCamera = 0, rotate = 1, drawOnEnts = 0 },
-  vehiclesType = "spawner", -- Spawn a basic vehicle from a list
-  showLiveriesExtrasMenu = false, -- Allow player to select a livery and extras before pulling vehicle out 
-  vehicles = {
-    [1] = {
-      model = "gbesperta", -- spawn code for vehicle
-      plate = false, -- set as false for a random plate; do not use a plate already in use in the DB!
-      minJobGrade = 0, -- only available to players with set minimum grade
-      extras = {},
-      maxMods = true
-    },
-    [2] = {
-      model = "gbvoyagerb2", -- spawn code for vehicle
-      plate = false, -- set as false for a random plate; do not use a plate already in use in the DB!
-      minJobGrade = 0, -- only available to players with set minimum grade
-      extras = {},
-      maxMods = true
-    },
-    [3] = {
-      model = "gbvoyagerb",
-      plate = false,
-      minJobGrade = 0,
-      extras = {},
-      maxMods = true
-    }
-  }
 }
+
+-- Private Garages
+Config.PrivGarageCreateCommand = "privategarages"
+Config.PrivGarageCreateJobRestriction = {"realestate"}
+Config.PrivGarageEnableInteriors = true
+Config.PrivGarageHideBlips = false
+Config.PrivGarageBlip = {
+  id = 357,
+  color = 0,
+  scale = 0.7
+}
+
+-- Job Garages
+Config.JobGarageShowBlips = true
+Config.JobGarageSetVehicleCommand = "setjobvehicle" -- admin only
+Config.JobGarageRemoveVehicleCommand = "removejobvehicle" -- admin only
+Config.JobGarageUniqueBlips = false
+Config.JobGarageUniqueLocations = true
+Config.JobGarageEnableInteriors = true
+Config.JobGarageLocations = { -- IMPORTANT - Every garage name must be unique
+-- ["Mechanic"] = {
+--   coords = vector3(157.86, -3005.9, 7.03),
+--   spawn = vector4(165.26, -3014.94, 5.9, 268.8),
+--   distance = 15,
+--   job = {"mechanic"},
+--   type = "car",
+--   hideBlip = true,
+--   blip = {
+--     id = 357,
+--     color = 0,
+--     scale = 0.7
+--   },
+--   hideMarkers = true,
+--   markers = { id = 21, size = { x = 0.3, y = 0.3, z = 0.3 }, color = { r = 255, g = 255, b = 255, a = 120 }, bobUpAndDown = 0, faceCamera = 0, rotate = 1, drawOnEnts = 0 },
+--   vehiclesType = "owned", -- Use owned vehicles that can anyone in this society can access - more details: https://docs.jgscripts.com/advanced-garages/job-and-gang-garages
+-- },
+
+
+
 }
 
 -- Gang Garages (QBCore/Qbox only by default)
@@ -593,7 +571,7 @@ Config.ImpoundShowBlips = true
 Config.ImpoundUniqueBlips = false
 Config.ImpoundTimeOptions = {0, 1, 4, 12, 24, 72, 168} -- in hours
 Config.ImpoundLocations = { -- IMPORTANT - Every impound name must be unique
-  ["Impound A"] = {
+  ["Inntauing A"] = {
     coords = vector3(410.8, -1626.26, 29.29),
     spawn = vector4(408.44, -1630.88, 29.29, 136.88),
     distance = 15,
@@ -608,7 +586,7 @@ Config.ImpoundLocations = { -- IMPORTANT - Every impound name must be unique
     hideMarkers = true,
     markers = { id = 21, size = { x = 0.3, y = 0.3, z = 0.3 }, color = { r = 255, g = 255, b = 255, a = 120 }, bobUpAndDown = 0, faceCamera = 0, rotate = 1, drawOnEnts = 0 },
   },
-  ["Impound B"] = {
+  ["Inntauing B"] = {
     coords = vector3(1649.71, 3789.61, 34.79),
     spawn = vector4(1643.66, 3798.36, 34.49, 216.16),
     distance = 15,

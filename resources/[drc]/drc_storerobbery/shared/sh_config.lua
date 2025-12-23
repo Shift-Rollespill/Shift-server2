@@ -3334,24 +3334,24 @@ Config.TechGuy = {
             MinAmount = 1,
             MaxAmount = 2
         },
-        {
-            label = locale("buy_drill_label"),
-            icon = "fas fa-screwdriver",
-            item = 'drill',
-            prop = `hei_prop_heist_drill`,
-            price = 500,
-            MinAmount = 1,
-            MaxAmount = 2
-        },
-        {
-            label = locale("buy_lockpick_label"),
-            icon = "fas fa-key",
-            item = 'lockpick',
-            prop = `prop_ing_crowbar`,
-            price = 300,
-            MinAmount = 1,
-            MaxAmount = 5
-        },
+        -- {
+        --     label = locale("buy_drill_label"),
+        --     icon = "fas fa-screwdriver",
+        --     item = 'drill',
+        --     prop = `hei_prop_heist_drill`,
+        --     price = 500,
+        --     MinAmount = 1,
+        --     MaxAmount = 2
+        -- },
+        -- {
+        --     label = locale("buy_lockpick_label"),
+        --     icon = "fas fa-key",
+        --     item = 'lockpick',
+        --     prop = `prop_ing_crowbar`,
+        --     price = 300,
+        --     MinAmount = 1,
+        --     MaxAmount = 5
+        -- },
         {
             label = locale("buy_devices_label"),
             icon = "fas fa-laptop-code",
@@ -3394,7 +3394,7 @@ Config.SellShop = {
         { label = 'E-Cola Can',       item = 'ecola_small',     description = locale("sell_for"), price = 40,  MinAmount = 1, MaxAmount = 20},
         { label = 'Fish Sticks',      item = 'fishsticks',      description = locale("sell_for"), price = 25,  MinAmount = 1, MaxAmount = 20},
         { label = 'Flour Bag',        item = 'flour',           description = locale("sell_for"), price = 20,  MinAmount = 1, MaxAmount = 20},
-        { label = 'Gold Bar',         item = 'gold',            description = locale("sell_for"), price = 3000,MinAmount = 1, MaxAmount = 20},
+        --{ label = 'Gold Bar',         item = 'gold',            description = locale("sell_for"), price = 3000,MinAmount = 1, MaxAmount = 20},
         { label = 'Jewels',           item = 'jewels',          description = locale("sell_for"), price = 4200,MinAmount = 1, MaxAmount = 20},
         { label = 'Mayonnaise Jar',   item = 'mayo',            description = locale("sell_for"), price = 25,  MinAmount = 1, MaxAmount = 20},
         { label = 'Milk Bottle',      item = 'milk',            description = locale("sell_for"), price = 40,  MinAmount = 1, MaxAmount = 20},
