@@ -28,19 +28,7 @@ CreateThread(function()
 					}
 				})
 			else
-				CreateThread(function()
-					while true do
-						Wait(0)
-						local playerCoords = GetEntityCoords(PlayerPedId())
-						local distance = #(playerCoords - floor.coords)
-						if distance < config.viewdistance then
-							Draw3DText(floor.coords.x, floor.coords.y, floor.coords.z + 1.0, config.text)
-							if IsControlJustPressed(0, 38) then
-								TriggerEvent("shift_elevator:showOptions", info)
-							end
-						end
-					end
-				end)
+
 			end
 		end
 	end
@@ -191,27 +179,9 @@ CreateThread(function()
                             TriggerEvent("shift_elevator:openElevatorMenu", elevatorName)
                         end
                     end
-                else
-                    if showing then
-                        lib.hideTextUI()
-                        showing = false
-                    end
                 end
             end
         end
     end
 end)
 
-
-function Draw3DText(x, y, z, text)
-    SetDrawOrigin(x, y, z, 0)
-    SetTextFont(4)
-    SetTextProportional(1)
-    lib.showTextUI(config.text)
-    SetTextColour(255, 255, 255, 215)
-    SetTextEntry("STRING")
-    SetTextCentre(1)
-    AddTextComponentString(text)
-    DrawText(0.0, 0.0)
-    ClearDrawOrigin()
-end

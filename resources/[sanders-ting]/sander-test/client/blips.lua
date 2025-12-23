@@ -78,7 +78,7 @@ CreateThread(function()
     EndTextCommandSetBlipName(blip)
 end)
 CreateThread(function()
-    local blip = AddBlipForCoord(541.63, 103.93, 96.55) -- Set your desired coordinates here
+    local blip = AddBlipForCoord(-1524.67, -908.32, 10.18) -- Set your desired coordinates here
     SetBlipSprite(blip, 267) -- Change the blip icon
     SetBlipDisplay(blip, 4)
     SetBlipScale(blip, 0.6)

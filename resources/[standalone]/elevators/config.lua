@@ -51,12 +51,12 @@ return {
             {
 				floortitle = 'Level H', 
 				label = 'Helikopterlandingsplass.',				
-				coords = vector3(-295.02, -591.39, 26.78), 
-				heading = 2.07,
+				coords = vector3(-302.32, -593.54, 46.98), 
+				heading = 357.99,
 				joblock = { 
 					["police"] = 0,
                     ["ambulance"] = 0,
-				
+				},
 				itemlock = nil,
 			},
             {
@@ -71,19 +71,53 @@ return {
 			{ 
 				floortitle = 'Level 0', 
 				label = 'Hovedinngang og resepsjon.',				
-				coords = vector3(-436.09, -359.8, 34.95), 
-				heading = 355.05,
+				coords = vector3(-304.49, -590.72, 31.78), 
+				heading = 34.04,
 				joblock = nil,
 				
 				itemlock = nil,
 			},
 			{
-				floortitle = 'Level U', 
-				label = 'Garasje.',				
-				coords = vector3(-295.02, -591.39, 27.78), 
+				floortitle = 'Level U ', 
+				label = 'Garasje og krematorium',				
+				coords = vector3(-295.02, -591.39, 26.78), 
 				heading = 2.07,
-				joblock = nil,
+				joblock = { 
+					["police"] = 0,
+                    ["ambulance"] = 0,
 				},
+				
+				itemlock = nil,
+			},
+		},
+				['Sykehus2'] = {
+            {
+				floortitle = 'Level H', 
+				label = 'Helikopterlandingsplass.',				
+				coords = vec3(-329.98, -611.38, 47.98), 
+				heading = 357.99,
+				joblock = { 
+					["police"] = 0,
+                    ["ambulance"] = 0,
+				},
+				itemlock = nil,
+			},
+            {
+				floortitle = 'Level 2', 
+				label = 'Intensivavdeling og operasjonsrom.',				
+				coords = vec3(-331.75, -608.81, 37.34), 
+				heading = 38.2,
+				joblock = nil,
+				
+				itemlock = nil,
+			},
+			{ 
+				floortitle = 'Level 0', 
+				label = 'Hovedinngang og resepsjon.',				
+				coords = vec3(-331.64, -608.97, 32.78), 
+				heading = 33.67,
+				joblock = nil,
+				
 				itemlock = nil,
 			},
 		},

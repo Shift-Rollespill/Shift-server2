@@ -71,7 +71,7 @@ Config.BossManagedOutfits = false -- Allows Job / Gang bosses to manage their ow
 
 Config.ReloadSkinCooldown = 5000
 
-Config.AutomaticFade = true -- Enables automatic fading and hides the Fade section from Hair
+Config.AutomaticFade = false -- Enables automatic fading and hides the Fade section from Hair
 
 Config.DisableComponents = {
     Masks = false,
