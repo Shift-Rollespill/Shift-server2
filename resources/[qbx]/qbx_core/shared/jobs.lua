@@ -235,6 +235,43 @@ return {
             },
         },
 	},
+        ['casey'] = {
+		label = 'Casey`s Diner',
+		defaultDuty = true,
+        offDutyPay = false,
+		grades = {
+            [0] = { 
+                name = 'Lærling',
+                payment = 1050 
+            },
+			[1] = { 
+                name = 'Selger',
+                payment = 1350
+            },
+			[2] = { 
+                name = 'Dagligleder',
+                isboss = true,
+                payment = 1750 
+            },
+            [3] = { 
+                name = 'Ass. butikksjef',
+                isboss = true,
+                payment = 2250 
+            },
+			[4] = { 
+                name = 'Butikksjef',
+                isboss = true,
+                bankAuth = true,
+                payment = 2500 
+            },
+            [5] = { 
+                name = 'Eier',
+                isboss = true,
+                bankAuth = true,
+                payment = 3000 
+            },
+        },
+	},
         ['taco'] = {
 		label = 'Taco Farmer',
 		defaultDuty = true,
@@ -347,7 +384,7 @@ return {
 	},
 
     ['realestate'] = {
-		label = 'Dynasty 8',
+		label = 'Behram’S',
 		defaultDuty = true,
 		offDutyPay = false,
 		grades = {
@@ -379,12 +416,6 @@ return {
 				isboss = true,
                 payment = 3800
                  },
-            [6] = {
-                name = 'Eier',
-                isboss = true,
-                bankAuth = true,
-                payment = 4500
-            },
         },
 	},
 

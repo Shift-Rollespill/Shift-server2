@@ -70,7 +70,7 @@ return {
 	label = 'Hylle - Burgershot',
 	owner = false,
 	slots = 80,
-	weight = 800000,
+	weight = 80000,
 	groups = {['burgershot'] = 0}
 },
 {
@@ -84,8 +84,26 @@ return {
 		maxZ = 15.0,
 		label = 'Hylle'
 	},
-	name = 'Burgershot',
+	name = 'Burgershot2',
 	label = 'Hylle 2 - Burgershot',
+	owner = false,
+	slots = 80,
+	weight = 80000,
+	groups = {['burgershot'] = 0}
+},
+{
+	coords = vec3(-1183.46, -900.64, 13.8),
+	target = {
+		loc = vec3(-1183.46, -900.64, 13.8),
+		length = 0.2,
+		width = 2.6,
+		heading = 212.85,
+  minZ = 10.6,
+  maxZ = 15.0,
+		label = 'Matlager'
+	},
+	name = 'Burgershot3',
+	label = 'Matlager - Burgershot',
 	owner = false,
 	slots = 80,
 	weight = 800000,
@@ -104,7 +122,7 @@ return {
 		maxZ = 14.0,
 		label = 'Brett'
 	},
-	name = 'Burgershot',
+	name = 'Burgershot4',
 	label = 'Brett 1 - Burgershot',
 	owner = false,
 	slots = 5,
@@ -121,7 +139,7 @@ return {
 		maxZ = 14.0,
 		label = 'Brett'
 	},
-	name = 'Burgershot',
+	name = 'Burgershot5',
 	label = 'Brett 2 - Burgershot',
 	owner = false,
 	slots = 5,
@@ -159,7 +177,7 @@ return {
   maxZ = 29.44,
 		label = 'Åpne taco Brett'
 	},
-	name = 'Brett',
+	name = 'Brett2',
 	label = 'Brett',
 	owner = true,
 	slots = 5,
@@ -219,8 +237,8 @@ return {
 	name = 'Mat lager',
 	label = 'Mat lager',
 	owner = false,
-	slots = 50,
-	weight = 500000,
+	slots = 100,
+	weight = 10000000,
 	groups = {['mechanic3'] = 0},
 },
 
@@ -236,19 +254,19 @@ return {
 		maxZ = 39.2,
 		label = 'Mekanikkutstyr'
 	},
-	name = 'Mekanikkutsyr',
+	name = 'mekanikkutsyr',
 	label = 'Mekanikkutsyr - Auto',
 	owner = false,
-	slots = 39,
-	weight = 1000000,
+	slots = 100,
+	weight = 10000000,
 	groups = {['mechanic3'] = 0}
 },
 
 -- Auto exotic
 {
-	coords = vec3(559.0, -171.55, 53.21),
+	coords = vec3(559.0, -171.55, 52.21),
 	target = {
-		loc = vec3(559.0, -171.55, 53.21),
+		loc = vec3(559.0, -171.55, 52.21),
 		length = 0.8,
 		width = 3.2,
 		heading = 2.37,
@@ -256,11 +274,11 @@ return {
   maxZ = 55.46,
 		label = 'Mekanikkutstyr'
 	},
-	name = 'Mekanikkutsyr',
+	name = 'mekanikkutsyr2',
 	label = 'Mekanikkutsyr - Auto exotic',
 	owner = false,
-	slots = 39,
-	weight = 1000000,
+	slots = 100,
+	weight = 10000000,
 	groups = {['mechanic'] = 0}
 },
 
@@ -277,11 +295,11 @@ return {
   maxZ = 27.85,
 		label = 'Mekanikkutstyr'
 	},
-	name = 'Mekanikkutsyr',
+	name = 'mekanikkutsyr3',
 	label = 'Mekanikkutsyr - Auto exotic',
 	owner = false,
-	slots = 39,
-	weight = 1000000,
+	slots = 100,
+	weight = 10000000,
 	groups = {['mechanic2'] = 0}
 },
 
@@ -301,8 +319,66 @@ return {
 	name = 'Mekanikkutsyr',
 	label = 'Mekanikkutsyr - Auto repairs',
 	owner = false,
-	slots = 39,
-	weight = 1000000,
+	slots = 100,
+	weight = 10000000,
 	groups = {['mechanic3'] = 0}
-}
+}, 
+{
+	coords = vec3(-1519.59, -902.35, 10.18),
+	target = {
+		loc = vec3(-1519.59, -902.35, 10.18),
+		length = 2.2,
+		width = 0.2,
+		heading = 46.61,
+  minZ = 3.58,
+  maxZ = 11.18,
+		label = 'Matlager'
+	},
+	name = 'pizzathis',
+	label = 'Matlager - Pizzathis',
+	owner = false,
+	slots = 80,
+	weight = 800000,
+	groups = {['pizzathis'] = 0}
+},
+-- Behrams Eindomsmegler
+	{
+		coords = vector3(81.43, -267.86, 48.2),
+		target = {
+			loc = vector3(81.43, -267.86, 47.2),
+			length = 1,
+			width = 1,
+			heading = 340,
+  minZ = 47.2,
+  maxZ = 48.8,
+			label = 'Åpne safe'
+		},
+		name = 'Safe',
+		label = 'Safe',
+		owner = true,
+		slots = 70,
+		weight = 70000,
+		groups = {['realestate'] = 0}
+	},
+
+-- race & auto
+{
+	coords = vec3(128.58, -3008.09, 6.04),
+	target = {
+		loc = vec3(128.58, -3008.09, 6.04),
+		length = 1,
+		width = 2.2,
+		heading = 357.59,
+  minZ = 4.84,
+  maxZ = 8.84,
+		label = 'Mekanikkutstyr'
+	},
+	name = 'race',
+	label = 'Mekanikkutstyr - Race & auto',
+	owner = false,
+	slots = 100,
+	weight = 10000000,
+	groups = {['raceauto'] = 0}
+},
+
 }

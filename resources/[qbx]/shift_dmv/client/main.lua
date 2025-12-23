@@ -235,6 +235,8 @@ function StopDriveTest(success)
                 TriggerServerEvent('gg-drivingschool:setLicenseA')
             elseif model == GetHashKey(Config.VehicleByLicense.d) then
                 TriggerServerEvent('gg-drivingschool:setLicenseD')
+            elseif model == GetHashKey(Config.VehicleByLicense.C) then
+                TriggerServerEvent('gg-drivingschool:setLicenseC')
             else
                 TriggerServerEvent('gg-drivingschool:setLicenseB')
             end
@@ -296,11 +298,38 @@ RegisterNetEvent('drivingtest:selectNextTest', function()
                 onSelect = function()
                     ConfirmAndStartAdvancedTest('d', 8000)
                 end
+            },
+                        {
+                title = 'Lastebil – 12000 kr',
+                icon = 'fas fa-truck',
+                onSelect = function()
+                    ConfirmAndStartAdvancedTest('c', 12000)
+                end
             }
         }
     })
     lib.showContext('next_license_menu')
 end)
+
+exports.ox_target:addSphereZone({
+    coords = vec3(-1093.62, -1277.77, 5.91),
+    radius = 1.5,
+    options = {
+        {
+            name = 'dmv_menu',
+            label = 'Teori',
+            icon = 'fas fa-id-card',
+            canInteract = function()
+                return not IsPedInAnyVehicle(PlayerPedId(), false)
+            end,
+            onSelect = function()
+                lib.showContext('driving_school_menu')
+            end
+        }
+    }
+})
+
+
 
 RegisterNetEvent('gg-drivingschool:client:confirmLicenseReplace', function(data)
     local choice = lib.alertDialog({

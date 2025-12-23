@@ -1,3 +1,6 @@
+shared_script '@WaveShield/resource/include.lua'
+shared_script '@WaveShield/resource/waveshield.js'
+
 fx_version 'cerulean'
 description 'FiveM Dealership script'
 author 'Marttins | MT Scripts'

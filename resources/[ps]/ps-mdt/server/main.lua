@@ -1920,13 +1920,14 @@ local function giveCitationItem(src, citizenId, fine, incidentId)
 	local date = os.date("%Y-%m-%d %H:%M")
 	if Config.InventoryForWeaponsImages == "ox_inventory" then
 		info = {
-			description = {
-				'Citizen ID: ' .. citizenId '  \n',
-				'Fine: $ ' .. fine '  \n',
-				'Date: ' .. date '  \n',
-				'Incitent ID: # ' .. incidentId '  \n',
-				'Officer: ' .. OfficerFullName
-			}
+description = {
+    'Citizen ID: ' .. citizenId .. '  \n',
+    'Fine: $ ' .. fine .. '  \n',
+    'Date: ' .. date .. '  \n',
+    'Incident ID: # ' .. incidentId .. '  \n',
+    'Officer: ' .. OfficerFullName
+}
+
 		}
 	else
 		info = {

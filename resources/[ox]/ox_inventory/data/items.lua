@@ -3254,6 +3254,13 @@ return {
     close = true,
     description = 'En USB for å rane varehus?'
 }, 
+['usb_blo'] = {
+    label = 'USB',
+    weight = 5,
+    stack = true,
+    close = true,
+    description = 'Hva kan man lage med denne? Boosting?...',
+},
 ['thermite_bomb'] = {
     label = 'Termittbombe',
     weight = 5,
@@ -5191,6 +5198,26 @@ return {
     }
 },
 
+['box_racing'] = {
+    label = 'Racing boks',
+    weight = 50000,
+    description = "Inneholder flere usb-er for racing.",
+    stack = false,
+    close = true,
+    client = {
+        anim = { dict = 'anim@heists@box_carry@', clip = 'idle', flag = 49 },
+        prop = { model = 'prop_cs_cardbox_01', pos = vec3(0.010,-0.100,-0.159), rot = vec3(20.0,0.0,0.0), bone = 28422 },
+        disable = { move = false, car = false, combat = false },
+        usetime = 5000,
+        server = {
+            remove = true,
+            give = {
+                { item = 'box_racing', count = 10 },
+            }
+        }
+    }
+},
+
 -- DRC storerobbery
 ['apple_juice'] = {label = 'Apple Juice', description = '', weight = 5, stack = true},
 ['beer_box'] = {label = 'Beer Box', description = '', weight = 20, stack = true},
@@ -5494,7 +5521,7 @@ goldpan = { label = "Gullvaskepanne", weight = 10, stack = true, close = false, 
 ['usb_racing'] = {
     label = 'Racing Pinne',
     weight = 1,
-    stack = true,
+    stack = false,
     close = true,
     description = 'USB for å installere racing appen på tableten din.',
     client = {
@@ -5504,7 +5531,7 @@ goldpan = { label = "Gullvaskepanne", weight = 10, stack = true, close = false, 
 ['usb_boosting'] = {
     label = 'Boosting Pinne',
     weight = 1,
-    stack = true,
+    stack = false,
     close = true,
     description = 'USB for å installere boosting appen på tableten din.',
     client = {
@@ -5728,4 +5755,130 @@ goldpan = { label = "Gullvaskepanne", weight = 10, stack = true, close = false, 
     weight = 1,
     stack = true,
 },
+
+-- Stor bank ran
+
+["lapis_panther"] = {
+    label = "Skrutrekker",
+    weight = 1,
+    stack = true,
+},
+['antique_bottle'] = {
+    label = 'Antique Bottle',
+    weight = 5,
+    stack = true,
+    close = true,
+    description = 'Antique Bottle',
+},
+['gold_monkey'] = {
+    label = 'Gold Monkey',
+    weight = 5,
+    stack = true,
+    close = true,
+    description = 'Gold Monkey',
+},
+['platinum_bar'] = {
+    label = 'Platinum Bar',
+    weight = 5,
+    stack = true,
+    close = true,
+    description = 'Platinum Bar',
+},
+
+-- Casino
+['casino_beer'] = {
+    label = 'Casino Beer',
+    weight = 0,
+    close = true,
+    consume = 0,
+},
+
+['casino_burger'] = {
+    label = 'casino burger',
+    weight = 0,
+    close = true,
+    consume = 0,
+},
+
+['casino_chips'] = {
+    label = 'casino chips',
+    weight = 0,
+    close = true,
+    consume = 0,
+    stack = true,
+},
+
+['casino_coffee'] = {
+    label = 'casino coffee',
+    weight = 0,
+    close = true,
+    consume = 0,
+},
+
+['casino_coke'] = {
+    label = 'casino coke',
+    weight = 0,
+    close = true,
+    consume = 0,
+},
+
+['casino_donut'] = {
+    label = 'casino donut',
+    weight = 0,
+    close = true,
+    consume = 0,
+},
+
+['casino_ego_chaser'] = {
+    label = 'casino ego chaser',
+    weight = 0,
+    close = true,
+    consume = 0,
+},
+
+['casino_luckypotion'] = {
+    label = 'casino luckypotion',
+    weight = 0,
+    close = true,
+    consume = 0,
+},
+
+['casino_psqs'] = {
+    label = 'Casino Ps & Qs',
+    weight = 0,
+    close = true,
+    consume = 0,
+},
+
+['casino_sandwitch'] = {
+    label = 'casino sandwitch',
+    weight = 0,
+    close = true,
+    consume = 0,
+},
+
+['casino_sprite'] = {
+    label = 'casino sprite',
+    weight = 0,
+    close = true,
+    consume = 0,
+},
+
+-- OX Inventory Items
+['cable'] = {
+    label = 'Kabler',
+    weight = 1,
+    stack = true,
+    close = true,
+    description = 'Han man koble dette til noe?'
+},
+
+['gunpowder'] = {
+    label = 'gunpowder',
+    weight = 1,
+    stack = true,
+    close = true,
+    description = 'gunpowder'
+},
+
 }

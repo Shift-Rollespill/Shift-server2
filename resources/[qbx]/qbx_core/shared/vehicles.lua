@@ -9136,8 +9136,17 @@ return {
         type = 'automobile',
         hash = `gb811s2`,
     },
+    gb811s2 = {
+        name = 'GB811S2',
+        brand = 'Pfister',
+        model = 'gb811s2',
+        price = 100000,
+        category = 'super',
+        type = 'automobile',
+        hash = `gb811s2`,
+    },
     gbadmiral = {
-        name = 'ADMIRAL',
+        name = 'GBADMIRAL',
         brand = 'Dundrear',
         model = 'gbadmiral',
         price = 100000,
@@ -9155,7 +9164,7 @@ return {
         hash = `gbtaxiargento7f`,
     },
     gbargento7f = {
-        name = 'argento 7f',
+        name = 'argento7f',
         brand = 'Obey',
         model = 'gbargento7f',
         price = 100000,
@@ -9173,7 +9182,7 @@ return {
         hash = `gbbanshees`,
     },
     gbbisonhf = {
-        name = 'BISONHF',
+        name = 'GBBISONHF',
         brand = 'Bravado',
         model = 'gbbisonhf',
         price = 100000,
@@ -9191,7 +9200,7 @@ return {
         hash = `gbbisonstx`,
     },
     gbboxboyft = {
-        name = 'BOXBOYFT',
+        name = 'GBBOXBOYFT',
         brand = 'Brute',
         model = 'gbboxboyft',
         price = 100000,
@@ -9200,7 +9209,7 @@ return {
         hash = `gbboxboyft`,
     },
     gbboxboy = {
-        name = 'BOXBOY',
+        name = 'GBBOXBOY',
         brand = 'Brute',
         model = 'gbboxboy',
         price = 100000,
@@ -9218,7 +9227,7 @@ return {
         hash = `gbbriosof`,
     },
     gbclubxr = {
-        name = 'CLUBXR',
+        name = 'GBCLUBXR',
         brand = 'Bf',
         model = 'gbclubxr',
         price = 100000,
@@ -9245,7 +9254,7 @@ return {
         hash = `gbcomets1t`,
     },
     gbcomets2rc = {
-        name = 'COMETS2RC',
+        name = 'GBCOMETS2RC',
         brand = 'Pfister',
         model = 'gbcomets2rc',
         price = 100000,
@@ -9254,7 +9263,7 @@ return {
         hash = `gbcomets2rc`,
     },
     gbcomets2r = {
-        name = 'COMETS2R',
+        name = 'GBCOMETS2R',
         brand = 'Pfister',
         model = 'gbcomets2r',
         price = 100000,
@@ -9263,7 +9272,7 @@ return {
         hash = `gbcomets2r`,
     },
     gbdominatorgsx = {
-        name = 'DOMGSX',
+        name = 'GBDOMGSX',
         brand = 'Vapid',
         model = 'gbdominatorgsx',
         price = 100000,
@@ -9272,7 +9281,7 @@ return {
         hash = `gbdominatorgsx`,
     },
     gbemerussb1 = {
-        name = 'EMESB1',
+        name = 'GBEMESB1',
         brand = 'Progen',
         model = 'gbemerussb1',
         price = 100000,
@@ -9281,7 +9290,7 @@ return {
         hash = `gbemerussb1`,
     },
     gbtaxieon = {
-        name = 'TAXI EON',
+        name = 'GBTAXIEON',
         brand = 'Coil',
         model = 'gbtaxieon',
         price = 100000,
@@ -9290,7 +9299,7 @@ return {
         hash = `gbtaxieon`,
     },
     gbeon = {
-        name = 'EON',
+        name = 'GBEON',
         brand = 'Coil',
         model = 'gbeon',
         price = 100000,
@@ -9299,7 +9308,7 @@ return {
         hash = `gbeon`,
     },
     gbesperta = {
-        name = 'ESPERTA',
+        name = 'GBESPERTA',
         brand = 'Bravado',
         model = 'gbesperta',
         price = 100000,
@@ -9308,7 +9317,7 @@ return {
         hash = `gbesperta`,
     },
     gbgresleystx = {
-        name = 'GRESLEY STX',
+        name = 'GRESLEYSTX',
         brand = 'Bravado',
         model = 'gbgresleystx',
         price = 100000,
@@ -9317,7 +9326,7 @@ return {
         hash = `gbgresleystx`,
     },
     gbhades = {
-        name = 'HADES',
+        name = 'GBHADES',
         brand = 'Dundrear',
         model = 'gbhades',
         price = 100000,
@@ -9326,7 +9335,7 @@ return {
         hash = `gbhades`,
     },
     gbharmann = {
-        name = 'HARMANN',
+        name = 'GBHARMANN',
         brand = 'Benefac',
         model = 'gbharmann',
         price = 100000,
@@ -9335,7 +9344,7 @@ return {
         hash = `gbharmann`,
     },
     gbimpaler = {
-        name = 'IMPALER',
+        name = 'GBIMPALER',
         brand = 'Declasse',
         model = 'gbimpaler',
         price = 100000,
@@ -9344,7 +9353,7 @@ return {
         hash = `gbimpaler`,
     },
     gbirisz = {
-        name = 'IRISZ',
+        name = 'GBIRISZ',
         brand = 'Bollokan',
         model = 'gbirisz',
         price = 100000,
@@ -9353,7 +9362,7 @@ return {
         hash = `gbirisz`,
     },
     gbissimetro = {
-        name = 'ISSIM',
+        name = 'GBISSIM',
         brand = 'Weeny',
         model = 'gbissimetro',
         price = 100000,
@@ -9362,7 +9371,7 @@ return {
         hash = `gbissimetro`,
     },
     gbkomodagt = {
-        name = 'KOMODAGT',
+        name = 'GBKOMODAGT',
         brand = 'Lampada',
         model = 'gbkomodagt',
         price = 100000,
@@ -9371,7 +9380,7 @@ return {
         hash = `gbkomodagt`,
     },
     gblod4 = {
-        name = 'LOD4',
+        name = 'GBLOD4',
         brand = 'Coil',
         model = 'gblod4',
         price = 100000,
@@ -9380,7 +9389,7 @@ return {
         hash = `gblod4`,
     },
     gbmilano = {
-        name = 'MILANO',
+        name = 'GBMILANO',
         brand = 'Grotti',
         model = 'gbmilano',
         price = 100000,
@@ -9389,7 +9398,7 @@ return {
         hash = `gbmilano`,
     },
     gbmogulrs = {
-        name = 'MOGUL RS',
+        name = 'GBMOGULRS',
         brand = 'Karin',
         model = 'gbmogulrs',
         price = 100000,
@@ -9398,7 +9407,7 @@ return {
         hash = `gbmogulrs`,
     },
     gbmojave = {
-        name = 'MOJAVE',
+        name = 'GBMOJAVE',
         brand = 'Karin',
         model = 'gbmojave',
         price = 100000,
@@ -9407,7 +9416,7 @@ return {
         hash = `gbmojave`,
     },
     gbneonct = {
-        name = 'NEONCT',
+        name = 'GBNEONCT',
         brand = 'Pfister',
         model = 'gbneonct',
         price = 100000,
@@ -9425,7 +9434,7 @@ return {
         hash = `gbnexusrr`,
     },
     gbprospero = {
-        name = 'PROSPERO',
+        name = 'GBPROSPERO',
         brand = 'Pegassi',
         model = 'gbprospero',
         price = 100000,
@@ -9434,7 +9443,7 @@ return {
         hash = `gbprospero`,
     },
     gbraidillon = {
-        name = 'RAID',
+        name = 'GBRAID',
         brand = 'Toundra',
         model = 'gbraidillon',
         price = 100000,
@@ -9443,7 +9452,7 @@ return {
         hash = `gbraidillon`,
     },
     gbronin = {
-        name = 'RONIN',
+        name = 'GBRONIN',
         brand = 'Emperor',
         model = 'gbronin',
         price = 100000,
@@ -9452,7 +9461,7 @@ return {
         hash = `gbronin`,
     },
     gbsapphire = {
-        name = 'SAPPHIRE',
+        name = 'GBSAPPHIRE',
         brand = 'Enus',
         model = 'gbsapphire',
         price = 100000,
@@ -9461,7 +9470,7 @@ return {
         hash = `gbsapphire`,
     },
     gbschlagenr = {
-        name = 'SCHLAGENR',
+        name = 'GBSCHLAGENR',
         brand = 'Benefactor',
         model = 'gbschlagenr',
         price = 100000,
@@ -9488,7 +9497,7 @@ return {
         hash = `gbschrauber`,
     },
     gbschwartzers = {
-        name = 'SCHWARZ',
+        name = 'GBSCHWARZ',
         brand = 'Benefac',
         model = 'gbschwartzers',
         price = 100000,
@@ -9497,7 +9506,7 @@ return {
         hash = `gbschwartzers`,
     },
     gbsentinelgts = {
-        name = 'SENTINEL',
+        name = 'GBSENTINEL',
         brand = 'Ubermacht',
         model = 'gbsentinelgts',
         price = 100000,
@@ -9506,7 +9515,7 @@ return {
         hash = `gbsentinelgts`,
     },
     gbsidewinder = {
-        name = 'SIDEW',
+        name = 'GBSIDEW',
         brand = 'Maxwell',
         model = 'gbsidewinder',
         price = 100000,
@@ -9533,7 +9542,7 @@ return {
         hash = `gbsolace`,
     },
     gbtaxistanierle = {
-        name = 'TAXI STANIER',
+        name = 'TAXISTANIER',
         brand = 'Vapid',
         model = 'gbtaxistanierle',
         price = 100000,
@@ -9542,7 +9551,7 @@ return {
         hash = `gbtaxistanierle`,
     },
     gbstanierle = {
-        name = 'STANIERLE',
+        name = 'GBSTANIERLE',
         brand = 'Vapid',
         model = 'gbstanierle',
         price = 100000,
@@ -9551,7 +9560,7 @@ return {
         hash = `gbstanierle`,
     },
     gbtaxistarlight = {
-        name = 'TAXI STRLGHT',
+        name = 'TAXISTRLGHT',
         brand = 'Vulcar',
         model = 'gbtaxistarlight',
         price = 100000,
@@ -9569,7 +9578,7 @@ return {
         hash = `gbstarlight`,
     },
     gbsultanrsx = {
-        name = 'SULTAN RSX',
+        name = 'GBSULTRSX',
         brand = 'Karin',
         model = 'gbsultanrsx',
         price = 100000,
@@ -9587,7 +9596,7 @@ return {
         hash = `gbtahomagt`,
     },
     gbtenfr = {
-        name = 'TENFR',
+        name = 'GBTENFR',
         brand = 'Obey',
         model = 'gbtenfr',
         price = 100000,
@@ -9596,7 +9605,7 @@ return {
         hash = `gbtenfr`,
     },
     gbterrorizer = {
-        name = 'TERROR',
+        name = 'GBTERROR',
         brand = 'Hvy',
         model = 'gbterrorizer',
         price = 100000,
@@ -9614,7 +9623,7 @@ return {
         hash = `gbtr3s`,
     },
     gbturismogts = {
-        name = 'TURGTS',
+        name = 'GBTURGTS',
         brand = 'Grotti',
         model = 'gbturismogts',
         price = 100000,
@@ -9623,7 +9632,7 @@ return {
         hash = `gbturismogts`,
     },
     gbturismogt = {
-        name = 'TURGT',
+        name = 'GBTURGT',
         brand = 'Grotti',
         model = 'gbturismogt',
         price = 100000,
@@ -9641,7 +9650,7 @@ return {
         hash = `gbvivantgrb`,
     },
     gbvivant = {
-        name = 'VIVANT',
+        name = 'GBVIVANT',
         brand = 'Bordeaux',
         model = 'gbvivant',
         price = 100000,
@@ -9650,7 +9659,7 @@ return {
         hash = `gbvivant`,
     },
     gbvoyager = {
-        name = 'VOYAGER',
+        name = 'GBVOYAGER',
         brand = 'Mtl',
         model = 'gbvoyager',
         price = 100000,
@@ -9659,7 +9668,7 @@ return {
         hash = `gbvoyager`,
     },
     gbvoyager2 = {
-        name = 'VOYAGER2',
+        name = 'GBVOYAGER2',
         brand = 'Mtl',
         model = 'gbvoyager2',
         price = 100000,
@@ -9668,7 +9677,7 @@ return {
         hash = `gbvoyager2`,
     },
     gbvoyagerb = {
-        name = 'VOYAGERB',
+        name = 'GBVOYAGERB',
         brand = 'Mtl',
         model = 'gbvoyagerb',
         price = 100000,
@@ -9677,7 +9686,7 @@ return {
         hash = `gbvoyagerb`,
     },
     gbvoyagerb2 = {
-        name = 'VOYAGERB2',
+        name = 'GBVOYAGERB2',
         brand = 'Mtl',
         model = 'gbvoyagerb2',
         price = 100000,
@@ -9686,7 +9695,7 @@ return {
         hash = `gbvoyagerb2`,
     },
     gbvoyagerg = {
-        name = 'VOYAGERG',
+        name = 'GBVOYAGERG',
         brand = 'Mtl',
         model = 'gbvoyagerg',
         price = 100000,
@@ -9695,7 +9704,7 @@ return {
         hash = `gbvoyagerg`,
     },
     gbvoyagerh = {
-        name = 'VOYAGERH',
+        name = 'GBVOYAGERH',
         brand = 'Mtl',
         model = 'gbvoyagerh',
         price = 100000,
@@ -9704,7 +9713,7 @@ return {
         hash = `gbvoyagerh`,
     },
     gbpolbisonhf = {
-        name = 'BISONHF',
+        name = 'POLBISONHF',
         brand = 'Bravado',
         model = 'gbpolbisonhf',
         price = 100000,
@@ -9722,7 +9731,7 @@ return {
         hash = `gbemsbisonstx`,
     },
     gbpolbisonstx = {
-        name = 'BISONSTX',
+        name = 'POLBISONSTX',
         brand = 'Bravado',
         model = 'gbpolbisonstx',
         price = 100000,
@@ -9731,7 +9740,7 @@ return {
         hash = `gbpolbisonstx`,
     },
     gbpolcometcl = {
-        name = 'COMETCL',
+        name = 'POLCOMETCL',
         brand = 'Pfister',
         model = 'gbpolcometcl',
         price = 100000,
@@ -9740,7 +9749,7 @@ return {
         hash = `gbpolcometcl`,
     },
     gbpolcomets2r = {
-        name = 'COMETS2R',
+        name = 'POLCOMETS2R',
         brand = 'Pfister',
         model = 'gbpolcomets2r',
         price = 100000,
@@ -9749,7 +9758,7 @@ return {
         hash = `gbpolcomets2r`,
     },
     gbpoldominatorgsx = {
-        name = 'DOMGSX',
+        name = 'POLDOMGSX',
         brand = 'Vapid',
         model = 'gbpoldominatorgsx',
         price = 100000,
@@ -9758,7 +9767,7 @@ return {
         hash = `gbpoldominatorgsx`,
     },
     gbemsesperta = {
-        name = 'EMSESPERTA',
+        name = 'GBEMSESPERTA',
         brand = 'Bravado',
         model = 'gbemsesperta',
         price = 100000,
@@ -9767,7 +9776,7 @@ return {
         hash = `gbemsesperta`,
     },
     gbpolprospero = {
-        name = 'PROSPERO',
+        name = 'POLPROSPERO',
         brand = 'Pegassi',
         model = 'gbpolprospero',
         price = 100000,
@@ -9776,7 +9785,7 @@ return {
         hash = `gbpolprospero`,
     },
     gbpolsolace = {
-        name = 'SOLACE',
+        name = 'POLSOLACE',
         brand = 'Dewbauch',
         model = 'gbpolsolace',
         price = 100000,
@@ -9785,7 +9794,7 @@ return {
         hash = `gbpolsolace`,
     },
     gbpolstanierle = {
-        name = 'STANIER',
+        name = 'POLSTANIER',
         brand = 'Vapid',
         model = 'gbpolstanierle',
         price = 100000,
@@ -9794,7 +9803,7 @@ return {
         hash = `gbpolstanierle`,
     },
     gbpolstarlight = {
-        name = 'STRLGHT',
+        name = 'POLSTRLGHT',
         brand = 'Vulcar',
         model = 'gbpolstarlight',
         price = 100000,
@@ -9803,7 +9812,7 @@ return {
         hash = `gbpolstarlight`,
     },
     gbpolsultanrsx = {
-        name = 'SULT RSX',
+        name = 'POLSULTRSX',
         brand = 'Karin',
         model = 'gbpolsultanrsx',
         price = 100000,
@@ -9812,7 +9821,7 @@ return {
         hash = `gbpolsultanrsx`,
     },
     gbpoltahomagt = {
-        name = 'TAHOMA GT',
+        name = 'POLTAHOMAGT',
         brand = 'Declasse',
         model = 'gbpoltahomagt',
         price = 100000,
@@ -9821,7 +9830,7 @@ return {
         hash = `gbpoltahomagt`,
     },
     gbpoltr3s = {
-        name = 'TR3S',
+        name = 'POLTR3S',
         brand = 'Progen',
         model = 'gbpoltr3s',
         price = 100000,
@@ -9830,7 +9839,7 @@ return {
         hash = `gbpoltr3s`,
     },
     gbpolturismogt = {
-        name = 'TUR GT',
+        name = 'GBPOLTURGT',
         brand = 'Grotti',
         model = 'gbpolturismogt',
         price = 100000,
@@ -9839,7 +9848,7 @@ return {
         hash = `gbpolturismogt`,
     },
     gbfirevoyager = {
-        name = 'VOYAGER',
+        name = 'FIREVOYAGER',
         brand = 'Mtl',
         model = 'gbfirevoyager',
         price = 100000,

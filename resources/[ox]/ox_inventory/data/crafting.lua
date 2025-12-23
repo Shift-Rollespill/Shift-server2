@@ -32,4 +32,74 @@ return {
 		},
 		blip = { id = 566, colour = 31, scale = 0.8 },
 	},]]
+	{
+        name = 'Boosting',
+		items = {
+			{
+				name = 'usb_boosting',
+				ingredients = {
+					usb_blo = 5,
+					
+				},
+				duration = 5000,
+				count = 1,
+			},
+		},
+		points = {
+			vec3(266.01, 2598.28, 44.83),
+		},
+		zones = {
+			{
+				coords = vec3(266.01, 2598.28, 44.83),
+				size = vec3(3.8, 1.05, 0.15),
+				distance = 1.5,
+				rotation = 315.0,
+			},
+		},
+	},
+	{
+     name = 'Ran',
+		items = {
+			{
+				name = 'c4_bomb',
+				ingredients = {
+					cable = 200,
+					gunpowder = 150,
+					
+				},
+				duration = 10000,
+				count = 1,
+			},
+			{
+				name = 'glass_cutter',
+				ingredients = {
+					money = 50000,
+				},
+				duration = 8000,
+				count = 1,
+			},
+			{
+				name = 'hack_usb',
+				ingredients = {
+					usb_blo = 50,
+					money = 85000,
+				},
+				duration = 8000,
+				count = 1,
+			},
+		},
+		points = {
+			vec3(1738.72, 3029.34, 63.15),
+		},
+		zones = {
+			{
+				coords = vec3(1738.72, 3029.34, 63.15),
+				size = vec3(3.8, 1.05, 0.15),
+				distance = 1.5,
+				rotation = 315.0,
+			},
+		},
+	},
 }
+
+

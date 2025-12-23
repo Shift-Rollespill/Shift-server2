@@ -66,7 +66,7 @@ setContainerProperties('pizzabox', {
 setContainerProperties('wallet', {
 	slots = 5,
 	maxWeight = 3000,
-	whitelist = { 'idcard' }
+	
 })
 
 setContainerProperties('box_small', {

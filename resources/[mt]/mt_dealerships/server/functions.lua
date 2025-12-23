@@ -4,80 +4,75 @@ webhooks = {
     adminCommand = 'https://discord.com/api/webhooks/1429910224944369664/U3-Knn_ZaoZONdIGdzjbt176PTHQIvegZh2DKgZXNDn3PiaqNJm_KNOGj96o1YKQP9LC'
 }
 
+---@param account string
+---@param amount integer
 addAccountMoney = function(account, amount)
-    local src = source
-    if Config.banking == 'tgg-banking' then
-        local acc = exports['tgg-banking']:GetSocietyAccount(account)
-        if not acc then
-            local created = exports['tgg-banking']:CreateBusinessAccount(account, 0, account, "#00A8FF")
-            if not created or not created.success then
-                print(('[tgg-banking] Klarte ikke å opprette konto for %s'):format(account))
-                return
-            end
-        end
+    if Config.banking == 'Renewed-Banking' then
+        exports['Renewed-Banking']:addAccountMoney(account, amount)
 
+    elseif Config.banking == 'esx_addonaccount' then
+        TriggerEvent('esx_addonaccount:getSharedAccount', 'society_' .. account, function(acc)
+            acc.addMoney(amount)
+        end)
+
+    elseif Config.banking == 'tgg-banking' then
+        -- account = society name (police, mechanic, etc.)
         exports['tgg-banking']:AddSocietyMoney(account, amount)
+
+    else
+        exports[Config.banking]:AddMoney(account, amount)
     end
 end
 
 
+---@param account string
+---@param amount integer
 removeAccountMoney = function(account, amount)
-    local src = source
-    if Config.banking == 'tgg-banking' then
-        local acc = exports['tgg-banking']:GetSocietyAccount(account)
-        if not acc then
-            print(('[tgg-banking] Ingen konto funnet for %s - prøver å opprette...'):format(account))
-            local created = exports['tgg-banking']:CreateBusinessAccount(account, 0, account, "#00A8FF")
-            if not created or not created.success then
-                print(('[tgg-banking] Feil: kunne ikke opprette konto for %s'):format(account))
-                return
-            end
-        end
+    if Config.banking == 'Renewed-Banking' then
+        exports['Renewed-Banking']:removeAccountMoney(account, amount)
 
+    elseif Config.banking == 'esx_addonaccount' then
+        TriggerEvent('esx_addonaccount:getSharedAccount', 'society_' .. account, function(acc)
+            acc.removeMoney(amount)
+        end)
+
+    elseif Config.banking == 'tgg-banking' then
+        -- account = society name (police, mechanic, etc.)
         exports['tgg-banking']:RemoveSocietyMoney(account, amount)
+
+    else
+        exports[Config.banking]:RemoveMoney(account, amount)
     end
 end
 
 
--- ✅ Hent saldo fra konto
 ---@param account string
 ---@return number
 getAccountMoney = function(account)
     local value = 0
 
-    if Config.banking == 'tgg-banking' then
-        local acc = exports['tgg-banking']:GetSocietyAccount(account)
-        if acc and acc.balance then
-            value = acc.balance
-        else
-            -- Konto finnes ikke, prøv å opprette
-            local created = exports['tgg-banking']:CreateBusinessAccount(account, 0, account, "#00A8FF")
-            if created and created.account then
-                value = created.account.balance or 0
-            else
-                print(('[tgg-banking] Konto %s finnes ikke og kunne ikke opprettes.'):format(account))
-            end
-        end
-
-    elseif Config.banking == 'Renewed-Banking' then
-        value = exports['Renewed-Banking']:getAccountMoney(account) or 0
+    if Config.banking == 'Renewed-Banking' then
+        value = exports['Renewed-Banking']:getAccountMoney(account)
 
     elseif Config.banking == 'esx_addonaccount' then
-        local p = promise.new()
-        TriggerEvent('esx_addonaccount:getSharedAccount', 'society_'..account, function(acc)
-            p:resolve((acc and acc.money) or 0)
+        TriggerEvent('esx_addonaccount:getSharedAccount', 'society_' .. account, function(acc)
+            value = acc.money or 0
         end)
-        value = Citizen.Await(p)
+
+    elseif Config.banking == 'tgg-banking' then
+        -- account = society name (police, mechanic, etc.)
+        value = exports['tgg-banking']:GetSocietyAccountMoney(account) or 0
 
     elseif Config.banking == 'qb-management' then
-        value = exports[Config.banking]:GetMoney(account) or 0
+        value = exports[Config.banking]:GetMoney(account)
 
     else
-        value = exports[Config.banking]:GetAccountBalance(account) or 0
+        value = exports[Config.banking]:GetAccountBalance(account)
     end
 
-    return value or 0
+    return value
 end
+
 
 
 -- ✅ Logger til Discord

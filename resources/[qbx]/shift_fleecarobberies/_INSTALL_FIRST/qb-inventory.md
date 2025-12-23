@@ -1,7 +1,0 @@
-usb_stick = { name = 'usb_stick', label = 'USB Stick', weight = 5, type = 'item', image = 'usb_stick.png', unique = false, useable = true, shouldClose = true, description = 'A computer USB stick' },
-thermite_bomb = { name = 'thermite_bomb', label = 'Thermite Bomb', weight = 5, type = 'item', image = 'thermite_bomb.png', unique = false, useable = true, shouldClose = true, description = 'A remote controlled explosive device' },
-c4_bomb = { name = 'c4_bomb', label = 'C4 Bomb', weight = 5, type = 'item', image = 'c4_bomb.png', unique = false, useable = true, shouldClose = true, description = 'An illegal explosive device' },
-drill = { name = 'drill', label = 'Drill', weight = 5, type = 'item', image = 'drill.png', unique = false, useable = true, shouldClose = true, description = 'Similiar to a househeld drill' },
-laptop = { name = 'laptop', label = 'Laptop', weight = 5, type = 'item', image = 'laptop.png', unique = true, useable = true, shouldClose = true, description = 'Often used to surf the web' },
-diamond = { name = 'diamond', label = 'Diamond', weight = 5, type = 'item', image = 'diamond.png', unique = false, useable = true, shouldClose = true, description = 'A shiny gem!' },
-gold_bar = { name = 'gold_bar', label = 'Gold Bar', weight = 5, type = 'item', image = 'gold_bar.png', unique = false, useable = true, shouldClose = true, description = 'Pure bar of gold' },

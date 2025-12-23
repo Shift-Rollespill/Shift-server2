@@ -647,6 +647,7 @@ function CheckPlayerData(source, playerData)
         a = false,
         b = false,
         c = false,
+        d = false,
         weapon = false,
         heli = false,
         lawyer = false,

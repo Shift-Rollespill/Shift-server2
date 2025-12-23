@@ -1,3 +1,5 @@
+shared_script '@WaveShield/resource/include.lua'
+
 fx_version 'bodacious'
 game 'gta5'
 author 'kiiya'

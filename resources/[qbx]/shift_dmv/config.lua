@@ -20,7 +20,8 @@ Config.SpeedLimits = {
 Config.VehicleByLicense = {
     b = 'blista',         -- Bil
     a = 'bati',           -- Motorsykkel
-    d = 'bus'             -- Buss
+    d = 'bus',             -- Buss
+	c = 'gbvoyager'
 }
 
 Config.FuelScript = 'cdn-fuel'

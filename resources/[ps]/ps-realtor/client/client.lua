@@ -3,7 +3,7 @@ PropertiesTable = {}
 UiLoaded = false
 
 local showBlipsForSale = false
-local showBlipsOwned = false
+local showBlipsOwned = true
 
 local blipsForSale = {}
 local blipsOwned = {}

@@ -1106,6 +1106,13 @@ Item('chicken_box', function(event, item, inventory, data, slot)
     end
 end)
 
+Item('box_racing', function(event, item, inventory, data, slot)
+    if event == 'usedItem' then
+        Inventory.AddItem(inventory, 'usb_racing', 10)
+        Inventory.RemoveItem(inventory, 'box_racing', 1, nil, slot)
+    end
+end)
+
 
 -----------------------------------------------------------------------------------------------
 

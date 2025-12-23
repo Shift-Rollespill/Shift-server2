@@ -120,6 +120,7 @@ local function hasAnyBox()
 'service_box',
 'cosmetic_box',
 'kontroll_box',
+'box_racing',
 
     })
 

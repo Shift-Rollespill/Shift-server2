@@ -329,4 +329,32 @@ return {
             },
         },
     },
+        ['hermanos'] = {
+        label = 'Los Hermanos',
+        grades = {
+            [0] = {
+                name = 'Un Hermano',
+                isboss = true
+            },
+        },
+    },
+        ['UNIT-KO2'] = {
+        label = 'UNIT-KO2',
+        grades = {
+            [0] = {
+                name = 'Løpegutt'
+            },
+            [1] = {
+                name = 'Medlem'
+            },
+            [2] = {
+                name = 'NestLeder',
+                isboss = true
+            },
+            [3] = {
+                name = 'Leder',
+                isboss = true
+            },
+        },
+    },
 }

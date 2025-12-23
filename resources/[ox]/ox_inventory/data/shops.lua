@@ -162,7 +162,6 @@ return {
 			id = 402, colour = 69, scale = 0.8
 		}, inventory = {
 		{ name = 'lockpick', price = 150},
-		{ name = 'advancedlockpick', price = 250},
 		{ name = 'diving_fill', price = 5000},
 		{ name = 'diving_gear', price = 1250},
 		{ name = 'plastic_bag', price = 1250},
@@ -170,7 +169,7 @@ return {
 		-- { name = 'firework1', price = 4000},
 		-- { name = 'firework4', price = 4000},
 		-- { name = 'firework3', price = 4000},
-		{ name = 'jerrycan', price = 650},
+		
 		{ name = 'binoculars', price = 300},
 		-- { name = 'repair_kit', price = 1200},
 		-- { name = 'backpack', price = 500},
@@ -210,13 +209,14 @@ return {
 	},
 
 	Ammunation = {
-		name = 'Jakt Butikk',
+		name = 'Jaktia',
 		inventory = {
 			-- { name = 'WEAPON_CERAMICPISTOL', price = 1000, metadata = { registered = true }, license = 'weapon' },
 			-- { name = 'WEAPON_PISTOLXM3', price = 1000, metadata = { registered = true }, license = 'weapon' },
 			-- { name = 'WEAPON_PISTOL', price = 1000, metadata = { registered = true }, license = 'weapon' },
 			{ name = 'WEAPON_KNIFE', price = 3000 },
 			{ name = 'WEAPON_BAT', price = 1500 },
+			{ name = 'WEAPON_SWITCHBLADE', price = 3500 },
 
 			-- { name = 'ammo-9', price = 6 },
 			
@@ -296,7 +296,7 @@ return {
         inventory = {
             { name = 'ammo-9', price = 20, grade = 1 },
             { name = 'ammo-45', price = 40, grade = 1 },
-            { name = 'ammo-rifle', price = 50, grade = 4 },
+            -- { name = 'ammo-rifle', price = 50, grade = 4 },
             { name = 'handcuffs', price = 500 }, -- Håndjern
             { name = 'WEAPON_FLASHLIGHT', price = 1000 },
             { name = 'WEAPON_NIGHTSTICK', price = 100 },
@@ -305,7 +305,7 @@ return {
 			{ name = 'WEAPON_GLOCK19', price = 1000, metadata = { registered = true, serial = 'POL' }, license = 'weapon', grade = 1 },
             { name = 'WEAPON_FM42', price = 25000, metadata = { registered = true, serial = 'POL' }, license = 'weapon', grade = 5 },
 			--{ name = 'WEAPON_CARBINERIFLE_MK2', price = 25000, metadata = { registered = true, serial = 'POL' }, license = 'weapon', grade = 6 },
-            { name = 'WEAPON_SMG', price = 7500, metadata = { registered = true, serial = 'POL' }, license = 'weapon', grade = 2 },
+            -- { name = 'WEAPON_SMG', price = 7500, metadata = { registered = true, serial = 'POL' }, license = 'weapon', grade = 2 },
             { name = 'at_suppressor_heavy', price = 2500, grade = 5 },     -- Tung suppressor
             { name = 'WEAPON_BZGAS', price = 500, grade = 5 }, -- Tåregass
             { name = 'at_flashlight', price = 2000, license = 'weapon', grade = 1 },
@@ -389,20 +389,20 @@ return {
 	-- 	}
 	-- },
 
-	Boostings = {
-		name = 'Boosting',
-		inventory = {
-			{ name = 'WEAPON_DAGGER', price = 5000, metadata = { registered = false	}, currency = 'black_money' },
-			{ name = 'WEAPON_CERAMICPISTOL', price = 50000, metadata = { registered = false }, currency = 'black_money' },
-			{ name = 'at_suppressor_light', price = 50000, currency = 'black_money' },
-			{ name = 'ammo-rifle', price = 1000, currency = 'black_money' },
-			{ name = 'ammo-rifle2', price = 1000, currency = 'black_money' }
-		}, locations = {
-			vec3(309.09, -913.75, 56.46)
-		}, targets = {
+	-- Boostings = {
+	-- 	name = 'Boosting',
+	-- 	inventory = {
+	-- 		{ name = 'WEAPON_DAGGER', price = 5000, metadata = { registered = false	}, currency = 'black_money' },
+	-- 		{ name = 'WEAPON_CERAMICPISTOL', price = 50000, metadata = { registered = false }, currency = 'black_money' },
+	-- 		{ name = 'at_suppressor_light', price = 50000, currency = 'black_money' },
+	-- 		{ name = 'ammo-rifle', price = 1000, currency = 'black_money' },
+	-- 		{ name = 'ammo-rifle2', price = 1000, currency = 'black_money' }
+	-- 	}, locations = {
+	-- 		vec3(309.09, -913.75, 56.46)
+	-- 	}, targets = {
 
-		}
-	},
+	-- 	}
+	-- },
 
 	VendingMachineDrinks = {
 		name = 'Drikkeautomat',
@@ -472,15 +472,15 @@ DigitalDen = {
 			['lienlink'] = 0
 		},
 		   inventory = {
-			{ name = 'frozen_fries_box', price = 300 },
-			{ name = 'sunflower_oil_box', price = 200 },
-			{ name = 'patty_box', price = 500 },
-			{ name = 'lettuce_box', price = 200 },
-			{ name = 'tomato_box', price = 250 },
-			{ name = 'cheddar_box', price = 400 },
-			{ name = 'pickle_box', price = 150 },
-			{ name = 'onion_box', price = 150 },
-			{ name = 'bacon_box', price = 500 },
+			{ name = 'frozen_fries_box', price = 0 },
+			{ name = 'sunflower_oil_box', price = 0 },
+			{ name = 'patty_box', price = 0 },
+			{ name = 'lettuce_box', price = 0 },
+			{ name = 'tomato_box', price = 0 },
+			{ name = 'cheddar_box', price = 0 },
+			{ name = 'pickle_box', price = 0 },
+			{ name = 'onion_box', price = 0 },
+			{ name = 'bacon_box', price = 0 },
 		}, locations = {
 			vec3(1120.95, -1320.06, 34.96),
 		}, targets = {
@@ -493,20 +493,20 @@ DigitalDen = {
 			['lienlink'] = 0
 		},
 		   inventory = {
-			{ name = 'pizza_box_box', price = 300 },
-            { name = 'dough_box', price = 400 },
-            { name = 'sausage_box', price = 500 },
-            { name = 'artichoke_box', price = 350 },
-            { name = 'fries_pizza_box', price = 350 },
-            { name = 'ham_box', price = 500 },
-            { name = 'mushroom_box', price = 350 },
-            { name = 'olive_box', price = 250 },
-            { name = 'pepper_box', price = 250 },
-            { name = 'pepperoni_box', price = 500 },
-            { name = 'wurstel_box', price = 500 },
-            { name = 'basil_box', price = 200 },
-            { name = 'rucola_box', price = 200 },
-            { name = 'tuna_box', price = 600 },
+			{ name = 'pizza_box_box', price = 0 },
+            { name = 'dough_box', price = 0 },
+            { name = 'sausage_box', price = 0 },
+            { name = 'artichoke_box', price = 0 },
+            { name = 'fries_pizza_box', price = 0 },
+            { name = 'ham_box', price = 0 },
+            { name = 'mushroom_box', price = 0 },
+            { name = 'olive_box', price = 0 },
+            { name = 'pepper_box', price = 0 },
+            { name = 'pepperoni_box', price = 0 },
+            { name = 'wurstel_box', price = 0 },
+            { name = 'basil_box', price = 0 },
+            { name = 'rucola_box', price = 0 },
+            { name = 'tuna_box', price = 0 },
 		}, locations = {
 			vec3(1133.43, -1315.98, 34.96),
 		}, targets = {
@@ -514,18 +514,18 @@ DigitalDen = {
 		}
 	},
 	lienlink3 = {
-		name = 'Mekanikkutstyr',
+		name = 'Auto exotic - Hayes',
 		groups = {
 			['lienlink'] = 0
 		},
 		   inventory = {
-			{ name = 'motor_box', price = 10000 },
-			{ name = 'drivetrain_box', price = 5000 },
-			{ name = 'ev_box', price = 7000 },
-			{ name = 'tuning_box', price = 2000 },
-			{ name = 'service_box', price = 4000 },
-			{ name = 'cosmetic_box', price = 4500 },
-			{ name = 'kontroll_box', price = 2000 },
+			{ name = 'motor_box', price = 0 },
+			{ name = 'drivetrain_box', price = 0 },
+			{ name = 'ev_box', price = 0 },
+			{ name = 'tuning_box', price = 0 },
+			{ name = 'service_box', price = 0 },
+			{ name = 'cosmetic_box', price = 0 },
+			{ name = 'kontroll_box', price = 0 },
 
 		}, locations = {
 			vec3(1120.56, -1324.13, 34.96),
@@ -539,20 +539,20 @@ DigitalDen = {
 			['lienlink'] = 0
 		},
 		   inventory = {
-			{ name = 'strawberry_box', price = 200 },
-			{ name = 'chips_box', price = 250 },
-			{ name = 'orange_box', price = 200 },
-			{ name = 'lime_box', price = 150 },
-			{ name = 'lemon_box', price = 150 },
-			{ name = 'meat_box', price = 500 },
-			{ name = 'nachos_box', price = 250 },
-			{ name = 'potatoes_box', price = 200 },
-			{ name = 'lettuce_box', price = 150 },
-			{ name = 'cheddar_box', price = 400 },
-			{ name = 'chocolate_box', price = 300 },
-			{ name = 'peach_box', price = 200 },
-			{ name = 'mintleaf_box', price = 100 },
-			{ name = 'cubasil_box', price = 700 },
+			{ name = 'strawberry_box', price = 0 },
+			{ name = 'chips_box', price = 0 },
+			{ name = 'orange_box', price = 0 },
+			{ name = 'lime_box', price = 0 },
+			{ name = 'lemon_box', price = 0 },
+			{ name = 'meat_box', price = 0 },
+			{ name = 'nachos_box', price = 0 },
+			{ name = 'potatoes_box', price = 0 },
+			{ name = 'lettuce_box', price = 0 },
+			{ name = 'cheddar_box', price = 0 },
+			{ name = 'chocolate_box', price = 0 },
+			{ name = 'peach_box', price = 0 },
+			{ name = 'mintleaf_box', price = 0 },
+			{ name = 'cubasil_box', price = 0 },
 		}, locations = {
 			vec3(1120.79, -1311.86, 34.96),
 		}, targets = {
@@ -565,19 +565,19 @@ DigitalDen = {
 			['lienlink'] = 0
 		},
 		   inventory = {
-			{ name = 'strawberry_box', price = 200 },
-			{ name = 'blueberry_box', price = 200 },
-			{ name = 'sugar_box', price = 150 },
-			{ name = 'flour_box', price = 150 },
-			{ name = 'tofu_box', price = 400 },
-			{ name = 'onion_box', price = 150 },
-			{ name = 'boba_box', price = 500 },
-			{ name = 'mint_box', price = 100 },
-			{ name = 'orange_box', price = 150 },
-			{ name = 'rice_box', price = 200 },
-			{ name = 'sake_box', price = 600 },
-		    { name = 'noodles_box', price = 250 },
-			{ name = 'burger-milk_box', price = 500 },
+			{ name = 'strawberry_box', price = 0 },
+			{ name = 'blueberry_box', price = 0 },
+			{ name = 'sugar_box', price = 0 },
+			{ name = 'flour_box', price = 0 },
+			{ name = 'tofu_box', price = 0 },
+			{ name = 'onion_box', price = 0 },
+			{ name = 'boba_box', price = 0 },
+			{ name = 'mint_box', price = 0 },
+			{ name = 'orange_box', price = 0 },
+			{ name = 'rice_box', price = 0 },
+			{ name = 'sake_box', price = 0 },
+		    { name = 'noodles_box', price = 0 },
+			{ name = 'burger-milk_box', price = 0 },
 		}, locations = {
 			vec3(1121.19, -1315.95, 34.96),
 		}, targets = {
@@ -590,52 +590,71 @@ DigitalDen = {
 			['lienlink'] = 0
 		},
 		   inventory = {
-			{ name = 'frozen_fries_box', price = 300 },
-			{ name = 'sunflower_oil_box', price = 200 },
-			{ name = 'patty_box', price = 500 },
-			{ name = 'lettuce_box', price = 200 },
-			{ name = 'tomato_box', price = 250 },
-			{ name = 'cheddar_box', price = 400 },
-			{ name = 'pickle_box', price = 150 },
-			{ name = 'onion_box', price = 150 },
-			{ name = 'bacon_box', price = 500 },
+			{ name = 'frozen_fries_box', price = 0 },
+			{ name = 'sunflower_oil_box', price = 0 },
+			{ name = 'patty_box', price = 0 },
+			{ name = 'lettuce_box', price = 0 },
+			{ name = 'tomato_box', price = 0 },
+			{ name = 'cheddar_box', price = 0 },
+			{ name = 'pickle_box', price = 0 },
+			{ name = 'onion_box', price = 0 },
+			{ name = 'bacon_box', price = 0 },
 
-			{ name = 'motor_box', price = 10000 },
-			{ name = 'drivetrain_box', price = 5000 },
-			{ name = 'ev_box', price = 7000 },
-			{ name = 'tuning_box', price = 2000 },
-			{ name = 'service_box', price = 4000 },
-			{ name = 'cosmetic_box', price = 4500 },
-			{ name = 'kontroll_box', price = 2000 },
+			{ name = 'motor_box', price = 0 },
+			{ name = 'drivetrain_box', price = 0 },
+			{ name = 'ev_box', price = 0 },
+			{ name = 'tuning_box', price = 0 },
+			{ name = 'service_box', price = 0 },
+			{ name = 'cosmetic_box', price = 0 },
+			{ name = 'kontroll_box', price = 0 },
 		}, locations = {
 			vec3(1133.17, -1311.86, 34.96),
 		}, targets = {
 			{ --[[ped = 'u_m_y_guido_01',]] loc = vec3(1133.17, -1311.86, 33.02), length = 1.95, width = 1.0, heading = 281.13, minZ = 31.16, maxZ = 35.16, distance = 6 },
 		}
 	},
-	lienlink7 = {
+	lienlink8 = {
 		name = 'Taco farmer',
 		groups = {
 			['lienlink'] = 0
 		},
 		   inventory = {
-			{ name = 'raw_meat_box', price = 400 },
-            { name = 'meat_box', price = 500 },
-            { name = 'lettuce_box', price = 150 },
-            { name = 'cucumber_box', price = 150 },
-            { name = 'avocado_box', price = 300 },
-            { name = 'dressing_box', price = 200 },
-            { name = 'tortilla_box', price = 250 },
-            { name = 'taco_shell_box', price = 300 },
-            { name = 'cheese_box', price = 350 },
-            { name = 'taco_chips_box', price = 250 },
-            { name = 'chicken_box', price = 400 },
-			{ name = 'burger-milk_box', price = 500 },
-			{ name = 'sugar_box', price = 150 },
+			{ name = 'raw_meat_box', price = 0 },
+            { name = 'lettuce_box', price = 0 },
+            { name = 'cucumber_box', price = 0 },
+            { name = 'avocado_box', price = 0 },
+            { name = 'dressing_box', price = 0 },
+            { name = 'tortilla_box', price = 0 },
+            { name = 'taco_shell_box', price = 0 },
+            { name = 'cheese_box', price = 0 },
+            { name = 'taco_chips_box', price = 0 },
+            { name = 'chicken_box', price = 0 },
+			{ name = 'burger-milk_box', price = 0 },
+			{ name = 'sugar_box', price = 0 },
 		}, locations = {
 			vec3(1127.17, -1311.88, 34.96),
 		}, targets = {
 			{ --[[ped = 'u_m_y_guido_01',]] loc = vec3(1127.17, -1311.88, 33.02), length = 2.1, width = 2.8, heading = 87.26, minZ = 31.16, maxZ = 35.16, distance = 6 },
+		}
+	},
+		lienlink7 = {
+		name = 'Race & auto',
+		groups = {
+			['lienlink'] = 0
+		},
+		   inventory = {
+			{ name = 'motor_box', price = 0 },
+			{ name = 'drivetrain_box', price = 0 },
+			{ name = 'ev_box', price = 0 },
+			{ name = 'tuning_box', price = 0 },
+			{ name = 'service_box', price = 0 },
+			{ name = 'cosmetic_box', price = 0 },
+			{ name = 'kontroll_box', price = 0 },
+			{ name = 'box_racing', price = 0 },
+		}, locations = {
+			vec3(1127.63, -1314.27, 34.96),
+		}, targets = {
+			{ --[[ped = 'u_m_y_guido_01',]] loc = vec3(1127.63, -1314.27, 34.96), length = 1.8, width = 1.6, heading = 87.26, minZ = 31.46, maxZ = 35.46, distance = 6 },
 		}
 	},
 }
