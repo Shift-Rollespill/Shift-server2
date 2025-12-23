@@ -17,13 +17,13 @@ Config.BuilderMenu = {
     },
     -- Keybind to open the menu.
     openWithKey = {
-        active = true, -- Set to true to enable keybind-based menu opening.
+        active = false, -- Set to true to enable keybind-based menu opening.
         key = "F8",    -- The key used to open the menu.
     },
     -- Item to open the menu.
     -- This allows players to open the menu by using a specific item.
     openWithItem = {
-        active = true,               -- Set to true to enable item-based menu opening.
+        active = false,               -- Set to true to enable item-based menu opening.
         itemName = "builder_tablet", -- The name of the item that opens the menu.
     },
     -- Jobs allowed to open the menu.
@@ -56,7 +56,7 @@ Config.ScoreBox = {
 -- Money Configuration
 Config.CleanMoney = {
     isItem = true,        -- Set to true if money is represented as an item, false if it is an account.
-    itemName = "cash",    -- Name of the money item if isItem is true.
+    itemName = "money",    -- Name of the money item if isItem is true.
     accountName = "bank", -- Name of the money account if isItem is false.
 }
 
