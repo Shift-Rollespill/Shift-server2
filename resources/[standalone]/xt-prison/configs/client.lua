@@ -127,20 +127,20 @@ return {
 
     -- Triggered on Player Heal --
     PlayerHealed = function()
-        -- TriggerEvent('hospital:client:Revive')
+        TriggerEvent('hospital:client:Revive')
         -- TriggerEvent('osp_ambulance:partialRevive')
     end,
 
     -- Trigger Emote --
     Emote = function(emote)
-        -- exports.scully_emotemenu:playEmoteByCommand(emote)
+        exports.scully_emotemenu:playEmoteByCommand(emote)
         -- exports["rpemotes"]:EmoteCommandStart(emote)
     end,
 
     -- Trigger Prison Break Dispatch --
     Dispatch = function(coords)
-      --  exports['ps-dispatch']:PrisonBreak()
-        -- TriggerEvent('police:client:policeAlert', coords, 'Prison Break')
+       exports['ps-dispatch']:PrisonBreak()
+        TriggerEvent('police:client:policeAlert', coords, 'Prison Break')
         
        -- ND Core
         -- exports["ND_MDT"]:createDispatch({

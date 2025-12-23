@@ -1,17 +1,17 @@
 Config = {}
 
-Config.Debug = true
+Config.Debug = false
 Config.RequireItems = true -- Enable the items requirements and usage
 Config.KitchenSpecificJobs = true -- Enable kitchen specific job requirements (if you dont have kitchen specific jobs you can disable this to improve performance)
 Config.CheckItems = true -- Check if items are available in your inventory (do not disable if you do not know what you are doing)
-Config.FirePropagateToPlayers = true -- Fire will propagate to all players (also causing fire damage)
+Config.FirePropagateToPlayers = false -- Fire will propagate to all players (also causing fire damage)
 
 Config.Recovery = true -- When a player with a pickup in hand left the server, the server will try to retrieve the pickup and reposition it where it was taken, if that slot is not empty it will be cleared.
 
 Config.RenderScaleforms = 20
 Config.CookingAnimationSmoothness = 120 -- higher = smoother but more resource intensive (between 100 and 200 is a good balance, this is the steps of the animations)
 
-Config.CustomTargetResource = "ox_target" -- if you have a custom target (ox_target and qb-target are supported without modifications) resource name set it here
+Config.CustomTargetResource = "" -- if you have a custom target (ox_target and qb-target are supported without modifications) resource name set it here
 
 Config.KitchenCreator = {
     command = "kitchen_creator",
@@ -21,7 +21,7 @@ Config.KitchenCreator = {
 -- Help us translate!
 --  You can contribute by improving existing translations or adding translations for new languages
 --  https://localazy.com/p/mxc
-Config.Language = "no"
+Config.Language = "nb"
 
 -- Uncomment only if you want to ovverride the default translations provided by localazy
 Config.Translations = {
@@ -61,7 +61,7 @@ Config.Containers = {
     maxWeight = 6000
 }
 
-Config.Expansions = {"pizza"}
+Config.Expansions = {}
 
 -- Internal items, not referencing any real inventory item
 -- Duration is the cooking time in milliseconds 
@@ -77,7 +77,7 @@ Config.CookingItems = {
 
 Config.AllowCustomName = {
     enabled = true,
-    oxlib = false -- Use ox_lib input dialog?
+    oxlib = true -- Use ox_lib input dialog?
 }
 
 -- Global job checking

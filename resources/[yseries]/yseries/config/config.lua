@@ -5,7 +5,7 @@ Config = Config or {}
 
 Config.DebugPrint = false  -- Print debug messages to console
 
-Config.Framework = 'auto' --auto | --qbox | --qb | --esx | --standalone
+Config.Framework = 'qb' --auto | --qbox | --qb | --esx | --standalone
 --[[
     Supported frameworks:
     * qbox: qbx_core, https://github.com/qbox-project/qbx_core - Recommended

@@ -1,7 +1,7 @@
 Config = Config or {}
 
 Config.Companies = {}
-Config.RefreshInterval = 120                            -- 120 seconds(default). Recommended: 60 seconds or higher.
+Config.RefreshInterval = 60                            -- 120 seconds(default). Recommended: 60 seconds or higher.
 Config.Companies.MaxEmployeesToCall = 2                 -- The maximum number of employees(random) to call when calling a company.
 
 Config.Companies.PoliceAlwaysAvailable = false          -- If true, the police company will always appear as online.
@@ -415,12 +415,12 @@ Config.Companies.Services = {
     },
                 {
         job = "realestate",
-        name = "Dynast 8",
+        name = "Behram’S",
         icon = "https://r2.fivemanage.com/dVfWqCEJEihssDYYSSiAq/942089.webp",
         canCall = true,    -- if true, players can call the company
         canMessage = true, -- if true, players can message the company
         location = {
-            name = "Dynast 8",
+            name = "Behram’S",
             coords = {
                 x = 69.2,
                 y = -262.91

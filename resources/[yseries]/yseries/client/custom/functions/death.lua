@@ -90,7 +90,7 @@ elseif Config.Framework == 'esx' then
         'ars_ambulancejob:healPlayer',
         'brutal_ambulancejob:revive',
         'esx_ambulancejob:revive',
-        'shift_ambulance:revive'
+        'wasabi_ambulance:revive'
     }
 
     for i = 1, #events do RegisterNetEvent(events[i], function() OnRevive() end) end
