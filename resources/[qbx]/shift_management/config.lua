@@ -9,7 +9,7 @@ Config.BossMenus = {
         vector3(-564.3408203125, -605.11169433594, 36.509037017822), -- Stasjonssjef kontor Oslo
         vector3(-552.66265869141, -613.35333251953, 36.610206604004), -- PHS kontor Oslo
         vector3(-561.03393554688, -605.06567382812, 36.031784057617), -- Avdelingsleder kontor Oslo
-        vector3(1054.53, 2726.88, 39.47), -- Hønefoss
+        vector3(1054.53, 2726.88, 38.47), -- Hønefoss
 
         
     },
@@ -38,8 +38,7 @@ Config.BossMenus = {
         vector3(-580.58, -711.59, 116.94),
     },
     pizzathis = {
-        vector3(797.17, -751.5, 31.1),
-        vector3(49.97, 110.23, 96.42),
+        vector3(-1514.25, -905.68, 10.05),
     },
     burgershot = {
         vector3(-1198.4, -898.53, 13.6),
@@ -50,7 +49,9 @@ Config.BossMenus = {
     vanilla = {
         vec3(95.93, -1293.01, 29.07),
     },
-
+    raceauto = {
+        vec3(125.39, -3014.75, 6.86),
+    },
 }
 
 Config.GangMenus = {

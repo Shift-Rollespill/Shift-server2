@@ -9,12 +9,12 @@ Config.DebugTimers = false
 Config.CameraFOV = 20.0
 Config.Music = {
     default = 'https://www.youtube.com/watch?v=sA80HAfJPR8',
-    volume = .3,
+    volume = .1,
 }
 
 Config.Commands = {
     ['logout'] = {
-        use = true,
+        use = false,
         commandName = 'logout',
     },
     ['setcharacterslots'] = {
@@ -26,7 +26,7 @@ Config.Commands = {
     },
 }
 
-Config.ForceAppereance = false -- [DEF. false] [IF NOT FALSE PLEASE USE STRING INSTAED OF TRUE] Check client/framework/framework_functions.lua Framework.SetSkin function for the compatible appearances. 
+Config.ForceAppereance = 'illenium-appearance' -- [DEF. false] [IF NOT FALSE PLEASE USE STRING INSTAED OF TRUE] Check client/framework/framework_functions.lua Framework.SetSkin function for the compatible appearances. 
 
 Config.Prefix = 'char' -- [DEF. 'char'] [STRING] What prefix should we use to gather user identifiers. (ESX Only since qbcore have implemented citizensIDs)
 
