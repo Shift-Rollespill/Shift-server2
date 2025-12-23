@@ -195,6 +195,35 @@ Config.Businesses = {
         }             
     },
 
+        pizzathis = {
+        label = "Pizzathis",
+        position = {vector3(-1523.25, -906.71, 10.18)},
+        menuPosition = {vector3(-1523.25, -906.71, 10.18)},
+        jobs = { "pizzathis" },
+        menus = {
+
+    -- Meny
+    {
+        item = "Liten meny",
+        description = "Liten meny 5 valgfri mat 5 valgfri drikke",
+        price = 900,  -- Pris i NOK
+        category = "Menyer"
+    },
+    {
+        item = "Medium meny",
+        description = "Medium meny 10 valgfri mat 10 valgfri drikke",
+        price = 1800,  -- Pris i NOK
+        category = "Menyer"
+    },
+    {
+        item = "Stor meny",
+        description = "Stor meny 20 valgfri mat 20 valgfri drikke",
+        price = 2800,  -- Pris i NOK
+        category = "Menyer"
+    },
+        }             
+    },
+
         taco = {
         label = "Taco Farmer",
         position = {vector3(13.36, -1601.15, 29.44)},

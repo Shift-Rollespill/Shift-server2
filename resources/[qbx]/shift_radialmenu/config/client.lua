@@ -209,28 +209,49 @@ return {
         },
         ambulance = {
             {
-                id = 'statusCheck',
-                icon = 'heart-pulse',
-                label = 'Check Health Status',
-                event = 'hospital:client:CheckStatus',
-            },
-            {
-                id = 'revive',
-                icon = 'user-doctor',
-                label = 'Revive',
-                event = 'hospital:client:RevivePlayer',
-            },
-            {
-                id = 'treatWounds',
-                icon = 'bandage',
-                label = 'Heal Wounds',
-                event = 'hospital:client:TreatWounds',
-            },
+    label = 'Diagnose',
+    icon = 'stethoscope',
+    onSelect = function()
+        TriggerEvent('wasabi_ambulance:diagnosePlayer')
+    end
+},
+{
+    label = 'Gjenoppliv',
+    icon = 'heartbeat',
+    onSelect = function()
+        TriggerEvent('wasabi_ambulance:reviveTarget')
+    end
+},
+{
+    label = 'Behandle',
+    icon = 'band-aid',
+    onSelect = function()
+        TriggerEvent('wasabi_ambulance:healTarget')
+    end
+},
+{
+    label = 'Seder',
+    icon = 'suitcase-medical',
+    onSelect = function()
+        TriggerEvent('wasabi_ambulance:useSedative')
+    end
+},
+{
+    label = 'Inn/ut av kjøretøy',
+    icon = 'door-open',
+    onSelect = function()
+        TriggerEvent('wasabi_ambulance:placeInVehicle')
+    end
+},
+
             {
                 id = 'emergencyButton',
                 icon = 'bell',
-                label = 'Emergency Button',
-                serverEvent = 'hospital:server:emergencyAlert',
+                label = 'Panikk knapp',
+                onSelect = function()
+                    ExecuteCommand('meg *Trykker på Panikk-knapp*')
+                    exports['ps-dispatch']:EmsDown()
+                end
             },
             {
                 id = 'escort',

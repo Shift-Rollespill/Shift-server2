@@ -3,7 +3,7 @@ return {
     minItemReceivedQty 	= 2,
     maxItemReceivedQty 	= 6,
     chanceItem 			= 'cryptostick',
-    luckyItem 			= 'rubber',
+    luckyItem 			= 'usb_blo',
     itemTable = {
         [1] = 'metalscrap',
         [2] = 'plastic',
@@ -12,5 +12,8 @@ return {
         [5] = 'aluminum',
         [6] = 'steel',
         [7] = 'glass',
+        [8] = 'rubber',
+        [9] = 'cable',
+        [10] = 'gunpowder',
     }
 }

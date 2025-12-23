@@ -70,74 +70,82 @@ end)
 
 -- ✅ Fakturer kunden og gi provisjon til ansatt + kvittering
 RegisterNetEvent('shift_betaling:server:chargeCustomer', function(employeeId, job, orderData, method)
-    local customerSrc = source
-    local customer = QBCore.Functions.GetPlayer(customerSrc)
+    local src = source
+    local customer = exports.qbx_core:GetPlayer(src)
     if not customer then return end
 
-    -- Valider at ansatte finnes og har riktig jobb
-    local employee = QBCore.Functions.GetPlayerByCitizenId(employeeId)
-    if not employee or employee.PlayerData.job.name ~= job then
+    -- Valider betalingsmetode
+    if method ~= 'cash' and method ~= 'bank' then
+        lib.notify(src, { description = 'Ugyldig betalingsmetode.', type = 'error' })
         return
     end
 
+    -- Valider ansatt (QBX)
+    local employee =
+        exports.qbx_core:GetPlayer(tonumber(employeeId)) or
+        exports.qbx_core:GetPlayerByCitizenId(employeeId)
+
+    if not employee or employee.PlayerData.job.name ~= job then
+        lib.notify(src, { description = 'Ugyldig ansatt.', type = 'error' })
+        return
+    end
+
+    -- Kalkuler total
     local total = 0
-    local itemList = {}
+    local receipt = {}
 
     for _, item in ipairs(orderData.items or {}) do
-        local amount = tonumber(item.amount or 1)
+        local amount = tonumber(item.amount) or 1
         local price = tonumber(item.price)
-
         if not price or price <= 0 then return end
 
-        local itemTotal = price * amount
-        total += itemTotal
-
-        table.insert(itemList, string.format('%s x%s = kr%s', item.item, amount, itemTotal))
+        local sum = price * amount
+        total += sum
+        receipt[#receipt + 1] = string.format('%s x%s = kr%s', item.item, amount, sum)
     end
 
     if total <= 0 then return end
 
     local percentage = tonumber(orderData.percentage) or 0
-    local adjustment = (percentage / 100) * total
-    local adjustedTotal = math.floor(total - adjustment)
+    local discount = math.floor((percentage / 100) * total)
+    local finalPrice = total - discount
 
-    local balance = customer.Functions.GetMoney(method)
-    if balance < adjustedTotal then
-        lib.notify(customerSrc, { description = 'Du har ikke nok penger.', type = 'error' })
+    -- Sjekk saldo
+    if customer.Functions.GetMoney(method) < finalPrice then
+        lib.notify(src, { description = 'Du har ikke nok penger.', type = 'error' })
         return
     end
 
-    -- Trekk penger fra kunden
-    customer.Functions.RemoveMoney(method, adjustedTotal, 'business-payment')
-
-    -- Legg penger på society-konto
-    local success = exports['tgg-banking']:AddSocietyMoney(job, adjustedTotal)
-    if not success then
-        lib.notify(customerSrc, { description = 'Feil ved overføring til bedrift.', type = 'error' })
+    -- Trekk penger
+    if not customer.Functions.RemoveMoney(method, finalPrice, 'business-payment') then
+        lib.notify(src, { description = 'Kunne ikke trekke penger.', type = 'error' })
         return
     end
 
-    -- Logg transaksjon
-    exports['tgg-banking']:AddTransaction(
-        job,
-        customer.PlayerData.citizenid,
-        'custom',
-        adjustedTotal,
-        'Betaling til ' .. job,
-        customer.PlayerData.citizenid
-    )
+    -- Sørg for at society-konto finnes
+    local acc = exports['tgg-banking']:GetSocietyAccount(job)
+    if not acc then
+        local created = exports['tgg-banking']:CreateBusinessAccount(job, 0, job, "#00A8FF")
+        if not created or not created.success then
+            lib.notify(src, { description = 'Kunne ikke opprette bedriftskonto.', type = 'error' })
+            return
+        end
+    end
 
-    -- Lagre bestilling som fakturert
-MySQL.update.await([[
-    UPDATE business_orders
-    SET is_invoiced = 1
-    WHERE id = ?
-]], { orderData.id })
+    -- Legg penger til bedrift
+    exports['tgg-banking']:AddSocietyMoney(job, finalPrice)
 
+
+    -- Merk ordre som betalt
+    MySQL.update.await([[
+        UPDATE business_orders
+        SET is_invoiced = 1
+        WHERE id = ?
+    ]], { orderData.id })
 
     -- Kvittering
-    lib.notify(customerSrc, {
-        description = ('Du betalte kr%s for:\n%s'):format(adjustedTotal, table.concat(itemList, '\n')),
+    lib.notify(src, {
+        description = ('Du betalte kr%s\n\n%s'):format(finalPrice, table.concat(receipt, '\n')),
         type = 'success'
     })
 end)

@@ -18,6 +18,8 @@ return {
     { name = 'usb_stick', chance = 15, min = 1, max = 1 },
     { name = 'glass_cutter', chance = 10, min = 1, max = 2 },
     { name = 'usb_boosting', chance = 5, min = 1, max = 1 },
+    { name = 'cable', chance = 40, min = 5, max = 15 },
+    { name = 'hack_usb', chance = 40, min = 1, max = 2 },
 
     { name = 'battery_9v',   chance = 20, min = 1, max = 3 },
     { name = 'drone',        chance = 20, min = 2, max = 3 },
@@ -30,7 +32,7 @@ return {
     { name = 'goldchain2',   chance = 30, min = 2, max = 4 },
     },
 
-    requiredCops = 0,
+    requiredCops = 2,
 
     interactLocations = {
         interior = { coords = vec3(1027.5515, -3101.7664, -38.9999) },

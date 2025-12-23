@@ -25,31 +25,31 @@ return {
         },
         {
     item = 'iron',
-    price = math.random(2000, 2700)
+    price = math.random(100, 260)
 },
 {
     item = 'aluminum',
-    price = math.random(1000, 2000)
+    price = math.random(120, 230)
 },
 {
     item = 'rubber',
-    price = math.random(100, 230)
+    price = math.random(120, 240)
 },
 {
     item = 'glass',
-    price = math.random(150, 700)
+    price = math.random(160, 240)
 },
 {
     item = 'copper',
-    price = math.random(500, 860)
+    price = math.random(130, 220)
 },
 {
     item = 'steel',
-    price = math.random(300, 600)
+    price = math.random(100, 170)
 },
 {
     item = 'plastic',
-    price = math.random(50, 200)
+    price = math.random(25, 60)
 },
 {
     item = 'metalscrap',
@@ -81,7 +81,7 @@ return {
 },
 {
     item = 'diamond',
-    price = math.random(900, 1200)
+    price = math.random(1900, 4200)
 },
 {
     item = 'sapphire',
@@ -137,7 +137,7 @@ return {
 },
 {
     item = 'diamond_necklace',
-    price = math.random(2000, 2800)
+    price = math.random(5000, 7800)
 },
 {
     item = 'ruby_necklace',
@@ -253,7 +253,7 @@ return {
 },
 {
     item = 'cryptostick',
-    price = math.random(200, 500)
+    price = math.random(400, 700)
 },
 {
     item = 'laptop5',
@@ -296,6 +296,10 @@ return {
     price = math.random(3500, 10000)
 },
 {
+    item = 'gold',
+    price = math.random(3500, 10000)
+},
+{
     item = 'pinkdiamond',
     price = math.random(120000, 160000)
 },
@@ -316,7 +320,40 @@ return {
     price = math.random(180000, 240000)
 },
 
+-- Pacific
 
+{
+    item = 'platinum_bar',
+    price = math.random(3500, 10000)
+},
+{
+    item = 'rembrandt',
+    price = math.random(500000, 900000)
+},
+{
+    item = 'gold_monkey',
+    price = math.random(100000, 400000)
+},
+{
+    item = 'antique_bottle',
+    price = math.random(100000, 400000)
+},
+{
+    item = 'ruby_diamond',
+    price = math.random(8500, 30000)
+},
+{
+    item = 'platinum_bar',
+    price = math.random(3500, 10000)
+},
+{
+    item = 'lapis_panther',
+    price = math.random(40000, 900000)
+},
+{
+    item = 'van_gogh',
+    price = math.random(650000, 1250000)
+},
 
     },
     meltingItems = { -- meltTime is amount of time in minutes per item

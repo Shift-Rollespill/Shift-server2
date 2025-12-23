@@ -35,7 +35,7 @@ Config.Notifications = 'ox_lib' -- ox_lib or custom or add yours
   
 
  ---## Webhook info
-Config.URL = "YOUR-DISCORD-WEBHOOK-URL-HERE"
+Config.URL = "https://discord.com/api/webhooks/1452638159845462168/y1cGvMOReTAPOohrW6HNEykL-CWFz365ezIGW-MdzBRCc5e8XRdlUbm2B5OX9_0Moy_B"
 
  --- Trolley Configuration
 Config.MinTrolleys = 6 -- Minimum amount of trolleys (Suggesting not to change as some trollies spawn in garage also for extra rewards)

@@ -318,7 +318,7 @@ local function setLocationBlip()
     SetBlipScale(RecycleBlip, 0.8)
     SetBlipAsShortRange(RecycleBlip, true)
     BeginTextCommandSetBlipName('STRING')
-    AddTextComponentString('Recycle Center')
+    AddTextComponentString('Resirkuleringssenteret')
     EndTextCommandSetBlipName(RecycleBlip)
 end
 
