@@ -161,7 +161,7 @@ return {
 		blip = {
 			id = 402, colour = 69, scale = 0.8
 		}, inventory = {
-		{ name = 'lockpick', price = 150},
+		{ name = 'lockpick', price = 350},
 		{ name = 'diving_fill', price = 5000},
 		{ name = 'diving_gear', price = 1250},
 		{ name = 'plastic_bag', price = 1250},

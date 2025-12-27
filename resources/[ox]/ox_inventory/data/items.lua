@@ -1438,6 +1438,8 @@ return {
     label = 'Lockpick',
     weight = 115,
     description = "Moderne problemer krever smarte løsninger",
+    durability = 100,
+    degrade = 20,
 },
 
 ['money'] = {
@@ -2976,8 +2978,8 @@ return {
     
     ['coke_bag'] = {
         label = 'Pose med kokain',
-        description = "10 gram kokain",
-        weight = 10,
+        description = "1 gram kokain per pose",
+        weight = 1,
         stack = true
     },
     
@@ -3022,8 +3024,8 @@ return {
     
     ['meth_bag'] = {
         label = 'Pose med metamfetamin',
-        description = "10 gram metamfetamin",
-        weight = 10,
+        description = "1 gram metamfetamin per pose",
+        weight = 1,
         stack = true
     },
     
@@ -3099,7 +3101,8 @@ return {
     
     ['heroin_bag'] = {
         label = 'Pose med heroin',
-        weight = 10,
+        description = "1 gram heroin per pose",
+        weight = 1,
         stack = true
     },
     

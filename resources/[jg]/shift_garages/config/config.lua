@@ -24,7 +24,7 @@ Config.OpenGaragePrompt = "[E] Åpne garasje"
 Config.OpenImpoundKeyBind = 38
 Config.OpenImpoundPrompt = "Åpne inntauing"
 Config.InsertVehicleKeyBind = 38
-Config.InsertVehiclePrompt = "Parker kjøretøy"
+Config.InsertVehiclePrompt = "[E] Parker kjøretøy"
 Config.ExitInteriorKeyBind = 38
 Config.ExitInteriorPrompt = "[E] Gå ut av garasje"
 

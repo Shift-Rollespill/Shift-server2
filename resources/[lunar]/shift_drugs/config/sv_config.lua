@@ -126,17 +126,17 @@ Config.Cocaine = {
 			Icon = 'hand',
 			Progress = {
 				Message = 'Lager cocaine...',
-				Duration = 7500
+				Duration = 8500
 			},
 			Animation = {
 				Dict = 'anim@amb@business@coc@coc_unpack_cut_left@',
 				Name = 'coke_cut_coccutter'
 			},
 			RequiredItems = {
-				{ name = 'coke_leaf', count = 2 }
+				{ name = 'coke_leaf', count = 1 }
 			},
 			GiveItems = {
-				{ name = 'coke', min = 1, max = 5 }
+				{ name = 'coke', min = 1, max = 3 }
 			},
 			ErrorMessage = 'Du trenger coca blader.',
 			ForceVisible = false, -- Force visible when outside of the lab
@@ -159,12 +159,12 @@ Config.Cocaine = {
 				Name = 'break_weigh_v2_char01'
 			},
 			RequiredItems = {
-				{ name = 'coke', count = 10 }
+				{ name = 'coke', count = 2 }
 			},
 			GiveItems = {
 				{ name = 'coke_bag', count = 1 }
 			},
-			ErrorMessage = 'Du trenger 10 gram av kokain.',
+			ErrorMessage = 'Du trenger 2 gram kokain for å lage en pose.',
 			ForceVisible = false, -- Force visible when outside of the lab
 			Locations = {
 				vector3(1100.3899, -3199.4888, -39.1922),
@@ -185,7 +185,7 @@ Config.Meth = {
 			Icon = 'flask-vial',
 			Progress = {
 				Message = 'Koker meth...',
-				Duration = 7500
+				Duration = 8500
 			},
 			Animation = {
 				Dict = 'mp_car_bomb',
@@ -197,7 +197,7 @@ Config.Meth = {
 			},
 			GiveItems = {
 				--{ name, count?, min?, max? } count or min and max have to defined
-				{ name = 'meth', min = 1, max = 8 }
+				{ name = 'meth', min = 1, max = 3 }
 			},
 			ErrorMessage = 'Du trenger ammonia og chemicals.',
 			ForceVisible = false, -- Force visible when outside of the lab
@@ -212,19 +212,19 @@ Config.Meth = {
 			Icon = 'hand',
 			Progress = {
 				Message = 'Pakker meth...',
-				Duration = 5000
+				Duration = 12500
 			},
 			Animation = {
 				Dict = 'anim@amb@business@meth@meth_smash_weight_check@',
 				Name = 'break_weigh_v2_char01'
 			},
 			RequiredItems = {
-				{ name = 'meth', count = 10 }
+				{ name = 'meth', count = 2 }
 			},
 			GiveItems = {
 				{ name = 'meth_bag', count = 1 }
 			},
-			ErrorMessage = 'Du trenger 10 gram meth.',
+			ErrorMessage = 'Du trenger 2 gram meth for å lage en pose.',
 			ForceVisible = false, -- Force visible when outside of the lab
 			Locations = {
 				vector3(1012.1431, -3194.0732, -39.1922),
@@ -265,7 +265,7 @@ Config.Meth = {
 		},
 		GiveItems = {
 			--{ name, count?, min?, max? } count or min and max have to defined
-			{ name = 'meth', min = 1, max = 5 }
+			{ name = 'meth', min = 1, max = 3 }
 		},
 		Progress = {
 			Message = 'Koker meth...',
@@ -275,7 +275,7 @@ Config.Meth = {
 			Dict = 'mp_car_bomb',
 			Name = 'car_bomb_mechanic'
 		},
-		ErrorMessage = 'You need ammonia and chemicals.'
+		ErrorMessage = 'Du trenger ammoniakk og kjemikalier.'
 	}
 }
 
@@ -302,7 +302,7 @@ Config.Heroin = {
 			Icon = 'flask-vial',
 			Progress = {
 				Message = 'Koker heroin...',
-				Duration = 7500
+				Duration = 12500
 			},
 			Animation = {
 				Dict = 'mp_car_bomb',
@@ -310,13 +310,13 @@ Config.Heroin = {
 			},
 			RequiredItems = {
 				{ name = 'ammonia', count = 1 },
-				{ name = 'poppy_plant', count = 1 },
+				{ name = 'poppy_plant', count = 2 },
 			},
 			GiveItems = {
 				--{ name, count?, min?, max? } count or min and max have to defined
 				{ name = 'heroin_bag', count = 1 }
 			},
-			ErrorMessage = 'Du ternger ammonia og en poppy plante.',
+			ErrorMessage = 'Du ternger ammonia og to poppy planter.',
 			Locations = {
 				vector3(1391.3687, 3605.7266, 38.7758),
 			}
@@ -345,25 +345,25 @@ Config.Selling = {
 		{
 			Name = 'meth_bag',
 			Account = 'money',
-			Price = { min = 2000, max = 2500 },
+			Price = { min = 1600, max = 2000 },
 			Count = { min = 1, max = 5 }
 		},
 		{
 			Name = 'coke_bag',
 			Account = 'money',
-			Price = { min = 2500, max = 3000 },
+			Price = { min = 2000, max = 2800 },
 			Count = { min = 1, max = 5 }
 		},
 		{
 			Name = 'weed_bag',
 			Account = 'money',
-			Price = { min = 1500, max = 2000 },
+			Price = { min = 1200, max = 1700 },
 			Count = { min = 1, max = 5 }
 		},
 		{
 			Name = 'heroin_bag',
 			Account = 'money',
-			Price = { min = 1500, max = 2500 },
+			Price = { min = 1400, max = 1900 },
 			Count = { min = 1, max = 5 }
 		}
 	},

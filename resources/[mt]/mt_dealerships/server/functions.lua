@@ -100,7 +100,7 @@ createLog = function(webhook, title, message, image)
 end
 
 
--- ✅ Legg kjøretøy til spillerens garasje
+-- ✅ Legg kjøretøy til spillerens garasje (QBX-kompatibel)
 ---@param PlayerData table
 ---@param model string
 ---@param mods table
@@ -108,30 +108,77 @@ end
 ---@param dealership table
 addVehicleToGarage = function(PlayerData, model, mods, plate, dealership)
     local src = source
-    if Config.framework == 'qb' or Config.framework == 'qbx' then
-        MySQL.insert('INSERT INTO `player_vehicles` (license, citizenid, vehicle, hash, mods, plate) VALUES (?, ?, ?, ?, ?, ?)', { PlayerData.license, PlayerData.citizenid, model, GetHashKey(model), json.encode(mods), plate })
 
+    if Config.framework == 'qbx' then
+        -- Opprett kjøretøy via QBX vehicle-systemet
+        local vehicleId, err = exports.shift_vehicles:CreatePlayerVehicle({
+            model = model,
+            citizenid = PlayerData.citizenid,
+            props = mods,
+            plate = plate
+        })
+
+        if err then
+            print('[mt_dealerships] Failed to create vehicle:', err)
+            return
+        end
+
+        -- Forsikring / vognkort
         if Config.mInsurance.enable then
-            local info = {}
-            info.name = PlayerData.charinfo.firstname .. " " .. PlayerData.charinfo.lastname
-            info.plate = plate
-            info.model = model
+            local info = {
+                name = PlayerData.charinfo.firstname .. " " .. PlayerData.charinfo.lastname,
+                plate = plate,
+                model = model
+            }
 
             if Config.mInsurance.inventory == "qb" then
-                local Player = Config.core.Functions.GetPlayer(src)
+                local Player = exports.qbx_core:GetPlayer(src)
                 Player.Functions.AddItem('car_registration', 1, false, info)
+
             elseif Config.mInsurance.inventory == "ox" then
-                local metadata = { description = 'Name: '..PlayerData.charinfo.firstname .. " " .. PlayerData.charinfo.lastname..'   \nPlate: '..plate..'   \nModel: '..model }
+                local metadata = {
+                    description =
+                        'Name: ' .. info.name ..
+                        '\nPlate: ' .. plate ..
+                        '\nModel: ' .. model
+                }
                 exports.ox_inventory:AddItem(src, 'car_registration', 1, metadata)
             end
         end
 
+    elseif Config.framework == 'qb' then
+        -- Legacy QB (om du fortsatt støtter det)
+        MySQL.insert(
+            'INSERT INTO `player_vehicles` (license, citizenid, vehicle, hash, mods, plate) VALUES (?, ?, ?, ?, ?, ?)',
+            {
+                PlayerData.license,
+                PlayerData.citizenid,
+                model,
+                GetHashKey(model),
+                json.encode(mods),
+                plate
+            }
+        )
+
     elseif Config.framework == 'esx' then
-        MySQL.insert('INSERT INTO `owned_vehicles` (owner, plate, vehicle) VALUES (?, ?, ?)', { PlayerData.identifier, plate, json.encode({model = joaat(model), plate = plate}) })
+        MySQL.insert(
+            'INSERT INTO `owned_vehicles` (owner, plate, vehicle) VALUES (?, ?, ?)',
+            {
+                PlayerData.identifier,
+                plate,
+                json.encode({ model = joaat(model), plate = plate })
+            }
+        )
 
         if Config.mInsurance.enable then
-            local metadata = { description = 'Name: '..PlayerData.charinfo.firstname .. " " .. PlayerData.charinfo.lastname..'   \nPlate: '..plate..'   \nModel: '..model }
+            local metadata = {
+                description =
+                    'Name: ' .. PlayerData.charinfo.firstname .. " " .. PlayerData.charinfo.lastname ..
+                    '\nPlate: ' .. plate ..
+                    '\nModel: ' .. model
+            }
             exports.ox_inventory:AddItem(src, 'car_registration', 1, metadata)
         end
     end
 end
+

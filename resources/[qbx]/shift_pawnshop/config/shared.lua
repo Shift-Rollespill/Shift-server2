@@ -293,7 +293,7 @@ return {
 -- Bank
 {
     item = 'goldbar',
-    price = math.random(3500, 10000)
+    price = math.random(7000, 17000)
 },
 {
     item = 'gold',

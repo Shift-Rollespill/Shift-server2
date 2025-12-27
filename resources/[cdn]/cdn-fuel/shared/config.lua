@@ -210,17 +210,17 @@ Config.Classes = { -- Class multipliers. If you want SUVs to use less fuel, you 
 }
 
 Config.FuelUsage = { -- The left part is at percentage RPM, and the right is how much fuel (divided by 10) you want to remove from the tank every second
-	[1.0] = 0.7,
-	[0.9] = 0.6,
-	[0.8] = 0.5,
-	[0.7] = 0.4,
-	[0.6] = 0.3,
-	[0.5] = 0.3,
-	[0.4] = 0.2,
-	[0.3] = 0.1,
-	[0.2] = 0.1,
-	[0.1] = 0.1,
-	[0.0] = 0.0,
+    [1.0] = 0.5,
+    [0.9] = 0.45,
+    [0.8] = 0.4,
+    [0.7] = 0.3,
+    [0.6] = 0.25,
+    [0.5] = 0.2,
+    [0.4] = 0.15,
+    [0.3] = 0.1,
+    [0.2] = 0.05,
+    [0.1] = 0.02,
+    [0.0] = 0.0,
 }
 
 Config.AirAndWaterVehicleFueling = {
