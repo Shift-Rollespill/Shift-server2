@@ -4,7 +4,7 @@ svConfig = {
     -- The first variable (currencyLocale) defines how the number is formatted. For example in 'en-US': '$60,890.00', 'et': '60 890,00 $'
     -- The second variable (currency) defines the symbol which is used - €/$ or whatever you wish.
     currencyLocale = 'en-us',
-    currency = 'USD',
+    currency = 'NOK',
 
     -- Time between boosting contract loop executions. If the default value (15) is used, then every 15 minutes (4 times per hour), contracts will be
     -- generated for the players who are queued. The chances of receiving a contract in that loop execution are defined in vehicle class configs, the
@@ -16,7 +16,7 @@ svConfig = {
     initialContractAmount = 5,
 
     -- The amount of online police required for people to get important (A / S class) contracts. This will be applied to classes which have the 'isImportant' as true.
-    requiredPoliceAmount = 4,
+    requiredPoliceAmount = 3,
 
     --  Define the principal which will be given the ACE permission to use the in-game admin panel. If you don't wish to use this, set it to false.
     -- In order for this to work, make sure you allow ox_lib to grant permissions (https://overextended.dev/ox_lib) ('You'll also need to grant ace permissions to the resource.')
@@ -468,6 +468,7 @@ supportedVehicles = {
     { name = "Annis Elegy Retro", model = "elegy", class = "S" },
     { name = "Bravado Banshee 900R", model = "banshee2", class = "S" },
     { name = "Sultan RS", model = "sultanrs", class = "S" },
+     { name = "Annis Elegy RH7 Hycade", model = "hycrh7", class = "S" },
 
     { name = "Karin 190z", model = "z190", class = "A" },
     { name = "Ubermacht Zion Classic", model = "zion3", class = "B" },
@@ -638,52 +639,8 @@ supportedVehicles = {
     { name = "Declasse Moonbeam", model = "moonbeam", class = "C" },
     { name = "Declasse Moonbeam Custom", model = "moonbeam2", class = "C" },
 
-    { name = "Ratbike", model = "ratbike", class = "C" },
-    { name = "Akuma", model = "AKUMA", class = "C" },
-    { name = "Bagger", model = "bagger", class = "C" },
-    { name = "Bati 801", model = "bati", class = "C" },
-    { name = "Bati 801RR", model = "bati2", class = "C" },
-    { name = "BF400", model = "bf400", class = "C" },
-    { name = "Carbon RS", model = "carbonrs", class = "C" },
-    { name = "Cliffhanger", model = "cliffhanger", class = "C" },
-    { name = "Daemon", model = "daemon", class = "C" },
-    { name = "Double T", model = "double", class = "C" },
-    { name = "Enduro", model = "enduro", class = "C" },
-    { name = "Faggio", model = "faggio2", class = "C" },
-    { name = "Gargoyle", model = "gargoyle", class = "C" },
-    { name = "Hakuchou", model = "hakuchou", class = "C" },
-    { name = "Hexer", model = "hexer", class = "C" },
-    { name = "Innovation", model = "innovation", class = "C" },
-    { name = "Lectro", model = "lectro", class = "C" },
-    { name = "Nemesis", model = "nemesis", class = "C" },
-    { name = "PCJ-600", model = "pcj", class = "C" },
-    { name = "Ruffian", model = "ruffian", class = "C" },
-    { name = "Sanchez", model = "sanchez", class = "C" },
-    { name = "Manchez", model = "manchez", class = "C" },
-    { name = "Sovereign", model = "sovereign", class = "C" },
-    { name = "Thrust", model = "thrust", class = "C" },
-    { name = "Shotaro", model = "SHOTARO", class = "C" },
-    { name = "Vindicator", model = "vindicator", class = "C" },
-    { name = "Zombiea", model = "zombiea", class = "C" },
-    { name = "Zombieb", model = "zombieb", class = "C" },
-    { name = "Wolfsbane", model = "wolfsbane", class = "C" },
-    { name = "Nightblade", model = "nightblade", class = "C" },
-
-    { name = "Faggio Custom", model = "faggio3", class = "C" },
-    { name = "Cliffhanger", model = "Cliffhanger", class = "C" },
-    { name = "Daemon Custom", model = "daemon2", class = "C" },
-    { name = "Faggio", model = "faggio", class = "C" },
-
-    { name = "BMX", model = "bmx", class = "C" },
-    { name = "Cruiser", model = "cruiser", class = "C" },
-    { name = "Fixter", model = "fixter", class = "C" },
-    { name = "Scorcher", model = "scorcher", class = "C" },
-    { name = "Pro 1", model = "tribike", class = "C" },
-    { name = "Pro 2", model = "tribike2", class = "C" },
-    { name = "Pro 3", model = "tribike3", class = "C" },
 
     { name = "Grotti Itali RSX", model = "italirsx", class = "S" },
-    { name = "Mammoth Squaddie", model = "squaddie", class = "B" },
     { name = "Maibatsu Manchez Scout", model = "manchez2", class = "B" },
     { name = "Brioso Classic", model = "brioso2", class = "C" },
     { name = "BF Weevil", model = "weevil", class = "C" },

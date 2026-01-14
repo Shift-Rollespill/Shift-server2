@@ -245,35 +245,35 @@ return {
 },
 {
     item = 'drone',
-    price = math.random(500, 1000)
+    price = math.random(5000, 21000)
 },
 {
     item = 'datadrive',
-    price = math.random(100, 300)
+    price = math.random(1000, 3000)
 },
 {
     item = 'cryptostick',
-    price = math.random(400, 700)
+    price = math.random(4000, 7000)
 },
 {
     item = 'laptop5',
-    price = math.random(800, 1500)
+    price = math.random(8000, 15000)
 },
 {
     item = 'vrheadset',
-    price = math.random(400, 900)
+    price = math.random(12000, 19000)
 },
 {
     item = 'antiquecoin',
-    price = math.random(100, 300)
+    price = math.random(3000, 40000)
 },
 {
     item = 'condon',
-    price = math.random(10, 50)
+    price = math.random(100, 500)
 },
 {
     item = 'goldchain2',
-    price = math.random(4000, 7000)
+    price = math.random(40000, 70000)
 },
 
 -- juvel

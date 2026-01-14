@@ -11,13 +11,13 @@ local inventoryMetadata = Config.Inventory.CustomMetadata.Enabled and Config.Inv
 -----------------------------------------------------------------------------------------------------------
 
 local Webhooks = { -- these webhooks keys MUST MATCH your config keys
-    [1] = '',
-    [2] = '',
-    [3] = '',
-    [4] = '',
-    [5] = '',
-    [6] = '',
-    [7] = '',
+    [1] = 'https://discord.com/api/webhooks/1455669931499847823/iUDREIKzt2fpnMD0W_Ih3XGhCZj4vXahs1Aph93BzT55HeDnJAFlxiQToPHgixePovP9',
+    [2] = 'https://discord.com/api/webhooks/1455670017105461399/IYFMAUq-qBpg7COTUN7H38xzpGPPffhb_cVt38_mPNv1S3iZIDfIovrfnFo_gs5F7tn7',
+    [3] = 'https://discord.com/api/webhooks/1455667818145251492/ZuT6qHp_bVQXv7zxFFX_oo5PbSDUfj4y8NiMvNTu-VM0c9HbQylwt0R6zAPvDs9SGHrC',
+    [4] = 'https://discord.com/api/webhooks/1455668576202784903/HDR6xikhsOD92sllPhuFKkhI_svCQz8VHaxCA_NGEE27a9P7vpXX7LxcSucBV6j_wbkS',
+    [5] = 'https://discord.com/api/webhooks/1455669669422698590/CLASvAVR15nToGUGo3QDkSpeKK8z2yZ5zbzRa0E6NVsCTJ5AXLRmAvuwrSCFwqiy3KKB',
+    [6] = 'https://discord.com/api/webhooks/1455670100098289715/9b1w7JiuYLbqUF6ZOvWLVg5DERhMSWOT2nK_PzJXQtaK3Li2RruMQL5w3t_E19LbRSCW',
+    [7] = 'https://discord.com/api/webhooks/1455670196969934959/ujFYjiQxFa4OLMfCn17mJ-T24Uow79L65wUZ1zkzpmHhp6WBBXaLaJDnQkaNOeTnBDqb',
 }
 
 -----------------------------------------------------------------------------------------------------------

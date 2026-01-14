@@ -124,6 +124,8 @@ function setupVehicleMenu(seat)
     -- vehicleItems[#vehicleItems + 1] = convert(config.vehicleWindows)
     vehicleItems[#vehicleItems + 1] = convert(config.vehMenu)
 
+    vehicleItems[#vehicleItems + 1] = convert(config.vehmusikk)
+
     if config.enableExtraMenu then
         vehicleItems[#vehicleItems + 1] = convert(config.vehicleExtras)
     end

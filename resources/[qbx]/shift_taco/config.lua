@@ -37,7 +37,7 @@ Config.recipes = {
         cookTime = 3000,
         image = "nui://ox_inventory/web/images/lettuce.png",
         ingredients = { lettuce = 1 },
-        result = { item = "chopped_lettuce", count = 1 }
+        result = { item = "chopped_lettuce", count = 5 }
     },
     chopped_cucumber = {
         label = "Kuttet agurk",
@@ -45,7 +45,7 @@ Config.recipes = {
         cookTime = 3000,
         image = "nui://ox_inventory/web/images/chopped_cucumber.png",
         ingredients = { cucumber = 1 },
-        result = { item = "chopped_cucumber", count = 1 }
+        result = { item = "chopped_cucumber", count = 5 }
     },
     chopped_avocado = {
         label = "Kuttet avokado",
@@ -53,7 +53,7 @@ Config.recipes = {
         cookTime = 3000,
         image = "nui://ox_inventory/web/images/chopped_avocado.png",
         ingredients = { avocado = 1 },
-        result = { item = "chopped_avocado", count = 1 }
+        result = { item = "chopped_avocado", count = 2 }
     },
 
     -- grill / cook

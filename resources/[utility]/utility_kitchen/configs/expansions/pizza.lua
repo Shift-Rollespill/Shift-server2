@@ -152,7 +152,7 @@ Config.Kitchens = {
             -- OR
             -- 
             -- "mechanic", -- job_name
-            "pizzathis"
+             "pizzathis"
         },
         required = {
             resource = "cfx-mxc-pizzathis",
@@ -160,30 +160,30 @@ Config.Kitchens = {
         },
         exec = function()
         --LOCATION(VINEWOOD)
-            -- CreatePizzaOven(vec3(545.0524, 106.9776, 96.47327), vec3(0.0, 0.0, -20.00))
-            -- CreatePizzaStation(vec3(546.5109, 106.533066, 96.49608), vec3(0.0, 0.0, -20.00))
-            -- CreateDoughContainer(vec3(545.779663, 106.851028, 96.51), vec3(0.0, 0.0, -20.00))
+            CreatePizzaOven(vec3(545.0524, 106.9776, 96.47327), vec3(0.0, 0.0, -20.00))
+            CreatePizzaStation(vec3(546.5109, 106.533066, 96.49608), vec3(0.0, 0.0, -20.00))
+            CreateDoughContainer(vec3(545.779663, 106.851028, 96.51), vec3(0.0, 0.0, -20.00))
 
-            -- CreateDoughStation(vec3(546.916748, 105.619026, 96.4825439), vec3(0.0, 0.0, -110.00))
-            -- CreateRollingPin(vec3(546.885864, 105.281944, 96.51501), vec3(0.00, 0.00, 165.00))
-            -- CreatePizzaPaddle(vec3(545.7971, 106.290451, 95.8719254), vec3(-75.00, 0.00, 165.00))
+            CreateDoughStation(vec3(546.916748, 105.619026, 96.4825439), vec3(0.0, 0.0, -110.00))
+            CreateRollingPin(vec3(546.885864, 105.281944, 96.51501), vec3(0.00, 0.00, 165.00))
+            CreatePizzaPaddle(vec3(545.7971, 106.290451, 95.8719254), vec3(-75.00, 0.00, 165.00))
 
-            -- CreatePizzaBox(vec3(546.745544, 104.945633, 96.4948349), vec3(0.0, 0.0, -110.00))
+            CreatePizzaBox(vec3(546.745544, 104.945633, 96.4948349), vec3(0.0, 0.0, -110.00))
 
-            -- CreateBin(vec3(546.0544, 104.686729, 95.55307), vec3(0.0, 0.0, -20.0))
-        -- --LOCATION(ATLEE)
-        --     CreatePizzaOven(vec3(289.72818, -971.16, 29.3534985), vec3(0.0, 0.0, -180.00))
-        --     CreatePizzaStation(vec3(288.205566, -971.240967, 29.37631), vec3(0.0, 0.0, -180.00))
-        --     CreateDoughContainer(vec3(289.0016, -971.2895, 29.390234), vec3(0.0, 0.0, -180.00))
+            CreateBin(vec3(546.0544, 104.686729, 95.55307), vec3(0.0, 0.0, -20.0))
+        --LOCATION(ATLEE)
+            CreatePizzaOven(vec3(289.72818, -971.16, 29.3534985), vec3(0.0, 0.0, -180.00))
+            CreatePizzaStation(vec3(288.205566, -971.240967, 29.37631), vec3(0.0, 0.0, -180.00))
+            CreateDoughContainer(vec3(289.0016, -971.2895, 29.390234), vec3(0.0, 0.0, -180.00))
 
-        --     CreateDoughStation(vec3(287.5117, -970.5208, 29.3627758), vec3(0.0, 0.0, 90.00))
-        --     CreateRollingPin(vec3(287.413879, -970.1986, 29.3952389), vec3(0.00, 0.00, -5.00))
-        --     CreatePizzaPaddle(vec3(288.793365, -970.7686, 28.7521572), vec3(-75.00, 0.00, -5.00))
+            CreateDoughStation(vec3(287.5117, -970.5208, 29.3627758), vec3(0.0, 0.0, 90.00))
+            CreateRollingPin(vec3(287.413879, -970.1986, 29.3952389), vec3(0.00, 0.00, -5.00))
+            CreatePizzaPaddle(vec3(288.793365, -970.7686, 28.7521572), vec3(-75.00, 0.00, -5.00))
 
-        --     CreatePizzaBox(vec3(287.4214, -969.8239, 29.3743382), vec3(0.0, 0.0, 90.00))
+            CreatePizzaBox(vec3(287.4214, -969.8239, 29.3743382), vec3(0.0, 0.0, 90.00))
 
-        --     CreateBin(vec3(287.977875, -969.335938, 28.43648), vec3(0.0, 0.0, 0.0))
-        -- --LOCATION(DELPERRO)
+            CreateBin(vec3(287.977875, -969.335938, 28.43648), vec3(0.0, 0.0, 0.0))
+        --LOCATION(DELPERRO)
             CreatePizzaOven(vec3(-1519.98657, -907.1055, 10.1024714), vec3(0.0, 0.0, -40.0))
             CreatePizzaStation(vec3(-1518.78613, -908.0137, 10.1246681), vec3(0.0, 0.0, -40.0))
             CreateDoughContainer(vec3(-1519.341, -907.483154, 10.1383533), vec3(0.0, 0.0, -40.0))

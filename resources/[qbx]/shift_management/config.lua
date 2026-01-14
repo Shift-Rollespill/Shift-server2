@@ -81,10 +81,16 @@ Config.GangMenus = {
     ballas = {
         vector3(0, 0, 0),
     },
-    vagos = {
-        vector3(0, 0, 0),
+    blackouts = {
+        vector3(273.74, 2985.21, 46.37),
+    },
+    Jokers = {
+        vector3(-253.95, 6153.07, 35.71),
     },
     cartel = {
         vector3(0, 0, 0),
+    },
+    tangen = {
+        vector3(-1829.26, 439.46, 131.21),
     },
 }

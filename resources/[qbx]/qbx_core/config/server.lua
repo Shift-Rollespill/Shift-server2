@@ -98,6 +98,7 @@ return {
             ['ooc'] = "https://discord.com/api/webhooks/1386759944732283011/ne1ngMBLLeon82YXs79rmnE9wuUYJTnmUoPE2GgskhV7Z9-xnwVspkQsImMXDerxq2VW", -- default
             ['anticheat'] = "https://discord.com/api/webhooks/1386759992455204954/zQ0167nAcXIoD8D03wOamS481Jn0YVuWMonzlBwp8oTxWvse-quwVk34hiDBGRMuS-lH", -- default
             ['playermoney'] = "https://discord.com/api/webhooks/1386760041259864074/mOTaYJ6Jw2xOMDs3zUinI5K65013WeVhyUL8lWHdXgEMf99JuNieLlzFNbncUo8Q8zji", -- default
+            ['shift_adminmenu'] = 'https://discord.com/api/webhooks/1457058318995554415/mqpM_00nO_vDEY88cOh1yPIAhypI8CPE2X55R-b7rN4PLbL2tdQYKGFndj_kEb8STm45'
         },
         role = {} -- Role to tag for high priority logs. Roles use <@%roleid> and users/channels are <@userid/channelid>
     },

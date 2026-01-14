@@ -69,6 +69,12 @@ setContainerProperties('wallet', {
 	
 })
 
+setContainerProperties('kq_outfitbag', {
+	slots = 50,
+	maxWeight = 300000,
+	
+})
+
 setContainerProperties('box_small', {
 	slots = 5,
 	maxWeight = 7500,

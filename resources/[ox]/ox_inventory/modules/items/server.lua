@@ -980,12 +980,12 @@ end)
 Item('tuning_box', function(event, item, inventory, data, slot)
     if event == 'usedItem' then
         Inventory.AddItem(inventory, 'turbocharger', 10)
-        --Inventory.AddItem(inventory, 'drift_tuning_kit', 10)
+        Inventory.AddItem(inventory, 'drift_tuning_kit', 10)
         Inventory.AddItem(inventory, 'performance_part', 10)
 
         --Inventory.AddItem(inventory, 'nitrous_bottle', 10)
        -- Inventory.AddItem(inventory, 'empty_nitrous_bottle', 10)
-       -- Inventory.AddItem(inventory, 'nitrous_install_kit', 10)
+       Inventory.AddItem(inventory, 'nitrous_install_kit', 10)
 
         Inventory.RemoveItem(inventory, 'tuning_box', 1, nil, slot)
     end
@@ -999,6 +999,8 @@ Item('service_box', function(event, item, inventory, data, slot)
         Inventory.AddItem(inventory, 'brakepad_replacement', 10)
         Inventory.AddItem(inventory, 'suspension_parts', 10)
         Inventory.AddItem(inventory, 'clutch_replacement', 10)
+        Inventory.AddItem(inventory, 'tyre_replacement', 10)
+        Inventory.AddItem(inventory, 'ceramic_brakes', 10)
 
         Inventory.AddItem(inventory, 'cleaning_kit', 10)
         Inventory.AddItem(inventory, 'repair_kit', 10)

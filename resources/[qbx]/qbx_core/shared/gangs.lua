@@ -116,17 +116,17 @@ return {
             },
         },
     },
-    ['vagos'] = {
-        label = 'Vagos',
+    ['jokers'] = {
+        label = 'Jokers',
         grades = {
             [0] = {
-                name = 'Recruit'
+                name = 'medlem'
             },
             [1] = {
-                name = 'Enforcer'
+                name = 'løpegutt'
             },
             [2] = {
-                name = 'Shot Caller'
+                name = 'Nestleder'
             },
             [3] = {
                 name = 'Boss',
@@ -338,7 +338,7 @@ return {
             },
         },
     },
-        ['UNIT-KO2'] = {
+        ['unitk02'] = {
         label = 'UNIT-KO2',
         grades = {
             [0] = {
@@ -353,6 +353,67 @@ return {
             },
             [3] = {
                 name = 'Leder',
+                isboss = true
+            },
+        },
+    },
+
+            ['blackouts'] = {
+        label = 'Blackouts',
+        grades = {
+            [0] = {
+                name = 'Prospect'
+            },
+            [1] = {
+                name = 'Member'
+            },
+            [2] = {
+                name = 'Treasurer',
+            },
+            [3] = {
+                name = 'Secretary',
+            },
+            [4] = {
+                name = 'Roadcaptain',
+            },
+            [5] = {
+                name = 'Enforcer',
+            },
+            [6] = {
+                name = 'Sergeant',
+                isboss = true
+            },
+            [7] = {
+                name = 'Visepresident',
+                isboss = true
+            },
+            [8] = {
+                name = 'President',
+                isboss = true
+            },
+        },
+    },
+
+        ['tangen'] = {
+        label = 'Tangen',
+        grades = {
+            [0] = {
+                name = 'Medlem'
+            },
+            [1] = {
+                name = 'Shoter',
+            
+            },
+            [2] = {
+                name = 'Shot caller',
+            
+            },
+            [3] = {
+                name = 'Vise Gjeng leder',
+                isboss = true
+            },
+            [4] = {
+                name = 'Gjeng leder',
                 isboss = true
             },
         },

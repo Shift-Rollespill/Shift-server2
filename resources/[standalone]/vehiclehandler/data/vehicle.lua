@@ -3,13 +3,13 @@ units       = 'kmh',          -- km/t
 breaktire   = true,
 
 threshold = {
-    health = 30.0,            -- forskjell i kjøretøy-helse før hjul kan ryke
-    speed  = 55.0,            -- Δhastighet (km/t) før hjul kan ryke
-    heavy  = 120.0,           -- Δhastighet (km/t) for total disable
+    health = 50.0,            -- forskjell i kjøretøy-helse før hjul kan ryke
+    speed  = 75.0,            -- Δhastighet (km/t) før hjul kan ryke
+    heavy  = 150.0,           -- Δhastighet (km/t) for total disable
 },
 
 -- lavere = mindre skade
-globalmultiplier = 8.0,
+globalmultiplier = 4.0,
 
 classmultiplier = {
     [0]  = 1.05,  -- Compacts (lette, mindre crumple)

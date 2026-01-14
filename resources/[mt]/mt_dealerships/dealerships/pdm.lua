@@ -6,7 +6,7 @@ Config.dealerships.cardealer = { -- Dealership ID, NEEDS TO BE THE SAME AS THE J
     logo = 'https://i.ibb.co/nkBN3bs/logo.png', -- Dealership logo that'll show on UI
     job = 'cardealer', -- Dealership job or false to not player owned dealerships, NEEDS TO BE THE SAME AS THE ID!!!
     lockCatalogueJob = false, -- can be false for everyone to open the catalogue or a job if you want to lock it to some job
-    currency = 'cash', -- bank, cash or money to ESX (Also to QBCore you can choose other currency like crypto and etc)
+    currency = 'bank', -- bank, cash or money to ESX (Also to QBCore you can choose other currency like crypto and etc)
     useStock = true, -- When using job = false this will be ignored
     allowBuyCatalogue = true, -- If true players will be able to buy the vehicles on the catalogue
     allowChangeVehicle = true, -- If true players will be able to change the vehicles on the catalogue witout job
@@ -18,7 +18,7 @@ Config.dealerships.cardealer = { -- Dealership ID, NEEDS TO BE THE SAME AS THE J
     trailer = 'tr4', -- The trailer used on importation
     truckSpawn = vec4(-1066.37, -1393.34, 5.07, 76.79), -- Importation truck spawn coords
     buySpawn = vec4(-1029.67, -1397.35, 5.45, 164.49), -- Vehicle buy spawn coords
-    comissions = { buyPercentage = 50, sellComission = 10 }, -- The dealership commisions (buyPercentage is the percentage of vehicle price that the dealership will buy it and the sellComission is the comission that the employee will earn on selling vehicles to players)
+    comissions = { buyPercentage = 50, sellComission = 4 }, -- The dealership commisions (buyPercentage is the percentage of vehicle price that the dealership will buy it and the sellComission is the comission that the employee will earn on selling vehicles to players)
     blip = { enabled = true, coords = vec3(-1036.89, -1372.29, 5.57), sprite = 523, color = 3, scale = 0.6, display = 4 }, -- Dealership map blip
     dashboards = { -- Dealership dashboards to import vehicles and see transations and etc
 

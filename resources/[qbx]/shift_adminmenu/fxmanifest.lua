@@ -1,31 +1,41 @@
 shared_script '@WaveShield/resource/include.lua'
+shared_script '@WaveShield/resource/waveshield.js'
 
 fx_version 'cerulean'
-game 'gta5'
 
-description 'qbx_adminmenu'
-repository 'https://github.com/Qbox-project/qbx_adminmenu'
-version '0.1.0'
+game "gta5"
 
-ox_lib 'locale'
+author "Project Sloth & OK1ez"
+version '1.1.7'
+description 'Admin Menu'
+repository 'https://github.com/Project-Sloth/ps-adminmenu'
 
-shared_scripts {
-    '@ox_lib/init.lua',
-    '@qbx_core/modules/lib.lua',
+lua54 'yes'
+
+ui_page 'html/index.html'
+-- ui_page 'http://localhost:5173/' --for dev
+
+client_script {
+  'client/**',
 }
 
-server_scripts {
-    '@oxmysql/lib/MySQL.lua',
-    'server/*.lua',
+server_script {
+  "server/**",
+  "@oxmysql/lib/MySQL.lua",
 }
 
-client_scripts {
-    'client/*.lua',
+shared_script {
+  '@ox_lib/init.lua',
+  "shared/**",
 }
 
 files {
-    'locales/*.json',
+  'html/**',
+  'data/ped.lua',
+  'data/object.lua',
+  'data/locations.lua',
+
+  'locales/*.json',
 }
 
-lua54 'yes'
-use_experimental_fxv2_oal 'yes'
+ox_lib 'locale' -- v3.8.0 or above

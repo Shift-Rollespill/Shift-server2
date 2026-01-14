@@ -57,7 +57,7 @@ Config.EvidenceLockers = {
   },
   ["Kripos"] = {
     coords = vector3(848.26, -1313.62, 28.24),
-    groups = { "kripos" },
+    groups = { "police" },
     clearRank = 2,
     deleteRank = 4,
     stashWeight = 500000,

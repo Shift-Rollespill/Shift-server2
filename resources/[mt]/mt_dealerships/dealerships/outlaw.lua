@@ -6,7 +6,7 @@ Config.dealerships.outlaw = { -- Dealership ID, NEEDS TO BE THE SAME AS THE JOB!
     logo = '', -- Dealership logo that'll show on UI
     job = 'outlaw', -- Dealership job or false to not player owned dealerships, NEEDS TO BE THE SAME AS THE ID!!!
     lockCatalogueJob = false, -- can be false for everyone to open the catalogue or a job if you want to lock it to some job
-    currency = 'cash', -- bank, cash or money to ESX (Also to QBCore you can choose other currency like crypto and etc)
+    currency = 'bank', -- bank, cash or money to ESX (Also to QBCore you can choose other currency like crypto and etc)
     useStock = true, -- When using job = false this will be ignored
     allowBuyCatalogue = true, -- If true players will be able to buy the vehicles on the catalogue
     allowChangeVehicle = true, -- If true players will be able to change the vehicles on the catalogue witout job
@@ -18,7 +18,7 @@ Config.dealerships.outlaw = { -- Dealership ID, NEEDS TO BE THE SAME AS THE JOB!
     trailer = 'tr4', -- The trailer used on importation
     truckSpawn = vec4(-412.82, 6177.33, 31.48, 225.15), -- Importation truck spawn coords
     buySpawn = vec4(-412.82, 6177.33, 31.48, 225.15), -- Vehicle buy spawn coords
-    comissions = { buyPercentage = 50, sellComission = 10 }, -- The dealership commisions (buyPercentage is the percentage of vehicle price that the dealership will buy it and the sellComission is the comission that the employee will earn on selling vehicles to players)
+    comissions = { buyPercentage = 50, sellComission = 4 }, -- The dealership commisions (buyPercentage is the percentage of vehicle price that the dealership will buy it and the sellComission is the comission that the employee will earn on selling vehicles to players)
     blip = { enabled = true, coords = vec3(-422.18, 6155.34, 31.48), sprite = 494, color = 3, scale = 0.6, display = 4 }, -- Dealership map blip
     dashboards = { -- Dealership dashboards to import vehicles and see transations and etc
 
@@ -50,7 +50,6 @@ Config.dealerships.outlaw = { -- Dealership ID, NEEDS TO BE THE SAME AS THE JOB!
         { label = 'Sykkel', id = 'cycles' },
     },
     pickups = {
-        vec4(1201.35, -3187.03, 5.98, 175.35)
+        vec4(211.01, 2790.02, 45.17, 100.16)
     }
 }
-vec4(-1045.19, -1363.8, 5.3, 255.9)

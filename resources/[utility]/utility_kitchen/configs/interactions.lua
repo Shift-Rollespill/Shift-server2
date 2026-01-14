@@ -28,6 +28,12 @@ Config.Interactions = {
             icon = "fas fa-snowflake",
             distance = 2.0,
             items = {"frozen_fries"}
+        },
+        pour_falafels = {
+            label = Translate("pour_falafels") or "Pour falafels",
+            icon = "fas fa-snowflake",
+            distance = 2.0,
+            items = {"frozen_falafels"}
         }
     },
     table_fries = {
@@ -158,6 +164,11 @@ Config.Interactions = {
         put_down = {
             label = Translate("put_down_general") or "Put down",
             icon = "fas fa-hand",
+            distance = 2.0,
+        },
+        toggle_door = {
+            label = Translate("toggle_door") or "Toggle door",
+            icon = "fas fa-door-closed",
             distance = 2.0,
         },
 

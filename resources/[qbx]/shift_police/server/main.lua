@@ -402,18 +402,13 @@ RegisterNetEvent('police:server:RobPlayer', function(targetSrc)
     if isTargetTooFar(src, targetSrc) then return end
 
     local player = exports.qbx_core:GetPlayer(src)
-    if not player then return end
     local targetPlayer = exports.qbx_core:GetPlayer(targetSrc)
     if not player or not targetPlayer then return end
 
-    local money = targetPlayer.PlayerData.money.cash
-    if targetPlayer.Functions.RemoveMoney('cash', money, 'police-player-robbed') then
-        player.Functions.AddMoney('cash', money, 'police-player-robbed')
-    end
-
-    exports.qbx_core:Notify(targetPlayer.PlayerData.source, locale('info.cash_robbed', money), 'inform')
-    exports.qbx_core:Notify(player.PlayerData.source, locale('info.stolen_money', money), 'inform')
+    -- Åpner inventory til target for politiet
+    exports.ox_inventory:forceOpenInventory(src, 'player', targetSrc)
 end)
+
 
 RegisterNetEvent('police:server:Impound', function(plate, fullImpound, price, body, engine, fuel)
     local src = source

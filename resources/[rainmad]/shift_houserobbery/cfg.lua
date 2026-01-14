@@ -8,7 +8,7 @@ cfg.notification = 'ox_lib' -- 'ox_lib' | 'qb' | 'esx' | 'okokNotify' | 'ps-ui'
 cfg.textUI = 'ox_lib'       -- 'ox_lib' | 'esx' | 'qb' | 'okokTextUI' | 'jg-textui'
 cfg.inventory = 'ox_inventory'      -- 'auto' | 'ox_inventory' | 'qb-inventory' | 'qs-inventory' | 'ak47_inventory'
 cfg.dispatch = "ps-dispatch"        -- false | 'default_dispatch' | 'cd_dispatch' | 'qs-dispatch' | 'ps-dispatch' | 'rcore_dispatch' | 'sonoran_cad' | 'origen_police' | 'redutzu-mdt' | 'lb-tablet' | 'core_dispatch' | 'tk_dispatch' | 'l2s-dispatch'
-cfg.iconPath = 'https://cfx-nui-rm_houserobbery/assets/images/'
+cfg.iconPath = 'https://shift_houserobbery/assets/images/'
 
 cfg.keypadBrokenDispatchChance = 100 -- number -- Chance to send a dispatch alert when the keypad is broken by the welding machine
 cfg.residentCallDispatchChance = 50   -- number -- Chance to send a dispatch alert when a resident is alerted

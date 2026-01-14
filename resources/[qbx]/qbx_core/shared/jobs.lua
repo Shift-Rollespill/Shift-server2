@@ -651,6 +651,12 @@ return {
                 name = 'Erfaren mekaniker',
                 payment = 2800
             },
+            [3] = {
+                name = 'kokk',
+                isboss = true,
+                bankAuth = true,
+                payment = 2800
+            },
 			[4] = {
                 name = 'Daglig leder',
                 isboss = true,
@@ -819,7 +825,7 @@ return {
     },
 
         ['lawyer'] = {
-		label = 'Oslo Advokatene',
+		label = 'Bredesen Advokatbyrå',
 		defaultDuty = true,
 		offDutyPay = false,
 		grades = {
@@ -846,6 +852,12 @@ return {
                 isboss = true,
                 bankAuth = true,
                 payment = 2700
+            },
+            [5] = {
+                name = 'Eier',
+                isboss = true,
+                bankAuth = true,
+                payment = 2900
             },
         },
 	},

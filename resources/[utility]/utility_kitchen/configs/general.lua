@@ -15,7 +15,7 @@ Config.CustomTargetResource = "" -- if you have a custom target (ox_target and q
 
 Config.KitchenCreator = {
     command = "kitchen_creator",
-    enabled = false -- Enabling this will expose some internal functions that can enable exploits, disable when not needed
+    enabled = true -- Enabling this will expose some internal functions that can enable exploits, disable when not needed
 }
 
 -- Help us translate!
@@ -53,6 +53,21 @@ Config.Translations = {
 
     --["creator_confirm"] = "Confirm",
     --["creator_confirm_name"] = "Give it a name!",
+
+    ["kebab_take_spit"] = "Take doner spit",
+    ["kebab_store_spit"] = "Store doner spit",
+
+    ["kebab_finish"] = "Press ~INPUT_PICKUP~ to finish the doner kebab",
+
+    ["add_mais"] = "Add mais",
+    ["add_yogurt"] = "Add yogurt",
+    ["add_hotsauce"] = "Add hot sauce",
+    ["add_doner_kebab"] = "Add doner kebab",
+    ["toggle_door"] = "Toggle door",
+
+    ["kebab_grill_bread_pita"] = "Start cooking pita",
+    ["kebab_grill_bread_wrap"] = "Start cooking wrap",
+    ["kebab_cut_spit"] = "Shave doner",
 }
 
 -- Used only if Config.RequireItems = true

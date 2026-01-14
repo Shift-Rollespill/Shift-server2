@@ -1,5 +1,3 @@
-shared_script '@WaveShield/resource/include.lua'
-
 game "gta5"
 fx_version "cerulean"
 lua54 "yes"
@@ -68,7 +66,8 @@ leap_ignore {
     "configs/kitchens.lua",
     "configs/config_functions.lua",
     "configs/expansions/*.lua",
-    "[items]/**.lua"
+    "[items]/**.lua",
+    "[compatibility]/**.*",
 }
 
 file 'stream/**.ytyp'

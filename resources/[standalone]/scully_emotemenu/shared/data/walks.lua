@@ -254,11 +254,11 @@ return {
         Command = 'flee3',
         Walk = 'move_m@flee@a',
     },
-    {
-        Label = 'Flee 4',
-        Command = 'flee4',
-        Walk = 'move_m@flee@b',
-    },
+    -- {
+    --     Label = 'Flee 4',
+    --     Command = 'flee4',
+    --     Walk = 'move_m@flee@b',
+    -- },
     {
         Label = 'Flee 5',
         Command = 'flee5',

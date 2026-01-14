@@ -33,6 +33,8 @@ return {
 			{ name = 'ejunk', price = 35 },
 			
 			{ name = 'wallet', price = 150 },
+			{ name = 'weed_papers', price = 150 },
+
 			-- { name = 'vape', price = 299 },
 			-- { name = 'cig_69brand', price = 145 },
 			-- { name = 'cig_redwood', price = 145 },
@@ -463,6 +465,24 @@ DigitalDen = {
 		}, targets = {
 			{ --[[ped = 'u_m_y_guido_01',]] loc = vec3(-1190.96, -897.36, 13.8), length = 0.5, width = 3.0, heading = 206.28, minZ = 30.5, maxZ = 32.0, distance = 6 },
 			{ --[[ped = 'u_m_y_guido_01',]] loc = vec3(-1191.21, -905.27, 12.94), length = 0.5, width = 3.0, heading = 206.28, minZ = 30.5, maxZ = 32.0, distance = 6 },
+		}
+	},
+
+		pizzathisbrus = {
+		name = 'Brus Automat',
+		groups = {
+			['pizathis'] = 0
+		},
+		   inventory = {
+			{ name = 'ecolalight', price = 0},
+			{ name = 'ecola', price = 0},
+			{ name = 'sprunklight', price = 0},
+			{ name = 'coffee', price = 0},
+			{ name = 'water', price = 0},
+		}, locations = {
+			vec3(-1517.39, -907.74, 10.18),
+		}, targets = {
+			{ --[[ped = 'u_m_y_guido_01',]] loc = vec3(-1517.39, -907.74, 10.18), length = 0.8, width = 0.8, heading = 224.06, minZ = 6.98, maxZ = 10.98, distance = 2 },
 		}
 	},
 

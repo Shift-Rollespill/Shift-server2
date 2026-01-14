@@ -6,7 +6,7 @@ Config.dealerships.cardealer2 = { -- Dealership ID, NEEDS TO BE THE SAME AS THE 
     logo = '', -- Dealership logo that'll show on UI
     job = "cardealer2", -- Dealership job or false to not player owned dealerships, NEEDS TO BE THE SAME AS THE ID!!!
     lockCatalogueJob = false, -- can be false for everyone to open the catalogue or a job if you want to lock it to some job
-    currency = 'cash', -- bank, cash or money to ESX (Also to QBCore you can choose other currency like crypto and etc)
+    currency = 'bank', -- bank, cash or money to ESX (Also to QBCore you can choose other currency like crypto and etc)
     useStock = true, -- When using job = false this will be ignored
     allowBuyCatalogue = true, -- If true players will be able to buy the vehicles on the catalogue
     allowChangeVehicle = true, -- If true players will be able to change the vehicles on the catalogue witout job
@@ -18,7 +18,7 @@ Config.dealerships.cardealer2 = { -- Dealership ID, NEEDS TO BE THE SAME AS THE 
     trailer = 'tr4', -- The trailer used on importation
     truckSpawn = vec4(-757.8, -235.76, 36.75, 209.24), -- Importation truck spawn coords
     buySpawn = vec4(-773.14, -234.16, 36.7, 203.69), -- Vehicle buy spawn coords
-    comissions = { buyPercentage = 50, sellComission = 10 }, -- The dealership commisions (buyPercentage is the percentage of vehicle price that the dealership will buy it and the sellComission is the comission that the employee will earn on selling vehicles to players)
+    comissions = { buyPercentage = 50, sellComission = 4 }, -- The dealership commisions (buyPercentage is the percentage of vehicle price that the dealership will buy it and the sellComission is the comission that the employee will earn on selling vehicles to players)
     blip = { enabled = true, coords = vec3(-799.0, -221.26, 37.25), sprite = 523, color = 70, scale = 0.6, display = 4 }, -- Dealership map blip
     dashboards = { -- Dealership dashboards to import vehicles and see transations and etc
         { coords = vec3(-804.67, -206.24, 37.05), radius = 0.2, includeBossMenu = true },
@@ -60,6 +60,6 @@ Config.dealerships.cardealer2 = { -- Dealership ID, NEEDS TO BE THE SAME AS THE 
 
     },
     pickups = {
-        vec4(1201.35, -3187.03, 5.98, 175.35)
+        vec4(1202.95, -3232.89, 5.5, 357.38)
     }
 }

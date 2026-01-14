@@ -24441,7 +24441,7 @@ align-items: center;
 		background-color: rgba(0, 0, 0, 0.3);
 	}
 
-	.tgg-setup-webhook-text {
+	.tgg-setup--text {
 		font-size: calc(0.95rem * ${({$resizeBy:e})=>e});
 		opacity: 0.9;
 		text-align: center;

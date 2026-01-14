@@ -201,6 +201,82 @@ return {
 	weight = 500000,
 	groups = {['taco'] = 0}
 },
+--blackout mc
+{
+	coords = vec3(264.32, 3037.45, 43.15),
+	target = {
+		loc = vec3(264.32, 3037.45, 43.15),
+		length = 0.8,
+		width = 0.8,
+		heading = 123.4,
+  minZ = 25.32,
+  maxZ = 29.32,
+		label = 'Safe'
+	},
+	name = 'Safe2',
+	label = 'Safe',
+	owner = false,
+	slots = 50,
+	weight = 500000,
+	groups = {['blackouts'] = 0},
+},
+{
+	coords = vec3(275.7, 2985.26, 46.37),
+	target = {
+		loc = vec3(275.7, 2985.26, 46.37),
+		length = 0.8,
+		width = 0.8,
+		heading = 123.4,
+  minZ = 25.32,
+  maxZ = 29.32,
+		label = 'Safe sjef'
+	},
+	name = 'Safe_sjef',
+	label = 'Safe sjef',
+	owner = false,
+	slots = 100,
+	weight = 5000000,
+	groups = {['blackouts'] = 6},
+},
+
+
+--JOKERS
+{
+	coords = vec3(-256.84, 6152.37, 35.71),
+	target = {
+		loc = vec3(-256.84, 6152.37, 35.71),
+		length = 0.8,
+		width = 0.8,
+		heading = 123.4,
+  minZ = 25.32,
+  maxZ = 29.32,
+		label = 'Safe'
+	},
+	name = 'Safe2',
+	label = 'Safe',
+	owner = false,
+	slots = 50,
+	weight = 500000,
+	groups = {['jokers'] = 2},
+},
+{
+	coords = vec3(-263.88, 6141.84, 35.71),
+	target = {
+		loc = vec3(-263.88, 6141.84, 35.71),
+		length = 0.8,
+		width = 0.8,
+		heading = 123.4,
+  minZ = 25.32,
+  maxZ = 29.32,
+		label = 'Safe'
+	},
+	name = 'safe',
+	label = 'Safe',
+	owner = false,
+	slots = 50,
+	weight = 5000,
+	groups = {['jokers'] = 6},
+},
 
 -- Vanilla Unicorn
 {
@@ -380,5 +456,63 @@ return {
 	weight = 10000000,
 	groups = {['raceauto'] = 0}
 },
+ -- Tangen
+{
+	coords = vec3(-1790.7, 445.59, 132.37),
+	target = {
+		loc = vec3(-1790.7, 445.59, 132.37),
+		length = 0.4,
+		width = 1.6,
+		heading = 173.94,
+  minZ = 131.37,
+  maxZ = 133.57,
+		label = 'Stash'
+	},
+	name = 'tangen',
+	label = 'Tangen - Stash',
+	owner = false,
+	slots = 100,
+	weight = 10000000,
+	groups = {['tangen'] = 4}
+},
 
+-- Unit k02
+{
+	coords = vec3(-1562.09, 7.66, 58.86),
+	target = {
+		loc = vec3(-1562.09, 7.66, 58.86),
+		length = 2.6,
+		width = 0.6,
+		heading = 350,
+  minZ = 56.26,
+  maxZ = 60.26,
+		label = 'Stash'
+	},
+	name = 'unitk02',
+	label = 'Stash Ledere - Unit k02',
+	owner = false,
+	slots = 100,
+	weight = 10000000,
+	groups = {['unitk02'] = 0}
+
+},
+{
+	coords = vec3(-1567.93, 19.23, 64.44),
+	target = {
+		loc = vec3(-1567.93, 19.23, 64.44),
+		length = 0.6,
+		width = 3.0,
+		heading = 261,
+  minZ = 62.04,
+  maxZ = 66.04,
+		label = 'Stash'
+	},
+	name = 'unitk02',
+	label = 'Stash - Unit k02',
+	owner = false,
+	slots = 100,
+	weight = 10000000,
+	groups = {['unitk02'] = 0}
+
+}
 }

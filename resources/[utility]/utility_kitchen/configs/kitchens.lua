@@ -375,25 +375,25 @@ Config.Kitchens = {
             -- OR
             -- 
             -- "mechanic", -- job_name
-            "burgershot"
+             "burgershot"
         },
         required = {
             resource = "cfx-gabz-burgershot"
         },
         exec = function()
-            -- CreateBurgerTable(vec3(-1189.199, -904.8527, 13.1093311), vec3(0.0, 0.0, -55.0), {
-            --     tableHidden = true,
-            --     containers = {
-            --         [1] = "mxc_kitchen_prop_burger_littlecontainer_salad",
-            --         [2] = "mxc_kitchen_prop_burger_littlecontainer_bacon",
-            --         [3] = "mxc_kitchen_prop_burger_littlecontainer_tomatoes",
-            --         [4] = "mxc_kitchen_prop_burger_littlecontainer_cheddar",
-            --         [5] = "mxc_kitchen_prop_burger_littlecontainer_pickles",
-            --         [6] = "mxc_kitchen_prop_burger_littlecontainer_onions",
-            --         [7] = "prop_food_ketchup",
-            --         [8] = "prop_food_mustard",
-            --     }
-            -- })
+            CreateBurgerTable(vec3(-1189.199, -904.8527, 13.1093311), vec3(0.0, 0.0, -55.0), {
+                tableHidden = true,
+                containers = {
+                    [1] = "mxc_kitchen_prop_burger_littlecontainer_salad",
+                    [2] = "mxc_kitchen_prop_burger_littlecontainer_bacon",
+                    [3] = "mxc_kitchen_prop_burger_littlecontainer_tomatoes",
+                    [4] = "mxc_kitchen_prop_burger_littlecontainer_cheddar",
+                    [5] = "mxc_kitchen_prop_burger_littlecontainer_pickles",
+                    [6] = "mxc_kitchen_prop_burger_littlecontainer_onions",
+                    [7] = "prop_food_ketchup",
+                    [8] = "prop_food_mustard",
+                }
+            })
             CreateBurgerTable(vec3(-1187.76392, -903.8479, 13.1093311), vec3(0.0, 0.0, -55.0), {
                 tableHidden = true,
                 containers = {
@@ -420,6 +420,7 @@ Config.Kitchens = {
             })
 
             CreateMeatContainer(vec3(-1188.24976, -900.8084, 13.7320385), vec3(0.0, 0.0, 140.0))
+            CreateMeatContainer(vec3(-1188.34839, -904.2641, 13.736), vec3(0.0, 0.0, 140.0))
             CreateSpatula(vec3(-1187.6876, -901.0304, 13.6899), vec3(0.0, 0.0, 40.0))
             CreateSpatula(vec3(-1185.7413, -902.7070, 14.44), vec3(90.0, 0.0, 160.0))
 
@@ -721,93 +722,7 @@ Config.Kitchens = {
         },
         
         exec = function()
-            -- CreateEntityHider(vec3(2534.211, 2583.347, 38.405), vec3(0,0,0), {model = "as_rex_foodprop_tray_04"})
-            -- CreateEntityHider(vec3(2533.795, 2583.694, 38.405), vec3(0,0,0), {model = "as_rex_foodprop_tray_03"})
-            -- CreateEntityHider(vec3(2533.229, 2583.395, 38.405), vec3(0,0,0), {model = "as_rex_foodprop_tray_01"})
-            -- CreateEntityHider(vec3(2532.973, 2583.792, 38.482), vec3(0,0,0), {model = "as_rex_foodprop_bag_01"})
-            -- CreateEntityHider(vec3(2532.789, 2583.85, 38.405), vec3(0,0,0), {model = "prop_food_mustard"})
-            -- CreateEntityHider(vec3(2532.763, 2583.731, 38.405), vec3(0,0,0), {model = "prop_food_mustard"})
-            -- CreateEntityHider(vec3(2532.763, 2583.731, 38.405), vec3(0,0,0), {model = "prop_food_mustard"})
-            -- CreateEntityHider(vec3(2532.656, 2583.731, 38.405), vec3(0,0,0), {model = "prop_food_ketchup"})
-            -- CreateEntityHider(vec3(2532.507, 2583.74, 38.403), vec3(0,0,0), {model = "prop_food_napkin_01"})
-            -- CreateEntityHider(vec3(2532.485, 2584.039, 38.995), vec3(0,0,0), {model = "as_rex_foodprop_tray_02"})
-            -- CreateEntityHider(vec3(2532.793, 2584.039, 39.404), vec3(0,0,0), {model = "as_rex_foodprop_tray_05"})
-            -- CreateEntityHider(vec3(2533.273, 2584.039, 38.995), vec3(0,0,0), {model = "as_rex_foodprop_tray_01"})
-            -- CreateEntityHider(vec3(2531.169, 2583.422, 37.986), vec3(0,0,0), {model = "as_rex_foodprop_tray_01"})
-            -- CreateEntityHider(vec3(2531.107, 2583.72, 38.404), vec3(0,0,0), {model = "as_rex_foodprop_cups02"})
-            -- CreateEntityHider(vec3(2530.846, 2583.814, 38.404), vec3(0,0,0), {model = "as_rex_foodprop_cups01"})
-            -- CreateEntityHider(vec3(2531.425, 2583.815, 38.511), vec3(0,0,0), {model = "as_rex_foodprop_ice_cream_orang_otan"})
-            -- CreateEntityHider(vec3(2531.514, 2583.834, 38.477), vec3(0,0,0), {model = "as_rex_foodprop_ice_cream_meteorite"})
-            -- CreateEntityHider(vec3(2531.61, 2583.835, 38.477), vec3(0,0,0), {model = "as_rex_foodprop_ice_cream_meteorite"})
-            -- CreateEntityHider(vec3(2533.387, 2583.532, 37.986), vec3(0,0,0), {model = "v_ind_meatboxsml"})
-            -- CreateEntityHider(vec3(2533.144, 2583.532, 37.644), vec3(0,0,0), {model = "v_ind_meatboxsml_02"})
-            -- CreateEntityHider(vec3(2534.592, 2583.543, 38.482), vec3(0,0,0), {model = "as_rex_foodprop_noodle_02"})
-            -- CreateEntityHider(vec3(2534.884, 2583.654, 38.401), vec3(0,0,0), {model = "bkr_prop_coke_scale_01"})
-            -- CreateEntityHider(vec3(2534.664, 2583.364, 38.482), vec3(0,0,0), {model = "as_rex_foodprop_noodle_01"})
-            -- CreateEntityHider(vec3(2535.015, 2583.36, 38.401), vec3(0,0,0), {model = "prop_food_sugarjar"})
-            -- CreateEntityHider(vec3(2532.867, 2583.337, 38.06), vec3(0,0,0), {model = "as_rex_foodprop_bag_01"})
-            -- CreateEntityHider(vec3(2532.855, 2583.526, 38.06), vec3(0,0,0), {model = "as_rex_foodprop_bag_01"})
-            -- CreateEntityHider(vec3(2534.914, 2585.582, 39.215), vec3(0,0,0), {model = "as_rex_diner_kitchen_counter_02"})
-            -- CreateEntityHider(vec3(2535.154, 2581.048, 37.691), vec3(0,0,0), {model = "prop_bread_rack_01"})
-            -- CreateEntityHider(vec3(2536.787, 2581.028, 39.886), vec3(0,0,0), {model = "as_rex_diner_kitchen_pot_rack"})
-            -- CreateEntityHider(vec3(2536.655, 2580.645, 39.087), vec3(0,0,0), {model = "v_ret_247_eggs"})
-            -- CreateEntityHider(vec3(2536.26, 2580.898, 38.444), vec3(0,0,0), {model = "v_ind_cftrayfillets"})
-            -- CreateEntityHider(vec3(2536.939, 2581.022, 38.507), vec3(0,0,0), {model = "v_res_fa_grater"})
-            -- CreateEntityHider(vec3(2537.387, 2580.764, 38.406), vec3(0,0,0), {model = "v_res_mchopboard"})
-            -- CreateEntityHider(vec3(2537.685, 2580.819, 38.407), vec3(0,0,0), {model = "prop_knife_stand"})
-            -- CreateEntityHider(vec3(2537.841, 2581.098, 38.467), vec3(0,0,0), {model = "v_ind_cfwrap"})
-            -- CreateEntityHider(vec3(2536.838, 2581.055, 37.96), vec3(0,0,0), {model = "as_rex_diner_kitchen_table"})
-            -- CreateEntityHider(vec3(2538.151, 2581.098, 39.004), vec3(0,0,0), {model = "prop_utensil"})
-            -- CreateEntityHider(vec3(2537.823, 2581.055, 38.077), vec3(0,0,0), {model = "v_ret_247_tomsoup1"})
-            -- CreateEntityHider(vec3(2537.823, 2580.7, 38.077), vec3(0,0,0), {model = "v_ret_247_tomsoup1"})
-            -- CreateEntityHider(vec3(2537.472, 2580.662, 38.077), vec3(0,0,0), {model = "v_ret_247_vegsoup1"})
-            -- CreateEntityHider(vec3(2537.135, 2580.662, 38.077), vec3(0,0,0), {model = "v_ret_247_mustard"})
-            -- CreateEntityHider(vec3(2536.818, 2580.662, 38.077), vec3(0,0,0), {model = "v_ret_247_choptom"})
-            -- CreateEntityHider(vec3(2535.801, 2580.671, 38.407), vec3(0,0,0), {model = "prop_cleaver"})
-            -- CreateEntityHider(vec3(2536.11, 2581.263, 37.644), vec3(0,0,0), {model = "v_ind_meatboxsml_02"})
-            -- CreateEntityHider(vec3(2537.665, 2581.109, 37.644), vec3(0,0,0), {model = "v_ind_meatboxsml"})
-            -- CreateEntityHider(vec3(2537.472, 2580.985, 38.077), vec3(0,0,0), {model = "v_ret_247_vegsoup1"})
-            -- CreateEntityHider(vec3(2536.838, 2581.055, 37.96), vec3(0,0,0), {model = "as_rex_diner_kitchen_table"})
             CreateEntityHider(vec3(2537.597, 2583.532, 37.496), vec3(0,0,0), {model = "prop_ff_counter_01"})
-            -- CreateEntityHider(vec3(2537.547, 2583.798, 38.482), vec3(0,0,0), {model = "as_rex_foodprop_noodle_02"})
-            -- CreateEntityHider(vec3(2537.647, 2583.482, 38.482), vec3(0,0,0), {model = "as_rex_foodprop_noodle_02"})
-            -- CreateEntityHider(vec3(2537.506, 2583.549, 38.482), vec3(0,0,0), {model = "as_rex_foodprop_noodle_01"})
-            -- CreateEntityHider(vec3(2537.538, 2583.359, 38.482), vec3(0,0,0), {model = "as_rex_foodprop_noodle_02"})
-            -- CreateEntityHider(vec3(2537.093, 2583.62, 38.419), vec3(0,0,0), {model = "prop_microwave_1"})
-            -- CreateEntityHider(vec3(2537.094, 2583.631, 38.75), vec3(0,0,0), {model = "prop_microwave_1"})
-            -- CreateEntityHider(vec3(2537.007, 2583.593, 39.194), vec3(0,0,0), {model = "v_ret_247_noodle2"})
-            -- CreateEntityHider(vec3(2540.706, 2582.085, 38.444), vec3(0,0,0), {model = "prop_turkey_leg_01"})
-            -- CreateEntityHider(vec3(2540.767, 2582.186, 38.443), vec3(0,0,0), {model = "prop_turkey_leg_01"})
-            -- CreateEntityHider(vec3(2540.738, 2582.271, 38.443), vec3(0,0,0), {model = "prop_turkey_leg_01"})
-            -- CreateEntityHider(vec3(2541.036, 2581.855, 38.418), vec3(0,0,0), {model = "prop_cs_burger_01"})
-            -- CreateEntityHider(vec3(2541.055, 2581.693, 38.418), vec3(0,0,0), {model = "prop_cs_burger_01"})
-            -- CreateEntityHider(vec3(2541.223, 2581.672, 38.418), vec3(0,0,0), {model = "prop_cs_burger_01"})
-            -- CreateEntityHider(vec3(2541.218, 2581.872, 38.417), vec3(0,0,0), {model = "prop_cs_burger_01"})
-            -- CreateEntityHider(vec3(2541.057, 2581.291, 38.44), vec3(0,0,0), {model = "v_res_fa_bread03"})
-            -- CreateEntityHider(vec3(2541.033, 2581.137, 38.44), vec3(0,0,0), {model = "v_res_fa_bread03"})
-            -- CreateEntityHider(vec3(2541.245, 2581.124, 38.44), vec3(0,0,0), {model = "v_res_fa_bread03"})
-            -- CreateEntityHider(vec3(2541.225, 2581.291, 38.44), vec3(0,0,0), {model = "v_res_fa_bread03"})
-            -- CreateEntityHider(vec3(2540.724, 2579.762, 38.448), vec3(0,0,0), {model = "v_ret_fh_fry02"})
-            -- CreateEntityHider(vec3(2540.998, 2579.396, 38.418), vec3(0,0,0), {model = "prop_copper_pan"})
-            -- CreateEntityHider(vec3(2541.035, 2578.613, 38.508), vec3(0,0,0), {model = "prop_wok"})
-            -- CreateEntityHider(vec3(2539.809, 2578.783, 37.497), vec3(0,0,0), {model = "prop_bin_10b"})
-            -- CreateEntityHider(vec3(2537.262, 2579.167, 38.448), vec3(0,0,0), {model = "as_rex_foodprop_tray_03"})
-            -- CreateEntityHider(vec3(2537.471, 2578.507, 38.526), vec3(0,0,0), {model = "as_rex_foodprop_bag_02"})
-            -- CreateEntityHider(vec3(2537.599, 2578.689, 38.575), vec3(0,0,0), {model = "as_rex_foodprop_soda_02"})
-            -- CreateEntityHider(vec3(2533.858, 2579.051, 38.455), vec3(0,0,0), {model = "as_rex_foodprop_tray_01"})
-            -- CreateEntityHider(vec3(2533.035, 2579.0, 38.407), vec3(0,0,0), {model = "as_rex_foodprop_tray_01"})
-            -- CreateEntityHider(vec3(2533.0, 2578.983, 38.402), vec3(0,0,0), {model = "prop_plate_01"})
-            -- CreateEntityHider(vec3(2532.385, 2578.674, 38.47), vec3(0,0,0), {model = "as_rex_foodprop_tray_01"})
-            -- CreateEntityHider(vec3(2532.385, 2578.674, 38.486), vec3(0,0,0), {model = "as_rex_foodprop_tray_01"})
-            -- CreateEntityHider(vec3(2532.385, 2578.674, 38.503), vec3(0,0,0), {model = "as_rex_foodprop_tray_01"})
-            -- CreateEntityHider(vec3(2531.866, 2578.633, 38.445), vec3(0,0,0), {model = "prop_plate_01"})
-            -- CreateEntityHider(vec3(2537.085, 2580.645, 39.164), vec3(0,0,0), {model = "v_ret_247_flour"})
-            -- CreateEntityHider(vec3(2537.11, 2580.891, 39.103), vec3(0,0,0), {model = "v_ret_247_flour"})
-            -- CreateEntityHider(vec3(2536.891, 2580.75, 39.116), vec3(0,0,0), {model = "v_ret_247_swtcorn2"})
-            -- -- CreateEntityHider(vec3(2534.914, 2585.582, 39.215), vec3(0,0,0), {model = "as_rex_diner_kitchen_counter_02"})
-            -- CreateEntityHider(vec3(2537.064, 2583.822, 37.58), vec3(0,0,0), {model = "v_ret_247_noodle1"})
-            -- CreateEntityHider(vec3(2540.723, 2579.754, 38.454), vec3(0,0,0), {model = "prop_cs_steak"})
-            -- CreateEntityHider(vec3(2540.82, 2581.277, 38.44), vec3(0,0,0), {model = "as_rex_foodprop_steak"})
             CreateEntityHider(vec3(2537.841, 2581.098, 38.467), vec3(0,0,0), {model = "v_ind_cfwrap"})
             CreateEntityHider(vec3(2536.838, 2581.055, 37.96), vec3(0,0,0), {model = "as_rex_diner_kitchen_table"})
             CreateEntityHider(vec3(2538.151, 2581.098, 39.004), vec3(0,0,0), {model = "prop_utensil"})
@@ -874,7 +789,6 @@ Config.Kitchens = {
             CreateEntityHider(vec3(2540.723, 2579.754, 38.454), vec3(0,0,0), {model = "prop_cs_steak"})
             CreateEntityHider(vec3(2537.05, 2583.513, 38.567), vec3(0,0,0), {model = "v_ret_247_noodle1"})
             CreateBin(vec3(2539.808, 2578.766, 37.495), vec3(0.0, 0.0, 12.172), {tableHidden = false})
-            CreateBurgerTable(vec3(2537.048, 2578.988, 37.88), vec3(0.0, 0.0, -89.979), {tableHidden = true})
             CreateSpatula(vec3(2534.661, 2579.198, 38.456), vec3(0.0, 0.0, -30.68), {tableHidden = false})
             CreateMeatContainer(vec3(2532.409, 2579.033, 38.497), vec3(0.0, 0.0, -35.682), {tableHidden = false})
             CreateGriddle(vec3(2536.74, 2581.71, 38.079), vec3(0.0, 0.0, -89.39), {tableHidden = false})
@@ -885,6 +799,7 @@ Config.Kitchens = {
             CreateFryer(vec3(2537.184, 2583.462, 38.283), vec3(0.0, 0.0, -90.25), {tableHidden = false})
             CreateFryer(vec3(2538.017, 2583.463, 38.283), vec3(0.0, 0.0, -89.632), {tableHidden = false})
             CreateGriddle(vec3(2540.678, 2581.627, 38.063), vec3(0.0, 0.0, -0.061), {tableHidden = true})
+            CreateBurgerTable(vec3(2535.885, 2578.993, 37.878), vec3(0.0, 0.0, -90.974), {tableHidden = true})
         end
     },
 }

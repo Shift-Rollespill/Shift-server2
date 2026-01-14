@@ -6,7 +6,7 @@ return {
     close = true,
     description = "Et enkelt smørbrød for en enkel dag",
     client = {
-        status = { hunger = 200000 },
+        status = { hunger = 120000 },
         anim = { dict = 'mp_player_inteat@burger', clip = 'mp_player_int_eat_burger_fp' },
         prop = { model = 'prop_sandwich_01', 
         pos = vec3(0.05, -0.02, -0.03), rot = vec3(150.0, 340.0, 170.0) },
@@ -67,7 +67,7 @@ return {
     close = true,
     description = "Ikke laget med ekte hunder eller kjøtt",
     client = {
-        status = { hunger = 330000 },
+        status = { hunger = 160000 },
         anim = { dict = 'mp_player_inteat@burger', clip = 'mp_player_int_eat_burger_fp' },
         prop = { model = 'prop_cs_hotdog_01',
         pos = vec3(0.06, -0.01, -0.03), rot = vec3(60.0, -90.0, 0.0) },
@@ -113,7 +113,7 @@ return {
     close = true,
     description = "Hvem la ost på min pepperoni?",
     client = {
-        status = { hunger = 330000 },
+        status = { hunger = 170000 },
         anim = { dict = 'mp_player_inteat@burger', clip = 'mp_player_int_eat_burger_fp' },
         prop = { model = 'knjgh_pizzaslice5',
         pos = vec3(0.0500, -0.0300, -0.0700),
@@ -130,7 +130,7 @@ return {
     close = true,
     description = "Er det nok ost? Nei",
     client = {
-        status = { hunger = 330000 },
+        status = { hunger = 170000 },
         anim = { dict = 'mp_player_inteat@burger', clip = 'mp_player_int_eat_burger_fp' },
         prop = { model = 'knjgh_pizzaslice4',
         pos = vec3(0.0500, -0.0300, -0.0700),
@@ -147,7 +147,7 @@ return {
     close = true,
     description = "Sopp på pizzaen? Hvem kom på dette?",
     client = {
-        status = { hunger = 330000 },
+        status = { hunger = 170000 },
         anim = { dict = 'mp_player_inteat@burger', clip = 'mp_player_int_eat_burger_fp' },
         prop = { model = 'knjgh_pizzaslice3',
         pos = vec3(0.0500, -0.0300, -0.0700),
@@ -164,7 +164,7 @@ return {
     close = true,
     description = "Jeg vet, jeg trodde også det var alkoholpizza",
     client = {
-        status = { hunger = 330000 },
+        status = { hunger = 170000 },
         anim = { dict = 'mp_player_inteat@burger', clip = 'mp_player_int_eat_burger_fp' },
         prop = { model = 'knjgh_pizzaslice2',
         pos = vec3(0.0500, -0.0300, -0.0700),
@@ -181,7 +181,7 @@ return {
     close = true,
     description = "Når én type kjøtt ikke er nok, og tre er for mye",
     client = {
-        status = { hunger = 330000 },
+        status = { hunger = 170000 },
         anim = { dict = 'mp_player_inteat@burger', clip = 'mp_player_int_eat_burger_fp' },
         prop = { model = 'knjgh_pizzaslice1',
         pos = vec3(0.0500, -0.0300, -0.0700),
@@ -235,7 +235,7 @@ return {
     close = true,
     description = "Godteri som får tunga di til å gå brrrr",
     client = {
-        status = { hunger = 100000 },
+        status = { hunger = 90000 },
         anim = { dict = 'mp_player_intdrink', clip = 'loop_bottle' },
         prop = { model = 'prop_candy_pqs', 
         pos = vec3(0.0, 0.02, 0.05), rot = vec3(90.0, 0.0, -45.0) },
@@ -282,7 +282,7 @@ return {
     close = true,
     description = "Mmmmm, referanse",
     client = {
-        status = { hunger = 150000 },
+        status = { hunger = 110000 },
         anim = { dict = 'mp_player_inteat@burger', clip = 'mp_player_int_eat_burger_fp' },
         prop = { model = 'bzzz_foodpack_donut002', 
         bone = 18905,
@@ -299,7 +299,7 @@ return {
     close = true,
     description = "Mmmmm, referanse",
     client = {
-        status = { hunger = 150000 },
+        status = { hunger = 120000 },
         anim = { dict = 'mp_player_inteat@burger', clip = 'mp_player_int_eat_burger_fp' },
         prop = { model = 'bzzz_foodpack_donut001', 
         bone = 18905,
@@ -527,7 +527,7 @@ return {
     close = true,
     description = "Hva er egentlig en mocha?",
     client = {
-        status = { thirst = 280000 },
+        status = { thirst = 180000 },
         anim = { dict = 'mp_player_intdrink', clip = 'loop_bottle' },
         prop = { model = 'ng_proc_coffee_01a', 
         pos = vec3(0.008, 0.0, -0.05), rot = vec3(0.0, 0.0, -40.0) },
@@ -542,7 +542,7 @@ return {
     close = true,
     description = "Dette kan kanskje vekke deg litt",
     client = {
-        status = { thirst = 280000 },
+        status = { thirst = 170000 },
         anim = { dict = 'mp_player_intdrink', clip = 'loop_bottle' },
         prop = { model = 'ng_proc_coffee_01a', 
         pos = vec3(0.008, 0.0, -0.05), rot = vec3(0.0, 0.0, -40.0) },
@@ -557,7 +557,7 @@ return {
     close = true,
     description = "Amerikansk kaffe, med en o",
     client = {
-        status = { thirst = 280000 },
+        status = { thirst = 180000 },
         anim = { dict = 'mp_player_intdrink', clip = 'loop_bottle' },
         prop = { model = 'ng_proc_coffee_01a', 
         pos = vec3(0.008, 0.0, -0.05), rot = vec3(0.0, 0.0, -40.0) },
@@ -2033,7 +2033,7 @@ return {
     weight = 1000,
 },
 
-['jerry_can'] = {
+['jerrycan'] = {
     label = 'Bensinkanne',
     weight = 3000,
 },
@@ -3357,14 +3357,11 @@ return {
 -- kq scripts
 
 ["kq_outfitbag"] = {
-    label = "Klessbag",
+    label = "Bag",
     weight = 4,
     stack = true,
     close = true,
     consume = 0,
-    server = {
-        export = 'kq_outfitbag2.UseBag',
-    },
 },
 ["kq_tow_rope"] = {
     label = "Tau",
@@ -3388,11 +3385,6 @@ return {
     },
 },
 
-["receipt"] = {
-    label = "Kvittering",
-    weight = 4000,
-    stack = true,
-},
 
 -- shift_CATCAFE
 ["bmochi"] = { label = "Blå Mochi", weight = 200, stack = true, close = true, description = "",
@@ -5127,6 +5119,8 @@ return {
                 { item = 'brakepad_replacement', count = 10 },
                 { item = 'suspension_parts', count = 10 },
                 { item = 'clutch_replacement', count = 10 },
+                { item = 'tyre_replacement', count = 10 },
+                { item = 'ceramic_brakes', count = 10 },
 
                 { item = 'cleaning_kit', count = 10 },
                 { item = 'repair_kit', count = 10 },

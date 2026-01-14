@@ -345,6 +345,8 @@ Config.PenalCode = {
         [15] = {title = '§ 8. Brukstyveri av utrykningskjøretøy', class = 'Grovt lovbrudd', id = '§ 8.', months = 40, fine = 35000, color = 'red', description = 'For brukstyveri av utrykningskjøretøy straffes den med bot og fengsel som uten å ha rett til det tar et utrykningskjøretøy og bruker eller forføyer over den.</br></br>Med utrykkningskjøretøy menes kjøretøy som blir drevet frem med motor og tilhører ambulanse, brannvesen, forsvaret eller politi.'},
         [16] = {title = '§ 9 a. Skatteundragelse', class = 'Lovbrudd', id = '§ 9 a.', months = 48, fine = 75000, color = 'orange', description = 'For skatteunndragelse straffes den eller de som med forsett unnlater å betale skatt.'},
         [17] = {title = '§ 9 b. Grov skatteundragelse', class = 'Grovt lovbrudd', id = '§ 9 b.', months = 60, fine = 150000, color = 'red', description = 'Ved avgjørelsen av om overtredelsen er grov, skal det særlig legges vekt på følgende</br></br>a. mengden penger det er snakk om, og</br>b. alvorligheten av handlingen begått.'},
+        [18] = {title = '§ 10. Bedrageri', class = 'Lovbrudd', id = '§ 10.', months = 25, fine = 25000, color = 'orange', description = ''},
+        [19] = {title = '§ 11. Grov bedrageri', class = 'Grovt Lovbrudd', id = '§ 11.', months = 35, fine = 35000, color = 'red', description = ''},
     },
     [9] = {
         [1] = {title = '§ 1 a. Skadeverk', class = 'Lovbrudd', id = '§ 1 a.', months = 0, fine = 5000, color = 'green', description = 'Med bot straffes den som skader, ødelegger, gjør ubrukelig eller forspiller en gjenstand som helt eller delvis tilhører en annen. For skadeverk straffes også den som uberettiget endrer, gjør tilføyelser til, ødelegger, sletter eller skjuler andres data.'},

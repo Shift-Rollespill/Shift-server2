@@ -96,7 +96,7 @@ RegisterNetEvent('taco:client:selectRecipe', function(data)
         end
 
         -- skill challenge per unit
-        local passed = lib.skillCheck({ 'easy', 'easy', 'medium' }, { '1', '2', '3' })
+        local passed = lib.skillCheck({ 'easy', }, { '1', })
         if not passed then
             notify("Du feilet under prosessen!", "error")
             ClearPedTasks(PlayerPedId())

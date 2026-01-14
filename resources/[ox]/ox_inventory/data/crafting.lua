@@ -38,10 +38,10 @@ return {
 			{
 				name = 'usb_boosting',
 				ingredients = {
-					usb_blo = 5,
+					usb_blo = 10,
 					
 				},
-				duration = 5000,
+				duration = 9000,
 				count = 1,
 			},
 		},
@@ -63,17 +63,17 @@ return {
 			{
 				name = 'c4_bomb',
 				ingredients = {
-					cable = 200,
-					gunpowder = 150,
+					cable = 250,
+					gunpowder = 550,
 					
 				},
-				duration = 10000,
+				duration = 200000,
 				count = 1,
 			},
 			{
 				name = 'glass_cutter',
 				ingredients = {
-					money = 50000,
+					money = 250000,
 				},
 				duration = 8000,
 				count = 1,
@@ -82,9 +82,9 @@ return {
 				name = 'hack_usb',
 				ingredients = {
 					usb_blo = 50,
-					money = 85000,
+					money = 285000,
 				},
-				duration = 8000,
+				duration = 12000,
 				count = 1,
 			},
 		},
@@ -100,6 +100,44 @@ return {
 			},
 		},
 	},
+
+		    {
+        name = 'Våpencrafting',
+        items = {
+            {
+                name = 'WEAPON_CERAMICPISTOL',
+                ingredients = {
+                    metalscrap = 270,
+					money = 250000,
+					iron = 277,
+                },
+                duration = 15000,
+                count = 1,
+            },
+			{
+                name = 'ammo-9',
+                ingredients = {
+                    steel = 183,
+					money = 5000,
+					copper = 150,
+					gunpowder = 200,
+                },
+                duration = 5000,
+                count = 10,
+            },
+        },
+        points = {
+            vec3(850.38, -2502.23, 40.69)
+        },
+        zones = {
+            {
+	coords = vec3(850.35, -2502.15, 40.5),
+	size = vec3(0.60000000000001, 1.65, 0.10000000000001),
+	rotation = 358.0,
+                distance = 1.5,
+            },
+        },
+    },
 }
 
 

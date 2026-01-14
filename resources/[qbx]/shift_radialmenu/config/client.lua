@@ -417,6 +417,13 @@ return {
         event = 'vehcontrol:openExternal',
     },
 
+       vehmusikk = {
+        id = 'vehmusikk',
+        icon = 'music',
+        label = 'Carplay',
+        event = 'shift_carplay:carplay',
+    },
+
     -- vehicleSeats = {
     --     id = 'vehicleSeats',
     --     icon = 'chair',

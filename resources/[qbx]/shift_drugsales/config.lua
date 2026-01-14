@@ -126,13 +126,13 @@ Config.SellZones = { -- Sell zones and their drugs
             vec3(841.11456298828, 199.74020385742, 97.0),
             vec3(530.7640991211, -193.10136413574, 97.0)
         },
-        thickness = 80.0,
+        thickness = 65.0,
         randomSellAmount = { min = 1, max = 6 },
         items = {
-            { item = 'meth_bag',    price = math.random(1200, 4200) },
-            { item = 'coke_bag', price = math.random(1000, 4000) },
-            { item = 'weed_bag',         price = math.random(1400, 3700) },
-            { item = 'heroin_bag',         price = math.random(2000, 4600) },
+            { item = 'meth_bag',    price = math.random(1600, 2300) },
+            { item = 'coke_bag', price = math.random(2800, 3800) },
+            { item = 'weed_bag',         price = math.random(1500, 2000) },
+            { item = 'heroin_bag',         price = math.random(1500, 2100) },
         }
     },
     ['paleto'] = {
@@ -142,13 +142,13 @@ Config.SellZones = { -- Sell zones and their drugs
             vec3(85.63, 6660.28, 32.47),
             vec3(141.17, 6597.5, 31.84),
         },
-        thickness = 80.0,
+        thickness = 65.0,
         randomSellAmount = { min = 1, max = 6 },
         items = {
-            { item = 'meth_bag',    price = math.random(1200, 4500) },
-            { item = 'coke_bag', price = math.random(1000, 4200) },
-            { item = 'weed_bag',         price = math.random(1400, 4000) },
-            { item = 'heroin_bag',         price = math.random(2000, 5000) },
+            { item = 'meth_bag',    price = math.random(1600, 2300) },
+            { item = 'coke_bag', price = math.random(2800, 3800) },
+            { item = 'weed_bag',         price = math.random(1500, 2000) },
+            { item = 'heroin_bag',         price = math.random(1500, 2100) },
         }
     },
 }
