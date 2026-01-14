@@ -1,5 +1,5 @@
 SvConfig = {}
-SvConfig.Webhook = 'WEBHOOK_HERE' --Webhook for started robberies etc.
+SvConfig.Webhook = 'https://discord.com/api/webhooks/1455565648385278190/an5MEV_S-lv3cPre8ax5up-FSUEZbLUT87IM6EF1P5xCaMW0NjRVgR0kz215QyVmmyX6' --Webhook for started robberies etc.
 
 Config = {}
 Config.RenderDistance = 15.0
@@ -8,18 +8,18 @@ Config.Target = 'ox_target' --['ox_target'/'qtarget'/'qb-target'/false]
 Config.Weed = {
 	IllegalSeller = {
 		Label = 'Illegal Seller',
-		Coords = vec4(-544.98, 694.68, 146.07, 299.0),
+		Coords = vector4(-363.92, 6339.63, 29.85, 40.61),
 		Blip = false,
 		Ped = `s_m_y_dealer_01`,
 		Items = {
-			{ name = 'weed_seed', price = 1250, account = 'money', icon = 'seedling' },
+			{ name = 'weed_seed', price = 500, account = 'money', icon = 'seedling' },
 			-- { name = 'plastic_bag', price = 40, account = 'money', icon = 'sheet-plastic' },
-			{ name = 'meth_table', price = 150000, account = 'money', icon = 'flask-vial' },
+			{ name = 'meth_table', price = 15000, account = 'money', icon = 'flask-vial' },
 		}
 	},
 	 Gardener = {
 	 	Label = 'Gardener',
-	 	Coords = vector4(5479.6, 10089.76, -2.37, 0.0),
+	 	Coords = vector4(-154.74, 6432.86, 31.92, 293.14),
 	 	-- Blip = {
 	 	-- 	Text = 'Gardener',
 	 	-- 	Sprite  = 480,
@@ -122,11 +122,11 @@ Config.Cocaine = {
 	Processing = {
 		{
 			Radius = 1.5,
-			Prompt = 'Lag cocaine',
+			Prompt = 'Lag kokain',
 			Icon = 'hand',
 			Progress = {
-				Message = 'Lager cocaine...',
-				Duration = 8500
+				Message = 'Lager kokain...',
+				Duration = 15000
 			},
 			Animation = {
 				Dict = 'anim@amb@business@coc@coc_unpack_cut_left@',
@@ -152,17 +152,18 @@ Config.Cocaine = {
 			Icon = 'hand',
 			Progress = {
 				Message = 'Pakker kokain...',
-				Duration = 12500
+				Duration = 22500
 			},
 			Animation = {
 				Dict = 'anim@amb@business@meth@meth_smash_weight_check@',
 				Name = 'break_weigh_v2_char01'
 			},
 			RequiredItems = {
-				{ name = 'coke', count = 2 }
+				{ name = 'coke', count = 10 },
+				{ name = 'plastic_bag', count = 1 }
 			},
 			GiveItems = {
-				{ name = 'coke_bag', count = 1 }
+				{ name = 'coke_bag', count = 5 }
 			},
 			ErrorMessage = 'Du trenger 2 gram kokain for å lage en pose.',
 			ForceVisible = false, -- Force visible when outside of the lab
@@ -197,7 +198,7 @@ Config.Meth = {
 			},
 			GiveItems = {
 				--{ name, count?, min?, max? } count or min and max have to defined
-				{ name = 'meth', min = 1, max = 3 }
+				{ name = 'meth', min = 1, max = 5 }
 			},
 			ErrorMessage = 'Du trenger ammonia og chemicals.',
 			ForceVisible = false, -- Force visible when outside of the lab
@@ -219,12 +220,12 @@ Config.Meth = {
 				Name = 'break_weigh_v2_char01'
 			},
 			RequiredItems = {
-				{ name = 'meth', count = 2 }
+				{ name = 'meth', count = 5 }
 			},
 			GiveItems = {
-				{ name = 'meth_bag', count = 1 }
+				{ name = 'meth_bag', min = 5, max = 8 }
 			},
-			ErrorMessage = 'Du trenger 2 gram meth for å lage en pose.',
+			ErrorMessage = 'Du trenger 5 gram meth for å lage en pose.',
 			ForceVisible = false, -- Force visible when outside of the lab
 			Locations = {
 				vector3(1012.1431, -3194.0732, -39.1922),
@@ -245,7 +246,7 @@ Config.Meth = {
 		Ped = `s_m_m_doctor_01`,
 		Items = {
 			{ name = 'ammonia', price = 699, account = 'money', icon = 'vial' },
-			{ name = 'chemicals', price = 999, account = 'money', icon = 'vial' }
+			{ name = 'chemicals', price = 799, account = 'money', icon = 'vial' }
 		}
 	},
 	Table = {
@@ -265,11 +266,11 @@ Config.Meth = {
 		},
 		GiveItems = {
 			--{ name, count?, min?, max? } count or min and max have to defined
-			{ name = 'meth', min = 1, max = 3 }
+			{ name = 'meth', min = 1, max = 5 }
 		},
 		Progress = {
 			Message = 'Koker meth...',
-			Duration = 10000
+			Duration = 30000
 		},
 		Animation = {
 			Dict = 'mp_car_bomb',
@@ -345,25 +346,31 @@ Config.Selling = {
 		{
 			Name = 'meth_bag',
 			Account = 'money',
-			Price = { min = 1600, max = 2000 },
+			Price = { min = 2000, max = 2800 },
 			Count = { min = 1, max = 5 }
 		},
 		{
 			Name = 'coke_bag',
 			Account = 'money',
-			Price = { min = 2000, max = 2800 },
+			Price = { min = 2800, max = 3800 },
 			Count = { min = 1, max = 5 }
 		},
 		{
 			Name = 'weed_bag',
 			Account = 'money',
-			Price = { min = 1200, max = 1700 },
+			Price = { min = 1700, max = 2000 },
 			Count = { min = 1, max = 5 }
 		},
 		{
 			Name = 'heroin_bag',
 			Account = 'money',
-			Price = { min = 1400, max = 1900 },
+			Price = { min = 1500, max = 2100 },
+			Count = { min = 1, max = 5 }
+		},
+		{
+			Name = 'weed_joint',
+			Account = 'money',
+			Price = { min = 1500, max = 2100 },
 			Count = { min = 1, max = 5 }
 		}
 	},
@@ -391,22 +398,27 @@ Config.DoorSales = {
 		{
 			Name = 'meth_bag',
 			Account = 'money',
-			Price = 1150
+			Price = 2150
 		},
 		{
 			Name = 'coke_bag',
 			Account = 'money',
-			Price = 1250
+			Price = 3250
 		},
 		{
 			Name = 'weed_bag',
 			Account = 'money',
-			Price = 1150
+			Price = 2150
 		},
 		{
 			Name = 'heroin_bag',
 			Account = 'money',
-			Price = 1150
+			Price = 2150
+		},
+		{
+			Name = 'weed_joint',
+			Account = 'money',
+			Price = 2550
 		}
 	},
 }

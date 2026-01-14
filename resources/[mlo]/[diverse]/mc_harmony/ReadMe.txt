@@ -1,0 +1,1 @@
+To change the bike model in the MC, open config.lua.

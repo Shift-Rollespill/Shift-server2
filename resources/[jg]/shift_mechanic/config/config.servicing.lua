@@ -27,78 +27,71 @@
 Config.Servicing = {
   suspension = {
     enableDamage = true,
-    lifespanInKm = 1000,
+    lifespanInKm = 50000,
     itemName = "suspension_parts",
     itemQuantity = 1
   },
   tyres = {
     enableDamage = true,
-    lifespanInKm = 250,
+    lifespanInKm = 20000,
     itemName = "tyre_replacement",
     itemQuantity = 4
   },
   brakePads = {
     enableDamage = true,
-    lifespanInKm = 500,
+    lifespanInKm = 30000,
     itemName = "brakepad_replacement",
     itemQuantity = 4
   },
 
-  --
-  -- Combustion engines only
-  --
+  -- Combustion
   engineOil = {
     enableDamage = true,
-    lifespanInKm = 100,
+    lifespanInKm = 15000,
     itemName = "engine_oil",
     itemQuantity = 1,
     restricted = "combustion",
   },
   clutch = {
     enableDamage = true,
-    lifespanInKm = 500,
+    lifespanInKm = 40000,
     itemName = "clutch_replacement",
     itemQuantity = 1,
     restricted = "combustion",
   },
   airFilter = {
     enableDamage = true,
-    lifespanInKm = 250,
+    lifespanInKm = 20000,
     itemName = "air_filter",
     itemQuantity = 1,
     restricted = "combustion",
   },
   sparkPlugs = {
     enableDamage = true,
-    lifespanInKm = 150,
+    lifespanInKm = 25000,
     itemName = "spark_plug",
     itemQuantity = 4,
     restricted = "combustion",
   },
 
-  -- 
-  -- Electric vehicles only
-  --
+  -- Electric
   evMotor = {
     enableDamage = true,
-    electric = true,
-    lifespanInKm = 2000,
+    lifespanInKm = 100000,
     itemName = "ev_motor",
     itemQuantity = 1,
     restricted = "electric",
   },
   evBattery = {
     enableDamage = true,
-    electric = true,
-    lifespanInKm = 500,
+    lifespanInKm = 60000,
     itemName = "ev_battery",
     itemQuantity = 1,
     restricted = "electric",
   },
   evCoolant = {
     enableDamage = true,
-    electric = true,
-    lifespanInKm = 250,
+    lifespanInKm = 30000,
     itemName = "ev_coolant",
     itemQuantity = 1,
     restricted = "electric",

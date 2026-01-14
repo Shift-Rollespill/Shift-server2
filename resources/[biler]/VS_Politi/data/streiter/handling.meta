@@ -12,12 +12,12 @@
     <vecInertiaMultiplier x="1.39999998" y="1.29999995" z="1.39999998" />
     <fDriveBiasFront value="0.50000000" />
     <nInitialDriveGears value="6" />
-    <fInitialDriveForce value="0.25000000" />
+    <fInitialDriveForce value="0.36000000" />
     <fDriveInertia value="1.00000000" />
     <fClutchChangeRateScaleUpShift value="2.55999994" />
     <fClutchChangeRateScaleDownShift value="3.20000005" />
-    <fInitialDriveMaxFlatVel value="166.66999817" />
-    <fBrakeForce value="0.80000001" />
+    <fInitialDriveMaxFlatVel value="226.66999817" />
+    <fBrakeForce value="1.00000001" />
     <fBrakeBiasFront value="0.60000002" />
     <fHandBrakeForce value="0.80000001" />
     <fSteeringLock value="40.00000000" />

@@ -76,8 +76,8 @@ Config.jobs = {
 
 	['economy'] = {
 		['price_per_km'] = {					-- Base price range
-			['min'] = 1000,						-- Minimum price per kilometer
-			['max'] = 1600,						-- Maximum price per kilometer
+			['min'] = 599,						-- Minimum price per kilometer
+			['max'] = 1100,						-- Maximum price per kilometer
 		},
 		['multipliers'] = {
 			['freight'] = 1.2,					-- Extra reward multiplier for freight jobs (the jobs that requires an owned truck)
@@ -209,8 +209,8 @@ Config.drivers = {
 	['cooldown'] = 20,							-- Cooldown time (in minutes) to generate a new driver
 
 	['hiring_costs'] = {						-- Cost of hiring the driver (this amount will only be paid at the time of hiring)
-		['min'] = 500,							-- This is the minimum base cost of hiring the employee
-		['max'] = 1000,							-- This is the maximum base cost of hiring the employee (this amount will increase according to the employee's skills)
+		['min'] = 200000,							-- This is the minimum base cost of hiring the employee
+		['max'] = 600000,							-- This is the maximum base cost of hiring the employee (this amount will increase according to the employee's skills)
 		['percentage_skills'] = 25,				-- This is the % cost that each skill will add to the cost of hiring the driver. That is, for each skill level the driver has, this percentage will increase. (In this case, each skill will increase the cost by 25%)
 	},
 
@@ -225,12 +225,12 @@ Config.drivers = {
 		{img = "img/avatar/avatar2.png", names = {"Maxwell Torres", "Connor Davis", "Finn Morgan", "Oliver Perry", "Nathaniel Harris", "Keegan Brooks", "Brett Murphy", "Graham Cook", "Jasper Lewis", "Colin Russell", "Xander Edwards", "Archer Foster", "Bennett Gray", "Miles Turner", "Harrison Stewart", "Nico Thomas", "Bryson Scott", "Kellen Ward", "Axel Collins", "Reid King", "Derek Jenkins", "Clayton Phillips", "Aidan Robinson", "Lane Fisher", "Jude Campbell", "Gavin Hill", "Sawyer Mitchell", "Beckett Evans", "Milo Hughes", "Zachary Moore", "Elliot Bennett", "Brock Spencer", "Corbin Adams", "Tucker Carter", "Jared Perry", "Ashton Young", "Roman Foster", "Damien Howard", "Grant Powell", "Desmond Coleman", "Rylan Rogers", "Sterling Harris", "Zion Rivera", "Lennox Bell", "Orion Turner", "Beau Martin", "Eli Reed", "Ronin Thompson", "Theo Butler", "Emerson Cooper", "Gunner Richardson", "Sullivan Bailey", "Callum Collins", "Finley Johnson", "Pierce Sanders", "Declan Price", "Mackenzie Bryant", "Quincy Barnes", "Winston Parker", "Calvin King"}},
 		{img = "img/avatar/avatar1.png", names = {"Malcolm Reed", "Vincent Patterson", "Tyler Perry", "Shawn Moore", "Bryce Edwards", "Dylan Morris", "Carter Scott", "Wyatt Campbell", "Adam Turner", "Nathan Brooks", "Cody Jenkins", "Joel Garcia", "Felix Torres", "Seth Mitchell", "Mark Howard", "Landon Ward", "Miles Rivera", "Chase Phillips", "Spencer Foster", "Simon Anderson", "Franklin Stewart", "Gregory Perry", "Hector Adams", "Jonathon Bailey", "Wayne Robinson", "Kyle Bell", "Jack Thompson", "Randy Brooks", "Rodney Russell", "Bryan Hughes", "Carlos Evans", "Justin Johnson", "Ethan Barnes", "Raymond King", "Levi Sanders", "Griffin Bryant", "Dean Fisher", "Hunter Davis", "Louis James", "Tommy Clark", "Zachariah Jenkins", "Gavin Collins", "Peter Cox", "Nolan Price", "Wesley Young", "Christopher Scott", "Trevor Perry", "Eric Powell", "Ross Green", "Alvin Hill", "Dominic Parker", "Craig Foster", "Lawrence Cooper", "Ruben Harris", "Miguel Jenkins", "Nelson Mitchell", "Will Sanchez", "Arnold Moore", "Victor Butler", "Sebastian Perry"}}
 	},
-	['max_active_drivers'] = 20,				-- Maximum number of drivers that can be active, this means that when generating a driver that exceeds this number, the oldest driver will be deleted
+	['max_active_drivers'] = 40,				-- Maximum number of drivers that can be active, this means that when generating a driver that exceeds this number, the oldest driver will be deleted
 	['max_drivers_per_player'] = {				-- Maximum number of drivers the player can hire per level
-		[0] = 1,								-- Between level 0 to 10 player will be able to hire 1 driver
-		[10] = 2,								-- Between level 10 to 20 player will be able to hire 2 drivers
-		[20] = 3,								-- etc
-		[30] = 4
+		[0] = 15,								-- Between level 0 to 10 player will be able to hire 1 driver
+		[10] = 17,								-- Between level 10 to 20 player will be able to hire 2 drivers
+		[20] = 26,								-- etc
+		[30] = 50
 	}
 }
 
@@ -239,8 +239,8 @@ Config.driver_jobs = {
 	['cooldown'] = 30,							-- Cooldown time (in minutes) for drivers to make contracts and generate money for the company
 
 	['profit'] = {								-- These are the drivers' earnings for each contract, a random value is generated for each contract
-		['min'] = 200,							-- Minimum base profit, this will be the minimum money this driver can generate
-		['max'] = 350,							-- Maximum base profit, this will be the maximum amount of money this driver can generate (this amount will increase according to the driver's skills)
+		['min'] = 6000,							-- Minimum base profit, this will be the minimum money this driver can generate
+		['max'] = 10000,							-- Maximum base profit, this will be the maximum amount of money this driver can generate (this amount will increase according to the driver's skills)
 		['percentage_skills'] = 15,				-- This is the % value that each skill will add to the driver's final profit. That is, the more skills he has, the greater the profit.
 	},
 	['fuel_consumption'] = {					-- Fuel consumption for each delivery
@@ -256,7 +256,7 @@ Config.dealership = {							-- Truck dealership vehicles
 	-- Here you can configure the vehicles of the dealership
 	['hauler'] = { 								-- Vehicle spawn name
 		['name'] = 'JoBuilt Hauler',			-- Truck name
-		['price'] = 70000,						-- Value
+		['price'] = 700000,						-- Value
 		['engine'] = "12.0L Turbocharged V8",	-- Engine configuration
 		['transmission'] = "8-Speed",			-- Transmission configuration
 		['hp'] = '500',							-- Horsepower
@@ -267,7 +267,7 @@ Config.dealership = {							-- Truck dealership vehicles
 	-- The other vehicles follow the same pattern as the vehicle above
 	['phantom'] = {
 		['name'] = 'JoBuilt Phantom',
-		['price'] = 130000,
+		['price'] = 1300000,
 		['engine'] = "15.0L Turbocharged V12",
 		['transmission'] = "10-Speed",
 		['hp'] = '600',
@@ -277,7 +277,7 @@ Config.dealership = {							-- Truck dealership vehicles
 	},
 	['phantom3'] = {
 		['name'] = 'JoBuilt Phantom Custom',
-		['price'] = 180000,
+		['price'] = 1800000,
 		['engine'] = "16.5L Twin-Turbo V16",
 		['transmission'] = "12-Speed Plus",
 		['hp'] = '650',
@@ -287,7 +287,7 @@ Config.dealership = {							-- Truck dealership vehicles
 	},
 	['packer'] = {
 		['name'] = 'MTL Packer',
-		['price'] = 110000,
+		['price'] = 1100000,
 		['engine'] = "13.0L Supercharged V8",
 		['transmission'] = "8-Speed",
 		['hp'] = '570',
@@ -297,7 +297,7 @@ Config.dealership = {							-- Truck dealership vehicles
 	},
 	['aerocab'] = {
 		['name'] = 'Vapid Tanker',
-		['price'] = 90000,
+		['price'] = 900000,
 		['engine'] = "12.5L Turbocharged V8",
 		['transmission'] = "8-Speed",
 		['hp'] = '565',
@@ -307,7 +307,7 @@ Config.dealership = {							-- Truck dealership vehicles
 	},
 	['blacktop'] = {
 		['name'] = 'Brute Blacktop',
-		['price'] = 45000,
+		['price'] = 450000,
 		['engine'] = "11.0L Brute I6",
 		['transmission'] = "6-Speed",
 		['hp'] = '420',
@@ -317,7 +317,7 @@ Config.dealership = {							-- Truck dealership vehicles
 	},
 	['brickades'] = {
 		['name'] = 'MTL Brickade',
-		['price'] = 60000,
+		['price'] = 800000,
 		['engine'] = "12.5L Turbocharged V8",
 		['transmission'] = "8-Speed",
 		['hp'] = '480',
@@ -327,7 +327,7 @@ Config.dealership = {							-- Truck dealership vehicles
 	},
 	['linerunner'] = {
 		['name'] = 'HVY Linerunner',
-		['price'] = 105000,
+		['price'] = 1050000,
 		['engine'] = "14.0L Supercharged V10",
 		['transmission'] = "10-Speed",
 		['hp'] = '580',
@@ -337,7 +337,7 @@ Config.dealership = {							-- Truck dealership vehicles
 	},
 	['vetirs'] = {
 		['name'] = 'Vetir Semi',
-		['price'] = 25000,
+		['price'] = 650000,
 		['engine'] = "10.0L Vetir I6",
 		['transmission'] = "5-Speed",
 		['hp'] = '380',

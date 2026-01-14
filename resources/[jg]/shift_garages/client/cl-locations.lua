@@ -1,6 +1,8 @@
 local GARAGE_ZONE_Z_DIST = 4.0
 local inVehicle, blips, zones, peds = nil, {}, {}, {}
 local cachedGarageLocations
+local garageBlips = {}
+local BLIP_SHOW_DISTANCE = 400.0
 
 function getAvailableGarageLocations()
   if not cachedGarageLocations then
@@ -115,6 +117,7 @@ local function createTargetZones(garages)
   end
 end
 
+
 ---@param garages table
 local function createZones(garages)
   for _, zone in ipairs(zones) do zone:remove() end  -- Remove existing zones
@@ -155,18 +158,30 @@ local function createGarageZonesAndBlips()
     createZones(garages)
   end
 
-  for garageId, garage in pairs(garages) do
-    if garage then
-      -- Blip
-      if not garage.hideBlip then
-        local blipName = garage.garageType == "impound" and Locale.impound or garage.garageType == "job" and Locale.jobGarage or garage.garageType == "gang" and Locale.gangGarage or Locale.garage
-        if garage.uniqueBlips then blipName = blipName .. ": " .. garageId end
-        local blip = createBlip(blipName, garage.coords, garage.blip.id, garage.blip.color, garage.blip.scale)
-        blips[#blips + 1] = blip
-      end
+ garageBlips = {}
+
+for garageId, garage in pairs(garages) do
+  if garage and not garage.hideBlip then
+    local blipName =
+      garage.garageType == "impound" and Locale.impound or
+      garage.garageType == "job" and Locale.jobGarage or
+      garage.garageType == "gang" and Locale.gangGarage or
+      Locale.garage
+
+    if garage.uniqueBlips then
+      blipName = blipName .. ": " .. garageId
     end
+
+    garageBlips[garageId] = {
+      coords = garage.coords,
+      name = blipName,
+      blip = nil,
+      blipData = garage.blip
+    }
   end
 end
+end 
+
 
 RegisterNetEvent("jg-advancedgarages:client:update-blips-text-uis", function()
   cachedGarageLocations = lib.callback.await("jg-advancedgarages:server:get-available-garage-locations", false)
@@ -182,5 +197,39 @@ end)
 AddEventHandler("onResourceStop", function(resourceName)
   if (GetCurrentResourceName() == resourceName) then
     for _, ped in ipairs(peds) do DeleteEntity(ped) end
+  end
+end)
+
+CreateThread(function()
+  while true do
+    Wait(500)
+
+    local ped = cache.ped or PlayerPedId()
+    local pCoords = GetEntityCoords(ped)
+
+    for _, data in pairs(garageBlips) do
+      local dist = GetDistanceBetweenCoords(
+        pCoords.x, pCoords.y, pCoords.z,
+        data.coords.x, data.coords.y, data.coords.z,
+        true
+      )
+
+      if dist <= BLIP_SHOW_DISTANCE then
+        if not data.blip then
+          data.blip = createBlip(
+            data.name,
+            data.coords,
+            data.blipData.id,
+            data.blipData.color,
+            data.blipData.scale
+          )
+        end
+      else
+        if data.blip then
+          RemoveBlip(data.blip)
+          data.blip = nil
+        end
+      end
+    end
   end
 end)
