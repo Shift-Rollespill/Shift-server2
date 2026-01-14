@@ -1,7 +1,7 @@
 Config = Config or {}
 
 Config.CityName = "Oslo" -- The name that's being used in the weather app etc.
-Config.RealTime = true         -- if true, the time will use real life time depending on where the user lives, if false, the time will be the ingame time.
+Config.RealTime = false         -- if true, the time will use real life time depending on where the user lives, if false, the time will be the ingame time.
 
 Config.Weather = {}
 Config.Weather.Enabled = true                           -- Enable/disable live weather system. If false, static weather will be used.
