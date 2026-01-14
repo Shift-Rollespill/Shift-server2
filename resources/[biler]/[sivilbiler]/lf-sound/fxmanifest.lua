@@ -104,6 +104,32 @@ data_file 'AUDIO_GAMEDATA' 'audioconfig/vulture_game.dat'
 data_file 'AUDIO_SOUNDDATA' 'audioconfig/vulture_sounds.dat'
 data_file 'AUDIO_WAVEPACK' 'sfx/dlc_vulture'
 
+data_file 'AUDIO_GAMEDATA' 'audioconfig/tagt3flat6_game.dat'
+data_file 'AUDIO_SOUNDDATA' 'audioconfig/tagt3flat6_sounds.dat'
+data_file 'AUDIO_WAVEPACK' 'sfx/dlc_tagt3flat6'
+
+data_file 'AUDIO_GAMEDATA' 'audioconfig/lfasound_game.dat'
+data_file 'AUDIO_SOUNDDATA' 'audioconfig/lfasound_sounds.dat'
+data_file 'AUDIO_WAVEPACK' 'sfx/dlc_lfasound'
+
+data_file "AUDIO_SYNTHDATA" "audioconfig/lg86fer812sf_amp.dat"
+data_file "AUDIO_GAMEDATA" "audioconfig/lg86fer812sf_game.dat"
+data_file "AUDIO_SOUNDDATA" "audioconfig/lg86fer812sf_sounds.dat"
+data_file "AUDIO_WAVEPACK" "sfx/dlc_lg86fer812sf"
+
+data_file "AUDIO_SYNTHDATA" "audioconfig/mbnzc63eng_amp.dat"
+data_file "AUDIO_GAMEDATA" "audioconfig/mbnzc63eng_game.dat"
+data_file "AUDIO_SOUNDDATA" "audioconfig/mbnzc63eng_sounds.dat"
+data_file "AUDIO_WAVEPACK" "sfx/dlc_mbnzc63eng"
+
+data_file 'AUDIO_GAMEDATA' 'audioconfig/ta178amgb_game.dat'
+data_file 'AUDIO_SOUNDDATA' 'audioconfig/ta178amgb_sounds.dat'
+data_file 'AUDIO_WAVEPACK' 'sfx/dlc_ta178amgb'
+
+data_file "AUDIO_SYNTHDATA" "audioconfig/lg81hcredeye_amp.dat"
+data_file "AUDIO_GAMEDATA" "audioconfig/lg81hcredeye_game.dat"
+data_file "AUDIO_SOUNDDATA" "audioconfig/lg81hcredeye_sounds.dat"
+data_file "AUDIO_WAVEPACK" "sfx/dlc_lg81hcredeye"
 
 files {
   'audioconfig/*.dat151.rel',

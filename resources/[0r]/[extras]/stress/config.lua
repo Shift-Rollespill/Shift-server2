@@ -2,9 +2,9 @@ Config = {}
 
 Config.UseMPH = false
 
-Config.StressChance = 0.1         -- Default: 10% -- Percentage Stress Chance When Shooting (0-1)
+Config.StressChance = 0.05         -- Default: 10% -- Percentage Stress Chance When Shooting (0-1)
 Config.MinimumStress = 50         -- Minimum Stress Level For Screen Shaking
-Config.MinimumSpeed = 150         -- Going Over This Speed Will Cause Stress
+Config.MinimumSpeed = 220         -- Going Over This Speed Will Cause Stress
 Config.DisablePoliceStress = false -- If true will disable stress for people with the police job
 
 -- Stress
