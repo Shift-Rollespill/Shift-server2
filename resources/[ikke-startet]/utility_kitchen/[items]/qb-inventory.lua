@@ -1,0 +1,12 @@
+-- Utility Kitchen
+fries                        = { name = 'fries', label = 'Fries', weight = 1, type = 'item', image = 'fries.png', unique = false, useable = true, shouldClose = false, description = '' },
+frozen_fries                 = { name = 'frozen_fries', label = 'Frozen Fries', weight = 1, type = 'item', image = 'frozen_fries.png', unique = false, useable = false, shouldClose = false, description = '' },
+sunflower_oil                = { name = 'sunflower_oil', label = 'Sunflower Oil', weight = 1, type = 'item', image = 'sunflower_oil.png', unique = false, useable = false, shouldClose = false, description = '' },
+patty                        = { name = 'patty', label = 'Patty', weight = 1, type = 'item', image = 'patty.png', unique = false, useable = false, shouldClose = false, description = '' },
+lettuce                      = { name = 'lettuce', label = 'Lettuce', weight = 1, type = 'item', image = 'lettuce.png', unique = false, useable = false, shouldClose = false, description = '' },
+tomato                       = { name = 'tomato', label = 'Tomato', weight = 1, type = 'item', image = 'tomato.png', unique = false, useable = false, shouldClose = false, description = '' },
+cheddar                      = { name = 'cheddar', label = 'Cheddar', weight = 1, type = 'item', image = 'cheddar.png', unique = false, useable = false, shouldClose = false, description = '' },
+pickle                       = { name = 'pickle', label = 'Pickle', weight = 1, type = 'item', image = 'pickle.png', unique = false, useable = false, shouldClose = false, description = '' },
+onion                        = { name = 'onion', label = 'Onion', weight = 1, type = 'item', image = 'onion.png', unique = false, useable = false, shouldClose = false, description = '' },
+bacon                        = { name = 'bacon', label = 'Bacon', weight = 1, type = 'item', image = 'bacon.png', unique = false, useable = false, shouldClose = false, description = '' },
+hamburger                    = { name = 'hamburger', label = 'Hamburger', weight = 1, type = 'item', image = 'hamburger.png', unique = true, useable = true, shouldClose = false, description = '' },
