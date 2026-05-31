@@ -1,0 +1,1852 @@
+﻿{
+    "LABEL":  "Français",
+    "SEARCH":  "Chercher",
+    "CANCEL":  "Annuler",
+    "NOW":  "maintenant",
+    "D":  "j",
+    "H":  "h",
+    "M":  "m",
+    "S":  "s",
+    "APP_NAMES":  {
+                      "Police":  "Politi",
+                      "Ambulance":  "Ambulanse",
+                      "Registration":  "Enregistrements",
+                      "Notes":  "Notes",
+                      "Browser":  "Navigateur",
+                      "Settings":  "Paramètres",
+                      "Photos":  "Galerie",
+                      "Camera":  "Caméra",
+                      "Calculator":  "Calculatrice",
+                      "Apps":  "Apps",
+                      "Clock":  "Horloge",
+                      "Maps":  "Cartes",
+                      "Mail":  "Email",
+                      "Services":  "Services",
+                      "VoiceMemo":  "Dictaphone"
+                  },
+    "APPS":  {
+                 "SETTINGS":  {
+                                  "TITLE":  "Paramètres",
+                                  "BACK":  "Retour",
+                                  "DONE":  "Terminé",
+                                  "EDIT":  "Modifier",
+                                  "AIRPLANE_MODE":  "Mode Avion",
+                                  "AIRPLANE_MODE_DESCRIPTION":  "Désactive les données mobiles, les appels, etc.",
+                                  "STREAMER_MODE":  "Mode Streamer",
+                                  "STREAMER_MODE_DESCRIPTION":  "Floute les notifications sensibles",
+                                  "GENERAL":  "Général",
+                                  "GENERAL_DESCRIPTION":  "Paramètres généraux de la tablette",
+                                  "ABOUT":  "À propos",
+                                  "NAME":  "Nom",
+                                  "VERSION":  "Version",
+                                  "MODEL_NAME":  "Nom du modèle",
+                                  "SERIAL_NUMBER":  "Numéro de série",
+                                  "DEVELOPED_BY":  "Developpé par",
+                                  "PURCHASE_AT":  "Acheté le",
+                                  "SONGS":  "Chansons",
+                                  "VIDEOS":  "Vidéos",
+                                  "PHOTOS":  "Photos",
+                                  "APPLICATIONS":  "Applications",
+                                  "CAPACITY":  "Capacité",
+                                  "AVAILABLE":  "Disponible",
+                                  "SOFTWARE_UPDATE":  "Mise à Jour Logiciel",
+                                  "AUTOMATIC_UPDATES":  "Mises à Jour Automatiques",
+                                  "DATE_TIME":  "Date \u0026 Heure",
+                                  "24_HOUR_TIME":  "Format 24h",
+                                  "SET_AUTOMATICALLY":  "Définir automatiquement",
+                                  "TIME_ZONE":  "Fuseau Horaire",
+                                  "LANGUAGE_REGION":  "Language \u0026 Région",
+                                  "LANGUAGE":  "Language",
+                                  "TEMPERATURE":  "Température",
+                                  "CELCIUS":  "Celsius",
+                                  "FAHRENHEIT":  "Fahrenheit",
+                                  "BATTERY":  "Batterie",
+                                  "BATTERY_DESCRIPTION":  "Voir l\u0027autonomie et l\u0027utilisation de la batterie",
+                                  "SOUND_HAPTICS":  "Son \u0026 Haptique",
+                                  "SOUND_HAPTICS_DESCRIPTION":  "Changer les sons et vibrations",
+                                  "SOUND_HAPTICS_PATTERNS":  "Motifs sonores et haptiques",
+                                  "RINGTONE":  "Sonnerie",
+                                  "RINGTONE_VOLUME":  "Volume de sonnerie",
+                                  "TEXT_TONE":  "Message",
+                                  "DEFAULT":  "Par défaut",
+                                  "PHONE_STORAGE":  "Stockage de la Tablette",
+                                  "STORAGE":  "Stockage",
+                                  "USED":  "Utilisé",
+                                  "OF":  "de",
+                                  "DISPLAY_BRIGHTNESS":  "Écran \u0026 Luminosité",
+                                  "DISPLAY_BRIGHTNESS_DESCRIPTION":  "Adapter l\u0027écran \u0026 luminosité",
+                                  "DARK":  "Sombre",
+                                  "LIGHT":  "Clair",
+                                  "APPEARANCE":  "Apparance",
+                                  "AUTOMATIC":  "Automatique",
+                                  "BRIGHTNESS":  "Luminosité",
+                                  "FRAME_COLOR":  "Couleure du Cadre",
+                                  "TABLET_SCALE":  "Taille de la tablette",
+                                  "WALLPAPER":  "Fond d\u0027écran",
+                                  "WALLPAPER_DESCRIPTION":  "Changer le fond d\u0027écran et autre paramètres",
+                                  "WALLPAPERS":  "Fond d\u0027écrans",
+                                  "CHOOSE_NEW_WALLPAPER":  "Choisir un nouveau Fond d\u0027écran",
+                                  "NOTIFICATIONS":  "Notifications",
+                                  "NOTIFICATIONS_DESCRIPTION":  "Choisir les applications qui peuvent envoyer des notifications",
+                                  "ALLOW_NOTIFICATIONS":  "Autoriser les Notifications",
+                                  "SOUNDS":  "Sons",
+                                  "CLOUD_BACKUP":  "Sauvegarde sur le cloud",
+                                  "YOUR_PROFILE":  "Votre Profile",
+                                  "SUCCESS":  "Succès",
+                                  "SUCCESS_TEXT":  "La tablette redémarrera dans 5 secondes...",
+                                  "OK":  "OK",
+                                  "ON":  "Activé",
+                                  "OFF":  "Désactivé",
+                                  "RESET_POPUP":  {
+                                                      "TITLE":  "Réinitialiser",
+                                                      "TEXT":  "Êtes-vous sûr de vouloir réinitialiser votre tablette ? [CELA EFFACERA TOUT]",
+                                                      "CANCEL":  "Annuler",
+                                                      "CONFIRM":  "Réinitialiser"
+                                                  },
+                                  "UP_TO_DATE":  "Votre tablette est à jour",
+                                  "BLUR_HOMESCREEN":  "Flouter l\u0027accueil"
+                              },
+                 "NOTES":  {
+                               "TITLE":  "Notes",
+                               "SEARCH_PLACEHOLDER":  "Chercher",
+                               "FOOTER":  "{amount} Notes",
+                               "NEW_NOTE":  "Nouvelle Note",
+                               "LAST_EDITED":  "Dernière Modification: {date}",
+                               "DELETE_TITLE":  "Supprimer {title}",
+                               "DELETE_TEXT":  "Êtes-vous sur de vouloir supprimer \u0027{title}\u0027?",
+                               "BUTTON_CANCEL":  "Annuler",
+                               "BUTTON_DELETE":  "Supprimer",
+                               "PHONE":  "Téléphone",
+                               "TABLET":  "Tablette"
+                           },
+                 "CLOCK":  {
+                               "WORLDCLOCK":  {
+                                                  "TITLE":  "Horloges Mondial",
+                                                  "TODAY":  "Aujourd\u0027hui",
+                                                  "TOMORROW":  "Demain",
+                                                  "YESTERDAY":  "Hier",
+                                                  "LOCAL_TIME":  "Heure Locale",
+                                                  "HRS":  "{time}h"
+                                              },
+                               "ALARM":  {
+                                             "TITLE":  "Alarme",
+                                             "ADD":  "Ajouter une Alarme",
+                                             "CANCEL":  "Annuler",
+                                             "EDIT":  "Modifier",
+                                             "DONE":  "Terminé",
+                                             "SAVE":  "Sauvgarder",
+                                             "LABEL":  "Label",
+                                             "SOUND":  "Son",
+                                             "SNOOZE":  "Répéter",
+                                             "DELETE_TITLE":  "Supprimer l\u0027Alarme",
+                                             "DELETE_TEXT":  "Êtes vous sur de vouloir supprimer l\u0027alarme?",
+                                             "BUTTON_CANCEL":  "Annuler",
+                                             "BUTTON_DELETE":  "Supprimer",
+                                             "ALARMS":  "Alarmes",
+                                             "NEW_ALARM":  "Nouvelle Alarme",
+                                             "EDIT_ALARM":  "Modifier l\u0027Alarme"
+                                         },
+                               "STOPWATCH":  {
+                                                 "TITLE":  "Chronomètre",
+                                                 "START":  "Démarrer",
+                                                 "STOP":  "Arrêter",
+                                                 "RESET":  "Réinitialiser",
+                                                 "LAP":  "Tour",
+                                                 "TIME":  "Temps",
+                                                 "TOTAL":  "Total",
+                                                 "NO_LAPS":  "Aucun Tours"
+                                             },
+                               "TIMER":  {
+                                             "TITLE":  "Minuteur",
+                                             "START":  "Démarrer",
+                                             "STOP":  "Arrêter",
+                                             "CANCEL":  "Annuler",
+                                             "HOURS":  "Heures",
+                                             "MINUTES":  "Minutes",
+                                             "SECONDS":  "Secondes",
+                                             "NO_RECENTS":  "Aucun Récent"
+                                         },
+                               "ALERT":  {
+                                             "STOP":  "Arrêter",
+                                             "RESTART":  "Redémarrer"
+                                         }
+                           },
+                 "CAMERA":  {
+                                "VIDEO":  "Vidéo",
+                                "PHOTO":  "Photo",
+                                "LANDSCAPE":  "Paysage",
+                                "UPLOADING":  "Chargement"
+                            },
+                 "APPSTORE":  {
+                                  "TITLE":  "Apps",
+                                  "SEARCH":  "Chercher",
+                                  "GET":  "Obtenir",
+                                  "OPEN":  "Ouvrir",
+                                  "TODAY":  "Aujourd\u0027hui",
+                                  "POPULAR_APPS":  "Applications populaires",
+                                  "GAMES":  "Jeux",
+                                  "APPS":  "Applications",
+                                  "WHAT_WE_PLAYING":  "Ce qui est joué",
+                                  "INFORMATION":  "Information",
+                                  "PROVIDER":  "Fournisseur",
+                                  "SIZE":  "Taille",
+                                  "COMPATIBILITY":  "Compatibilité",
+                                  "IN_APP_PURCHASES":  "Achats Intégrés",
+                                  "WORKS_WITH_PHONE":  "Compatible avec la tablette",
+                                  "NO":  "Non",
+                                  "YES":  "Oui",
+                                  "PURCHASE_APP_POPUP":  {
+                                                             "TITLE":  "Acheter",
+                                                             "DESCRIPTION":  "Voulez-vous acheter {app} pour {price}?",
+                                                             "CANCEL":  "Annuler",
+                                                             "PROCEED":  "Acheter"
+                                                         }
+                              },
+                 "PHOTOS":  {
+                                "TITLE":  "Photos",
+                                "SELECT":  "Selectionné",
+                                "CANCEL":  "Annuler",
+                                "EDIT":  "Modifier",
+                                "DONE":  "Terminé",
+                                "DELETE":  "Supprimer",
+                                "SELECT_ITEMS":  "Séléctionné des Éléments",
+                                "SELECTED_COUNT":  "{count} éléments selectionné",
+                                "PHOTOS":  "Photos",
+                                "ALBUMS":  "Albums",
+                                "LIBRARY":  "Bibliothèque",
+                                "GALLERY":  "Gallerie",
+                                "MY_ALBUMS":  "Mes Albums",
+                                "MEDIA_TYPES":  "Types de média",
+                                "FROM_MY_PHONE":  "Depuis mon téléphone",
+                                "NEW_ALBUM_POPUP":  {
+                                                        "TITLE":  "Nouveau Album",
+                                                        "DESCRIPTION":  "Saisir un nom pour cet album",
+                                                        "PLACEHOLDER":  "Titre",
+                                                        "CANCEL":  "Annuler",
+                                                        "PROCEED":  "Sauvgarder"
+                                                    },
+                                "REMOVE_ALBUM":  {
+                                                     "TITLE":  "Retirer \"{name}\"",
+                                                     "DESCRIPTION":  "Êtes-vous sur de vouloir supprimer \"{name}\"? Les photos ne seront pas supprimé.",
+                                                     "CANCEL":  "Annuler",
+                                                     "PROCEED":  "Supprimer"
+                                                 },
+                                "RENAME_ALBUM_POPUP":  {
+                                                           "TITLE":  "Renommer l\u0027Album",
+                                                           "DESCRIPTION":  "Saisir le nouveau nom pour cet album.",
+                                                           "PLACEHOLDER":  "Nouveau nom d\u0027album",
+                                                           "CANCEL":  "Annuler",
+                                                           "PROCEED":  "Procéder"
+                                                       },
+                                "DELETE_IMAGE_POPUP":  {
+                                                           "TITLE":  "Supprimer l\u0027Image",
+                                                           "DESCRIPTION":  "Êtes-vous sur de vouloir supprimer cett image?",
+                                                           "CANCEL":  "Annuler",
+                                                           "PROCEED":  "Supprimer"
+                                                       },
+                                "IMPORT_IMAGE_POPUP":  {
+                                                           "TITLE":  "Importer dans l\u0027Album",
+                                                           "DESCRIPTION":  "Importer une image dans cet album.",
+                                                           "CANCEL":  "Annuler",
+                                                           "PROCEED":  "Importer",
+                                                           "PLACEHOLDER":  "URL de l\u0027image"
+                                                       },
+                                "NO_PHOTOS":  "Aucune Photos ou Vidéos",
+                                "NO_PHOTOS_INSTRUCTIONS":  "Vous pouvez prendre des photos et vidéos à l\u0027aide de l\u0027appareil photo",
+                                "PHOTO_COUNT":  "{amount} Photos",
+                                "VIDEO_COUNT":  "{amount} Vidéos",
+                                "DELETE_CONTEXT_TITLE":  "Voulez-vous supprimer {type} ou les retirés de l\u0027album ?",
+                                "THESE_PHOTOS":  "ces photos",
+                                "THIS_PHOTO":  "cet photo",
+                                "REMOVE_FROM_ALBUM":  "Supprimer de l\u0027Album",
+                                "ADD_TO_ALBUM":  "Ajouter à l\u0027Album",
+                                "ADD_TO_FAVOURITES":  "Ajouter aux Favoris",
+                                "REMOVE_FROM_FAVOURITES":  "Supprimer des Favoris",
+                                "VIDEOS":  "Vidéos",
+                                "SELFIES":  "Selfies",
+                                "SCREENSHOTS":  "Captures d\u0027écrans",
+                                "IMPORTS":  "Imports",
+                                "DUPLICATES":  "Doublons",
+                                "YEARS":  "Années",
+                                "MONTHS":  "Mois",
+                                "DAYS":  "Jours",
+                                "ALL_PHOTOS":  "Toutes les Photos",
+                                "FAVOURITES":  "Favoris",
+                                "RECENTS":  "Récents"
+                            },
+                 "MAIL":  {
+                              "TITLE":  "Email",
+                              "YOU":  "Vous",
+                              "UPDATED_NOW":  "Mis à jour maintenant",
+                              "NEW_MESSAGE":  "Nouveau Message",
+                              "INBOX":  "Réception",
+                              "TO":  "A",
+                              "FROM":  "De",
+                              "SUBJECT":  "Sujet",
+                              "MESSAGE":  "Message",
+                              "CANCEL":  "Annuler",
+                              "SEND":  "Envoyer",
+                              "EMAIL":  "Email",
+                              "EMAIL_INVALID":  "Address mail invalid",
+                              "EMAIL_EXISTS":  "L\u0027Address mail existe déjà",
+                              "PASSWORD":  "Mot de Passe",
+                              "WRONG_PASSWORD":  "Mot de Passe erroné",
+                              "LOGIN":  "Connexion",
+                              "NO_EMAIL":  "Vous n\u0027avez pas d\u0027adresse mail?",
+                              "CREATE_ONE":  "Créer",
+                              "UNREAD":  "Non-lu",
+                              "CREATE_MAIL":  "Créer un mail",
+                              "ALREADY_HAVE":  "Vous avez déjà une adresse mail?",
+                              "ADD_EMAIL":  "Ajouter un Email",
+                              "RE":  "Re: {subject}",
+                              "CHANGE_ACCOUNT":  "Changer de compte",
+                              "CHANGE_PASSWORD":  "Changer de mot de passe",
+                              "DELETE_ACCOUNT":  "Supprimer le compte",
+                              "SIGN_OUT_POPUP":  {
+                                                     "TITLE":  "Déconnexion",
+                                                     "DESCRIPTION":  "Êtes-vous sur de vouloir vous déconnecté?",
+                                                     "CANCEL":  "Annuler",
+                                                     "PROCEED":  "Procéder"
+                                                 },
+                              "DELETE_MAIL_POPUP":  {
+                                                        "TITLE":  "Supprimer Email",
+                                                        "DESCRIPTION":  "Êtes-vous sur de vouloir supprimer cet email?",
+                                                        "CANCEL":  "Annuler",
+                                                        "DELETE":  "Supprimer"
+                                                    }
+                          },
+                 "VOICEMEMO":  {
+                                   "TITLE":  "Dictaphone",
+                                   "VOICE_RECORDINGS":  "Enregistrements vocaux",
+                                   "SEARCH_RECORDINGS":  "Recherche d\u0027enregistrement",
+                                   "DEFAULT_NAME":  "Nouveau enregistrement",
+                                   "DELETE_POPUP":  {
+                                                        "TITLE":  "Supprimer l\u0027enregistrement",
+                                                        "DESCRIPTION":  "Êtes-vous sur de vouloir supprimer cet enregistrement?",
+                                                        "CANCEL":  "Annuler",
+                                                        "PROCEED":  "Procéder"
+                                                    },
+                                   "NO_MICROPHONE_POPUP":  {
+                                                               "TITLE":  "Aucun Microphone",
+                                                               "DESCRIPTION":  "Nous n\u0027avons pas accès à votre microphone, assurez-vous d\u0027en avoir un de connecté et acceptez le popup en haut à droite de votre écran.",
+                                                               "OK":  "OK"
+                                                           },
+                                   "EMPTY_RECORDING_POPUP":  {
+                                                                 "TITLE":  "Enregistrement Vide",
+                                                                 "DESCRIPTION":  "Impossible de stocker un enregistrement sans son.",
+                                                                 "OK":  "OK"
+                                                             }
+                               },
+                 "SERVICES":  {
+                                  "ACTIONS":  "Actions",
+                                  "COMPANIES":  "Companies",
+                                  "MESSAGES":  "Messages",
+                                  "SETTINGS":  "Paramètres",
+                                  "CLOSED":  "Fermé",
+                                  "YOUR_MESSAGES":  "Vos Messages",
+                                  "JOB_MESSAGES":  "Messages de Société",
+                                  "DUTY":  "Service",
+                                  "DUTY_DESCRIPTION":  "Changez de statut de service",
+                                  "GO_ON_DUTY":  "Prendre son service",
+                                  "GO_OFF_DUTY":  "Quitter son service",
+                                  "JOB_CALLS":  "Appels",
+                                  "JOB_CALLS_DESCRIPTION":  "{toggle} recevoir des appels de clients.",
+                                  "ENABLE":  "Activer",
+                                  "DISABLE":  "Désactiver",
+                                  "DISABLE_CALLS":  "Désactiver les Appels",
+                                  "ENABLE_CALLS":  "Activer les Appels",
+                                  "BALANCE":  "Solde",
+                                  "CURRENT_BALANCE":  "Solde actuel de l\u0027entreprise",
+                                  "MANAGE_EMPLOYEES":  "Gérer les employés",
+                                  "HIRE":  "Recruter",
+                                  "SET_GRADE":  "Changer de Grade",
+                                  "UNEMPLOYED":  "Vous êtes au chomage",
+                                  "ALL":  "Tout",
+                                  "AVAILABLE":  "Disponible",
+                                  "SEARCH_EMPLOYEES":  "Chercher Employés",
+                                  "PERSONAL":  "Personel",
+                                  "JOB":  "Emploi",
+                                  "PLACEHOLDER":  "Message",
+                                  "NOT_DELIVERED":  "Non livrée",
+                                  "SENT_LOCATION":  "A partagé sa localisation, cliquez pour voir sur la carte",
+                                  "SENT_LOCATION_SHORT":  "A partagé sa localisation",
+                                  "SEND_LOCATION_POPUP":  {
+                                                              "TITLE":  "Partager votre localisation",
+                                                              "TEXT":  "Voulez-vous partager votre localisation?",
+                                                              "CANCEL":  "Annuler",
+                                                              "SEND":  "Envoyer"
+                                                          },
+                                  "DELETE_CONVERSATION":  {
+                                                              "TITLE":  "Supprimer la conversation",
+                                                              "DESCRIPTION":  "Êtes-vous sur de vouloir supprimer cet conversation",
+                                                              "CANCEL":  "Annuler",
+                                                              "DELETE":  "Supprimer"
+                                                          },
+                                  "DEPOSIT_POPUP":  {
+                                                        "TITLE":  "Deposer",
+                                                        "DESCRIPTION":  "Deposer de l\u0027argent dans le compte d\u0027entreprise",
+                                                        "AMOUNT":  "Montant",
+                                                        "CANCEL":  "Annuler",
+                                                        "PROCEED":  "Procéder"
+                                                    },
+                                  "WITHDRAW_POPUP":  {
+                                                         "TITLE":  "Retirer",
+                                                         "DESCRIPTION":  "Retirer de l\u0027argent du compte d\u0027entreprise",
+                                                         "NOT_ENOUGH_MONEY":  "Il n\u0027y a pas suffisament de fonds dans le compte",
+                                                         "AMOUNT":  "Montant",
+                                                         "CANCEL":  "Annuler",
+                                                         "PROCEED":  "Procéder"
+                                                     },
+                                  "HIRE_POPUP":  {
+                                                     "TITLE":  "Recruter",
+                                                     "DESCRIPTION":  "Recruter un nouveau employé",
+                                                     "PLACEHOLDER":  "ID",
+                                                     "CANCEL":  "Annuler",
+                                                     "PROCEED":  "Procéder"
+                                                 },
+                                  "FIRE_POPUP":  {
+                                                     "TITLE":  "Fire",
+                                                     "DESCRIPTION":  "Are you sure you want to fire {name}?",
+                                                     "PLACEHOLDER":  "ID",
+                                                     "CANCEL":  "Annuler",
+                                                     "PROCEED":  "Procéder"
+                                                 }
+                              },
+                 "POLICE":  {
+                                "CANCEL":  "Avbryt",
+                                "CLOSE":  "Steng",
+                                "BACK":  "Tilbake",
+                                "EDIT":  "Endre",
+                                "DELETE":  "Slett",
+                                "REMOVE":  "Fjern",
+                                "SAVE":  "Lagre",
+                                "CREATE":  "Opprett",
+                                "OK":  "OK",
+                                "ADD":  "Legg til",
+                                "NEW":  "Ny",
+                                "PROCEED":  "Fortsett",
+                                "YES":  "Ja",
+                                "NO":  "Nei",
+                                "ALL":  "Alle",
+                                "ADD_TAB":  "Legg til fane",
+                                "SEARCH":  "Søk",
+                                "SEARCH_FOR":  "Søk etter {query} for å komme i gang",
+                                "NO_RESULTS_FOR":  "Ingen resultater funnet for \u0027{query}\u0027",
+                                "CLEAR_HISTORY":  "Tøm historikk",
+                                "HOME":  {
+                                             "TITLE":  "Hjem",
+                                             "CREATE":  "Opprett",
+                                             "RECENT_REPORTS":  "Nylige rapporter",
+                                             "REPORT_FOOTER":  "{timestamp} - {author}",
+                                             "BULLETIN_BOARD":  "Oppslagstavle",
+                                             "PIN":  "Fest",
+                                             "UNPIN":  "Løsne",
+                                             "SEARCH_BULLETIN":  "Søk i oppslagstavle",
+                                             "SEARCH_UNITS":  "Søk etter enheter",
+                                             "DELETE_BULLETIN":  {
+                                                                     "TITLE":  "Slett oppslagstavle",
+                                                                     "DESCRIPTION":  "Er du sikker på at du vil slette dette innlegget?",
+                                                                     "CANCEL":  "Avbryt",
+                                                                     "DELETE":  "Slett"
+                                                                 },
+                                             "RECENT_WARRANTS":  "Nylige etterlysninger",
+                                             "ACTIVE_UNITS":  "Aktive enheter"
+                                         },
+                                "BULLETIN":  {
+                                                 "TITLE":  "Oppslagstavle",
+                                                 "LABEL":  "Oppslagstavle",
+                                                 "SEARCH":  "Søk i oppslagstavle",
+                                                 "SEARCH_PLACEHOLDER":  "Søk i oppslagstavle",
+                                                 "SEARCH_FOR":  "Søk etter {query} for å komme i gang",
+                                                 "NO_RESULTS_FOR":  "Ingen resultater funnet for \u0027{query}\u0027",
+                                                 "NEW_BULLETIN":  "Nytt oppslag",
+                                                 "DELETE_BULLETIN":  {
+                                                                         "TITLE":  "Slett oppslaget",
+                                                                         "DESCRIPTION":  "Er du sikker på at du vil slette dette oppslaget?"
+                                                                     }
+                                             },
+                                "DISPATCH":  {
+                                                 "TITLE":  "Dispatch",
+                                                 "SEARCH_ALARMS":  "Søk etter alarmer",
+                                                 "SHOW_OFFICERS":  "Vis betjenter",
+                                                 "SHOW_EMPLOYEES":  "Vis ansatte",
+                                                 "SHOW_ALARMS":  "Vis alarmer",
+                                                 "SHOW_POPUPS":  "Vis popup-vinduer",
+                                                 "OPTIONS":  "Alternativer",
+                                                 "OFFICERS":  "Betjenter",
+                                                 "ALARMS":  "Alarmer",
+                                                 "MAP":  "Kart",
+                                                 "LIST":  "Liste",
+                                                 "RESPOND":  "Svar",
+                                                 "RESPONDED":  "Svarte",
+                                                 "COLLAPSE":  "Kollapse",
+                                                 "EXPAND":  "Utvide",
+                                                 "DISMISS":  "Avvise",
+                                                 "VIEW_IN_TABLET":  "Vis på CAD",
+                                                 "SET_WAYPOINT":  "Angi veipunkt",
+                                                 "LOS_SANTOS":  "Los Santos",
+                                                 "CAYO_PERICO":  "Cayo Perico",
+                                                 "OLD_NOTIFICATION":  "{count} gammelt varsel",
+                                                 "OLD_NOTIFICATIONS":  "{count} gamle varsler",
+                                                 "NEW_NOTIFICATION":  "{count} nytt varsel",
+                                                 "NEW_NOTIFICATIONS":  "{count} nye varsler",
+                                                 "PRIORITY_LEVELS":  {
+                                                                         "HIGH":  "Høy",
+                                                                         "MEDIUM":  "Medium",
+                                                                         "LOW":  "Lav"
+                                                                     },
+                                                 "PRIORITY":  "Prioritet",
+                                                 "TIME":  "Tid",
+                                                 "CODE":  "Kode",
+                                                 "LOCATION":  "Lokasjon",
+                                                 "RESPONDERS":  "Respondenter",
+                                                 "ACTIONS":  "Handlinger",
+                                                 "NONE":  "Ingen",
+                                                 "REMOVE":  "Fjern",
+                                                 "REMOVE_ALL":  "Fjern ALT",
+                                                 "VIEW":  "Vis",
+                                                 "JUST_NOW":  "Akkurat nå",
+                                                 "MINUTES_AGO":  "{minutes}m siden",
+                                                 "HOURS_AGO":  "{hours}h siden",
+                                                 "REMOVE_ALARM":  {
+                                                                      "TITLE":  "Fjern varsel",
+                                                                      "DESCRIPTION":  "Er du sikker på at du vil fjerne dette varselet? (Dette vil fjerne utsendelsen for alle ansatte)",
+                                                                      "CANCEL":  "Avbryt",
+                                                                      "REMOVE":  "Fjern"
+                                                                  },
+                                                 "REMOVE_ALL_ALARMS":  {
+                                                                           "TITLE":  "Fjern alle varsler",
+                                                                           "DESCRIPTION":  "Er du sikker på at du vil fjerne alle varslene? (Dette vil fjerne utsendelsen for alle ansatte)"
+                                                                       },
+                                                 "REMOVE_FOR_YOURSELF":  "Fjern kun for deg",
+                                                 "REMOVE_FOR_EVERYONE":  "Fjern for alle"
+                                             },
+                                "UNITS":  {
+                                              "TITLE":  "Enheter",
+                                              "AVALIABLE_OFFICERS":  "Tilgjengelige betjenter",
+                                              "SEARCH_OFFICERS":  "Søk etter betjenter",
+                                              "DROP_OFFICER":  "Dropp betjenten her",
+                                              "DROP_OFFICER_AVAILABLE":  "Dropp betjenten her for å gjøre den tilgjengelig",
+                                              "OFFICER":  "Betjent",
+                                              "OFFICERS":  "Betjenter",
+                                              "NO_UNITS":  "Legg til en enhet for å komme i gang",
+                                              "ADD_UNIT":  {
+                                                               "TITLE":  "Legg til enhet",
+                                                               "DESCRIPTION":  "Opprett en ny enhet",
+                                                               "PLACEHOLDER":  "Enhetsnavn"
+                                                           },
+                                              "RENAME_UNIT":  {
+                                                                  "TITLE":  "Gi nytt navn til enhet",
+                                                                  "DESCRIPTION":  "Gi enheten et nytt navn",
+                                                                  "PLACEHOLDER":  "Enhetsnavn"
+                                                              },
+                                              "DELETE_UNIT":  {
+                                                                  "TITLE":  "Slett enhet",
+                                                                  "DESCRIPTION":  "Er du sikker på at du vil slette denne enheten?"
+                                                              }
+                                          },
+                                "PROFILES":  {
+                                                 "TITLE":  "Folkeregisteret",
+                                                 "PERSON":  "Person",
+                                                 "SEARCH":  "Søk etter profiler",
+                                                 "REMOVE_AVATAR":  "Fjern bilde",
+                                                 "IDENTIFIER":  "Identifikator",
+                                                 "FINGERPRINT":  "Fingeravtrykk",
+                                                 "DOB":  "Fødselsdato",
+                                                 "PHONE_NR":  "Telefonnummer",
+                                                 "GENDER":  "Kjønn",
+                                                 "JOB":  "Jobb",
+                                                 "MALE":  "Mann",
+                                                 "FEMALE":  "Kvinne",
+                                                 "NOTES":  "Notater",
+                                                 "NOTES_PLACEHOLDER":  "Skriv inn notater her...",
+                                                 "LICENSES":  {
+                                                                  "TITLE":  "Lisenser",
+                                                                  "ADD_LICENSE":  "Legg til lisens",
+                                                                  "ADD":  "Legg til",
+                                                                  "NO_LICENSES":  "Ingen lisens",
+                                                                  "REVOKE_LICENSE":  {
+                                                                                         "TITLE":  "Tilbakekall lisens",
+                                                                                         "DESCRIPTION":  "Er du sikker på at du vil tilbakekalle lisensen {license}?",
+                                                                                         "CANCEL":  "Avbryt",
+                                                                                         "REVOKE":  "Tilbakekall"
+                                                                                     }
+                                                              },
+                                                 "ADD_AVATAR":  {
+                                                                    "TITLE":  "Legg til bilde",
+                                                                    "SET_PHOTO":  "Sett bilde",
+                                                                    "PASTE_URL":  "Lim inn URL-adressen",
+                                                                    "PASTE_URL_DESCRIPTION":  "Skriv inn URL-adressen til et bilde",
+                                                                    "PASTE_URL_PLACEHOLDER":  "Bilde URL",
+                                                                    "INVALID_URL":  "Ugyldig link",
+                                                                    "INVALID_URL_DESCRIPTION":  "URL-en du skrev inn er ikke en gyldig bilde link",
+                                                                    "OK":  "OK"
+                                                                },
+                                                 "VEHICLES":  "Kjøretøy",
+                                                 "NO_VEHICLES":  "Ingen kjøretøy",
+                                                 "PROPERTIES":  "Eiendommer",
+                                                 "NO_PROPERTIES":  "Ingen eiendommer",
+                                                 "REPORTS":  "Rapporter",
+                                                 "NO_REPORTS":  "Ingen rapporter",
+                                                 "CASES":  "Saker",
+                                                 "NO_CASES":  "Ingen saker",
+                                                 "WEAPONS":  "Våpen",
+                                                 "NO_WEAPONS":  "Ingen våpen",
+                                                 "WARRANTS":  "Etterlysninger",
+                                                 "NO_WARRANTS":  "Ingen etterlysninger",
+                                                 "ACTIVE_WARRANTS":  "Aktive etterlysninger",
+                                                 "INVOLVED":  "Involvert",
+                                                 "CHARGES":  "Siktelser",
+                                                 "NO_CHARGES":  "Ingen siktelser"
+                                             },
+                                "VEHICLES":  {
+                                                 "TITLE":  "Autosys",
+                                                 "VEHICLE":  "Kjøretøy",
+                                                 "SEARCH":  "Søk etter kjøretøy",
+                                                 "REMOVE_PICTURE":  "Fjern bilde",
+                                                 "DETAILS":  "Detaljer",
+                                                 "ADD_PHOTO":  {
+                                                                   "TITLE":  "Legg til bilde",
+                                                                   "SELECT_PHOTO":  "Velg bilde",
+                                                                   "PASTE_URL":  "Sett inn URL",
+                                                                   "PASTE_URL_DESCRIPTION":  "Sett inn link til et bilde",
+                                                                   "PASTE_URL_PLACEHOLDER":  "Bilde link",
+                                                                   "INVALID_URL":  "Ugyldig URL",
+                                                                   "INVALID_URL_DESCRIPTION":  "URL-en du skrev inn er ikke en gyldig bilde link",
+                                                                   "OK":  "OK"
+                                                               },
+                                                 "MODEL":  "Modell",
+                                                 "PLATE":  "Skiltnummer",
+                                                 "COLOR":  "Farge",
+                                                 "LOCATION":  "Lokasjon",
+                                                 "OWNER":  "Eier",
+                                                 "NOTES":  "Notater",
+                                                 "NOTES_PLACEHOLDER":  "Sett inn notater her...",
+                                                 "SET_WAYPOINT":  "Sett veipunkt",
+                                                 "OPEN_IN_MAPS":  "Åpne i kart",
+                                                 "WAYPOINT_SET":  "Veipunktet satt",
+                                                 "WAYPOINT_SET_DESCRIPTION":  "Veipunktet er satt til kjøretøyets posisjon",
+                                                 "CASES":  "Saker",
+                                                 "NO_CASES":  "Ingen saker",
+                                                 "WARRANTS":  "Elys",
+                                                 "NO_WARRANTS":  "Ingen etterlysninger",
+                                                 "ACTIVE_WARRANTS":  "Aktive etterlysninger"
+                                             },
+                                "PROPERTIES":  {
+                                                   "TITLE":  "eiendomsregisteret",
+                                                   "PROPERTY":  "Eiendom",
+                                                   "SEARCH":  "Sæk etter eiendommer",
+                                                   "REMOVE_PICTURE":  "Fjern bilde",
+                                                   "DETAILS":  "Detaljer",
+                                                   "ADD_PHOTO":  {
+                                                                     "TITLE":  "Legg til bilde",
+                                                                     "SELECT_PHOTO":  "Velg bilde",
+                                                                     "PASTE_URL":  "Sett inn URL",
+                                                                     "PASTE_URL_DESCRIPTION":  "Sett inn link til et bilde",
+                                                                     "PASTE_URL_PLACEHOLDER":  "Bilde link",
+                                                                     "INVALID_URL":  "Ugyldig URL",
+                                                                     "INVALID_URL_DESCRIPTION":  "URL-en du skrev inn er ikke en gyldig bilde link",
+                                                                     "OK":  "OK"
+                                                                 },
+                                                   "LABEL":  "Merkelapp",
+                                                   "ADDRESS":  "Adresse",
+                                                   "OWNER":  "Eier",
+                                                   "LOCATION":  "Lokasjon",
+                                                   "OPEN_IN_MAPS":  "Åpne i kart",
+                                                   "NOTES":  "Notater",
+                                                   "NOTES_PLACEHOLDER":  "Sett inn notater her..."
+                                               },
+                                "WEAPONS":  {
+                                                "TITLE":  "Våpen",
+                                                "WEAPON":  "Våpen",
+                                                "SEARCH":  "Søk etter våpen",
+                                                "REMOVE_PICTURE":  "Fjern bilde",
+                                                "DETAILS":  "Detaljer",
+                                                "ADD_PHOTO":  {
+                                                                  "TITLE":  "Legg til bilde",
+                                                                  "SELECT_PHOTO":  "Velg bilde",
+                                                                  "PASTE_URL":  "Sett inn URL",
+                                                                  "PASTE_URL_DESCRIPTION":  "Sett inn link til et bilde",
+                                                                  "PASTE_URL_PLACEHOLDER":  "Bilde link",
+                                                                  "INVALID_URL":  "Ugyldig link",
+                                                                  "INVALID_URL_DESCRIPTION":  "URL-en du skrev inn er ikke en gyldig bilde link",
+                                                                  "OK":  "OK"
+                                                              },
+                                                "MODEL_MAKE":  "Modell",
+                                                "SERIAL_NUMBER":  "Serienummer",
+                                                "NOTES":  "Notater",
+                                                "NOTES_PLACEHOLDER":  "Skriv inn notater her...",
+                                                "LINKED_REPORTS":  "Linkede rapporter",
+                                                "NO_LINKED_REPORTS":  "Ingen linkede rapporter",
+                                                "LINKED_CASES":  "Linkede saker",
+                                                "NO_LINKED_CASES":  "Ingen linkede saker",
+                                                "UNREGISTERED":  "Uregistrert",
+                                                "OWNER":  "Eier",
+                                                "SELECT_MODEL":  "Velg Modell",
+                                                "SELECT_OWNER":  "Velg eier",
+                                                "DELETE_WEAPON":  {
+                                                                      "TITLE":  "Slett våpen",
+                                                                      "DESCRIPTION":  "Er du sikker på at du vil slette dette våpenet?"
+                                                                  }
+                                            },
+                                "REPORTS":  {
+                                                "TITLE":  "Rapporter",
+                                                "REPORT":  "Rapport",
+                                                "SEARCH":  "Søk etter rapporter",
+                                                "FOOTER":  "{author} - Rapport ID: {id}",
+                                                "NEW_REPORT_TITLE":  "Ny rapport",
+                                                "TYPE":  "Type",
+                                                "DESCRIPTION":  "Beskrivelse",
+                                                "DESCRIPTION_PLACEHOLDER":  "Skriv inn en beskrivelse...",
+                                                "GALLERY":  "Galleri",
+                                                "NO_ATTACHMENTS":  "Ingen vedlegg",
+                                                "WEAPONS_INVOLVED":  "Våpen involvert",
+                                                "NO_WEAPONS_INVOLVED":  "Ingen våpen involvert",
+                                                "REMOVE_WEAPON":  {
+                                                                      "TITLE":  "Fjern våpen",
+                                                                      "DESCRIPTION":  "Er du sikker på at du vil fjerne våpenet fra rapporten?"
+                                                                  },
+                                                "OFFICERS_INVOLVED":  "Betjenter involvert",
+                                                "NO_OFFICERS_INVOLVED":  "Ingen betjenter involvert",
+                                                "REMOVE_OFFICER":  {
+                                                                       "TITLE":  "Fjern betjent",
+                                                                       "DESCRIPTION":  "Er du sikker på at du vil fjerne {name} fra rapporten?"
+                                                                   },
+                                                "CIVILLIANS_INVOLVED":  "Sivile involvert",
+                                                "NO_CIVILLIANS_INVOLVED":  "Ingen sivile involvert",
+                                                "REMOVE_CIVILIAN":  {
+                                                                        "TITLE":  "Fjern sivil",
+                                                                        "DESCRIPTION":  "Er du sikker på at du vil fjerne {name} fra rapporten?"
+                                                                    },
+                                                "SUSPECTS_INVOLVED":  "Kriminell involvert",
+                                                "NO_SUSPECTS_INVOLVED":  "Ingen kriminell involvert",
+                                                "REMOVE_SUSPECT":  {
+                                                                       "TITLE":  "Fjern kriminell",
+                                                                       "DESCRIPTION":  "Er du sikker på at du vil fjerne {name} fra rapporten?"
+                                                                   },
+                                                "DELETE_REPORT":  {
+                                                                      "TITLE":  "Slett rapport",
+                                                                      "DESCRIPTION":  "Er du sikker på at du vil slette denne rapporten?"
+                                                                  },
+                                                "ERROR":  {
+                                                              "TITLE":  "Feil",
+                                                              "NO_TYPE":  "Du må velge en rapport type",
+                                                              "TITLE_LENGTH":  "Overskriften må være minst 3 tegn lang",
+                                                              "DESCRIPTION_LENGTH":  "Beskrivelsen må være minst 10 tegn lang"
+                                                          }
+                                            },
+                                "CASES":  {
+                                              "TITLE":  "Straffesaker",
+                                              "SEARCH":  "Søk etter saker",
+                                              "CASE":  "Sak",
+                                              "FOOTER":  "{author} - Saks ID: {id}",
+                                              "TITLE_PLACEHOLDER":  "Ny sak",
+                                              "DESCRIPTION":  "Beskrivelse",
+                                              "DESCRIPTION_PLACEHOLDER":  "Skriv inn en beskrivelse...",
+                                              "EVIDENCE":  "Bevis",
+                                              "NO_EVIDENCE":  "Ingen vedlagt bevis",
+                                              "OPEN_STASH":  "Åpne Stash",
+                                              "VEHICLES_INVOLVED":  "Kjøretøy involvert",
+                                              "NO_VEHICLES_INVOLVED":  "Ingen kjøretøy involvert",
+                                              "VIEW_PROFILE":  "Vis profil",
+                                              "CHARGES":  "{amount} siktelser",
+                                              "NO_CHARGES":  "Ingen siktelser",
+                                              "REMOVE_VEHICLE":  {
+                                                                     "TITLE":  "Fjern kjøretøy",
+                                                                     "DESCRIPTION":  "Er du sikker på at du vil fjerne kjøretøyet fra saken?"
+                                                                 },
+                                              "REMOVE_WARRANT":  {
+                                                                     "TITLE":  "Fjern etterlysning",
+                                                                     "DESCRIPTION":  "Er du sikker på at du vil fjerne denne etterlysningen fra saken?"
+                                                                 },
+                                              "OFFICERS_INVOLVED":  "Betjenter involvert",
+                                              "NO_OFFICERS_INVOLVED":  "Ingen betjenter involvert",
+                                              "REMOVE_OFFICER":  {
+                                                                     "TITLE":  "Fjern betjent",
+                                                                     "DESCRIPTION":  "Er du sikker på at du vil fjerne denne betjenten fra saken?"
+                                                                 },
+                                              "CIVILLIANS_INVOLVED":  "Sivile involvert",
+                                              "NO_CIVILLIANS_INVOLVED":  "Ingen sivile involvert",
+                                              "REMOVE_CIVILIAN":  {
+                                                                      "TITLE":  "Fjern sivil",
+                                                                      "DESCRIPTION":  "Er du sikker på at du vil fjerne denne sivile fra saken?"
+                                                                  },
+                                              "CRIMINALS_INVOLVED":  "Kriminell involvert",
+                                              "NO_CRIMINALS_INVOLVED":  "Ingen kriminell involvert",
+                                              "REMOVE_CRIMINAL":  {
+                                                                      "TITLE":  "Fjern kriminell",
+                                                                      "DESCRIPTION":  "Er du sikker på at du vil fjerne denne kriminelle fra saken?"
+                                                                  },
+                                              "ADD_CHARGE":  "Legg til siktelser",
+                                              "FINE":  "Bot ({amount} recommended)",
+                                              "SENTENCE":  "Straff ({amount} months recommended)",
+                                              "SEND_FINE":  {
+                                                                "TITLE":  "Send bot",
+                                                                "DESCRIPTION":  "Vil du sende {fine} i bot til {name}?"
+                                                            },
+                                              "JAIL_PLAYER":  {
+                                                                  "TITLE":  "Send i fengsel",
+                                                                  "DESCRIPTION":  "Vil du sende {name} i fengsel for {sentence} måneder?",
+                                                                  "JAILED_DESCRIPTION":  "Automatisk fengslet for {charges}"
+                                                              },
+                                              "DELETE_CASE":  {
+                                                                  "TITLE":  "Slett sak",
+                                                                  "DESCRIPTION":  "Er du sikker på at du vil slette denne saken?"
+                                                              },
+                                              "ERROR":  {
+                                                            "TITLE":  "Feil",
+                                                            "TITLE_LENGTH":  "Overskriften må være minst 3 tegn lang",
+                                                            "DESCRIPTION_LENGTH":  "Beskrivelsen må være minst 10 tegn lang",
+                                                            "OK":  "OK"
+                                                        }
+                                          },
+                                "WARRANTS":  {
+                                                 "TITLE":  "Elys",
+                                                 "SEARCH":  "Søk etter etterlysninger",
+                                                 "HIGH_PRIORITY":  "Høy prioritet",
+                                                 "MEDIUM_PRIORITY":  "Medium prioritet",
+                                                 "LOW_PRIORITY":  "Lav prioritet",
+                                                 "FOOTER":  "{author} - Etterlysnings ID: {id}",
+                                                 "TITLE_PLACEHOLDER":  "Ny etterlysning",
+                                                 "DESCRIPTION":  "Beskrivelse",
+                                                 "DESCRIPTION_PLACEHOLDER":  "Skriv inn en beskrivelse...",
+                                                 "TYPE":  "Type",
+                                                 "STATUS":  "Status",
+                                                 "PRIORITY":  "Prioritet",
+                                                 "GALLERY":  "Galleri",
+                                                 "NO_ATTACHMENTS":  "Ingen vedlegg",
+                                                 "LINKED_REPORTS":  "Linkede rapporter",
+                                                 "NO_LINKED_REPORTS":  "Ingen linkede rapporter",
+                                                 "SELECT_VEHICLE":  "Velg kjøretøy",
+                                                 "NO_VEHICLE_SELECTED":  "Ingen kjøretøy valgt",
+                                                 "SELECT_PERSON":  "Velg person",
+                                                 "NO_PERSON_SELECTED":  "Ingen personer valgt",
+                                                 "ACTIVE":  "Aktive",
+                                                 "INACTIVE":  "Inaktiv",
+                                                 "CLOSED":  "Lukket",
+                                                 "REMOVE_REPORT":  {
+                                                                       "TITLE":  "Fjern rapport",
+                                                                       "DESCRIPTION":  "Er du sikker på at du vil fjerne rapporten fra etterlysningen?"
+                                                                   },
+                                                 "DELETE_WARRANT":  {
+                                                                        "TITLE":  "Slett etterlysning",
+                                                                        "DESCRIPTION":  "Er du sikker på at du vil slette denne etterlysningen?"
+                                                                    },
+                                                 "ERROR":  {
+                                                               "TITLE":  "Feil",
+                                                               "TITLE_LENGTH":  "Overskriften må være minst 3 tegn lang",
+                                                               "DESCRIPTION_LENGTH":  "Beskrivelsen må være minst 10 tegn lang",
+                                                               "NO_TYPE":  "Du må velge en etterlysnings type",
+                                                               "NO_TARGET":  "Du må velge et mål for etterlysningen",
+                                                               "OK":  "OK"
+                                                           }
+                                             },
+                                "EVIDENCE":  {
+                                                 "TITLE":  "Bevis"
+                                             },
+                                "OFFENCES":  {
+                                                 "TITLE":  "Straffebestemmelser",
+                                                 "SEARCH":  "Søk i forbrytelser",
+                                                 "MONTHS":  "{amount} Måneder",
+                                                 "FINE":  "{amount} Bot",
+                                                 "SELECT_SEVERITY":  "Velg alvorlighetsgrad",
+                                                 "SEVERITIES":  {
+                                                                    "INFRACTION":  "Overtredelse",
+                                                                    "MISDEMEANOR":  "Forseelse",
+                                                                    "FELONY":  "Forbrytelse"
+                                                                },
+                                                 "NO_OFFENCES_FOUND":  "Ingen lovbrudd funnet",
+                                                 "ADD_OFFENCE":  {
+                                                                     "TITLE":  "Legg til forbrytelse",
+                                                                     "DESCRIPTION":  "Opprett en ny forbrytelse",
+                                                                     "PLACEHOLDER":  "Skriv inn tittelen på forbrytelsen",
+                                                                     "DESCRIPTION_PLACEHOLDER":  "Skriv inn en beskrivelse..."
+                                                                 },
+                                                 "EDIT_OFFENCE":  {
+                                                                      "TITLE":  "Rediger forbrytelsen",
+                                                                      "DESCRIPTION":  "Rediger detaljene angående forbrytelsen"
+                                                                  },
+                                                 "SET_JAILTIME":  {
+                                                                      "TITLE":  "Anbefalt fengselsstraff",
+                                                                      "DESCRIPTION":  "Sett anbefalt fengselsstraff for lovbruddet",
+                                                                      "PLACEHOLDER":  "Anbefalt fengselsstraff (i måneder) (0 for kun bot)"
+                                                                  },
+                                                 "SET_FINE":  {
+                                                                  "TITLE":  "Anbefalt bot",
+                                                                  "DESCRIPTION":  "Sett den anbefalte boten for lovbruddet",
+                                                                  "PLACEHOLDER":  "Anbefalt botbeløp (0 ved kun fengselsstraff)"
+                                                              },
+                                                 "DELETE_OFFENCE":  {
+                                                                        "TITLE":  "Slett lovbrudd",
+                                                                        "DESCRIPTION":  "Er du sikker på at du vil slette dette lovbruddet?"
+                                                                    },
+                                                 "ADD_CATEGORY":  {
+                                                                      "TITLE":  "Legg til kategori",
+                                                                      "DESCRIPTION":  "Legg til en ny kategori i listen over lovbrudd",
+                                                                      "PLACEHOLDER":  "Skriv inn navnet på kategorien"
+                                                                  },
+                                                 "EDIT_CATEGORY":  {
+                                                                       "TITLE":  "Rediger kategori",
+                                                                       "DESCRIPTION":  "Rediger kategoridetaljene",
+                                                                       "PLACEHOLDER":  "Skriv inn det nye kategorinavnet"
+                                                                   },
+                                                 "DELETE_CATEGORY":  {
+                                                                         "TITLE":  "Slett kategori",
+                                                                         "DESCRIPTION":  "Er du sikker på at du vil slette denne kategorien?"
+                                                                     }
+                                             },
+                                "EMPLOYEES":  {
+                                                  "TITLE":  "Ansatte",
+                                                  "SEARCH":  "Søk etter ansatte"
+                                              },
+                                "CHAT":  {
+                                             "TITLE":  "Chat",
+                                             "SEARCH":  "Søk i chatter",
+                                             "PLACEHOLDER":  "Send en melding...",
+                                             "JOINED_CHATS":  "Deltatte chatter",
+                                             "PUBLIC_CHATS":  "Offentlige chatter",
+                                             "JOINED":  "Ble med",
+                                             "PUBLIC":  "Offentlig",
+                                             "PRIVATE_CHATS":  "Private chatter",
+                                             "ROOM_ID":  "Rom ID: {id}",
+                                             "TOGGLE_PRIVATE":  "Slå av/på privat",
+                                             "CHANGE_AVATAR":  "Endre avatar",
+                                             "SET_AVATAR":  "Sett Avatar",
+                                             "REMOVE_AVATAR":  "Fjerne Avatar",
+                                             "MANAGE":  "Administrer",
+                                             "LEAVE":  {
+                                                           "TITLE":  "Forlat",
+                                                           "DESCRIPTION":  "Er du sikker på at du vil forlate chatterommet?"
+                                                       },
+                                             "KICK":  {
+                                                          "TITLE":  "Spark ut",
+                                                          "DESCRIPTION":  "Er du sikker på at du vil sparke ut {name} fra chatrommet?"
+                                                      },
+                                             "CREATE_CHATROOM":  {
+                                                                     "TITLE":  "Opprett chatrom",
+                                                                     "DESCRIPTION":  "Skriv inn et navn for chatrommet",
+                                                                     "PLACEHOLDER":  "Navn på chatterom",
+                                                                     "CREATE":  "Lag",
+                                                                     "SET_VISIBILITY":  "Angi synlighet",
+                                                                     "PUBLIC":  "Offentlig",
+                                                                     "PRIVATE":  "Privat"
+                                                                 },
+                                             "JOIN_CHAT":  {
+                                                               "TITLE":  "Bli med i chatten",
+                                                               "DESCRIPTION":  "Er du sikker på at du vil bli med i {channel}?",
+                                                               "JOIN":  "Bli med"
+                                                           },
+                                             "ERROR":  {
+                                                           "TITLE":  "Feil",
+                                                           "FAILED_JOIN":  "Kunne ikke bli med i chatrommet",
+                                                           "FAILED_INVITE":  "Kunne ikke invitere {name} til chatrommet",
+                                                           "FAILED_SET_AVATAR":  "Kunne ikke angi chatrom avataren",
+                                                           "FAILED_REMOVE_AVATAR":  "Kunne ikke fjerne chatrom avataren",
+                                                           "FAILED_GET_MEMBERS":  "Kunne ikke hente chatrom medlemmer",
+                                                           "FAILED_KICK":  "Kunne ikke sparke ut {name} fra chatrommet",
+                                                           "FAILED_LEAVE":  "Kunne ikke forlate chatrommet"
+                                                       },
+                                             "SUCCESS":  {
+                                                             "TITLE":  "Suksess",
+                                                             "INVITED":  "Du har invitert {name} til chatrommet",
+                                                             "KICKED":  "Du har sparket ut {name} fra chatrommet"
+                                                         }
+                                         },
+                                "PHONE":  {
+                                              "TITLE":  "Telefon",
+                                              "MESSAGES":  "Meldinger",
+                                              "TRIANGULATE":  {
+                                                                  "TITLE":  "Triangulere",
+                                                                  "DESCRIPTION":  "Skriv inn telefonnummeret du vil triangulere",
+                                                                  "PLACEHOLDER":  "Telefonnummer",
+                                                                  "SUCCESS":  {
+                                                                                  "TITLE":  "Triangulering",
+                                                                                  "DESCRIPTION":  "Telefonnummeret du prøver å triangulere er registrert på en mobilmast i området. Sjekk kartet for plasseringen."
+                                                                              },
+                                                                  "FAILED":  {
+                                                                                 "TITLE":  "Triangulering mislyktes",
+                                                                                 "DESCRIPTION":  "Telefonnummeret du prøver å triangulere er ikke registrert på noen mobilmaster i området."
+                                                                             }
+                                                              },
+                                              "CALLS":  {
+                                                            "TITLE":  "Samtaler",
+                                                            "CALL_HISTORY":  "Samtale historikk",
+                                                            "CALL_STATUS":  "Samtale status",
+                                                            "SEARCH":  "Søk i samtaler",
+                                                            "NO_CALLER_ID":  "Ingen anrops ID",
+                                                            "UNKNOWN":  "Ukjent",
+                                                            "INCOMING":  "Innkommende",
+                                                            "OUTGOING":  "Utgående",
+                                                            "IN_CALL":  "I samtale",
+                                                            "NOT_IN_CALL":  "Ikke i samtale",
+                                                            "SUBSCRIBED":  "Abonnerer",
+                                                            "NOT_SUBSCRIBED":  "Ikke abonnert",
+                                                            "YES":  "Ja",
+                                                            "NO":  "Nei",
+                                                            "GET_NOTIFIED":  "Få varslinger",
+                                                            "LISTEN_TO_CALL":  "Lytt til samtalen",
+                                                            "LISTEN_TO_CALL_DESCRIPTION":  "Er du sikker på at du vil lytte til denne samtalen?",
+                                                            "STOP_LISTENING":  "Slutt å lytte",
+                                                            "STOP_LISTENING_DESCRIPTION":  "Er du sikker på at du vil slutte å lytte til denne samtalen?",
+                                                            "SUBSCRIBE_TO_CALLS":  "Abonner på samtaler",
+                                                            "SUBSCRIBE_TO_CALLS_DESCRIPTION":  "Er du sikker på at du vil abonnere på samtaler?",
+                                                            "UNSUBSCRIBE_FROM_CALLS":  "Avslutt abonnementet på samtaler",
+                                                            "UNSUBSCRIBE_FROM_CALLS_DESCRIPTION":  "Er du sikker på at du vil slutte å abonnere på anrop?",
+                                                            "FOOTER":  "av {name}",
+                                                            "WIRETAP_PHONENUMBER":  {
+                                                                                        "TITLE":  "Avlytting av telefonnummer",
+                                                                                        "DESCRIPTION":  "Skriv inn telefonnummeret du vil avlytte",
+                                                                                        "PLACEHOLDER":  "Telefonnummer"
+                                                                                    },
+                                                            "REMOVE_WIRETAP":  {
+                                                                                   "TITLE":  "Fjern avlytting",
+                                                                                   "DESCRIPTION":  "Er du sikker på at du vil fjerne avlyttingen fra telefonnummer {phoneNumber}?"
+                                                                               },
+                                                            "CALL_ENDED":  {
+                                                                               "TITLE":  "Samtalen er avsluttet",
+                                                                               "DESCRIPTION":  "Samtalen du avlyttet er avsluttet."
+                                                                           }
+                                                        },
+                                              "UNLOCK":  {
+                                                             "TITLE":  "Låse opp",
+                                                             "NO_PHONES":  "Det er ingen telefoner i din inventory",
+                                                             "SEARCH":  "Søk etter en telefon",
+                                                             "SELECT_PHONE":  "Velg en telefon",
+                                                             "PHONE":  "Telefon",
+                                                             "PROCESSED":  "Behandlet",
+                                                             "PROCESSING":  "Behandler",
+                                                             "LOCKED":  "Låst",
+                                                             "PROCESS_PHONE":  "Behandle telefonen",
+                                                             "PHONE_PROCESSED":  "Telefon behandlet",
+                                                             "REMAINING_TIME":  "Gjenstående: {time}",
+                                                             "PROCESSING_PHONE":  "Behandler {phone}...",
+                                                             "ATTEMPTS":  "Forsøk: {attempts}/{maxAttempts}",
+                                                             "RESET_PIN":  {
+                                                                               "TITLE":  "Tilbakestill PIN-kode",
+                                                                               "SUCCESS":  "PIN-koden for telefonen er tilbakestilt."
+                                                                           },
+                                                             "SUCCESS":  {
+                                                                             "TITLE":  "Telefon behandlet",
+                                                                             "DESCRIPTION":  "Telefonen er blitt behandlet."
+                                                                         },
+                                                             "FAILED":  {
+                                                                            "TITLE":  "Telefonbehandling mislyktes",
+                                                                            "DESCRIPTION":  "Telefonen kunne ikke behandles. Prøv på nytt."
+                                                                        }
+                                                         }
+                                          },
+                                "JAIL":  {
+                                             "TITLE":  "Fengsel",
+                                             "SEARCH":  "Søk etter fengslet person",
+                                             "JAILED_PERSON":  "Fengslet person",
+                                             "JAILED_BY":  "Fengslet av",
+                                             "JAILED_BY_NAME":  "Fengslet av {name}",
+                                             "REMAINING_TIME":  "Gjenværende tid",
+                                             "REMAINING_TIME_DATE":  "Gjenværende tid {time} ({date})",
+                                             "ORIGINAL_SENTENCE":  "Opprinnelig dom",
+                                             "RELEASE_DATE":  "Utslippsdato",
+                                             "DESCRIPTION":  "Beskrivelse",
+                                             "DESCRIPTION_PLACEHOLDER":  "Skriv inn en beskrivelse...",
+                                             "RELEASED":  "Sluppet ut",
+                                             "LESS_THAN_MINUTE":  "Mindre enn et minutt",
+                                             "UNJAIL":  "Slipp ut av fengsel",
+                                             "PROFILE":  "Profil",
+                                             "JAILED_AT":  "Fengslet",
+                                             "LINKED_CASE":  "Tilknyttet sak",
+                                             "NO_LINKED_CASE":  "Ingen tilknyttet sak",
+                                             "REMOVE_LINKED_CASE":  {
+                                                                        "TITLE":  "Fjern tilknyttet sak",
+                                                                        "DESCRIPTION":  "Er du sikker på at du vil fjerne den tilknyttede saken?"
+                                                                    },
+                                             "JAIL_PERSON":  {
+                                                                 "TITLE":  "Fengsel",
+                                                                 "DESCRIPTION":  "Fyll inn detaljene nedenfor for å fengsle {name}",
+                                                                 "SENTENCE_PLACEHOLDER":  "Dom (in minutes)",
+                                                                 "REASON_PLACEHOLDER":  "Grunn",
+                                                                 "JAIL_WITH_CASE":  "Fengsle med tilknyttet sak",
+                                                                 "JAIL_WITHOUT_CASE":  "Fengsle uten tilknyttet sak",
+                                                                 "PROCEED":  "Fortsett"
+                                                             },
+                                             "UNJAIL_PERSON":  {
+                                                                   "TITLE":  "Slipp ut av fengsel",
+                                                                   "DESCRIPTION":  "Er du sikker på at du vil slippe ut {name} fra f?",
+                                                                   "PROCEED":  "Fortsett"
+                                                               },
+                                             "ERROR":  {
+                                                           "TITLE":  "Feil",
+                                                           "MISSING_DETAILS":  "Du må skrive inn en dom og begrunnelse"
+                                                       }
+                                         },
+                                "LOGS":  {
+                                             "TITLE":  "Logger",
+                                             "SEARCH":  "Søk i logger",
+                                             "FILTER":  "Filter",
+                                             "CREATED":  "Opprettet",
+                                             "UPDATED":  "Oppdatert",
+                                             "DELETED":  "Slettet",
+                                             "VIEW_FOOTER":  "Vis {type} ({id})",
+                                             "TAG_TYPES":  {
+                                                               "PROFILE":  "profil",
+                                                               "VEHICLE":  "kjøretøy",
+                                                               "REPORT":  "rapport",
+                                                               "WARRANT":  "etterlysning",
+                                                               "INCIDENT":  "sak"
+                                                           },
+                                             "CREATE_TAG_TITLE":  "Opprettet en tag",
+                                             "CREATE_TAG_DESCRIPTION":  "Opprettet en {type} tag \"{name}\"",
+                                             "DELETE_TAG_TITLE":  "Slettet en tag",
+                                             "DELETE_TAG_DESCRIPTION":  "Slettet {type} tag \"{name}\"",
+                                             "UPDATE_PROFILE_TITLE":  "Oppdaterte en profil",
+                                             "UPDATE_PROFILE_DESCRIPTION":  "Oppdaterte {name}\u0027s profil",
+                                             "UPDATE_VEHICLE_TITLE":  "Oppdaterte et kjøretøy",
+                                             "UPDATE_VEHICLE_DESCRIPTION":  "Oppdaterte kjøretøyet {plate}",
+                                             "UPDATE_PROPERTY_TITLE":  "Oppdaterte en eiendom",
+                                             "UPDATE_PROPERTY_DESCRIPTION":  "Oppdaterte en eiendom",
+                                             "UPDATE_WEAPON_TITLE":  "Oppdaterte et våpen",
+                                             "UPDATE_WEAPON_DESCRIPTION":  "Oppdaterte våpenet med serienummer {serial}",
+                                             "CREATE_REPORT_TITLE":  "Opprettet en rapport",
+                                             "CREATE_REPORT_DESCRIPTION":  "Opprettet en {type} rapport med tittelen \"{title}\"",
+                                             "UPDATE_REPORT_TITLE":  "Oppdaterte en rapport",
+                                             "UPDATE_REPORT_DESCRIPTION":  "Oppdaterte en {type} rapport med tittelen \"{title}\"",
+                                             "DELETE_REPORT_TITLE":  "Slettet en rapport",
+                                             "DELETE_REPORT_DESCRIPTION":  "Slettet en rapport med ID {id}",
+                                             "ISSUED_LICENSE_TITLE":  "Utstedte en lisens",
+                                             "ISSUED_LICENSE_DESCRIPTION":  "Utstedte en lisens {license} til {name}",
+                                             "REVOKED_LICENSE_TITLE":  "Tilbakekalte en lisens",
+                                             "REVOKED_LICENSE_DESCRIPTION":  "Tilbakekaldte en lisens {license} fra {name}",
+                                             "PINNED_BULLETIN_TITLE":  "Festet et oppslagstavle innlegg",
+                                             "PINNED_BULLETIN_DESCRIPTION":  "Festet et oppslagstavle innlegg med ID {id}",
+                                             "UNPINNED_BULLETIN_TITLE":  "Fjernet et oppslagstavle innlegg",
+                                             "UNPINNED_BULLETIN_DESCRIPTION":  "Fjernet et oppslagstavle innlegg med ID {id}",
+                                             "CREATE_BULLETIN_TITLE":  "Opprettet et oppslagstavle innlegg",
+                                             "CREATE_BULLETIN_DESCRIPTION":  "Opprettet et oppslagstavle innlegg med tittelen \"{title}\"",
+                                             "UPDATE_BULLETIN_TITLE":  "Oppdaterte et oppslagstavle innlegg",
+                                             "UPDATE_BULLETIN_DESCRIPTION":  "Oppdaterte et oppslagstavle innlegg med tittelen \"{title}\"",
+                                             "DELETE_BULLETIN_TITLE":  "Slettet et oppslagstavle innlegg",
+                                             "DELETE_BULLETIN_DESCRIPTION":  "Slettet et oppslagstavle innlegg med ID {id}",
+                                             "CREATE_WARRANT_TITLE":  "Opprettet en etterlysning",
+                                             "CREATE_WARRANT_DESCRIPTION":  "Opprettet en {type}etterlysning med tittelen \"{title}\"",
+                                             "UPDATE_WARRANT_TITLE":  "Oppdaterte en etterlysning",
+                                             "UPDATE_WARRANT_DESCRIPTION":  "Oppdaterte etterlysning \"{title}\"",
+                                             "CREATE_CASE_TITLE":  "Opprettet en sak",
+                                             "CREATE_CASE_DESCRIPTION":  "Opprettet en sak med tittelen \"{title}\"",
+                                             "UPDATE_CASE_TITLE":  "Oppdaterte en sak",
+                                             "UPDATE_CASE_DESCRIPTION":  "Oppdaterte en sak med tittelen \"{title}\"",
+                                             "DELETE_CASE_TITLE":  "Slettet en sak",
+                                             "DELETE_CASE_DESCRIPTION":  "Slettet en sak med ID {id}"
+                                         },
+                                "TAGS":  {
+                                             "TITLE":  "Tagger",
+                                             "ADD":  "Legg til",
+                                             "NO_TAGS":  "Ingen tags",
+                                             "CREATE_TAG":  {
+                                                                "TITLE":  "Opprett tag",
+                                                                "DESCRIPTION":  "Skriv inn tag navn",
+                                                                "PLACEHOLDER":  "Tag Navn",
+                                                                "CANCEL":  "Avbryt",
+                                                                "NEXT":  "Neste",
+                                                                "SELECT_COLOR":  "Velg en farge"
+                                                            },
+                                             "DELETE_TAG":  {
+                                                                "TITLE":  "Slett tag",
+                                                                "DESCRIPTION":  "Er du sikker på at du vil slette denne taggen?",
+                                                                "CANCEL":  "Avbryt",
+                                                                "DELETE":  "Slett"
+                                                            },
+                                             "REMOVE_TAG":  {
+                                                                "TITLE":  "Fjern tag",
+                                                                "DESCRIPTION":  "Er du sikker på at du vil fjerne tag \u0027{tag}\u0027?",
+                                                                "CANCEL":  "Avbryt",
+                                                                "REMOVE":  "Fjern"
+                                                            }
+                                         },
+                                "MISC":  {
+                                             "SOON":  "Snart",
+                                             "UNKNOWN":  "Ukjent",
+                                             "MINUTES":  "{minutes}m",
+                                             "HOURS":  "{hours}h",
+                                             "DAYS":  "{days}d",
+                                             "FORMATTED_DATE":  "{day} {month} {year} kl {hours}:{minutes}",
+                                             "CHANGE_AVATAR":  "Bytt avatar",
+                                             "REMOVE_AVATAR":  "Fjern avatar",
+                                             "SET_CALLSIGN":  "Skriv inn kallesignal",
+                                             "CALLSIGN":  {
+                                                              "TITLE":  "Kallesignal",
+                                                              "DESCRIPTION":  "Skriv inn et kallesignal",
+                                                              "CANCEL":  "Avbryt",
+                                                              "PROCEED":  "Fortsett",
+                                                              "ERROR":  {
+                                                                            "TITLE":  "Feil",
+                                                                            "DESCRIPTION":  "Kallesignalet du skrev inn følger ikke det nødvendige formatet ({format}). Vennligst prøv igjen."
+                                                                        }
+                                                          }
+                                         }
+                            },
+                 "AMBULANCE":  {
+                                   "TITLE":  "Ambulanse",
+                                   "SEARCH":  "Søk",
+                                   "CANCEL":  "Avbryt",
+                                   "CLOSE":  "Lukk",
+                                   "BACK":  "Tilbake",
+                                   "EDIT":  "Endre",
+                                   "DELETE":  "Slett",
+                                   "REMOVE":  "Fjern",
+                                   "SAVE":  "Lagre",
+                                   "CREATE":  "Opprett",
+                                   "PROCEED":  "Fortsett",
+                                   "OK":  "OK",
+                                   "ADD":  "Legg til",
+                                   "NEW":  "Ny",
+                                   "SEARCH_FOR":  "Søk etter {query} for å komme i gang",
+                                   "NO_RESULTS_FOR":  "Ingen resultater funnet for \u0027{query}\u0027",
+                                   "CLEAR_HISTORY":  "Tøm historikk",
+                                   "HOME":  {
+                                                "TITLE":  "Hjem",
+                                                "CREATE":  "Opprett",
+                                                "RECENT_REPORTS":  "Nylige rapporter",
+                                                "REPORT_FOOTER":  "{timestamp} - {author}",
+                                                "BULLETIN_BOARD":  "Oppslagstavle",
+                                                "PIN":  "Fest",
+                                                "UNPIN":  "Løsne",
+                                                "SEARCH_BULLETIN":  "Søk i oppslagstavle",
+                                                "SEARCH_UNITS":  "Søk etter enheter",
+                                                "ADD_BULLETIN":  {
+                                                                     "TITLE":  "Legg til oppslagstavle",
+                                                                     "DESCRIPTION":  "Opprett et nytt innlegg i oppslagstavlen",
+                                                                     "PLACEHOLDER":  "Tittel",
+                                                                     "CONTENT":  "Innhold",
+                                                                     "CANCEL":  "Avbryt",
+                                                                     "PROCEED":  "Fortsett"
+                                                                 },
+                                                "DELETE_BULLETIN":  {
+                                                                        "TITLE":  "Slett oppslagstavle",
+                                                                        "DESCRIPTION":  "Er du sikker på at du vil slette dette oppslaget?",
+                                                                        "CANCEL":  "Avbryt",
+                                                                        "DELETE":  "Slett"
+                                                                    },
+                                                "ACTIVE_UNITS":  "Aktive enheter"
+                                            },
+                                   "BULLETIN":  {
+                                                    "TITLE":  "Oppslagstavle"
+                                                },
+                                   "DISPATCH":  {
+                                                    "TITLE":  "Dispatch",
+                                                    "TOGGLE_EMPLOYEES":  "Veksle mellom ansatte",
+                                                    "TOGGLE_ALARMS":  "Veksle alarmer",
+                                                    "EMPLOYEES":  "Ansatte",
+                                                    "ALARMS":  "Alarmer",
+                                                    "RESPOND":  "Responder",
+                                                    "RESPONDED":  "Respondert",
+                                                    "COLLAPSE":  "Collapse",
+                                                    "EXPAND":  "Utvide",
+                                                    "DISMISS":  "Avvise",
+                                                    "VIEW_IN_TABLET":  "Vis på CAD",
+                                                    "SET_WAYPOINT":  "Sett veipunkt",
+                                                    "OLD_NOTIFICATION":  "{count} gammelt varsel",
+                                                    "OLD_NOTIFICATIONS":  "{count} gamle varsler",
+                                                    "NEW_NOTIFICATION":  "{count} nytt varsel",
+                                                    "NEW_NOTIFICATIONS":  "{count} nye varsler",
+                                                    "PRIORITY_LEVELS":  {
+                                                                            "HIGH":  "Høy",
+                                                                            "MEDIUM":  "Medium",
+                                                                            "LOW":  "Lav"
+                                                                        },
+                                                    "JUST_NOW":  "Akkurat nå",
+                                                    "MINUTES_AGO":  "{minutes}m siden",
+                                                    "HOURS_AGO":  "{hours}h siden"
+                                                },
+                                   "UNITS":  {
+                                                 "TITLE":  "Enheter",
+                                                 "EMPLOYEE":  "Ansatt",
+                                                 "EMPLOYEES":  "Ansatte",
+                                                 "AVALIABLE_EMPLOYEES":  "Tilgjengelige ansatte",
+                                                 "SEARCH_EMPLOYEES":  "Søk etter ansatte",
+                                                 "DROP_EMPLOYEE":  "Dropp ansatt",
+                                                 "DROP_EMPLOYEE_AVAILABLE":  "Dropp ansatt her for å gjøre tilgjengelig"
+                                             },
+                                   "JOURNALS":  {
+                                                    "TITLE":  "Journaler",
+                                                    "PROFILES":  "Profiler",
+                                                    "PERSON":  "Person",
+                                                    "SEARCH":  "Søk i profiler",
+                                                    "REMOVE_AVATAR":  "Fjern avatar",
+                                                    "IDENTIFIER":  "Identifikator",
+                                                    "FINGERPRINT":  "Fingeravtrykk",
+                                                    "DOB":  "Fødselsdato",
+                                                    "PHONE_NR":  "Telefonnummer",
+                                                    "GENDER":  "Kjønn",
+                                                    "JOB":  "Jobb",
+                                                    "MALE":  "Mann",
+                                                    "FEMALE":  "Kvinne",
+                                                    "HEIGHT":  "Høyde",
+                                                    "HEIGHT_FORMAT":  "{height}cm",
+                                                    "BLOOD_TYPE":  "Blodtype",
+                                                    "NOTES":  "Notater",
+                                                    "NOTES_PLACEHOLDER":  "Skriv inn notater her...",
+                                                    "DIAGNOSES_DISEASES":  "Diagnoser / Sykdommer",
+                                                    "NO_DIAGNOSES":  "Ingen diagnoser / Sykdommer",
+                                                    "REPORTS":  "Rapporter",
+                                                    "NO_REPORTS":  "Ingen rapporter",
+                                                    "ADD_AVATAR":  {
+                                                                       "TITLE":  "Legg til avatar",
+                                                                       "SET_PHOTO":  "Sett bilde",
+                                                                       "PASTE_URL":  "Sett inn URL",
+                                                                       "PASTE_URL_DESCRIPTION":  "Sett inn link til et bilde",
+                                                                       "PASTE_URL_PLACEHOLDER":  "Bilde URL",
+                                                                       "INVALID_URL":  "Ugyldig URL",
+                                                                       "INVALID_URL_DESCRIPTION":  "URL-en du skrev inn er ikke en gyldig bilde link",
+                                                                       "OK":  "OK"
+                                                                   }
+                                                },
+                                   "REPORTS":  {
+                                                   "TITLE":  "Rapporter",
+                                                   "REPORT":  "Rapport",
+                                                   "SEARCH":  "Søk etter rapporter",
+                                                   "FOOTER":  "{author} - Rapport ID: {id}",
+                                                   "NEW_REPORT_TITLE":  "Ny rapport",
+                                                   "TYPE":  "Type",
+                                                   "DESCRIPTION":  "Beskrivelse",
+                                                   "DESCRIPTION_PLACEHOLDER":  "Skriv inn en beskrivelse...",
+                                                   "GALLERY":  "Galleri",
+                                                   "NO_ATTACHMENTS":  "Ingen vedlegg",
+                                                   "INJURIES_CONDITIONS":  "Skader / Tilstander",
+                                                   "NO_INJURIES":  "Ingen skader / tilstander",
+                                                   "DOCTORS_INVOLVED":  "Leger / ansatte involvert",
+                                                   "NO_DOCTORS_INVOLVED":  "Ingen leger / ansatte involvert",
+                                                   "ADD_PATIENT":  "Legg til pasient",
+                                                   "REMOVE_INJURY":  {
+                                                                         "TITLE":  "Fjern skade",
+                                                                         "DESCRIPTION":  "Er du sikker på at du vil fjerne denne skaden fra rapporten?"
+                                                                     },
+                                                   "REMOVE_DOCTOR":  {
+                                                                         "TITLE":  "Fjern lege / ansatt",
+                                                                         "DESCRIPTION":  "Er du sikker på at du vil fjerne {name} fra rapporten?"
+                                                                     },
+                                                   "ERROR":  {
+                                                                 "TITLE":  "Feil",
+                                                                 "NO_TYPE":  "Du må velge en rapport type",
+                                                                 "TITLE_LENGTH":  "Overskriften må være minst 3 tegn lang",
+                                                                 "DESCRIPTION_LENGTH":  "Beskrivelsen må være minst 10 tegn lang"
+                                                             }
+                                               },
+                                   "EMPLOYEES":  {
+                                                     "TITLE":  "Ansatte",
+                                                     "SEARCH":  "Søk etter ansatte"
+                                                 },
+                                   "CHAT":  {
+                                                "TITLE":  "Chat",
+                                                "SEARCH":  "Søk i chatter",
+                                                "PLACEHOLDER":  "Send en melding...",
+                                                "JOINED_CHATS":  "Tilkoblede chatter",
+                                                "PUBLIC_CHATS":  "Offentlige chatter",
+                                                "JOINED":  "Tilkoblet",
+                                                "PUBLIC":  "Offentlig",
+                                                "PRIVATE_CHATS":  "Private chatter",
+                                                "ROOM_ID":  "Rom ID: {id}",
+                                                "TOGGLE_PRIVATE":  "Gjør privat",
+                                                "CHANGE_AVATAR":  "Bytt avatar",
+                                                "SET_AVATAR":  "Sett Avatar",
+                                                "REMOVE_AVATAR":  "Fjern avatar",
+                                                "MANAGE":  "Administrer",
+                                                "LEAVE":  {
+                                                              "TITLE":  "Forlat",
+                                                              "DESCRIPTION":  "Er du sikker på at du vil forlate chatrommet?"
+                                                          },
+                                                "KICK":  {
+                                                             "TITLE":  "Spark ut",
+                                                             "DESCRIPTION":  "Er du sikker på at du vil fjerne {name} fra chatrommet?"
+                                                         },
+                                                "CREATE_CHATROOM":  {
+                                                                        "TITLE":  "Opprett chatrom",
+                                                                        "DESCRIPTION":  "Skriv inn et navn for chatrommet",
+                                                                        "PLACEHOLDER":  "Navn på chatrom",
+                                                                        "CREATE":  "Opprett",
+                                                                        "SET_VISIBILITY":  "Angi synlighet",
+                                                                        "PUBLIC":  "Offentlig",
+                                                                        "PRIVATE":  "Privat"
+                                                                    },
+                                                "JOIN_CHAT":  {
+                                                                  "TITLE":  "Bli med i chat",
+                                                                  "DESCRIPTION":  "Er du sikker på at du vil bli med i {channel}?",
+                                                                  "JOIN":  "Bli med"
+                                                              },
+                                                "ERROR":  {
+                                                              "TITLE":  "Feil",
+                                                              "FAILED_JOIN":  "Kunne ikke bli med i chatrommet",
+                                                              "FAILED_INVITE":  "Kunne ikke invitere {name} til chatrommet",
+                                                              "FAILED_SET_AVATAR":  "Kunne ikke angi chatrom avataren",
+                                                              "FAILED_REMOVE_AVATAR":  "Kunne ikke fjerne chatrom avataren",
+                                                              "FAILED_GET_MEMBERS":  "Kunne ikke hente chatrom medlemmer",
+                                                              "FAILED_KICK":  "Kunne ikke sparke ut {name} fra chatrommet",
+                                                              "FAILED_LEAVE":  "Kunne ikke forlate chatrommet"
+                                                          },
+                                                "SUCCESS":  {
+                                                                "TITLE":  "Suksess",
+                                                                "INVITED":  "Du har invitert {name} til chatrommet",
+                                                                "KICKED":  "Du har sparket ut {name} fra chatrommet"
+                                                            }
+                                            },
+                                   "CONDITIONS":  {
+                                                      "TITLE":  "Tilstander",
+                                                      "CONDITION":  "Tilstand",
+                                                      "SEARCH":  "Søk i tilstander",
+                                                      "SELECT_SEVERITY":  "Velg alvorlighetsgrad",
+                                                      "SEVERITIES":  {
+                                                                         "MINOR":  "Mindre",
+                                                                         "MODERATE":  "Moderat",
+                                                                         "SEVERE":  "Alvorlig",
+                                                                         "CRITICAL":  "Kritisk"
+                                                                     },
+                                                      "NO_CONDITIONS_FOUND":  "Ingen tilstander funnet",
+                                                      "ADD_CONDITION":  {
+                                                                            "TITLE":  "Legg til tilstand",
+                                                                            "DESCRIPTION":  "Opprett en ny tilstand",
+                                                                            "PLACEHOLDER":  "Skriv inn tilstandstittelen"
+                                                                        },
+                                                      "DELETE_CONDITION":  {
+                                                                               "TITLE":  "Slett tilstand",
+                                                                               "DESCRIPTION":  "Er du sikker på at du vil slette denne tilstanden?"
+                                                                           },
+                                                      "ADD_CATEGORY":  {
+                                                                           "TITLE":  "Legg til kategori",
+                                                                           "DESCRIPTION":  "Legg til en ny kategori i tilstandslisten",
+                                                                           "PLACEHOLDER":  "Skriv inn det nye kategorinavnet"
+                                                                       },
+                                                      "DELETE_CATEGORY":  {
+                                                                              "TITLE":  "Slett kategori",
+                                                                              "DESCRIPTION":  "Er du sikker på at du vil slette denne kategorien?"
+                                                                          }
+                                                  },
+                                   "LOGS":  {
+                                                "TITLE":  "Logger"
+                                            }
+                               },
+                 "BROWSER":  {
+                                 "TITLE":  "Navigateur",
+                                 "SEARCH_PLACEHOLDER":  "Saisir votre recherche ou votre URL",
+                                 "FAILED_LOAD_PAGE":  "La page n\u0027a pas pu être chargée ou elle ne prend pas en charge l\u0027iframing?"
+                             },
+                 "REGISTRATION":  {
+                                      "TITLE":  "Enregistrement",
+                                      "SELECT_CHARACTER":  "Sélectionner un personnage",
+                                      "PLEASE_SELECT_CHARACTER":  "Veuillez sélectionner un personnage",
+                                      "CREATE_NEW":  "Créer un nouveau",
+                                      "EDIT":  "Modifier",
+                                      "SAVE":  "Sauvegarder",
+                                      "DELETE":  "Supprimer",
+                                      "CANCEL":  "Annuler",
+                                      "DELETE_CHARACTER":  "Supprimer le personnage",
+                                      "DESCRIPTION":  "Description",
+                                      "DESCRIPTION_PLACEHOLDER":  "Ceci est une description...",
+                                      "ADD":  "Ajouter",
+                                      "CHARACTER_INFO":  "Informations sur le personnage",
+                                      "REMOVE_AVATAR":  "Supprimer l\u0027avatar",
+                                      "FIRSTNAME":  "Prénom",
+                                      "LASTNAME":  "Nom",
+                                      "DOB":  "Date de naissance",
+                                      "PHONE_NUMBER":  "Numéro de téléphone",
+                                      "GENDER":  "Genre",
+                                      "MALE":  "Homme",
+                                      "FEMALE":  "Femme",
+                                      "JOB":  "Métier",
+                                      "HEIGHT":  "Taille",
+                                      "FORMATTED_HEIGHT":  "{height}cm",
+                                      "VEHICLES":  "Véhicules",
+                                      "VEHICLE":  "Véhicule",
+                                      "REMOVE_PICTURE":  "Supprimer l\u0027image",
+                                      "SEARCH_VEHICLES":  "Rechercher des véhicules",
+                                      "MODEL":  "Modèle",
+                                      "PLATE":  "Plaque",
+                                      "COLOR":  "Couleur",
+                                      "CREATE":  "Créer",
+                                      "DELETE_VEHICLE":  "Supprimer le véhicule",
+                                      "DELETE_VEHICLE_POPUP":  {
+                                                                   "TITLE":  "Supprimer le véhicule",
+                                                                   "DESCRIPTION":  "Êtes-vous sûr de vouloir supprimer ce véhicule ?"
+                                                               },
+                                      "LICENSES":  "Licences",
+                                      "ADD_LICENSE":  "Ajouter une licence",
+                                      "DELETE_LICENSE_POPUP":  {
+                                                                   "TITLE":  "Supprimer la licence",
+                                                                   "DESCRIPTION":  "Êtes-vous sûr de vouloir supprimer cette licence ?"
+                                                               },
+                                      "PROPERTIES":  "Propriétés",
+                                      "ADD_PROPERTY_POPUP":  {
+                                                                 "TITLE":  "Nouvelle propriété",
+                                                                 "DESCRIPTION":  "Créer une nouvelle propriété",
+                                                                 "LABEL":  "Étiquette de la propriété",
+                                                                 "ADDRESS":  "Adresse de la propriété"
+                                                             },
+                                      "DELETE_PROPERTY_POPUP":  {
+                                                                    "TITLE":  "Supprimer la propriété",
+                                                                    "DESCRIPTION":  "Êtes-vous sûr de vouloir supprimer cette propriété ?"
+                                                                },
+                                      "ERROR":  {
+                                                    "TITLE":  "Erreure",
+                                                    "MISSING_FIELDS":  "Il vous manque les champs suivant: {fields}",
+                                                    "OK":  "OK"
+                                                }
+                                  },
+                 "MAPS":  {
+                              "GO":  "Go"
+                          }
+             },
+    "COMPONENTS":  {
+                       "CONTEXT_MENU":  {
+                                            "CANCEL":  "Annuler"
+                                        },
+                       "IMAGE":  {
+                                     "SAVE_TO_GALLERY":  "Sauvgarder vers la Gallerie"
+                                 },
+                       "GALLERY":  {
+                                       "CANCEL":  "Annuler",
+                                       "EXTERNAL_URL":  "URL Externe",
+                                       "EXTERNAL_URL_BLACKLISTED":  "Cet URL est interdite",
+                                       "NO_IMAGES":  "Aucune images"
+                                   },
+                       "NOTIFICATIONS":  {
+                                             "SENT_PHOTO":  "A envoyé une photo",
+                                             "SENT_GIF":  "A envoyé un GIF",
+                                             "NOW":  "maintenant"
+                                         },
+                       "SHARE":  {
+                                     "COPY_PHOTO":  "Copier l\u0027image",
+                                     "COPY_VIDEO":  "Copier la Vidéo",
+                                     "USE_WALLPAPER":  "Utiliser comme fond d\u0027écran",
+                                     "COPY_NUMBER":  "Copier le Numéro",
+                                     "COPY_LINK":  "Copier le Liens",
+                                     "AIRDROP_SENT":  "Envoyé",
+                                     "AIRDROP_ACCEPTED":  "Accepté",
+                                     "AIRDROP_DECLINED":  "Refusé",
+                                     "AIRDROP_NO_USERS":  "Aucun téléphone proche",
+                                     "WALLPAPER_POPUP":  {
+                                                             "TITLE":  "Utiliser comme fond d\u0027écran",
+                                                             "TEXT":  "Êtes-vous sûr de vouloir définir cette image comme fond d\u0027écran ??",
+                                                             "CANCEL":  "Annuler",
+                                                             "PROCEED":  "Procéder"
+                                                         },
+                                     "COPY_POPUP":  {
+                                                        "TITLE":  "Succès",
+                                                        "DESCRIPTION":  "Copié avec succès dans le presse-papier",
+                                                        "OK":  "OK"
+                                                    }
+                                 },
+                       "AIRDROP":  {
+                                       "TITLE":  "AirShare",
+                                       "TEXT":  "{sender} aimerais partager un(e) {type}",
+                                       "VIDEO":  "vidéo",
+                                       "PHOTO":  "photo",
+                                       "CONTACT":  "contact",
+                                       "LOCATION":  "localisation",
+                                       "NOTE":  "note",
+                                       "VOICEMEMO":  "note vocale",
+                                       "PLAYLIST":  "playliste",
+                                       "DECLINE":  "Refuser",
+                                       "ACCEPT":  "Accepter"
+                                   },
+                       "BATTERY":  {
+                                       "LOW_BATTERY":  "Batterie faible",
+                                       "BATTERY_REMAINING":  "{percent}% restant",
+                                       "LOW_POWER_MODE":  "Mode faible consommation",
+                                       "CLOSE":  "Fermer"
+                                   },
+                       "COLOR_PICKER":  {
+                                            "COLOR":  "Couleure"
+                                        }
+                   },
+    "SETUP":  {
+                  "HELLO":  "Bonjour",
+                  "SELECT_LANGUAGE":  "Choissisez votre langue",
+                  "NEXT":  "Cliquez pour ouvrir",
+                  "APPEARANCE":  "Thème",
+                  "APPEARANCE_TEXT":  "Choissisez le thème sombre ou clair pour votre appareil",
+                  "CONTINUE":  "Continuer",
+                  "WELCOME_TO":  "Bienvenu(e) sur",
+                  "CLICK":  "Cliquez pour démarrer"
+              },
+    "HOMESCREEN":  {
+                       "DONE":  "Terminé",
+                       "CLOSE_ALL":  "Tout Fermer",
+                       "REMOVE_APP_POPUP":  {
+                                                "TITLE":  "Supprimer \u0027{app}\u0027?",
+                                                "DESCRIPTION":  "La suppression de cette application ne supprime PAS ses données. L\u0027application peut être réinstallée ultérieurement à partir de l\u0027App Store..",
+                                                "CANCEL":  "Annuler",
+                                                "PROCEED":  "Supprimer"
+                                            }
+                   },
+    "LOCKSCREEN":  {
+                       "DELETE":  "Supprimer",
+                       "FONT_AND_COLOR":  "Police et Couleure"
+                   },
+    "MISC":  {
+                 "GENDERS":  {
+                                 "MALE":  "Homme",
+                                 "FEMALE":  "Femme"
+                             },
+                 "AIRPLANE_MODE_POPUP":  {
+                                             "TITLE":  "Erreur",
+                                             "DESCRIPTION":  "Vous essayez d\u0027effectuer une action qui nécessite un accès à Internet, désactivez le mode avion pour continuer..",
+                                             "OK":  "OK"
+                                         }
+             },
+    "BACKEND":  {
+                    "CAMERA":  {
+                                   "TAKE_PHOTO":  "{key} Prendre en photo",
+                                   "FLIP_CAMERA":  "{key} Retourner la caméra",
+                                   "TOGGLE_FLASH":  "{key} Flash",
+                                   "TOGGLE_CURSOR":  "{key} Curseur",
+                                   "CHANGE_MODE":  "{key} {key2} Mode Photo",
+                                   "ROLL":  "{key} {key2} Roulis",
+                                   "FREEZE":  "{key} Immobiliser",
+                                   "UNFREEZE":  "{key} Désimmobiliser",
+                                   "TOGGLE_TIP":  "{key} Caché l\u0027aide"
+                               },
+                    "SERVICES":  {
+                                     "NEW_MESSAGE":  "Nouveau Message",
+                                     "ANONYMOUS":  "Anonyme"
+                                 },
+                    "MISC":  {
+                                 "X_TABLET":  "Tablet de {firstname}"
+                             },
+                    "MAIL":  {
+                                 "AUTOMATIC_PASSWORD":  {
+                                                            "SENDER":  "Système",
+                                                            "SUBJECT":  "Votre Mot de Passe",
+                                                            "MESSAGE":  "Bonjour,\n\nVoici votre address mail: {address} et votre mot de passe: {password}"
+                                                        }
+                             },
+                    "LOGS":  {
+                                 "TOOK_PHOTO":  "A pris une photo",
+                                 "TOOK_VIDEO":  "A pris une vidéo",
+                                 "NEW_DISPATCH":  "Nouvel Alerte: {title}"
+                             },
+                    "BASE_DISPATCH":  {
+                                          "VEHICLE_CLASSES":  {
+                                                                  "0":  "compacte",
+                                                                  "1":  "berline",
+                                                                  "2":  "SUV",
+                                                                  "3":  "coupé",
+                                                                  "4":  "voiture musclée",
+                                                                  "5":  "classique sportive",
+                                                                  "6":  "voiture de sport",
+                                                                  "7":  "supercar",
+                                                                  "8":  "moto",
+                                                                  "9":  "tout-terrain",
+                                                                  "10":  "véhicule industriel",
+                                                                  "11":  "véhicule utilitaire",
+                                                                  "12":  "fourgon",
+                                                                  "13":  "vélo",
+                                                                  "14":  "bateau",
+                                                                  "15":  "hélicoptère",
+                                                                  "16":  "avion",
+                                                                  "17":  "véhicule de service",
+                                                                  "18":  "véhicule d\u0027urgence",
+                                                                  "19":  "véhicule militaire",
+                                                                  "20":  "véhicule commercial",
+                                                                  "21":  "train",
+                                                                  "22":  "formule"
+                                                              },
+                                          "VEHICLE_DATA":  {
+                                                               "BODY_TYPE":  "Type de carrosserie",
+                                                               "MANUFACTURER":  "Fabricant",
+                                                               "MODEL":  "Modèle",
+                                                               "COLOR":  "Couleur",
+                                                               "PLATE":  "Plaque"
+                                                           },
+                                          "VEHICLE_THEFT":  {
+                                                                "CODE":  "10-31",
+                                                                "TITLE":  "Vol de véhicule - {plate}",
+                                                                "DESCRIPTION":  "Un(e) {gender_lower} a été vu(e) en train de voler un(e) {class} {color_lower} {manufacturer} {model} immatriculé(e) {plate}."
+                                                            },
+                                          "VEHICLE_JACKING":  {
+                                                                  "CODE":  "10-31",
+                                                                  "TITLE":  "Car-jacking - {plate}",
+                                                                  "DESCRIPTION":  "Un(e) {gender_lower} a été vu(e) en train de car-jacker un(e) {class} {color_lower} {manufacturer} {model} immatriculé(e) {plate}."
+                                                              },
+                                          "WEAPON_TYPES":  {
+                                                               "DIGISCANNER":  "Scanner numérique",
+                                                               "FIREEXTINGUISHER":  "Extincteur",
+                                                               "HACKINGDEVICE":  "Appareil de piratage",
+                                                               "HEAVY":  "Lourd",
+                                                               "MELEE":  "Corps à corps",
+                                                               "METALDETECTOR":  "Détecteur de métaux",
+                                                               "MG":  "Mitrailleuse",
+                                                               "NIGHTVISION":  "Vision nocturne",
+                                                               "PARACHUTE":  "Parachute",
+                                                               "PETROLCAN":  "Bidon d\u0027essence",
+                                                               "PISTOL":  "Pistolet",
+                                                               "RIFLE":  "Fusil",
+                                                               "SHOTGUN":  "Fusil à pompe",
+                                                               "SMG":  "PM",
+                                                               "SNIPER":  "Fusil de précision",
+                                                               "STUNGUN":  "Pistolet à impulsion",
+                                                               "THROWN":  "Jetable",
+                                                               "TRANQILIZER":  "Tranquillisant",
+                                                               "UNARMED":  "Non armé",
+                                                               "UNKNOWN":  "Arme à feu"
+                                                           },
+                                          "GUNSHOT":  {
+                                                          "CODE":  "10-31",
+                                                          "TITLE":  "Coup de feu - {location}",
+                                                          "DESCRIPTION":  "Un(e) {gender_lower} a été vu(e) tirant avec une arme de type {weapon_type_lower} à {location}."
+                                                      },
+                                          "EXPLOSION":  {
+                                                            "TITLE":  "Explosion",
+                                                            "DESCRIPTION":  "Une explosion a été entendue à {location}.",
+                                                            "CODE":  "10-31"
+                                                        },
+                                          "ARMED":  {
+                                                        "TITLE":  "{gender} armé(e)",
+                                                        "DESCRIPTION":  "Un(e) {gender_lower} a été vu(e) armé(e) d’un(e) {weapon_type_lower} à {location}.",
+                                                        "CODE":  "10-31"
+                                                    }
+                                      },
+                    "POLICE":  {
+                                   "EVIDENCE_LABEL":  "Bevis: Sak {id}",
+                                   "NEW_BULLETIN_NOTIFICATION":  {
+                                                                     "TITLE":  "Ny oppslagstavle",
+                                                                     "CONTENT":  "{title}"
+                                                                 },
+                                   "NEW_CASE_NOTIFICATION":  {
+                                                                 "TITLE":  "Ny sak",
+                                                                 "CONTENT":  "{title}"
+                                                             },
+                                   "NEW_REPORT_NOTIFICATION":  {
+                                                                   "TITLE":  "Ny rapport",
+                                                                   "CONTENT":  "{title}"
+                                                               },
+                                   "NEW_WARRANT_NOTIFICATION":  {
+                                                                    "TITLE":  "Ny etterlysning",
+                                                                    "CONTENT":  "{title}"
+                                                                },
+                                   "NEW_CHAT_CHANNEL_NOTIFICATION":  {
+                                                                         "TITLE":  "Ny samtale",
+                                                                         "CONTENT":  "{channel}"
+                                                                     },
+                                   "CHAT_MESSAGE_NOTIFICATION":  {
+                                                                     "TITLE":  "Ny melding i {channel}",
+                                                                     "CONTENT":  "{message}"
+                                                                 },
+                                   "LOGS":  {
+                                                "CREATE_OFFENCE_CATEGORY":  {
+                                                                                "TITLE":  "Opprettet en siktelseskategori",
+                                                                                "DESCRIPTION":  "Opprettet kategorien \u0027{name}\u0027"
+                                                                            },
+                                                "DELETE_OFFENCE_CATEGORY":  {
+                                                                                "TITLE":  "Slettet en siktelseskategori",
+                                                                                "DESCRIPTION":  "Slettet kategorien \u0027{name}\u0027"
+                                                                            },
+                                                "UPDATE_OFFENCE_CATEGORY":  {
+                                                                                "TITLE":  "Oppdaterte en siktelseskategori",
+                                                                                "DESCRIPTION":  "Endret siktelsesnavnet fra \u0027{oldName}\u0027 til {newName}"
+                                                                            },
+                                                "CREATE_OFFENCE":  {
+                                                                       "TITLE":  "Opprettet en siktelse",
+                                                                       "DESCRIPTION":  "Opprettet en {class} siktelse \u0027{name}\u0027 i \u0027{category}\u0027"
+                                                                   },
+                                                "DELETE_OFFENCE":  {
+                                                                       "TITLE":  "Slettet en siktelse",
+                                                                       "DESCRIPTION":  "Slettet siktelsen \u0027{name}\u0027 i \u0027{category}\u0027"
+                                                                   },
+                                                "UPDATE_OFFENCE":  {
+                                                                       "TITLE":  "Oppdaterte en siktelse",
+                                                                       "DESCRIPTION":  "Oppdaterte siktelsen \u0027{name}\u0027 i \u0027{category}\u0027"
+                                                                   }
+                                            },
+                                   "WIRETAP_NOTIFICATION":  {
+                                                                "TITLE":  "Avlyttet samtale",
+                                                                "CONTENT":  "Det avlyttede telefonnummeret {number} er i en telefonsamtale."
+                                                            }
+                               },
+                    "AMBULANCE":  {
+                                      "NOTIFICATIONS":  {
+                                                            "CHAT":  {
+                                                                         "NEW_CHANNEL":  {
+                                                                                             "TITLE":  "Ny samtale",
+                                                                                             "CONTENT":  "{channel}"
+                                                                                         },
+                                                                         "NEW_MESSAGE":  {
+                                                                                             "TITLE":  "Ny melding i {channel}",
+                                                                                             "CONTENT":  "{message}"
+                                                                                         }
+                                                                     },
+                                                            "NEW_BULLETIN":  {
+                                                                                 "TITLE":  "Ny oppslagstavle",
+                                                                                 "CONTENT":  "{title}"
+                                                                             },
+                                                            "NEW_REPORT":  {
+                                                                               "TITLE":  "Ny rapport",
+                                                                               "CONTENT":  "{title}"
+                                                                           }
+                                                        },
+                                      "TAG_TYPES":  {
+                                                        "PROFILE":  "profil",
+                                                        "REPORT":  "rapport",
+                                                        "PROPERTY":  "eiendom",
+                                                        "WEAPON":  "våpen"
+                                                    },
+                                      "LOGS":  {
+                                                   "CREATE_CONDITION_CATEGORY":  {
+                                                                                     "TITLE":  "Opprettet en tilstandskategori",
+                                                                                     "DESCRIPTION":  "Opprettet kategorien \u0027{name}\u0027"
+                                                                                 },
+                                                   "DELETE_CONDITION_CATEGORY":  {
+                                                                                     "TITLE":  "Slettet en tilstandskategori",
+                                                                                     "DESCRIPTION":  "Slettet kategorien \u0027{name}\u0027"
+                                                                                 },
+                                                   "UPDATE_CONDITION_CATEGORY":  {
+                                                                                     "TITLE":  "Oppdaterte en tilstandskategori",
+                                                                                     "DESCRIPTION":  "Endret tilstandsnavnet fra \u0027{oldName}\u0027 til {newName}"
+                                                                                 },
+                                                   "CREATE_CONDITION":  {
+                                                                            "TITLE":  "Opprettet en tilstand",
+                                                                            "DESCRIPTION":  "Opprettet en  {severity} tilstand \u0027{name}\u0027 i \u0027{category}\u0027"
+                                                                        },
+                                                   "DELETE_CONDITION":  {
+                                                                            "TITLE":  "Slettet en tilstand",
+                                                                            "DESCRIPTION":  "Slettet tilstanden \u0027{name}\u0027 i \u0027{category}\u0027"
+                                                                        },
+                                                   "UPDATE_CONDITION":  {
+                                                                            "TITLE":  "Oppdaterte en tilstand",
+                                                                            "DESCRIPTION":  "Oppdaterte tilstanden \u0027{name}\u0027 i \u0027{category}\u0027"
+                                                                        },
+                                                   "CREATE_BULLETIN":  {
+                                                                           "TITLE":  "Opprettet en oppslagstavle",
+                                                                           "DESCRIPTION":  "opprettet et nytt innlegg i oppslagstavlen \u0027{title}\u0027"
+                                                                       },
+                                                   "UPDATE_BULLETIN":  {
+                                                                           "TITLE":  "Oppdaterte et oppslagstavle innlegg",
+                                                                           "DESCRIPTION":  "Oppdaterte innlegget \u0027{title}\u0027"
+                                                                       },
+                                                   "DELETE_BULLETIN":  {
+                                                                           "TITLE":  "Slettet et oppslagstavle innlegg",
+                                                                           "DESCRIPTION":  "Slettet innlegget med ID {id}"
+                                                                       },
+                                                   "PIN_BULLETIN":  {
+                                                                        "TITLE":  "Festet et oppslagstavle innlegg",
+                                                                        "DESCRIPTION":  "Festet innlegget med ID {id}"
+                                                                    },
+                                                   "UNPIN_BULLETIN":  {
+                                                                          "TITLE":  "Løsnet et oppslagstavle innlegg",
+                                                                          "DESCRIPTION":  "Løsnet innlegget med ID {id}"
+                                                                      },
+                                                   "DELETE_TAG":  {
+                                                                      "TITLE":  "Slettet en tag",
+                                                                      "DESCRIPTION":  "Slettet tag med navnet \u0027{name}\u0027"
+                                                                  },
+                                                   "UPDATE_PROFILE":  {
+                                                                          "TITLE":  "Oppdaterte en profil",
+                                                                          "DESCRIPTION":  "Oppdaterte {name}\u0027s profil"
+                                                                      },
+                                                   "CREATE_REPORT":  {
+                                                                         "TITLE":  "Opprettet en rapport",
+                                                                         "DESCRIPTION":  "Opprettet en {type} rapport \u0027{title}\u0027 for {patient} med ID {id}"
+                                                                     },
+                                                   "UPDATE_REPORT":  {
+                                                                         "TITLE":  "Oppdaterte en rapport",
+                                                                         "DESCRIPTION":  "Oppdaterte {type} rapport \u0027{title}\u0027 med ID {id}"
+                                                                     }
+                                               }
+                                  }
+                }
+}

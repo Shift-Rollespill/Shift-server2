@@ -53,8 +53,9 @@ end)
 
 Citizen.CreateThread(function()
 	while true do
-        Citizen.Wait(0)
+        local wait = 500
 		if IsPlayerInPolmav() then
+            wait = 0
 			local lPed = GetPlayerPed(-1)
 			local heli = GetVehiclePedIsIn(lPed)
 			
@@ -353,6 +354,7 @@ Citizen.CreateThread(function()
 		if IsPlayerInPolmav() and target_vehicle and not helicam and vehicle_display ~=2 then
 			RenderVehicleInfo(target_vehicle)
 		end
+        Citizen.Wait(wait)
 	end
 end)
 

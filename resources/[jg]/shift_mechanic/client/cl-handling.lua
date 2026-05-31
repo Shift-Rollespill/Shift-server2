@@ -1,3 +1,6 @@
+Handling = Handling or {}
+Handling.Client = Handling.Client or {}
+
 -- Get subhandling class or just return CHandlingData
 ---@param vehicle integer
 local function getVehicleSubhandlingClass(vehicle)
@@ -15,7 +18,7 @@ end
 ---@param vehicle integer
 ---@param class string
 ---@param fieldName string
-function getVehicleHandlingValue(vehicle, class, fieldName)
+function Handling.Client.GetVehicleHandlingValue(vehicle, class, fieldName)
   if string.sub(fieldName, 1, 3) == "vec" then -- is vec
     return GetVehicleHandlingVector(vehicle, class or "CHandlingData", fieldName)
   elseif string.sub(fieldName, 1, 1) == "f" then
@@ -29,8 +32,8 @@ end
 ---@param class string
 ---@param fieldName string
 ---@param value any
-function setVehicleHandlingValue(vehicle, class, fieldName, value)
-  local prevValue = fieldName == "nInitialDriveGears" and getVehicleHandlingValue(vehicle, class, fieldName) or nil
+function Handling.Client.SetVehicleHandlingValue(vehicle, class, fieldName, value)
+  local prevValue = fieldName == "nInitialDriveGears" and Handling.Client.GetVehicleHandlingValue(vehicle, class, fieldName) or nil
   
   -- Set power to wheels based on selected drivetrain bias
   if fieldName == "fDriveBiasFront" then
@@ -69,13 +72,13 @@ end
 
 ---Get vehicle base handling
 ---@param vehicle integer
-function getBaseVehicleHandling(vehicle)
+function Handling.Client.GetBaseVehicleHandling(vehicle)
   local subHandlingClass = getVehicleSubhandlingClass(vehicle)
   local handling = {}
 
   for handlingKey, class in pairs(HANDLING_KEY_CLASS_MAP) do
     if class == "CHandlingData" or class == subHandlingClass then
-      local value = getVehicleHandlingValue(vehicle, class, handlingKey)
+      local value = Handling.Client.GetVehicleHandlingValue(vehicle, class, handlingKey)
 
       if handlingKey == "AIHandling" then
         handling["AIHandling"] = AI_HANDLING_HASH_MAP[value] -- hash lookup for string
@@ -92,7 +95,7 @@ function getBaseVehicleHandling(vehicle)
   -- Integration with wizating_laptop
   if GetResourceState("wizating_laptop") == "started" then
     local wizatingHandling = exports["wizating_laptop"]:getHandlingData(vehicle) or {}
-    handling = tableConcat(handling, wizatingHandling)
+    handling = Utils.TableConcat(handling, wizatingHandling)
   end
   
   return handling
@@ -102,11 +105,11 @@ end
 ---@param advancedFlags integer
 ---@return integer
 local function calculateFlagForSmoothFirstGear(advancedFlags)
-  if hasFlag(advancedFlags, ADV_HANDLING_FLAGS.ELECTRIC) then -- Ignore if the vehicle has an electric gearbox flag
+  if Utils.HasFlag(advancedFlags, ADV_HANDLING_FLAGS.ELECTRIC) then -- Ignore if the vehicle has an electric gearbox flag
     return advancedFlags
   end
 
-  advancedFlags = addFlag(advancedFlags, ADV_HANDLING_FLAGS.SMOOTH_FIRST_GEAR)
+  advancedFlags = Utils.AddFlag(advancedFlags, ADV_HANDLING_FLAGS.SMOOTH_FIRST_GEAR)
 
   return advancedFlags
 end
@@ -116,19 +119,47 @@ end
 ---@param toggle boolean true = manual / false = auto
 ---@returns integer advancedFlags
 local function calculateFlagForManualGearbox(advancedFlags, toggle)
-  if hasFlag(advancedFlags, ADV_HANDLING_FLAGS.ELECTRIC) then -- Ignore if the vehicle has an electric gearbox flag
+  if Utils.HasFlag(advancedFlags, ADV_HANDLING_FLAGS.ELECTRIC) then -- Ignore if the vehicle has an electric gearbox flag
     return advancedFlags
   end
 
   if toggle then
-    advancedFlags = removeFlag(advancedFlags, ADV_HANDLING_FLAGS.FULL_AUTO)
-    advancedFlags = removeFlag(advancedFlags, ADV_HANDLING_FLAGS.DIRECT_SHIFT)
-    advancedFlags = addFlag(advancedFlags, ADV_HANDLING_FLAGS.MANUAL)
+    advancedFlags = Utils.RemoveFlag(advancedFlags, ADV_HANDLING_FLAGS.FULL_AUTO)
+    advancedFlags = Utils.RemoveFlag(advancedFlags, ADV_HANDLING_FLAGS.DIRECT_SHIFT)
+    advancedFlags = Utils.AddFlag(advancedFlags, ADV_HANDLING_FLAGS.MANUAL)
   else
-    advancedFlags = removeFlag(advancedFlags, ADV_HANDLING_FLAGS.MANUAL)
+    advancedFlags = Utils.RemoveFlag(advancedFlags, ADV_HANDLING_FLAGS.MANUAL)
   end
 
   return advancedFlags
+end
+
+---Get GTA performance mods for vehicle (this is because we have to reapply them after making handling changes)
+---@param vehicle integer
+---@return table|false
+local function getGTAPerformanceMods(vehicle)
+  if not vehicle or vehicle == 0 then return false end
+
+  return {
+    modEngine = GetVehicleMod(vehicle, 11),
+    modBrakes = GetVehicleMod(vehicle, 12),
+    modTransmission = GetVehicleMod(vehicle, 13),
+    modTurbo = IsToggleModOn(vehicle, 18)
+  }
+end
+
+---After making any handling changes, we have to reapply GTA performance mods,
+---otherwise vehicles become like 15-20% slower due to ModifyVehicleTopSpeed
+---@param vehicle integer
+---@param data table
+local function reapplyGTAPerformanceMods(vehicle, data)
+  if not data or type(data) ~= "table" then return end
+
+  SetVehicleModKit(vehicle, 0)
+  if data.modEngine then SetVehicleMod(vehicle, 11, data.modEngine, false) end
+  if data.modBrakes then SetVehicleMod(vehicle, 12, data.modBrakes, false) end
+  if data.modTransmission then SetVehicleMod(vehicle, 13, data.modTransmission, false) end
+  if data.modTurbo ~= nil then ToggleVehicleMod(vehicle, 18, data.modTurbo) end
 end
 
 ---Create new handling table from a tuning config
@@ -200,55 +231,39 @@ local function calculateServicingHandling(vehicle, handling, servicingHealth)
   if not isSupportedVeh then return handling end
 
   -- You can add new electric vehicles in Config.ElectricVehicles
-  local isElectric = isVehicleElectric(GetEntityArchetypeName(vehicle))
+  local isElectric = Utils.IsVehicleElectric(GetEntityArchetypeName(vehicle))
 
   -- Suspension
-  local suspensionDamage = round(servicingHealth.suspension / 100, 3)
+  local suspensionDamage = Utils.Round(servicingHealth.suspension / 100, 3)
   handling.fCamberStiffnesss = calcServicingHandlingValue(handling.fCamberStiffnesss, 0.0, suspensionDamage)
   handling.fSuspensionForce = calcServicingHandlingValue(handling.fSuspensionForce, 0.0, suspensionDamage)
   handling.fAntiRollBarForce = calcServicingHandlingValue(handling.fAntiRollBarForce, 0.0, suspensionDamage)
   SetVehicleAudioBodyDamageFactor(vehicle, 1.0 - suspensionDamage)
 
   -- Tyres
-  local tyresDamage = round(servicingHealth.tyres / 100, 3)
+  local tyresDamage = Utils.Round(servicingHealth.tyres / 100, 3)
   handling.fTractionCurveMin = calcServicingHandlingValue(handling.fTractionCurveMin, 0.5, tyresDamage)
   handling.fTractionCurveMax = calcServicingHandlingValue(handling.fTractionCurveMax, 0.5, tyresDamage)
 
   -- Brake Pads
-  local brakesDamage = round(servicingHealth.brakePads / 100, 3)
+  local brakesDamage = Utils.Round(servicingHealth.brakePads / 100, 3)
   handling.fBrakeForce = calcServicingHandlingValue(handling.fBrakeForce, 0.01, brakesDamage)
 
   -- Clutch
-  local clutchDamage = round(servicingHealth.clutch / 100, 3)
+  local clutchDamage = Utils.Round(servicingHealth.clutch / 100, 3)
   handling.fClutchChangeRateScaleUpShift = calcServicingHandlingValue(handling.fClutchChangeRateScaleUpShift, 0.0, clutchDamage)
   handling.fClutchChangeRateScaleDownShift = calcServicingHandlingValue(handling.fClutchChangeRateScaleDownShift, 0.0, clutchDamage)
 
   -- Spark Plugs, EV Battery (Affects Acceleration)
-  local accelerationDamage = round((isElectric and (servicingHealth.evBattery or 1) or servicingHealth.sparkPlugs) / 100, 3)
+  local accelerationDamage = Utils.Round((isElectric and (servicingHealth.evBattery or 1) or servicingHealth.sparkPlugs) / 100, 3)
   handling.fDriveInertia = calcServicingHandlingValue(handling.fDriveInertia, 0.01, accelerationDamage)
   
   -- Air Filter, Engine Oil, EV Coolant, EV Motor (Affects Acceleration & Top Speed)
-  local engineDamage = round((isElectric and (math.min(servicingHealth.evCoolant, servicingHealth.evMotor) or 1) or math.min(servicingHealth.airFilter, servicingHealth.engineOil)) / 100, 3)
+  local engineDamage = Utils.Round((isElectric and (math.min(servicingHealth.evCoolant, servicingHealth.evMotor) or 1) or math.min(servicingHealth.airFilter, servicingHealth.engineOil)) / 100, 3)
   handling.fInitialDriveForce = calcServicingHandlingValue(handling.fInitialDriveForce, 0.1, engineDamage)
   SetVehicleAudioEngineDamageFactor(vehicle, 1.0 - engineDamage)
 
   return handling
-end
-
----After making any handling changes, we have to reapply GTA performance mods,
----otherwise vehicles become like 15-20% slower due to ModifyVehicleTopSpeed
----@param vehicle integer
----@param performanceMods table
-local function reapplyGTAPerformanceMods(vehicle, performanceMods)
-  if not performanceMods or type(performanceMods) ~= "table" then return end
-
-  local modEngine, modBrakes, modTransmission, modTurbo = performanceMods.modEngine, performanceMods.modBrakes, performanceMods.modTransmission, performanceMods.modTurbo
-
-  SetVehicleModKit(vehicle, 0)
-  if modEngine then SetVehicleMod(vehicle, 11, modEngine, false) end
-  if modBrakes then SetVehicleMod(vehicle, 12, modBrakes, false) end
-  if modTransmission then SetVehicleMod(vehicle, 13, modTransmission, false) end
-  if modTurbo ~= nil then ToggleVehicleMod(vehicle, 18, modTurbo) end
 end
 
 ---Set tuning handling 
@@ -265,9 +280,11 @@ local function applyVehicleTuningHandling(vehicle, tuningConfig)
 
   local handling = baseHandling
   if not handling then
-    handling = getBaseVehicleHandling(vehicle)
-    setVehicleStatebag(vehicle, "baseHandling", handling, false)
+    handling = Handling.Client.GetBaseVehicleHandling(vehicle)
+    Entity(vehicle).state:set("baseHandling", baseHandling, true)
   end
+
+  local performanceMods = getGTAPerformanceMods(vehicle)
 
   if tuningConfig then
     handling = calculateTuningHandling(handling, tuningConfig)
@@ -285,13 +302,13 @@ local function applyVehicleTuningHandling(vehicle, tuningConfig)
     if key == "audioNameHash" then
       ForceUseAudioGameObject(vehicle, value --[[@as string]])
     else
-      setVehicleHandlingValue(vehicle, HANDLING_KEY_CLASS_MAP[key], key, value)
+      Handling.Client.SetVehicleHandlingValue(vehicle, HANDLING_KEY_CLASS_MAP[key], key, value)
     end
   end
 
-  if NetworkGetEntityOwner(vehicle) == cache.playerId then
-    reapplyGTAPerformanceMods(vehicle, state.performanceMods)
-    ToggleVehicleMod(vehicle, 18, tuningConfig.turbocharging == 1)
+  if NetworkGetEntityOwner(vehicle) == cache.playerId and performanceMods then
+    reapplyGTAPerformanceMods(vehicle, performanceMods)
+    -- ToggleVehicleMod(vehicle, 18, tuningConfig.turbocharging == 1)
   end
 end
 
@@ -317,9 +334,11 @@ local function applyVehicleServicingHandling(vehicle, servicingData)
   
   local handling = baseHandling
   if not handling then
-    handling = getBaseVehicleHandling(vehicle)
-    setVehicleStatebag(vehicle, "baseHandling", handling, false)
+    handling = Handling.Client.GetBaseVehicleHandling(vehicle)
+    Entity(vehicle).state:set("baseHandling", baseHandling, true)
   end
+
+  local performanceMods = getGTAPerformanceMods(vehicle)
 
   if tuningConfig then
     handling = calculateTuningHandling(handling, tuningConfig)
@@ -335,12 +354,12 @@ local function applyVehicleServicingHandling(vehicle, servicingData)
 
   for key, value in pairs(handling) do
     if key ~= "audioNameHash" then
-      setVehicleHandlingValue(vehicle, HANDLING_KEY_CLASS_MAP[key], key, value)
+      Handling.Client.SetVehicleHandlingValue(vehicle, HANDLING_KEY_CLASS_MAP[key], key, value)
     end
   end
 
-  if NetworkGetEntityOwner(vehicle) == cache.playerId then
-    reapplyGTAPerformanceMods(vehicle, state.performanceMods)
+  if NetworkGetEntityOwner(vehicle) == cache.playerId and performanceMods then
+    reapplyGTAPerformanceMods(vehicle, performanceMods)
   end
 end
 
@@ -357,9 +376,13 @@ local function onEnterVehicle(vehicle)
 
   -- If Config.SmoothFirstGear is enabled
   if Config.SmoothFirstGear then
-    local advancedFlags = getVehicleHandlingValue(vehicle, "CCarHandlingData", "strAdvancedFlags") --[[@as integer]]
-    setVehicleHandlingValue(vehicle, "CCarHandlingData", "strAdvancedFlags", calculateFlagForSmoothFirstGear(advancedFlags))
+    local advancedFlags = Handling.Client.GetVehicleHandlingValue(vehicle, "CCarHandlingData", "strAdvancedFlags") --[[@as integer]]
+    Handling.Client.SetVehicleHandlingValue(vehicle, "CCarHandlingData", "strAdvancedFlags", calculateFlagForSmoothFirstGear(advancedFlags))
   end
+
+  local state = Entity(vehicle).state or {}
+  if state.tuningConfig then applyVehicleTuningHandling(vehicle, state.tuningConfig) end
+  if state.servicingData then applyVehicleServicingHandling(vehicle, state.servicingData) end
 end
 
 -- Notify user with gear change key binds if they stay at high RPM for an extended period
@@ -400,8 +423,8 @@ CreateThread(function()
       if timeAtHighRpm >= 2000 then
         SendNUIMessage({
           type = "manual-gearbox-keybinds",
-          upBind = parseControlBinding(363),
-          downBind = parseControlBinding(364),
+          upBind = Utils.ParseControlBinding(363),
+          downBind = Utils.ParseControlBinding(364),
           locale = Locale,
           config = Config,
         })

@@ -1,17 +1,43 @@
+ShopsStashes = ShopsStashes or {}
+ShopsStashes.Client = ShopsStashes.Client or {}
+
 local shopZones, shopPeds, shopPoints = {}, {}, {}
 local stashZones, stashPeds, stashPoints = {}, {}, {}
 
 local function drawMarkerOnFrame(coords, marker)
   ---@diagnostic disable-next-line: missing-parameter
-  DrawMarker(marker.id, coords.x, coords.y, coords.z, 0, 0, 0, 0, 0, 0, marker.size.x,  marker.size.y, marker.size.z, marker.color.r, marker.color.g, marker.color.b, marker.color.a, marker.bobUpAndDown, marker.faceCamera, 0, marker.rotate, marker.drawOnEnts)
+  DrawMarker(
+    marker.id,
+    coords.x,
+    coords.y,
+    coords.z,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    marker.size.x,
+    marker.size.y,
+    marker.size.z,
+    marker.color.r,
+    marker.color.g,
+    marker.color.b,
+    marker.color.a,
+    marker.bobUpAndDown --[[@as boolean]],
+    marker.faceCamera --[[@as boolean]],
+    0,
+    marker.rotate --[[@as boolean]],
+    marker.drawOnEnts --[[@as string]]
+  )
 end
 
 local function drawCustomMarker(center, marker, shopDistance, mechanicId, shopName, stashName)
   if not marker then
     if shopName and not stashName then
-      debugPrint("Marker is not setup for [SHOPS] ".. shopName .. " for location: " .. mechanicId, "warning")
+      Utils.DebugPrint("Marker is not setup for [SHOPS] ".. shopName .. " for location: " .. mechanicId, "warning")
     elseif stashName then
-      debugPrint("Marker is not setup for [STASHES] " .. stashName .. " for location: " .. mechanicId, "warning")
+      Utils.DebugPrint("Marker is not setup for [STASHES] " .. stashName .. " for location: " .. mechanicId, "warning")
     end
 
     return
@@ -57,8 +83,8 @@ local function openShop(mechanicId, shopIndex)
     options = options
   }
 
-  lib.registerContext(context)
-  lib.showContext("shop_" .. mechanicId .. "_" .. shopIndex)
+  if Config.Menus == "lation_ui" then exports.lation_ui:registerMenu(context) else lib.registerContext(context) end
+  if Config.Menus == "lation_ui" then exports.lation_ui:showMenu(("shop_%s_%s"):format(mechanicId, shopIndex)) else lib.showContext(("shop_%s_%s"):format(mechanicId, shopIndex)) end
 end
 
 RegisterNetEvent("jg-mechanic:client:input-shop-purchase-qty", function(args)
@@ -78,7 +104,7 @@ RegisterNetEvent("jg-mechanic:client:input-shop-purchase-qty", function(args)
   TriggerServerEvent("jg-mechanic:server:buy-item", args.shopIndex, args.itemIndex, qty, args.mechanicId)
 end)
 
-function createMechanicShops()
+function ShopsStashes.Client.CreateShops()
   for _, zone in pairs(shopZones) do
     if zone and zone.remove then zone:remove() end
   end
@@ -98,27 +124,29 @@ function createMechanicShops()
     if not isMechanicEmployee then goto continue end
 
     if not mechanicConfig.shops then
-      debugPrint(("No shops defined for '%s' in Config.MechanicLocations"):format(mechanicId), "warning")
+      Utils.DebugPrint(("No shops defined for '%s' in Config.MechanicLocations"):format(mechanicId), "debug")
       goto continue
     end
 
     for shopIndex, shop in ipairs(mechanicConfig.shops) do
       if shop.type == "self-service" then
-        debugPrint(("Skipping self-service shop for '%s' (index: %d)"):format(mechanicId, shopIndex), "debug")
+        Utils.DebugPrint(("Skipping self-service shop for '%s' (index: %d)"):format(mechanicId, shopIndex), "debug")
         goto shop_continue
       end
 
       if not shop.coords or not shop.size then
-        debugPrint(("Invalid shop data for '%s' (index: %d) - missing coords or size"):format(mechanicId, shopIndex), "warning")
+        Utils.DebugPrint(("Invalid shop data for '%s' (index: %d) - missing coords or size"):format(mechanicId, shopIndex), "warning")
       end
 
+      local coords = shop.coords --[[@as vector3|vector4]]
+
       if shop.usePed then
-        local ped = createPedForTarget(shop.pedModel or "s_m_m_lathandy_01", shop.coords.xyz)
+        local ped = Utils.Client.CreatePedForTarget(shop.pedModel or "s_m_m_lathandy_01", shop.coords.xyz)
         shopPeds[#shopPeds+1] = ped
 
         -- If vec4, set heading
-        if shop.coords.w then
-          SetEntityHeading(ped, shop.coords.w or 0)
+        if coords.w then
+          SetEntityHeading(ped, coords.w or 0)
         end
 
         if Config.Target == "qb-target" then
@@ -148,10 +176,10 @@ function createMechanicShops()
         end
       else
         local zoneData = {
-          coords = shop.coords,
+          coords = coords,
           size = vector3(shop.size, shop.size, 2.0),
-          rotation = shop.coords.w or 0,
-          debug = Config.Debug,
+          rotation = coords.w or 0,
+          debug = Config.DebugZones,
           onEnter = function()
             Framework.Client.ShowTextUI("Press [E] to access " .. shop.name)
           end,
@@ -169,7 +197,7 @@ function createMechanicShops()
         local zone = lib.zones.box(zoneData)
         shopZones[#shopZones+1] = zone
 
-        local point = drawCustomMarker(shop.coords, shop.marker, 10.0, mechanicId, shop.name, nil)
+        local point = drawCustomMarker(coords, shop.marker, 10.0, mechanicId, shop.name, nil)
         shopPoints[#shopPoints + 1] = point
       end
 
@@ -180,7 +208,7 @@ function createMechanicShops()
   end
 end
 
-function createMechanicStashes()
+function ShopsStashes.Client.CreateStashes()
   for _, zone in pairs(stashZones) do
     if zone and zone.remove then zone:remove() end
   end
@@ -200,30 +228,32 @@ function createMechanicStashes()
     if not isMechanicEmployee then goto continue end
 
     if not mechanicConfig or not mechanicConfig.stashes then
-      debugPrint(("No stashes defined for '%s' in Config.MechanicLocations"):format(mechanicId), "warning")
+      Utils.DebugPrint(("No stashes defined for '%s' in Config.MechanicLocations"):format(mechanicId), "debug")
       goto continue
     end
 
     for stashIndex, stash in ipairs(mechanicConfig.stashes) do
       if stash.type == "self-service" then
-        debugPrint(("Skipping self-service stash for '%s' (index: %d)"):format(mechanicId, stashIndex), "debug")
+        Utils.DebugPrint(("Skipping self-service stash for '%s' (index: %d)"):format(mechanicId, stashIndex), "debug")
         goto stash_continue
       end
 
       if not stash.coords or not stash.size then
-        debugPrint(("Invalid stash data for '%s' (index: %d) - missing coords or size"):format(mechanicId, stashIndex), "warning")
+        Utils.DebugPrint(("Invalid stash data for '%s' (index: %d) - missing coords or size"):format(mechanicId, stashIndex), "warning")
         goto stash_continue
       end
 
       local stashId = mechanicId .. "_" .. stash.name:gsub(" ", "_"):lower() .. "_" .. stashIndex
 
+      local coords = stash.coords --[[@as vector3|vector4]]
+
       if stash.usePed then
-        local ped = createPedForTarget(stash.pedModel or "s_m_m_lathandy_01", stash.coords.xyz)
+        local ped = Utils.Client.CreatePedForTarget(stash.pedModel or "s_m_m_lathandy_01", stash.coords.xyz)
         stashPeds[#stashPeds + 1] = ped
 
         -- If vec4, set heading
-        if stash.coords.w then
-          SetEntityHeading(ped, stash.coords.w or 0)
+        if coords.w then
+          SetEntityHeading(ped, coords.w or 0)
         end
 
         if Config.Target == "qb-target" then
@@ -253,10 +283,10 @@ function createMechanicStashes()
         end
       else
         local zoneData = {
-          coords = stash.coords,
+          coords = coords,
           size = vector3(stash.size, stash.size, 2.0),
-          rotation = stash.coords.w or 0,
-          debug = Config.Debug,
+          rotation = coords.w or 0,
+          debug = Config.DebugZones,
           onEnter = function()
             Framework.Client.ShowTextUI("Press [E] to access " .. stash.name)
           end,
@@ -273,7 +303,7 @@ function createMechanicStashes()
         local zone = lib.zones.box(zoneData)
         stashZones[#stashZones + 1] = zone
         
-        local point = drawCustomMarker(stash.coords, stash.marker, 10.0, mechanicId, nil, stash.name)
+        local point = drawCustomMarker(coords, stash.marker, 10.0, mechanicId, nil, stash.name)
         stashPoints[#stashPoints + 1] = point 
       end
 

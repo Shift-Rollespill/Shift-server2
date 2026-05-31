@@ -22,6 +22,7 @@
   "info": {
     "engine": "Motor ein-/ausschalten",
     "search_keys_dispatch": "[H] - Nach Schlüssel suchen",
+    "search_keys": "Fahrzeugschlüssel suchen",
     "toggle_locks": "Fahrzeug auf-/zuschließen",
     "vehicle_theft": "Fahrzeugdiebstahl im Gange. Typ: "
   },

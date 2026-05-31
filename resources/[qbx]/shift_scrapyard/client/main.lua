@@ -1,9 +1,12 @@
 local config = require 'config.client'
 local VEHICLES = exports.qbx_core:GetVehiclesByName()
 local currentVehicles = {}
+local currentCategories = {}
 local emailSent = false
 local isBusy = false
 local isLoggedIn = LocalPlayer.state.isLoggedIn
+local scrapyardPed
+local initialized = false
 
 local function setLocationsBlip()
     if not config.useBlips then return end
@@ -18,6 +21,14 @@ local function setLocationsBlip()
         AddTextComponentSubstringPlayerName(value.blipName)
         EndTextCommandSetBlipName(blip)
     end
+end
+
+local function removeScrapyardPed()
+    if scrapyardPed and DoesEntityExist(scrapyardPed) then
+        DeleteEntity(scrapyardPed)
+    end
+
+    scrapyardPed = nil
 end
 
 local function scrapVehicleAnim(time)
@@ -38,31 +49,33 @@ local function scrapVehicleAnim(time)
 end
 
 local function getVehicleKey(vehicleModel)
+    local vehicleData = exports.qbx_core:GetVehiclesByHash(vehicleModel)
+    return vehicleData and vehicleData.category or nil
+end
+
+local function rebuildCurrentCategories()
+    currentCategories = {}
+
     if not currentVehicles or table.type(currentVehicles) == 'empty' then
-        return 0
+        return
     end
 
-    for k, v in pairs(currentVehicles) do
-        if joaat(v) == vehicleModel then
-            return k
+    for _, vehicleName in pairs(currentVehicles) do
+        local vehicleInfo = VEHICLES[vehicleName]
+        if vehicleInfo and vehicleInfo.category then
+            currentCategories[vehicleInfo.category] = true
         end
     end
+end
 
-    return 0
+local function getCategoryLabel(category)
+    local ok, label = pcall(locale, ('categories.%s'):format(category))
+    return ok and label or category
 end
 
 local function isVehicleValid(vehicleModel)
-    if not currentVehicles or table.type(currentVehicles) == 'empty' then
-        return false
-    end
-
-    for _, v in pairs(currentVehicles) do
-        if joaat(v) == vehicleModel then
-            return true
-        end
-    end
-
-    return false
+    local vehicleData = exports.qbx_core:GetVehiclesByHash(vehicleModel)
+    return vehicleData and vehicleData.category and currentCategories[vehicleData.category] or false
 end
 
 local function scrapVehicle()
@@ -99,7 +112,10 @@ local function scrapVehicle()
             combat = true
         }
     }) then
-        TriggerServerEvent('qbx_scrapyard:server:scrapVehicle', getVehicleKey(GetEntityModel(vehicle)), NetworkGetNetworkIdFromEntity(vehicle))
+        local category = getVehicleKey(GetEntityModel(vehicle))
+        if category then
+            TriggerServerEvent('qbx_scrapyard:server:scrapVehicle', category, NetworkGetNetworkIdFromEntity(vehicle))
+        end
     end
     isBusy = false
 end
@@ -107,27 +123,33 @@ end
 local function createListEmail()
     if cache.vehicle then return end
     if not currentVehicles or table.type(currentVehicles) == 'empty' then
-        exports.qbx_core:Notify(locale('error.scrap_vehicle'), 'error')
+        exports.qbx_core:Notify(locale('error.no_list_available'), 'error')
+        return
+    end
+
+    if GetResourceState('lb-phone') ~= 'started' then
+        exports.qbx_core:Notify(locale('error.phone_unavailable'), 'error')
         return
     end
 
     emailSent = true
-    local vehicleList = ''
-    for _, v in pairs(currentVehicles) do
-        local vehicleInfo = VEHICLES[v]
-        if vehicleInfo then
-            vehicleList = vehicleList .. vehicleInfo['brand'] .. ' ' .. vehicleInfo['name'] .. '<br />'
+    local categoryList = ''
+    local addedCategories = {}
+
+    for _, vehicleName in pairs(currentVehicles) do
+        local vehicleInfo = VEHICLES[vehicleName]
+        local category = vehicleInfo and vehicleInfo.category
+
+        if category and not addedCategories[category] then
+            addedCategories[category] = true
+            categoryList = categoryList .. ('- %s<br />'):format(getCategoryLabel(category))
         end
     end
+
     exports.qbx_core:Notify(locale('text.email_sent'), 'success')
     SetTimeout(math.random(15000, 20000), function()
         emailSent = false
-        TriggerServerEvent('qb-phone:server:sendNewMail', {
-            sender = locale('email.sender'),
-            subject = locale('email.subject'),
-            message = locale('email.message') .. vehicleList,
-            button = {}
-        })
+        TriggerServerEvent('qbx_scrapyard:server:sendVehicleListMail', locale('email.message') .. categoryList)
     end)
 end
 
@@ -166,18 +188,26 @@ local function listZone()
         local model = config.locations.main.pedModel
         local coords = config.locations.main.coords
         lib.requestModel(model, 5000)
-        local pedList = CreatePed(4, model, coords.x, coords.y, coords.z - 1, coords.w, false, true)
+
+        removeScrapyardPed()
+
+        scrapyardPed = CreatePed(4, model, coords.x, coords.y, coords.z - 1.0, coords.w, false, true)
         SetModelAsNoLongerNeeded(model)
-        FreezeEntityPosition(pedList, true)
-        exports.ox_target:addLocalEntity(pedList, {
+        SetEntityAsMissionEntity(scrapyardPed, true, true)
+        FreezeEntityPosition(scrapyardPed, true)
+        SetEntityInvincible(scrapyardPed, true)
+        SetBlockingOfNonTemporaryEvents(scrapyardPed, true)
+        TaskStartScenarioInPlace(scrapyardPed, config.locations.main.pedScenario or 'WORLD_HUMAN_CLIPBOARD', 0, true)
+
+        exports.ox_target:addLocalEntity(scrapyardPed, {
             {
                 name = 'scrapyard_list',
-                label = locale('text.email_list_target'),
-                icon = 'fas fa-list-ul',
-                distance = 1.5,
+                label = config.locations.main.pedLabel or locale('text.email_list_target'),
+                icon = config.locations.main.pedIcon or 'fas fa-list-ul',
+                distance = 2.0,
                 onSelect = createListEmail,
                 canInteract = function()
-                    return not emailSent
+                    return not cache.vehicle and not emailSent
                 end,
             }
         })
@@ -213,6 +243,9 @@ local function listZone()
 end
 
 local function init()
+    if initialized then return end
+
+    initialized = true
     setLocationsBlip()
     deliverZones()
     listZone()
@@ -225,13 +258,22 @@ end)
 
 RegisterNetEvent('QBCore:Client:OnPlayerUnload', function()
     isLoggedIn = false
+    initialized = false
+    removeScrapyardPed()
 end)
 
 RegisterNetEvent('qbx_scrapyard:client:setNewVehicles', function(vehicleList)
     currentVehicles = vehicleList
+    rebuildCurrentCategories()
 end)
 
 CreateThread(function()
     if not isLoggedIn then return end
     init()
+end)
+
+AddEventHandler('onResourceStop', function(resource)
+    if resource ~= GetCurrentResourceName() then return end
+
+    removeScrapyardPed()
 end)

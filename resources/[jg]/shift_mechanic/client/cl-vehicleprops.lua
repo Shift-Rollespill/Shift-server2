@@ -1,90 +1,100 @@
----Set statebags (via server) from props. For apply orders, persistence integrations + backwards compat
----@param vehicle any
----@param props any
-function setStatebagsFromProps(vehicle, props)
-  if not vehicle or vehicle == 0 or not props or type(props) ~= "table" then
-    debugPrint("Could not run setStatebagsFromProps", "warning", vehicle, json.encode(props))
-    return false
-  end
+VehicleProps = VehicleProps or {}
+VehicleProps.Client = VehicleProps.Client or {}
 
-  -- Setting a statebag for perf mods is required because we have to set them again
-  -- after making handling changes, otherwise vehicles become like 15-20% slower.
-  -- I don't know. GTA things.
-  if props.modEngine or props.modBrakes or props.modTransmission or props.modTurbo then
-    local perfMods = props.performanceMods or {}
+---Get statebags from mechanic_vehicledata & set them
+---@param vehicle integer
+local function seedRuntimeStatebags(vehicle)
+  local state = Entity(vehicle).state
+  local baseHandling = Handling.Client.GetBaseVehicleHandling(vehicle)
 
-    if props.modEngine ~= nil then perfMods.modEngine = props.modEngine end
-    if props.modBrakes ~= nil then perfMods.modBrakes = props.modBrakes end
-    if props.modTransmission ~= nil then perfMods.modTransmission = props.modTransmission end
-    if props.modTurbo ~= nil then perfMods.modTurbo = props.modTurbo end
+  -- Set defaultStance & baseHandling just locally; these don't need to be sent to the server cache 
+  Stancer.Client.EnsureVehicleDefaultStance(vehicle)
+  if baseHandling and not state.baseHandling then state:set("baseHandling", baseHandling, true) end
+end
 
-    setVehicleStatebag(vehicle, "performanceMods", perfMods)
-  end
-  
-  -- Custom menu properties
-  if props.primarySecondarySync then
-    setVehicleStatebag(vehicle, "primarySecondarySync", props.primarySecondarySync)
-  end
+---@param vehicle integer
+---@param plate string|false
+local function retrieveAndApplyVehicleStatebagData(vehicle, plate)
+  seedRuntimeStatebags(vehicle)
+  if not plate then return false end
 
-  if props.disablePearl then
-    setVehicleStatebag(vehicle, "disablePearl", props.disablePearl)
-  end
+  local statebagData = lib.callback.await(
+    "jg-mechanic:server:retrieve-and-apply-veh-statebag-data",
+    false,
+    VehToNet(vehicle),
+    plate
+  )
 
-  if props.enableStance ~= nil then
-    setVehicleStatebag(vehicle, "enableStance", props.enableStance)
-  end 
-  
-  if props.wheelsAdjIndv then
-    setVehicleStatebag(vehicle, "wheelsAdjIndv", props.wheelsAdjIndv)
-  end
+  if Stancer.Client.ApplyRetrievedStatebagData(vehicle, statebagData, plate) then return end
 
-  if props.stance then
-    setVehicleStatebag(vehicle, "stance", props.stance)
-  end
+  Stancer.Client.SyncVehicleStance(vehicle)
+end
 
-  if props.lcInstalled then
-    setVehicleStatebag(vehicle, "lightingControllerInstalled", props.lcInstalled)
-  end
+---@param vehicle integer
+---@return table
+local function getCurrentStatebagProps(vehicle)
+  local statebag = Entity(vehicle).state
+  local stanceProps = Stancer.Client.GetVehicleStatebagProps(vehicle)
 
-  if props.lcXenons then
-    setVehicleStatebag(vehicle, "xenons", props.lcXenons)
-  end
+  return {
+    -- Custom menu properties
+    primarySecondarySync = statebag.primarySecondarySync,
+    disablePearl = statebag.disablePearl,
 
-  if props.lcUnderglowDirections then
-    setVehicleStatebag(vehicle, "underglowDirections", props.lcUnderglowDirections)
-  end
+    -- Stancing
+    enableStance = stanceProps.enableStance,
+    wheelsAdjIndv = stanceProps.wheelsAdjIndv,
+    defaultStance = stanceProps.defaultStance,
+    stance = stanceProps.stance,
 
-  if props.lcUnderglow then
-    setVehicleStatebag(vehicle, "underglow", props.lcUnderglow)
-  end
+    -- Lighting Controller
+    lcInstalled = statebag.lightingControllerInstalled,
+    lcXenons = statebag.xenons,
+    lcUnderglowDirections = statebag.underglowDirections,
+    lcUnderglow = statebag.underglow,
 
-  if props.tuningConfig then
-    setVehicleStatebag(vehicle, "tuningConfig", props.tuningConfig)
-  end
+    -- Tuning
+    tuningConfig = statebag.tuningConfig,
 
-  if props.servicingData then
-    setVehicleStatebag(vehicle, "servicingData", props.servicingData)
-  end
+    -- Servicing
+    servicingData = statebag.servicingData,
 
-  if props.nitrousInstalledBottles then
-    setVehicleStatebag(vehicle, "nitrousInstalledBottles", props.nitrousInstalledBottles)
-  end
-  
-  if props.nitrousFilledBottles then
-    setVehicleStatebag(vehicle, "nitrousFilledBottles", props.nitrousFilledBottles)
-  end
+    -- NOS
+    nitrousInstalledBottles = statebag.nitrousInstalledBottles,
+    nitrousFilledBottles = statebag.nitrousFilledBottles,
+    nitrousCapacity = statebag.nitrousCapacity
+  }
+end
 
-  if props.nitrousCapacity then
-    setVehicleStatebag(vehicle, "nitrousCapacity", props.nitrousCapacity)
-  end
-
-  setVehicleStatebag(vehicle, "_sbFromPropsSet", true, true)
+---@param props table
+---@param stanceProps table
+---@return table
+local function getStatebagPayload(props, stanceProps)
+  return {
+    primarySecondarySync = props.primarySecondarySync,
+    disablePearl = props.disablePearl,
+    enableStance = stanceProps.enableStance,
+    wheelsAdjIndv = stanceProps.wheelsAdjIndv,
+    stance = stanceProps.stance,
+    _deleteStatebagKeys = stanceProps._deleteStatebagKeys,
+    lightingControllerInstalled = props.lcInstalled,
+    xenons = props.lcXenons,
+    underglowDirections = props.lcUnderglowDirections,
+    underglow = props.lcUnderglow,
+    tuningConfig = props.tuningConfig,
+    servicingData = props.servicingData,
+    nitrousInstalledBottles = props.nitrousInstalledBottles,
+    nitrousFilledBottles = props.nitrousFilledBottles,
+    nitrousCapacity = props.nitrousCapacity
+  }
 end
 
 ---@param vehicle integer
 ---@param withStatebags? boolean
-function getVehicleProperties(vehicle, withStatebags)
+function VehicleProps.Client.GetVehicleProperties(vehicle, withStatebags)
   if not DoesEntityExist(vehicle) then return false end
+
+  SetVehicleModKit(vehicle, 0)
 
   ---@type number | number[], number | number[]
   local colorPrimary, colorSecondary = GetVehicleColours(vehicle)
@@ -101,9 +111,9 @@ function getVehicleProperties(vehicle, withStatebags)
   end
 
   local extras = {}
-  for i = 1, 15 do
-    if DoesExtraExist(vehicle, i) then
-      extras[tostring(i)] = IsVehicleExtraTurnedOn(vehicle, i) == 1
+  for extraId = 1, 15 do
+    if DoesExtraExist(vehicle, extraId) then
+      extras[tostring(extraId)] = IsVehicleExtraTurnedOn(vehicle, extraId) == 1
     end
   end
 
@@ -150,10 +160,56 @@ function getVehicleProperties(vehicle, withStatebags)
     xenonCustomColor = {x_red, x_green, x_blue}
   end
 
+  -- ESX COMPATIBILITY
+  local hasCustomPrimaryColor = GetIsVehiclePrimaryColourCustom(vehicle)
+  local customPrimaryColor = nil
+  if hasCustomPrimaryColor then
+    customPrimaryColor = { GetVehicleCustomPrimaryColour(vehicle) }
+  end
+
+  local hasCustomSecondaryColor = GetIsVehicleSecondaryColourCustom(vehicle)
+  local customSecondaryColor = nil
+  if hasCustomSecondaryColor then
+    customSecondaryColor = { GetVehicleCustomSecondaryColour(vehicle) }
+  end
+
+  local hasCustomXenonColor, customXenonColorR, customXenonColorG, customXenonColorB = GetVehicleXenonLightsCustomColor(vehicle)
+  local customXenonColor = nil
+  if hasCustomXenonColor then
+    customXenonColor = { customXenonColorR, customXenonColorG, customXenonColorB }
+  end
+
+  local doorsBroken, windowsBroken, tyreBurst = {}, {}, {}
+  local numWheels = tostring(GetVehicleNumberOfWheels(vehicle))
+
+  local tyresIndex = {
+    ["2"] = { 0, 4 },
+    ["3"] = { 0, 1, 4, 5 },
+    ["4"] = { 0, 1, 4, 5 },
+    ["6"] = { 0, 1, 2, 3, 4, 5 },
+  }
+
+  if tyresIndex[numWheels] then
+    for _, idx in pairs(tyresIndex[numWheels]) do
+      tyreBurst[tostring(idx)] = IsVehicleTyreBurst(vehicle, idx, false)
+    end
+  end
+
+  for windowId = 0, 7 do -- 13
+    windowsBroken[tostring(windowId)] = not IsVehicleWindowIntact(vehicle, windowId)
+  end
+
+  local numDoors = GetNumberOfVehicleDoors(vehicle)
+  if numDoors and numDoors > 0 then
+    for doorsId = 0, numDoors do
+      doorsBroken[tostring(doorsId)] = IsVehicleDoorDamaged(vehicle, doorsId)
+    end
+  end
+  -- END ESX COMPATIBILITY
   
   local props = {
     model = GetEntityModel(vehicle),
-    plate = GetVehicleNumberPlateText(vehicle),
+    plate = Framework.Client.GetPlate(vehicle),
     plateIndex = GetVehicleNumberPlateTextIndex(vehicle),
     bodyHealth = math.floor(GetVehicleBodyHealth(vehicle) + 0.5) + 0.0,
     engineHealth = math.floor(GetVehicleEngineHealth(vehicle) + 0.5) + 0.0,
@@ -240,51 +296,40 @@ function getVehicleProperties(vehicle, withStatebags)
     driftTyres = GetGameBuildNumber() >= 2372 and GetDriftTyresEnabled(vehicle),
     xenonCustomColorEnabled = xenonCustomColorEnabled,
     xenonCustomColor = xenonCustomColor,
+
+    -- ESX COMPATIBILITY
+    doorsBroken = doorsBroken,
+    windowsBroken = windowsBroken,
+    tyreBurst = tyreBurst,
+    tyresCanBurst = GetVehicleTyresCanBurst(vehicle),
+    customPrimaryColor = customPrimaryColor,
+    customSecondaryColor = customSecondaryColor,
+    customXenonColor = customXenonColor,
+    modCustomFrontWheels = GetVehicleModVariation(vehicle, 23),
+    modCustomBackWheels = GetVehicleModVariation(vehicle, 24),
+
+    -- QB COMPATIBILITY
+    modKit17 = GetVehicleMod(vehicle, 17),
+    modKit19 = GetVehicleMod(vehicle, 19),
+    modKit21 = GetVehicleMod(vehicle, 21),
+    modKit47 = GetVehicleMod(vehicle, 47),
+    modKit49 = GetVehicleMod(vehicle, 49),
+    liveryRoof = GetVehicleRoofLivery(vehicle),
   }
 
   if withStatebags then
-    local statebag = Entity(vehicle).state
-    local statebagProps = {
-      -- Custom menu properties
-      primarySecondarySync = statebag.primarySecondarySync,
-      disablePearl = statebag.disablePearl,
-
-      -- Stancing
-      enableStance = statebag.enableStance or false,
-      wheelsAdjIndv = statebag.wheelsAdjIndv or false,
-      defaultStance = statebag.defaultStance or getVehicleDefaultStance(vehicle),
-      stance = statebag.stance or getVehicleDefaultStance(vehicle),
-
-      -- Lighting Controller
-      lcInstalled = statebag.lightingControllerInstalled,
-      lcXenons = statebag.xenons,
-      lcUnderglowDirections = statebag.underglowDirections,
-      lcUnderglow = statebag.underglow,
-
-      -- Tuning
-      tuningConfig = statebag.tuningConfig,
-
-      -- Servicing
-      servicingData = statebag.servicingData,
-
-      -- NOS
-      nitrousInstalledBottles = statebag.nitrousInstalledBottles,
-      nitrousFilledBottles = statebag.nitrousFilledBottles,
-      nitrousCapacity = statebag.nitrousCapacity,
-    }
-
-    props = tableConcat(props, statebagProps)
+    props = Utils.TableConcat(props, getCurrentStatebagProps(vehicle))
   end
 
   return props
 end
 
-exports("getVehicleProperties", getVehicleProperties)
+exports("getVehicleProperties", VehicleProps.Client.GetVehicleProperties)
 
 ---@param vehicle integer
 ---@param props table
 ---@param withStatebags? boolean
-function setVehicleProperties(vehicle, props, withStatebags)
+function VehicleProps.Client.SetVehicleProperties(vehicle, props, withStatebags)
   if not DoesEntityExist(vehicle) or not props or type(props) ~= "table" then return false end
   
   local colorPrimary, colorSecondary = GetVehicleColours(vehicle)
@@ -293,9 +338,74 @@ function setVehicleProperties(vehicle, props, withStatebags)
   SetVehicleModKit(vehicle, 0)
   -- SetVehicleAutoRepairDisabled(vehicle, true)
 
+  -- ESX COMPATIBILITY
+  if props.windowsBroken ~= nil then
+    for k, v in pairs(props.windowsBroken) do
+      if v then
+        k = tonumber(k)
+        if k then
+          RemoveVehicleWindow(vehicle, k)
+        end
+      end
+    end
+  end
+
+  if props.doorsBroken ~= nil then
+    for k, v in pairs(props.doorsBroken) do
+      if v then
+        k = tonumber(k)
+        if k then
+          SetVehicleDoorBroken(vehicle, k, true)
+        end
+      end
+    end
+  end
+
+  if props.tyreBurst ~= nil then
+    for k, v in pairs(props.tyreBurst) do
+      if v then
+        k = tonumber(k)
+        if k then
+          SetVehicleTyreBurst(vehicle, k, true, 1000.0)
+        end
+      end
+    end
+  end
+
+  if props.tyresCanBurst ~= nil then
+    SetVehicleTyresCanBurst(vehicle, props.tyresCanBurst)
+  end
+  -- END ESX COMPATIBILITY
+
+  -- QB COMPATIBILITY
+  if props.modKit17 then
+    SetVehicleMod(vehicle, 17, props.modKit17, false)
+  end
+
+  if props.modKit19 then
+    SetVehicleMod(vehicle, 19, props.modKit19, false)
+  end
+
+  if props.modKit21 then
+    SetVehicleMod(vehicle, 21, props.modKit21, false)
+  end
+
+  if props.modKit47 then
+    SetVehicleMod(vehicle, 47, props.modKit47, false)
+  end
+
+  if props.modKit49 then
+    SetVehicleMod(vehicle, 49, props.modKit49, false)
+  end
+
+  if props.liveryRoof then
+    SetVehicleRoofLivery(vehicle, props.liveryRoof)
+  end
+  -- END QB COMPATIBILITY
+
   if props.extras then
     for id, enabled in pairs(props.extras) do
-      SetVehicleExtra(vehicle, tonumber(id) --[[@as integer]], enabled and 0 or 1 --[[@as boolean]]) 
+      SetVehicleExtra(vehicle, tonumber(id) --[[@as integer]], not enabled) 
     end
   end
 
@@ -336,8 +446,8 @@ function setVehicleProperties(vehicle, props, withStatebags)
       ClearVehicleCustomPrimaryColour(vehicle)
       SetVehicleColours(vehicle, props.color1 --[[@as number]], colorSecondary --[[@as number]])
     else
-      if props.paintType1 then SetVehicleModColor_1(vehicle, props.paintType1, 0, 0) end
       SetVehicleCustomPrimaryColour(vehicle, props.color1[1], props.color1[2], props.color1[3])
+      if props.paintType1 then SetVehicleModColor_1(vehicle, props.paintType1, 0, props.pearlescentColor or 0) end
     end
   end
 
@@ -345,9 +455,12 @@ function setVehicleProperties(vehicle, props, withStatebags)
     if type(props.color2) == "number" then
       ClearVehicleCustomSecondaryColour(vehicle)
       SetVehicleColours(vehicle, props.color1 or colorPrimary --[[@as number]], props.color2 --[[@as number]])
+
+      -- If color2 is numeric (not rgb), it breaks paintType1 if color1 is rgb. so we just need to re set it.
+      if type(props.color1) == "table" and props.paintType1 then SetVehicleModColor_1(vehicle, props.paintType1, 0, props.pearlescentColor or 0) end
     else
-      if props.paintType2 then SetVehicleModColor_2(vehicle, props.paintType2, 0) end
       SetVehicleCustomSecondaryColour(vehicle, props.color2[1], props.color2[2], props.color2[3])
+      if props.paintType2 then SetVehicleModColor_2(vehicle, props.paintType2, 0) end
     end
   end
 
@@ -541,11 +654,11 @@ function setVehicleProperties(vehicle, props, withStatebags)
   end
 
   if props.modFrontWheels then
-    SetVehicleMod(vehicle, 23, props.modFrontWheels, props.modCustomTiresF)
+    SetVehicleMod(vehicle, 23, props.modFrontWheels, props.modCustomTiresF or props.modCustomFrontWheels) -- ESX BC: modCustomFrontWheels
   end
 
   if props.modBackWheels then
-    SetVehicleMod(vehicle, 24, props.modBackWheels, props.modCustomTiresR)
+    SetVehicleMod(vehicle, 24, props.modBackWheels, props.modCustomTiresR or props.modCustomBackWheels) -- ESX BC: modCustomBackWheels
   end
 
   if props.modPlateHolder then
@@ -662,66 +775,74 @@ function setVehicleProperties(vehicle, props, withStatebags)
   end
 
   if withStatebags then
-    SetTimeout(1000, function()
-      setStatebagsFromProps(vehicle, props)
+    SetTimeout(500, function()
+      VehicleProps.Client.SetStatebagsFromProps(vehicle, props, props.plate)
     end)
+    
+    return not NetworkGetEntityIsNetworked(vehicle) or NetworkGetEntityOwner(vehicle) == cache.playerId
+  else
+    if not NetworkGetEntityIsNetworked(vehicle) or NetworkGetEntityOwner(vehicle) == cache.playerId then
+      retrieveAndApplyVehicleStatebagData(vehicle, props.plate or Framework.Client.GetPlate(vehicle))
+      return true
+    end
   end
 
-  return not NetworkGetEntityIsNetworked(vehicle) or NetworkGetEntityOwner(vehicle) == cache.playerId
+  return false
 end
 
-exports("setVehicleProperties", setVehicleProperties)
+exports("setVehicleProperties", VehicleProps.Client.SetVehicleProperties)
 
 ---This is for some (potential) integrations, not sure if it's being used right now
 ---@param vehicle integer
-function getVehicleStatebagProperties(vehicle)
+function VehicleProps.Client.GetVehicleStatebagProperties(vehicle)
   if not DoesEntityExist(vehicle) then return false end
-  
-  local statebag = Entity(vehicle).state
 
-  return {
-    -- Custom menu properties
-    primarySecondarySync = statebag.primarySecondarySync,
-    disablePearl = statebag.disablePearl,
-
-    -- Stancing
-    enableStance = statebag.enableStance or false,
-    wheelsAdjIndv = statebag.wheelsAdjIndv or false,
-    defaultStance = statebag.defaultStance or getVehicleDefaultStance(vehicle),
-    stance = statebag.stance or getVehicleDefaultStance(vehicle),
-
-    -- Lighting Controller
-    lcInstalled = statebag.lightingControllerInstalled,
-    lcXenons = statebag.xenons,
-    lcUnderglowDirections = statebag.underglowDirections,
-    lcUnderglow = statebag.underglow,
-
-    -- Tuning
-    tuningConfig = statebag.tuningConfig,
-
-    -- Servicing
-    servicingData = statebag.servicingData,
-
-    -- NOS
-    nitrousInstalledBottles = statebag.nitrousInstalledBottles,
-    nitrousFilledBottles = statebag.nitrousFilledBottles,
-    nitrousCapacity = statebag.nitrousCapacity
-  }
+  return getCurrentStatebagProps(vehicle)
 end
 
-exports("getVehicleStatebagProperties", getVehicleStatebagProperties)
+exports("getVehicleStatebagProperties", VehicleProps.Client.GetVehicleStatebagProperties)
 
 ---This is for some (potential) integrations, not sure if it's being used right now
 ---@param vehicle integer
 ---@param props table
-function setVehicleStatebagProperties(vehicle, props)
+function VehicleProps.Client.SetVehicleStatebagProperties(vehicle, props)
   if not DoesEntityExist(vehicle) or not props or type(props) ~= "table" then return false end
 
-  setStatebagsFromProps(vehicle, props)
+  VehicleProps.Client.SetStatebagsFromProps(vehicle, props)
   return true
 end
 
-exports("setVehicleStatebagProperties", setVehicleStatebagProperties)
+exports("setVehicleStatebagProperties", VehicleProps.Client.SetVehicleStatebagProperties)
+
+---Set statebags (via server) from props. For apply orders, persistence integrations + backwards compat
+---@param vehicle integer
+---@param props table
+---@param plateOverride? string
+function VehicleProps.Client.SetStatebagsFromProps(vehicle, props, plateOverride)
+  if not vehicle or vehicle == 0 or not props or type(props) ~= "table" then
+    Utils.DebugPrint("Could not run setStatebagsFromProps", "warning", vehicle, json.encode(props))
+    return false
+  end
+
+  local stanceProps, hasStanceProps = Stancer.Client.ApplyStanceFromVehicleProps(
+    vehicle,
+    props,
+    plateOverride
+  )
+
+  local success = Utils.Client.SetVehicleStatebags(
+    vehicle,
+    getStatebagPayload(props, stanceProps),
+    true,
+    plateOverride
+  )
+
+  if hasStanceProps then
+    Stancer.Client.SyncVehicleStance(vehicle, stanceProps.enableStance == false)
+  end
+
+  return success
+end
 
 -- 
 -- Apply vehicle props statebag for setting vehicleProperties on ent owner
@@ -738,8 +859,8 @@ AddStateBagChangeHandler("applyVehicleProps", "", function(bagName, _, props)
   SetTimeout(0, function()
     local state, attempts = Entity(vehicle).state, 0
 
-    while attempts < 10 do
-      if NetworkGetEntityOwner(vehicle) == cache.playerId and setVehicleProperties(vehicle, props, true) then
+    while attempts < 20 do
+      if NetworkGetEntityOwner(vehicle) == cache.playerId and VehicleProps.Client.SetVehicleProperties(vehicle, props) then
         state:set("applyVehicleProps", nil, true)
         break
       end
@@ -755,7 +876,6 @@ end)
 -- 
 
 local vehiclePlate = nil
-
 local function onEnterVehicle(vehicle)
   -- Save DB data of last vehicle when getting out of a vehicle
   if vehiclePlate then
@@ -767,10 +887,14 @@ local function onEnterVehicle(vehicle)
     return
   end
 
-  -- New vehicle
-  SetTimeout(1000, function()
+  -- New vehicle;
+  SetTimeout(2000, function()
+    if cache.vehicle ~= vehicle or not DoesEntityExist(vehicle) then return end
+
     vehiclePlate = Framework.Client.GetPlate(vehicle)
-    lib.callback.await("jg-mechanic:server:retrieve-and-apply-veh-statebag-data", false, VehToNet(vehicle), getVehicleDefaultStance(vehicle), getBaseVehicleHandling(vehicle))
+    if not vehiclePlate then return end
+
+    retrieveAndApplyVehicleStatebagData(vehicle, vehiclePlate)
   end)
 end
 

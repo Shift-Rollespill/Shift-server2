@@ -7,16 +7,21 @@ Config.Items = {
             Inventory.RemoveItem(source, item.name, 1, nil, item.slot)
         end,
         client = function(item)
-            TaskEasyPlayAnim("mp_player_inteat@burger", "mp_player_int_eat_burger_fp")
-            local netId = CreateFoodObject("mxc_kitchen_prop_fries_boxed_", item.metadata.cookingRatio, 0x49D9, vec3(0.14, 0.03, 0.04), vec3(-85.0, 137.0, -0.07))
-            
+            TaskEasyPlayAnim("eat@falafel@fries", "fries")
+            local netId = CreateFoodObject("mxc_kitchen_prop_fries_boxed_", item.metadata.cookingRatio, 28422, vec3(0,0,0), vec3(0,0,0))
+            local netIdHand = CreateFoodObject("mxc_kitchen_prop_fries_hand_", item.metadata.cookingRatio, 0x49D9, vec3(0.16,0.03,0.04), vec3(-103.00,159.0,0))
+            Server.StartEatingAnimFafelsFries(netIdHand)
+
             Citizen.Wait(5000)
 
             UtilityNet.DeleteEntity(netId)
+            UtilityNet.DeleteEntity(netIdHand)
             ClearPedTasks(PlayerPedId())
 
+            local durability = Config.IgnoreItemsDurabilityWhenEating and 100 or item.metadata.durability
+
             Status.UpdatePlayerStatus({
-                ["hunger"] = math.lerp(5, 30, (item.metadata.durability or 0) / 100) -- Hunger from 5 to 30 (5 = 0%, 30 = 100%) based on durability
+                ["hunger"] = math.lerp(5, 30, (durability or 100) / 100) -- Hunger from 5 to 30 (5 = 0%, 30 = 100%) based on durability
             })
         end
     },
@@ -53,8 +58,10 @@ Config.Items = {
             DeleteHamburger(hamburger)
             ClearPedTasks(player)
 
+            local durability = Config.IgnoreItemsDurabilityWhenEating and 100 or item.metadata.durability
+
             Status.UpdatePlayerStatus({
-                ["hunger"] = math.lerp(30, 60, (item.metadata.durability or 0) / 100) -- Calculate hunger based on durability (30 = 0%, 60 = 100%)
+                ["hunger"] = math.lerp(30, 60, (durability or 100) / 100) -- Calculate hunger based on durability (30 = 0%, 60 = 100%)
             })
         end
     }

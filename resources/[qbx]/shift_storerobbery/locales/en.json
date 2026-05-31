@@ -1,0 +1,44 @@
+{
+    "notify": {
+        "cancel-rob": "Du avbrøt ranet av kassa",
+        "cooldown": "Dette virker som en dårlig ide. Jeg burde vente litt",
+        "no-police": "Det er ikke nok politi på vakt",
+        "missing-item": "Dette hadde nok vært enklere med riktig verktøy",
+        "item-broke": "Dirken knakk, og du klarte ikke å åpne kassa",
+        "failed-hack": "Du klarte ikke å hacke datamaskinen",
+        "wrong-pin": "Dette virker ikke riktig. Safen er fortsatt låst",
+        "failed-limit": "Du feilet for mange ganger og ranet mislyktes"
+    },
+    "target": {
+        "register": "Ran kasse",
+        "computer": "Logg inn",
+        "safe": "Lås opp"
+    },
+    "alerts": {
+        "note": {
+            "header": "Lapp funnet",
+            "content": "Du fant en interessant lapp under kassa med disse tallene skrevet på: %s"
+        },
+        "hack": {
+            "header": "Kode funnet",
+            "content": "Du klarte å hacke datamaskinen og fant denne koden: %s"
+        }
+    },
+    "inputs": {
+        "questions": {
+            "header": "Sikkerhetsspørsmål"
+        },
+        "safe": {
+            "header": "Butikksafe",
+            "label": "Tast PIN",
+            "desc": "Skriv inn PIN-koden for å låse opp safen",
+            "placeholder": "1234"
+        }
+    },
+    "logs": {
+        "register-robbed-title": "Kasse ranet",
+        "register-robbed-message": "%s (identifier: %s) ranet en kasse for %s",
+        "safe-robbed-title": "Safe ranet",
+        "safe-robbed-message": "%s (identifier: %s) ranet en safe for %s"
+    }
+}

@@ -169,6 +169,22 @@ Config.Functions = {
     end,
     ]]
 
+    --[[ 
+    --- @param status table [name, value] table of states, values go from -100 to 100
+    UpdatePlayerStatus = function(status)
+        -- Example
+        for name, value in pairs(status) do
+            value = math.floor(value * 10000)
+
+            if value > 0 then 
+                TriggerEvent('esx_status:add', name, value)
+            else
+                TriggerEvent('esx_status:remove', name, -value)
+            end
+        end
+    end,
+    ]]
+
     --------------------------- Pizza Expansion ---------------------------
     
     --- Starts the dough call to action

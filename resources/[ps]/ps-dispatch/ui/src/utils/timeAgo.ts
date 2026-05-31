@@ -1,56 +1,52 @@
 const MONTH_NAMES = [
-  'January',
-  'February',
-  'March',
+  'Januar',
+  'Februar',
+  'Mars',
   'April',
-  'May',
-  'June',
-  'July',
+  'Mai',
+  'Juni',
+  'Juli',
   'August',
   'September',
-  'October',
+  'Oktober',
   'November',
-  'December',
+  'Desember',
 ];
 
-function getFormattedDate(date, prefomattedDate = false, hideYear = false) {
+function getFormattedDate(date, preformattedDate = false, hideYear = false) {
   const day = date.getDate();
   const month = MONTH_NAMES[date.getMonth()];
   const year = date.getFullYear();
   const hours = date.getHours();
-  let minutes = date.getMinutes();
+  const minutes = date.getMinutes().toString().padStart(2, '0');
 
-  if (minutes < 10) {
-      minutes = `0${minutes}`;
-  }
-
-  if (prefomattedDate) {
-      return `${prefomattedDate} at ${hours}:${minutes}`;
+  if (preformattedDate) {
+    return `${preformattedDate} kl. ${hours}:${minutes}`;
   }
 
   if (hideYear) {
-      return `${day}. ${month} at ${hours}:${minutes}`;
+    return `${day}. ${month} kl. ${hours}:${minutes}`;
   }
 
-      return `${day}. ${month} ${year}. at ${hours}:${minutes}`;
-  }
-
+  return `${day}. ${month} ${year} kl. ${hours}:${minutes}`;
+}
 
 export function timeAgo(dateParam) {
   if (!dateParam) {
-  return 'Unknown';  
+    return 'Ukjent';
   }
 
   let date;
   try {
-  date =  typeof dateParam === 'object' ? dateParam : new Date(dateParam);    
+    date = typeof dateParam === 'object' ? dateParam : new Date(dateParam);
   } catch (e) {
-  return 'Invalid date';
+    return 'Ugyldig dato';
   }
 
   if (isNaN(date)) {
-  return 'Invalid date';  
+    return 'Ugyldig dato';
   }
+
   const DAY_IN_MS = 86400000;
   const today = new Date();
   const yesterday = new Date(today - DAY_IN_MS);
@@ -61,19 +57,19 @@ export function timeAgo(dateParam) {
   const isThisYear = today.getFullYear() === date.getFullYear();
 
   if (seconds < 5) {
-      return 'Just Now';
+    return 'Akkurat nå';
   } else if (seconds < 60) {
-      return `${seconds} Seconds ago`;
+    return `${seconds} Sekunder siden`;
   } else if (seconds < 90) {
-      return 'A minute ago';
+    return 'For et øyeblikk siden';
   } else if (minutes < 60) {
-      return `${minutes} Minutes ago`;
+    return `${minutes} Minutter siden`;
   } else if (isToday) {
-      return getFormattedDate(date, 'Today');
+    return getFormattedDate(date, 'I dag');
   } else if (isYesterday) {
-      return getFormattedDate(date, 'Yesterday');
+    return getFormattedDate(date, 'I går');
   } else if (isThisYear) {
-      return getFormattedDate(date, false, true);
+    return getFormattedDate(date, false, true);
   }
 
   return getFormattedDate(date);

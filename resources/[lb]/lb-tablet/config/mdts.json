@@ -1,0 +1,1206 @@
+{
+    "$schema": "../.vscode/mdts.schema.json",
+    "Police": {
+        "name": "Politi",
+        "department": "Politioperativt system",
+        "deviceName": "Oslo politidistrikt",
+        "appIcon": "./assets/img/icons/apps/Police.png",
+        "icon": "./assets/img/icons/mdt/logo.webp",
+        "colorTheme": "#348de9",
+        "callsign": {
+            "enabled": true,
+            "format": "A-30",
+            "requireTemplate": false,
+            "allowChange": true,
+            "autoGenerate": false
+        },
+        "options": {
+            "dutyBlips": true,
+            "stackCriminalCharges": true
+        },
+        "defaultPermissions": {
+            "police": {
+                "view": 0,
+                "create": 0,
+                "edit": 0,
+                "delete": 10,
+                "stash": 2,
+                "fine": 0,
+                "pin": 6,
+                "kick": 6,
+                "invite": 0,
+                "private": 0,
+                "triangulate": 4,
+                "unlock": 6,
+                "callHistory": 4,
+                "createWiretap": 8,
+                "listenWiretap": 6,
+                "messageWiretap": 6,
+                "removeWiretap": 10
+            }
+        },
+        "tabs": [
+            {
+                "type": "home",
+                "icon": "IoHome",
+                "label": "Hjem",
+                "content": [
+                    "reports",
+                    "cases",
+                    "units",
+                    "bulletin",
+                    "warrants"
+                ],
+                "permissions": {
+                    "police": {
+                        "view": 0
+                    }
+                }
+            },
+            {
+                "type": "bulletin",
+                "label": "Oppslag",
+                "icon": "IoBookmark",
+                "permissions": {
+                    "police": {
+                        "view": 0,
+                        "create": 6,
+                        "edit": 6,
+                        "delete": 6,
+                        "pin": 6
+                    }
+                }
+            },
+            {
+                "type": "dispatch",
+                "label": "Oppdrag",
+                "icon": "IoRadio",
+                "permissions": {
+                    "police": {
+                        "view": 99,
+                        "delete": 99
+                    }
+                }
+            },
+            {
+                "type": "units",
+                "label": "Enheter",
+                "icon": "IoGrid",
+                "default": {
+                    "status": "available",
+                    "units": []
+                },
+                "statuses": {
+                    "available": {
+                        "label": "Tilgjengelig",
+                        "color": "green"
+                    },
+                    "busy": {
+                        "label": "Opptatt",
+                        "color": "red"
+                    },
+                    "at_station": {
+                        "label": "På stasjonen",
+                        "color": "blue"
+                    },
+                    "on_call": {
+                        "label": "På oppdrag",
+                        "color": "yellow"
+                    }
+                },
+                "permissions": {
+                    "police": {
+                        "view": 99,
+                        "create": 99,
+                        "edit": 99,
+                        "delete": 99,
+                        "kick": 99
+                    }
+                },
+                "defaultStatus": "available"
+            },
+            {
+                "type": "users",
+                "label": "Profiler",
+                "icon": "IoPerson",
+                "canFine": true,
+                "canJail": true,
+                "fields": [
+                    {
+                        "id": "profile",
+                        "type": "entity",
+                        "label": "Profilinformasjon",
+                        "subtitle": "job",
+                        "entityFields": [
+                            {
+                                "id": "dob",
+                                "label": "Fødselsdato",
+                                "value": "dob"
+                            },
+                            {
+                                "id": "phoneNumber",
+                                "label": "Telefonnummer",
+                                "value": "phoneNumber",
+                                "copyable": true
+                            },
+                            {
+                                "id": "gender",
+                                "label": "Kjønn",
+                                "value": "gender"
+                            },
+                            {
+                                "id": "job",
+                                "label": "Jobb",
+                                "value": "job"
+                            },
+                            {
+                                "id": "identifier",
+                                "label": "Identifikator",
+                                "value": "identifier",
+                                "copyable": true
+                            },
+                            {
+                                "id": "fingerprint",
+                                "label": "Fingeravtrykk",
+                                "value": "fingerprint",
+                                "copyable": true
+                            },
+                            {
+                                "id": "activeWarrant",
+                                "label": "Aktiv ordre",
+                                "type": "boolean",
+                                "labels": {
+                                    "true": {
+                                        "label": "Ja",
+                                        "color": "red"
+                                    },
+                                    "false": {
+                                        "label": "Nei",
+                                        "color": "green"
+                                    }
+                                },
+                                "check": {
+                                    "tabType": "reports",
+                                    "id": "warrants",
+                                    "type": "field",
+                                    "field": "status",
+                                    "value": "active",
+                                    "involvement": "target"
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        "id": "notes",
+                        "type": "text",
+                        "label": "Notater"
+                    },
+                    {
+                        "id": "gallery",
+                        "type": "photo",
+                        "label": "Galleri",
+                        "multiple": true
+                    },
+                    {
+                        "id": "tags",
+                        "type": "tag",
+                        "label": "Tagger",
+                        "multiple": true
+                    },
+                    {
+                        "id": "licenses",
+                        "type": "licenses",
+                        "label": "Førerkort og lisenser"
+                    },
+                    {
+                        "id": "vehicles",
+                        "type": "vehicles",
+                        "label": "Kjøretøy"
+                    },
+                    {
+                        "id": "properties",
+                        "type": "properties",
+                        "label": "Eiendommer"
+                    },
+                    {
+                        "id": "weapons",
+                        "type": "linked",
+                        "label": "Våpen",
+                        "linkType": "weapons"
+                    },
+                    {
+                        "id": "reports",
+                        "type": "linked",
+                        "label": "Rapporter",
+                        "linkType": "reports",
+                        "linkId": "reports"
+                    },
+                    {
+                        "id": "cases",
+                        "type": "linked",
+                        "label": "Saker",
+                        "linkType": "reports",
+                        "linkId": "cases"
+                    },
+                    {
+                        "id": "warrants",
+                        "type": "linked",
+                        "label": "Ordrer",
+                        "linkType": "reports",
+                        "linkId": "warrants"
+                    },
+                    {
+                        "id": "charges",
+                        "type": "charges",
+                        "label": "Siktelser"
+                    }
+                ],
+                "permissions": {
+                    "police": {
+                        "view": 0,
+                        "edit": 0,
+                        "fine": 0
+                    }
+                }
+            },
+            {
+                "type": "vehicles",
+                "label": "Kjøretøy",
+                "icon": "IoCarSport",
+                "fields": [
+                    {
+                        "id": "vehicle",
+                        "type": "entity",
+                        "label": "Kjøretøyinformasjon",
+                        "entityFields": [
+                            {
+                                "id": "model",
+                                "label": "Modell",
+                                "value": "model"
+                            },
+                            {
+                                "id": "plate",
+                                "label": "Registreringsnummer",
+                                "value": "plate",
+                                "copyable": true
+                            },
+                            {
+                                "id": "color",
+                                "label": "Farge",
+                                "value": "color.label"
+                            },
+                            {
+                                "id": "owner",
+                                "label": "Eier",
+                                "value": "owner.name",
+                                "clickable": true,
+                                "linkType": "profile",
+                                "linkId": "owner.identifier"
+                            },
+                            {
+                                "id": "activeWarrant",
+                                "label": "Aktiv ordre",
+                                "type": "boolean",
+                                "labels": {
+                                    "true": {
+                                        "label": "Ja",
+                                        "color": "red"
+                                    },
+                                    "false": {
+                                        "label": "Nei",
+                                        "color": "green"
+                                    }
+                                },
+                                "check": {
+                                    "tabType": "reports",
+                                    "id": "warrants",
+                                    "type": "field",
+                                    "field": "status",
+                                    "value": "active",
+                                    "involvement": "target"
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        "id": "notes",
+                        "type": "text",
+                        "label": "Notater"
+                    },
+                    {
+                        "id": "tags",
+                        "type": "tag",
+                        "label": "Tagger",
+                        "multiple": true
+                    },
+                    {
+                        "id": "warrants",
+                        "type": "linked",
+                        "label": "Ordrer",
+                        "linkType": "reports",
+                        "linkId": "warrants",
+                        "multiple": true
+                    },
+                    {
+                        "id": "cases",
+                        "type": "linked",
+                        "label": "Saker",
+                        "linkType": "reports",
+                        "linkId": "cases",
+                        "multiple": true
+                    }
+                ],
+                "permissions": {
+                    "police": {
+                        "view": 0,
+                        "edit": 0
+                    }
+                }
+            },
+            {
+                "type": "properties",
+                "label": "Eiendommer",
+                "icon": "IoBusiness",
+                "fields": [
+                    {
+                        "id": "property",
+                        "type": "entity",
+                        "label": "Eiendomsinformasjon",
+                        "entityFields": [
+                            {
+                                "id": "label",
+                                "label": "Navn",
+                                "value": "label"
+                            },
+                            {
+                                "id": "owner",
+                                "label": "Eier",
+                                "value": "owner.name",
+                                "clickable": true,
+                                "linkType": "profile",
+                                "linkId": "owner.identifier"
+                            },
+                            {
+                                "id": "address",
+                                "label": "Adresse",
+                                "value": "address"
+                            }
+                        ]
+                    },
+                    {
+                        "id": "notes",
+                        "type": "text",
+                        "label": "Notater"
+                    },
+                    {
+                        "id": "tags",
+                        "type": "tag",
+                        "label": "Tagger",
+                        "multiple": true
+                    },
+                    {
+                        "id": "location",
+                        "type": "location",
+                        "label": "Lokasjon"
+                    }
+                ],
+                "permissions": {
+                    "police": {
+                        "view": 0,
+                        "edit": 0
+                    }
+                }
+            },
+            {
+                "type": "weapons",
+                "label": "Våpen",
+                "icon": "IoLocate",
+                "fields": [
+                    {
+                        "id": "weapon",
+                        "type": "entity",
+                        "label": "Våpeninformasjon",
+                        "entityFields": [
+                            {
+                                "id": "model",
+                                "label": "Modell",
+                                "value": "model",
+                                "editable": true
+                            },
+                            {
+                                "id": "serialNumber",
+                                "label": "Serienummer",
+                                "value": "serialNumber",
+                                "copyable": true
+                            },
+                            {
+                                "id": "owner",
+                                "label": "Eier",
+                                "value": "owner.name",
+                                "editable": true
+                            }
+                        ]
+                    },
+                    {
+                        "id": "notes",
+                        "type": "text",
+                        "label": "Notater"
+                    },
+                    {
+                        "id": "tags",
+                        "type": "tag",
+                        "label": "Tagger",
+                        "multiple": true
+                    },
+                    {
+                        "id": "reports",
+                        "type": "linked",
+                        "label": "Tilknyttede rapporter",
+                        "linkType": "reports",
+                        "linkId": "reports",
+                        "multiple": true
+                    },
+                    {
+                        "id": "cases",
+                        "type": "linked",
+                        "label": "Tilknyttede saker",
+                        "linkType": "reports",
+                        "linkId": "cases",
+                        "multiple": true
+                    }
+                ],
+                "permissions": {
+                    "police": {
+                        "view": 0,
+                        "create": 0,
+                        "edit": 0,
+                        "delete": 10
+                    }
+                }
+            },
+            {
+                "type": "reports",
+                "id": "reports",
+                "label": "Rapporter",
+                "name": "rapport",
+                "icon": "IoFolder",
+                "fields": [
+                    {
+                        "id": "type",
+                        "type": "dropdown",
+                        "label": "Rapporttype",
+                        "options": [
+                            "Hendelsesrapport",
+                            "Avhørrapport",
+                            "Beslagsrapport",
+                            "Pågripelsesrapport",
+                            "Ransakingsrapport"
+                        ]
+                    },
+                    {
+                        "id": "tags",
+                        "type": "tag",
+                        "label": "Tagger",
+                        "multiple": true
+                    },
+                    {
+                        "id": "gallery",
+                        "type": "photo",
+                        "label": "Galleri",
+                        "multiple": true
+                    },
+                    {
+                        "id": "weapons",
+                        "type": "weapon",
+                        "label": "Involverte våpen",
+                        "multiple": true
+                    },
+                    {
+                        "id": "description",
+                        "type": "text",
+                        "label": "Beskrivelse",
+                        "template": "# Rapport\n\n**Dato og tidspunkt:**\n00.00.2026, 00:00\n\n**Involverte betjenter:**\n(F. Etternavn | tjenestenummer)\n\n**Sted:**\n\n**Skrevet av:**\n(F. Etternavn | tjenestenummer)\n\n____________________________________________________________\n\n## Sammendrag\nKort beskrivelse av hva som har skjedd.\n\n## Involverte personer\n**Mistenkt(e):**\n**Fornærmede:**\n**Vitner:**\n**Andre involverte:**\n\n## Hendelsesforløp\nBeskriv hendelsen i kronologisk rekkefølge. Ta med observasjoner, uttalelser, kjøretøy, våpen, skader og andre relevante detaljer.\n\n____________________________________________________________\n\n## Tiltak utført\n**Pågripelse/innbringelse:**\n**Avhør/samtaler:**\n**Søk/ransaking:**\n**Varslede enheter/personer:**\n\n____________________________________________________________\n\n## Videre oppfølging\nHva gjenstår, hvem følger opp, og eventuelle anbefalte tiltak.\n\n## Notater\nAndre relevante opplysninger."
+                    },
+                    {
+                        "id": "officers",
+                        "label": "Involverte betjenter",
+                        "type": "employee",
+                        "multiple": true
+                    },
+                    {
+                        "id": "civilians",
+                        "label": "Involverte sivile",
+                        "type": "person",
+                        "multiple": true
+                    },
+                    {
+                        "id": "suspects",
+                        "label": "Involverte mistenkte",
+                        "type": "person",
+                        "multiple": true
+                    },
+                    {
+                        "id": "linked_warrants",
+                        "type": "linked",
+                        "label": "Tilknyttede ordrer",
+                        "multiple": true,
+                        "linkType": "reports",
+                        "linkId": "warrants",
+                        "editable": false
+                    }
+                ],
+                "permissions": {
+                    "police": {
+                        "view": 0,
+                        "create": 0,
+                        "edit": 0,
+                        "delete": 10,
+                        "private": 0
+                    }
+                }
+            },
+            {
+                "type": "reports",
+                "id": "cases",
+                "label": "Saker",
+                "name": "sak",
+                "icon": "IoReceipt",
+                "fields": [
+                    {
+                        "id": "evidence",
+                        "type": "photo",
+                        "label": "Bevis",
+                        "multiple": true
+                    },
+                    {
+                        "id": "stash",
+                        "type": "stash",
+                        "label": "Bevislager"
+                    },
+                    {
+                        "id": "tags",
+                        "type": "tag",
+                        "label": "Tagger",
+                        "multiple": true
+                    },
+                    {
+                        "id": "reports",
+                        "type": "linked",
+                        "label": "Tilknyttede rapporter",
+                        "multiple": true,
+                        "linkType": "reports",
+                        "linkId": "reports"
+                    },
+                    {
+                        "id": "weapons",
+                        "type": "weapon",
+                        "label": "Involverte våpen",
+                        "multiple": true
+                    },
+                    {
+                        "id": "vehicles",
+                        "label": "Involverte kjøretøy",
+                        "type": "vehicle",
+                        "multiple": true
+                    },
+                    {
+                        "id": "description",
+                        "type": "text",
+                        "label": "Beskrivelse",
+                        "template": "# Sak\n\n**Dato opprettet:**\n**Opprettet av:** (F. Etternavn | tjenestenummer)\n**Saksansvarlig:**\n**Sakstype:**\n**Status:** (Åpen / Under etterforskning / Avsluttet)\n\n____________________________________________________________\n\n## Kort sammendrag\nBeskriv saken kort og tydelig.\n\n## Bakgrunn\nHva startet saken, og hvorfor er den opprettet?\n\n____________________________________________________________\n\n## Involverte personer\n**Mistenkt(e):**\n**Fornærmede:**\n**Vitner:**\n**Kontaktpersoner:**\n\n____________________________________________________________\n\n## Tidslinje\n- **Dato/tid:** Hendelse eller tiltak\n- **Dato/tid:** Hendelse eller tiltak\n\n____________________________________________________________\n\n## Bevisoversikt\n**Viktigste bevis:**\n**Rapporter koblet til saken:**\n**Bilder/video/lyd:**\n**Beslag:**\n**Kjøretøy/eiendom:**\n\n____________________________________________________________\n\n## Etterforskningsskritt\n**Utført:**\n**Planlagt:**\n**Mangler:**\n\n____________________________________________________________\n\n## Vurdering\nForeløpig vurdering av mistankegrunnlag, risiko og videre behov.\n\n## Konklusjon / neste steg\nHva skal gjøres videre, frister og ansvarlig person."
+                    },
+                    {
+                        "id": "officers",
+                        "label": "Involverte betjenter",
+                        "type": "employee",
+                        "multiple": true
+                    },
+                    {
+                        "id": "civilians",
+                        "label": "Involverte sivile",
+                        "type": "person",
+                        "color": "green",
+                        "multiple": true
+                    },
+                    {
+                        "id": "criminals",
+                        "label": "Criminals Involved",
+                        "type": "person",
+                        "multiple": true,
+                        "catalog": true
+                    }
+                ],
+                "permissions": {
+                    "police": {
+                        "view": 0,
+                        "create": 0,
+                        "edit": 0,
+                        "delete": 10,
+                        "fine": 0,
+                        "stash": 2,
+                        "private": 0
+                    }
+                }
+            },
+            {
+                "type": "reports",
+                "id": "warrants",
+                "label": "Ordrer",
+                "name": "ordre",
+                "icon": "IoDocumentAttach",
+                "fields": [
+                    {
+                        "id": "target",
+                        "type": "target",
+                        "vehicle": true,
+                        "person": true,
+                        "label": "Mål",
+                        "subtitle": "dob"
+                    },
+                    {
+                        "id": "type",
+                        "type": "dropdown",
+                        "label": "Ordretype",
+                        "options": [
+                            "Arrestordre",
+                            "Ransakingsordre",
+                            "Fremstillingsordre",
+                            "Utleveringsordre",
+                            "Brudd på prøvetid",
+                            "Vitnepålegg",
+                            "Fullbyrdelsesordre",
+                            "Brudd på prøveløslatelse"
+                        ]
+                    },
+                    {
+                        "id": "status",
+                        "type": "dropdown",
+                        "label": "Status",
+                        "showInList": true,
+                        "options": [
+                            {
+                                "id": "active",
+                                "label": "Aktiv",
+                                "color": "red",
+                                "default": true
+                            },
+                            {
+                                "id": "cancelled",
+                                "label": "Avbrutt",
+                                "color": "orange"
+                            },
+                            {
+                                "id": "expired",
+                                "label": "Utløpt",
+                                "color": "red"
+                            }
+                        ]
+                    },
+                    {
+                        "id": "gallery",
+                        "type": "photo",
+                        "label": "Galleri",
+                        "multiple": true
+                    },
+                    {
+                        "id": "priority",
+                        "type": "dropdown",
+                        "label": "Prioritet",
+                        "showInList": true,
+                        "options": [
+                            {
+                                "id": "low",
+                                "label": "Lav",
+                                "color": "green"
+                            },
+                            {
+                                "id": "medium",
+                                "label": "Middels",
+                                "color": "orange",
+                                "default": true
+                            },
+                            {
+                                "id": "high",
+                                "label": "Høy",
+                                "color": "red"
+                            }
+                        ]
+                    },
+                    {
+                        "id": "description",
+                        "type": "text",
+                        "label": "Beskrivelse",
+                        "template": "# Ordre\n\n**Dato utstedt:**\n**Anmodet av:** (F. Etternavn | tjenestenummer)\n**Godkjent av:**\n(F. Etternavn | tjenestenummer + kallesignal)\n\n____________________________________________________________\n\n## Målperson / målsted\n**Navn:**\n**Fødselsdato / ID:**\n**Telefonnummer:**\n**Adresse / lokasjon:**\n**Kjøretøy / kjennetegn:**\n\n____________________________________________________________\n\n## Grunnlag\nBeskriv hvorfor ordren er nødvendig. Ta med relevante lovbrudd, mistankegrunnlag, rapporter, vitneopplysninger og bevis.\n\n## Omfang\nHva ordren gjelder, og eventuelle begrensninger. For ransaking: hvilke steder, kjøretøy eller gjenstander som omfattes.\n\n____________________________________________________________\n\n## Risiko og hensyn\n**Våpenfare:**\n**Fluktfare:**\n**Tidligere historikk:**\n**Andre sikkerhetshensyn:**\n\n____________________________________________________________\n\n## Gjennomføring\n**Ansvarlig enhet/person:**\n**Planlagt tidspunkt:**\n**Ressursbehov:**\n**Fremgangsmåte:**\n\n____________________________________________________________\n\n## Resultat\nFylles ut etter gjennomføring: funn, beslag, pågripelse, avvik og videre oppfølging.\n\n## Notater\nAndre relevante opplysninger."
+                    },
+                    {
+                        "id": "linked_reports",
+                        "type": "linked",
+                        "label": "Tilknyttede rapporter",
+                        "multiple": true,
+                        "linkType": "reports",
+                        "linkId": "reports",
+                        "editable": true
+                    },
+                    {
+                        "id": "tags",
+                        "type": "tag",
+                        "label": "Tagger",
+                        "multiple": true
+                    }
+                ],
+                "permissions": {
+                    "police": {
+                        "view": 0,
+                        "create": 0,
+                        "edit": 0,
+                        "delete": 10,
+                        "private": 0
+                    }
+                }
+            },
+            {
+                "type": "catalog",
+                "label": "Lovbrudd",
+                "name": "lovbrudd",
+                "icon": "IoBook",
+                "fine": true,
+                "jail": true,
+                "severities": [
+                    {
+                        "id": "Overtredelse",
+                        "color": "green"
+                    },
+                    {
+                        "id": "Mindre lovbrudd",
+                        "color": "orange"
+                    },
+                    {
+                        "id": "Alvorlig lovbrudd",
+                        "color": "red"
+                    }
+                ],
+                "permissions": {
+                    "police": {
+                        "view": 0,
+                        "create": 0,
+                        "edit": 0,
+                        "delete": 14
+                    }
+                }
+            },
+            {
+                "type": "employees",
+                "label": "Ansatte",
+                "icon": "IoPeople",
+                "permissions": {
+                    "police": {
+                        "view": 0
+                    }
+                }
+            },
+            {
+                "type": "chat",
+                "label": "Chat",
+                "icon": "IoChatbubbleEllipses",
+                "permissions": {
+                    "police": {
+                        "view": 0,
+                        "create": 0,
+                        "edit": 6,
+                        "kick": 6,
+                        "invite": 0
+                    }
+                }
+            },
+            {
+                "type": "phone",
+                "label": "Telefon",
+                "icon": "IoPhonePortrait",
+                "triangulation": {
+                    "requireCall": false,
+                    "cellTowerTime": 500,
+                    "successRate": 50,
+                    "rangeMultiplier": 1
+                },
+                "unlock": {
+                    "time": [
+                        120,
+                        240
+                    ],
+                    "chance": 50,
+                    "attempts": 2
+                },
+                "wiretap": {
+                    "minCallDuration": 0
+                },
+                "permissions": {
+                    "police": {
+                        "view": 0,
+                        "triangulate": 4,
+                        "unlock": 6,
+                        "callHistory": 4,
+                        "createWiretap": 8,
+                        "listenWiretap": 6,
+                        "messageWiretap": 6,
+                        "removeWiretap": 10
+                    }
+                }
+            },
+            {
+                "type": "jail",
+                "label": "Fengsel",
+                "icon": "IoHandRight",
+                "fields": [
+                    {
+                        "id": "description",
+                        "type": "text",
+                        "label": "Beskrivelse",
+                        "template": "# Reason for Jailing\n\nDescribe the reason for jailing this person..."
+                    },
+                    {
+                        "id": "case",
+                        "type": "linked",
+                        "label": "Tilknyttet sak",
+                        "linkType": "reports",
+                        "linkId": "cases"
+                    }
+                ],
+                "permissions": {
+                    "police": {
+                        "view": 0,
+                        "create": 0,
+                        "edit": 6
+                    }
+                }
+            },
+            {
+                "type": "logs",
+                "label": "Logger",
+                "icon": "IoPrint",
+                "permissions": {
+                    "police": {
+                        "view": 10
+                    }
+                }
+            }
+        ]
+    },
+    "Ambulance": {
+        "name": "Ambulanse",
+        "department": "Helseoperativt system",
+        "deviceName": "Oslo universitetssykehus",
+        "appIcon": "./assets/img/icons/apps/Ambulance.png",
+        "icon": "./assets/img/icons/mdt/ambulance.webp",
+        "colorTheme": "#ff0000",
+        "callsign": {
+            "enabled": true,
+            "format": "11-1111",
+            "requireTemplate": false,
+            "allowChange": true,
+            "autoGenerate": false
+        },
+        "options": {
+            "dutyBlips": true,
+            "stackCriminalCharges": true
+        },
+        "defaultPermissions": {
+            "ambulance": {
+                "view": 0,
+                "create": 0,
+                "edit": 0,
+                "delete": 7,
+                "fine": 0,
+                "pin": 7,
+                "kick": 7,
+                "invite": 0,
+                "private": 0
+            }
+        },
+        "tabs": [
+            {
+                "type": "home",
+                "icon": "IoHome",
+                "label": "Hjem",
+                "content": [
+                    "reports",
+                    "bulletin",
+                    "units"
+                ],
+                "permissions": {
+                    "ambulance": {
+                        "view": 0
+                    }
+                }
+            },
+            {
+                "type": "bulletin",
+                "label": "Oppslag",
+                "icon": "IoBookmark",
+                "permissions": {
+                    "ambulance": {
+                        "view": 0,
+                        "create": 7,
+                        "edit": 7,
+                        "delete": 7,
+                        "pin": 7
+                    }
+                }
+            },
+            {
+                "type": "dispatch",
+                "label": "Oppdrag",
+                "icon": "IoRadio",
+                "permissions": {
+                    "ambulance": {
+                        "view": 99,
+                        "delete": 99
+                    }
+                }
+            },
+            {
+                "type": "units",
+                "label": "Enheter",
+                "icon": "IoGrid",
+                "default": {
+                    "status": "available",
+                    "units": []
+                },
+                "statuses": {
+                    "available": {
+                        "label": "Tilgjengelig",
+                        "color": "green"
+                    },
+                    "busy": {
+                        "label": "Opptatt",
+                        "color": "red"
+                    },
+                    "at_station": {
+                        "label": "På stasjonen",
+                        "color": "blue"
+                    },
+                    "on_call": {
+                        "label": "På oppdrag",
+                        "color": "yellow"
+                    }
+                },
+                "permissions": {
+                    "ambulance": {
+                        "view": 99,
+                        "create": 99,
+                        "edit": 99,
+                        "delete": 99,
+                        "kick": 99
+                    }
+                },
+                "defaultStatus": "available"
+            },
+            {
+                "type": "users",
+                "label": "Journaler",
+                "icon": "IoPerson",
+                "canFine": true,
+                "fineLabel": "Faktura",
+                "fineCatalog": false,
+                "fields": [
+                    {
+                        "id": "profile",
+                        "type": "entity",
+                        "label": "Pasientinformasjon",
+                        "subtitle": "dob",
+                        "entityFields": [
+                            {
+                                "id": "dob",
+                                "label": "Fødselsdato",
+                                "value": "dob"
+                            },
+                            {
+                                "id": "phoneNumber",
+                                "label": "Telefonnummer",
+                                "value": "phoneNumber",
+                                "copyable": true
+                            },
+                            {
+                                "id": "gender",
+                                "label": "Kjønn",
+                                "value": "gender"
+                            },
+                            {
+                                "id": "height",
+                                "label": "Height",
+                                "value": "height"
+                            },
+                            {
+                                "id": "bloodType",
+                                "label": "Blodtype",
+                                "value": "bloodType"
+                            }
+                        ]
+                    },
+                    {
+                        "id": "tags",
+                        "type": "tag",
+                        "label": "Tagger",
+                        "multiple": true
+                    },
+                    {
+                        "id": "diagnoses_conditions",
+                        "type": "charges",
+                        "label": "Diagnoser / tilstander",
+                        "editable": true
+                    },
+                    {
+                        "id": "notes",
+                        "type": "text",
+                        "label": "Notater"
+                    },
+                    {
+                        "id": "reports",
+                        "type": "linked",
+                        "label": "Medisinske rapporter",
+                        "linkType": "reports",
+                        "linkId": "reports",
+                        "multiple": true
+                    }
+                ],
+                "permissions": {
+                    "ambulance": {
+                        "view": 0,
+                        "edit": 0,
+                        "fine": 0
+                    }
+                }
+            },
+            {
+                "type": "reports",
+                "id": "reports",
+                "label": "Rapporter",
+                "icon": "IoFolder",
+                "fields": [
+                    {
+                        "id": "target",
+                        "type": "target",
+                        "person": true,
+                        "label": "Pasient",
+                        "subtitle": "dob",
+                        "catalog": true
+                    },
+                    {
+                        "id": "type",
+                        "type": "dropdown",
+                        "label": "Rapporttype",
+                        "options": [
+                            "Pasientrapport",
+                            "Hendelsesrapport",
+                            "Behandlingsrapport",
+                            "Observasjonsrapport",
+                            "Skaderapport",
+                            "Psykiatrirapport",
+                            "Dødsfallsrapport",
+                            "Avviksrapport",
+                            "Annet"
+                        ]
+                    },
+                    {
+                        "id": "tags",
+                        "type": "tag",
+                        "label": "Tagger",
+                        "multiple": true
+                    },
+                    {
+                        "id": "description",
+                        "type": "text",
+                        "label": "Rapportdetaljer",
+                        "template": "# Pasientrapport\n\n**Dato og tidspunkt:**\n00.00.2026, 00:00\n\n**Rapportert av:**\n(F. Etternavn | tjenestenummer / kallesignal)\n\n**Enhet:**\n**Sted:**\n**Rapporttype:**\n\n____________________________________________________________\n\n## Pasientinformasjon\n**Navn:**\n**Fødselsdato / ID:**\n**Telefonnummer:**\n**Pårørende / kontaktperson:**\n\n## Hendelse / årsak til kontakt\nKort beskrivelse av hva som har skjedd, når det startet, og hvorfor helse ble tilkalt.\n\n## Symptomer og funn\n**Hovedproblem:**\n**Skader/smerter:**\n**Bevissthetsnivå:**\n**Pust:**\n**Sirkulasjon:**\n**Andre observasjoner:**\n\n## Vurdering\nBeskriv foreløpig vurdering av pasientens tilstand, alvorlighetsgrad og eventuelle risikofaktorer.\n\n____________________________________________________________\n\n## Tiltak utført\n**Førstehjelp/behandling:**\n**Medikamenter:**\n**Immobilisering/utstyr:**\n**Varslede ressurser:**\n**Andre tiltak:**\n\n## Transport / overlevering\n**Transportert til:**\n**Overlevert til:**\n**Tidspunkt for overlevering:**\n**Pasient nektet behandling/transport:** (Ja / Nei)\n\n____________________________________________________________\n\n## Videre oppfølging\nHva bør følges opp videre, og hvem har ansvar.\n\n## Notater\nAndre relevante opplysninger."
+                    },
+                    {
+                        "id": "gallery",
+                        "type": "photo",
+                        "label": "Galleri",
+                        "multiple": true
+                    },
+                    {
+                        "id": "doctors",
+                        "label": "Involvert helsepersonell",
+                        "type": "employee",
+                        "multiple": true
+                    }
+                ],
+                "permissions": {
+                    "ambulance": {
+                        "view": 0,
+                        "create": 0,
+                        "edit": 0,
+                        "delete": 7,
+                        "private": 0
+                    }
+                }
+            },
+            {
+                "type": "catalog",
+                "label": "Tilstander",
+                "name": "tilstand",
+                "icon": "IoMedical",
+                "severities": [
+                    {
+                        "id": "Mindre alvorlig",
+                        "color": "green"
+                    },
+                    {
+                        "id": "Moderat",
+                        "color": "orange"
+                    },
+                    {
+                        "id": "Alvorlig",
+                        "color": "red"
+                    },
+                    {
+                        "id": "Kritisk",
+                        "color": "red"
+                    }
+                ],
+                "permissions": {
+                    "ambulance": {
+                        "view": 0,
+                        "create": 0,
+                        "edit": 0,
+                        "delete": 7
+                    }
+                }
+            },
+            {
+                "type": "employees",
+                "label": "Ansatte",
+                "icon": "IoPeople",
+                "permissions": {
+                    "ambulance": {
+                        "view": 0
+                    }
+                }
+            },
+            {
+                "type": "chat",
+                "label": "Chat",
+                "icon": "IoChatbubbleEllipses",
+                "permissions": {
+                    "ambulance": {
+                        "view": 0,
+                        "create": 0,
+                        "edit": 7,
+                        "kick": 7,
+                        "invite": 0
+                    }
+                }
+            },
+            {
+                "type": "logs",
+                "label": "Logger",
+                "icon": "IoPrint",
+                "permissions": {
+                    "ambulance": {
+                        "view": 7
+                    }
+                }
+            }
+        ]
+    }
+}

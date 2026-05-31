@@ -3,8 +3,6 @@ shared_script '@WaveShield/resource/include.lua'
 fx_version 'cerulean'
 game 'gta5'
 
-client_script 'client.lua'
-
 files {
 	'data/**/carcols.meta',
 	'data/**/carvariations.meta',

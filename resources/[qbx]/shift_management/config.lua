@@ -43,9 +43,6 @@ Config.BossMenus = {
     burgershot = {
         vector3(-1198.4, -898.53, 13.6),
     },
-     lienlink = {
-        vec3(1124.97, -1337.07, 35.46),
-    },
     vanilla = {
         vec3(95.93, -1293.01, 29.07),
     },

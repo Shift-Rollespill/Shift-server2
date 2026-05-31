@@ -2,6 +2,27 @@
 ---@param msg string
 ---@param type "success" | "warning" | "error"
 function Framework.Server.Notify(src, msg, type)
+  if msg == Locale.invoicePaid and GetResourceState("lb-phone") == "started" then
+    local identifier = Framework.Server.GetPlayerIdentifier(src)
+    local invoice = identifier and MySQL.single.await([[
+      SELECT total, mechanic
+      FROM mechanic_invoices
+      WHERE identifier = ? AND paid = 1
+      ORDER BY id DESC
+      LIMIT 1
+    ]], { identifier })
+    local mechanic = invoice and Config.MechanicLocations[invoice.mechanic]
+
+    exports["lb-phone"]:SendNotification(src, {
+      title = mechanic and mechanic.label or "Mekaniker",
+      content = ("Du betalte %s kr"):format(math.floor(tonumber(invoice and invoice.total) or 0)),
+      icon = "https://cfx-nui-shift-faktura/ui/bank.jpg",
+      sound = true,
+    })
+
+    return
+  end
+
   TriggerClientEvent("jg-mechanic:client:notify", src, msg, type, 5000)
 end
 
@@ -22,7 +43,7 @@ function Framework.Server.GetPlate(vehicle)
   if not plate or plate == nil or plate == "" then return false end
 
   if GetResourceState("brazzers-fakeplates") == "started" then
-    local result = MySQL.scalar.await("SELECT plate FROM player_vehicles WHERE fakeplate = ?", {fakeplate})
+    local result = MySQL.scalar.await("SELECT plate FROM player_vehicles WHERE fakeplate = ?", {plate})
     if result then return result end
   end
 
@@ -51,8 +72,10 @@ function Framework.Server.RegisterUsableItem(itemName, cb)
   elseif (Config.Inventory == "auto" and GetResourceState("qs-inventory") == "started") or Config.Inventory == "qs-inventory" then
     exports["qs-inventory"]:CreateUsableItem(itemName, cb)
   elseif Config.Framework == "QBCore" or Config.Inventory == "qb-inventory" then
+    ---@diagnostic disable-next-line: undefined-field
     QBCore.Functions.CreateUseableItem(itemName, cb)
   elseif Config.Framework == "ESX" or Config.Inventory == "esx_inventory" then
+    ---@diagnostic disable-next-line: undefined-field
     ESX.RegisterUsableItem(itemName, cb)
   end
 end
@@ -74,6 +97,7 @@ function Framework.Server.HasItem(src, itemName, qty)
     local Player = Framework.Server.GetPlayer(src)
     itemCount = Player.Functions.GetItemByName(itemName)?.amount or 0
   elseif Config.Framework == "ESX" or Config.Inventory == "esx_inventory" then
+    ---@diagnostic disable-next-line: undefined-field
     local xPlayer = ESX.GetPlayerFromId(src)
     itemCount = xPlayer.getInventoryItem(itemName)?.count or 0
   else
@@ -110,6 +134,7 @@ function Framework.Server.GiveItem(src, itemName, qty)
     local added = Player.Functions.AddItem(itemName, qty)
     if not added then return false end
   elseif Config.Framework == "ESX" or Config.Inventory == "esx_inventory" then
+    ---@diagnostic disable-next-line: undefined-field
     local xPlayer = ESX.GetPlayerFromId(src)
     xPlayer.addInventoryItem(itemName, qty)
   else
@@ -142,6 +167,7 @@ function Framework.Server.RemoveItem(src, itemName, qty)
     local removed = Player.Functions.RemoveItem(itemName, qty)
     if not removed then return false end
   elseif Config.Framework == "ESX" or Config.Inventory == "esx_inventory" then
+    ---@diagnostic disable-next-line: undefined-field
     local xPlayer = ESX.GetPlayerFromId(src)
     xPlayer.removeInventoryItem(itemName, qty)
   else
@@ -162,10 +188,12 @@ end)
 ---@param src integer
 function Framework.Server.GetPlayer(src)
   if Config.Framework == "QBCore" then
+    ---@diagnostic disable-next-line: undefined-field
     return QBCore.Functions.GetPlayer(src)
   elseif Config.Framework == "Qbox" then
     return exports.qbx_core:GetPlayer(src)
   elseif Config.Framework == "ESX" then
+    ---@diagnostic disable-next-line: undefined-field
     return ESX.GetPlayerFromId(src)
   end
 end
@@ -219,6 +247,7 @@ end
 ---@return integer | false src
 function Framework.Server.GetPlayerFromIdentifier(identifier)
   if Config.Framework == "QBCore" then
+    ---@diagnostic disable-next-line: undefined-field
     local player = QBCore.Functions.GetPlayerByCitizenId(identifier)
     if not player then return false end
     return player.PlayerData.source
@@ -227,6 +256,7 @@ function Framework.Server.GetPlayerFromIdentifier(identifier)
     if not player then return false end
     return player.PlayerData.source
   elseif Config.Framework == "ESX" then
+    ---@diagnostic disable-next-line: undefined-field
     local xPlayer = ESX.GetPlayerFromIdentifier(identifier)
     if not xPlayer then return false end
     return xPlayer.source
@@ -268,10 +298,10 @@ function Framework.Server.PlayerAddMoney(src, amount, account)
   account = account or "bank"
 
   if Config.Framework == "QBCore" or Config.Framework == "Qbox" then
-    player.Functions.AddMoney(account, round(amount, 0))
+    player.Functions.AddMoney(account, Utils.Round(amount, 0))
   elseif Config.Framework == "ESX" then
     if account == "cash" then account = "money" end
-    player.addAccountMoney(account, round(amount, 0))
+    player.addAccountMoney(account, Utils.Round(amount, 0))
   end
 end
 
@@ -283,10 +313,10 @@ function Framework.Server.PlayerRemoveMoney(src, amount, account)
   account = account or "bank"
 
   if Config.Framework == "QBCore" or Config.Framework == "Qbox" then
-    player.Functions.RemoveMoney(account, round(amount, 0))
+    player.Functions.RemoveMoney(account, Utils.Round(amount, 0))
   elseif Config.Framework == "ESX" then
     if account == "cash" then account = "money" end
-    player.removeAccountMoney(account, round(amount, 0))
+    player.removeAccountMoney(account, Utils.Round(amount, 0))
   end
 end
 
@@ -382,6 +412,7 @@ function Framework.Server.PlayerSetJobOffline(identifier, job, role)
   
   if Config.Framework == "QBCore" or Config.Framework == "Qbox" then
     local jobsList = {}
+    ---@diagnostic disable-next-line: undefined-field
     if Config.Framework == "QBCore" then jobsList = QBCore.Shared.Jobs
     elseif Config.Framework == "Qbox" then jobsList = exports.qbx_core:GetJobs() end
     
@@ -450,9 +481,13 @@ function Framework.Server.GetSocietyBalance(society, societyType)
     return exports.fd_banking:GetAccount(society)
   elseif Config.SocietyBanking == "tgg-banking" then
     return exports["tgg-banking"]:GetSocietyAccountMoney(society)
+  elseif Config.SocietyBanking == "wasabi_banking" then
+    return exports["wasabi_banking"]:GetAccountBalance(society, "society")
+  elseif Config.SocietyBanking == "snipe-banking" then
+    return exports["snipe-banking"]:GetAccountBalance(society)
   elseif (Config.Framework == "Qbox" and Config.SocietyBanking == "auto") or Config.SocietyBanking == "Renewed-Banking" then
     return exports["Renewed-Banking"]:getAccountMoney(society)
-  elseif (Config.Framework == "QBCore" and Config.SocietyBanking == "auto") or Config.SocietyBanking == "qb-banking" or Config.SocietyBanking == "qb-management" then
+  elseif (Config.Framework == "QBCore" and Config.SocietyBanking == "auto") or Config.SocietyBanking == "qb-banking" or Config.SocietyBanking == "qb-management" or Config.SocietyBanking == "shift_banking" then
     if Config.SocietyBanking == "qb-banking" or usingNewQBBanking then
       return exports["qb-banking"]:GetAccountBalance(society)
     else
@@ -483,19 +518,55 @@ lib.callback.register("jg-mechanic:server:get-society-balance", function(_, soci
   return Framework.Server.GetSocietyBalance(society, type)
 end)
 
+local function getMechanicCommission(societyName)
+  if not Config.MechanicCommissionDistribution then return 0 end
+
+  for _, mechanic in pairs(Config.MechanicLocations or {}) do
+    if mechanic.type == "owned" and mechanic.job == societyName then
+      return math.max(0, math.min(tonumber(mechanic.commission) or 0, 100))
+    end
+  end
+
+  return 0
+end
+
+local function splitMechanicCommission(societyName, amount)
+  amount = math.floor(tonumber(amount) or 0)
+  local commission = getMechanicCommission(societyName)
+
+  if amount <= 0 or commission <= 0 or GetResourceState("shift_nav") ~= "started" then
+    return amount
+  end
+
+  local publicShare = math.floor(amount * (commission / 100))
+  if publicShare <= 0 then return amount end
+
+  local success = pcall(function()
+    exports.shift_nav:DistributeExternalTax(publicShare, societyName)
+  end)
+
+  return success and (amount - publicShare) or amount
+end
+
 ---@param societyName string
 ---@param societyType "job"|"gang"
 ---@param amount number
 function Framework.Server.PayIntoSocietyFund(societyName, societyType, amount)
+  amount = splitMechanicCommission(societyName, amount)
+
   if Config.SocietyBanking == "okokBanking" then
     exports["okokBanking"]:AddMoney(societyName, amount)
   elseif Config.SocietyBanking == "fd_banking" then
     exports.fd_banking:AddMoney(societyName, amount)
   elseif Config.SocietyBanking == "tgg-banking" then
     exports["tgg-banking"]:AddSocietyMoney(societyName, amount)
+  elseif Config.SocietyBanking == "wasabi_banking" then
+    exports["wasabi_banking"]:AddMoney("society", societyName, amount)
+  elseif Config.SocietyBanking == "snipe-banking" then
+    return exports["snipe-banking"]:AddMoneyToAccount(societyName, amount)
   elseif (Config.Framework == "Qbox" and Config.SocietyBanking == "auto") or Config.SocietyBanking == "Renewed-Banking" then
     exports["Renewed-Banking"]:addAccountMoney(societyName, amount)
-  elseif (Config.Framework == "QBCore" and Config.SocietyBanking == "auto") or Config.SocietyBanking == "qb-banking" or Config.SocietyBanking == "qb-management" then
+  elseif (Config.Framework == "QBCore" and Config.SocietyBanking == "auto") or Config.SocietyBanking == "qb-banking" or Config.SocietyBanking == "qb-management" or Config.SocietyBanking == "shift_banking" then
     if Config.SocietyBanking == "qb-banking" or usingNewQBBanking then
       exports["qb-banking"]:AddMoney(societyName, amount)
     else
@@ -524,9 +595,13 @@ function Framework.Server.RemoveFromSocietyFund(societyName, societyType, amount
     exports.fd_banking:RemoveMoney(societyName, amount)
   elseif Config.SocietyBanking == "tgg-banking" then
     exports["tgg-banking"]:RemoveSocietyMoney(societyName, amount)
+  elseif Config.SocietyBanking == "wasabi_banking" then
+    exports["wasabi_banking"]:RemoveMoney("society", societyName, amount)
+  elseif Config.SocietyBanking == "snipe-banking" then
+    return exports["snipe-banking"]:RemoveMoneyFromAccount(societyName, amount)
   elseif (Config.Framework == "Qbox" and Config.SocietyBanking == "auto") or Config.SocietyBanking == "Renewed-Banking" then
     exports["Renewed-Banking"]:removeAccountMoney(societyName, amount)
-  elseif (Config.Framework == "QBCore" and Config.SocietyBanking == "auto") or Config.SocietyBanking == "qb-banking" or Config.SocietyBanking == "qb-management" then
+  elseif (Config.Framework == "QBCore" and Config.SocietyBanking == "auto") or Config.SocietyBanking == "qb-banking" or Config.SocietyBanking == "qb-management" or Config.SocietyBanking == "shift_banking" then
     if Config.SocietyBanking == "qb-banking" or usingNewQBBanking then
       exports["qb-banking"]:RemoveMoney(societyName, amount)
     else
@@ -570,10 +645,20 @@ end)
 
 ---@param src integer
 ---@param vehicleHash number
-lib.callback.register("jg-mechanic:server:dealerships-vehicle-value", function(src, vehicleHash)
-  if not vehicleHash or GetResourceState("jg-dealerships") ~= "started" then return false end
-  
-  local price = MySQL.scalar.await("SELECT price FROM dealership_vehicles WHERE hashkey = ?", {vehicleHash})
+lib.callback.register("jg-mechanic:server:dealerships-vehicle-value", function(src, vehicleHash, vehicleModel)
+  if not vehicleHash then return false end
+
+  if GetResourceState("mt_dealerships") == "started" then
+    local ok, price = pcall(function()
+      return exports.mt_dealerships:GetVehiclePrice(vehicleModel or vehicleHash)
+    end)
+
+    if ok and price then return price end
+  end
+
+  if GetResourceState("jg-dealerships") ~= "started" then return false end
+
+  local price = MySQL.scalar.await("SELECT price FROM dealership_vehicles WHERE hashkey = ?", { vehicleHash })
 
   if not price or price == nil then return false end
   return price

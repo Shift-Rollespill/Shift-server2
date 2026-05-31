@@ -22,6 +22,7 @@
   "info": {
     "engine": "Ativar/Desativar Motor",
     "search_keys_dispatch": "[H] - Procurar por Chaves",
+    "search_keys": "Procurar chaves do veículo",
     "toggle_locks": "Alternar Fechaduras do Veículo",
     "vehicle_theft": "Roubo de veículo em andamento. Tipo: "
   },

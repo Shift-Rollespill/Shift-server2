@@ -6,7 +6,7 @@ lua54 'yes'
 game 'gta5'
 name 'ox_inventory'
 author 'Overextended'
-version '2.44.1'
+version '2.46.1'
 repository 'https://github.com/overextended/ox_inventory'
 description 'Slot-based inventory with item metadata support'
 
@@ -35,17 +35,15 @@ client_script 'init.lua'
 ui_page 'web/build/index.html'
 
 files {
-	"client.lua",
-	"server.lua",
-	"locales/*.json",
-	"web/build/index.html",
-	"web/build/assets/*.js",
-	"web/build/assets/*.css",
-	"web/build/assets/*.svg",
-	"web/build/assets/*.png",
-	"web/images/*.png",
-	"modules/**/shared.lua",
-	"modules/**/client.lua",
-	"modules/bridge/**/client.lua",
-	"data/*.lua",
+    'client.lua',
+    'server.lua',
+    'locales/*.json',
+    'web/build/index.html',
+    'web/build/assets/*.js',
+    'web/build/assets/*.css',
+    'web/images/*.png',
+    'modules/**/shared.lua',
+    'modules/**/client.lua',
+    'modules/bridge/**/client.lua',
+    'data/*.lua',
 }

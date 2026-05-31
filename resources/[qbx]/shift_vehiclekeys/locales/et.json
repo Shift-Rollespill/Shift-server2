@@ -22,6 +22,7 @@
   "info": {
     "engine": "Mootori sisse- ja väljalülitamine",
     "search_keys_dispatch": "[H] – Võtmete otsimine",
+    "search_keys": "Otsi sõiduki võtmeid",
     "toggle_locks": "Lülitage sõiduki lukud sisse",
     "vehicle_theft": "Sõiduki vargus käsil. Tüüp:"
   },

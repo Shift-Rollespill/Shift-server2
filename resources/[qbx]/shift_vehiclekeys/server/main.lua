@@ -47,7 +47,7 @@ end)
 
 RegisterNetEvent('qb-vehiclekeys:server:breakLockpick', function(itemName)
     if not (itemName == 'lockpick' or itemName == 'advancedlockpick') then return end
-    exports.ox_inventory:RemoveItem(source, itemName, 1)
+    return true
 end)
 
 RegisterNetEvent('qb-vehiclekeys:server:setVehLockState', function(netId, state)

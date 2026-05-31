@@ -605,15 +605,20 @@ function R68VaultDrill()
      UseParticleFxAssetNextCall('scr_fbi5a')
     ptfx = StartNetworkedParticleFxLoopedOnEntity('scr_bio_grille_cutting', drill, -0.10, -0.55, 0.25, 0.0, 90.0, 0.0, 1.2, false, false, false)
     
+    local drillActive = true
     Citizen.CreateThread(function()
-        while true do
+        while drillActive and DoesEntityExist(drill) do
             for i = 1, 4 do
+                if not drillActive or not DoesEntityExist(drill) then break end
                 SetEntityCoords(drill, GetEntityCoords(drill) + vector3(0.0015, 0.0015, 0.0015))
                 Citizen.Wait(100)
+                if not drillActive or not DoesEntityExist(drill) then break end
                 SetEntityCoords(drill, GetEntityCoords(drill) - vector3(0.0015, 0.0015, 0.0015))
                 Citizen.Wait(100)
+                if not drillActive or not DoesEntityExist(drill) then break end
                 SetEntityCoords(drill, GetEntityCoords(drill) - vector3(-0.0015, 0.0015, 0.0015))
                 Citizen.Wait(100)
+                if not drillActive or not DoesEntityExist(drill) then break end
                 SetEntityCoords(drill, GetEntityCoords(drill) + vector3(-0.0015, 0.0015, 0.0015))
             end
             Citizen.Wait(10000)
@@ -630,9 +635,16 @@ function R68VaultDrill()
             combat = false,
         },
     })
-    DeleteObject(drill)
+    drillActive = false
+    if ptfx then
+        StopParticleFxLooped(ptfx, 0)
+    end
+    if DoesEntityExist(drill) then
+        DeleteObject(drill)
+    end
     busy = false
     StopSound(soundId)
+    ReleaseSoundId(soundId)
     TriggerServerEvent("estrp-r68robbery:server:synced", "openvault") 
     Notifi({ title = Config.title, text = Text("vaultopen"), icon = 'fa-solid fa-vault', color = '#07eb16' })
 end
@@ -1110,10 +1122,10 @@ AddEventHandler('estrp-r68robbery:client:synced', function(syncevent, index, ind
         
                 -- Handle bank vault door
                 local VaultObj = GetClosestObjectOfType(VaultCoords, 5.0, GetHashKey(VaultModel), false, false, false)
-                if bankVaultDoorObj ~= 0 then
+                if VaultObj ~= 0 and DoesEntityExist(VaultObj) then
                     local openheading = 342.294  -- Use the bank's door heading
                     Citizen.CreateThread(function()
-                        while true do
+                        while DoesEntityExist(VaultObj) do
                             local closedheading = GetEntityHeading(VaultObj)
         
                             -- If the door is not at the desired heading, adjust it

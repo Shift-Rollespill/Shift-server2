@@ -9,7 +9,7 @@ return {
             },
         },
     },
-    ['lostmc'] = {
+ --[[   ['lostmc'] = {
         label = 'The Lost MC',
         grades = {
             [0] = {
@@ -417,5 +417,5 @@ return {
                 isboss = true
             },
         },
-    },
+    },]]
 }

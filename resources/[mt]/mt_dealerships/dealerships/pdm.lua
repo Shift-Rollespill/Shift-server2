@@ -58,6 +58,8 @@ Config.dealerships.cardealer = { -- Dealership ID, NEEDS TO BE THE SAME AS THE J
         { label = 'Sport', id = 'sports' },
         { label = 'Super', id = 'super' },
         { label = 'Off-road', id = 'offroad' },
+        { label = 'Motorsykler', id = 'motorcycles' },
+        { label = 'Sykler', id = 'cycles' },
     },
     pickups = {
         vec4(1201.35, -3187.03, 5.98, 175.35)

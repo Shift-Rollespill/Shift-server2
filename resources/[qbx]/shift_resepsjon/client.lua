@@ -1,780 +1,633 @@
-local QBCore = exports['qb-core']:GetCoreObject()
-local activeCam = nil
-local currentPed = nil
+local activeCam
+local currentPedConfig
 local openedFromPed = false
-local isMenuOpen = false
+local spawnedEntities = {}
 
---- Enkel formattering av dato på client siden
----@param unixTimestamp number
----@return string
-function FormatDate(unixTimestamp)
-    if not unixTimestamp or type(unixTimestamp) ~= "number" then
-        return "Valgt dato"
-    end
-
-    local date = os and os.date -- failsafe hvis noen gjenoppretter os i runtime
-    if not date then
-        -- bruk natives hvis os ikke finnes (FiveM client)
-        local d = GetClockDayOfMonth()
-        local m = GetClockMonth() + 1
-        local y = GetClockYear()
-        return string.format("%02d.%02d.%d", d, m, y)
-    end
-
-    return date("%d.%m.%Y", unixTimestamp)
+local function notify(title, description, notifyType)
+    lib.notify({
+        title = title,
+        description = description,
+        type = notifyType or 'inform'
+    })
 end
 
-CreateThread(function()
-    while isMenuOpen do
-        if IsControlJustPressed(0, 177) then -- Escape (X)
-            lib.hideTextUI()  -- Skjuler tekstgrensesnitt
-            isMenuOpen = false
-            closeCam()         -- Lukk kamera
-            break
-        end
+local function ensureCallbackResult(result, fallbackMessage)
+    if type(result) == 'table' then
+        return result
+    end
+
+    return {
+        ok = false,
+        message = fallbackMessage or 'Serveren svarte ikke. Sjekk serverkonsollen for feil.'
+    }
+end
+
+local function getPlayerData()
+    return exports.qbx_core:GetPlayerData() or {}
+end
+
+local function isPolice()
+    return exports.qbx_core:HasPrimaryGroup(Config.Jobs.police)
+end
+
+local function loadModel(model)
+    local hash = type(model) == 'number' and model or joaat(model)
+
+    if not IsModelValid(hash) then
+        return nil
+    end
+
+    RequestModel(hash)
+    while not HasModelLoaded(hash) do
         Wait(0)
     end
-end)
 
-
-
---- Sørger for å stoppe kontrollfrys og kamera ved meny-lukk
-lib.onClose = function(id)
-    isMenuOpen = false
-    closeCam()
+    return hash
 end
 
---- Sjekker om spilleren har en lisens basert på metadata
----@param licenseType string F.eks. 'weapon' eller 'id'
----@return boolean
-function hasMetadataLicense(licenseType)
-    local playerData = QBCore.Functions.GetPlayerData()
-    local licences = playerData.metadata and playerData.metadata.licences
-    return licences and licences[licenseType] == true
-end
+local function closeReception()
+    lib.hideTextUI()
 
-
---- Håndterer lisenskjøp med alle nødvendige sjekker
----@param itemType string Itemnavn i inventory
----@param label string Visningsnavn
-function handleLicensePurchase(itemType, label)
-    if isMenuOpen then return end
-    isMenuOpen = true
-    local player = QBCore.Functions.GetPlayerData()
-    local licences = player.metadata and player.metadata.licences or {}
-    local itemExists = exports.ox_inventory:Search('slots', itemType)
-    local hasItem = itemExists and #itemExists > 0
-
-    -- License validation
-    if itemType == "id_card" and hasItem then
-        return notifyAndClose("Du har allerede et ID-kort.")
-    end
-
-    if itemType == "weaponlicense" and licences.weapon ~= true then
-        return notifyAndClose("Du mangler våpenlisens godkjent i systemet.")
-    end
-
-    if itemType == "lawyerpass" and licences.lawyer ~= true then
-        return notifyAndClose("Du mangler godkjenning som advokat i systemet.")
-    end
-
-    local price = Config.LicensePrices[itemType]
-    local cash = player.money and player.money.cash or 0
-    local bank = player.money and player.money.bank or 0
-
-    if cash < price and bank < price then
-        return notifyAndClose(("Du har ikke nok penger (%s kr kreves)."):format(price))
-    end
-
-    -- Unified dialog for payment choice and confirmation
-    local choice = lib.alertDialog({
-        header = 'Velg betalingsmåte',
-        content = ('Er du sikker på at du vil kjøpe %s for %s kr?'):format(label, price),
-        centered = true,
-        cancel = true,
-        labels = {
-            confirm = 'Kontanter',
-            cancel = 'Kort'
-        }
-    })
-
-    if not choice then
-        lib.notify({ title = 'Avbrutt', type = 'error' })
-        return
-    end
-
-    -- Send to server
-    TriggerServerEvent('police_lobby:buyLicense', itemType, choice == 'confirm' and 'cash' or 'bank')
-
-    -- Reset menu
-    isMenuOpen = false
-    closeCam()
-end
-
-
-function notifyAndClose(message)
-    lib.notify({
-        title = "Lisenser",
-        description = message,
-        type = "error"
-    })
-    isMenuOpen = false
-    closeCam()
-end
-
-
-
--- === Ped-spawn ===
-CreateThread(function()
-    while not NetworkIsSessionStarted() do Wait(0) end
-
-    for _, data in pairs(Config.Peds) do
-        local model = joaat(data.model)
-        RequestModel(model)
-        while not HasModelLoaded(model) do Wait(0) end
-
-        local ped = CreatePed(0, model, data.coords.x, data.coords.y, data.coords.z - 1.0, data.coords.w, false, true)
-        FreezeEntityPosition(ped, true)
-        SetEntityInvincible(ped, true)
-        SetBlockingOfNonTemporaryEvents(ped, true)
-
-        exports.ox_target:addLocalEntity(ped, {
-            {
-                label = data.label,
-                icon = 'fas fa-user-shield',
-                onSelect = function()
-                    openPedCamera(ped, data.camOffset)
-                    currentPed = data
-                    showIntroText(data)
-                end
-            }
-        })
-    end
-end)
-
-
--- === Kamera ===
-function openPedCamera(ped, offset)
-    closeCam()
-    local coords = GetEntityCoords(ped)
-    local target = coords + offset
-    local cam = CreateCam("DEFAULT_SCRIPTED_CAMERA", true)
-    SetCamCoord(cam, target.x, target.y, target.z)
-    PointCamAtCoord(cam, coords.x, coords.y, coords.z + 0.9)
-    SetCamActive(cam, true)
-    RenderScriptCams(true, true, 500, true, true)
-    activeCam = cam
-end
-
-function closeCam()
     if activeCam then
-        RenderScriptCams(false, true, 500, true, true)
+        RenderScriptCams(false, true, 350, true, true)
         DestroyCam(activeCam, false)
         activeCam = nil
     end
 end
 
+local function openPedCamera(ped, offset)
+    closeReception()
 
+    local coords = GetEntityCoords(ped)
+    local camCoords = coords + (offset or vec3(0.0, -0.75, 0.65))
+    local cam = CreateCam('DEFAULT_SCRIPTED_CAMERA', true)
 
+    SetCamCoord(cam, camCoords.x, camCoords.y, camCoords.z)
+    PointCamAtCoord(cam, coords.x, coords.y, coords.z + 0.85)
+    SetCamActive(cam, true)
+    RenderScriptCams(true, true, 350, true, true)
 
--- === Intro-tekst ===
-function showIntroText(data)
-    local text = (data.introText or "Hva gjelder henvendelsen?") .. "\n\n[E] Gå videre    [X] Avbryt"
-
-    lib.showTextUI(text, {
-        position = "bottom-center",
-        icon = "question"
-    })
-
-    isMenuOpen = true
-
-    CreateThread(function()
-        while true do
-            if IsControlJustReleased(0, 38) then -- E
-                lib.hideTextUI()
-                showLobbyMenu(data)
-                break
-            elseif IsControlJustReleased(0, 73) then -- X
-                lib.hideTextUI()
-                isMenuOpen = false
-                closeCam()
-                break
-            end
-            Wait(0)
-        end
-    end)
+    activeCam = cam
 end
 
-local lastDispatchCall = 0
-local DISPATCH_COOLDOWN = 5 * 60 * 1000  -- 5 minutter i millisekunder
+local function playConfiguredAudio(key)
+    if not Config.Audio.enabled then return end
 
-RegisterNetEvent("police_lobby:client:receiveLicenses", function(licences)
-    -- 🔒 Fiks: sørg for at 'licences' alltid er en tabell
-    if type(licences) ~= "table" then
-        licences = {}
+    TriggerEvent('shift_resepsjon:client:playAudio', key, Config.Audio[key])
+end
+
+local function playPedGreeting(ped)
+    if Config.Audio.enabled then
+        playConfiguredAudio('intro')
+        return
     end
 
-    local player = QBCore.Functions.GetPlayerData()
-    local licenseOptions = {}
+    PlayPedAmbientSpeechNative(ped, 'GENERIC_HI', 'SPEECH_PARAMS_FORCE_NORMAL_CLEAR')
+end
 
-
-    for itemType, label in pairs(Config.LicenseLabels) do
-        local description = Config.LicenseDescriptions[itemType] or "Ingen beskrivelse tilgjengelig."
-        local price = Config.LicensePrices[itemType] or 0
-
-        -- 🧩 Nå bruker vi data fra serveren direkte
-        local hasLicense = licences[itemType] == true
-        local hasItem = exports.ox_inventory:Search('slots', itemType) or 0
-        local cash = player.money and player.money.cash or 0
-        local bank = player.money and player.money.bank or 0
-        local canBuy = cash >= price or bank >= price
-
-        table.insert(licenseOptions, {
-            title = label,
-            icon = "id-card",
-            description = description .. "\nPris: " .. price .. " kr",
-            disabled = hasLicense or not canBuy,
-            onSelect = function()
-                if hasLicense then
-                    lib.notify({
-                        title = "Lisenser",
-                        description = "Du har allerede denne lisensen.",
-                        type = "error"
-                    })
-                    return
-                end
-
-                if not canBuy then
-                    lib.notify({
-                        title = "Lisenser",
-                        description = "Du har ikke nok penger.",
-                        type = "error"
-                    })
-                    return
-                end
-
-                showPaymentDialog(itemType, label, price)
-            end
-        })
+local function formatDate(value)
+    if type(value) == 'number' then
+        return os.date('%d.%m.%Y', math.floor(value / 1000))
     end
 
-    table.insert(licenseOptions, {
-        title = "Tilbake",
-        icon = "arrow-left",
-        onSelect = function()
-            if currentPed then
-                showLobbyMenu(currentPed)
-            else
-                lib.notify({
-                    title = "Feil",
-                    description = "Fant ikke menyen du kom fra.",
-                    type = "error"
-                })
-            end
+    return 'Ukjent dato'
+end
+
+local function runReportScene()
+    local scene = Config.Report.printerScene
+    if not scene or not scene.enabled then return end
+
+    local ped = PlayerPedId()
+    local prop
+
+    lib.requestAnimDict(scene.animDict)
+    TaskPlayAnim(ped, scene.animDict, scene.animClip, 2.0, 2.0, scene.duration, 49, 0, false, false, false)
+
+    if scene.prop then
+        local model = loadModel(scene.prop)
+        if model then
+            prop = CreateObject(model, 0.0, 0.0, 0.0, true, true, false)
+            AttachEntityToEntity(
+                prop,
+                ped,
+                GetPedBoneIndex(ped, scene.propBone or 18905),
+                scene.propOffset.x,
+                scene.propOffset.y,
+                scene.propOffset.z,
+                scene.propRotation.x,
+                scene.propRotation.y,
+                scene.propRotation.z,
+                true,
+                true,
+                false,
+                true,
+                1,
+                true
+            )
         end
-    })
+    end
 
-    lib.registerContext({
-        id = "license_menu",
-        title = "Velg lisens å kjøpe",
-        options = licenseOptions,
-        canClose = false
-    })
+    playConfiguredAudio('report')
+    Wait(scene.duration)
+    ClearPedTasks(ped)
 
-    lib.showContext("license_menu")
-end)
+    if prop and DoesEntityExist(prop) then
+        DeleteEntity(prop)
+    end
+end
 
+local function callDispatch()
+    local dispatch = Config.Dispatch
+    if not dispatch.enabled then
+        notify('Resepsjon', 'Tilkalling av betjent er skrudd av.', 'error')
+        return
+    end
 
--- === Show the Lobby Menu ===
-function showLobbyMenu(data)
-    lib.hideTextUI()
+    if GetResourceState(dispatch.resource) ~= 'started' then
+        notify('Resepsjon', 'Dispatch-systemet er ikke startet.', 'error')
+        return
+    end
+
+    local ok, err = pcall(function()
+        exports[dispatch.resource][dispatch.export]()
+    end)
+
+    if not ok then
+        notify('Resepsjon', ('Klarte ikke a varsle betjent: %s'):format(err), 'error')
+        return
+    end
+
+    notify('Betjent tilkalt', 'En betjent er varslet og kommer sa snart som mulig.', 'success')
+end
+
+local function showMainMenu(data)
     openedFromPed = true
-    isMenuOpen = true
+    currentPedConfig = data
 
-    local currentTime = GetGameTimer()
-    local secondsRemaining = (lastDispatchCall + DISPATCH_COOLDOWN) - currentTime
-    local isCooldown = secondsRemaining > 0
-    local cooldownText = nil
+    local state = ensureCallbackResult(lib.callback.await('shift_resepsjon:getReceptionState', false))
+    local callDisabled = state.dispatchCooldown and state.dispatchCooldown > 0
+    local callDescription
 
-    if isCooldown then
-        local minutes = math.floor(secondsRemaining / 1000 / 60)
-        local seconds = math.floor((secondsRemaining / 1000) % 60)
-        cooldownText = ("Tilgjengelig igjen om %d min %02d sek."):format(minutes, seconds)
+    if callDisabled then
+        local minutes = math.floor(state.dispatchCooldown / 60)
+        local seconds = state.dispatchCooldown % 60
+        callDescription = ('Tilgjengelig igjen om %d min %02d sek.'):format(minutes, seconds)
     end
 
     lib.registerContext({
-        id = "police_menu_" .. data.locationId,
-        title = "Hva gjelder henvendelsen?",
+        id = ('shift_resepsjon:main:%s'):format(data.id),
+        title = data.title or 'Politiets resepsjon',
+        canClose = true,
+        onExit = closeReception,
         options = {
             {
-                title = "Skriv anmeldelse",
-                icon = "file",
+                title = 'Skriv anmeldelse',
+                description = 'Send inn en anmeldelse til politiet.',
+                icon = 'file-pen',
                 onSelect = function()
-                    local player = QBCore.Functions.GetPlayerData()
-                    local name = player.charinfo and (player.charinfo.firstname .. " " .. player.charinfo.lastname) or "Ukjent spiller"
-
-local input = lib.inputDialog("Anmeldelse", {
-    {
-        type = "number",
-        label = "Telefonnummer",
-        description = "Skriv kun tall, f.eks. 12345678",
-        required = true,
-    },
-    {
-        type = "input",
-        label = "Hendelsesforløp",
-        description = "Beskriv hva som skjedde",
-        required = true
-    },
-    {
-        type = "input",
-        label = "Tidspunkt",
-        description = "Format: HH:MM (f.eks. 14:30)",
-        required = true,
-    },
-    {
-        type = "input",
-        label = "Hvor skjedde det?",
-        description = "Skriv sted (f.eks. Sentrum, Paleto, etc.)",
-        required = true
-    },
-})
-
-
-
-
-                    if input then
-TriggerServerEvent("police_lobby:submitReport", {
-    name = name,
-    phone = input[1],
-    reason = input[2],
-    timeplace = input[3],
-    location = input[4]
-})
-
-                        lib.notify({ title = "Anmeldelse sendt", type = "success" })
-                    end
-
-                    isMenuOpen = false
-                    closeCam()
+                    playConfiguredAudio('report')
+                    TriggerEvent('shift_resepsjon:client:createReport')
                 end
             },
             {
-                title = "Intervju-tider",
-                icon = "calendar",
+                title = 'Intervju-tider',
+                description = 'Se planlagte intervjuer.',
+                icon = 'calendar-days',
                 onSelect = function()
-                    TriggerServerEvent("police_lobby:getInterviews")
+                    playConfiguredAudio('interviews')
+                    TriggerEvent('shift_resepsjon:client:openInterviews', true)
                 end
             },
             {
-                title = "Kjøp lisenser",
-                icon = "id-card",
+                title = 'Kjop lisenser',
+                description = 'Bestill fysiske bevis for godkjente lisenser.',
+                icon = 'id-card',
                 onSelect = function()
-                    TriggerServerEvent("police_lobby:getPlayerLicenses")
+                    playConfiguredAudio('licenses')
+                    TriggerEvent('shift_resepsjon:client:openLicenses')
                 end
             },
             {
-                title = "Tilkall betjent",
-                icon = "bell",
-                description = cooldownText,
-                disabled = isCooldown,
+                title = 'Tilkall betjent',
+                description = callDescription,
+                icon = 'bell',
+                disabled = callDisabled,
                 onSelect = function()
-                    local currentTime = GetGameTimer()
-                    local secondsRemaining = (lastDispatchCall + DISPATCH_COOLDOWN) - currentTime
-
-                    if secondsRemaining > 0 then
-                        local minutes = math.floor(secondsRemaining / 1000 / 60)
-                        local seconds = math.floor((secondsRemaining / 1000) % 60)
-
-                        lib.notify({
-                            title = "Vennligst vent",
-                            description = ("Du kan tilkalle betjent igjen om %d min %02d sek."):format(minutes, seconds),
-                            type = "error"
-                        })
+                    local response = ensureCallbackResult(lib.callback.await('shift_resepsjon:requestOfficer', false), 'Kunne ikke tilkalle betjent.')
+                    if not response.ok then
+                        notify('Resepsjon', response.message or 'Kunne ikke tilkalle betjent.', 'error')
+                        showMainMenu(data)
                         return
                     end
 
-                    lastDispatchCall = currentTime
-                    exports['ps-dispatch']:mrpdmessage()
-                    isMenuOpen = false
-                    closeCam()
-
-                    lib.notify({
-                        title = "Betjent tilkalt",
-                        description = "En betjent er varslet og vil komme så snart som mulig.",
-                        type = "inform"
-                    })
-                end
-            },
-            {
-                title = "Lukk",
-                icon = "xmark",
-                onSelect = function()
-                    isMenuOpen = false
-                    closeCam()
+                    callDispatch()
+                    closeReception()
                 end
             }
-        },
-        canClose = false
+        }
     })
 
-    lib.showContext("police_menu_" .. data.locationId)
+    lib.showContext(('shift_resepsjon:main:%s'):format(data.id))
 end
 
+RegisterNetEvent('shift_resepsjon:client:createReport', function()
+    local player = getPlayerData()
+    local charinfo = player.charinfo or {}
+    local defaultName = ('%s %s'):format(charinfo.firstname or '', charinfo.lastname or ''):gsub('^%s*(.-)%s*$', '%1')
 
-function showLicenseMenu()
-    local player = QBCore.Functions.GetPlayerData()
-    local licences = player.metadata and player.metadata.licences or {}
+    local input = lib.inputDialog('Anmeldelse', {
+        { type = 'input', label = 'Navn', required = true, default = defaultName ~= '' and defaultName or nil },
+        { type = 'number', label = 'Telefonnummer', description = 'Skriv kun tall.', required = true },
+        { type = 'textarea', label = 'Hendelsesforlop', required = true, min = Config.Report.minReasonLength, max = Config.Report.maxReasonLength },
+        { type = 'input', label = 'Tidspunkt', description = 'F.eks. 14:30 eller i gar kveld.', required = true },
+        { type = 'input', label = 'Hvor skjedde det?', required = true }
+    })
 
-    local licenseOptions = {}
+    if not input then
+        if currentPedConfig then showMainMenu(currentPedConfig) end
+        return
+    end
 
-    -- Legg til alternativer for alle lisensene
-    for itemType, label in pairs(Config.LicenseLabels) do
-        local description = Config.LicenseDescriptions[itemType] or "Ingen beskrivelse tilgjengelig."
-        local price = Config.LicensePrices[itemType] or 0
+    runReportScene()
 
-        local hasLicense = licences[itemType] == true
-        local hasItem = exports.ox_inventory:Search('slots', itemType) or 0
-        local cash = player.money and player.money.cash or 0
-        local bank = player.money and player.money.bank or 0
-        local canBuy = cash >= price or bank >= price
+    local response = ensureCallbackResult(lib.callback.await('shift_resepsjon:submitReport', false, {
+        name = input[1],
+        phone = tostring(input[2]),
+        reason = input[3],
+        timeplace = input[4],
+        location = input[5]
+    }), 'Kunne ikke sende anmeldelsen. Sjekk serverkonsollen.')
 
-        table.insert(licenseOptions, {
-            title = label,
-            icon = "id-card",
-            description = description .. "\nPris: " .. price .. " kr",
-            disabled = hasLicense or not canBuy,
+    if response.ok then
+        notify('Anmeldelse sendt', response.message or 'Politiet har mottatt anmeldelsen.', 'success')
+        closeReception()
+    else
+        notify('Anmeldelse', response.message or 'Kunne ikke sende anmeldelsen.', 'error')
+        if currentPedConfig then showMainMenu(currentPedConfig) end
+    end
+end)
+
+RegisterNetEvent('shift_resepsjon:client:openLicenses', function()
+    local response = ensureCallbackResult(lib.callback.await('shift_resepsjon:getLicenses', false), 'Kunne ikke hente lisenser.')
+    local options = {}
+
+    for _, product in ipairs(response.products or {}) do
+        local price = product.price or 0
+        local canBuy = product.canBuy
+        local status = product.status
+
+        options[#options + 1] = {
+            title = product.label,
+            description = ('%s\nPris: %s kr%s'):format(product.description, price, status and ('\n' .. status) or ''),
+            icon = 'id-card',
+            disabled = not canBuy,
             onSelect = function()
-                if not canBuy then
-                    lib.notify({
-                        title = "Lisenser",
-                        description = "Du har ikke nok penger eller itemet for å kjøpe denne lisensen.",
-                        type = "error"
-                    })
+                local paymentOptions = {}
+
+                for _, method in ipairs(Config.PaymentMethods) do
+                    paymentOptions[#paymentOptions + 1] = {
+                        label = method.label,
+                        value = method.value
+                    }
+                end
+
+                local input = lib.inputDialog(('Kjop %s'):format(product.label), {
+                    { type = 'select', label = 'Betalingsmate', required = true, options = paymentOptions }
+                })
+
+                if not input then
+                    TriggerEvent('shift_resepsjon:client:openLicenses')
                     return
                 end
-                showPaymentDialog(itemType, label, price)
-            end
-        })
-    end
 
-    -- Legg til "Tilbake"-knapp nederst
-    table.insert(licenseOptions, {
-        title = "Tilbake",
-        icon = "arrow-left",
-        onSelect = function()
-            if currentPed then
-                showLobbyMenu(currentPed)
-            else
-                lib.notify({ title = "Feil", description = "Fant ikke menyen du kom fra.", type = "error" })
-            end
-        end
-    })
+                local purchase = ensureCallbackResult(lib.callback.await('shift_resepsjon:buyLicense', false, product.item, input[1]), 'Kunne ikke kjop lisensen.')
 
-    -- Registrer og vis menyen
-    lib.registerContext({
-        id = "license_menu",
-        title = "Velg lisens å kjøpe",
-        options = licenseOptions,
-        canClose = false -- 🚫 Ikke la spilleren lukke menyen med ESC
-    })
+                notify('Lisenser', purchase.message or 'Ferdig.', purchase.ok and 'success' or 'error')
 
-    lib.showContext("license_menu")
-end
-
-
--- === Handle the Payment Dialog for License Purchase ===
-function showPaymentDialog(itemType, label, price)
-    local choice = lib.alertDialog({
-        header = 'Velg betalingsmåte',
-        content = ('Hvordan vil du betale for %s? Prisen er %s kr.'):format(label, price),
-        centered = true,
-        cancel = true,
-        labels = {
-            confirm = 'Kontanter',
-            cancel = 'Kort'
-        }
-    })
-
-    if not choice then
-        lib.notify({ title = 'Avbrutt', type = 'error' })
-        return
-    end
-
-    -- Bekreft kjøpet
-    local confirmed = lib.alertDialog({
-        header = 'Bekreft kjøp',
-        content = ('Er du sikker på at du vil kjøpe %s for %s kr?'):format(label, price),
-        centered = true,
-        cancel = true
-    })
-
-    if not confirmed then
-        lib.notify({ title = 'Kjøp avbrutt', type = 'error' })
-        return
-    end
-
-    -- Send til server for behandling av kjøpet
-    TriggerServerEvent('police_lobby:buyLicense', itemType, choice == 'confirm' and 'cash' or 'bank')
-
-    isMenuOpen = false
-    closeCam()
-end
-
--- === Terminal-spawn ===
-CreateThread(function()
-    for _, data in ipairs(Config.Terminals) do
-        local model = joaat(data.prop)
-        RequestModel(model)
-        while not HasModelLoaded(model) do Wait(0) end
-
-        local obj = CreateObject(model, data.coords.x, data.coords.y, data.coords.z - 1.0, false, false, false)
-        SetEntityHeading(obj, data.heading or 0.0)
-        FreezeEntityPosition(obj, true)
-        SetEntityInvincible(obj, true)
-
-        exports.ox_target:addLocalEntity(obj, {
-            {
-                label = data.label,
-                icon = "fas fa-folder-open",
-                onSelect = function()
-                    openedFromPed = false
-                    isMenuOpen = true
-
-                    lib.registerContext({
-                        id = "police_terminal_menu",
-                        title = "Terminal",
-                        options = {
-                            {
-                                title = "Anmeldelser",
-                                icon = "file",
-                                onSelect = function()
-                                    TriggerServerEvent("police_lobby:requestReports")
-                                end
-                            },
-                            {
-                                title = "Intervju-tider",
-                                icon = "calendar",
-                                onSelect = function()
-                                    TriggerServerEvent("police_lobby:getInterviews")
-                                end
-                            },
-{
-    title = "Legg til intervju",
-    icon = "plus",
-    onSelect = function()
-        local input = lib.inputDialog("Nytt intervju", {
-            { type = "date", label = "Dato", icon = {'far', 'calendar'}, required = true },
-            { type = "input", label = "Starttid (HH:MM)", description = "F.eks. 14:00", required = true },
-            { type = "input", label = "Sluttid (HH:MM)", description = "F.eks. 15:00", required = true },
-            { type = "input", label = "Sted", required = true }
-        })
-
-        if not input then return end
-
-        local timestamp = math.floor(input[1] / 1000) -- date timestamp
-        local start_time = input[2]
-        local end_time = input[3]
-        local location = input[4]
-
-        -- Valider tidsformat
-        local function parseTime(t)
-            local h, m = t:match("^(%d%d?):(%d%d)$")
-            return h and m and tonumber(h), tonumber(m)
-        end
-
-        local sh, sm = parseTime(start_time)
-        local eh, em = parseTime(end_time)
-
-        if not (sh and sm) then
-            lib.notify({
-                title = "Ugyldig starttid",
-                description = "Bruk formatet HH:MM (f.eks. 14:00)",
-                type = "error"
-            })
-            return
-        end
-
-        if not (eh and em) then
-            lib.notify({
-                title = "Ugyldig sluttid",
-                description = "Bruk formatet HH:MM (f.eks. 15:00)",
-                type = "error"
-            })
-            return
-        end
-
-        -- Beregn tid i minutter for sammenligning
-        local startMinutes = sh * 60 + sm
-        local endMinutes = eh * 60 + em
-
-        if endMinutes <= startMinutes then
-            lib.notify({
-                title = "Feil tidspunkt",
-                description = "Sluttiden må være etter starttiden.",
-                type = "error"
-            })
-            return
-        end
-
-        -- Send data til server
-        TriggerServerEvent("police_lobby:addInterview", {
-            date = input[1],
-            start_time = start_time,
-            end_time = end_time,
-            location = location
-        })
-
-lib.notify({
-    title = "Intervju lagt til",
-    description = ("Dato: %s | %s - %s @ %s"):format(
-        FormatDate(timestamp), start_time, end_time, location
-    ),
-    type = "success"
-})
-
-
-    end
-}
-                           
-                        }
-                    })
-
-                    lib.showContext("police_terminal_menu")
-                end,
-                canInteract = function()
-                    local player = QBCore.Functions.GetPlayerData()
-                    return player and player.job and player.job.name == Config.BossAccess.job
+                if purchase.ok then
+                    closeReception()
+                else
+                    TriggerEvent('shift_resepsjon:client:openLicenses')
                 end
-            }
-        })
-    end
-end)
-
-
--- === Klagerapporter ===
-RegisterNetEvent("police_lobby:client:showReportList", function(contextOptions)
-    for _, option in ipairs(contextOptions) do
-        option.onSelect = function()
-            TriggerServerEvent("police_lobby:getReportDetails", option.args.reportId)
-        end
-    end
-
-    lib.registerContext({
-        id = "police_reports_context",
-        title = "Anmeldelser",
-        options = contextOptions
-    })
-
-    lib.showContext("police_reports_context")
-end)
-
-RegisterNetEvent("police_lobby:client:showReportDetails", function(report)
-    local options = {
-        { title = "Navn", description = report.title or "-", icon = "user" },
-        { title = "Telefon", description = report.phone or "-", icon = "phone" },
-        { title = "Innsendt", description = report.submitted_at or "-", icon = "calendar" },
-        { title = "Tid og sted", description = report.timeplace or "-", icon = "clock" },
-        { title = "Sted-ID", description = report.location or "-", icon = "map" },
-        { title = "Hendelsesforløp", description = report.reason or "-", icon = "file" },
-
-        {
-            title = "Slett",
-            icon = "trash",
-            onSelect = function()
-                TriggerServerEvent("police_lobby:deleteReport", report.id)
-                TriggerServerEvent("police_lobby:requestReports")
-            end
-        },
-        {
-            title = "Tilbake",
-            icon = "arrow-left",
-            onSelect = function()
-                TriggerServerEvent("police_lobby:requestReports")
             end
         }
+    end
+
+    options[#options + 1] = {
+        title = 'Tilbake',
+        icon = 'arrow-left',
+        onSelect = function()
+            if currentPedConfig then
+                showMainMenu(currentPedConfig)
+            else
+                closeReception()
+            end
+        end
     }
 
     lib.registerContext({
-        id = "report_details_context",
-        title = "Politiet | Anmeldelse",
+        id = 'shift_resepsjon:licenses',
+        title = 'Lisenser',
+        canClose = true,
+        onExit = closeReception,
         options = options
     })
 
-    lib.showContext("report_details_context")
+    lib.showContext('shift_resepsjon:licenses')
 end)
 
--- === Intervju-tider ===
-RegisterNetEvent("police_lobby:client:showInterviews", function(interviewData)
+RegisterNetEvent('shift_resepsjon:client:openInterviews', function(fromPed)
+    openedFromPed = fromPed == true
+
+    local interviews = lib.callback.await('shift_resepsjon:getInterviews', false)
     local options = {}
 
-    if not interviewData or #interviewData == 0 then
-        options[#options+1] = {
-            title = "Ingen planlagte intervjuer",
-            icon = "circle-xmark",
+    if not interviews or #interviews == 0 then
+        options[#options + 1] = {
+            title = 'Ingen planlagte intervjuer',
+            icon = 'circle-xmark',
             readOnly = true
         }
     else
-        for index, interview in ipairs(interviewData) do
-            local date = interview.date or "Ukjent"
-            local time = interview.time or "Ukjent"
-            local location = interview.location or "Ukjent"
+        for _, interview in ipairs(interviews) do
+            options[#options + 1] = {
+                title = ('%s kl %s'):format(interview.date, interview.time),
+                description = interview.location,
+                icon = 'calendar',
+                readOnly = openedFromPed,
+                onSelect = not openedFromPed and function()
+                    local confirmed = lib.alertDialog({
+                        header = 'Slett intervju',
+                        content = ('Vil du slette intervjuet %s kl %s?'):format(interview.date, interview.time),
+                        centered = true,
+                        cancel = true
+                    })
 
-            -- Vanlig spiller-visning (fra PED)
-            if openedFromPed then
-                options[#options+1] = {
-                    title = ("%s kl %s"):format(date, time),
-                    description = location,
-                    icon = "calendar",
-                    readOnly = true -- Ikke klikkbar
-                }
-            else
-                -- Terminal-visning (f.eks. politiboss)
-                options[#options+1] = {
-                    title = ("%s kl %s"):format(date, time),
-                    description = location,
-                    icon = "calendar",
-                    onSelect = function()
-                        local confirmed = lib.alertDialog({
-                            header = "Slett intervju",
-                            content = ("Vil du slette intervjuet: %s - %s?"):format(date, time),
-                            centered = true,
-                            cancel = true
-                        })
-                        if confirmed then
-                            TriggerServerEvent("police_lobby:deleteInterview", interview.id)
-                            -- Refresh listen etter sletting
-                            TriggerServerEvent("police_lobby:getInterviews")
-                        end
+                    if confirmed == 'confirm' then
+                        local result = ensureCallbackResult(lib.callback.await('shift_resepsjon:deleteInterview', false, interview.id), 'Kunne ikke slette intervju.')
+                        notify('Intervju', result.message or 'Oppdatert.', result.ok and 'success' or 'error')
+                        TriggerEvent('shift_resepsjon:client:openInterviews', false)
                     end
-                }
-            end
+                end or nil
+            }
         end
     end
 
-    -- Felles "Tilbake"-knapp
-    options[#options+1] = {
-        title = "Tilbake",
-        icon = "arrow-left",
+    options[#options + 1] = {
+        title = 'Tilbake',
+        icon = 'arrow-left',
         onSelect = function()
-            isMenuOpen = true
-            if openedFromPed and currentPed then
-                showLobbyMenu(currentPed)
+            if openedFromPed and currentPedConfig then
+                showMainMenu(currentPedConfig)
             else
-                lib.showContext("police_terminal_menu")
+                TriggerEvent('shift_resepsjon:client:openTerminal')
             end
         end
     }
 
     lib.registerContext({
-        id = "interview_list",
-        title = "Intervju-tider",
+        id = 'shift_resepsjon:interviews',
+        title = 'Intervju-tider',
+        canClose = true,
+        onExit = closeReception,
         options = options
     })
 
-    lib.showContext("interview_list")
+    lib.showContext('shift_resepsjon:interviews')
 end)
 
-RegisterNetEvent("police_lobby:forceReloadInterviews", function()
-    TriggerServerEvent("police_lobby:getInterviews")
+RegisterNetEvent('shift_resepsjon:client:addInterview', function()
+    local input = lib.inputDialog('Nytt intervju', {
+        { type = 'date', label = 'Dato', required = true },
+        { type = 'input', label = 'Starttid', description = 'HH:MM', required = true },
+        { type = 'input', label = 'Sluttid', description = 'HH:MM', required = true },
+        { type = 'input', label = 'Sted', required = true }
+    })
+
+    if not input then
+        TriggerEvent('shift_resepsjon:client:openTerminal')
+        return
+    end
+
+    local result = ensureCallbackResult(lib.callback.await('shift_resepsjon:addInterview', false, {
+        date = input[1],
+        startTime = input[2],
+        endTime = input[3],
+        location = input[4]
+    }), 'Kunne ikke legge til intervju. Sjekk serverkonsollen.')
+
+    notify('Intervju', result.message or 'Oppdatert.', result.ok and 'success' or 'error')
+
+    if result.ok then
+        notify('Intervju lagt til', ('Dato: %s | %s - %s @ %s'):format(formatDate(input[1]), input[2], input[3], input[4]), 'success')
+    end
+
+    TriggerEvent('shift_resepsjon:client:openTerminal')
+end)
+
+RegisterNetEvent('shift_resepsjon:client:openReports', function()
+    local reports = lib.callback.await('shift_resepsjon:getReports', false)
+    local options = {}
+
+    if not reports or #reports == 0 then
+        options[#options + 1] = {
+            title = 'Ingen anmeldelser',
+            icon = 'circle-xmark',
+            readOnly = true
+        }
+    else
+        for _, report in ipairs(reports) do
+            options[#options + 1] = {
+                title = ('%s (%s)'):format(report.name, report.submittedAt),
+                description = ('Sted: %s\nTid: %s'):format(report.location, report.timeplace),
+                icon = 'file-lines',
+                onSelect = function()
+                    TriggerEvent('shift_resepsjon:client:openReportDetails', report.id)
+                end
+            }
+        end
+    end
+
+    options[#options + 1] = {
+        title = 'Tilbake',
+        icon = 'arrow-left',
+        onSelect = function()
+            TriggerEvent('shift_resepsjon:client:openTerminal')
+        end
+    }
+
+    lib.registerContext({
+        id = 'shift_resepsjon:reports',
+        title = 'Anmeldelser',
+        canClose = true,
+        options = options
+    })
+
+    lib.showContext('shift_resepsjon:reports')
+end)
+
+RegisterNetEvent('shift_resepsjon:client:openReportDetails', function(reportId)
+    local report = lib.callback.await('shift_resepsjon:getReport', false, reportId)
+
+    if not report then
+        notify('Anmeldelse', 'Fant ikke anmeldelsen.', 'error')
+        TriggerEvent('shift_resepsjon:client:openReports')
+        return
+    end
+
+    lib.registerContext({
+        id = 'shift_resepsjon:reportDetails',
+        title = 'Politiet | Anmeldelse',
+        canClose = true,
+        options = {
+            { title = 'Navn', description = report.name, icon = 'user', readOnly = true },
+            { title = 'Telefon', description = report.phone, icon = 'phone', readOnly = true },
+            { title = 'Innsendt', description = report.submittedAt, icon = 'calendar', readOnly = true },
+            { title = 'Tidspunkt', description = report.timeplace, icon = 'clock', readOnly = true },
+            { title = 'Sted', description = report.location, icon = 'map-pin', readOnly = true },
+            { title = 'Hendelsesforlop', description = report.reason, icon = 'file-lines', readOnly = true },
+            {
+                title = 'Slett',
+                icon = 'trash',
+                onSelect = function()
+                    local confirmed = lib.alertDialog({
+                        header = 'Slett anmeldelse',
+                        content = 'Er du sikker pa at du vil slette anmeldelsen?',
+                        centered = true,
+                        cancel = true
+                    })
+
+                    if confirmed == 'confirm' then
+                        local result = ensureCallbackResult(lib.callback.await('shift_resepsjon:deleteReport', false, report.id), 'Kunne ikke slette anmeldelsen.')
+                        notify('Anmeldelse', result.message or 'Oppdatert.', result.ok and 'success' or 'error')
+                    end
+
+                    TriggerEvent('shift_resepsjon:client:openReports')
+                end
+            },
+            {
+                title = 'Tilbake',
+                icon = 'arrow-left',
+                onSelect = function()
+                    TriggerEvent('shift_resepsjon:client:openReports')
+                end
+            }
+        }
+    })
+
+    lib.showContext('shift_resepsjon:reportDetails')
+end)
+
+RegisterNetEvent('shift_resepsjon:client:openTerminal', function()
+    if not isPolice() then
+        notify('Terminal', 'Du har ikke tilgang til terminalen.', 'error')
+        return
+    end
+
+    openedFromPed = false
+
+    lib.registerContext({
+        id = 'shift_resepsjon:terminal',
+        title = 'Resepsjonsterminal',
+        canClose = true,
+        options = {
+            {
+                title = 'Anmeldelser',
+                icon = 'file-lines',
+                onSelect = function()
+                    TriggerEvent('shift_resepsjon:client:openReports')
+                end
+            },
+            {
+                title = 'Intervju-tider',
+                icon = 'calendar-days',
+                onSelect = function()
+                    TriggerEvent('shift_resepsjon:client:openInterviews', false)
+                end
+            },
+            {
+                title = 'Legg til intervju',
+                icon = 'plus',
+                onSelect = function()
+                    TriggerEvent('shift_resepsjon:client:addInterview')
+                end
+            }
+        }
+    })
+
+    lib.showContext('shift_resepsjon:terminal')
+end)
+
+CreateThread(function()
+    while not NetworkIsSessionStarted() do
+        Wait(0)
+    end
+
+    for _, data in ipairs(Config.Peds) do
+        local model = loadModel(data.model)
+        if model then
+            local ped = CreatePed(0, model, data.coords.x, data.coords.y, data.coords.z - 1.0, data.coords.w, false, true)
+
+            FreezeEntityPosition(ped, true)
+            SetEntityInvincible(ped, true)
+            SetBlockingOfNonTemporaryEvents(ped, true)
+
+            spawnedEntities[#spawnedEntities + 1] = ped
+
+            exports.ox_target:addLocalEntity(ped, {
+                {
+                    label = data.label,
+                    icon = 'fa-solid fa-user-shield',
+                    distance = 2.0,
+                    onSelect = function()
+                        currentPedConfig = data
+                        openPedCamera(ped, data.camOffset)
+                        playPedGreeting(ped)
+                        showMainMenu(data)
+                    end
+                }
+            })
+
+            SetModelAsNoLongerNeeded(model)
+        end
+    end
+
+    for _, data in ipairs(Config.Terminals) do
+        local model = loadModel(data.prop)
+        if model then
+            local obj = CreateObject(model, data.coords.x, data.coords.y, data.coords.z - 1.0, false, false, false)
+
+            SetEntityHeading(obj, data.heading or 0.0)
+            FreezeEntityPosition(obj, true)
+            SetEntityInvincible(obj, true)
+
+            spawnedEntities[#spawnedEntities + 1] = obj
+
+            exports.ox_target:addLocalEntity(obj, {
+                {
+                    label = data.label,
+                    icon = 'fa-solid fa-folder-open',
+                    distance = 2.0,
+                    canInteract = isPolice,
+                    onSelect = function()
+                        TriggerEvent('shift_resepsjon:client:openTerminal')
+                    end
+                }
+            })
+
+            SetModelAsNoLongerNeeded(model)
+        end
+    end
+end)
+
+AddEventHandler('onResourceStop', function(resource)
+    if resource ~= GetCurrentResourceName() then return end
+
+    closeReception()
+
+    for _, entity in ipairs(spawnedEntities) do
+        if DoesEntityExist(entity) then
+            DeleteEntity(entity)
+        end
+    end
 end)

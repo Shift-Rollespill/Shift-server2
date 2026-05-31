@@ -69,13 +69,13 @@ CreateThread(function()
                     if time[v] > 0 then
                         local _type = timeMinutes[time[v]]
                         if _type == 'minutes' then
-                            exports.qbx_core:Notify(v, 'You are AFK and will be kicked in ' .. math.ceil(time[v] / 60) .. ' minute(s)!', 'error', 10000)
+                            exports.qbx_core:Notify(v, 'Du er AFK og blir kastet ut om ' .. math.ceil(time[v] / 60) .. ' minutt(er)!', 'error', 10000)
                         elseif _type == 'seconds' then
-                            exports.qbx_core:Notify(v, 'You are AFK and will be kicked in ' .. time[v] .. ' seconds!', 'error', 10000)
+                            exports.qbx_core:Notify(v, 'Du er AFK og blir kastet ut om ' .. time[v] .. ' sekunder!', 'error', 10000)
                         end
                         time[v] -= 1
                     else
-                        DropPlayer(v --[[@as string]], 'You have been kicked for being AFK')
+                        DropPlayer(v --[[@as string]], 'Du ble kastet ut for å være AFK')
                     end
                 else
                     time[v] = config.timeUntilAFKKick

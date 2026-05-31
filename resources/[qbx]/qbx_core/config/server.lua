@@ -7,8 +7,8 @@ return {
         ---@type Money
         moneyTypes = { cash = 0, bank = 0, crypto = 0 }, -- type = startamount - Add or remove money types for your server (for ex. blackmoney = 0), remember once added it will not be removed from the database!
         dontAllowMinus = { 'cash', 'crypto' }, -- Money that is not allowed going in minus
-        paycheckTimeout = 40, -- The time in minutes that it will give the paycheck
-        paycheckSociety = false -- If true paycheck will come from the society account that the player is employed at
+        paycheckTimeout = 1, -- The time in minutes that it will give the paycheck
+        paycheckSociety = true -- If true paycheck will come from the society account that the player is employed at
     },
 
     player = {
@@ -83,24 +83,23 @@ return {
     },
 
     characters = {
-        playersNumberOfCharacters = { -- Define maximum amount of player characters by rockstar license (you can find this license in your server's database in the player table)
+        playersNumberOfCharacters = {
             ['license2:xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx'] = 5,
         },
 
-        defaultNumberOfCharacters = 3, -- Define maximum amount of default characters (maximum 3 characters defined by default)
+        defaultNumberOfCharacters = 3,
     },
 
-    -- this configuration is for core events only. putting other webhooks here will have no effect
     logging = {
         webhook = {
-            ['default'] = "https://discord.com/api/webhooks/1386759824116809870/cuZK9BCR479DKtHQ6Ivc-y7x6r7RVmnstTJBJqWLfwTIy-6ypwoxL6dB7hbzHItRd2hp", -- default
-            ['joinleave'] = "https://discord.com/api/webhooks/1386759895340023979/v1vVIODXlLKaXoQy4sgqnJNDy5KLKN5wyUGlJH6AmxVXqVkwZhpVuFY6zea2avpywAwA", -- default
-            ['ooc'] = "https://discord.com/api/webhooks/1386759944732283011/ne1ngMBLLeon82YXs79rmnE9wuUYJTnmUoPE2GgskhV7Z9-xnwVspkQsImMXDerxq2VW", -- default
-            ['anticheat'] = "https://discord.com/api/webhooks/1386759992455204954/zQ0167nAcXIoD8D03wOamS481Jn0YVuWMonzlBwp8oTxWvse-quwVk34hiDBGRMuS-lH", -- default
-            ['playermoney'] = "https://discord.com/api/webhooks/1386760041259864074/mOTaYJ6Jw2xOMDs3zUinI5K65013WeVhyUL8lWHdXgEMf99JuNieLlzFNbncUo8Q8zji", -- default
+            ['default'] = "https://discord.com/api/webhooks/1386759824116809870/cuZK9BCR479DKtHQ6Ivc-y7x6r7RVmnstTJBJqWLfwTIy-6ypwoxL6dB7hbzHItRd2hp",
+            ['joinleave'] = "https://discord.com/api/webhooks/1386759895340023979/v1vVIODXlLKaXoQy4sgqnJNDy5KLKN5wyUGlJH6AmxVXqVkwZhpVuFY6zea2avpywAwA",
+            ['ooc'] = "https://discord.com/api/webhooks/1386759944732283011/ne1ngMBLLeon82YXs79rmnE9wuUYJTnmUoPE2GgskhV7Z9-xnwVspkQsImMXDerxq2VW",
+            ['anticheat'] = "https://discord.com/api/webhooks/1386759992455204954/zQ0167nAcXIoD8D03wOamS481Jn0YVuWMonzlBwp8oTxWvse-quwVk34hiDBGRMuS-lH",
+            ['playermoney'] = "https://discord.com/api/webhooks/1386760041259864074/mOTaYJ6Jw2xOMDs3zUinI5K65013WeVhyUL8lWHdXgEMf99JuNieLlzFNbncUo8Q8zji",
             ['shift_adminmenu'] = 'https://discord.com/api/webhooks/1457058318995554415/mqpM_00nO_vDEY88cOh1yPIAhypI8CPE2X55R-b7rN4PLbL2tdQYKGFndj_kEb8STm45'
         },
-        role = {} -- Role to tag for high priority logs. Roles use <@%roleid> and users/channels are <@userid/channelid>
+        role = {}
     },
 
     giveVehicleKeys = function(src, plate, vehicle)
@@ -108,38 +107,54 @@ return {
     end,
 
     getSocietyAccount = function(society)
-        return exports['tgg-banking']:GetSocietyAccountMoney(society)
+        if type(society) ~= 'string' or society == '' then return 0 end
+        return exports['shift_banking']:GetSocietyAccountMoney(society)
     end,
 
     removeSocietyMoney = function(society, amount)
-        return exports['tgg-banking']:RemoveSocietyMoney(society, amount)
+        if type(society) ~= 'string' or society == '' then return false end
+        return exports['shift_banking']:RemoveSocietyMoney(society, amount)
     end,
 
     ---Paycheck function
     ---@param player Player Player object
     ---@param payment number Payment amount
     sendPaycheck = function(player, payment)
-        local citizenid = player.citizenid or (player.PlayerData and player.PlayerData.citizenid)
-        if not citizenid then
-            print('⚠️ [shift_lonn] Klarte ikke hente citizenid for spiller.')
-            return
+        local data = player.PlayerData or player
+        local source = data.source or player.source
+        local job = data.job or {}
+        local jobName = job.name
+        local jobLabel = job.label or jobName or 'NAV'
+        local paycheckTitle = ('Lønn fra %s'):format(jobLabel)
+        local gross = math.floor(tonumber(payment) or 0)
+        if gross <= 0 then return end
+
+        local paycheck = exports.shift_nav:CalculatePaycheck(data.citizenid, jobName, gross)
+        local net = paycheck.net or gross
+        local tax = paycheck.tax or 0
+
+        if player.Functions and player.Functions.AddMoney then
+            player.Functions.AddMoney('bank', net, 'shift-nav-paycheck')
+            TriggerClientEvent('shift_banking:client:refresh', source)
         end
-    
-        citizenid = string.upper(citizenid)
-    
-        local skatt = exports.shift_lonn:GetPlayerSkatt(citizenid)
-        local netto = math.floor(payment - (payment * (skatt / 100)))
-    
-        -- Legg til lønn
-        exports.shift_lonn:AddToPaycheck(citizenid, netto)
-    
-        -- Hent ny saldo
-        local saldo = exports.shift_lonn:GetPaycheck(citizenid)
-    
-        -- Din ønskede tekst:
-        local melding = ('Du fikk %s Kr, etter %.2f%% i skatt har du %s kr på lønningskontoret!'):format(payment, skatt, saldo)
-    
-        exports.qbx_core:Notify(player.PlayerData.source or player.source, melding, 'success', 15000)
+
+        local message = ('%s Kr'):format(net)
+        if GetResourceState('lb-phone') == 'started' then
+            exports['lb-phone']:SendNotification(source, {
+                app = 'shift-faktura',
+                title = paycheckTitle,
+                content = message,
+                icon = 'nui://shift-faktura/ui/bank.jpg',
+                sound = true,
+            })
+        else
+            exports.qbx_core:Notify(source, ('%s: %s'):format(paycheckTitle, message), 'success', 15000)
+        end
+        exports.shift_nav:SendPaycheckLog(('[%s] fikk %s Kr i lønn fra %s%s.'):format(
+            GetPlayerName(source) or 'Ukjent',
+            net,
+            jobLabel,
+            tax > 0 and (' etter %s Kr skatt'):format(tax) or ''
+        ))
     end,
-    
 }

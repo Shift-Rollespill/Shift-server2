@@ -100,13 +100,16 @@ SocietyBanking = {
     },
     [Society.Tgg] = {
         AddMoney = function(money)
-            exports['tgg-banking']:AddSocietyMoney(Config.SocietyName, money)
+            if type(Config.SocietyName) ~= 'string' or Config.SocietyName == '' then return false end
+            exports['shift_banking']:AddSocietyMoney(Config.SocietyName, money)
         end,
         RemoveMoney = function(money)
-            exports['tgg-banking']:RemoveSocietyMoney(Config.SocietyName, money)
+            if type(Config.SocietyName) ~= 'string' or Config.SocietyName == '' then return false end
+            exports['shift_banking']:RemoveSocietyMoney(Config.SocietyName, money)
         end,
         GetBalance = function()
-            return exports['tgg-banking']:GetSocietyAccountMoney(Config.SocietyName) or 0
+            if type(Config.SocietyName) ~= 'string' or Config.SocietyName == '' then return 0 end
+            return exports['shift_banking']:GetSocietyAccountMoney(Config.SocietyName) or 0
         end
     },
     [Society.QbBanking] = {

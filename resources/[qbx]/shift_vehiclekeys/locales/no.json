@@ -1,0 +1,54 @@
+{
+  "addcom": {
+    "addkeys": "leggtilnøkler",
+    "addkeys_help": "Legger til nøkler til et kjøretøy for en person.",
+    "addkeys_id": "id",
+    "addkeys_id_help": "Spiller-ID",
+    "addkeys_plate": "skilt",
+    "addkeys_plate_help": "Skilt",
+    "givekeys": "gi_nøkler",
+    "givekeys_help": "Gir nøklene til noen. Hvis ingen ID, gir til nærmeste person eller alle i kjøretøyet.",
+    "givekeys_id": "id",
+    "givekeys_id_help": "Spiller-ID",
+    "givekeys_plate": "skilt",
+    "givekeys_plate_help": "Skilt",
+    "removekeys": "fjern_nøkler",
+    "removekeys_help": "Fjerner nøkler til et kjøretøy for en person.",
+    "removekeys_id": "id",
+    "removekeys_id_help": "Spiller-ID",
+    "removekeys_plate": "skilt",
+    "removekeys_plate_help": "Skilt"
+  },
+  "info": {
+    "engine": "Slå motor av/på",
+    "search_keys_dispatch": "[H] - Let etter nøkler",
+    "search_keys": "Let etter kjøretøynøkler",
+    "toggle_locks": "Lås/lås opp kjøretøy",
+    "vehicle_theft": "Tyveri av motorvogn"
+  },
+  "notify": {
+    "carjack_failed": "Bilkapring mislyktes!",
+    "failed_lockedpick": "Du klarte ikke å låse opp.",
+    "failed_keys": "Du finner ikke nøklene og blir frustrert.",
+    "fpid": "Fyll inn spiller-ID og skiltargumenter",
+    "gave_keys": "Du gir over nøklene.",
+    "added_keys": "Du ga en kopi av nøklene til kjøretøy %s til spiller %s!",
+    "keys_taken": "Du får nøkler til kjøretøyet!",
+    "keys_removed": "Du mistet nøklene til kjøretøyet!",
+    "no_keys": "Du har ikke nøkler til dette kjøretøyet.",
+    "not_near": "Det er ingen i nærheten å gi nøklene til",
+    "vehicle_not_near": "Ikke nær nok kjøretøyet",
+    "vehicle_locked": "Kjøretøyet er låst!",
+    "vehicle_lockedpick": "Du klarte å låse opp døren!",
+    "vehicle_unlocked": "Kjøretøyet er ulåst!",
+    "removed_keys": "Nøklene til skilt %s for spiller %s er fjernet!",
+    "removed_keys_player": "Dine nøkler til skilt %s er fjernet!",
+    "player_offline": "Denne spilleren er ikke pålogget!",
+    "vehicle_is_unlocked": "Kjøretøyet er allerede ulåst!"
+  },
+  "progress": {
+    "attempting_carjack": "Forsøker bilkapring...",
+    "searching_keys": "Leter etter bilnøklene...",
+    "takekeys": "Tar nøkler fra kroppen..."
+  }
+}

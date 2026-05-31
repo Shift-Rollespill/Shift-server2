@@ -260,43 +260,42 @@ CreateThread(function()
     else
         while true do
             local wait = 2500
-            local pos = GetEntityCoords(PlayerPedId())
             local inRangeBoss = false
             local nearBossmenu = false
-            if PlayerJob then
-                wait = 0
-                for k, menus in pairs(Config.BossMenus) do
-                    for _, coords in ipairs(menus) do
-                        if k == PlayerJob.name and PlayerJob.isboss then
-                            if #(pos - coords) < 5.0 then
-                                inRangeBoss = true
-                                if #(pos - coords) <= 1.5 then
-                                    nearBossmenu = true
-                                    if not shownBossMenu then
-                                        exports['qb-core']:DrawText(Lang:t('drawtext.label'), 'left')
-                                        shownBossMenu = true
-                                    end
-                                    if IsControlJustReleased(0, 38) then
-                                        exports['qb-core']:HideText()
-                                        TriggerEvent('qb-bossmenu:client:OpenMenu')
-                                    end
-                                end
-
-                                if not nearBossmenu and shownBossMenu then
-                                    CloseMenuFull()
-                                    shownBossMenu = false
-                                end
+            local menus = PlayerJob and PlayerJob.isboss and Config.BossMenus[PlayerJob.name]
+            if menus then
+                local pos = GetEntityCoords(PlayerPedId())
+                for _, coords in ipairs(menus) do
+                    if #(pos - coords) < 5.0 then
+                        wait = 0
+                        inRangeBoss = true
+                        if #(pos - coords) <= 1.5 then
+                            nearBossmenu = true
+                            if not shownBossMenu then
+                                exports['qb-core']:DrawText(Lang:t('drawtext.label'), 'left')
+                                shownBossMenu = true
                             end
+                            if IsControlJustReleased(0, 38) then
+                                exports['qb-core']:HideText()
+                                TriggerEvent('qb-bossmenu:client:OpenMenu')
+                            end
+                        end
+
+                        if not nearBossmenu and shownBossMenu then
+                            CloseMenuFull()
+                            shownBossMenu = false
                         end
                     end
                 end
                 if not inRangeBoss then
-                    Wait(1500)
+                    wait = 1500
                     if shownBossMenu then
                         CloseMenuFull()
                         shownBossMenu = false
                     end
                 end
+            elseif shownBossMenu then
+                CloseMenuFull()
             end
             Wait(wait)
         end

@@ -123,7 +123,7 @@ end)
 ### Lockpick
 
 - Difficulty
-  - Sets the skillcheck difficulty (see [docs](https://overextended.github.io/docs/ox_lib/Interface/Client/skillcheck)).
+  - Sets the skillcheck difficulty (see [docs](https://coxdocs.dev/ox_lib/Modules/Interface/Client/skillcheck)).
 - Area size
   - Custom difficulty area size.
 - Speed multiplier

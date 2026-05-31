@@ -3,14 +3,16 @@ local onlinePlayers, forceDraw = {}, false
 Citizen.CreateThread(function()
     TriggerServerEvent("tgiann-showid:add-id")
     while true do
-        Citizen.Wait(1)
+        local wait = 250
         if IsControlPressed(0, TGIANN.key) or forceDraw then
+            wait = 0
             for k, v in pairs(GetNeareastPlayers()) do
                 local x, y, z = table.unpack(v.coords)
                 Draw3DText(x, y, z + 1.1, v.playerId, 1.6)
                 Draw3DText(x, y, z + 1.20, v.topText, 1.0)
             end
         end
+        Citizen.Wait(wait)
     end
 end)
 

@@ -21,6 +21,7 @@ local oldVehicle = nil
 local isPlayerDeath = false
 
 local exportHidden = false
+local hiddenHudComponents = { 2, 3, 4, 6, 7, 8, 9 }
 
 ---Get game active screen resolution and save
 ---@return table ScreenResolution
@@ -508,7 +509,7 @@ if Config.HideGTAHudComponents then
         SetBigmapActive(false, false)
         while true do
             Wait(0)
-            for _, component in pairs({ 2, 3, 4, 6, 7, 8, 9 }) do
+            for _, component in pairs(hiddenHudComponents) do
                 HideHudComponentThisFrame(component)
             end
             if HavePostalMap and not IsRadarHidden() then

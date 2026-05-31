@@ -17,11 +17,12 @@ module.exports = {
         accent: '#2284d9',
         accent_green: '#00A379',
         accent_dark_green: '#008563',
-        accent_cyan: '#0098A3',
+        accent_cyan: '#00B4C8',
         accent_red: '#FF004E',
         accent_dark_red: '#850032',
         border_primary: '#373a40',
         hover_secondary: '#2c2e33',
+        dispatch_bg: '#080C12',
       }
     },
   },

@@ -1,11 +1,12 @@
 <script>
   import { onMount, afterUpdate } from 'svelte';
-  import { DISPATCH, removeDispatch, RESPOND_KEYBIND, IS_RIGHT_MARGIN, shortCalls } from '@store/stores';
+  import { DISPATCH, removeDispatch, RESPOND_KEYBIND, IS_RIGHT_MARGIN } from '@store/stores';
   import { fly } from 'svelte/transition';
   import { timeAgo } from '@utils/timeAgo';
 
   let notifications = [];
-  
+  let scheduledRemovals = new Set();
+
   DISPATCH.subscribe(value => {
     notifications = value || [];
   });
@@ -14,91 +15,106 @@
     removeDispatch(id);
   }
 
-  onMount(() => {
+  function queueRemovals() {
     notifications.forEach(notification => {
       const { data, timer } = notification;
+      if (!data?.id || scheduledRemovals.has(data.id)) return;
+
+      scheduledRemovals.add(data.id);
       setTimeout(() => {
         removeNotification(data.id);
+        scheduledRemovals.delete(data.id);
       }, timer);
     });
-  });
+  }
 
-  afterUpdate(() => {
-    notifications.forEach(notification => {
-      const { data, timer } = notification;
-      setTimeout(() => {
-        removeNotification(data.id);
-      }, timer);
-    });
-  });
+  onMount(queueRemovals);
+  afterUpdate(queueRemovals);
 
-  function getDispatchData(dispatch) {
-    if ($shortCalls) {
-      return [
-        { label: 'Call', value: dispatch.data.message },
-        { icon: 'fas fa-comment', label: 'Information', value: dispatch.data.information },
-      ];
-    } else {
-      return [
-      { icon: 'fas fa-clock', label: 'Time', value: timeAgo(dispatch.data.time) },
-      { icon: 'fas fa-user', label: 'Name', value: dispatch.data.name },
-      { icon: 'fas fa-phone', label: 'Number', value: dispatch.data.number },
-      { icon: 'fas fa-comment', label: 'Information', value: dispatch.data.information },
-      { icon: 'fas fa-map-location-dot', label: 'Street', value: dispatch.data.street },
-      { icon: 'fas fa-user', label: 'Gender', value: dispatch.data.gender },
-      { icon: 'fas fa-gun', label: 'Automatic Gun Fire', value: dispatch.data.automaticGunFire },
-      { icon: 'fas fa-gun', label: 'Weapon', value: dispatch.data.weapon },
-      { icon: 'fas fa-car', label: 'Vehicle', value: dispatch.data.vehicle },
-      { icon: 'fas fa-rectangle-list', label: 'Plate', value: dispatch.data.plate },
-      { icon: 'fas fa-droplet', label: 'Color', value: dispatch.data.color },
-      { icon: 'fas fa-car', label: 'Class', value: dispatch.data.class },
-      { icon: 'fas fa-door-open', label: 'Doors', value: dispatch.data.doors },
-      { icon: 'fas fa-compass', label: 'Heading', value: dispatch.data.heading },
-      ];
-    }
+  function getJobLabel(jobs) {
+    if (!jobs || jobs.length === 0) return 'POLITI';
+    const job = jobs[0];
+    if (job === 'leo') return 'POLITI';
+    if (job === 'ems') return 'AMK';
+    return job.toUpperCase();
+  }
+
+  function getPriorityLabel(priority) {
+    if (priority === 1) return 'HØY';
+    return 'LAV';
   }
 </script>
 
-
-<div class="w-screen h-screen flex justify-end { $IS_RIGHT_MARGIN ? 'flex-row' : 'flex-row-reverse' } items-end">
-  <div class="w-[25%] h-[97%]"
-       class:ml-[2vh]={!$IS_RIGHT_MARGIN}
-       class:mr-[2vh]={$IS_RIGHT_MARGIN}
+<div class="w-screen h-screen flex {$IS_RIGHT_MARGIN ? 'justify-end' : 'justify-start'} items-start pointer-events-none">
+  <div
+    class="mt-[1.6vh] w-[56rem] max-w-[calc(100vw-4.8rem)] flex flex-col gap-[1rem]"
+    class:ml-[2vh]={!$IS_RIGHT_MARGIN}
+    class:mr-[2vh]={$IS_RIGHT_MARGIN}
+  >
+    {#each notifications.slice().reverse() as dispatch (dispatch.data.id)}
+      {@const isHigh = dispatch.data.priority === 1}
+      <div
+        class="w-full overflow-hidden rounded-[0.5rem] border border-white/[0.06] shadow-[0_1.2rem_3rem_rgba(0,0,0,0.28)]"
+        style="background: rgba(10, 18, 30, 0.92);"
+        transition:fly="{{ x: $IS_RIGHT_MARGIN ? 400 : -400, duration: 300 }}"
       >
-    {#each notifications.slice().reverse() as dispatch, index (dispatch.data.id)}
-      <div class="w-full h-fit my-[0.5vh] font-medium {dispatch.data.priority == 1 ? " bg-priority_secondary" : " bg-secondary"}" transition:fly="{{ x: $IS_RIGHT_MARGIN ? 400 : -400 }}">
-        <div class="flex items-center gap-[1vh] p-[1vh] text-[1.5vh] {dispatch.data.priority == 1 ? " bg-priority_primary" : " bg-primary"}">
-          <p class="px-[2vh] py-[0.2vh] rounded-full bg-accent_green">
-            #{dispatch.data.id}
-          </p>
-          <p class="px-[2vh] py-[0.2vh] rounded-full {dispatch.data.priority == 1 ? " bg-accent_red" : "bg-accent_cyan"}">
-            {dispatch.data.code}
-          </p>
-          <p class="py-[0.2vh]">
-            {dispatch.data.message}
-          </p>
-          <i class="{dispatch.data.icon} py-[0.2vh] ml-auto mr-[0.5vh] {dispatch.data.priority == 1 ? " text-accent_red" : "text-accent_cyan"}"></i>
+        <div
+          class="flex min-h-[5.5rem] items-center justify-between gap-[1rem] px-[2rem]"
+          style="border-bottom: 1px solid rgba(255,255,255,0.08);"
+        >
+          <div class="flex min-w-0 items-center gap-[0.9rem]">
+            <span class="rounded-[0.3rem] border border-white/10 bg-white/[0.06] px-[0.85rem] py-[0.35rem] text-[1.3rem] font-extrabold leading-none text-white/75 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]">
+              {dispatch.data.code}
+            </span>
+            <h3 class="min-w-0 truncate text-[2.1rem] font-extrabold leading-none text-white">
+              {dispatch.data.message}
+            </h3>
+          </div>
+
+          <span
+            class="shrink-0 rounded-[0.25rem] border px-[0.9rem] py-[0.45rem] text-[1.15rem] font-extrabold leading-none tracking-widest uppercase"
+            class:border-accent_red={isHigh}
+            class:bg-accent_red/10={isHigh}
+            class:text-accent_red={isHigh}
+            class:border-accent_green={!isHigh}
+            class:bg-accent_green/10={!isHigh}
+            class:text-accent_green={!isHigh}
+          >
+            {getPriorityLabel(dispatch.data.priority)}
+          </span>
         </div>
-        <div class="flex">
-          <div class="flex flex-col p-[1vh] gap-y-[0.4vh] text-[1.4vh] w-[70%]">
-              {#if dispatch.data}
-                {#each getDispatchData(dispatch) as field}
-                  {#if field.value}
-                    <p>
-                      <i class={field.icon + ' mr-[0.5vh]'}></i>
-                      {field.label}: {field.value}
-                    </p>
-                  {/if}
-                {/each}
-              {/if}
+
+        <div class="space-y-[1.2rem] px-[2rem] py-[1.2rem]">
+          <div class="flex min-w-0 items-center gap-[1rem] text-[1.6rem] leading-none text-white/65">
+            <i class="fas fa-clock w-[1.6rem] text-center text-[1.35rem] text-white/45"></i>
+            <span class="truncate"><b class="font-bold text-white/90">Tid:</b> {timeAgo(dispatch.data.time)}</span>
           </div>
-          <div class="w-[30%] flex items-end justify-center mb-[1vh]">
-            {#if index === 0}
-              <p class="px-[1.5vh] py-[0.4vh] rounded-full text-[1.3vh] {dispatch.data.priority == 1 ? " bg-priority_primary" : " bg-primary"}">
-                [{$RESPOND_KEYBIND}] Respond
-              </p>
-            {/if}
+
+          {#if dispatch.data.name}
+            <div class="flex min-w-0 items-center gap-[1rem] text-[1.6rem] leading-none text-white/65">
+              <i class="fas fa-user w-[1.6rem] text-center text-[1.35rem] text-white/45"></i>
+              <span class="truncate"><b class="font-bold text-white/90">Navn:</b> {dispatch.data.name}</span>
+            </div>
+          {/if}
+
+          {#if dispatch.data.information}
+            <div class="flex min-w-0 items-start gap-[1rem] text-[1.6rem] leading-snug text-white/65">
+              <i class="fas fa-comment w-[1.6rem] pt-[0.2rem] text-center text-[1.35rem] text-white/45"></i>
+              <span><b class="font-bold text-white/90">{dispatch.data.informationLabel || 'Operasjonssentral'}:</b> {dispatch.data.information}</span>
+            </div>
+          {/if}
+
+          <div class="flex min-w-0 items-center gap-[1rem] text-[1.6rem] leading-none text-white/80">
+            <i class="fas fa-map-location-dot w-[1.6rem] text-center text-[1.45rem] text-accent_cyan"></i>
+            <span class="truncate"><b class="font-bold text-white/90">Adresse:</b> {dispatch.data.street || '—'}</span>
           </div>
+        </div>
+
+        <div class="flex items-center gap-[0.8rem] px-[2rem] py-[1.1rem] text-[1.45rem] text-white/45" style="border-top: 1px solid rgba(255,255,255,0.07);">
+          <span class="inline-flex items-center justify-center rounded-[0.3rem] border border-white/15 bg-white/[0.08] px-[0.7rem] py-[0.2rem] text-[1.15rem] font-bold text-white/60">
+            {$RESPOND_KEYBIND || 'E'}
+          </span>
+          <span>Hold inne for å rykke ut</span>
         </div>
       </div>
     {/each}

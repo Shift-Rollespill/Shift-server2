@@ -1316,26 +1316,6 @@ return {
     description = "Åh mann, for en dingus, bare se på den",
 },
 
-['phone'] = {
-    label = 'Telefon',
-    weight = 190,
-    stack = false,
-    consume = 0,
-    client = {
-        add = function(total)
-            if total > 0 then
-                pcall(function() return exports.npwd:setPhoneDisabled(false) end)
-            end
-        end,
-
-        remove = function(total)
-            if total < 1 then
-                pcall(function() return exports.npwd:setPhoneDisabled(true) end)
-            end
-        end
-    }
-},
-
 ['clothing_bag'] = {
     label = 'Klesbag',
     weight = 3250,
@@ -1438,8 +1418,16 @@ return {
     label = 'Lockpick',
     weight = 115,
     description = "Moderne problemer krever smarte løsninger",
-    durability = 100,
-    degrade = 20,
+    stack = false,
+    durability = true,
+},
+
+['advancedlockpick'] = {
+    label = 'Advanced Lockpick',
+    weight = 140,
+    stack = false,
+    description = "En bedre lockpick med flere bruk",
+    durability = true,
 },
 
 ['money'] = {
@@ -1481,6 +1469,16 @@ return {
     weight = 2000,
     stack = true,
     description = "Ikke engang en magiker kan slå stål",
+},
+
+['boltcutter'] = {
+    label = 'Boltekutter',
+    weight = 1800,
+    stack = true,
+    description = 'Kan brukes til å kutte metall, håndjern også?',
+    client = {
+        image = 'cable_cutter.png'
+    }
 },
 
 ['riotshield'] = { 
@@ -2088,11 +2086,6 @@ return {
         weight = 200,
     },
     
-    ['binoculars'] = {
-        label = 'Kikkert',
-        weight = 800,
-    },
-    
     ['harness'] = {
         label = 'Racing Sele',
         weight = 200,
@@ -2428,264 +2421,27 @@ return {
     label = "Manual Gearbox",
     weight = 1000,
   },
-  
--- yseries
 
-  ["usb_cable"] = {
-    label = "USB-C kabel",
-    weight = 1000,
-  },
+  -- LB phone/ tablet
 
-  ["phone"] = {
-    label = "Phone",
-    weight = 100,
+["tablet"] = {
+    label = "Tablet",
+    weight = 840,
     stack = false,
     consume = 0,
     client = {
-        export = "yseries.UsePhoneItem",
-        remove = function()
-            TriggerEvent("yseries:phone-item-removed")
-        end,
-        add = function()
-            TriggerEvent("yseries:phone-item-added")
-        end
+        event = "tablet:toggleOpen"
     }
 },
-["yphone"] = {
-    label = "YPhone",
-    weight = 100,
+
+["phone"] = {
+    label = "Telefon",
+    weight = 190,
     stack = false,
     consume = 0,
     client = {
-        export = "yseries.UsePhoneItem",
-        remove = function()
-            TriggerEvent("yseries:phone-item-removed")
-        end,
-        add = function()
-            TriggerEvent("yseries:phone-item-added")
-        end
+        event = "phone:toggleOpen"
     }
-},
-['yflip_gold'] = {
-    label = 'yFlip (gull)',
-    weight = 200,
-    stack = false,
-    consume = 0,
-    client = {
-        export = "yseries.UsePhoneItem",
-        remove = function()
-            TriggerEvent("yseries:phone-item-removed")
-        end,
-        add = function()
-            TriggerEvent("yseries:phone-item-added")
-        end
-    },
-},
-['yflip_graphite'] = {
-    label = 'yFlip (grafitt)',
-    weight = 200,
-    stack = false,
-    consume = 0,
-    client = {
-        export = "yseries.UsePhoneItem",
-        remove = function()
-            TriggerEvent("yseries:phone-item-removed")
-        end,
-        add = function()
-            TriggerEvent("yseries:phone-item-added")
-        end
-    },
-},
-['yflip_lavender'] = {
-    label = 'yFlip (lavendel)',
-    weight = 200,
-    stack = false,
-    consume = 0,
-    client = {
-        export = "yseries.UsePhoneItem",
-        remove = function()
-            TriggerEvent("yseries:phone-item-removed")
-        end,
-        add = function()
-            TriggerEvent("yseries:phone-item-added")
-        end
-    },
-},
-['yflip_mint'] = {
-    label = 'yFlip (mint)',
-    weight = 200,
-    stack = false,
-    consume = 0,
-    client = {
-        export = "yseries.UsePhoneItem",
-        remove = function()
-            TriggerEvent("yseries:phone-item-removed")
-        end,
-        add = function()
-            TriggerEvent("yseries:phone-item-added")
-        end
-    },
-},
-
-['y24_black'] = {
-    label = 'Y24 (sort)',
-    weight = 200,
-    stack = false,
-    consume = 0,
-    client = {
-        export = "yseries.UsePhoneItem",
-        remove = function()
-            TriggerEvent("yseries:phone-item-removed")
-        end,
-        add = function()
-            TriggerEvent("yseries:phone-item-added")
-        end
-    },
-},
-['y24_silver'] = {
-    label = 'Y24 (sølv)',
-    weight = 200,
-    stack = false,
-    consume = 0,
-    client = {
-        export = "yseries.UsePhoneItem",
-        remove = function()
-            TriggerEvent("yseries:phone-item-removed")
-        end,
-        add = function()
-            TriggerEvent("yseries:phone-item-added")
-        end
-    },
-},
-['y24_violet'] = {
-    label = 'Y24 (fiolett)',
-    weight = 200,
-    stack = false,
-    consume = 0,
-    client = {
-        export = "yseries.UsePhoneItem",
-        remove = function()
-            TriggerEvent("yseries:phone-item-removed")
-        end,
-        add = function()
-            TriggerEvent("yseries:phone-item-added")
-        end
-    },
-},
-['y24_yellow'] = {
-    label = 'Y24 (gul)',
-    weight = 200,
-    stack = false,
-    consume = 0,
-    client = {
-        export = "yseries.UsePhoneItem",
-        remove = function()
-            TriggerEvent("yseries:phone-item-removed")
-        end,
-        add = function()
-            TriggerEvent("yseries:phone-item-added")
-        end
-    },
-},
-
-["yfold_black"] = {
-    label = "YFold (sort)",
-    weight = 200,
-    stack = false,
-    consume = 0,
-    client = {
-        export = "yseries.UsePhoneItem",
-        remove = function()
-            TriggerEvent("yseries:phone-item-removed")
-        end,
-        add = function()
-            TriggerEvent("yseries:phone-item-added")
-        end
-    },
-},
-
-["yphone_fold_black"] = {
-    label = "YPhone Fold (sort)",
-    weight = 200,
-    stack = false,
-    consume = 0,
-    client = {
-        export = "yseries.UsePhoneItem",
-        remove = function()
-            TriggerEvent("yseries:phone-item-removed")
-        end,
-        add = function()
-            TriggerEvent("yseries:phone-item-added")
-        end
-    },
-},
-
-['yphone_black'] = {
-    label = 'yPhone (sort)',
-    weight = 200,
-    stack = false,
-    consume = 0,
-    client = {
-        export = "yseries.UsePhoneItem",
-        remove = function()
-            TriggerEvent("yseries:phone-item-removed")
-        end,
-        add = function()
-            TriggerEvent("yseries:phone-item-added")
-        end
-    },
-},
-['yphone_blue'] = {
-    label = 'yPhone (blå)',
-    weight = 200,
-    stack = false,
-    consume = 0,
-    client = {
-        export = "yseries.UsePhoneItem",
-        remove = function()
-            TriggerEvent("yseries:phone-item-removed")
-        end,
-        add = function()
-            TriggerEvent("yseries:phone-item-added")
-        end
-    },
-},
-['yphone_natural'] = {
-    label = 'yPhone (nøytral)',
-    weight = 200,
-    stack = false,
-    consume = 0,
-    client = {
-        export = "yseries.UsePhoneItem",
-        remove = function()
-            TriggerEvent("yseries:phone-item-removed")
-        end,
-        add = function()
-            TriggerEvent("yseries:phone-item-added")
-        end
-    },
-},
-['yphone_white'] = {
-    label = 'yPhone (hvit)',
-    weight = 200,
-    stack = false,
-    consume = 0,
-    client = {
-        export = "yseries.UsePhoneItem",
-        remove = function()
-            TriggerEvent("yseries:phone-item-removed")
-        end,
-        add = function()
-            TriggerEvent("yseries:phone-item-added")
-        end
-    },
-},
-
-['ys_sim_card'] = {
-    label = 'Sim kort',
-    stack = false,
-    weight = 10,
-    consume = 0,
 },
 
 -- Ambulanse
@@ -2700,7 +2456,7 @@ return {
         label = 'Medical Bag',
         weight = 165,
         stack = false,
-        close = true,
+        close = true, 
     },
     
     ['tweezers'] = {
@@ -3356,34 +3112,17 @@ return {
 
 -- kq scripts
 
-["kq_outfitbag"] = {
-    label = "Bag",
-    weight = 4,
-    stack = true,
-    close = true,
-    consume = 0,
-},
-["kq_tow_rope"] = {
-    label = "Tau",
-    weight = 2000,
-    stack = true,
-    close = true,
-    consume = 0,
-    server = {
-        export = 'kq_towing2.UseTowRope',
+    ["kq_outfitbag"] = {
+        label = "Klesbag",
+        weight = 4,
+        stack = true,
+        close = true,
+        consume = 0,
+        server = {
+            export = 'kq_outfitbag2.UseBag',
+        },
     },
-},
 
-["kq_winch"] = {
-    label = "Bil vinsj",
-    weight = 4000,
-    stack = true,
-    close = true,
-    consume = 0,
-    server = {
-        export = 'kq_towing2.UseWinch',
-    },
-},
 
 
 -- shift_CATCAFE
@@ -5215,61 +4954,6 @@ return {
     }
 },
 
--- DRC storerobbery
-['apple_juice'] = {label = 'Apple Juice', description = '', weight = 5, stack = true},
-['beer_box'] = {label = 'Beer Box', description = '', weight = 20, stack = true},
-['cig_pack'] = {label = 'Cigarette Pack', description = '', weight = 5, stack = true},
-['coke'] = {label = 'Coke', description = '', weight = 5, stack = true},
-['diamond'] = {label = 'Diamond', description = '', weight = 1, stack = true},
-['drill'] = {label = 'Drill', description = '', weight = 10, stack = true},
-['ecola_big'] = {label = 'E-Cola Bottle', description = '', weight = 10, stack = true},
-['ecola_small'] = {label = 'E-Cola Can', description = '', weight = 5, stack = true},
-['fishsticks'] = {label = 'Fish Sticks', description = '', weight = 5, stack = true},
-['flour'] = {label = 'Flour Bag', description = '', weight = 5, stack = true},
-['gold'] = {label = 'Gold Bar', description = '', weight = 5, stack = true},
-['champ'] = {label = 'Champagne', description = '', weight = 5, stack = true},
-['chips'] = {label = 'Potato Chips', description = '', weight = 5, stack = true},
-['jewels'] = {label = 'Jewels', description = '', weight = 5, stack = true},
-['mayo'] = {label = 'Mayonnaise Jar', description = '', weight = 5, stack = true},
-['milk'] = {label = 'Milk Bottle', description = '', weight = 10, stack = true},
-['mustard'] = {label = 'Mustard', description = '', weight = 5, stack = true},
-['orange_big'] = {label = 'Large Orange', description = '', weight = 5, stack = true},
-['seafood'] = {label = 'Seafood Package', description = '', weight = 10, stack = true},
-['sprunk_big'] = {label = 'Sprunk Bottle', description = '', weight = 10, stack = true},
-['sweetcorn'] = {label = 'Sweet Corn', description = '', weight = 5, stack = true},
-['tablet'] = {label = 'Tablet', description = '', weight = 5, stack = true},
-['weld_set'] = {label = 'Welding Set', description = '', weight = 15, stack = true},
-['hack_set'] = {label = 'Hacking Set', description = '', weight = 15, stack = true},
-['crowbar'] = {label = 'Crowbar', description = '', weight = 15, stack = true},
-['fingerprint_tape'] = {label = 'Fingerprint collector', description = '', weight = 15, stack = true},
-['plan'] = {label = 'Plan', description = '', weight = 15, stack = true},
-
--- Ipad
-['smartpad'] = {
-    label = 'Tablet',
-    weight = 2000,
-    stack = false,
-    consume = 0,
-    unique = true,
-    close = true,
-    description = 'En smart tablet som lar deg gjøre mye ting',
-    server = {
-        export = 'kibra-smartpad.useTablet'
-    },
-    image = 'tablet.png'
-},
-    
-['powerbank'] = {
-    label = 'Powerbank',
-    weight = 200,
-    stack = false,
-    close = true,
-    description = 'Kapasitet: 10000mAh | Output: 5V/2.1A | USB Type-C.',
-    server = {
-        export = 'kibra-smartpad.usePowerbank'
-    },
-    image = 'powerbank.png'
-},
 -- JIM-MINING --
 iron = { label = 'Jern', weight = 100, stack = true, description = "Et nyttig stykke metall du sikkert kan bruke til noe",
     client = { image = 'iron.png', }

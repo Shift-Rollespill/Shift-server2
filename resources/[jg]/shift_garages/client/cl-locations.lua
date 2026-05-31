@@ -1,4 +1,5 @@
 local GARAGE_ZONE_Z_DIST = 4.0
+local GARAGE_INTERACTION_DISTANCE = 20.0
 local inVehicle, blips, zones, peds = nil, {}, {}, {}
 local cachedGarageLocations
 local garageBlips = {}
@@ -128,7 +129,7 @@ local function createZones(garages)
       createLocation(
         garageId,
         garage.coords,
-        garage.distance,
+        GARAGE_INTERACTION_DISTANCE,
         not garage.hideMarkers and garage.markers or false,
         nil,
         function()

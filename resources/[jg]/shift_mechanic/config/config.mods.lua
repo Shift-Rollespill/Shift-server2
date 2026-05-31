@@ -11,38 +11,38 @@ Config.Mods.ItemsRequired = {
   repair = { itemName = "repair_kit", removeItem = true },
   performance = { itemName = "performance_part", removeItem = true },
   cosmetics = { itemName = "cosmetic_part", removeItem = true },
-  stance = { itemName = "stancing_kit", removeItem = true },
+  stance = { itemName = "stancing_kit", removeItem = false },
   respray = { itemName = "respray_kit", removeItem = true },
   wheels = { itemName = "vehicle_wheels", removeItem = true },
   neonLights = { itemName = "lighting_controller", removeItem = true },
   headlights = { itemName = "lighting_controller", removeItem = true },
-  -- tyreSmoke = { itemName = "tyre_smoke_kit", removeItem = true },
-  -- bulletproofTyres = { itemName = "bulletproof_tyres", removeItem = true },
+  tyreSmoke = { itemName = "tyre_smoke_kit", removeItem = true },
+  bulletproofTyres = { itemName = "bulletproof_tyres", removeItem = true },
   extras = { itemName = "extras_kit", removeItem = true }
 }
 
 Config.Mods.Performance = {
-  { modType = 11, name = "Engine", overrideOptions = {
-    { modIndex = 0, name = "EMS Upgrade, Level 1" },
-    { modIndex = 1, name = "EMS Upgrade, Level 2" },
-    { modIndex = 2, name = "EMS Upgrade, Level 3" },
-    { modIndex = 3, name = "EMS Upgrade, Level 4" }
+  { modType = 11, name = "Motor", overrideOptions = {
+    { modIndex = 0, name = "EMS-oppgradering, nivå 1" },
+    { modIndex = 1, name = "EMS-oppgradering, nivå 2" },
+    { modIndex = 2, name = "EMS-oppgradering, nivå 3" },
+    { modIndex = 3, name = "EMS-oppgradering, nivå 4" }
   } },
-  { modType = 12, name = "Brakes", overrideOptions = {
-    { modIndex = 0, name = "Street Brakes" },
-    { modIndex = 1, name = "Sport Brakes" },
-    { modIndex = 2, name = "Race Brakes" }
+  { modType = 12, name = "Bremser", overrideOptions = {
+    { modIndex = 0, name = "Gatebremser" },
+    { modIndex = 1, name = "Sportsbremser" },
+    { modIndex = 2, name = "Racingbremser" }
   } },
-  { modType = 13, name = "Transmission", overrideOptions = {
-    { modIndex = 0, name = "Street Transmission" },
-    { modIndex = 1, name = "Sports Transmission" },
-    { modIndex = 2, name = "Race Transmission" }
+  { modType = 13, name = "Girkasse", overrideOptions = {
+    { modIndex = 0, name = "Gategirkasse" },
+    { modIndex = 1, name = "Sportsgirkasse" },
+    { modIndex = 2, name = "Racinggirkasse" }
   } },
-  { modType = 15, name = "Suspension", overrideOptions = {
-    { modIndex = 0, name = "Lowered Suspension" },
-    { modIndex = 1, name = "Street Suspension" },
-    { modIndex = 2, name = "Sport Suspension" },
-    { modIndex = 3, name = "Competition Suspension" }
+  { modType = 15, name = "Fjæring", overrideOptions = {
+    { modIndex = 0, name = "Senket fjæring" },
+    { modIndex = 1, name = "Gatefjæring" },
+    { modIndex = 2, name = "Sportsfjæring" },
+    { modIndex = 3, name = "Konkurransefjæring" }
   } },
   -- { modType = 16, name = "Armour", overrideOptions = {
   --   { modIndex = 0, name = "Armor Upgrade 20%" },
@@ -51,80 +51,80 @@ Config.Mods.Performance = {
   --   { modIndex = 3, name = "Armor Upgrade 80%" },
   --   { modIndex = 4, name = "Armor Upgrade 100%" }
   -- } },
-  { modType = 18, name = "Turbocharging", toggle = true } 
+  { modType = 18, name = "Turbolading", toggle = true } 
 }
 
 Config.Mods.Cosmetics = {
-  { modType = 0, name = "Spoilers" },
-  { modType = 1, name = "Front Bumper" },
-  { modType = 2, name = "Rear Bumper" },
-  { modType = 3, name = "Side Skirt" },
-  { modType = 4, name = "Exhaust" },
+  { modType = 0, name = "Spoilere" },
+  { modType = 1, name = "Frontfanger" },
+  { modType = 2, name = "Bakfanger" },
+  { modType = 3, name = "Sideskjort" },
+  { modType = 4, name = "Eksos" },
   { modType = 5, name = "Chassis" },
   { modType = 6, name = "Grill" },
-  { modType = 7, name = "Bonnet" },
-  { modType = 8, name = "Left Wing" },
-  { modType = 9, name = "Right Wing" },
-  { modType = 10, name = "Roof" },
+  { modType = 7, name = "Panser" },
+  { modType = 8, name = "Venstre skjerm" },
+  { modType = 9, name = "Høyre skjerm" },
+  { modType = 10, name = "Tak" },
   { modType = 14, name = "Horn", ignorePriceMult = true },
   { modType = 19, name = "Subwoofer" },
-  { modType = 21, name = "Hydraulics" },
-  { modType = 25, name = "Plate Holders" },
-  { modType = 26, name = "Vanity Plate" },
-  { modType = 27, name = "Trim Design" },
-  { modType = 28, name = "Ornaments" },
-  { modType = 29, name = "Dashboard" },
-  { modType = 30, name = "Dial Design" },
-  { modType = 31, name = "Door Speaker" },
-  { modType = 32, name = "Seats" },
-  { modType = 33, name = "Steering Wheel" },
-  { modType = 34, name = "Shift Lever" },
-  { modType = 35, name = "Plaques" },
+  { modType = 21, name = "Hydraulikk" },
+  { modType = 25, name = "Skiltholdere" },
+  { modType = 26, name = "Dekorskilt" },
+  { modType = 27, name = "Interiørdetaljer" },
+  { modType = 28, name = "Pynt" },
+  { modType = 29, name = "Dashbord" },
+  { modType = 30, name = "Instrumentdesign" },
+  { modType = 31, name = "Dørspeaker" },
+  { modType = 32, name = "Seter" },
+  { modType = 33, name = "Ratt" },
+  { modType = 34, name = "Girspak" },
+  { modType = 35, name = "Plaketter" },
   { modType = 36, name = "ICE" },
-  { modType = 37, name = "Trunk" },
-  { modType = 38, name = "Hydraulics" },
-  { modType = 39, name = "Engine Block" },
-  { modType = 40, name = "Air Filter/Boost" },
-  { modType = 41, name = "Struts" },
-  { modType = 42, name = "Arch Cover" },
-  { modType = 43, name = "Aerials" },
-  { modType = 44, name = "Trim" },
+  { modType = 37, name = "Bagasjerom" },
+  { modType = 38, name = "Hydraulikk" },
+  { modType = 39, name = "Motorblokk" },
+  { modType = 40, name = "Luftfilter/boost" },
+  { modType = 41, name = "Stag" },
+  { modType = 42, name = "Hjulbuedeksel" },
+  { modType = 43, name = "Antenner" },
+  { modType = 44, name = "Dekor" },
   { modType = 45, name = "Tank" },
-  { modType = 46, name = "Door Left" },
-  { modType = 47, name = "Door Right" },
-  { modType = 48, name = "Stickers" },
-  { modType = 49, name = "Lightbar" },
+  { modType = 46, name = "Venstre dør" },
+  { modType = 47, name = "Høyre dør" },
+  { modType = 48, name = "Klistremerker" },
+  { modType = 49, name = "Lysbjelke" },
 
   -- Named cosmetics
-  { modType = "LIVERY", name = "Livery" },
-  { modType = "LIVERY_ROOF", name = "Livery Roof" },
-  { modType = "PLATE_INDEX", name = "Plate Index", ignorePriceMult = true },
-  { modType = "WINDOW_TINT", name = "Window Tint", ignorePriceMult = true }
+  { modType = "LIVERY", name = "Dekor" },
+  { modType = "LIVERY_ROOF", name = "Takdekor" },
+  { modType = "PLATE_INDEX", name = "Skilttype", ignorePriceMult = true },
+  { modType = "WINDOW_TINT", name = "Vindussoting", ignorePriceMult = true }
 }
 
 Config.Mods.PlateIndexes = {
-  { modIndex = 0, name = "Blue On White" },
-  { modIndex = 1, name = "Yellow On Black" },
-  { modIndex = 2, name = "Yellow On Blue" },
-  { modIndex = 3, name = "Blue On White" },
-  { modIndex = 4, name = "Blue On White" },
+  { modIndex = 0, name = "Blå på hvit" },
+  { modIndex = 1, name = "Gul på svart" },
+  { modIndex = 2, name = "Gul på blå" },
+  { modIndex = 3, name = "Blå på hvit" },
+  { modIndex = 4, name = "Blå på hvit" },
   { modIndex = 5, name = "North Yankton" }, 
 
   -- mp2023_02 (Chop Shop) only
-  -- { modIndex = 6, name = "eCola" },
-  -- { modIndex = 7, name = "Las Venturas" },
-  -- { modIndex = 8, name = "Liberty City" },
-  -- { modIndex = 9, name = "Los Santos Car Meet" },
-  -- { modIndex = 10, name = "Los Santos Panic" },
-  -- { modIndex = 11, name = "Los Santos Pounders" },
-  -- { modIndex = 12, name = "Sprunk" }
+  { modIndex = 6, name = "eCola" },
+  { modIndex = 7, name = "Las Venturas" },
+  { modIndex = 8, name = "Liberty City" },
+  { modIndex = 9, name = "Los Santos Car Meet" },
+  { modIndex = 10, name = "Los Santos Panic" },
+  { modIndex = 11, name = "Los Santos Pounders" },
+  { modIndex = 12, name = "Sprunk" }
 }
 
 Config.Mods.WindowTints = {
-  { modIndex = 0, name = "No Tint" },
-  { modIndex = 3, name = "Lightsmoke" },
-  { modIndex = 2, name = "Darksmoke" },
-  { modIndex = 1, name = "Pure Black" }
+  { modIndex = 0, name = "Ingen soting" },
+  { modIndex = 3, name = "Lett soting" },
+  { modIndex = 2, name = "Mørk soting" },
+  { modIndex = 1, name = "Helsvart" }
 }
 
 Config.Mods.WheelTypes = {
@@ -132,21 +132,21 @@ Config.Mods.WheelTypes = {
   { modIndex = 1, name = "Muscle" },
   { modIndex = 2, name = "Lowrider" },
   { modIndex = 3, name = "SUV" },
-  { modIndex = 4, name = "Offroad" },
+  { modIndex = 4, name = "Terreng" },
   { modIndex = 5, name = "Tuner" },
-  { modIndex = 6, name = "Bike" },
-  { modIndex = 7, name = "High End" },
+  { modIndex = 6, name = "MC" },
+  { modIndex = 7, name = "Premium" },
   { modIndex = 8, name = "Benny's Original" },
   { modIndex = 9, name = "Benny's Bespoke" },
   { modIndex = 10, name = "Open Wheel" },
-  { modIndex = 11, name = "Street" },
-  { modIndex = 12, name = "Track" },
+  { modIndex = 11, name = "Gate" },
+  { modIndex = 12, name = "Bane" },
 }
 
 Config.Mods.Horns = {
   { modIndex = -1, name = "Stock", musical = false },
   { modIndex = 0,  name = "Truck Horn", musical = false },
-  { modIndex = 1,  name = "Cop Horn", musical = false },
+  -- { modIndex = 1,  name = "Cop Horn", musical = false },
   { modIndex = 2,  name = "Clown Horn", musical = false },
   { modIndex = 3,  name = "Musical Horn 1", musical = true },
   { modIndex = 4,  name = "Musical Horn 2", musical = true },
@@ -206,12 +206,12 @@ Config.Mods.Horns = {
 }
 
 Config.Mods.Colours = {
-  { name = "Primary", paintTypeKey = "paintType1", colourKey = "color1" },
-  { name = "Secondary", paintTypeKey = "paintType2", colourKey = "color2" },
+  { name = "Primaer", paintTypeKey = "paintType1", colourKey = "color1" },
+  { name = "Sekundaer", paintTypeKey = "paintType2", colourKey = "color2" },
   { name = "Pearlescent", colourIdKey = "pearlescentColor" },
-  { name = "Dashboard", colourIdKey = "dashboardColor" },
-  { name = "Interior", colourIdKey = "interiorColor" },
-  { name = "Wheels", colourIdKey = "wheelColor" },
+  { name = "Dashbord", colourIdKey = "dashboardColor" },
+  { name = "InteriÃ¸r", colourIdKey = "interiorColor" },
+  { name = "Felger", colourIdKey = "wheelColor" },
 }
 
 -- You can rename but NOT re-order these
@@ -219,9 +219,9 @@ Config.Mods.RgbPaintFinishes = {
   "Normal",
   "Metallic",
   "Pearl",
-  "Matte",
-  "Metal",
-  "Chrome"
+  "Matt",
+  "Metall",
+  "Krom"
 }
 
 Config.Mods.GtaColours = {
@@ -482,17 +482,19 @@ Config.Mods.GtaColours = {
 }
 
 Config.Mods.XenonColours = {
-  { modIndex = 0,  name = "White",          hex = "DEDEFF" },
-  { modIndex = 1,  name = "Blue",           hex = "0215FF" },
-  { modIndex = 2,  name = "Electric Blue",  hex = "0353FF" },
-  { modIndex = 3,  name = "Mint Green",     hex = "00FF8C" },
-  { modIndex = 4,  name = "Lime Green",     hex = "5EFF01" },
-  { modIndex = 5,  name = "Yellow",         hex = "FFFF00" },
+  { modIndex = 0,  name = "Hvit",           hex = "DEDEFF" },
+  { modIndex = 1,  name = "Bla",            hex = "0215FF" },
+  { modIndex = 2,  name = "Elektrisk blå",  hex = "0353FF" },
+  { modIndex = 3,  name = "Mintgronn",      hex = "00FF8C" },
+  { modIndex = 4,  name = "Limegronn",      hex = "5EFF01" },
+  { modIndex = 5,  name = "Gul",            hex = "FFFF00" },
   { modIndex = 6,  name = "Golden Shower",  hex = "FF9600" },
-  { modIndex = 7,  name = "Orange",         hex = "FF3E00" },
-  { modIndex = 8,  name = "Red",            hex = "FF0101" },
-  { modIndex = 9,  name = "Pony Pink",      hex = "FF3264" },
-  { modIndex = 10, name = "Hot Pink",       hex = "FF05BE" },
-  { modIndex = 11, name = "Purple",         hex = "2301FF" },
-  { modIndex = 12, name = "Blacklight",     hex = "0F03FF" }
+  { modIndex = 7,  name = "Oransje",        hex = "FF3E00" },
+  { modIndex = 8,  name = "Rod",            hex = "FF0101" },
+  { modIndex = 9,  name = "Ponyrosa",       hex = "FF3264" },
+  { modIndex = 10, name = "Knallrosa",      hex = "FF05BE" },
+  { modIndex = 11, name = "Lilla",          hex = "2301FF" },
+  { modIndex = 12, name = "Svartlys",       hex = "0F03FF" }
 }
+
+

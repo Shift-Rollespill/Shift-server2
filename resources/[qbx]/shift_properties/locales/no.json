@@ -1,0 +1,51 @@
+{
+    "notify": {
+        "no_access": "Ingen tilgang.",
+        "someone_at_door": "Noen er ved døren din!",
+        "keyholder": " er lagt til som nøkkelholder.",
+        "added_as_keyholder": "Du har blitt lagt til som nøkkelholder.",
+        "removed_as_keyholder": " er fjernet som nøkkelholder."
+    },
+    "alert": {
+        "give_keys": "Gi nøkler til denne personen?",
+        "apartment_selection": "Leilighetsvalg",
+        "are_you_sure": "Er du sikker på at du vil få %s?",
+        "want_remove_keys": "Vil du fjerne nøkler fra denne personen?",
+        "want_let_person_in": "Vil du la denne personen komme inn?",
+        "property_name": "Eiendommens navn",
+        "property_name_description": "Et enkelt beskrivende navn på eiendommen",
+        "price": "Pris",
+        "price_description": "Kjøpsprisen eller prisen trukket for leie",
+        "rent_interval": "Leieintervall",
+        "rent_interval_description": "Intervallet hvor leien vil bli trukket i timer (gjør eiendommen utleiefritt i stedet for kjøp)"
+    },
+    "menu": {
+        "add_keyholder": "Legg til nøkkelholder",
+        "people_inside": "Folk inne",
+        "keyholders": "Nøkkelholdere",
+        "doorbell_ringers": "Dørklokker",
+        "manage_keys": "Administrer nøkler",
+        "doorbell": "Dørklokke",
+        "manage_property": "Administrer eiendom",
+        "enter": "Gå inn",
+        "ring_doorbell": "Ring dørklokken",
+        "properties": "Eiendommer",
+        "retrieve_properties": "Hent eide eiendommer",
+        "show_owned_properties": "Vis kun eiendommer du eier",
+        "interior_preview": "Interiørforhåndsvisning",
+        "start_decorating": "Start dekorering",
+        "decorating_categories": "Kategorier"
+    },
+    "instructButtons": {
+        "up": "Opp",
+        "down": "Ned",
+        "submit": "Send"
+    },
+    "drawtext": {
+        "stash": "[E] - Lagre",
+        "exit": "[E] - Gå ut | [G] - Administrer",
+        "clothing": "[E] - Klær | [G] - Outfits",
+        "logout": "[E] - Logg ut",
+        "view_property": "[E] - Vis eiendom"
+    }
+}

@@ -69,6 +69,8 @@ end
 ---@param garageType "personal"|"job"|"gang"|"impound"
 ---@return integer
 function Framework.Client.RegisterTarget(entity, coords, garageId, vehicleType, garageType)
+  local targetDistance = 20.0
+
   if not entity then
     entity = createPedForTarget(coords)
   end
@@ -80,14 +82,16 @@ function Framework.Client.RegisterTarget(entity, coords, garageId, vehicleType, 
         icon = "warehouse",
         onSelect = function()
           TriggerEvent("jg-advancedgarages:client:open-garage", garageId, vehicleType, false)
-        end
+        end,
+        distance = targetDistance
       },
       garageType ~= "impound" and {
         label = Config.InsertVehiclePrompt,
         icon = "warehouse",
         onSelect = function()
           TriggerEvent("jg-advancedgarages:client:store-vehicle", garageId, vehicleType, false)
-        end
+        end,
+        distance = targetDistance
       } or nil
     })
   elseif (Config.Target == "auto" and GetResourceState("qb-target") == "started") or Config.Target == "qb-target" then
@@ -108,7 +112,7 @@ function Framework.Client.RegisterTarget(entity, coords, garageId, vehicleType, 
           end
         } or nil
       },
-      distance = 10.0
+      distance = targetDistance
     })
   else
     error("You do not have a target system set up!")
@@ -444,8 +448,8 @@ end
 ---@param vehicle integer
 ---@return table|false props
 function Framework.Client.GetVehicleProperties(vehicle)
-  if GetResourceState("jg-mechanic") == "started" then
-    return exports["jg-mechanic"]:getVehicleProperties(vehicle)
+  if GetResourceState("shift_mechanic") == "started" then
+    return exports["shift_mechanic"]:getVehicleProperties(vehicle)
   else
     if Config.Framework == "QBCore" then
       return QBCore.Functions.GetVehicleProperties(vehicle)
@@ -462,8 +466,8 @@ end
 ---@param vehicle integer
 ---@param props table
 function Framework.Client.SetVehicleProperties(vehicle, props)
-  if GetResourceState("jg-mechanic") == "started" then
-    return exports["jg-mechanic"]:setVehicleProperties(vehicle, props)
+  if GetResourceState("shift_mechanic") == "started" then
+    return exports["shift_mechanic"]:setVehicleProperties(vehicle, props)
   else
     if Config.Framework == "QBCore" then
       return QBCore.Functions.SetVehicleProperties(vehicle, props)

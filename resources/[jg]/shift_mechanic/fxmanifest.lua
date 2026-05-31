@@ -5,7 +5,7 @@ game "gta5"
 lua54 "yes"
 
 description "For support or other queries: discord.gg/jgscripts"
-version 'v1.6.0'
+version 'v1.7.1'
 author "JG Scripts"
 
 dependencies {
@@ -18,7 +18,10 @@ dependencies {
 
 shared_scripts {
   "@ox_lib/init.lua",
-  "config/*.lua", 
+  "config/config.lua",
+  "config/config.mods.lua",
+  "config/config.servicing.lua",
+  "config/config.tuning.lua",
   "locales/*.lua",
   "shared/*.lua",
   "framework/main.lua"
@@ -31,6 +34,8 @@ client_scripts {
 
 server_scripts {
   "@oxmysql/lib/MySQL.lua",
+  "config/config-sv.lua",
+  "config/config.webhooks.lua",
   "framework/**/sv-*.lua",
   "server/sv-*.lua"
 }
@@ -64,7 +69,7 @@ escrow_ignore {
   "client/cl-shops-stashes.lua",
   "client/cl-handling.lua",
   "server/sv-usable-items.lua",
-  "server/sv-webhooks.lua",
   "server/sv-shops-stashes.lua"
 }
+
 dependency '/assetpacks'

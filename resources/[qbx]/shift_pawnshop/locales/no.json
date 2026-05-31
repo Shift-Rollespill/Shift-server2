@@ -1,0 +1,30 @@
+{
+    "error": {
+      "negative": "Prøver du å selge et negativt antall?",
+      "no_melt": "Du ga meg ingenting å smelte...",
+      "no_items": "Ikke nok gjenstander"
+    },
+    "success": {
+      "sold": "Du solgte %s x %s for $%s",
+      "items_received": "Du mottok %s x %s"
+    },
+    "info": {
+      "title": "Pantelåneren",
+      "subject": "Smelter gjenstander",
+      "message": "Vi er ferdige med å smelte gjenstandene dine. Du kan hente dem når som helst.",
+      "open_pawn": "Åpne Pantelåneren",
+      "sell": "Selg gjenstander",
+      "sell_pawn": "Selg gjenstander til Pantelåneren",
+      "melt": "Smelt gjenstander",
+      "melt_pawn": "Åpne Smelteverkstedet",
+      "melt_pickup": "Hent smeltede gjenstander",
+      "pawn_closed": "Pantelåneren er stengt. Kom tilbake mellom %s:00 og %s:00",
+      "sell_items": "Salgspris: $%s",
+      "back": "⬅ Gå tilbake",
+      "melt_item": "Smelt %s",
+      "max": "Maks antall: %s",
+      "submit": "Smelt",
+      "melt_wait": "Gi meg %s minutter, så er tingene dine smeltet"
+    }
+  }
+  

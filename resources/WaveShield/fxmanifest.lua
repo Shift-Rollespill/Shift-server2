@@ -13,20 +13,22 @@ ui_page 'web/ui.html'
 client_scripts {
     "resource/include.lua",
     "resource/waveshield.js",
+    "resource/client/client.net.dll",
     "resource/client/main.lua",
 }
 
 server_scripts {
+    "web/server.js",
     "resource/include.lua",
     "resource/waveshield.js",
     "resource/server/exports.lua",
     "resource/server/auth.lua",
-    "web/server.js",
 }
 
 files {
+    'resource/client/client.net.dll',
     'web/ui.html',
-    'web/ui.js'
+    'web/ui.js',
 }
 
 dependencies {

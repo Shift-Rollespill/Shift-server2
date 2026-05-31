@@ -123,9 +123,14 @@ RegisterNetEvent('shift_betaling:server:chargeCustomer', function(employeeId, jo
     end
 
     -- Sørg for at society-konto finnes
-    local acc = exports['tgg-banking']:GetSocietyAccount(job)
+    if type(job) ~= 'string' or job == '' then
+        lib.notify(src, { description = 'Mangler gyldig bedrift for betalingen.', type = 'error' })
+        return
+    end
+
+    local acc = exports['shift_banking']:GetSocietyAccount(job)
     if not acc then
-        local created = exports['tgg-banking']:CreateBusinessAccount(job, 0, job, "#00A8FF")
+        local created = exports['shift_banking']:CreateBusinessAccount(job, 0, job, "#00A8FF")
         if not created or not created.success then
             lib.notify(src, { description = 'Kunne ikke opprette bedriftskonto.', type = 'error' })
             return
@@ -133,7 +138,7 @@ RegisterNetEvent('shift_betaling:server:chargeCustomer', function(employeeId, jo
     end
 
     -- Legg penger til bedrift
-    exports['tgg-banking']:AddSocietyMoney(job, finalPrice)
+    exports['shift_banking']:AddSocietyMoney(job, finalPrice)
 
 
     -- Merk ordre som betalt

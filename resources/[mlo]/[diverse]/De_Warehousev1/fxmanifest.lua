@@ -8,8 +8,8 @@ version '0.9.7'
 this_is_a_map 'yes'
 
 files {
-    'v_int_13.ytyp',
-    'warehouse_props.ytyp'
+    'stream/**/v_int_13.ytyp',
+    'stream/**/warehouse_props.ytyp'
 }
 
 data_file 'DLC_ITYP_REQUEST' 'stream/**/v_int_13.ytyp'

@@ -1,0 +1,1 @@
+-- Paycheck withdrawal is disabled. Salaries are paid directly to bank by qbx_core.

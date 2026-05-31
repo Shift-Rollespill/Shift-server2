@@ -1,153 +1,253 @@
-// question variables
-var questionNumber = 1;
-var userAnswer = [];
-var goodAnswer = [];
-var questionUsed = [];
-var nbQuestionToAnswer = 10; // don't forget to change the progress bar max value in html
-var nbAnswerNeeded = 5; // out of nbQuestionToAnswer
-var nbPossibleQuestions = 10; // number of questions in database questions.js
-var lastClick = 0;
+var questionNumber = 0;
+var questions = [];
+var answers = [];
+var nbQuestionToAnswer = 10;
+var nbAnswerNeeded = 8;
 
-function getRandomQuestion() {
-	var random = Math.floor(Math.random() * nbPossibleQuestions);
+function resetExam() {
+    questionNumber = 0;
+    questions = [];
+    answers = [];
 
-	while (true) {
-		if (questionUsed.indexOf(random) === -1) {
-			break;
-		}
+    var indexes = tableauQuestion.map(function (_, index) {
+        return index;
+    });
 
-		random = Math.floor(Math.random() * nbPossibleQuestions);
-	}
+    while (indexes.length && questions.length < nbQuestionToAnswer) {
+        var randomIndex = Math.floor(Math.random() * indexes.length);
+        questions.push(indexes.splice(randomIndex, 1)[0]);
+    }
 
-	questionUsed.push(random);
-
-	return random;
+    nbQuestionToAnswer = questions.length;
 }
 
-// Partial Functions
-function closeMain() {
-	$(".home").css("display", "none");
-}
-function openMain() {
-	$(".home").css("display", "block");
-}
 function closeAll() {
-	$(".body").css("display", "none");
+    $(".theory-catalog").hide();
+    $(".exam").hide();
+    $(".result").hide();
 }
-function openQuestionnaire() {
-	$(".questionnaire-container").css("display", "block");
-	var randomQuestion = getRandomQuestion();
 
-	$("#questionNumero").html("Question: " + questionNumber);
-	$("#question").html(tableauQuestion[randomQuestion].question);
-	$(".answerA").html(tableauQuestion[randomQuestion].propositionA);
-	$(".answerB").html(tableauQuestion[randomQuestion].propositionB);
-	$(".answerC").html(tableauQuestion[randomQuestion].propositionC);
-	$(".answerD").html(tableauQuestion[randomQuestion].propositionD);
-	$('input[name=question]').attr('checked', false);
-
-	goodAnswer.push(tableauQuestion[randomQuestion].reponse);
-	$(".questionnaire-container .progression").val(questionNumber - 1);
-}
-function openResultGood() {
-	$(".resultGood").css("display", "block");
-}
-function openResultBad() {
-	$(".resultBad").css("display", "block");
-}
 function openContainer() {
-	$(".question-container").css("display", "block");
+    $(".question-container").css("display", "flex");
+    resetExam();
+    openQuestion();
 }
+
+function openShell() {
+    $(".question-container").css("display", "flex");
+}
+
 function closeContainer() {
-	$(".question-container").css("display", "none");
+    $(".question-container").css("display", "none");
+    closeAll();
 }
 
-// Listen for NUI Events
-window.addEventListener('message', function (event) {
-	var item = event.data;
+function renderButtons() {
+    $("#previous").prop("disabled", questionNumber === 0);
+    $("#next").text(questionNumber === nbQuestionToAnswer - 1 ? "Lever" : "Neste");
+}
 
-	// Open & Close main window
-	if (item.openQuestion == true) {
-		openContainer();
-		openMain();
-	}
+function refreshSelectedAnswer() {
+    $(".answer-row").removeClass("selected");
+    $('input[name="question"]:checked').closest(".answer-row").addClass("selected");
+}
 
-	if (item.openQuestion == false) {
-		closeContainer();
-		closeMain();
-	}
+function openQuestion() {
+    closeAll();
+    $(".exam").css("display", "flex");
 
-	// Open sub-windows / partials
-	if (item.openSection == "question") {
-		closeAll();
-		openQuestionnaire();
-	}
+    var question = tableauQuestion[questions[questionNumber]];
+    $("#questionNumero").text((questionNumber + 1) + " / " + nbQuestionToAnswer);
+    $("#question").text(question.question);
+    $(".answerA").text(question.propositionA);
+    $(".answerB").text(question.propositionB);
+    $(".answerC").text(question.propositionC);
+    $(".answerD").text(question.propositionD);
+
+    $('input[name="question"]').prop("checked", false);
+    if (answers[questionNumber]) {
+        $('input[name="question"][value="' + answers[questionNumber] + '"]').prop("checked", true);
+    }
+
+    refreshSelectedAnswer();
+    renderButtons();
+}
+
+function saveAnswer() {
+    var selected = $('input[name="question"]:checked').val();
+    if (!selected) {
+        return false;
+    }
+
+    answers[questionNumber] = selected;
+    return true;
+}
+
+function finishExam() {
+    var correct = 0;
+
+    for (var i = 0; i < nbQuestionToAnswer; i++) {
+        if (answers[i] === tableauQuestion[questions[i]].reponse) {
+            correct++;
+        }
+    }
+
+    closeAll();
+    if (correct >= nbAnswerNeeded) {
+        $(".resultGood").css("display", "flex");
+    } else {
+        $(".resultBad").css("display", "flex");
+    }
+}
+
+function getGroupText(group) {
+    var descriptions = {
+        car: "Velg teoriprøven som passer for personbil eller tilhenger.",
+        moped: "For moped. AM gir lisens etter bestått teori.",
+        motorcycle: "For lett, mellomtung og tung motorsykkel.",
+        truck: "For lett lastebil og lastebil.",
+        bus: "For minibuss og buss."
+    };
+
+    return descriptions[group.id] || "Velg teoriprøven du ønsker å ta.";
+}
+
+function getGroupImage(group) {
+    var images = {
+        car: "https://cdn.teoritentamen.no/images/6a43b9a986bbd4f037d591269d0986f5e0d8ef47_NORMAL.webp",
+        moped: "https://cdn.teoritentamen.no/images/e71db98df167f9a6434005366b29165696f525d3_NORMAL.webp",
+        motorcycle: "https://cdn.teoritentamen.no/images/62404cd5ceef91d5dbd2a46f7083cd51d65931a4_NORMAL.webp",
+        truck: "https://cdn.teoritentamen.no/images/cc9c9d3b098f05e1f012fc3cf7e26ec646856c8c_NORMAL.webp",
+        bus: "https://cdn.teoritentamen.no/images/5e79352b707c252c721777d70a490425dfc702fb_NORMAL.webp"
+    };
+
+    return images[group.id] || "";
+}
+
+function renderTheoryCatalog(catalog) {
+    closeAll();
+    openShell();
+
+    var list = $("#catalogList");
+    list.empty();
+
+    if (!catalog || catalog.length === 0) {
+        $(".empty-catalog").show();
+        $(".theory-catalog").css("display", "flex");
+        return;
+    }
+
+    $(".empty-catalog").hide();
+
+    catalog.forEach(function (group) {
+        var card = $('<section class="catalog-card"></section>');
+        var media = $('<div class="catalog-media"></div>').attr("data-type", group.image || group.id);
+        var imageUrl = getGroupImage(group);
+        var body = $('<div class="catalog-body"></div>');
+        var actions = $('<div class="catalog-actions"></div>');
+
+        if (imageUrl) {
+            media.css("background-image", 'url("' + imageUrl + '")');
+        }
+
+        body.append($("<h2></h2>").text(group.title));
+        body.append($("<p></p>").text(getGroupText(group)));
+
+        group.classes.forEach(function (item) {
+            var button = $('<button class="catalog-option" type="button"></button>');
+            button.append($("<strong></strong>").text(item.label.replace("Klasse ", "")));
+            button.append($("<span></span>").text(item.description));
+            button.append($("<em></em>").text(item.cost + " kr"));
+            button.append($('<b aria-hidden="true">›</b>'));
+            button.on("click", function () {
+                $.post("https://shift_dmv/startTheory", JSON.stringify({ class: item.class }));
+            });
+            actions.append(button);
+        });
+
+        card.append(media);
+        card.append(body);
+        card.append(actions);
+        list.append(card);
+    });
+
+    $(".theory-catalog").css("display", "flex");
+}
+
+window.addEventListener("message", function (event) {
+    var item = event.data;
+
+    if (item.closeAll === true) {
+        closeContainer();
+    }
+
+    if (item.openTheoryCatalog === true) {
+        renderTheoryCatalog(item.catalog || []);
+    }
+
+    if (item.openQuestion === true) {
+        openContainer();
+    }
+
+    if (item.openQuestion === false) {
+        closeContainer();
+    }
 });
 
-// Handle Button Presses
-$(".btnQuestion").click(function () {
-	$.post('http://shift_dmv/question', JSON.stringify({}));
+$("#previous").click(function () {
+    saveAnswer();
+    if (questionNumber > 0) {
+        questionNumber--;
+        openQuestion();
+    }
 });
+
+$("#next").click(function () {
+    if (!saveAnswer()) {
+        return;
+    }
+
+    if (questionNumber < nbQuestionToAnswer - 1) {
+        questionNumber++;
+        openQuestion();
+    } else {
+        finishExam();
+    }
+});
+
+$("#question-form").submit(function (event) {
+    event.preventDefault();
+    $("#next").click();
+});
+
+$('input[name="question"]').change(refreshSelectedAnswer);
 
 $(".btnClose").click(function () {
-	$.post('http://shift_dmv/close', JSON.stringify({}));
-	userAnswer = [];
-	goodAnswer = [];
-	questionUsed = [];
-	questionNumber = 1;
+    $.post("https://shift_dmv/close", JSON.stringify({}));
+    resetExam();
 });
 
 $(".btnKick").click(function () {
-	$.post('http://shift_dmv/kick', JSON.stringify({}));
-	userAnswer = [];
-	goodAnswer = [];
-	questionUsed = [];
-	questionNumber = 1;
+    $.post("https://shift_dmv/kick", JSON.stringify({}));
+    resetExam();
 });
 
-// Handle Form Submits
-$("#question-form").submit(function (e) {
-	e.preventDefault();
-
-	if (questionNumber != nbQuestionToAnswer) {
-		//question 1 to 9: pushing answer in array
-		closeAll();
-		userAnswer.push($('input[name="question"]:checked').val());
-		questionNumber++;
-		openQuestionnaire();
-	} else {
-		// question 10: comparing arrays and sending number of good answers
-		userAnswer.push($('input[name="question"]:checked').val());
-		var nbGoodAnswer = 0;
-		for (i = 0; i < nbQuestionToAnswer; i++) {
-			if (userAnswer[i] == goodAnswer[i]) {
-				nbGoodAnswer++;
-			}
-		}
-
-		closeAll();
-		if (nbGoodAnswer >= nbAnswerNeeded) {
-			openResultGood();
-		} else {
-			openResultBad();
-		}
-	}
-
-	return false;
+$(".btnExit").click(function () {
+    if ($(".exam").is(":visible")) {
+        $.post("https://shift_dmv/kick", JSON.stringify({}));
+        resetExam();
+    } else {
+        $.post("https://shift_dmv/exit", JSON.stringify({}));
+    }
 });
 
-// Update the text inside the <h1> tag with the ID 'drivingSchoolTitle'
-document.getElementById("drivingSchoolTitle").innerText = "STATENS VEGVESEN";
-document.getElementById("drivingSchoolTitle2").innerText = "";
-
-// Listen for ESC key press
-$(document).keydown(function(event) {
-    if (event.keyCode === 27) { // ESC key
-        $.post('http://shift_dmv/kick', JSON.stringify({}));
-        userAnswer = [];
-        goodAnswer = [];
-        questionUsed = [];
-        questionNumber = 1;
-        closeAll(); // Close all UI elements
+$(document).keydown(function (event) {
+    if (event.keyCode === 27) {
+        if ($(".exam").is(":visible")) {
+            $.post("https://shift_dmv/kick", JSON.stringify({}));
+            resetExam();
+        } else {
+            $.post("https://shift_dmv/exit", JSON.stringify({}));
+        }
     }
 });

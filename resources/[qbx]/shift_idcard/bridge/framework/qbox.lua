@@ -27,24 +27,14 @@ end
 ---@param src number Source number
 ---@param itemTable string | table Item name or table of item names
 local function CreateMetaLicense(src, itemTable)
-    local player = exports.qbx_core:GetPlayer(src)
-
     if type(itemTable) == "string" then
         itemTable = {itemTable}
     end
 
     if type(itemTable) == "table" then
         for _, v in pairs(itemTable) do
-            local metadata = {
-                cardtype = v,
-                citizenid = player.PlayerData.citizenid,
-                firstname = player.PlayerData.charinfo.firstname,
-                lastname = player.PlayerData.charinfo.lastname,
-                birthdate = player.PlayerData.charinfo.birthdate,
-                sex =  GetStringSex(player.PlayerData.charinfo.gender),
-                nationality = player.PlayerData.charinfo.nationality,
-                badge = GetBadge(src, v)
-            }
+            local metadata = exports[GetCurrentResourceName()]:BuildDocumentMetadata(src, v) or {}
+            metadata.badge = metadata.badge or GetBadge(src, v)
 
             exports.ox_inventory:AddItem(src, v, 1, metadata)
         end
@@ -59,24 +49,14 @@ exports('CreateMetaLicense', CreateMetaLicense)
 ---@param src number Source number
 ---@param itemTable string | table Item name or table of item names
 local function GetMetaLicense(src, itemTable)
-    local player = exports.qbx_core:GetPlayer(src)
-
     if type(itemTable) == "string" then
         itemTable = {itemTable}
     end
 
     if type(itemTable) == "table" then
         for _, v in pairs(itemTable) do --luacheck: ignore
-            local metadata = {
-                cardtype = v,
-                citizenid = player.PlayerData.citizenid,
-                firstname = player.PlayerData.charinfo.firstname,
-                lastname = player.PlayerData.charinfo.lastname,
-                birthdate = player.PlayerData.charinfo.birthdate,
-                sex =  GetStringSex(player.PlayerData.charinfo.gender),
-                nationality = player.PlayerData.charinfo.nationality,
-                badge = GetBadge(src,v)
-            }
+            local metadata = exports[GetCurrentResourceName()]:BuildDocumentMetadata(src, v) or {}
+            metadata.badge = metadata.badge or GetBadge(src, v)
             return metadata
         end
     else
@@ -90,6 +70,6 @@ exports('GetMetaLicense', GetMetaLicense)
 ---@param k string item name
 function CreateRegisterItem(k)
     exports.qbx_core:CreateUseableItem(k, function(source, item)
-        TriggerEvent('um-idcard:server:sendData', source, k, item.info or item.metadata)
+        TriggerEvent('um-idcard:server:sendData', source, k, item.info or item.metadata, item.slot)
     end)
 end

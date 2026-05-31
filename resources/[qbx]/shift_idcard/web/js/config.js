@@ -1,24 +1,26 @@
-// config.js
 const config = {
     idCardSettings: {
         closeKey: 'Backspace',
         autoClose: {
-            status: false, // or true
+            status: false,
             time: 3000
         }
     },
     licenses: {
         'id_card': {
-            header: 'Identity',
-            background: '#ebf7fd',            
-            backgroundImage: 'https://i.ibb.co/vxvGzg1/card.png',
-            prop: 'prop_franklin_dl'
+            header: 'ID-KORT ID-DUODASTUS',
+            background: '#d7eef0',
+            prop: ''
         },
         'driver_license': {
-            header: 'Driver License',
-            background: '#febbbb',
-            backgroundImage: 'https://r2.fivemanage.com/dVfWqCEJEihssDYYSSiAq/card.png',
-            prop: 'prop_franklin_dl',
+            header: 'FORERKORT FORARKORT',
+            background: '#efd5dc',
+            prop: ''
+        },
+        'temporary_driver_permit': {
+            header: 'Midlertidig forerbevis',
+            background: '#f3f3f3',
+            prop: ''
         },
         'weaponlicense': {
             header: 'Weapon License',

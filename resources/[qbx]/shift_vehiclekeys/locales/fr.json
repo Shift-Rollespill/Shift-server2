@@ -22,6 +22,7 @@
   "info": {
     "engine": "Allumer/Eteindre le moteur",
     "search_keys_dispatch": "[H] - Chercher les clés",
+    "search_keys": "Chercher les clés du véhicule",
     "toggle_locks": "Verrouiller/Déverrouiller le véhicule",
     "vehicle_theft": "Vol de véhicule en cours. Type: "
   },

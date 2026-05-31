@@ -22,6 +22,7 @@
   "info": {
     "engine": "Zapnout motor",
     "search_keys_dispatch": "[H] - Hledat klíče",
+    "search_keys": "Hledat klíče od vozidla",
     "toggle_locks": "Zámek od vozidla",
     "vehicle_theft": "Probíhající krádež vozidla. Typ: "
   },

@@ -1,7 +1,7 @@
 Config.dealerships = Config.dealerships or {}
 
 Config.dealerships.outlaw = { -- Dealership ID, NEEDS TO BE THE SAME AS THE JOB!!!
-    enabled = true, -- true or false to enable or disable the dealership
+    enabled = false, -- Outlaw Motor is disabled; motorcycles are sold through PDM.
     label = 'Outlaw Motor', -- Dealership label
     logo = '', -- Dealership logo that'll show on UI
     job = 'outlaw', -- Dealership job or false to not player owned dealerships, NEEDS TO BE THE SAME AS THE ID!!!

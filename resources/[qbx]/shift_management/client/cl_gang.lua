@@ -255,46 +255,45 @@ CreateThread(function()
     else
         while true do
             local wait = 2500
-            local pos = GetEntityCoords(PlayerPedId())
             local inRangeGang = false
             local nearGangmenu = false
+            local menus = PlayerGang and PlayerGang.isboss and Config.GangMenus[PlayerGang.name]
 
-            if PlayerGang then
-                wait = 0
-                for k, menus in pairs(Config.GangMenus) do
-                    for _, coords in ipairs(menus) do
-                        if k == PlayerGang.name and PlayerGang.isboss then
-                            if #(pos - coords) < 5.0 then
-                                inRangeGang = true
-                                if #(pos - coords) <= 1.5 then
-                                    nearGangmenu = true
-                                    if not shownGangMenu then
-                                        exports['qb-core']:DrawText(Lang:t('drawtextgang.label'), 'left')
-                                        shownGangMenu = true
-                                    end
-
-                                    if IsControlJustReleased(0, 38) then
-                                        exports['qb-core']:HideText()
-                                        TriggerEvent('qb-gangmenu:client:OpenMenu')
-                                    end
-                                end
-
-                                if not nearGangmenu and shownGangMenu then
-                                    CloseMenuFullGang()
-                                    shownGangMenu = false
-                                end
+            if menus then
+                local pos = GetEntityCoords(PlayerPedId())
+                for _, coords in ipairs(menus) do
+                    if #(pos - coords) < 5.0 then
+                        wait = 0
+                        inRangeGang = true
+                        if #(pos - coords) <= 1.5 then
+                            nearGangmenu = true
+                            if not shownGangMenu then
+                                exports['qb-core']:DrawText(Lang:t('drawtextgang.label'), 'left')
+                                shownGangMenu = true
                             end
+
+                            if IsControlJustReleased(0, 38) then
+                                exports['qb-core']:HideText()
+                                TriggerEvent('qb-gangmenu:client:OpenMenu')
+                            end
+                        end
+
+                        if not nearGangmenu and shownGangMenu then
+                            CloseMenuFullGang()
+                            shownGangMenu = false
                         end
                     end
                 end
 
                 if not inRangeGang then
-                    Wait(1500)
+                    wait = 1500
                     if shownGangMenu then
                         CloseMenuFullGang()
                         shownGangMenu = false
                     end
                 end
+            elseif shownGangMenu then
+                CloseMenuFullGang()
             end
             Wait(wait)
         end

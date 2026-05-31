@@ -4,19 +4,15 @@ game 'gta5'
 author 'Shift'
 
 files {
-    'metadata/**.meta',
-    'refl/**.xml',
-    'reflmetadata/**.xml',
-    'ybn/**.ybn',
-    'ydd/**.ydd',
-    'prop/**.ydr'
+    'stream/**/*.ybn',
+    'stream/**/*.ydd',
+    'stream/**/*.ydr',
+    'stream/**/*.ymap',
+    'stream/**/*.ymf',
+    'stream/**/*.ytd',
+    'stream/**/*.ytyp'
 }
 
-data_file 'DLC_ITYP_REQUEST' 'metadata/**.meta'
-data_file 'DLC_ITYP_REQUEST' 'refl/**.xml'
-data_file 'DLC_ITYP_REQUEST' 'reflmetadata/**.xml'
-
-data_file 'DLC_ITYP_REQUEST' 'ydd/**.ydd'
-data_file 'DLC_ITYP_REQUEST' 'ybn/**.ybn'
+data_file 'DLC_ITYP_REQUEST' 'stream/**/*.ytyp'
 
 lua54 'yes'

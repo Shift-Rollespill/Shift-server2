@@ -391,6 +391,7 @@ end)
 ----------------------------------------------------------------------------------------------------
 Citizen.CreateThread(function()
 	while true do
+			local wait = 250
 			
 			CleanupSounds()
 ----------------------------------------------------------------------------------------------------
@@ -401,6 +402,7 @@ Citizen.CreateThread(function()
 				----- IS DRIVER -----
 				local veh = GetVehiclePedIsUsing(playerped)	
 				if GetPedInVehicleSeat(veh, -1) == playerped then
+					wait = 0
 				
 					DisableControlAction(0, 84, true) -- INPUT_VEH_PREV_RADIO_TRACK  
 					DisableControlAction(0, 83, true) -- INPUT_VEH_NEXT_RADIO_TRACK 
@@ -666,6 +668,6 @@ Citizen.CreateThread(function()
 				end
 			end
 			
-		Citizen.Wait(0)
+		Citizen.Wait(wait)
 	end
 end)

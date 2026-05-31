@@ -1,0 +1,56 @@
+{
+  "error": {
+    "no_people_nearby": "Ingen spillere i nærheten.",
+    "no_vehicle_nearby": "Ingen kjøretøy i nærheten å velte.",
+    "no_vehicle_found": "Ingen kjøretøy funnet.",
+    "extra_deactivated": "Ekstra %s har blitt deaktivert.",
+    "extra_not_present": "Ekstra %s finnes ikke på dette kjøretøyet.",
+    "not_driver": "Du er ikke sjåføren av kjøretøyet.",
+    "vehicle_driving_fast": "Dette kjøretøyet kjører for fort.",
+    "seat_occupied": "Setet er opptatt.",
+    "race_harness_on": "Du har på deg en racingsele. Du kan ikke bytte sete.",
+    "obj_not_found": "Kunne ikke opprette det forespurte objektet.",
+    "not_near_ambulance": "Du er ikke i nærheten av en ambulanse.",
+    "far_away": "Du er for langt unna.",
+    "not_kidnapped": "Du har ikke bortført denne personen.",
+    "trunk_closed": "Bagasjerommet er lukket.",
+    "cant_enter_trunk": "Du kan ikke gå inn i dette bagasjerommet.",
+    "already_in_trunk": "Du er allerede i bagasjerommet.",
+    "someone_in_trunk": "Noen er allerede i bagasjerommet.",
+    "cancel_task": "Avbrutt"
+  },
+  "progress": {
+    "flipping_car": "Vender kjøretøyet..."
+  },
+  "success": {
+    "extra_activated": "Ekstra %s har blitt aktivert.",
+    "entered_trunk": "Du er i bagasjerommet."
+  },
+  "info": {
+    "no_variants": "Det ser ikke ut til å finnes noen varianter for dette.",
+    "wrong_ped": "Denne ped-modellen støtter ikke dette valget.",
+    "nothing_to_remove": "Du har ingenting å fjerne.",
+    "already_wearing": "Du har allerede på deg dette.",
+    "switched_seats": "Du sitter nå i %s."
+  },
+  "general": {
+    "command_description": "Åpne radialmenyen",
+    "get_out_trunk_button": "[E] Gå ut av bagasjerommet",
+    "close_trunk_button": "[G] Lukk bagasjerommet",
+    "open_trunk_button": "[G] Åpne bagasjerommet",
+    "getintrunk_command_desc": "Gå inn i bagasjerommet",
+    "putintrunk_command_desc": "Sett spilleren i bagasjerommet",
+    "gang_radial": "Gjeng",
+    "job_radial": "Jobb"
+  },
+  "options": {
+    "flip": "Velt kjøretøyet",
+    "vehicle": "Kjøretøy",
+    "emergency_button": "Nødknapp",
+    "driver_seat": "Førersete",
+    "passenger_seat": "Passasjersete",
+    "other_seats": "Annet sete",
+    "rear_left_seat": "Bak venstre sete",
+    "rear_right_seat": "Bak høyre sete"
+  }
+}

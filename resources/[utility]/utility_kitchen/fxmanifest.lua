@@ -32,7 +32,7 @@ server_scripts {
     "build/server/*.lua",
     "build/server/modules/localazy.lua",
     "configs/interactions.lua",
-
+    
     "build/server/prefabs/*.lua",
     "build/server/expansions/**.lua",
 }
@@ -46,7 +46,6 @@ shared_scripts {
 }
 
 files {
-    "imgs/**.*",
     "audiodirectory/**.*",
     "configs/expansions/*.lua",
 }
@@ -75,5 +74,6 @@ data_file 'DLC_ITYP_REQUEST' 'stream/**.ytyp'
 
 data_file 'AUDIO_WAVEPACK' 'audiodirectory'
 data_file 'AUDIO_SOUNDDATA' 'audiodirectory/kitchen_sounds.dat'
+
 
 dependency '/assetpacks'

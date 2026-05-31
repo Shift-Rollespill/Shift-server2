@@ -2,14 +2,18 @@
 function Framework.Client.ShowTextUI(text)
   if (Config.DrawText == "auto" and GetResourceState("jg-textui") == "started") or Config.DrawText == "jg-textui" then
     exports["jg-textui"]:DrawText(text)
-  elseif (Config.DrawText == "auto" and GetResourceState("ox_lib") == "started") or Config.DrawText == "ox_lib" then
-    exports["ox_lib"]:showTextUI(text, {
-      position = "left-center"
-    })
   elseif (Config.DrawText == "auto" and GetResourceState("okokTextUI") == "started") or Config.DrawText == "okokTextUI" then
     exports["okokTextUI"]:Open(text, "lightblue", "left")
   elseif (Config.DrawText == "auto" and GetResourceState("ps-ui") == "started") or Config.DrawText == "ps-ui" then
     exports["ps-ui"]:DisplayText(text, "primary")
+  elseif (Config.DrawText == "auto" and GetResourceState("lation_ui") == "started") or Config.DrawText == "lation_ui" then
+    exports["lation_ui"]:showText({
+      description = text,
+    })
+  elseif (Config.DrawText == "auto" and GetResourceState("ox_lib") == "started") or Config.DrawText == "ox_lib" then
+    exports["ox_lib"]:showTextUI(text, {
+      position = "left-center"
+    })
   elseif Config.Framework == "QBCore" then
     exports["qb-core"]:DrawText(text)
   else
@@ -20,12 +24,14 @@ end
 function Framework.Client.HideTextUI()
   if (Config.DrawText == "auto" and GetResourceState("jg-textui") == "started") or Config.DrawText == "jg-textui" then
     exports["jg-textui"]:HideText()
-  elseif (Config.DrawText == "auto" and GetResourceState("ox_lib") == "started") or Config.DrawText == "ox_lib" then
-    exports["ox_lib"]:hideTextUI()
   elseif (Config.DrawText == "auto" and GetResourceState("okokTextUI") == "started") or Config.DrawText == "okokTextUI" then
     exports["okokTextUI"]:Close()
   elseif (Config.DrawText == "auto" and GetResourceState("ps-ui") == "started") or Config.DrawText == "ps-ui" then
     exports["ps-ui"]:HideText()
+  elseif (Config.DrawText == "auto" and GetResourceState("lation_ui") == "started") or Config.DrawText == "lation_ui" then
+    exports["lation_ui"]:hideText()
+  elseif (Config.DrawText == "auto" and GetResourceState("ox_lib") == "started") or Config.DrawText == "ox_lib" then
+    exports["ox_lib"]:hideTextUI()
   elseif Config.Framework == "QBCore" then
     exports["qb-core"]:HideText()
   else
@@ -37,21 +43,29 @@ end
 ---@param type? "success" | "warning" | "error"
 ---@param time? number
 function Framework.Client.Notify(msg, type, time)
+  if msg == Locale.invoicePaid then return end
+
   type = type or "success"
   time = time or 5000
   
-  if (Config.Notifications == "auto" and GetResourceState("ox_lib") == "started") or Config.Notifications == "ox_lib" then
-    exports["ox_lib"]:notify({
-      title = "Mechanic",
-      description = msg,
-      type = type
-    })
-  elseif (Config.Notifications == "auto" and GetResourceState("okokNotify") == "started") or Config.Notifications == "okokNotify" then
-    exports["okokNotify"]:Alert("Mechanic", msg, time, type)
+  if (Config.Notifications == "auto" and GetResourceState("okokNotify") == "started") or Config.Notifications == "okokNotify" then
+    exports["okokNotify"]:Alert(Locale.mechanic, msg, time, type)
   elseif (Config.Notifications == "auto" and GetResourceState("ps-ui") == "started") or Config.Notifications == "ps-ui" then
     exports["ps-ui"]:Notify(msg, type, time)
   elseif (Config.Notifications == "auto" and GetResourceState("nox_notify") == "started") or Config.Notifications == "nox_notify" then
-    TriggerEvent("nox_notify:showClientNotify", "Mechanic", msg, type, time)
+    TriggerEvent("nox_notify:showClientNotify", Locale.mechanic, msg, type, time)
+  elseif (Config.Notifications == "auto" and GetResourceState("lation_ui") == "started") or Config.Notifications == "lation_ui" then
+    exports["lation_ui"]:notify({
+      title = Locale.mechanic,
+      message = msg,
+      type = type,
+    })
+  elseif (Config.Notifications == "auto" and GetResourceState("ox_lib") == "started") or Config.Notifications == "ox_lib" then
+    exports["ox_lib"]:notify({
+      title = Locale.mechanic,
+      description = msg,
+      type = type
+    })
   else
     if Config.Framework == "QBCore" then
       return QBCore.Functions.Notify(msg, type, time)
@@ -69,6 +83,11 @@ end)
 
 ---@param toggle boolean
 function Framework.Client.ToggleHud(toggle)
+  if GetResourceState("jg-hud") == "started" then
+    exports["jg-hud"]:toggleHud(toggle)
+    return
+  end
+
   DisplayHud(toggle)
   DisplayRadar(toggle)
 end
@@ -78,7 +97,25 @@ end
 ---@param cb function Code to run when progress bar completes successfully
 ---@param cbCancelled? function Code to run if the progress bar is cancelled
 function Framework.Client.ProgressBar(text, duration, anim, prop, cb, cbCancelled)
-  if Config.ProgressBar == "auto" or Config.ProgressBar == "ox-bar" or Config.ProgressBar == "ox-circle" then
+  if (Config.ProgressBar == "auto" and GetResourceState("lation_ui") == "started") or Config.ProgressBar == "lation_ui" then
+    if exports["lation_ui"]:progressBar({
+      label = text or "",
+      duration = duration or 5000,
+      icon = "fas fa-screwdriver-wrench",
+      useWhileDead = false,
+      canCancel = true,
+      anim = not anim and {} or {
+        dict = anim.dict,
+        clip = anim.name
+      },
+      prop = not prop and {} or {
+        model = GetHashKey(prop.model),
+        bone = prop.bone,
+        pos = prop.coords,
+        rot = prop.rotation
+      },
+    }) then cb() elseif cbCancelled then cbCancelled() end
+  elseif Config.ProgressBar == "auto" or Config.ProgressBar == "ox-bar" or Config.ProgressBar == "ox-circle" then
     if (Config.ProgressBar == "ox-bar" and lib.progressBar or lib.progressCircle)({
       duration = duration or 5000,
       label = text or "",
@@ -120,11 +157,23 @@ function Framework.Client.SkillCheck(cb, cbFailed)
     return Framework.Client.ProgressBar("", Config.ProgressBarDuration or 10000, false, false, cb, cbFailed)
   end
 
-  local attempts, maxFails = 0, Config.MaximumSkillCheckAttempts or 3
+  local success, attempts, maxFails = false, 0, Config.MaximumSkillCheckAttempts or 3
   
-  if Config.SkillCheck == "auto" or Config.SkillCheck == "ox" then
+  if Config.SkillCheck == "lation_ui" or (Config.SkillCheck == "auto" and GetResourceState("lation_ui") == "started") then
     repeat
-      success = lib.skillCheck(Config.SkillCheckDifficulty, Config.SkillCheckInputs)
+      success = exports["lation_ui"]:skillCheck("Skill Check", Config.SkillCheckDifficulty, Config.SkillCheckInputs)
+      if not success then
+        attempts += 1
+        if attempts == maxFails then return cbFailed() end
+        Framework.Client.Notify(Locale.skillCheckFailed:format(maxFails - attempts), "error")
+      end
+      Wait(success and 100 or 2000)
+    until success
+
+    return cb()
+  elseif Config.SkillCheck == "auto" or Config.SkillCheck == "ox" then
+    repeat
+      success = lib.skillCheck(Config.SkillCheckDifficulty, Config.SkillCheckInputs) --[[@as boolean]]
       if not success then
         attempts += 1
         if attempts == maxFails then return cbFailed() end
@@ -194,6 +243,12 @@ function Framework.Client.GetVehicleValue(model)
   -- Base game value (handling file)
   local vehicleValue = GetVehicleModelValue(hash)
 
+  -- Use the dealership the server economy is balanced around before framework fallbacks.
+  if GetResourceState("mt_dealerships") == "started" then
+    local price = lib.callback.await("jg-mechanic:server:dealerships-vehicle-value", false, hash, model)
+    if price then return price end
+  end
+
   if type(model) == "string" then
     if Config.Framework == "QBCore" and QBCore.Shared.Vehicles then
       local vehShared = QBCore.Shared.Vehicles[model]
@@ -212,7 +267,7 @@ function Framework.Client.GetVehicleValue(model)
 
   -- If you're using jg-dealerships, this would be the most accurate vehicle value
   if GetResourceState("jg-dealerships") == "started" then
-    local price = lib.callback.await("jg-mechanic:server:dealerships-vehicle-value", false, hash)
+    local price = lib.callback.await("jg-mechanic:server:dealerships-vehicle-value", false, hash, model)
     if price then vehicleValue = price end
   end
 

@@ -1,1 +1,0 @@
-replace this files inside \wxmaps_burgershot\stream\Assets

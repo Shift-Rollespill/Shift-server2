@@ -95,11 +95,6 @@ function Weapon.Equip(item, data, noWeaponAnim)
 end
 
 function Weapon.Disarm(currentWeapon, noAnim)
-	if GetResourceState("shift_paintball") == "started" then 
-		if exports['shift_paintball']:IsPlayerInPB() then
-			return
-		end
-	end
 	if currentWeapon?.timer then
 		currentWeapon.timer = nil
 

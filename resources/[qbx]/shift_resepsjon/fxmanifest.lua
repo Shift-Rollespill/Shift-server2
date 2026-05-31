@@ -8,11 +8,17 @@ description 'Politiresepsjon laget for shift'
 
 shared_scripts { '@ox_lib/init.lua', 'config.lua' }
 client_scripts { 'client.lua' }
-server_scripts { 'server.lua' }
+server_scripts {
+    '@oxmysql/lib/MySQL.lua',
+    'server.lua'
+}
 
 dependencies {
+    'qbx_core',
     'ox_target',
     'ox_lib',
+    'ox_inventory',
+    'oxmysql',
     'ps-dispatch'
 }
 

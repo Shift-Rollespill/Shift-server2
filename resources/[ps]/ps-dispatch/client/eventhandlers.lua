@@ -26,6 +26,59 @@ local function isPedAWitness(witnesses, ped)
     return false
 end
 
+local function pointInPolygon(px, py, points)
+    local inside = false
+    local j = #points
+    for i = 1, #points do
+        local xi, yi = points[i].x, points[i].y
+        local xj, yj = points[j].x, points[j].y
+        if ((yi > py) ~= (yj > py)) and (px < (xj - xi) * (py - yi) / (yj - yi) + xi) then
+            inside = not inside
+        end
+        j = i
+    end
+    return inside
+end
+
+local function distPointToSegment(px, py, ax, ay, bx, by)
+    local dx, dy = bx - ax, by - ay
+    local lenSq = dx * dx + dy * dy
+    if lenSq == 0 then return math.sqrt((px - ax)^2 + (py - ay)^2) end
+    local t = math.max(0, math.min(1, ((px - ax) * dx + (py - ay) * dy) / lenSq))
+    return math.sqrt((px - (ax + t * dx))^2 + (py - (ay + t * dy))^2)
+end
+
+local function distToPolygon(px, py, points)
+    local minDist = math.huge
+    local n = #points
+    for i = 1, n do
+        local j = (i % n) + 1
+        local d = distPointToSegment(px, py, points[i].x, points[i].y, points[j].x, points[j].y)
+        if d < minDist then minDist = d end
+    end
+    return minDist
+end
+
+local function getShootingChance()
+    local coords = GetEntityCoords(cache.ped)
+    local px, py = coords.x, coords.y
+    for _, zone in ipairs(Config.ShootingZones) do
+        if pointInPolygon(px, py, zone.points) then
+            return zone.chance
+        end
+    end
+    local nearestChance = Config.ShootingDefaultChance
+    local nearestDist = math.huge
+    for _, zone in ipairs(Config.ShootingZones) do
+        local d = distToPolygon(px, py, zone.points)
+        if d < nearestDist then
+            nearestDist = d
+            nearestChance = zone.chance
+        end
+    end
+    return nearestChance
+end
+
 ---@param ped number | Ped ID to check
 ---@return boolean | Returns true if the ped is holding a whitelisted gun
 local function BlacklistedWeapon(ped)
@@ -39,13 +92,11 @@ local function BlacklistedWeapon(ped)
 end
 
 AddEventHandler('CEventGunShot', function(witnesses, ped)
-    if IsPedCurrentWeaponSilenced(cache.ped) then return end
     if inNoDispatchZone then return end
     if BlacklistedWeapon(cache.ped) then return end
+    if cache.ped ~= ped then return end
 
     WaitTimer('Shooting', function()
-        if cache.ped ~= ped then return end
-
         if PlayerData.job.type == 'leo' then
             if not Config.Debug then
                 return
@@ -59,6 +110,12 @@ AddEventHandler('CEventGunShot', function(witnesses, ped)
 
         if witnesses and not isPedAWitness(witnesses, ped) then return end
 
+        local chance = IsPedCurrentWeaponSilenced(cache.ped)
+            and Config.ShootingSilencedChance
+            or getShootingChance()
+
+        if math.random() > chance then return end
+
         if cache.vehicle then
             exports['ps-dispatch']:VehicleShooting()
         else
@@ -68,8 +125,8 @@ AddEventHandler('CEventGunShot', function(witnesses, ped)
 end)
 
 AddEventHandler('CEventShockingSeenMeleeAction', function(witnesses, ped)
+    if cache.ped ~= ped then return end
     WaitTimer('Melee', function()
-        if cache.ped ~= ped then return end
         if witnesses and not isPedAWitness(witnesses, ped) then return end
         if not IsPedInMeleeCombat(ped) then return end
 
@@ -78,16 +135,16 @@ AddEventHandler('CEventShockingSeenMeleeAction', function(witnesses, ped)
 end)
 
 AddEventHandler('CEventPedJackingMyVehicle', function(_, ped)
+    if cache.ped ~= ped then return end
     WaitTimer('Autotheft', function()
-        if cache.ped ~= ped then return end
         local vehicle = GetVehiclePedIsUsing(ped, true)
         exports['ps-dispatch']:CarJacking(vehicle)
     end)
 end)
 
 AddEventHandler('CEventShockingCarAlarm', function(_, ped)
+    if cache.ped ~= ped then return end
     WaitTimer('Autotheft', function()
-        if cache.ped ~= ped then return end
         local vehicle = GetVehiclePedIsUsing(ped, true)
         exports['ps-dispatch']:VehicleTheft(vehicle)
     end)
@@ -104,10 +161,9 @@ AddEventHandler('gameEventTriggered', function(name, args)
     if name ~= 'CEventNetworkEntityDamage' then return end
     local victim = args[1]
     local isDead = args[6] == 1
+    if not victim or victim ~= cache.ped then return end
+    if not isDead then return end
     WaitTimer('PlayerDowned', function()
-        if not victim or victim ~= cache.ped then return end
-        if not isDead then return end
-
         if PlayerData.job.type == 'leo' then
             exports['ps-dispatch']:OfficerDown()
         elseif PlayerData.job.type == 'ems' then

@@ -1026,7 +1026,7 @@ local function GetClosestPlayer()
 end
 
 RegisterNetEvent('police:client:CheckStatus', function() --- this is so qb-radial menu works the same way as the target function   
-    Config.Functions.Progressbar("investigating", "Investigating person...", 5000, false, true, {
+    Config.Functions.Progressbar("investigating", "Undersøker person...", 5000, false, true, {
         disableMovement = false,
         disableCarMovement = false,
         disableMouse = false,
@@ -1053,7 +1053,7 @@ RegisterNetEvent('police:client:CheckStatus', function() --- this is so qb-radia
                         Config.Functions.Chat({
                             color = { 255, 0, 0},
                             multiline = false,
-                            args = {("You notice nothing unusual about "), playerId}
+                            args = {("Du merker ikke noe uvanlig ved "), playerId}
                         })
                     else
                         Config.Functions.Chat({
@@ -1077,7 +1077,7 @@ RegisterNetEvent('evidence:client:investigate', function(data)
 
     if Config.Debug.PrintTestC.enabled then print(("Investigate event triggered for %s: %s"):format(target, json.encode(data))) end
 
-    Config.Functions.Progressbar("investigating", "Investigating person...", 5000, false, true, {
+    Config.Functions.Progressbar("investigating", "Undersøker person...", 5000, false, true, {
         disableMovement = false,
         disableCarMovement = false,
         disableMouse = false,
@@ -1113,7 +1113,7 @@ RegisterNetEvent('evidence:client:investigateresult', function(data)
             Config.Functions.Chat({
                 color = { 255, 0, 0},
                 multiline = false,
-                args = {("You notice nothing unusual about "), playerId}
+                args = {("Du merker ikke noe uvanlig ved "), playerId}
             })
         else
             Config.Functions.Chat({
@@ -1226,11 +1226,11 @@ RegisterNetEvent('evidence:client:breathalyze', function(data)
 
     if data.target and data.netid then data.entity = NetworkGetEntityFromNetworkId(data.netid) end
 
-    TriggerServerEvent('evidence:server:notifytarget', target, 'Someone is attempting to breathalyze you.')
+    TriggerServerEvent('evidence:server:notifytarget', target, 'Noen forsøker å ta promilletest av deg.')
 
     if Config.Debug.PrintTestC.enabled then print(("Breathalyzer event triggered for %s: %s"):format(target, json.encode(data))) end
 
-    Config.Functions.Progressbar("breathalyzing", "Using Breathalyzer...", 5000, false, true, {
+    Config.Functions.Progressbar("breathalyzing", "Bruker alkometer...", 5000, false, true, {
         disableMovement = true,
         disableCarMovement = false,
         disableMouse = false,
@@ -1259,14 +1259,14 @@ RegisterNetEvent('evidence:client:BACresult', function(data)
             Config.Functions.Chat({
                 color = { 255, 0, 0},
                 multiline = false,
-                args = {"Breathalyzer Result:", ("%s has blew %s"):format(playerId, result)}
+                args = {"Promilleresultat:", ("%s blåste %s"):format(playerId, result)}
             })
 
             local info = {
                 result = result,
                 street = GetStreet(),
                 type = 'bac',
-                label = 'Breathalyzer Printout',
+                label = 'Promilletestutskrift',
             }
 
             TriggerServerEvent('evidence:server:AddBACToInventory', info)
@@ -1274,7 +1274,7 @@ RegisterNetEvent('evidence:client:BACresult', function(data)
             Config.Functions.Chat({
                 color = { 255, 0, 0},
                 multiline = false,
-                args = {"Breathalyzer Result:", ("%s blew 0.0"):format(playerId)}
+                args = {"Promilleresultat:", ("%s blåste 0.0"):format(playerId)}
             })
         end
         
@@ -1286,11 +1286,11 @@ RegisterNetEvent('evidence:client:drugtest', function(data)
 
     if data.target and data.netid then data.entity = NetworkGetEntityFromNetworkId(data.netid) end
 
-    TriggerServerEvent('evidence:server:notifytarget', target, 'Someone is attempting to drug test you.')
+    TriggerServerEvent('evidence:server:notifytarget', target, 'Noen forsøker å ta narkotikatest av deg.')
 
     if Config.Debug.PrintTestC.enabled then print(("Drug test event triggered for %s: %s"):format(target, json.encode(data))) end
 
-    Config.Functions.Progressbar("drugtesting", "Administring Multipanel Oral Drug Test...", 5000, false, true, {
+    Config.Functions.Progressbar("drugtesting", "Tar narkotikatest...", 5000, false, true, {
         disableMovement = true,
         disableCarMovement = false,
         disableMouse = false,
@@ -1358,7 +1358,7 @@ RegisterNetEvent('evidence:client:DrugTestResult', function(data)
             description = description,
             street = GetStreet(),
             type = 'drugtest',
-            label = 'Multipanel Oral Drug Test',
+            label = 'Narkotikatest',
             player = playerId,
             drugs = result,
         }
@@ -1379,11 +1379,11 @@ RegisterNetEvent('evidence:client:fingerprint', function(data)
         return 
     end
 
-    TriggerServerEvent('evidence:server:notifytarget', target, 'Someone is attempting to fingerprint you.')
+    TriggerServerEvent('evidence:server:notifytarget', target, 'Noen forsøker å ta fingeravtrykk av deg.')
 
     if Config.Debug.PrintTestC.enabled then print(("Fingerprint event triggered for %s: %s"):format(target, json.encode(data))) end
 
-    Config.Functions.Progressbar("fingerprinting", "Taking Fingerprint...", 5000, false, true, {
+    Config.Functions.Progressbar("fingerprinting", "Tar fingeravtrykk...", 5000, false, true, {
         disableMovement = true,
         disableCarMovement = false,
         disableMouse = false,
@@ -1418,7 +1418,7 @@ end)
 RegisterNetEvent('evidence:client:inspectvehicle', function(data)
     if Config.Debug.PrintTestC.enabled then print(("Inspect vehicle event triggered for %s: %s"):format(Config.Functions.GetPlate(data.entity), json.encode(data))) end
 
-    Config.Functions.Progressbar("inspecting", "Inspecting vehicle...", 5000, false, true, {
+    Config.Functions.Progressbar("inspecting", "Undersøker kjøretøy...", 5000, false, true, {
         disableMovement = false,
         disableCarMovement = false,
         disableMouse = false,
@@ -1531,7 +1531,7 @@ RegisterNetEvent('evidence:client:GSRtest', function(data)
 
     if data.target and data.netid then data.entity = NetworkGetEntityFromNetworkId(data.netid) end
 
-    TriggerServerEvent('evidence:server:notifytarget', target, 'Someone is attempting to GSR test you.')
+    TriggerServerEvent('evidence:server:notifytarget', target, 'Noen forsøker å ta GSR-test av deg.')
 
 
     if Config.Debug.PrintTestC.enabled then print(("GSR test event triggered for %s: %s"):format(target, json.encode(data))) end
@@ -1591,7 +1591,7 @@ RegisterNetEvent('evidence:client:DNAswab', function(data)
 
     if data.target and data.netid then data.entity = NetworkGetEntityFromNetworkId(data.netid) end
 
-    TriggerServerEvent('evidence:server:notifytarget', target, 'Someone is attempting to DNA swab you.')
+    TriggerServerEvent('evidence:server:notifytarget', target, 'Noen forsøker å ta DNA-prøve av deg.')
 
     if Config.Debug.PrintTestC.enabled then print(("DNA Swab event triggered for %s: %s"):format(target, json.encode(data))) end
 
@@ -1620,9 +1620,9 @@ RegisterNetEvent('evidence:client:frisk', function(data)
 
     if Config.Debug.PrintTestC.enabled then print(("Frisk event triggered on %s: %s"):format(target, json.encode(data))) end
 
-    TriggerServerEvent('evidence:server:notifytarget', target, 'Someone is attempting to frisk you.')
+    TriggerServerEvent('evidence:server:notifytarget', target, 'Noen forsøker å visitere deg.')
 
-    Config.Functions.Progressbar("frisk", "Preforming Terry Frisk...", 5000, false, true, {
+    Config.Functions.Progressbar("frisk", "Visiterer person...", 5000, false, true, {
         disableMovement = true,
         disableCarMovement = false,
         disableMouse = false,
@@ -2510,7 +2510,7 @@ RegisterNetEvent('evidence:client:collectlatent', function(data)
         return 
     end    
 
-    Config.Functions.Progressbar("collectlatent", "Collecting latent evidence..", 3000, false, true, {
+    Config.Functions.Progressbar("collectlatent", "Samler latente bevis...", 3000, false, true, {
         disableMovement = true,
         disableCarMovement = false,
         disableMouse = false,
@@ -3015,7 +3015,7 @@ if Config.Debug.DebugCommand then -- debug commands for testing target options w
     end)
 
     RegisterCommand('selfbreathalyze', function()
-        if not Config.Breathalyzer then Config.Functions.Notify('The breathalyzer is not enabled in your config!', 'error') end
+        if not Config.Breathalyzer then Config.Functions.Notify('Alkometer er ikke aktivert i configen!', 'error') end
 
         local data = {entity = PlayerPedId()}
         TriggerEvent('evidence:client:breathalyze', data)
@@ -3135,7 +3135,7 @@ CreateThread(function()
                 type = "client", 
                 event = 'evidence:client:GSRtest',
                 icon = 'fas fa-gun',
-                label = 'Perform Field GSR Test',
+                label = 'Utfør GSR-test',
                 entity = entity,
                 canInteract = function(entity, distance)
                     local auth = table.clone(Config.AuthorizedJobs)
@@ -3152,26 +3152,9 @@ CreateThread(function()
             },
             { 
                 type = "client", 
-                event = 'evidence:client:frisk',
-                icon = 'fas fa-gun',
-                label = 'Undersøk Person',
-                entity = entity,
-                canInteract = function(entity, distance)
-                    local auth = table.clone(Config.AuthorizedJobs)
-                    local checkdead = Config.Functions.CheckDead
-
-                    if Config.Target.Ox and distance and distance > 3.0 then return false end
-                    if not auth.Frisk.Check() then return false end
-                    if checkdead() then return false end
-                    if GetEntitySpeed(entity) > 0.5 then return false end 
-                    return true
-                 end,
-            },
-            { 
-                type = "client", 
                 event = 'evidence:client:DNAswab',
                 icon = 'fas fa-dna',
-                label = 'Collect DNA',
+                label = 'Ta DNA-prøve',
                 entity = entity,
                 canInteract = function(entity, distance)
                     local auth = table.clone(Config.AuthorizedJobs)
@@ -3188,28 +3171,9 @@ CreateThread(function()
             },
             { 
                 type = "client", 
-                event = 'evidence:client:investigate',
-                icon = 'fas fa-magnifying-glass',
-                label = 'Undersøk Person',
-                entity = entity,
-                canInteract = function(entity, distance)
-                    local auth = table.clone(Config.AuthorizedJobs)
-                    local checkdead = Config.Functions.CheckDead
-
-                    if not auth.FirstResponder.Check() then return false end
-
-                    if Config.Target.Ox and distance and distance > 3.0 then return false end
-                    if checkdead() then return false end
-                    if GetEntitySpeed(entity) > 0.5 then return false end 
-
-                    return true
-                end,
-            },
-            { 
-                type = "client", 
                 event = 'evidence:client:breathalyze',
                 icon = 'fas fa-dna',
-                label = 'Breathalyze Person',
+                label = 'Ta promilletest',
                 entity = entity,
                 canInteract = function(entity, distance)
                     local auth = table.clone(Config.AuthorizedJobs)
@@ -3228,7 +3192,7 @@ CreateThread(function()
                 type = "client", 
                 event = 'evidence:client:drugtest',
                 icon = 'fas fa-cannabis',
-                label = 'Drug Test Person',
+                label = 'Ta narkotikatest',
                 entity = entity,
                 canInteract = function(entity, distance)
                     local auth = table.clone(Config.AuthorizedJobs)
@@ -3247,7 +3211,7 @@ CreateThread(function()
                 type = "client", 
                 event = 'evidence:client:fingerprint',
                 icon = 'fas fa-fingerprint',
-                label = 'Fingerprint Person',
+                label = 'Ta fingeravtrykk',
                 entity = entity,
                 canInteract = function(entity, distance)
                     local auth = table.clone(Config.AuthorizedJobs)
@@ -3272,7 +3236,7 @@ CreateThread(function()
                 type = "client",
                 event = 'evidence:client:checkcarevidence',
                 icon = "fas fa-gun",
-                label = "Conduct Evidence Sweep",
+                label = "Gjennomfør bevissøk",
 			    entity = entity,
                 canInteract = function(entity, distance, data)
                     local auth = table.clone(Config.AuthorizedJobs)
@@ -3291,27 +3255,9 @@ CreateThread(function()
             },
             { 
                 type = "client",
-                event = 'evidence:client:inspectvehicle',
-                icon = "fas fa-car-side",
-                label = "Inspect Vehicle",
-			    entity = entity,
-                canInteract = function(entity, distance, data)
-                    local auth = table.clone(Config.AuthorizedJobs)
-                    local checkdead = Config.Functions.CheckDead
-
-                    if Config.Target.Ox and distance and distance > 3.0 then return false end
-                    if not auth.FirstResponder.Check() then return false end
-                    if checkdead() then return false end
-                    if GetEntitySpeed(entity) > 0.5 then return false end 
-
-                    return true
-                end,
-            },
-            { 
-                type = "client",
                 event = 'evidence:client:accesstool',
                 icon = "fas fa-key",
-                label = "Use Access Tool",
+                label = "Bruk tilgangsverktøy",
 			    entity = entity,
                 canInteract = function(entity, distance)
                     local vehlocks = GetVehicleDoorLockStatus(entity)
@@ -3324,30 +3270,6 @@ CreateThread(function()
                     if Config.Target.Ox and distance and distance > 3.0 then return false end
                     if vehlocks == 1 or vehlocks == 0 then return false end
                     if IsThisModelABicycle(GetEntityModel(entity)) then return false end
-                    if GetEntitySpeed(entity) > 0.5 then return false end 
-
-                    return true
-                end,
-            },
-            { 
-
-                icon = 'fas fa-fingerprint',
-                label = "Leave Fingerprint",
-			    entity = entity,
-                action = function(entity)
-                    TriggerServerEvent('evidence:server:CreateCarFingerprint', Config.Functions.GetPlate(entity), "Vehicle Exterior", 'exterior')
-
-                    Config.Functions.Notify(Config.Notification.LeftFingerprint)
-                end,
-                canInteract = function(entity, distance)
-                    local vehlocks = GetVehicleDoorLockStatus(entity)
-                    local auth = table.clone(Config.AuthorizedJobs)
-                    local checkdead = Config.Functions.CheckDead
-
-                    if Config.Target.Ox and distance and distance > 3.0 then return false end
-                    if not auth.LEO.Check() then return false end
-                    if IsPedInAnyVehicle(ped, true) then return false end
-                    if checkdead() then return false end
                     if GetEntitySpeed(entity) > 0.5 then return false end 
 
                     return true
@@ -3678,10 +3600,11 @@ end)
 
 CreateThread(function() -- optimized flashlight thread, enables police to use flashlight to reveal and pickup evidence
     while true do
-        Wait(0)
+        local wait = 1000
         if LocalPlayer.state.isLoggedIn then
             if ActiveFR then
                 if usingflashlight then
+                    wait = 0
                     pos = GetEntityCoords(ped)
                     if next(AreaEvidence) then
                         local CurEv = nil
@@ -3733,12 +3656,11 @@ CreateThread(function() -- optimized flashlight thread, enables police to use fl
                             end
                         end  
                     end
-                else
-                    Wait(1000) -- checks once per second if ped is aiming flashlight 
                 end
             else
-                Wait(5000) -- checks every five seconds if ped has police job
+                wait = 5000 -- checks every five seconds if ped has police job
             end
         end
+        Wait(wait)
     end
 end)

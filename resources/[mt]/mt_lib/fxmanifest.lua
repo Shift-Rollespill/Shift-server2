@@ -14,14 +14,9 @@ client_scripts {
     'modules/**/client.lua'
 }
 
-server_scripts {
-    'modules/**/server.lua'
-}
-
 ui_page 'web/build/index.html'
 
 files {
 	'web/build/index.html',
 	'web/build/**/*',
-    'web/assets/**/*',
 }

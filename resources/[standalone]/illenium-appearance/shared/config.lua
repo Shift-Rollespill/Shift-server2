@@ -40,6 +40,7 @@ Config.EnableJobOutfitsCommand = false -- Enables /joboutfits and /gangoutfits c
 
 Config.ShowNearestShopOnly = true
 Config.HideRadar = true -- Hides the minimap while the appearance menu is open
+Config.NearestShopBlipDistance = 20.0
 Config.NearestShopBlipUpdateDelay = 10000
 
 Config.InvincibleDuringCustomization = true

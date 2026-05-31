@@ -49,5 +49,5 @@ INSERT INTO `items` (`name`, `label`, `weight`) VALUES
 	-- Mechanic Tablet
 	('mechanic_tablet', 'Mechanic Tablet', 1),
 	-- Gearbox items
-	('manual_gearbox', 'Manual Gearbox', 1),
+	('manual_gearbox', 'Manual Gearbox', 1)
 ;

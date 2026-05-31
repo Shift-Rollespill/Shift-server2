@@ -1,91 +1,353 @@
 local QBCore = exports['qb-core']:GetCoreObject()
 
----------------------------------
---  BETALING / TEORI
----------------------------------
+local ActiveTheoryTests = {}
+local ActiveDriveTests = {}
 
-lib.callback.register('gg-drivingschool:payment', function(source)
-    local Player = QBCore.Functions.GetPlayer(source)
-    if not Player then return end
+local function getClass(class)
+    class = tostring(class or ''):lower()
+    return class, Config.LicenseClasses[class]
+end
 
-    if Player.Functions.RemoveMoney('cash', Config.TestCost) then
-        TriggerClientEvent('gg-drivingschool:paymentSuccess', source)
-    else
-        TriggerClientEvent('QBCore:Notify', source, "Ikke nok penger", "error")
+local function getLicences(Player)
+    local metadata = Player.PlayerData.metadata or {}
+    metadata.licences = metadata.licences or {}
+    return metadata.licences
+end
+
+local function getTheory(Player)
+    local metadata = Player.PlayerData.metadata or {}
+    metadata.dmv_theory = metadata.dmv_theory or {}
+    return metadata.dmv_theory
+end
+
+local function getLicenseStatus(Player)
+    local licences = getLicences(Player)
+    local status = {}
+
+    for key, value in pairs(licences) do
+        status[key] = value
     end
-end)
+
+    for class, classConfig in pairs(Config.LicenseClasses) do
+        if classConfig.theory then
+            status[classConfig.theory] = licences[classConfig.theory] == true
+        end
+    end
+
+    return status
+end
+
+local function normalizeTheory(Player)
+    local licences = getLicences(Player)
+    local theory = getTheory(Player)
+    local changed = false
+
+    for _, obsoleteLicense in ipairs({ 'ce', 'teori_ce' }) do
+        if licences[obsoleteLicense] ~= nil then
+            licences[obsoleteLicense] = nil
+            changed = true
+        end
+    end
+
+    if theory.ce ~= nil then
+        theory.ce = nil
+        changed = true
+    end
+
+    for class, classConfig in pairs(Config.LicenseClasses) do
+        if classConfig.theory and licences[classConfig.theory] then
+            if not theory[class] or not licences[classConfig.theory] or not licences.teori then
+                changed = true
+            end
+
+            theory[class] = true
+            licences[classConfig.theory] = true
+            licences.teori = true
+        end
+    end
+
+    if changed then
+        Player.Functions.SetMetaData('licences', licences)
+        Player.Functions.SetMetaData('dmv_theory', theory)
+    end
+end
+
+local function setLicense(Player, key, value)
+    local licences = getLicences(Player)
+    licences[key] = value
+    Player.Functions.SetMetaData('licences', licences)
+end
+
+local function removeAllItems(source, itemName)
+    local inventory = exports.ox_inventory:Search(source, 'slots', itemName) or {}
+    local removed = false
+
+    for _, item in pairs(inventory) do
+        exports.ox_inventory:RemoveItem(source, itemName, item.count or 1, item.metadata, item.slot)
+        removed = true
+    end
+
+    return removed
+end
+
+local function getLicenseTypeString(licences)
+    local typeList = {}
+
+    for _, class in ipairs(Config.LicenseOrder or {}) do
+        local classConfig = Config.LicenseClasses[class]
+        if classConfig and licences[classConfig.license] then
+            typeList[#typeList + 1] = classConfig.license:upper()
+        end
+    end
+
+    return table.concat(typeList, ' ')
+end
+
+local function createDriverLicenseItem(source, Player, typeStr)
+    local data = {
+        firstname = Player.PlayerData.charinfo.firstname,
+        lastname = Player.PlayerData.charinfo.lastname,
+        birthdate = Player.PlayerData.charinfo.birthdate,
+        type = typeStr,
+        classes = typeStr
+    }
+
+    removeAllItems(source, 'driver_license')
+
+    if GetResourceState('shift_idcard') == 'started' then
+        exports.shift_idcard:CreateNorwegianDocument(source, 'driver_license', data)
+    else
+        exports.ox_inventory:AddItem(source, 'driver_license', 1, data)
+    end
+end
+
+local function finishTemporaryPermit(source, Player)
+    local licences = getLicences(Player)
+    local removedItem = removeAllItems(source, 'temporary_driver_permit')
+    local hadPermit = licences.temporary_driver_permit == true or removedItem
+
+    if licences.temporary_driver_permit ~= nil or licences.temporary_driver_permit_expires ~= nil then
+        licences.temporary_driver_permit = nil
+        licences.temporary_driver_permit_expires = nil
+        Player.Functions.SetMetaData('licences', licences)
+    end
+
+    if GetResourceState('shift_idcard') == 'started' then
+        exports.shift_idcard:RemoveTemporaryPermit(source)
+    end
+
+    if hadPermit then
+        TriggerClientEvent('QBCore:Notify', source, 'Du leverte inn det midlertidige forerbeviset til Statens vegvesen.', 'success', 6500)
+    end
+end
+
+local function canPay(Player, cost)
+    cost = tonumber(cost) or 0
+    return cost <= 0 or Player.PlayerData.money.cash >= cost
+end
+
+local function takePayment(Player, cost)
+    cost = tonumber(cost) or 0
+    if cost <= 0 then return true end
+    return Player.Functions.RemoveMoney('cash', cost)
+end
+
+local function takeFine(Player, amount, reason)
+    amount = math.floor(tonumber(amount) or 0)
+    if amount <= 0 then return true end
+
+    if Player.PlayerData.money.cash >= amount then
+        return Player.Functions.RemoveMoney('cash', amount, reason or 'dmv-fine')
+    end
+
+    return Player.Functions.RemoveMoney('bank', amount, reason or 'dmv-fine')
+end
 
 lib.callback.register('drivingschool:canAfford', function(source, cost)
     local Player = QBCore.Functions.GetPlayer(source)
-    return Player and Player.PlayerData.money.cash >= cost
+    return Player and canPay(Player, cost)
 end)
 
-lib.callback.register('drivingschool:setTeoriPassed', function(source)
+lib.callback.register('drivingschool:payDrivePenalties', function(source, penalties)
     local Player = QBCore.Functions.GetPlayer(source)
-    if not Player then return false end
+    if not Player or not ActiveDriveTests[source] then return false end
 
-    local meta = Player.PlayerData.metadata
-    meta.licences = meta.licences or {}
+    penalties = type(penalties) == 'table' and penalties or {}
+    local crashes = math.max(0, math.min(tonumber(penalties.crashes) or 0, 50))
+    local crashFine = crashes * (Config.CrashFinePerCrash or 0)
+    local wrongVehicleFine = penalties.wrongVehicle and (Config.WrongVehicleFine or 0) or 0
+    local total = crashFine + wrongVehicleFine
 
-    -- ✅ Gi teori og B-lisens samtidig
-    local newLicenseGiven = false
-    if not meta.licences.teori then
-        meta.licences.teori = true
-        newLicenseGiven = true
+    if total <= 0 then return true end
+
+    takeFine(Player, total, 'dmv-drive-penalty')
+
+    if crashFine > 0 then
+        TriggerClientEvent('QBCore:Notify', source, ('Skadegebyr for %s krasj: %s kr.'):format(crashes, crashFine), 'error', 6500)
     end
 
-    if not meta.licences.b then
-        meta.licences.b = true
-        newLicenseGiven = true
-    end
-
-    Player.Functions.SetMetaData('licences', meta.licences)
-
-    if newLicenseGiven then
-        TriggerClientEvent('QBCore:Notify', source, 'Teori og klasse B bestått!', 'success')
+    if wrongVehicleFine > 0 then
+        TriggerClientEvent('QBCore:Notify', source, ('Bot for a ikke levere tilbake samme oppkjoringsbil: %s kr.'):format(wrongVehicleFine), 'error', 6500)
     end
 
     return true
 end)
 
-
-RegisterNetEvent('gg-drivingschool:setTheoryPassed', function()
-    local src = source
-    local Player = QBCore.Functions.GetPlayer(src)
-    if Player then
-        local meta = Player.PlayerData.metadata
-        meta.licences = meta.licences or {}
-        meta.licences.teori = true
-        Player.Functions.SetMetaData('licences', meta.licences)
-        TriggerClientEvent('QBCore:Notify', src, 'Du har bestått teoriprøven!', 'success')
-    end
+lib.callback.register('drivingschool:test:checkLicenses', function(source)
+    local Player = QBCore.Functions.GetPlayer(source)
+    if Player then normalizeTheory(Player) end
+    return Player and getLicenseStatus(Player) or {}
 end)
 
----------------------------------
---  HENT / OPPDATER FØRERKORT
----------------------------------
+lib.callback.register('drivingschool:payTheoryTest', function(source, class)
+    local Player = QBCore.Functions.GetPlayer(source)
+    local className, classConfig = getClass(class)
+    if not Player or not classConfig then return false end
+    normalizeTheory(Player)
+
+    local licences = getLicences(Player)
+    if classConfig.requiresLicense and not licences[classConfig.requiresLicense] then
+        TriggerClientEvent('QBCore:Notify', source, 'Du mangler forerkortklassen som kreves for denne utvidelsen.', 'error')
+        return false
+    end
+
+    if classConfig.requiresTheory == false then
+        TriggerClientEvent('QBCore:Notify', source, 'Denne klassen krever ikke egen teori.', 'error')
+        return false
+    end
+
+    if classConfig.theory and licences[classConfig.theory] then
+        TriggerClientEvent('QBCore:Notify', source, 'Du har allerede bestatt teori for denne klassen.', 'error')
+        return false
+    end
+
+    if not takePayment(Player, classConfig.theoryCost) then
+        TriggerClientEvent('QBCore:Notify', source, 'Ikke nok penger', 'error')
+        return false
+    end
+
+    ActiveTheoryTests[source] = className
+    return true
+end)
+
+lib.callback.register('drivingschool:setTeoriPassed', function(source, class)
+    local Player = QBCore.Functions.GetPlayer(source)
+    local className, classConfig = getClass(class)
+    if not Player or not classConfig then return false end
+    normalizeTheory(Player)
+
+    if ActiveTheoryTests[source] ~= className then
+        return false
+    end
+
+    ActiveTheoryTests[source] = nil
+
+    local licences = getLicences(Player)
+    local theory = getTheory(Player)
+    licences.teori = true
+    licences[classConfig.theory] = true
+    theory[className] = true
+    if classConfig.requiresDriveTest == false then
+        licences[classConfig.license] = true
+    end
+    Player.Functions.SetMetaData('licences', licences)
+    Player.Functions.SetMetaData('dmv_theory', theory)
+
+    if classConfig.requiresDriveTest == false then
+        local typeStr = getLicenseTypeString(licences)
+        createDriverLicenseItem(source, Player, typeStr)
+        finishTemporaryPermit(source, Player)
+        TriggerClientEvent('QBCore:Notify', source, 'Forerkortet ditt er utstedt.', 'success')
+    end
+
+    local message = classConfig.requiresDriveTest == false
+        and ('Teori bestatt for %s. Lisensen er utstedt.'):format(classConfig.label)
+        or ('Teori bestatt for %s. Velg oppkjoring nar du er klar.'):format(classConfig.label)
+
+    TriggerClientEvent('QBCore:Notify', source, message, 'success')
+    return true
+end)
+
+lib.callback.register('drivingschool:payDriveTest', function(source, class)
+    local Player = QBCore.Functions.GetPlayer(source)
+    local className, classConfig = getClass(class)
+    if not Player or not classConfig then return false end
+    normalizeTheory(Player)
+
+    local licences = getLicences(Player)
+    if licences[classConfig.license] then
+        TriggerClientEvent('QBCore:Notify', source, 'Du har allerede denne klassen.', 'error')
+        return false
+    end
+
+    if classConfig.requiresLicense and not licences[classConfig.requiresLicense] then
+        TriggerClientEvent('QBCore:Notify', source, 'Du mangler forerkortklassen som kreves for denne utvidelsen.', 'error')
+        return false
+    end
+
+    if classConfig.requiresTheory ~= false and (not classConfig.theory or not licences[classConfig.theory]) then
+        TriggerClientEvent('QBCore:Notify', source, 'Du ma bestatte teori for denne klassen forst.', 'error')
+        return false
+    end
+
+    if not takePayment(Player, classConfig.driveCost) then
+        TriggerClientEvent('QBCore:Notify', source, 'Ikke nok penger', 'error')
+        return false
+    end
+
+    ActiveDriveTests[source] = className
+    return true
+end)
+
+lib.callback.register('drivingschool:completeDriveTest', function(source, class)
+    local Player = QBCore.Functions.GetPlayer(source)
+    local className, classConfig = getClass(class)
+    if not Player or not classConfig then return false end
+
+    if ActiveDriveTests[source] ~= className then
+        return false
+    end
+
+    ActiveDriveTests[source] = nil
+    setLicense(Player, classConfig.license, true)
+    local licences = getLicences(Player)
+    local typeStr = getLicenseTypeString(licences)
+    createDriverLicenseItem(source, Player, typeStr)
+    finishTemporaryPermit(source, Player)
+    TriggerClientEvent('QBCore:Notify', source, ('Oppkjoring bestatt. Du har fatt %s.'):format(classConfig.label), 'success')
+    TriggerClientEvent('QBCore:Notify', source, 'Forerkortet ditt er utstedt.', 'success')
+    return true
+end)
+
+RegisterNetEvent('drivingschool:cancelDriveTest', function()
+    ActiveDriveTests[source] = nil
+end)
+
+RegisterNetEvent('drivingschool:cancelTheoryTest', function()
+    ActiveTheoryTests[source] = nil
+end)
+
+AddEventHandler('playerDropped', function()
+    ActiveTheoryTests[source] = nil
+    ActiveDriveTests[source] = nil
+end)
 
 lib.callback.register('gg-drivingschool:server:GetLicense', function(source)
     local Player = QBCore.Functions.GetPlayer(source)
     if not Player then return end
 
-    local meta = Player.PlayerData.metadata.licences or {}
-    if not meta.teori or (not meta.b and not meta.a and not meta.d) then
-        exports.ox_inventory:RemoveItem(source, 'driver_license', 999)
-        TriggerClientEvent('QBCore:Notify', source, 'Du har mistet førerkortet. Gå til DMV for å oppdatere.', 'error')
+    local licences = getLicences(Player)
+    local typeStr = getLicenseTypeString(licences)
+
+    if typeStr == '' then
+        TriggerClientEvent('QBCore:Notify', source, 'Du har ingen fullforte forerkortklasser enda.', 'error')
         return
     end
 
-    local inv = exports.ox_inventory:Search(source, 'slots', 'driver_license')
-    local typeList = {}
-if meta.b then table.insert(typeList, 'B') end
-if meta.a then table.insert(typeList, 'A') end
-if meta.c then table.insert(typeList, 'C') end
-if meta.d then table.insert(typeList, 'D') end
-    local typeStr = table.concat(typeList, ' ')
-    local slot, needsUpdate = nil, true
+    local inventory = exports.ox_inventory:Search(source, 'slots', 'driver_license') or {}
+    local needsUpdate, slot = true, nil
 
-    for _, item in pairs(inv) do
+    for _, item in pairs(inventory) do
         if item.metadata and item.metadata.type == typeStr then
             needsUpdate = false
         elseif item.metadata then
@@ -94,7 +356,7 @@ if meta.d then table.insert(typeList, 'D') end
     end
 
     if not needsUpdate then
-        TriggerClientEvent('QBCore:Notify', source, 'Du har allerede førerkortet ditt.', 'error')
+        TriggerClientEvent('QBCore:Notify', source, 'Du har allerede oppdatert forerkort.', 'error')
         return
     end
 
@@ -103,14 +365,19 @@ if meta.d then table.insert(typeList, 'D') end
         lastname = Player.PlayerData.charinfo.lastname,
         birthdate = Player.PlayerData.charinfo.birthdate,
         type = typeStr,
+        classes = typeStr,
         slot = slot
     }
 
     if slot then
         TriggerClientEvent('gg-drivingschool:client:confirmLicenseReplace', source, data)
     else
-        exports.ox_inventory:AddItem(source, 'driver_license', 1, data)
-        TriggerClientEvent('QBCore:Notify', source, 'Du har fått førerkortet ditt.', 'success')
+        if GetResourceState('shift_idcard') == 'started' then
+            exports.shift_idcard:CreateNorwegianDocument(source, 'driver_license', data)
+        else
+            exports.ox_inventory:AddItem(source, 'driver_license', 1, data)
+        end
+        TriggerClientEvent('QBCore:Notify', source, 'Du har fatt forerkortet ditt.', 'success')
     end
 end)
 
@@ -118,127 +385,30 @@ lib.callback.register('gg-drivingschool:server:ReplaceLicense', function(source,
     local Player = QBCore.Functions.GetPlayer(source)
     if not Player then return false end
 
-    if not Player.Functions.RemoveMoney('cash', 700) then return false end
+    if not takePayment(Player, 700) then return false end
 
-    local inventory = exports.ox_inventory:Search(source, 'slots', 'driver_license')
-for _, item in pairs(inventory or {}) do
-    exports.ox_inventory:RemoveItem(source, 'driver_license', item.count, item.metadata, item.slot)
-end
+    local inventory = exports.ox_inventory:Search(source, 'slots', 'driver_license') or {}
+    for _, item in pairs(inventory) do
+        exports.ox_inventory:RemoveItem(source, 'driver_license', item.count, item.metadata, item.slot)
+    end
 
-
-    exports.ox_inventory:AddItem(source, 'driver_license', 1, {
-        firstname = data.firstname,
-        lastname = data.lastname,
-        birthdate = data.birthdate,
-        type = data.type
-    })
+    if GetResourceState('shift_idcard') == 'started' then
+        exports.shift_idcard:CreateNorwegianDocument(source, 'driver_license', {
+            firstname = data.firstname,
+            lastname = data.lastname,
+            birthdate = data.birthdate,
+            type = data.type,
+            classes = data.type
+        })
+    else
+        exports.ox_inventory:AddItem(source, 'driver_license', 1, {
+            firstname = data.firstname,
+            lastname = data.lastname,
+            birthdate = data.birthdate,
+            type = data.type,
+            classes = data.type
+        })
+    end
 
     return true
 end)
-
-
----------------------------------
---  LISENSER OG KLASSER
----------------------------------
-
-lib.callback.register('drivingschool:test:checkLicenses', function(source)
-    local Player = QBCore.Functions.GetPlayer(source)
-    return Player and Player.PlayerData.metadata.licences or {}
-end)
-
-lib.callback.register('drivingschool:payAndSetLicense', function(source, class, cost)
-    local Player = QBCore.Functions.GetPlayer(source)
-    if not Player then return false end
- 
-    local meta = Player.PlayerData.metadata
-    meta.licences = meta.licences or {}
-
-    if meta.licences[class] then
-        TriggerClientEvent('QBCore:Notify', source, "Du har allerede denne klassen.", "error")
-        return false
-    end
-
-    if not Player.Functions.RemoveMoney('cash', cost) then
-        TriggerClientEvent('QBCore:Notify', source, "Ikke nok penger", "error")
-        return false
-    end
-
-    meta.licences[class] = true
-    Player.Functions.SetMetaData('licences', meta.licences)
-    return true
-end)
-
----------------------------------
---  MANUELLE / ADMIN KOMMANDOER
----------------------------------
-
--- RegisterCommand('fullførFørerkort', function(source)
---     local Player = QBCore.Functions.GetPlayer(source)
---     if not Player then return end
-
---     local meta = Player.PlayerData.metadata
---     meta.licences = { teori = true, b = true }
---     Player.Functions.SetMetaData('licences', meta.licences)
-
---     exports.ox_inventory:RemoveItem(source, 'driver_license', 999)
---     exports.ox_inventory:AddItem(source, 'driver_license', 1, {
---         firstname = Player.PlayerData.charinfo.firstname,
---         lastname = Player.PlayerData.charinfo.lastname,
---         birthdate = Player.PlayerData.charinfo.birthdate,
---         type = "B"
---     })
-
---     TriggerClientEvent('QBCore:Notify', source, 'Teori og oppkjøring fullført. Førerkort utstedt.', 'success')
--- end)
-
--- RegisterCommand('nullstillLisenser', function(source)
---     local Player = QBCore.Functions.GetPlayer(source)
---     if Player then
---         Player.Functions.SetMetaData('licences', {})
---         TriggerClientEvent('QBCore:Notify', source, 'Alle lisenser er nullstilt.', 'success')
---     end
--- end)
-
--- RegisterCommand('giTeori', function(source)
---     local Player = QBCore.Functions.GetPlayer(source)
---     if Player then
---         local meta = Player.PlayerData.metadata
---         meta.licences = meta.licences or {}
---         meta.licences.teori = true
---         Player.Functions.SetMetaData('licences', meta.licences)
---         TriggerClientEvent('QBCore:Notify', source, 'Teori-lisens lagt til.', 'success')
---     end
--- end)
-
--- RegisterCommand('giB', function(source)
---     local Player = QBCore.Functions.GetPlayer(source)
---     if Player then
---         local meta = Player.PlayerData.metadata
---         meta.licences = meta.licences or {}
---         meta.licences.b = true
---         Player.Functions.SetMetaData('licences', meta.licences)
---         TriggerClientEvent('QBCore:Notify', source, 'Du har fått B-lisens (bil)', 'success')
---     end
--- end)
-
--- RegisterCommand('giA', function(source)
---     local Player = QBCore.Functions.GetPlayer(source)
---     if Player then
---         local meta = Player.PlayerData.metadata
---         meta.licences = meta.licences or {}
---         meta.licences.a = true
---         Player.Functions.SetMetaData('licences', meta.licences)
---         TriggerClientEvent('QBCore:Notify', source, 'Du har fått A-lisens (motorsykkel)', 'success')
---     end
--- end)
-
--- RegisterCommand('giD', function(source)
---     local Player = QBCore.Functions.GetPlayer(source)
---     if Player then
---         local meta = Player.PlayerData.metadata
---         meta.licences = meta.licences or {}
---         meta.licences.d = true
---         Player.Functions.SetMetaData('licences', meta.licences)
---         TriggerClientEvent('QBCore:Notify', source, 'Du har fått D-lisens (buss)', 'success')
---     end
--- end)

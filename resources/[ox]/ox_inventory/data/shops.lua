@@ -172,12 +172,9 @@ return {
 		-- { name = 'firework4', price = 4000},
 		-- { name = 'firework3', price = 4000},
 		
-		{ name = 'binoculars', price = 300},
 		-- { name = 'repair_kit', price = 1200},
 		-- { name = 'backpack', price = 500},
 		{ name = 'kq_outfitbag', price = 1500},
-		{ name = 'kq_tow_rope', price = 2800},
-		{ name = 'kq_winch', price = 3200},
 		{ name = 'trowel', price = 100},
 		{ name = 'fertilizer', price = 129},
 		{ name = 'water_can', price = 79},
@@ -187,6 +184,7 @@ return {
 		{ name = 'miningdrill', price = 9000},
 		{ name = 'mininglaser', price = 23000},
 		{ name = 'drillbit', price = 1990},
+		{ name = 'boltcutter', price = 2499},
 		{ name = 'cable_cutter', price = 600},
 		{ name = 'app_tablet', price = 6600},
 		{ name = 'weapon_crowbar', price = 1200},
@@ -207,6 +205,142 @@ return {
                 loc = vec3(2748.22, 3472.64, 54.67),
                 heading = 245.93,
             },
+		}
+	},
+
+	MechanicParts = {
+		name = 'Mekanikkutstyr - Auto Bodyshop',
+		groups = { ['mechanic'] = 0 },
+		society = 'mechanic',
+		inventory = {
+			{ name = 'engine_oil', price = 150 },
+			{ name = 'tyre_replacement', price = 700 },
+			{ name = 'clutch_replacement', price = 950 },
+			{ name = 'air_filter', price = 140 },
+			{ name = 'spark_plug', price = 90 },
+			{ name = 'suspension_parts', price = 850 },
+			{ name = 'brakepad_replacement', price = 520 },
+			{ name = 'performance_part', price = 1600 },
+			{ name = 'cosmetic_part', price = 450 },
+			{ name = 'respray_kit', price = 650 },
+			{ name = 'stancing_kit', price = 1100 },
+			{ name = 'vehicle_wheels', price = 1200 },
+			{ name = 'lighting_controller', price = 900 },
+			{ name = 'tyre_smoke_kit', price = 500 },
+			{ name = 'extras_kit', price = 400 },
+			{ name = 'i4_engine', price = 3200 },
+			{ name = 'v6_engine', price = 5800 },
+			{ name = 'turbocharger', price = 4800 },
+			{ name = 'v8_engine', price = 9500 },
+			{ name = 'slick_tyres', price = 2200 },
+			{ name = 'semi_slick_tyres', price = 1700 },
+			{ name = 'offroad_tyres', price = 1700 },
+			{ name = 'drift_tuning_kit', price = 3900 },
+			{ name = 'ceramic_brakes', price = 2200 },
+			{ name = 'manual_gearbox', price = 1200 },
+			{ name = 'nitrous_install_kit', price = 2600 },
+			{ name = 'nitrous_bottle', price = 4200 },
+			{ name = 'repair_kit', price = 450 },
+			{ name = 'mechanic_tablet', price = 3000 },
+		},
+		locations = {
+			vec3(545.052, -178.279, 53.877),
+		},
+		targets = {
+			{
+				loc = vec3(545.052, -178.279, 53.877),
+				length = 1.2,
+				width = 1.2,
+				heading = 0.0,
+				minZ = 52.8,
+				maxZ = 55.0,
+				distance = 20
+			},
+		}
+	},
+
+	Mechanic2Parts = {
+		name = 'Mekanikkutstyr - Auto Repairs',
+		groups = { ['mechanic2'] = 0 },
+		society = 'mechanic2',
+		inventory = {
+			{ name = 'engine_oil', price = 150 },
+			{ name = 'tyre_replacement', price = 700 },
+			{ name = 'clutch_replacement', price = 950 },
+			{ name = 'air_filter', price = 140 },
+			{ name = 'spark_plug', price = 90 },
+			{ name = 'suspension_parts', price = 850 },
+			{ name = 'brakepad_replacement', price = 520 },
+			{ name = 'performance_part', price = 1600 },
+			{ name = 'cosmetic_part', price = 450 },
+			{ name = 'respray_kit', price = 650 },
+			{ name = 'stancing_kit', price = 1100 },
+			{ name = 'vehicle_wheels', price = 1200 },
+			{ name = 'lighting_controller', price = 900 },
+			{ name = 'tyre_smoke_kit', price = 500 },
+			{ name = 'extras_kit', price = 400 },
+			{ name = 'i4_engine', price = 3200 },
+			{ name = 'v6_engine', price = 5800 },
+			{ name = 'turbocharger', price = 4800 },
+			{ name = 'v8_engine', price = 9500 },
+			{ name = 'slick_tyres', price = 2200 },
+			{ name = 'semi_slick_tyres', price = 1700 },
+			{ name = 'offroad_tyres', price = 1700 },
+			{ name = 'drift_tuning_kit', price = 3900 },
+			{ name = 'ceramic_brakes', price = 2200 },
+			{ name = 'manual_gearbox', price = 1200 },
+			{ name = 'nitrous_install_kit', price = 2600 },
+			{ name = 'nitrous_bottle', price = 4200 },
+			{ name = 'repair_kit', price = 450 },
+			{ name = 'mechanic_tablet', price = 3000 },
+		},
+		locations = {
+			vec3(1175.22, 2635.43, 37.83),
+		},
+		targets = {
+			{
+				loc = vec3(1175.22, 2635.43, 37.83),
+				length = 0.4,
+				width = 1.4,
+				heading = 180.81,
+				minZ = 34.63,
+				maxZ = 38.63,
+				distance = 20
+			},
+		}
+	},
+
+	StatensVegvesenParts = {
+		name = 'Verkstedsutstyr - Statens vegvesen',
+		groups = { ['statensvegvesen'] = 0 },
+		society = 'statensvegvesen',
+		inventory = {
+			{ name = 'engine_oil', price = 150 },
+			{ name = 'tyre_replacement', price = 700 },
+			{ name = 'clutch_replacement', price = 950 },
+			{ name = 'air_filter', price = 140 },
+			{ name = 'spark_plug', price = 90 },
+			{ name = 'suspension_parts', price = 850 },
+			{ name = 'brakepad_replacement', price = 520 },
+			{ name = 'repair_kit', price = 450 },
+			{ name = 'cleaning_kit', price = 180 },
+			{ name = 'nitrous_install_kit', price = 2600 },
+			{ name = 'nitrous_bottle', price = 4200 },
+			{ name = 'mechanic_tablet', price = 3000 },
+		},
+		locations = {
+			vec3(-1091.339, -1259.834, 4.738),
+		},
+		targets = {
+			{
+				loc = vec3(-1091.339, -1259.834, 4.738),
+				length = 1.2,
+				width = 1.2,
+				heading = 120.237,
+				minZ = 3.7,
+				maxZ = 6.2,
+				distance = 20
+			},
 		}
 	},
 
@@ -314,7 +448,6 @@ return {
             { name = 'at_scope_small', price = 2000, license = 'weapon', grade = 1 },
             { name = 'empty_evidence_bag', price = 50},
             { name = 'radio', price = 500 },
-            { name = 'binoculars', price = 1000},
             { name = 'diving_gear', price = 2100 },
             { name = 'diving_fill', price = 100 },
             { name = 'breathalyzer', price = 1200 },
@@ -486,195 +619,4 @@ DigitalDen = {
 		}
 	},
 
-	lienlink = {
-		name = 'Burgershot',
-		groups = {
-			['lienlink'] = 0
-		},
-		   inventory = {
-			{ name = 'frozen_fries_box', price = 0 },
-			{ name = 'sunflower_oil_box', price = 0 },
-			{ name = 'patty_box', price = 0 },
-			{ name = 'lettuce_box', price = 0 },
-			{ name = 'tomato_box', price = 0 },
-			{ name = 'cheddar_box', price = 0 },
-			{ name = 'pickle_box', price = 0 },
-			{ name = 'onion_box', price = 0 },
-			{ name = 'bacon_box', price = 0 },
-		}, locations = {
-			vec3(1120.95, -1320.06, 34.96),
-		}, targets = {
-			{ --[[ped = 'u_m_y_guido_01',]] loc = vec3(1120.95, -1320.06, 33.16), length = 2.0, width = 1.0, heading = 90.91, minZ = 31.36, maxZ = 35.36, distance = 6 },
-		}
-	},
-	lienlink2 = {
-		name = 'Pizza this',
-		groups = {
-			['lienlink'] = 0
-		},
-		   inventory = {
-			{ name = 'pizza_box_box', price = 0 },
-            { name = 'dough_box', price = 0 },
-            { name = 'sausage_box', price = 0 },
-            { name = 'artichoke_box', price = 0 },
-            { name = 'fries_pizza_box', price = 0 },
-            { name = 'ham_box', price = 0 },
-            { name = 'mushroom_box', price = 0 },
-            { name = 'olive_box', price = 0 },
-            { name = 'pepper_box', price = 0 },
-            { name = 'pepperoni_box', price = 0 },
-            { name = 'wurstel_box', price = 0 },
-            { name = 'basil_box', price = 0 },
-            { name = 'rucola_box', price = 0 },
-            { name = 'tuna_box', price = 0 },
-		}, locations = {
-			vec3(1133.43, -1315.98, 34.96),
-		}, targets = {
-			{ --[[ped = 'u_m_y_guido_01',]] loc = vec3(1133.43, -1315.98, 33.05), length = 2.0, width = 1.0, heading = 279.22, minZ = 31.16, maxZ = 35.16, distance = 6 },
-		}
-	},
-	lienlink3 = {
-		name = 'Auto exotic - Hayes',
-		groups = {
-			['lienlink'] = 0
-		},
-		   inventory = {
-			{ name = 'motor_box', price = 0 },
-			{ name = 'drivetrain_box', price = 0 },
-			{ name = 'ev_box', price = 0 },
-			{ name = 'tuning_box', price = 0 },
-			{ name = 'service_box', price = 0 },
-			{ name = 'cosmetic_box', price = 0 },
-			{ name = 'kontroll_box', price = 0 },
-
-		}, locations = {
-			vec3(1120.56, -1324.13, 34.96),
-		}, targets = {
-			{ --[[ped = 'u_m_y_guido_01',]] loc = vec3(1120.56, -1324.13, 33.16), length = 1.8, width = 1.2, heading = 88.8, minZ = 31.36, maxZ = 35.36, distance = 6 },
-		}
-	},
-	lienlink4 = {
-		name = 'Vanilla unicorn',
-		groups = {
-			['lienlink'] = 0
-		},
-		   inventory = {
-			{ name = 'strawberry_box', price = 0 },
-			{ name = 'chips_box', price = 0 },
-			{ name = 'orange_box', price = 0 },
-			{ name = 'lime_box', price = 0 },
-			{ name = 'lemon_box', price = 0 },
-			{ name = 'meat_box', price = 0 },
-			{ name = 'nachos_box', price = 0 },
-			{ name = 'potatoes_box', price = 0 },
-			{ name = 'lettuce_box', price = 0 },
-			{ name = 'cheddar_box', price = 0 },
-			{ name = 'chocolate_box', price = 0 },
-			{ name = 'peach_box', price = 0 },
-			{ name = 'mintleaf_box', price = 0 },
-			{ name = 'cubasil_box', price = 0 },
-		}, locations = {
-			vec3(1120.79, -1311.86, 34.96),
-		}, targets = {
-			{ --[[ped = 'u_m_y_guido_01',]] loc = vec3(1120.79, -1311.86, 33.16), length = 1.8, width = 1.0, heading = 92.0, minZ = 31.56, maxZ = 35.56, distance = 6 },
-		}
-	},
-	lienlink5 = {
-		name = 'UwU catcafe',
-		groups = {
-			['lienlink'] = 0
-		},
-		   inventory = {
-			{ name = 'strawberry_box', price = 0 },
-			{ name = 'blueberry_box', price = 0 },
-			{ name = 'sugar_box', price = 0 },
-			{ name = 'flour_box', price = 0 },
-			{ name = 'tofu_box', price = 0 },
-			{ name = 'onion_box', price = 0 },
-			{ name = 'boba_box', price = 0 },
-			{ name = 'mint_box', price = 0 },
-			{ name = 'orange_box', price = 0 },
-			{ name = 'rice_box', price = 0 },
-			{ name = 'sake_box', price = 0 },
-		    { name = 'noodles_box', price = 0 },
-			{ name = 'burger-milk_box', price = 0 },
-		}, locations = {
-			vec3(1121.19, -1315.95, 34.96),
-		}, targets = {
-			{ --[[ped = 'u_m_y_guido_01',]] loc = vec3(1121.19, -1315.95, 33.02), length = 2.3, width = 1.0, heading = 91.22, minZ = 31.16, maxZ = 35.16, distance = 6 },
-		}
-	},
-	lienlink6 = {
-		name = 'Rex diner',
-		groups = {
-			['lienlink'] = 0
-		},
-		   inventory = {
-			{ name = 'frozen_fries_box', price = 0 },
-			{ name = 'sunflower_oil_box', price = 0 },
-			{ name = 'patty_box', price = 0 },
-			{ name = 'lettuce_box', price = 0 },
-			{ name = 'tomato_box', price = 0 },
-			{ name = 'cheddar_box', price = 0 },
-			{ name = 'pickle_box', price = 0 },
-			{ name = 'onion_box', price = 0 },
-			{ name = 'bacon_box', price = 0 },
-
-			{ name = 'motor_box', price = 0 },
-			{ name = 'drivetrain_box', price = 0 },
-			{ name = 'ev_box', price = 0 },
-			{ name = 'tuning_box', price = 0 },
-			{ name = 'service_box', price = 0 },
-			{ name = 'cosmetic_box', price = 0 },
-			{ name = 'kontroll_box', price = 0 },
-		}, locations = {
-			vec3(1133.17, -1311.86, 34.96),
-		}, targets = {
-			{ --[[ped = 'u_m_y_guido_01',]] loc = vec3(1133.17, -1311.86, 33.02), length = 1.95, width = 1.0, heading = 281.13, minZ = 31.16, maxZ = 35.16, distance = 6 },
-		}
-	},
-	lienlink8 = {
-		name = 'Taco farmer',
-		groups = {
-			['lienlink'] = 0
-		},
-		   inventory = {
-			{ name = 'raw_meat_box', price = 0 },
-            { name = 'lettuce_box', price = 0 },
-            { name = 'cucumber_box', price = 0 },
-            { name = 'avocado_box', price = 0 },
-            { name = 'dressing_box', price = 0 },
-            { name = 'tortilla_box', price = 0 },
-            { name = 'taco_shell_box', price = 0 },
-            { name = 'cheese_box', price = 0 },
-            { name = 'taco_chips_box', price = 0 },
-            { name = 'chicken_box', price = 0 },
-			{ name = 'burger-milk_box', price = 0 },
-			{ name = 'sugar_box', price = 0 },
-		}, locations = {
-			vec3(1127.17, -1311.88, 34.96),
-		}, targets = {
-			{ --[[ped = 'u_m_y_guido_01',]] loc = vec3(1127.17, -1311.88, 33.02), length = 2.1, width = 2.8, heading = 87.26, minZ = 31.16, maxZ = 35.16, distance = 6 },
-		}
-	},
-		lienlink7 = {
-		name = 'Race & auto',
-		groups = {
-			['lienlink'] = 0
-		},
-		   inventory = {
-			{ name = 'motor_box', price = 0 },
-			{ name = 'drivetrain_box', price = 0 },
-			{ name = 'ev_box', price = 0 },
-			{ name = 'tuning_box', price = 0 },
-			{ name = 'service_box', price = 0 },
-			{ name = 'cosmetic_box', price = 0 },
-			{ name = 'kontroll_box', price = 0 },
-			{ name = 'box_racing', price = 0 },
-		}, locations = {
-			vec3(1127.63, -1314.27, 34.96),
-		}, targets = {
-			{ --[[ped = 'u_m_y_guido_01',]] loc = vec3(1127.63, -1314.27, 34.96), length = 1.8, width = 1.6, heading = 87.26, minZ = 31.46, maxZ = 35.46, distance = 6 },
-		}
-	},
 }

@@ -112,9 +112,4 @@ Config.Workplaces = {
         webhook = "https://discord.com/api/webhooks/...",
         description = "Liker du og argumentere og vinne saker? Perfekt"
     },
-    lienlink = {
-        label = "Lien Link",
-        webhook = "https://discord.com/api/webhooks/...",
-        description = "Her må du ofre både vennskap og kroppsdeler..."
-    },
 }

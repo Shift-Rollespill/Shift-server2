@@ -199,7 +199,9 @@ if Config.ShowNearestGasStationOnly then
 			if DoesBlipExist(currentGasBlip) then
 				RemoveBlip(currentGasBlip)
 			end
-			currentGasBlip = CreateBlip(closestCoords, label)
+			if closestCoords and closest <= (Config.NearestGasStationBlipDistance or 20.0) then
+				currentGasBlip = CreateBlip(closestCoords, label)
+			end
 			Wait(10000)
 		end
 	end)

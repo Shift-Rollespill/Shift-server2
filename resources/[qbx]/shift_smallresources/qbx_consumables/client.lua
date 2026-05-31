@@ -417,7 +417,6 @@ end)
 --@TODO Rework this to only run when needed.
 CreateThread(function()
     while true do
-        Wait(10)
         if alcoholCount > 0 then
             Wait(1000 * 60 * 15)
             alcoholCount -= 1

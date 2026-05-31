@@ -49,7 +49,6 @@ return {
     ---@param crime string
     ---@param vehicle number entity
     alertPolice = function(crime, vehicle)
-        TriggerServerEvent('police:server:policeAlert', locale("info.vehicle_theft") .. crime)
     end,
 
     vehicleAlarmDuration = 10000,
@@ -67,7 +66,7 @@ return {
     ---@type table<JobName, SharedKeysConfig>
     sharedKeys = { -- Share keys amongst employees. Employees can lock/unlock any job-listed vehicle
         police = { -- Job name
-            enableAutolock = true,
+            enableAutolock = false,
             requireOnduty = true,
             classes = {},
             vehicles = {

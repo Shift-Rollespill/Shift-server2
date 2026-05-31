@@ -29,6 +29,43 @@ lib.callback.register('qbx_scrapyard:server:checkVehicleOwner', function(_, plat
     return vehicle and true or false
 end)
 
+RegisterNetEvent('qbx_scrapyard:server:sendVehicleListMail', function(message)
+    local src = source
+    if GetResourceState('lb-phone') ~= 'started' then
+        return TriggerClientEvent('ox_lib:notify', src, {
+            type = 'error',
+            description = 'lb-phone er ikke startet.'
+        })
+    end
+
+    local player = exports.qbx_core:GetPlayer(src)
+    local citizenId = player?.PlayerData?.citizenid
+    if not citizenId then return end
+
+    local phoneNumber = MySQL.scalar.await('SELECT phone_number FROM phone_phones WHERE owner_id = ? ORDER BY last_seen DESC LIMIT 1', { citizenId })
+    if not phoneNumber then
+        return TriggerClientEvent('ox_lib:notify', src, {
+            type = 'error',
+            description = 'Fant ingen telefon koblet til lb-phone.'
+        })
+    end
+
+    local address = exports['lb-phone']:GetEmailAddress(phoneNumber)
+    if not address then
+        return TriggerClientEvent('ox_lib:notify', src, {
+            type = 'error',
+            description = 'Fant ingen e-postadresse for telefonen din.'
+        })
+    end
+
+    exports['lb-phone']:SendMail({
+        to = address,
+        sender = locale('email.sender'),
+        subject = locale('email.subject'),
+        message = message
+    })
+end)
+
 RegisterNetEvent('QBCore:Server:OnPlayerLoaded', function()
     TriggerClientEvent('qbx_scrapyard:client:setNewVehicles', source, currentVehicles)
 end)
@@ -37,7 +74,22 @@ RegisterNetEvent('qbx_scrapyard:server:scrapVehicle', function(listKey, netId)
     local src = source
     local player = exports.qbx_core:GetPlayer(src)
     local entity = NetworkGetEntityFromNetworkId(netId)
-    if not player or not currentVehicles[listKey] or not DoesEntityExist(entity) then return end
+    if not player or not listKey or not DoesEntityExist(entity) then return end
+
+    local model = GetEntityModel(entity)
+    local vehicleData = exports.qbx_core:GetVehiclesByHash(model)
+    if not vehicleData or vehicleData.category ~= listKey then return end
+
+    local listIndex
+    for i = 1, #currentVehicles do
+        local listVehicleData = exports.qbx_core:GetVehiclesByName(currentVehicles[i])
+        if listVehicleData and listVehicleData.category == listKey then
+            listIndex = i
+            break
+        end
+    end
+
+    if not listIndex then return end
 
     DeleteEntity(entity)
     
@@ -54,7 +106,7 @@ RegisterNetEvent('qbx_scrapyard:server:scrapVehicle', function(listKey, netId)
         exports.ox_inventory:AddItem(src, 'rubber', random)
     end
 
-    table.remove(currentVehicles, listKey)
+    table.remove(currentVehicles, listIndex)
     TriggerClientEvent('qbx_scrapyard:client:setNewVehicles', -1, currentVehicles)
 end)
 

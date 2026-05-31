@@ -3,45 +3,45 @@ local logger = require 'modules.logger'
 
 GlobalState.PVPEnabled = config.server.pvp
 
-lib.addCommand('tp', {
-    help = locale('command.tp.help'),
-    params = {
-        { name = locale('command.tp.params.x.name'), help = locale('command.tp.params.x.help'), optional = false },
-        { name = locale('command.tp.params.y.name'), help = locale('command.tp.params.y.help'), optional = true },
-        { name = locale('command.tp.params.z.name'), help = locale('command.tp.params.z.help'), optional = true }
-    },
-    restricted = 'group.admin'
-}, function(source, args)
-    if args[locale('command.tp.params.x.name')] and not args[locale('command.tp.params.y.name')] and not args[locale('command.tp.params.z.name')] then
-        local target = GetPlayerPed(tonumber(args[locale('command.tp.params.x.name')]) --[[@as number]])
-        if target ~= 0 then
-            local coords = GetEntityCoords(target)
-            TriggerClientEvent('QBCore:Command:TeleportToPlayer', source, coords)
-        else
-            Notify(source, locale('error.not_online'), 'error')
-        end
-    else
-        if args[locale('command.tp.params.x.name')] and args[locale('command.tp.params.y.name')] and args[locale('command.tp.params.z.name')] then
-            local x = tonumber((args[locale('command.tp.params.x.name')]:gsub(',',''))) + .0
-            local y = tonumber((args[locale('command.tp.params.y.name')]:gsub(',',''))) + .0
-            local z = tonumber((args[locale('command.tp.params.z.name')]:gsub(',',''))) + .0
-            if x ~= 0 and y ~= 0 and z ~= 0 then
-                TriggerClientEvent('QBCore:Command:TeleportToCoords', source, x, y, z)
-            else
-                Notify(source, locale('error.wrong_format'), 'error')
-            end
-        else
-            Notify(source, locale('error.missing_args'), 'error')
-        end
-    end
-end)
+-- lib.addCommand('tp', {
+--     help = locale('command.tp.help'),
+--     params = {
+--         { name = locale('command.tp.params.x.name'), help = locale('command.tp.params.x.help'), optional = false },
+--         { name = locale('command.tp.params.y.name'), help = locale('command.tp.params.y.help'), optional = true },
+--         { name = locale('command.tp.params.z.name'), help = locale('command.tp.params.z.help'), optional = true }
+--     },
+--     restricted = 'group.admin'
+-- }, function(source, args)
+--     if args[locale('command.tp.params.x.name')] and not args[locale('command.tp.params.y.name')] and not args[locale('command.tp.params.z.name')] then
+--         local target = GetPlayerPed(tonumber(args[locale('command.tp.params.x.name')]) --[[@as number]])
+--         if target ~= 0 then
+--             local coords = GetEntityCoords(target)
+--             TriggerClientEvent('QBCore:Command:TeleportToPlayer', source, coords)
+--         else
+--             Notify(source, locale('error.not_online'), 'error')
+--         end
+--     else
+--         if args[locale('command.tp.params.x.name')] and args[locale('command.tp.params.y.name')] and args[locale('command.tp.params.z.name')] then
+--             local x = tonumber((args[locale('command.tp.params.x.name')]:gsub(',',''))) + .0
+--             local y = tonumber((args[locale('command.tp.params.y.name')]:gsub(',',''))) + .0
+--             local z = tonumber((args[locale('command.tp.params.z.name')]:gsub(',',''))) + .0
+--             if x ~= 0 and y ~= 0 and z ~= 0 then
+--                 TriggerClientEvent('QBCore:Command:TeleportToCoords', source, x, y, z)
+--             else
+--                 Notify(source, locale('error.wrong_format'), 'error')
+--             end
+--         else
+--             Notify(source, locale('error.missing_args'), 'error')
+--         end
+--     end
+-- end)
 
-lib.addCommand('tpm', {
-    help = locale('command.tpm.help'),
-    restricted = 'group.admin'
-}, function(source)
-    TriggerClientEvent('QBCore:Command:GoToMarker', source)
-end)
+-- lib.addCommand('tpm', {
+--     help = locale('command.tpm.help'),
+--     restricted = 'group.admin'
+-- }, function(source)
+--     TriggerClientEvent('QBCore:Command:GoToMarker', source)
+-- end)
 
 lib.addCommand('togglepvp', {
     help = locale('command.togglepvp.help'),

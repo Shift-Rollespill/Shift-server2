@@ -1,4 +1,15 @@
+Locations = Locations or {}
+Locations.Client = Locations.Client or {}
+
 local blips, zones = {}, {}
+
+local function formatMechanicLabel(name, label)
+  if label and label ~= "" then return label end
+
+  return (name or ""):gsub("_", " "):gsub("(%a)([%w']*)", function(first, rest)
+    return first:upper() .. rest:lower()
+  end)
+end
 
 ---@param name string
 ---@param coords vector3
@@ -21,10 +32,10 @@ end
 -- Create all mechanic mod menu zones
 -- 
 
-function createMechanicZonesAndBlips()
+function Locations.Client.CreateZonesAndBlips()
   -- Create shops & stashes
-  createMechanicShops()
-  createMechanicStashes()
+  ShopsStashes.Client.CreateShops()
+  ShopsStashes.Client.CreateStashes()
 
   for _, zone in ipairs(zones) do zone:remove() end  -- Remove existing zones
   for _, blip in ipairs(blips) do RemoveBlip(blip) end -- Remove existing blips 
@@ -38,6 +49,9 @@ function createMechanicZonesAndBlips()
   for _, mechanicData in pairs(mechanicsData) do
     local name, label = mechanicData.name, mechanicData.label -- from DB
     local mechanicConfig = Config.MechanicLocations[name] or {} -- from Config
+    if not Config.MechanicLocations[name] then goto continue end
+
+    label = formatMechanicLabel(name, mechanicConfig.label or label)
     local locations, blip, mods = mechanicConfig.locations, mechanicConfig.blip, mechanicConfig.mods
     local isMechanicEmployee = lib.callback.await("jg-mechanic:server:is-mechanic-employee", false, name)
 
@@ -47,20 +61,20 @@ function createMechanicZonesAndBlips()
           zones[#zones+1] = lib.zones.box({
             coords = location.coords,
             size = vector3(location.size, location.size, location.size),
-            debug = Config.Debug,
-            onEnter = function() onEnterModsZone(name, label) end,
-            onExit = onExitModsZone
+            debug = Config.DebugZones,
+            onEnter = function() Mods.Client.OnEnterZone(name, label) end,
+            onExit = Mods.Client.OnExitZone
           })
     
           if blip and location.showBlip then
-            local blipName = Locale.mechanic
-            local mechName = label ~= "" and label or name
-            if Config.UniqueBlips then blipName = blipName .. ": " .. mechName end
+            local blipName = Config.UniqueBlips and label or Locale.mechanic
             blips[#blips+1] = createBlip(blipName, location.coords, blip.id, blip.color, blip.scale)
           end
         end
       end
     end
+
+    ::continue::
   end
 
   -- 
@@ -70,7 +84,7 @@ function createMechanicZonesAndBlips()
   local lifts, attempts, maxAttempts = false, 0, 3
   while not lifts and attempts < maxAttempts do
     lifts = lib.callback.await("jg-mechanic:server:get-created-lifts")
-    attempts += 1
+    attempts = attempts + 1
     Wait(2500)
   end
 
@@ -87,9 +101,9 @@ function createMechanicZonesAndBlips()
             coords = lift.coords,
             size = vector3(5.5, 5.5, 5.5),
             rotation = lift.coords.w,
-            debug = Config.Debug,
-            onEnter = function() onEnterCarliftZone(lift) end,
-            onExit = onExitCarliftZone
+            debug = Config.DebugZones,
+            onEnter = function() CarLift.Client.OnEnterZone(lift) end,
+            onExit = CarLift.Client.OnExitZone
           })
         end
       end
@@ -101,10 +115,10 @@ end
 
 RegisterNetEvent("jg-mechanic:client:refresh-mechanic-zones-and-blips", function()
   Wait(1000)
-  createMechanicZonesAndBlips()
+  Locations.Client.CreateZonesAndBlips()
 end)
 
 CreateThread(function()
   Wait(1000)
-  createMechanicZonesAndBlips()
+  Locations.Client.CreateZonesAndBlips()
 end)

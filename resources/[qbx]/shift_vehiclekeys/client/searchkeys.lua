@@ -35,8 +35,16 @@ local function findKeys(vehicleModel, vehicleClass, vehicle)
         end
     end)
 
-    -- Start the lockpicking minigame
-    local success = lib.skillCheck({"easy", "easy", "easy"}, {"w", "a", "s", "d"})
+    -- CutIt
+    local success = exports['tgg-minigames']:CutIt({
+        numberOfStages = 2,           -- Total stages to complete
+        numberOfCables = 10,          -- Total cables
+        cablesToCut = 2,              -- Cables to cut per stage
+        cablesToCutVariation = 1,     -- Variation in the number of cables to cut (+/- X)
+        revealAreaSize = 60,          -- Size of reveal area
+        timePerStage = 45,            -- Time per stage in seconds
+        maxRevealSpeed = 300,         -- Maximum reveal speed
+    })
     searchingForKeys = false
 
     if success then

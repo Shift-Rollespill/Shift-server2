@@ -2,7 +2,7 @@ return {
     useTarget = GetConvar('UseTarget', 'false') == 'true',
     debugPoly = false,
 
-    outsideLocation 	= vector4(56.0, 6471.9, 31.0, 44.0),
+    outsideLocation 	= vector4(746.748, -1399.303, 26.627, 0.353),
     insideLocation 		= vector4(1072.6, -3102.55, -39.0, 266.61),
     dutyLocation 		= vector4(1048.45, -3100.8, -39.0, 88.02),
     dropLocation 		= vector4(1048.224, -3097.071, -38.999, 274.810),

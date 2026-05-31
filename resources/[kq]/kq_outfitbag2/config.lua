@@ -146,7 +146,7 @@ Config.outfitChangeAnimation = {
 
 -- Animations which will be performed by the preview character when previewing a new outfit
 Config.preview = {
-    enabled = true,
+    enabled = false,
     animations = {
         {'clothingshirt', 'check_out_c'},
         {'clothingshirt', 'try_shirt_positive_a'},

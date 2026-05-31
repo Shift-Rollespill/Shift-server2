@@ -67,7 +67,7 @@ if Config.TextUI then
                                     local trunk = #(coords - GetOffsetFromEntityInWorldCoords(vehicle, 0.0, (-size.y / 2), 0.0)) < 1.45 and true or false
                                     if trunk or bonnet then
                                         if not uiOpen then
-                                            lib.showTextUI(string.format('Hold [%s] to push vehicle', GetControlInstructionalButton(0, joaat('+' .. keybind.name) | 0x80000000, true):sub(3)))
+                                            lib.showTextUI(string.format('Hold [%s] for å skyve kjøretøyet', GetControlInstructionalButton(0, joaat('+' .. keybind.name) | 0x80000000, true):sub(3)))
                                             uiOpen = true
                                         end
                                     else
@@ -194,7 +194,7 @@ RegisterNetEvent('OT_pushvehicle:detach', stopPushing)
 
 keybind = lib.addKeybind({
     name = 'pushvehicle',
-    description = 'Push broken down vehicle',
+    description = 'Skyv ødelagt kjøretøy',
     defaultKey = Config.PushKey,
     onPressed = function(self)
         if Config.target then return end
@@ -212,7 +212,7 @@ keybind = lib.addKeybind({
 
 lib.addKeybind({
     name = 'pushvehicle_left',
-    description = 'Turn left',
+    description = 'Sving til venstre',
     defaultKey = Config.TurnLeftKey,
     onPressed = function(self)
         if not pushing then return end
@@ -227,7 +227,7 @@ lib.addKeybind({
 
 lib.addKeybind({
     name = 'pushvehicle_right',
-    description = 'Turn right',
+    description = 'Sving til høyre',
     defaultKey = Config.TurnRightKey,
     onPressed = function(self)
         if not pushing then return end
@@ -245,7 +245,7 @@ if Config.target then
 		{
 			name = 'startPushing',
 			icon = "fa-solid fa-truck-arrow-right",
-			label = 'Push Vehicle',
+			label = 'Skyv kjøretøy',
 			onSelect = function(data)
 				startPushing(data.entity)
 			end,
@@ -264,7 +264,7 @@ if Config.target then
 		},
         {
 			name = 'stopPushing',
-			label = 'Stop Pushing',
+			label = 'Stopp skyving',
 			onSelect = function(data)
 				stopPushing()
 			end,

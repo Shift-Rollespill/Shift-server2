@@ -1,114 +1,107 @@
+<!doctype html>
+<html lang="no">
 <head>
-	<link href="https://fonts.googleapis.com/css?family=Open+Sans" rel="stylesheet">
-	<link rel="stylesheet" href="styles.css" type="text/css">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" href="styles.css" type="text/css">
 </head>
-
 <body>
-	<div class="full-screen">
-		<div class="question-container">
-			<!-- header -->
-			<div class="header">
-				<h1 id="drivingSchoolTitle">STATENS VEGVESEN</h1>
-				<h2 id="drivingSchoolTitle2"></h2>
-			</div>
-			<!-- home -->
-			<div class="body home">
-				<div class="content">
-					    <br>
-						 Alle borgere må bestå eksamen før de kan kjøre.
-                        <br> Ta den tiden du trenger, svar med sunn fornuft, og ikke svar tilfeldig.
-                        <br>
-                        <br> Teoriprøve:
-                        <br> Ikke vær redd, kjøreskolen godtar kreditt, men vær forsiktig så du ikke havner i gjeld.
-                        <br> Hvis du stryker på prøven første gang, kan du ta den på nytt.
-                        <br>
-                        <br> Oppkjøring:
-                        <br> Sørg for at du holder deg våken og oppmerksom mens du kjører, og unngå ulykker!
-						<br>
-						<br> Totalkostnaden for teoriprøve og oppkjøring er <span style="color: green;">10,000 kr</span> som allerede er trukket. Dette beløpet refunderes ikke dersom du stryker.
-					
-				</div>
-				<div class="buttonspot">
-					<a href="#" class="button btnQuestion">Start</a>
-				</div>
-				<div class="barre-progression">
-					<h2>Progress</h2>
-					<progress class="progression" value="0" max="10">
-				</div>
-			</div>
-			<!-- Question-->
-			<div class="body questionnaire-container">
-				<div class="content">
-					<h2 id="questionNumero"></h2>
-					<p id="question"></p>
-					<form class="form" id="question-form">
-						<div>
-							<input type="radio" name="question" id="answerA" value="A">
-							<label class="answerA"></label>
-						</div>
-						<div>
-							<input type="radio" name="question" id="answerB" value="B">
-							<label class="answerB"></label>
-						</div>
-						<div>
-							<input type="radio" name="question" id="answerC" value="C">
-							<label class="answerC"></label>
-						</div>
-						<div>
-							<input type="radio" name="question" id="answerD" value="D">
-							<label class="answerD"></label>
-						</div>
-						<button type="submit" id="submit" class="submit">Neste spørsmål</button>
-					</form>
-				</div>
-				<div class="barre-progression">
-					<h2>Fremdrift</h2>
-					<progress class="progression" value="0" max="10">
-				</div>
-				
-			</div>
-			<!-- Results -->
-			<div class="body resultGood">
-				<div class="content">
-					<center>
-						<p class="bold-text">Godt jobbet!</p>
-						<br>
-						<br>Du gjorde det bra under prøven.
-						<br>
-						<br>Du kan lukke dette vinduet og gå for å ta oppkjøringen.
-					</center>
-				</div>
-				<div class="buttonspot">
-					<a href="#" class="button btnClose">Lukk</a>
-				</div>
-				<div class="barre-progression">
-					<h2>Progress</h2>
-					<progress class="progression" value="10" max="10">
-				</div>
-			</div>
-			<div class="body resultBad">
-				<div class="content">
-					<center>
-						<p class="bold-text">Du strøk</p>
-						<br>
-						<br>Du var ikke klar for denne prøven, prøv igjen senere...
-						<br>
-						<br>
-					</center>
-				</div>
-				<div class="buttonspot">
-					<a href="#" class="button btnKick">Lukk</a>
-				</div>
-				<div class="barre-progression">
-					<h2>Progress</h2>
-					<progress class="progression" value="10" max="10">
-				</div>
-			</div>
-		</div>
-	</div>
-	<script src="nui://game/ui/jquery.js" type="text/javascript"></script>
-	<script src="questions.js" type="text/javascript"></script>
-	<script src="scripts.js" type="text/javascript"></script>
-	<script src="debounce.min.js" type="text/javascript"></script>
+    <div class="question-container">
+        <div class="tablet-shell">
+            <div class="tablet-camera"></div>
+            <div class="tablet-button"></div>
 
+            <div class="tablet-screen">
+                <div class="shape shape-left"></div>
+                <div class="shape shape-top"></div>
+                <div class="shape shape-right"></div>
+                <div class="shape shape-coral"></div>
+                <div class="shape shape-green"></div>
+                <div class="soft-shape soft-diamond"></div>
+                <div class="soft-shape soft-triangle"></div>
+                <div class="soft-shape soft-panel"></div>
+                <div class="soft-shape soft-circle"></div>
+
+                <header class="exam-header">
+                    <button class="icon-close btnExit" type="button" aria-label="Lukk">x</button>
+                    <button class="menu-icon" type="button" aria-label="Meny">
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                    </button>
+                </header>
+
+                <main class="theory-catalog">
+                    <h1>Kom i gang</h1>
+                    <div class="catalog-list" id="catalogList"></div>
+                    <div class="empty-catalog">
+                        <p>Ingen teoriprøver tilgjengelig akkurat nå.</p>
+                    </div>
+                </main>
+
+                <main class="exam">
+                    <div class="progress-pill" id="questionNumero">1 / 10</div>
+                    <h1 id="question"></h1>
+
+                    <section class="question-layout">
+                        <div class="visual-panel" aria-hidden="true">
+                            <div class="road-card">
+                                <div class="sky"></div>
+                                <div class="road">
+                                    <span class="lane"></span>
+                                    <span class="car car-a"></span>
+                                    <span class="car car-b"></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <form class="answer-card" id="question-form">
+                            <label class="answer-row">
+                                <input type="radio" name="question" value="A">
+                                <span class="answerA"></span>
+                            </label>
+                            <label class="answer-row">
+                                <input type="radio" name="question" value="B">
+                                <span class="answerB"></span>
+                            </label>
+                            <label class="answer-row">
+                                <input type="radio" name="question" value="C">
+                                <span class="answerC"></span>
+                            </label>
+                            <label class="answer-row">
+                                <input type="radio" name="question" value="D">
+                                <span class="answerD"></span>
+                            </label>
+                        </form>
+                    </section>
+
+                    <nav class="exam-actions">
+                        <button id="previous" class="nav-button" type="button">Forrige</button>
+                        <button id="next" class="nav-button primary" type="button">Neste</button>
+                    </nav>
+                </main>
+
+                <section class="result resultGood">
+                    <div class="result-box">
+                        <p class="result-title">Bestatt</p>
+                        <p>Du har bestatt teoriprøven. Du kan nå velge oppkjøring for denne klassen.</p>
+                        <button class="nav-button primary btnClose" type="button">Lukk</button>
+                    </div>
+                </section>
+
+                <section class="result resultBad">
+                    <div class="result-box">
+                        <p class="result-title">Ikke bestatt</p>
+                        <p>Du hadde for mange feil. Prov igjen nar du er klar.</p>
+                        <button class="nav-button primary btnKick" type="button">Lukk</button>
+                    </div>
+                </section>
+            </div>
+        </div>
+    </div>
+
+    <script src="nui://game/ui/jquery.js" type="text/javascript"></script>
+    <script src="questions.js" type="text/javascript"></script>
+    <script src="scripts.js" type="text/javascript"></script>
 </body>
+</html>

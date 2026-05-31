@@ -32,8 +32,8 @@ return {
 			label = 'Angrepsrifle',
 			weight = 3470,
 			durability = 0.03,
-			ammoname = 'ammo-rifle2',
-			caliber = '5.56x45mm NATO',
+			ammoname = 'ammo-rifle',
+			caliber = '7.62x39mm',
 		},
 		
 		['WEAPON_ASSAULTRIFLE_MK2'] = {
@@ -116,7 +116,7 @@ return {
 		},
 		
 		['WEAPON_CARBINERIFLE'] = {
-			label = 'Karabinrifle',
+			label = 'H&L Tactical Carbine',
 			weight = 3100,
 			durability = 0.03,
 			ammoname = 'ammo-rifle',
@@ -156,11 +156,11 @@ return {
 		},
 		
 		['WEAPON_COMBATPDW'] = {
-			label = 'Kamp-PDW',
-			weight = 2700,
-			durability = 0.1,
-			ammoname = 'ammo-9',
-			caliber = '9x19mm Parabellum',
+			label = 'Combat PDW',
+			weight = 2300,
+			durability = 0.05,
+			ammoname = 'ammo-rifle',
+			caliber = '5.56x45mm NATO',
 		},
 		
 		['WEAPON_COMBATPISTOL'] = {
@@ -180,7 +180,7 @@ return {
 		},
 		
 		['WEAPON_COMPACTRIFLE'] = {
-			label = 'Kompakt Rifle',
+			label = 'AK-74u Compact Rifle',
 			weight = 2700,
 			durability = 0.05,
 			ammoname = 'ammo-rifle2',
@@ -403,10 +403,10 @@ return {
 		},
 
 		['WEAPON_MICROSMG'] = {
-			label = 'Micro SMG',
-			weight = 3000,
+			label = 'Micro-SMG',
+			weight = 1400,
 			durability = 0.1,
-			ammoname = 'ammo-45',
+			ammoname = 'ammo-9',
 			anim = { 'reaction@intimidation@cop@unarmed', 'intro', 200, 'reaction@intimidation@cop@unarmed', 'outro', 450 },
 			caliber = '9x19mm Parabellum',
 		},
@@ -543,11 +543,11 @@ return {
 		},
 
 		['WEAPON_SAWNOFFSHOTGUN'] = {
-			label = 'Sawn Off Shotgun',
+			label = 'Avsaget hagle',
 			weight = 2380,
 			durability = 0.1,
 			ammoname = 'ammo-shotgun',
-			caliber = '12 Gauge',
+			caliber = '12 Kaliber',
 		},
 
 		['WEAPON_SMG'] = {
@@ -632,7 +632,7 @@ return {
 		},
 
 		['WEAPON_STUNGUN'] = {
-			label = 'Taser',
+			label = 'Coil C9',
 			weight = 227,
 			durability = 0.1,
 			caliber = 'Taser AFID',
@@ -692,39 +692,6 @@ return {
 			throwable = true,
 		},
 
-        -- Fluffymods weapons
-
-		['WEAPON_GLOCK19'] = {
-			label = 'Glock 19 [PD]',
-			weight = 465,
-			durability = 0.1,
-			ammoname = 'ammo-9',
-			caliber = '9x19mm Parabellum',
-		},
-
-		['WEAPON_FN509'] = {
-			label = 'FN-509 [PD]',
-			weight = 465,
-			durability = 0.1,
-			ammoname = 'ammo-9',
-			caliber = '9x19mm Parabellum',
-		},
-
-		['WEAPON_FM42'] = {
-			label = 'FM42 [PD]',
-			weight = 465,
-			durability = 0.1,
-			ammoname = 'ammo-rifle',
-			caliber = '9x19mm Parabellum',
-		},
-
-		['WEAPON_FM41'] = {
-			label = 'FM41 [PD]',
-			weight = 465,
-			durability = 0.1,
-			ammoname = 'ammo-rifle',
-			caliber = '9x19mm Parabellum',
-		},
 	},
 
 	Components = {

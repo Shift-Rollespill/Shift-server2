@@ -20,11 +20,11 @@ RegisterNetEvent("jg-mechanic:server:buy-item", function(shopIndex, itemIndex, q
     return
   end
 
-  local itemName = item.name;
+  local itemName, itemLabel = item.name, item.label
   local totalCost = item.price * qty
 
   if Config.UseSocietyFund then
-    local success = removeFromSocietyFund(src, mechanicId, totalCost)
+    local success = Management.Server.RemoveFromSocietyFund(src, mechanicId, totalCost)
     if not success then return end
   else
     local playerBalance = Framework.Server.GetPlayerBalance(src, Config.PlayerBalance or "bank")
@@ -42,7 +42,14 @@ RegisterNetEvent("jg-mechanic:server:buy-item", function(shopIndex, itemIndex, q
     return
   end
 
-  Framework.Server.Notify(src, Locale.purchaseSuccess:format(qty, itemName), "success")
+  Framework.Server.Notify(src, Locale.purchaseSuccess:format(qty, itemLabel), "success")
+  Logs.Server.Event(src, "Shop", "Shop: Item Purchased", "success", {
+    { key = "Mechanic", value = mechanicId },
+    { key = "Item", value = itemName },
+    { key = "Quantity", value = qty },
+    { key = "Total Cost", value = totalCost },
+    { key = "Fund Source", value = Config.UseSocietyFund and "society" or (Config.PlayerBalance or "bank") }
+  })
 end)
 
 --
@@ -62,7 +69,7 @@ CreateThread(function()
 
           if stashId and coords then
             exports.ox_inventory:RegisterStash(stashId, label, slots, maxWeight, nil, nil, coords)
-            debugPrint(("[ox_inventory] Registered stash: ID=%s, Label=%s, Slots=%d, Weight=%d, Coords=%s"):format(
+            Utils.DebugPrint(("[ox_inventory] Registered stash: ID=%s, Label=%s, Slots=%d, Weight=%d, Coords=%s"):format(
               stashId,
               label,
               slots,

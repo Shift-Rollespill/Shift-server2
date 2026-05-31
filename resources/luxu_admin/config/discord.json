@@ -1,0 +1,450 @@
+{
+  "presence": {
+    "__comment__": "Innstillinger for bot-tilstedeværelse. Sett enabled=false for å deaktivere automatiske oppdateringer.",
+    "__hint_status_values__": "online | idle | dnd | invisible",
+    "__hint_activity_type_values__": "0=Spiller, 1=Strømmer, 2=Lytter, 3=Ser på, 5=Konkurrerer",
+    "__hint_dynamic_template__": "Bruk {players} i malen, for eksempel: \"{players} på Shift Rollespill\"",
+    "enabled": true,
+    "status": "online",
+    "activity": {
+      "name": "",
+      "type": 0
+    },
+    "dynamic_player_count": {
+      "enabled": true,
+      "template": "{players} på Shift Rollespill",
+      "interval_seconds": 60
+    }
+  },
+  "commands": [
+    {
+      "name": "ban",
+      "enabled": true,
+      "description": "Utesteng en spiller fra serveren",
+      "type": 1,
+      "options": [
+        {
+          "name": "targetid",
+          "description": "Spiller-ID som skal utestenges",
+          "type": 4,
+          "required": true,
+          "min_value": 0
+        },
+        {
+          "name": "reason",
+          "description": "Årsak til utestengelsen",
+          "type": 3,
+          "required": true
+        },
+        {
+          "name": "duration",
+          "description": "Varighet på utestengelsen (f.eks. 1d 2t 30m eller 0 for permanent)",
+          "type": 3,
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "kick",
+      "enabled": true,
+      "description": "Spark en spiller fra serveren",
+      "type": 1,
+      "options": [
+        {
+          "name": "targetid",
+          "description": "Spiller-ID som skal sparkes",
+          "type": 4,
+          "required": true,
+          "min_value": 0
+        },
+        {
+          "name": "reason",
+          "description": "Årsak til sparkingen",
+          "type": 3,
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "giveitem",
+      "enabled": true,
+      "description": "Gi en gjenstand til en spiller",
+      "type": 1,
+      "options": [
+        {
+          "name": "targetid",
+          "description": "Spiller-ID som skal motta gjenstanden",
+          "type": 4,
+          "required": true,
+          "min_value": 0
+        },
+        {
+          "name": "item",
+          "description": "Navn på gjenstanden",
+          "type": 3,
+          "required": true
+        },
+        {
+          "name": "amount",
+          "description": "Antall av gjenstanden",
+          "type": 4,
+          "required": false,
+          "min_value": 1
+        }
+      ]
+    },
+    {
+      "name": "revive",
+      "enabled": true,
+      "description": "Gjenoppliv en spiller",
+      "type": 1,
+      "options": [
+        {
+          "name": "targetid",
+          "description": "Spiller-ID som skal gjenopplives",
+          "type": 4,
+          "required": true,
+          "min_value": 0
+        }
+      ]
+    },
+    {
+      "name": "getaccountbalances",
+      "enabled": true,
+      "description": "Vis kontobalansene til en spiller",
+      "type": 1,
+      "options": [
+        {
+          "name": "targetid",
+          "description": "Spiller-ID som skal sjekkes",
+          "type": 4,
+          "required": true,
+          "min_value": 0
+        }
+      ]
+    },
+    {
+      "name": "jail",
+      "enabled": true,
+      "description": "Fengsle en spiller",
+      "type": 1,
+      "options": [
+        {
+          "name": "targetid",
+          "description": "Spiller-ID som skal fengsles",
+          "type": 4,
+          "required": true,
+          "min_value": 0
+        },
+        {
+          "name": "reason",
+          "description": "Årsak til fengslingen",
+          "type": 3,
+          "required": true
+        },
+        {
+          "name": "durationminutes",
+          "description": "Varighet på straffen i minutter",
+          "type": 4,
+          "required": true,
+          "min_value": 1
+        },
+        {
+          "name": "cell",
+          "description": "Navn på cellen spilleren skal plasseres i",
+          "type": 3,
+          "required": false
+        },
+        {
+          "name": "bucket",
+          "description": "Bucket spilleren skal plasseres i",
+          "type": 4,
+          "required": false,
+          "min_value": 0
+        }
+      ]
+    },
+    {
+      "name": "setaccountbalance",
+      "enabled": true,
+      "description": "Sett kontobalansen til en spiller",
+      "type": 1,
+      "options": [
+        {
+          "name": "targetid",
+          "description": "Spiller-ID som skal oppdateres",
+          "type": 4,
+          "required": true,
+          "min_value": 0
+        },
+        {
+          "name": "account",
+          "description": "Kontonavn (f.eks. cash, bank)",
+          "type": 3,
+          "required": true
+        },
+        {
+          "name": "amount",
+          "description": "Ny kontobalanse",
+          "type": 4,
+          "required": true,
+          "min_value": 0
+        }
+      ]
+    },
+    {
+      "name": "log",
+      "enabled": true,
+      "description": "Velg kanalen logger skal sendes til",
+      "type": 1,
+      "options": [
+        {
+          "name": "type",
+          "description": "Loggtypen",
+          "type": 3,
+          "required": true,
+          "choices": [
+            {
+              "name": "Staff-handlinger",
+              "value": "staff"
+            },
+            {
+              "name": "Spillerdødsfall",
+              "value": "deaths"
+            },
+            {
+              "name": "Spillerhandlinger",
+              "value": "players"
+            },
+            {
+              "name": "Rapporter åpnet / lukket",
+              "value": "reports"
+            },
+            {
+              "name": "Chat-handlinger",
+              "value": "chat"
+            },
+            {
+              "name": "Utestengelser",
+              "value": "bans"
+            },
+            {
+              "name": "Advarsler",
+              "value": "warnings"
+            }
+          ]
+        },
+        {
+          "name": "channel",
+          "description": "Kanalen loggen skal sendes til",
+          "type": 7,
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "totalplayers",
+      "enabled": true,
+      "description": "Totalt antall spillere",
+      "type": 1
+    },
+    {
+      "name": "setstatus",
+      "enabled": true,
+      "description": "Sett statusen til boten",
+      "type": 1,
+      "options": [
+        {
+          "name": "status",
+          "description": "Statusen som skal settes",
+          "type": 3,
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "staff",
+      "enabled": true,
+      "description": "Staff-handlinger",
+      "type": 1,
+      "options": [
+        {
+          "name": "action",
+          "description": "Handling som skal utføres",
+          "type": 3,
+          "choices": [
+            {
+              "name": "liste",
+              "value": "list"
+            },
+            {
+              "name": "grupper",
+              "value": "groups"
+            },
+            {
+              "name": "koble rolle",
+              "value": "bindrole"
+            },
+            {
+              "name": "legg til",
+              "value": "add"
+            },
+            {
+              "name": "fjern",
+              "value": "remove"
+            }
+          ],
+          "required": true
+        },
+        {
+          "name": "group",
+          "description": "Navn på staff-gruppe (kreves for bindrole)",
+          "type": 3,
+          "required": false
+        },
+        {
+          "name": "role",
+          "description": "Discord-rolle som skal kobles (kreves for bindrole)",
+          "type": 8,
+          "required": false
+        },
+        {
+          "name": "page",
+          "description": "Sidenummer for liste-handlingen",
+          "type": 4,
+          "required": false,
+          "min_value": 1
+        }
+      ]
+    },
+    {
+      "name": "clearlogchannel",
+      "enabled": true,
+      "description": "Fjern Discord-loggkanalen for en bestemt loggtype eller alle loggtyper",
+      "type": 1,
+      "options": [
+        {
+          "name": "type",
+          "description": "Loggkanal-koblingen som skal fjernes",
+          "type": 3,
+          "required": true,
+          "choices": [
+            {
+              "name": "Alle loggtyper",
+              "value": "all"
+            },
+            {
+              "name": "Staff-handlinger",
+              "value": "staff"
+            },
+            {
+              "name": "Spillerdødsfall",
+              "value": "deaths"
+            },
+            {
+              "name": "Spillerhandlinger",
+              "value": "players"
+            },
+            {
+              "name": "Rapporter åpnet / lukket",
+              "value": "reports"
+            },
+            {
+              "name": "Chat-handlinger",
+              "value": "chat"
+            },
+            {
+              "name": "Utestengelser",
+              "value": "bans"
+            },
+            {
+              "name": "Advarsler",
+              "value": "warnings"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "screenshot",
+      "enabled": true,
+      "description": "Ta et skjermbilde av en spiller",
+      "type": 1,
+      "options": [
+        {
+          "name": "targetid",
+          "description": "Spiller-ID det skal tas skjermbilde av",
+          "type": 4,
+          "required": true,
+          "min_value": 0
+        }
+      ]
+    },
+    {
+      "name": "unban",
+      "enabled": true,
+      "description": "Fjern utestengelsen til en spiller med ban-ID",
+      "type": 1,
+      "options": [
+        {
+          "name": "banid",
+          "description": "Ban-IDen som skal fjernes",
+          "type": 4,
+          "required": true,
+          "min_value": 1
+        }
+      ]
+    },
+    {
+      "name": "bans",
+      "enabled": true,
+      "description": "Vis paginert utestengelsesliste",
+      "type": 1,
+      "options": [
+        {
+          "name": "page",
+          "description": "Sidenummer som skal vises",
+          "type": 4,
+          "required": false,
+          "min_value": 1
+        }
+      ]
+    },
+    {
+      "name": "playerlist",
+      "enabled": true,
+      "description": "Vis paginert spillerliste",
+      "type": 1,
+      "options": [
+        {
+          "name": "page",
+          "description": "Sidenummer som skal vises",
+          "type": 4,
+          "required": false,
+          "min_value": 1
+        }
+      ]
+    },
+    {
+      "name": "spawn_vehicle",
+      "enabled": true,
+      "description": "Spawn et kjøretøy for en spiller",
+      "type": 1,
+      "options": [
+        {
+          "name": "targetid",
+          "description": "Spiller-ID kjøretøyet skal spawnes for",
+          "type": 4,
+          "required": true,
+          "min_value": 0
+        },
+        {
+          "name": "model",
+          "description": "Modellen på kjøretøyet som skal spawnes",
+          "type": 3,
+          "required": true
+        }
+      ]
+    }
+  ]
+}

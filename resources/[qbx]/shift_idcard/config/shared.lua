@@ -1,23 +1,27 @@
 return {
-
     idCardSettings = {
         closeKey = 'Backspace',
         autoClose = {
-            status = true, -- or true
+            status = true,
             time = 3000
         }
     },
 
     licenses = {
         ['id_card'] = {
-            header = 'ID-KORT',
-            background = '#cadfeaff',
-            prop = ''
+            header = 'ID-KORT ID-DUODASTUS',
+            background = '#d7eef0',
+            prop = 'prop_franklin_dl'
         },
         ['driver_license'] = {
-            header = 'FØRERKORT FØRARKORT',
-            background = '#dcc7d3ff',
-            prop = '',
+            header = 'FORERKORT FORARKORT',
+            background = '#efd5dc',
+            prop = 'prop_franklin_dl'
+        },
+        ['temporary_driver_permit'] = {
+            header = 'Midlertidig forerbevis',
+            background = '#f3f3f3',
+            prop = 'prop_franklin_dl'
         },
         ['weaponlicense'] = {
             header = 'Weapon License',

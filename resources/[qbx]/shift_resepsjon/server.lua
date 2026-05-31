@@ -1,347 +1,539 @@
-local QBCore = exports['qb-core']:GetCoreObject()
-local MySQL = exports.oxmysql
+local dispatchCooldowns = {}
 
--- Funksjon som sjekker om en verdi finnes i en tabell
-function tableContains(tbl, value)
-    for _, v in ipairs(tbl) do
-        if v == value then
+local function getPlayer(source)
+    return exports.qbx_core:GetPlayer(source)
+end
+
+local function isPolice(source)
+    if not getPlayer(source) then return false end
+    return exports.qbx_core:HasPrimaryGroup(source, Config.Jobs.police)
+end
+
+local function notify(source, title, description, notifyType)
+    TriggerClientEvent('ox_lib:notify', source, {
+        title = title,
+        description = description,
+        type = notifyType or 'inform'
+    })
+end
+
+local function callbackError(name, err)
+    print(('^1[shift_resepsjon]^7 Callback %s feilet: %s'):format(name, err))
+
+    return {
+        ok = false,
+        message = 'Noe gikk galt pa serveren. Sjekk serverkonsollen.'
+    }
+end
+
+local function trim(value)
+    if type(value) ~= 'string' then return '' end
+    return value:gsub('^%s*(.-)%s*$', '%1')
+end
+
+local function tableContains(list, value)
+    for i = 1, #list do
+        if list[i].value == value or list[i] == value then
             return true
         end
     end
+
     return false
 end
 
+local function findLicenseProduct(item)
+    for _, product in ipairs(Config.LicenseProducts) do
+        if product.item == item and product.enabled ~= false then
+            return product
+        end
+    end
+end
 
--- 🧩 Automatisk database-integrasjon ved ressursstart
-AddEventHandler('onResourceStart', function(resource)
-    if resource ~= GetCurrentResourceName() then return end
+local function getLicences(player)
+    local metadata = player.PlayerData.metadata or {}
+    metadata.licences = metadata.licences or {}
+    return metadata.licences
+end
 
-    print("^3[police_lobby]^7 Sjekker og oppretter nødvendige tabeller...")
+local function setLicences(source, licences)
+    exports.qbx_core:SetMetadata(source, 'licences', licences)
+end
 
-    -- Opprett tabell for anmeldelser
-    MySQL:execute([[
-        CREATE TABLE IF NOT EXISTS police_reports (
-            id INT AUTO_INCREMENT PRIMARY KEY,
-            player_name VARCHAR(100),
-            phone VARCHAR(20),
-            reason TEXT,
-            timeplace TEXT,
-            location VARCHAR(50),
-            time TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-        )
-    ]], {}, function(result)
-        -- Håndter eventuelle resultater etter tabellen er opprettet
-        print("^2[police_lobby]^7 Anmeldelses-tabellen er opprettet.")
+local function getCharacterName(player)
+    local charinfo = player.PlayerData.charinfo or {}
+    local firstname = charinfo.firstname or 'Ukjent'
+    local lastname = charinfo.lastname or ''
+
+    return trim(('%s %s'):format(firstname, lastname))
+end
+
+local function parseTime(value)
+    local hour, minute = tostring(value or ''):match('^(%d%d?):(%d%d)$')
+    hour = tonumber(hour)
+    minute = tonumber(minute)
+
+    if not hour or not minute or hour > 23 or minute > 59 then
+        return nil
+    end
+
+    return hour, minute
+end
+
+local function formatDateFromMs(value)
+    local timestamp = tonumber(value)
+    if not timestamp then return nil end
+
+    return os.date('%Y-%m-%d', math.floor(timestamp / 1000))
+end
+
+local function dbTime(value)
+    if not value then return '?' end
+
+    local text = tostring(value)
+    return text:sub(1, 5)
+end
+
+local function formatDate(value)
+    local text = tostring(value or '')
+    local year, month, day = text:match('(%d+)-(%d+)-(%d+)')
+
+    if not year then
+        return 'Ukjent'
+    end
+
+    return ('%02d.%02d.%s'):format(tonumber(day), tonumber(month), year)
+end
+
+local function ensureAutoIncrementId(tableName)
+    local column = MySQL.single.await(('SHOW COLUMNS FROM `%s` LIKE "id"'):format(tableName))
+
+    if not column then
+        MySQL.query.await(('ALTER TABLE `%s` ADD COLUMN id INT NOT NULL AUTO_INCREMENT PRIMARY KEY FIRST'):format(tableName))
+        return
+    end
+
+    local primaryKey = MySQL.single.await(('SHOW INDEX FROM `%s` WHERE Key_name = "PRIMARY"'):format(tableName))
+    if not primaryKey then
+        MySQL.query.await(('ALTER TABLE `%s` ADD PRIMARY KEY (`id`)'):format(tableName))
+    end
+
+    if not tostring(column.Extra or ''):lower():find('auto_increment', 1, true) then
+        MySQL.query.await(('ALTER TABLE `%s` MODIFY COLUMN id INT NOT NULL AUTO_INCREMENT'):format(tableName))
+    end
+end
+
+local function getNextId(tableName)
+    return (MySQL.scalar.await(('SELECT COALESCE(MAX(id), 0) + 1 FROM `%s`'):format(tableName)) or 1)
+end
+
+local function insertReport(name, phone, reason, timeplace, location)
+    local ok, result = pcall(function()
+        return MySQL.insert.await([[
+            INSERT INTO police_reports (player_name, phone, reason, timeplace, location)
+            VALUES (?, ?, ?, ?, ?)
+        ]], { name, phone, reason, timeplace, location })
     end)
 
-    -- Opprett tabell for intervjuer
-    MySQL:execute([[
+    if ok then
+        return result
+    end
+
+    print(('^3[shift_resepsjon]^7 Vanlig report-insert feilet, prover med eksplisitt id: %s'):format(result))
+
+    return MySQL.insert.await([[
+        INSERT INTO police_reports (id, player_name, phone, reason, timeplace, location)
+        VALUES (?, ?, ?, ?, ?, ?)
+    ]], { getNextId('police_reports'), name, phone, reason, timeplace, location })
+end
+
+local function insertInterview(date, startTime, endTime, location, createdBy)
+    local ok, result = pcall(function()
+        return MySQL.insert.await([[
+            INSERT INTO police_interviews (scheduled_date, scheduled_time, end_time, location, created_by)
+            VALUES (?, ?, ?, ?, ?)
+        ]], { date, startTime, endTime, location, createdBy })
+    end)
+
+    if ok then
+        return result
+    end
+
+    print(('^3[shift_resepsjon]^7 Vanlig interview-insert feilet, prover med eksplisitt id: %s'):format(result))
+
+    return MySQL.insert.await([[
+        INSERT INTO police_interviews (id, scheduled_date, scheduled_time, end_time, location, created_by)
+        VALUES (?, ?, ?, ?, ?, ?)
+    ]], { getNextId('police_interviews'), date, startTime, endTime, location, createdBy })
+end
+
+local function ensureTables()
+    MySQL.query.await([[
+        CREATE TABLE IF NOT EXISTS police_reports (
+            id INT AUTO_INCREMENT PRIMARY KEY,
+            player_name VARCHAR(100) NOT NULL,
+            phone VARCHAR(20) NOT NULL,
+            reason TEXT NOT NULL,
+            timeplace VARCHAR(100) NOT NULL,
+            location VARCHAR(100) NOT NULL,
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        )
+    ]])
+
+    MySQL.query.await([[
         CREATE TABLE IF NOT EXISTS police_interviews (
             id INT AUTO_INCREMENT PRIMARY KEY,
             scheduled_date DATE NOT NULL,
             scheduled_time TIME NOT NULL,
-            location VARCHAR(50),
+            end_time TIME NOT NULL,
+            location VARCHAR(100) NOT NULL,
             created_by VARCHAR(100),
             created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
         )
-    ]], {}, function(result)
-        print("^2[police_lobby]^7 Intervjutabellen er opprettet.")
-    end)
+    ]])
 
-    -- Sjekk og legg til end_time-kolonnen hvis den mangler
-    MySQL:scalar("SHOW COLUMNS FROM police_interviews LIKE 'end_time'", {}, function(exists)
-        if not exists then
-            print("^3[police_lobby]^7 Legger til manglende kolonne 'end_time' i police_interviews...")
-            MySQL:execute("ALTER TABLE police_interviews ADD COLUMN end_time TIME AFTER scheduled_time;", {}, function(result)
-                print("^2[police_lobby]^7 Kolonnen 'end_time' er lagt til.")
-            end)
-        else
-            print("^2[police_lobby]^7 Kolonnen 'end_time' finnes allerede.")
+    ensureAutoIncrementId('police_reports')
+    ensureAutoIncrementId('police_interviews')
+
+    local reportTimeColumn = MySQL.scalar.await("SHOW COLUMNS FROM police_reports LIKE 'time'")
+    local reportCreatedColumn = MySQL.scalar.await("SHOW COLUMNS FROM police_reports LIKE 'created_at'")
+
+    if reportTimeColumn and not reportCreatedColumn then
+        MySQL.query.await('ALTER TABLE police_reports CHANGE `time` created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP')
+    elseif not reportCreatedColumn then
+        MySQL.query.await('ALTER TABLE police_reports ADD COLUMN created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP')
+    end
+
+    local interviewEndColumn = MySQL.scalar.await("SHOW COLUMNS FROM police_interviews LIKE 'end_time'")
+    if not interviewEndColumn then
+        MySQL.query.await([[ALTER TABLE police_interviews ADD COLUMN end_time TIME NOT NULL DEFAULT '00:00:00' AFTER scheduled_time]])
+    end
+
+    MySQL.query.await('DELETE FROM police_interviews WHERE CONCAT(scheduled_date, " ", end_time) < NOW()')
+end
+
+AddEventHandler('onResourceStart', function(resource)
+    if resource ~= GetCurrentResourceName() then return end
+
+    local ok, err = pcall(ensureTables)
+    if ok then
+        print('^2[shift_resepsjon]^7 Database klar.')
+    else
+        print(('^1[shift_resepsjon]^7 Databasefeil: %s'):format(err))
+    end
+end)
+
+lib.callback.register('shift_resepsjon:getReceptionState', function(source)
+    local now = os.time()
+    local availableAt = dispatchCooldowns[source] or 0
+
+    return {
+        dispatchCooldown = math.max(availableAt - now, 0)
+    }
+end)
+
+lib.callback.register('shift_resepsjon:requestOfficer', function(source)
+    local now = os.time()
+    local availableAt = dispatchCooldowns[source] or 0
+
+    if availableAt > now then
+        return {
+            ok = false,
+            message = ('Du kan tilkalle betjent igjen om %s sekunder.'):format(availableAt - now)
+        }
+    end
+
+    dispatchCooldowns[source] = now + ((Config.Dispatch.cooldownMinutes or 5) * 60)
+
+    return { ok = true }
+end)
+
+lib.callback.register('shift_resepsjon:submitReport', function(source, data)
+    local ok, result = pcall(function()
+        local player = getPlayer(source)
+        if not player then
+            return { ok = false, message = 'Fant ikke spilleren.' }
         end
+
+        data = type(data) == 'table' and data or {}
+
+        local name = trim(data.name)
+        local phone = trim(data.phone)
+        local reason = trim(data.reason)
+        local timeplace = trim(data.timeplace)
+        local location = trim(data.location)
+
+        if name == '' then
+            name = getCharacterName(player)
+        end
+
+        if phone == '' or not phone:match('^%d+$') then
+            return { ok = false, message = 'Telefonnummer ma bare inneholde tall.' }
+        end
+
+        if #reason < Config.Report.minReasonLength then
+            return { ok = false, message = ('Hendelsesforlopet ma ha minst %s tegn.'):format(Config.Report.minReasonLength) }
+        end
+
+        if #reason > Config.Report.maxReasonLength then
+            return { ok = false, message = ('Hendelsesforlopet kan maks ha %s tegn.'):format(Config.Report.maxReasonLength) }
+        end
+
+        if timeplace == '' or location == '' then
+            return { ok = false, message = 'Tidspunkt og sted ma fylles ut.' }
+        end
+
+        insertReport(name, phone, reason, timeplace, location)
+
+        return { ok = true, message = 'Anmeldelsen er sendt til politiet.' }
     end)
 
+    return ok and result or callbackError('submitReport', result)
+end)
 
-    
-    -- Fjern gamle intervjuer
-    MySQL:execute([[
-        DELETE FROM police_interviews
-        WHERE CONCAT(scheduled_date, ' ', scheduled_time) < NOW()
-    ]], {}, function(result)
-        print("^2[police_lobby]^7 Gamle intervjuer er fjernet.")
+lib.callback.register('shift_resepsjon:getReports', function(source)
+    if not isPolice(source) then return {} end
+
+    local rows = MySQL.query.await([[
+        SELECT id, player_name, phone, reason, timeplace, location, DATE_FORMAT(created_at, '%d.%m.%Y %H:%i') AS submitted_at
+        FROM police_reports
+        ORDER BY created_at DESC
+        LIMIT ?
+    ]], { Config.Report.maxList or 25 })
+
+    local reports = {}
+
+    for _, row in ipairs(rows or {}) do
+        reports[#reports + 1] = {
+            id = row.id,
+            name = row.player_name,
+            phone = row.phone,
+            reason = row.reason,
+            timeplace = row.timeplace,
+            location = row.location,
+            submittedAt = row.submitted_at or ''
+        }
+    end
+
+    return reports
+end)
+
+lib.callback.register('shift_resepsjon:getReport', function(source, reportId)
+    if not isPolice(source) then return nil end
+
+    local row = MySQL.single.await([[
+        SELECT id, player_name, phone, reason, timeplace, location, DATE_FORMAT(created_at, '%d.%m.%Y %H:%i') AS submitted_at
+        FROM police_reports
+        WHERE id = ?
+    ]], { tonumber(reportId) })
+
+    if not row then return nil end
+
+    return {
+        id = row.id,
+        name = row.player_name,
+        phone = row.phone,
+        reason = row.reason,
+        timeplace = row.timeplace,
+        location = row.location,
+        submittedAt = row.submitted_at or ''
+    }
+end)
+
+lib.callback.register('shift_resepsjon:deleteReport', function(source, reportId)
+    if not isPolice(source) then
+        return { ok = false, message = 'Du har ikke tilgang.' }
+    end
+
+    local affected = MySQL.update.await('DELETE FROM police_reports WHERE id = ?', { tonumber(reportId) })
+
+    return {
+        ok = affected > 0,
+        message = affected > 0 and 'Anmeldelsen ble slettet.' or 'Fant ikke anmeldelsen.'
+    }
+end)
+
+lib.callback.register('shift_resepsjon:getInterviews', function()
+    local rows = MySQL.query.await([[
+        SELECT id, DATE_FORMAT(scheduled_date, '%d.%m.%Y') AS display_date, scheduled_time, end_time, location
+        FROM police_interviews
+        WHERE CONCAT(scheduled_date, " ", end_time) >= NOW()
+        ORDER BY scheduled_date ASC, scheduled_time ASC
+    ]])
+
+    local interviews = {}
+
+    for _, row in ipairs(rows or {}) do
+        interviews[#interviews + 1] = {
+            id = row.id,
+            date = row.display_date or formatDate(row.scheduled_date),
+            time = ('%s - %s'):format(dbTime(row.scheduled_time), dbTime(row.end_time)),
+            location = row.location or 'Ukjent'
+        }
+    end
+
+    return interviews
+end)
+
+lib.callback.register('shift_resepsjon:addInterview', function(source, data)
+    local ok, result = pcall(function()
+        if not isPolice(source) then
+            return { ok = false, message = 'Du har ikke tilgang.' }
+        end
+
+        data = type(data) == 'table' and data or {}
+
+        local date = formatDateFromMs(data.date)
+        local startHour, startMinute = parseTime(data.startTime)
+        local endHour, endMinute = parseTime(data.endTime)
+        local location = trim(data.location)
+
+        if not date then
+            return { ok = false, message = 'Ugyldig dato.' }
+        end
+
+        if not startHour or not endHour then
+            return { ok = false, message = 'Tid ma skrives som HH:MM.' }
+        end
+
+        local startMinutes = (startHour * 60) + startMinute
+        local endMinutes = (endHour * 60) + endMinute
+
+        if endMinutes <= startMinutes then
+            return { ok = false, message = 'Sluttid ma vaere etter starttid.' }
+        end
+
+        if location == '' then
+            return { ok = false, message = 'Sted ma fylles ut.' }
+        end
+
+        local player = getPlayer(source)
+        local createdBy = player and getCharacterName(player) or GetPlayerName(source)
+
+        insertInterview(date, data.startTime, data.endTime, location, createdBy)
+
+        return { ok = true, message = 'Intervjuet ble lagt til.' }
     end)
 
-    print("^2[police_lobby]^7 Databasesjekk fullført.")
+    return ok and result or callbackError('addInterview', result)
 end)
 
--- Innsending av anmeldelse
-RegisterServerEvent("police_lobby:submitReport", function(data)
-    print("[police_lobby] Mottok anmeldelse:", json.encode(data))
+lib.callback.register('shift_resepsjon:deleteInterview', function(source, interviewId)
+    if not isPolice(source) then
+        return { ok = false, message = 'Du har ikke tilgang.' }
+    end
 
-    -- Før innsetting, sørg for at ingen verdier er null
-    local player_name = data.name or "Ukjent"
-    local phone = data.phone or "Ukjent"
-    local reason = data.reason or "Ukjent"
-    local timeplace = data.timeplace or "Ukjent"
-    local location = data.location or "Ukjent"
+    local affected = MySQL.update.await('DELETE FROM police_interviews WHERE id = ?', { tonumber(interviewId) })
 
-    -- Sett inn i databasen
-    MySQL:insert([[
-        INSERT INTO police_reports (player_name, phone, reason, timeplace, location)
-        VALUES (?, ?, ?, ?, ?)
-    ]], { player_name, phone, reason, timeplace, location })
+    return {
+        ok = affected > 0,
+        message = affected > 0 and 'Intervjuet ble slettet.' or 'Fant ikke intervjuet.'
+    }
 end)
 
+lib.callback.register('shift_resepsjon:getLicenses', function(source)
+    local player = getPlayer(source)
+    if not player then return { products = {} } end
 
--- Hent siste rapporter
-RegisterServerEvent("police_lobby:requestReports", function()
-    local src = source
-    local Player = QBCore.Functions.GetPlayer(src)
-    if not Player or Player.PlayerData.job.name ~= "police" then return end
+    local licences = getLicences(player)
+    local products = {}
 
-    MySQL:execute('SELECT * FROM police_reports ORDER BY time DESC LIMIT 25', {}, function(reports)
-        local contextOptions = {}
+    for _, product in ipairs(Config.LicenseProducts) do
+        if product.enabled ~= false then
+            local hasApproval = not product.requireApproval or licences[product.licenseKey] == true
+            local hasItem = (exports.ox_inventory:GetItemCount(source, product.item) or 0) > 0
+            local money = exports.qbx_core:GetMoney(source, 'cash') or 0
+            local bank = exports.qbx_core:GetMoney(source, 'bank') or 0
+            local canAfford = money >= product.price or bank >= product.price
+            local status
 
-        for _, r in ipairs(reports or {}) do
-            contextOptions[#contextOptions + 1] = {
-                title = ("%s (%s)"):format(r.player_name, os.date('%H:%M', os.time())),
-                description = ("Sted: %s\nTid: %s"):format(r.location, r.timeplace),
-                icon = "file",
-                args = { reportId = r.id }
+            if product.requireApproval and not hasApproval then
+                status = 'Mangler godkjenning i lisenssystemet.'
+            elseif product.denyIfHasItem and hasItem then
+                status = 'Du har allerede dette beviset.'
+            elseif not canAfford then
+                status = 'Du har ikke nok penger.'
+            end
+
+            products[#products + 1] = {
+                item = product.item,
+                label = product.label,
+                description = product.description,
+                price = product.price,
+                licenseKey = product.licenseKey,
+                hasApproval = hasApproval,
+                hasItem = hasItem,
+                canBuy = hasApproval and canAfford and not (product.denyIfHasItem and hasItem),
+                status = status
             }
         end
-
-        TriggerClientEvent("police_lobby:client:showReportList", src, contextOptions)
-    end)
-end)
-
-RegisterServerEvent("police_lobby:getReportDetails", function(reportId)
-    local src = source
-    MySQL:execute('SELECT * FROM police_reports WHERE id = ?', { reportId }, function(result)
-        if result and result[1] then
-            local r = result[1]
-            TriggerClientEvent("police_lobby:client:showReportDetails", src, {
-                id = r.id,
-                title = r.player_name,
-                phone = r.phone,
-                timeplace = r.timeplace,
-                location = r.location,
-                reason = r.reason,
-                submitted_at = os.date('%d.%m %H:%M', os.time())
-            })
-        end
-    end)
-end)
-
-RegisterServerEvent("police_lobby:deleteReport", function(id)
-    MySQL:execute('DELETE FROM police_reports WHERE id = ?', { id })
-end)
-
--- INTERVJU - Legg til nytt
-RegisterServerEvent("police_lobby:addInterview", function(data)
-    local src = source
-    local Player = QBCore.Functions.GetPlayer(src)
-    if not Player then return end
-
-    if not data.date or not data.start_time or not data.end_time or not data.location then
-        TriggerClientEvent('ox_lib:notify', src, {
-            title = "Intervju",
-            description = "Dato, starttid, sluttid eller sted mangler.",
-            type = "error"
-        })
-        return
     end
 
-    local timestamp = math.floor(data.date / 1000)
-    local formattedDate = os.date("%Y-%m-%d", timestamp)
-    local name = ("%s %s"):format(
-        Player.PlayerData.charinfo.firstname or "Ukjent",
-        Player.PlayerData.charinfo.lastname or ""
-    )
-
-    MySQL:insert([[
-        INSERT INTO police_interviews (scheduled_date, scheduled_time, end_time, location, created_by)
-        VALUES (?, ?, ?, ?, ?)
-    ]], { formattedDate, data.start_time, data.end_time, data.location, name }, function(id)
-        print(("[addInterview] ✅ Intervju ID %s lagt til (%s %s-%s %s)"):format(
-            id, formattedDate, data.start_time, data.end_time, data.location))
-    end)
+    return { products = products }
 end)
 
--- INTERVJU - Hent liste
-RegisterServerEvent("police_lobby:getInterviews", function()
-    local src = source
-
-    MySQL:execute([[ 
-        SELECT id, scheduled_date, scheduled_time, end_time, location
-        FROM police_interviews
-        ORDER BY scheduled_date ASC, scheduled_time ASC
-    ]], {}, function(rows)
-        local interviews = {}
-
-        for _, row in ipairs(rows or {}) do
-            local dateStr = tostring(row.scheduled_date or "")
-            local y, m, d = dateStr:match("(%d+)-(%d+)-(%d+)")
-            local formattedDate = (y and m and d) and string.format("%02d.%02d", tonumber(d), tonumber(m)) or "Ukjent"
-
-table.insert(interviews, {
-    id = row.id, -- 👈 LEGG TIL DENNE!
-    date = formattedDate,
-    time = ("%s - %s"):format(row.scheduled_time or "?", row.end_time or "?"),
-    location = row.location or "Ukjent"
-})
-
-        end
-
-        TriggerClientEvent("police_lobby:client:showInterviews", src, interviews)
-    end)
-end)
-
-RegisterNetEvent("police_lobby:deleteInterview", function(id)
-    local src = source
-    local Player = QBCore.Functions.GetPlayer(src)
-    if not Player or Player.PlayerData.job.name ~= Config.BossAccess.job then return end
-
-    local interviewId = tonumber(id)
-    if not interviewId then
-        print("^1[police_lobby]^7 Feil: Intervju-ID var ikke et tall.")
-        return
+lib.callback.register('shift_resepsjon:buyLicense', function(source, item, paymentMethod)
+    local player = getPlayer(source)
+    if not player then
+        return { ok = false, message = 'Fant ikke spilleren.' }
     end
 
-    print("[police_lobby] Mottok slett forespørsel med id:", interviewId)
-
-    MySQL:execute("DELETE FROM police_interviews WHERE id = ?", { interviewId }, function(affected)
-        if affected and affected.affectedRows and affected.affectedRows > 0 then
-            print(("🗑️ Slettet intervju med ID %s av %s"):format(interviewId, Player.PlayerData.charinfo.firstname))
-        else
-            print(("⚠️ Fant ikke intervju med ID %s for sletting."):format(interviewId))
-        end
-
-        -- 🔁 Send ny liste tilbake til klienten etter sletting
-        TriggerClientEvent("police_lobby:forceReloadInterviews", src)
-    end)
-end)
-
-
-RegisterServerEvent('police_lobby:buyLicense', function(itemType, paymentMethod)
-    local src = source
-    local Player = QBCore.Functions.GetPlayer(src)
-    if not Player then return end
-
-    local itemLabels = Config.LicenseLabels
-    local prices = Config.LicensePrices
-    local allowedMethods = Config.AllowedPaymentMethods or { "cash", "bank" }
-
-    if not itemLabels[itemType] or not prices[itemType] then return end
-    if not paymentMethod or not tableContains(allowedMethods, paymentMethod) then return end
-
-    local citizenid = Player.PlayerData.citizenid
-    local metadata = Player.PlayerData.metadata.licences or {}
-
-if itemType == "weaponlicense" then
-    if not (metadata.weapon or metadata.weaponlicense) then
-        TriggerClientEvent('ox_lib:notify', src, {
-            title = "Lisenser",
-            description = "Du mangler våpenlisens i systemet.",
-            type = "error"
-        })
-        return
+    local product = findLicenseProduct(item)
+    if not product then
+        return { ok = false, message = 'Ugyldig lisensprodukt.' }
     end
-end
 
--- Sjekk advokatbevillgning
-if itemType == "lawyerpass" then
-    if not (metadata.lawyer or metadata.lawyerpass) then
-        TriggerClientEvent('ox_lib:notify', src, {
-            title = "Lisenser",
-            description = "Du mangler advokatbevillgning i systemet.",
-            type = "error"
-        })
-        return
+    if not tableContains(Config.PaymentMethods, paymentMethod) then
+        return { ok = false, message = 'Ugyldig betalingsmate.' }
     end
-end
 
+    local licences = getLicences(player)
 
-    -- 📘 Hent lisensstatus fra DB (eller lag standardrad)
--- 📘 Hent lisensstatus fra spillerens metadata (direkte fra memory)
-local licences = Player.PlayerData.metadata.licences or {}
+    if product.requireApproval and licences[product.licenseKey] ~= true then
+        return { ok = false, message = 'Du mangler godkjenning i lisenssystemet.' }
+    end
 
--- Allerede kjøpt?
-if licences[itemType] == true then
-    TriggerClientEvent('ox_lib:notify', src, {
-        title = "Lisenser",
-        description = ("Du har allerede %s."):format(itemLabels[itemType]),
-        type = "error"
+    if product.denyIfHasItem and (exports.ox_inventory:GetItemCount(source, product.item) or 0) > 0 then
+        return { ok = false, message = 'Du har allerede dette beviset.' }
+    end
+
+    local balance = exports.qbx_core:GetMoney(source, paymentMethod) or 0
+
+    if balance < product.price then
+        return { ok = false, message = ('Du har ikke nok penger (%s kr kreves).'):format(product.price) }
+    end
+
+    if not exports.qbx_core:RemoveMoney(source, paymentMethod, product.price, 'police-reception-license') then
+        return { ok = false, message = 'Betalingen feilet.' }
+    end
+
+    local added = exports.ox_inventory:AddItem(source, product.item, 1, {
+        type = product.item,
+        license = product.licenseKey,
+        issued = os.date('%d.%m.%Y'),
+        issuer = 'Politiets resepsjon'
     })
-    TriggerClientEvent("police_lobby:client:receiveLicenses", src, metadata)
-    return
-end
 
-local price = prices[itemType]
-local currentBalance = Player.Functions.GetMoney(paymentMethod)
+    if not added then
+        exports.qbx_core:AddMoney(source, paymentMethod, product.price, 'police-reception-license-refund')
+        return { ok = false, message = 'Du har ikke plass i inventaret. Pengene er refundert.' }
+    end
 
+    if product.licenseKey and licences[product.licenseKey] ~= true then
+        licences[product.licenseKey] = true
+        setLicences(source, licences)
+    end
 
-        if currentBalance < price then
-            TriggerClientEvent('ox_lib:notify', src, {
-                title = "Lisenser",
-                description = ("Du har ikke nok penger (%s kr kreves)."):format(price),
-                type = "error"
-            })
-            return
-        end
-
-        -- 💰 Kjøp og gi lisens
-        Player.Functions.RemoveMoney(paymentMethod, price, "license-purchase")
-        exports.ox_inventory:AddItem(src, itemType, 1)
-
--- Oppdater metadata direkte (lagres automatisk i players-tabellen)
-local licences = Player.PlayerData.metadata.licences or {}
-licences[itemType] = true
-
-Player.Functions.SetMetaData("licences", licences)
-
-TriggerClientEvent('ox_lib:notify', src, {
-    title = "Lisenser",
-    description = ("Du kjøpte %s for %s kr."):format(itemLabels[itemType], price),
-    type = "success"
-})
-
-TriggerClientEvent("police_lobby:client:receiveLicenses", src, metadata)
-
-    end)
-
-
-
-RegisterNetEvent("police_lobby:getPlayerLicenses", function()
-    local src = source
-    local Player = QBCore.Functions.GetPlayer(src)
-    if not Player then return end
-
-    -- Henter lisensene fra spillerens metadata
-local metadata = Player.PlayerData.metadata.licences or Player.PlayerData.metadata or {}
-
-print(("[DEBUG] %s sine lisenser: %s"):format(
-    Player.PlayerData.charinfo.firstname,
-    json.encode(metadata)
-))
-
-    -- Sender resultatet tilbake til klienten
-    TriggerClientEvent("police_lobby:client:receiveLicenses", src, metadata)
+    return {
+        ok = true,
+        message = ('Du kjopte %s for %s kr.'):format(product.label, product.price)
+    }
 end)
 
-AddEventHandler('QBCore:Server:PlayerLoaded', function(Player)
-    local citizenid = Player.PlayerData.citizenid
-    local metadataLicences = Player.PlayerData.metadata.licences or {}
+RegisterNetEvent('QBCore:Server:PlayerLoaded', function(player)
+    if not player or not player.PlayerData then return end
 
-    local jsonStr = json.encode(metadataLicences)
-
-    exports.oxmysql:execute(
-        "UPDATE player_licenses SET licences = ? WHERE citizenid = ?",
-        { jsonStr, citizenid },
-        function(affectedRows)
-            print(("[DEBUG] Oppdatert %s rader for %s"):format(affectedRows, citizenid))
-        end
-    )
+    local licences = player.PlayerData.metadata and player.PlayerData.metadata.licences
+    if type(licences) ~= 'table' then
+        exports.qbx_core:SetMetadata(player.PlayerData.source, 'licences', {})
+    end
 end)
-
-
-

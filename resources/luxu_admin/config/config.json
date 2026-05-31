@@ -1,0 +1,326 @@
+{
+  "install_sql_automatically": true,
+  "allow_second_fivem_instance": true,
+  "owners": ["fivem:7115890"],
+  "hierarchy_protection": true,
+  "default_duty": true,
+  "default_dark_mode": true,
+  "props_render_distance": 1000,
+  "branding": {
+    "name": "Shift Rollespill",
+    "logo": "./server_logo.png",
+    "link": ""
+  },
+  "notify": {
+    "script": "ox_lib",
+    "__comment__": "auto | ox_lib | okokNotify | mythic_notify | is_ui | legg til flere i bridge/client/notify.lua"
+  },
+  "cdn": {
+    "service": "fivemanage"
+  },
+  "ban": {
+    "skip_identifiers": ["ip"],
+    "__comment__": "Hvis reverse proxy brukes, kan IP-identifikatoren hoppes over. Hvis ikke kan alle spillere bli utestengt."
+  },
+  "locales": {
+    "lang": "en",
+    "code": "en-US",
+    "github": {
+      "enabled": false,
+      "account": "luxu-gg",
+      "repo": "luxu_locales",
+      "branch": "main",
+      "__comment__": "Henter språkfiler automatisk fra valgt GitHub-repository",
+      "__comment2__": "Dette hentes hver 2. time. Bruk /luxu:refresh_locales for å tvinge oppdatering."
+    },
+    "__comment__": "Bokmål er ønsket språk for Shift Rollespill, men nb.json finnes ikke lokalt i denne ressursen."
+  },
+  "inventory": {
+    "auto_detect": false,
+    "name": "ox_inventory",
+    "images_url": "https://cfx-nui-ox_inventory/web/images/%s.png",
+    "_comment_": "Shift bruker ox_inventory. Hvis auto_detect er false, må inventory-resource-navnet spesifiseres her."
+  },
+  "vehicles": {
+    "use_ox_lib_for_mods": true,
+    "images_url": "https://docs.fivem.net/vehicles/%s.webp",
+    "_comment_": "Bytt URL til Shift sin egen nettside eller resource med kjøretøybilder. Behold %s, den erstattes med kjøretøymodellen."
+  },
+  "jail": {
+    "enabled": true,
+    "jail_cells": [
+      { "name": "Shift Celle 1", "coords": { "x": 459.57, "y": -1001.68, "z": 24.9, "w": 266.29 }, "safeRadius": 5.0 },
+      { "name": "Shift Celle 2", "coords": { "x": 458.89, "y": -998.03, "z": 24.9, "w": 269.29 }, "safeRadius": 5.0 },
+      { "name": "Shift Celle 3", "coords": { "x": 460.5, "y": -994.34, "z": 24.9, "w": 269.29 }, "safeRadius": 5.0 }
+    ],
+    "_comment_": "Unike navn | Safe radius er radiusen rundt cellen der spilleren kan gå fritt. Hvis spilleren går utenfor radiusen, teleporteres spilleren tilbake til cellen."
+  },
+  "weather":{
+    "enabled": false,
+    "__comment__": "Bruk det innebygde værsystemet"
+  },
+  "reports": {
+    "enabled": true
+  },
+  "external_web_panel": {
+    "enabled": true,
+    "__comment__": "Tilgjengelig på: https://luxu.app"
+  },
+  "custom_map": {
+    "enabled": false,
+    "_comment_": "Aktiver eller deaktiver her",
+    "type": {
+      "active": "image",
+      "_comment_": "Sett active til tile eller image",
+      "tile": {
+        "url": "https://map_locations.com/{z}/{x}/{y}.webp",
+        "options": {
+          "minZoom": 0,
+          "maxNativeZoom": 5,
+          "noWrap": true,
+          "id": "Shift Rollespill Kart"
+        }
+      },
+      "image": {
+        "url": "https://imagedelivery.net/xMNIukUvBnTcljSQ6wCsQg/d69bfcd1-773e-489a-201e-6ec358ec6500/MAPS",
+        "options": {
+          "bounds": [
+            [-4000, -5500],
+            [8000, 6000]
+          ]
+        }
+      }
+    },
+    "options": {
+      "minZoom": 2,
+      "maxZoom": 8,
+      "zoom": 2,
+      "center": [0, 0],
+      "maxBounds": [
+        [-4000, -5500],
+        [8000, 6000]
+      ]
+    },
+    "color": "rgb(15,168,210)"
+  },
+  "warnings": {
+    "maximum_warnings_until_ban": 3,
+    "message_duration_seconds": 15,
+    "ban_duration_days": 1,
+    "ban_message": "Maksimalt antall advarsler er nådd!"
+  },
+  "flags": [
+    {
+      "id": "suspicious",
+      "label": "Mistenkelig",
+      "color": "#ff6201"
+    },
+    {
+      "id": "trusted",
+      "label": "Klarert",
+      "color": "#1e6cf9"
+    },
+    {
+      "id": "streamer",
+      "label": "Streamer",
+      "color": "#9146ff"
+    }
+  ],
+  "notifications": {
+    "staff_login": true
+  },
+  "commands": {
+    "__comment__": "",
+    "open_panel": {
+      "enabled": true,
+      "name": "adminmeny",
+      "label": "Åpne Shift Admin-menyen",
+      "description": "Åpne hovedmenyen for Shift Admin",
+      "keybind": true,
+      "defaultKey": false
+    },
+    "open_menu": {
+      "enabled": true,
+      "name": "admin",
+      "description": "Åpne hurtigmenyen",
+      "keybind": true,
+      "defaultKey": false
+    },
+    "teleport_marker": {
+      "enabled": true,
+      "name": "tpm",
+      "description": "Teleporter til markør",
+      "keybind": true,
+      "defaultKey": false
+    },
+    "teleport_go_back": {
+      "enabled": true,
+      "name": "back",
+      "description": "Teleporter tilbake til forrige posisjon",
+      "keybind": true,
+      "defaultKey": false,
+      "params": [
+        {
+          "name": "player",
+          "help": "Spiller-ID (valgfritt)",
+          "type": "number"
+        }
+      ]
+    },
+    "teleport_player": {
+      "enabled": true,
+      "name": "tp",
+      "description": "Teleporter til en spiller eller koordinater x y z | (vector3)",
+      "params": [
+        {
+          "name": "player",
+          "help": "Spiller-ID (valgfritt) eller koordinater x y z | (vector3)",
+          "type": "number"
+        }
+      ]
+    },
+    "teleport_bring_player": {
+      "enabled": true,
+      "name": "bring",
+      "description": "Hent en spiller til deg",
+      "params": [
+        {
+          "name": "player",
+          "help": "Spiller-ID (valgfritt)",
+          "type": "number"
+        }
+      ]
+    },
+    "player_report": {
+      "enabled": true,
+      "name": "report",
+      "description": "Åpner report menyen",
+      "keybind": true,
+      "defaultKey": false
+    },
+    "noclip": {
+      "enabled": true,
+      "name": "noclip",
+      "description": "Slå noclip av/på",
+      "keybind": true,
+      "defaultKey": false
+    },
+    "spectate": {
+      "enabled": true,
+      "name": "spectate",
+      "description": "Spectate en spiller"
+    },
+    "staff": {
+      "enabled": true,
+      "name": "staff",
+      "description": "Se alle staff-medlemmer som er pålogget"
+    },
+    "ban": {
+      "enabled": true,
+      "name": "ban",
+      "description": "Utesteng en spiller",
+      "params": [
+        {
+          "name": "player",
+          "help": "Spiller-ID (valgfritt)",
+          "type": "number"
+        },
+        {
+          "name": "duration",
+          "help": "Varighet på utestengelse (1y2d3h4m)",
+          "type": "number"
+        },
+        {
+          "name": "reason",
+          "help": "Årsak til utestengelse",
+          "type": "string"
+        }
+      ]
+    },
+    "sentence": {
+      "enabled": true,
+      "name": "sentence",
+      "description": "Sjekk gjenstående fengselstid"
+    },
+    "jail": {
+      "enabled": true,
+      "name": "jail",
+      "description": "Fengsle en spiller",
+      "params": [
+        {
+          "name": "player",
+          "help": "Spiller-ID",
+          "type": "number"
+        },
+        {
+          "name": "duration",
+          "help": "Varighet på fengsling (1y2d3h4m)",
+          "type": "string"
+        },
+        {
+          "name": "reason",
+          "help": "Årsak til fengsling",
+          "type": "string"
+        }
+      ]
+    },
+    "admincar": {
+      "enabled": true,
+      "name": "admincar",
+      "description": "Gi en spiller et kjøretøy med mods"
+    }
+  },
+
+  "logs": {
+    "_comment_": "Juster etter behov for Shift Rollespill",
+    "enabled": true,
+    "max_age_days": 7,
+    "tag_discord_user": true,
+
+    "options": {
+      "chat_messages": false,
+      "player_deaths": true,
+      "_comment_": "Logging av chat-meldinger kan krasje serveren"
+    }
+  },
+
+  "chats": {
+    "character_limit": 500,
+    "defaul_notification_position": "bottom-right",
+    "__comment__": "'top-left' | 'top-right' | 'bottom-left' | 'bottom-right' | 'top-center' | 'bottom-center'"
+  },
+  "loop_delays": {
+    "coords_update": 10000,
+    "jail_coordinate_check": 5000
+  },
+  "optimization": {
+    "_comment_": "Juster disse innstillingene basert på ytelsen til Shift-serveren",
+    "items_db_include_offline_players": false
+  },
+  "force_resource_shutdowns": ["_resource_name_"],
+  "esx_boss_grades_names": ["boss", "owner"],
+  "announcements": {
+    "messages": {
+      "position": {
+        "left": "0%",
+        "top": "0%",
+        "margin": "1.5rem"
+      }
+    }
+  },
+  "brandoff": false,
+  "ui": {
+    "disable": {
+      "player_count": false
+    }
+  },
+  "telemetry": {
+    "enabled": true,
+    "__comment__": "Ingen persondata sendes. Kun helt anonym data sendes. Deaktiver dette hvis du ikke vil sende feil og relevante logger."
+  },
+
+  "advanced_configuration": {
+    "disable_map": false,
+    "disable_coords_history": true
+  }
+}

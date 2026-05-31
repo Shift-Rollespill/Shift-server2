@@ -53,15 +53,10 @@ local function pickLock(entity)
 	TaskPlayAnim(cache.ped, animDict, 'pick_door', 3.0, 1.0, -1, 49, 0, true, true, true)
 
 	local success = lib.skillCheck(door.lockpickDifficulty or Config.LockDifficulty)
-	local rand = math.random(1, success and 100 or 5)
+	TriggerServerEvent('ox_doorlock:consumeLockpick')
 
 	if success then
 		TriggerServerEvent('ox_doorlock:setState', door.id, door.state == 1 and 0 or 1, true)
-	end
-
-	if rand == 1 then
-		TriggerServerEvent('ox_doorlock:breakLockpick')
-		lib.notify({ type = 'error', description = locale('lockpick_broke') })
 	end
 
 	StopEntityAnim(cache.ped, 'pick_door', animDict, 0)
@@ -108,7 +103,7 @@ RegisterNUICallback('createDoor', function(data, cb)
 	cb(1)
 	SetNuiFocus(false, false)
 
-	data.state = data.state and 1 or 0
+	data.state = (data.state == true or data.state == 1) and 1 or 0
 
 	if data.items and not next(data.items) then
 		data.items = nil
@@ -219,9 +214,7 @@ end)
 RegisterNUICallback('teleportToDoor', function(id, cb)
 	cb(1)
 	SetNuiFocus(false, false)
-	local doorCoords = doors[id].coords
-	if not doorCoords then return end
-	SetEntityCoords(cache.ped, doorCoords.x, doorCoords.y, doorCoords.z, false, false, false, false)
+	TriggerServerEvent('ox_doorlock:teleportToDoor', id)
 end)
 
 RegisterNUICallback('exit', function(_, cb)

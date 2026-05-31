@@ -1,1 +1,0 @@
-replace this files inside \cfx_gn_burgershot_sandy\stream\interior\ydr and \cfx_gn_burgershot2_dlc\stream\ydr

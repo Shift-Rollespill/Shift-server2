@@ -152,7 +152,7 @@ Config.Kitchens = {
             -- OR
             -- 
             -- "mechanic", -- job_name
-             "pizzathis"
+            -- "mechanic2"
         },
         required = {
             resource = "cfx-mxc-pizzathis",
@@ -318,7 +318,6 @@ Config.Items = {
             local pizza_box, pizza, ingredients = CreateScenePizzaBox(item.metadata.cookingRatio, item.metadata.ingredients)
             PlayEntityAnim(pizza_box, "clip@kitchen_pizza_anim", "pizzaboxopen_anim")
 
-            warn(pizza_box)
             local open = PizzaInteractionLoop(pizza_box, item)
 
             -- Clean up

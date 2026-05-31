@@ -1,0 +1,25 @@
+{
+  "success": {
+    "you_have_been_clocked_in": "Du har stemplet inn"
+  },
+  "text": {
+    "point_enter_warehouse": "[E] - Gå inn i lageret",
+    "enter_warehouse": "Gå inn i lageret",
+    "exit_warehouse": "Forlat lageret",
+    "point_exit_warehouse": "[E] - Forlat lageret",
+    "clock_out": "Stemple ut",
+    "point_clock_out": "[E] - Stemple ut",
+    "clock_in": "Stemple inn",
+    "point_clock_in": "[E] - Stemple inn",
+    "hand_in_package": "Lever pakken",
+    "point_hand_in_package": "[E] - Lever pakken",
+    "get_package": "Hent pakke",
+    "point_get_package": "[E] - Hent pakke",
+    "picking_up_the_package": "Henter pakken",
+    "unpacking_the_package": "Pakker ut pakken"
+  },
+  "error": {
+    "you_have_clocked_out": "Du har stemplet ut",
+    "overweight_check": "Du kan ikke bære flere gjenstander"
+  }
+}

@@ -10,7 +10,7 @@ local function CustomAlert(data)
         codeName = data.dispatchCode or "NONE", -- Unique name for each alert
         code = data.code or '10-80', -- Code that is displayed before the title
         icon = data.icon or 'fas fa-question', -- Icon that is displaed after the title
-        priority = data.priority or 2, -- Changes color of the alert ( 1 = red, 2 = default )
+        priority = data.priority or 2, -- Changes color of the alert ( 1 = red/høy, 2 = cyan/medium, 3 = green/lav )
         coords = coords, -- Coords of the player
         gender = gender, -- Gender of the player
         street = GetStreetAndZone(coords), -- Street of the player
@@ -20,6 +20,8 @@ local function CustomAlert(data)
         name = data.name or nil, -- Name of either officer/ems or a player
         vehicle = data.model or nil, -- Vehicle name
         plate = data.plate or nil, -- Vehicle plate
+        information = data.information or nil,
+        informationLabel = data.informationLabel or nil,
         alertTime = data.alertTime or nil, -- How long it stays on the screen in seconds
         doorCount = data.doorCount or nil, -- How many doors on vehicle
         automaticGunfire = data.automaticGunfire or false, -- Automatic Gun or not
@@ -51,12 +53,13 @@ local function VehicleTheft()
         codeName = 'vehicletheft',
         code = '10-35',
         icon = 'fas fa-car-burst',
-        priority = 2,
+        priority = 3,
+        information = 'Stjålet kjøretøy meldt i området.',
+        informationLabel = 'Operasjonssentral',
         coords = coords,
         street = GetStreetAndZone(coords),
         heading = GetPlayerHeading(),
         vehicle = vehicle.name,
-        plate = vehicle.plate,
         color = vehicle.color,
         class = vehicle.class,
         doors = vehicle.doors,
@@ -77,6 +80,7 @@ local function Shooting()
         code = '10-11',
         icon = 'fas fa-gun',
         priority = 2,
+        information = 'Skudd avfyrt i området.',
         coords = coords,
         street = GetStreetAndZone(coords),
         gender = GetPlayerGender(),
@@ -97,7 +101,8 @@ local function Hunting()
         codeName = 'hunting',
         code = '10-13',
         icon = 'fas fa-gun',
-        priority = 2,
+        priority = 3,
+        information = 'Person observert med skytevåpen i jaktforbudssone.',
         weapon = GetWeaponName(),
         coords = coords,
         gender = GetPlayerGender(),
@@ -120,6 +125,7 @@ local function VehicleShooting()
         code = '10-60',
         icon = 'fas fa-gun',
         priority = 2,
+        information = 'Skudd avfyrt fra kjørende kjøretøy.',
         coords = coords,
         weapon = GetWeaponName(),
         street = GetStreetAndZone(coords),
@@ -146,7 +152,8 @@ local function SpeedingVehicle()
         codeName = 'speeding',
         code = '10-11',
         icon = 'fas fa-car',
-        priority = 2,
+        priority = 3,
+        information = 'Kjøretøy meldt for uforsvarlig kjøring.',
         coords = coords,
         street = GetStreetAndZone(coords),
         heading = GetPlayerHeading(),
@@ -171,7 +178,8 @@ local function Fight()
         codeName = 'fight',
         code = '10-10',
         icon = 'fas fa-hand-fist',
-        priority = 2,
+        priority = 3,
+        information = 'Slagsmål meldt på stedet.',
         coords = coords,
         gender = GetPlayerGender(),
         street = GetStreetAndZone(coords),
@@ -191,11 +199,12 @@ local function PrisonBreak()
         codeName = 'prisonbreak',
         code = '10-90',
         icon = 'fas fa-vault',
-        priority = 2,
+        priority = 1,
+        information = 'Rømningsforsøk fra fengsel.',
         coords = coords,
         gender = GetPlayerGender(),
         street = GetStreetAndZone(coords),
-        alertTime = nil,
+        alertTime = 10,
         jobs = { 'leo' }
     }
 
@@ -211,12 +220,13 @@ local function StoreRobbery(camId)
         codeName = 'storerobbery',
         code = '10-90',
         icon = 'fas fa-store',
-        priority = 2,
+        priority = 1,
+        information = 'Butikkran pågår.',
         coords = coords,
         gender = GetPlayerGender(),
         street = GetStreetAndZone(coords),
         camId = camId,
-        alertTime = nil,
+        alertTime = 10,
         jobs = { 'leo' }
     }
 
@@ -232,12 +242,13 @@ local function FleecaBankRobbery(camId)
         codeName = 'bankrobbery',
         code = '10-90',
         icon = 'fas fa-vault',
-        priority = 2,
+        priority = 1,
+        information = 'Bankran på Fleeca Bank.',
         coords = coords,
         gender = GetPlayerGender(),
         street = GetStreetAndZone(coords),
         camId = camId,
-        alertTime = nil,
+        alertTime = 10,
         jobs = { 'leo' }
     }
 
@@ -253,12 +264,13 @@ local function PaletoBankRobbery(camId)
         codeName = 'paletobankrobbery',
         code = '10-90',
         icon = 'fas fa-vault',
-        priority = 2,
+        priority = 1,
+        information = 'Bankran på Paleto Bay-banken.',
         coords = coords,
         gender = GetPlayerGender(),
         street = GetStreetAndZone(coords),
         camId = camId,
-        alertTime = nil,
+        alertTime = 10,
         jobs = { 'leo' }
     }
 
@@ -274,12 +286,13 @@ local function PacificBankRobbery(camId)
         codeName = 'pacificbankrobbery',
         code = '10-90',
         icon = 'fas fa-vault',
-        priority = 2,
+        priority = 1,
+        information = 'Ran av Pacific Standard Bank.',
         coords = coords,
         gender = GetPlayerGender(),
         street = GetStreetAndZone(coords),
         camId = camId,
-        alertTime = nil,
+        alertTime = 10,
         jobs = { 'leo' }
     }
 
@@ -295,12 +308,13 @@ local function VangelicoRobbery(camId)
         codeName = 'vangelicorobbery',
         code = '10-90',
         icon = 'fas fa-gem',
-        priority = 2,
+        priority = 1,
+        information = 'Ran av smykkebutikk.',
         coords = coords,
         gender = GetPlayerGender(),
         street = GetStreetAndZone(coords),
         camId = camId,
-        alertTime = nil,
+        alertTime = 10,
         jobs = { 'leo' }
     }
 
@@ -316,11 +330,12 @@ local function HouseRobbery()
         codeName = 'houserobbery',
         code = '10-90',
         icon = 'fas fa-house',
-        priority = 2,
+        priority = 1,
+        information = 'Innbrudd i privat bolig.',
         coords = coords,
         gender = GetPlayerGender(),
         street = GetStreetAndZone(coords),
-        alertTime = nil,
+        alertTime = 10,
         jobs = { 'leo' }
     }
 
@@ -336,11 +351,12 @@ local function YachtHeist()
         codeName = 'yachtheist',
         code = '10-65',
         icon = 'fas fa-house',
-        priority = 2,
+        priority = 1,
+        information = 'Ran av yacht meldt.',
         coords = coords,
         gender = GetPlayerGender(),
         street = GetStreetAndZone(coords),
-        alertTime = nil,
+        alertTime = 10,
         jobs = { 'leo' }
     }
 
@@ -357,6 +373,7 @@ local function DrugSale()
         code = '10-13',
         icon = 'fas fa-tablets',
         priority = 2,
+        information = 'Mistenkelig narkotikasalg observert.',
         coords = coords,
         gender = GetPlayerGender(),
         street = GetStreetAndZone(coords),
@@ -377,6 +394,7 @@ local function SuspiciousActivity()
         code = '10-66',
         icon = 'fas fa-tablets',
         priority = 2,
+        information = 'Mistenkelig aktivitet observert.',
         coords = coords,
         gender = GetPlayerGender(),
         street = GetStreetAndZone(coords),
@@ -397,12 +415,13 @@ local function CarJacking(vehicle)
         codeName = 'carjack',
         code = '10-35',
         icon = 'fas fa-car',
-        priority = 2,
+        priority = 3,
+        information = 'Stjålet kjøretøy meldt i området.',
+        informationLabel = 'Operasjonssentral',
         coords = coords,
         street = GetStreetAndZone(coords),
         heading = GetPlayerHeading(),
         vehicle = vehicle.name,
-        plate = vehicle.plate,
         color = vehicle.color,
         class = vehicle.class,
         doors = vehicle.doors,
@@ -423,6 +442,7 @@ local function InjuriedPerson()
         code = '10-69',
         icon = 'fas fa-face-dizzy',
         priority = 1,
+        information = 'Skadd person på stedet.',
         coords = coords,
         gender = GetPlayerGender(),
         street = GetStreetAndZone(coords),
@@ -443,6 +463,7 @@ local function DeceasedPerson()
         code = '10-69',
         icon = 'fas fa-skull',
         priority = 1,
+        information = 'Person funnet avdød på stedet.',
         coords = coords,
         gender = GetPlayerGender(),
         street = GetStreetAndZone(coords),
@@ -463,13 +484,13 @@ local function OfficerDown()
         code = '10-99',
         icon = 'fas fa-skull',
         priority = 1,
+        information = 'Alle enheter til stedet.',
         coords = coords,
         gender = GetPlayerGender(),
         street = GetStreetAndZone(coords),
-        name = PlayerData.charinfo.firstname .. " " .. PlayerData.charinfo.lastname,
         callsign = PlayerData.metadata["callsign"],
         alertTime = 10,
-        jobs = { 'ems', 'leo' }
+        jobs = { 'leo', 'ems' }
     }
 
     TriggerServerEvent('ps-dispatch:server:notify', dispatchData)
@@ -487,13 +508,13 @@ local function OfficerBackup()
         code = '10-32',
         icon = 'fas fa-skull',
         priority = 1,
+        information = 'Forsterkning forespurt på stedet.',
         coords = coords,
         gender = GetPlayerGender(),
         street = GetStreetAndZone(coords),
-        name = PlayerData.charinfo.firstname .. " " .. PlayerData.charinfo.lastname,
         callsign = PlayerData.metadata["callsign"],
         alertTime = 10,
-        jobs = { 'ems', 'leo' }
+        jobs = { 'leo', 'ems' }
     }
 
     TriggerServerEvent('ps-dispatch:server:notify', dispatchData)
@@ -511,13 +532,14 @@ local function OfficerInDistress()
         code = '10-99',
         icon = 'fas fa-skull',
         priority = 1,
+        information = 'Betjent i nød, svar snarest.',
+        informationLabel = 'Operasjonssentral',
         coords = coords,
         gender = GetPlayerGender(),
         street = GetStreetAndZone(coords),
-        name = PlayerData.charinfo.firstname .. " " .. PlayerData.charinfo.lastname,
         callsign = PlayerData.metadata["callsign"],
         alertTime = 10,
-        jobs = { 'ems', 'leo' }
+        jobs = { 'leo', 'ems' }
     }
 
     TriggerServerEvent('ps-dispatch:server:notify', dispatchData)
@@ -533,10 +555,11 @@ local function EmsDown()
         code = '10-99',
         icon = 'fas fa-skull',
         priority = 1,
+        information = 'Alle enheter til stedet.',
+        informationLabel = 'AMK-sentral',
         coords = coords,
         gender = GetPlayerGender(),
         street = GetStreetAndZone(coords),
-        name = PlayerData.charinfo.firstname .. " " .. PlayerData.charinfo.lastname,
         callsign = PlayerData.metadata["callsign"],
         alertTime = 10,
         jobs = { 'ems', 'leo' }
@@ -545,6 +568,29 @@ local function EmsDown()
     TriggerServerEvent('ps-dispatch:server:notify', dispatchData)
 end
 exports('EmsDown', EmsDown)
+
+local function EmsInDistress()
+    local coords = GetEntityCoords(cache.ped)
+
+    local dispatchData = {
+        message = locale('emsdistress'),
+        codeName = 'officerdistress',
+        code = '10-99',
+        icon = 'fas fa-skull',
+        priority = 1,
+        information = 'AMK-personell i nød, svar snarest.',
+        informationLabel = 'AMK-sentral',
+        coords = coords,
+        gender = GetPlayerGender(),
+        street = GetStreetAndZone(coords),
+        callsign = PlayerData.metadata["callsign"],
+        alertTime = 10,
+        jobs = { 'ems', 'leo' }
+    }
+
+    TriggerServerEvent('ps-dispatch:server:notify', dispatchData)
+end
+exports('EmsInDistress', EmsInDistress)
 
 RegisterNetEvent("ps-dispatch:client:emsdown", function() EmsDown() end)
 
@@ -557,6 +603,7 @@ local function Explosion()
         code = '10-80',
         icon = 'fas fa-fire',
         priority = 2,
+        information = 'Eksplosjon rapportert i området.',
         coords = coords,
         gender = GetPlayerGender(),
         street = GetStreetAndZone(coords),
@@ -611,11 +658,12 @@ local function ArtGalleryRobbery()
         codeName = 'artgalleryrobbery',
         code = '10-90',
         icon = 'fas fa-brush',
-        priority = 2,
+        priority = 1,
+        information = 'Ran av kunstgalleri.',
         coords = coords,
         gender = GetPlayerGender(),
         street = GetStreetAndZone(coords),
-        alertTime = nil,
+        alertTime = 10,
         jobs = { 'leo' }
     }
     TriggerServerEvent('ps-dispatch:server:notify', dispatchData)
@@ -630,11 +678,12 @@ local function HumaneRobbery()
         codeName = 'humanelabsrobbery',
         code = '10-90',
         icon = 'fas fa-flask-vial',
-        priority = 2,
+        priority = 1,
+        information = 'Humane Labs under ran.',
         coords = coords,
         gender = GetPlayerGender(),
         street = GetStreetAndZone(coords),
-        alertTime = nil,
+        alertTime = 10,
         jobs = { 'leo' }
     }
     TriggerServerEvent('ps-dispatch:server:notify', dispatchData)
@@ -650,11 +699,12 @@ local function TrainRobbery()
         codeName = 'trainrobbery',
         code = '10-90',
         icon = 'fas fa-train',
-        priority = 2,
+        priority = 1,
+        information = 'Togran pågår.',
         coords = coords,
         gender = GetPlayerGender(),
         street = GetStreetAndZone(coords),
-        alertTime = nil,
+        alertTime = 10,
         jobs = { 'leo' }
     }
     TriggerServerEvent('ps-dispatch:server:notify', dispatchData)
@@ -670,11 +720,12 @@ local function VanRobbery()
         codeName = 'vanrobbery',
         code = '10-90',
         icon = 'fas fa-van-shuttle',
-        priority = 2,
+        priority = 1,
+        information = 'Ran av sikkerhetsbil.',
         coords = coords,
         gender = GetPlayerGender(),
         street = GetStreetAndZone(coords),
-        alertTime = nil,
+        alertTime = 10,
         jobs = { 'leo' }
     }
     TriggerServerEvent('ps-dispatch:server:notify', dispatchData)
@@ -690,11 +741,12 @@ local function UndergroundRobbery()
         codeName = 'undergroundrobbery',
         code = '10-90',
         icon = 'fas fa-person-rays',
-        priority = 2,
+        priority = 1,
+        information = 'Undergrunnran pågår.',
         coords = coords,
         gender = GetPlayerGender(),
         street = GetStreetAndZone(coords),
-        alertTime = nil,
+        alertTime = 10,
         jobs = { 'leo' }
     }
     TriggerServerEvent('ps-dispatch:server:notify', dispatchData)
@@ -709,11 +761,12 @@ local function DrugBoatRobbery()
         codeName = 'drugboatrobbery',
         code = '10-65',
         icon = 'fas fa-ship',
-        priority = 2,
+        priority = 1,
+        information = 'Mistenkelig båt meldt i området.',
         coords = coords,
         gender = GetPlayerGender(),
         street = GetStreetAndZone(coords),
-        alertTime = nil,
+        alertTime = 10,
         jobs = { 'leo' }
     }
 
@@ -729,11 +782,12 @@ local function UnionRobbery()
         codeName = 'unionrobbery',
         code = '10-90',
         icon = 'fas fa-truck-field',
-        priority = 2,
+        priority = 1,
+        information = 'Ran av Union Depository.',
         coords = coords,
         gender = GetPlayerGender(),
         street = GetStreetAndZone(coords),
-        alertTime = nil,
+        alertTime = 10,
         jobs = { 'leo' }
     }
 
@@ -751,6 +805,7 @@ local function CarBoosting(vehicle)
         code = '10-50',
         icon = 'fas fa-car',
         priority = 2,
+        information = 'Mistenkelig kjøretøyoppkjøp observert.',
         coords = coords,
         street = GetStreetAndZone(coords),
         heading = GetPlayerHeading(),
@@ -775,11 +830,12 @@ local function SignRobbery()
         codeName = 'signrobbery',
         code = '10-10',
         icon = 'fab fa-artstation',
-        priority = 2,
+        priority = 3,
+        information = 'Ran av skiltbedrift.',
         coords = coords,
         gender = GetPlayerGender(),
         street = GetStreetAndZone(coords),
-        alertTime = nil,
+        alertTime = 10,
         jobs = { 'leo'}
     }
 
@@ -796,6 +852,7 @@ local function mrpdmessage()
         code = '1',
         icon = 'fa-solid fa-building-shield',
         priority = 2,
+        information = 'Noen ringer på stasjonen.',
         coords = coords,
         gender = GetPlayerGender(),
         street = GetStreetAndZone(coords),
@@ -816,13 +873,116 @@ local function warehouse()
         code = '3',
         icon = 'fa-solid fa-building-shield',
         priority = 2,
+        information = 'Varehusran meldt.',
         coords = coords,
         gender = GetPlayerGender(),
         street = GetStreetAndZone(coords),
-        alertTime = nil,
+        alertTime = 10,
         jobs = { 'leo'}
     }
 
     TriggerServerEvent('ps-dispatch:server:notify', dispatchData)
 end
 exports('warehouse', warehouse)
+
+local function TrafficStop()
+    local coords = GetEntityCoords(cache.ped)
+
+    local heading = GetEntityHeading(cache.ped)
+    local rad = math.rad(heading)
+    local forward = vector3(-math.sin(rad), math.cos(rad), 0.0)
+
+    local closestVehicle = nil
+    local closestDist = math.huge
+    local bestScore = math.huge
+    local vehicles = GetGamePool('CVehicle')
+    for _, veh in ipairs(vehicles) do
+        if veh ~= cache.vehicle and DoesEntityExist(veh) then
+            local toVeh = GetEntityCoords(veh) - coords
+            local dist = #toVeh
+            if dist < 30.0 then
+                local dot = forward.x * toVeh.x + forward.y * toVeh.y
+                -- negative dot = behind, skip those
+                if dot > 0 then
+                    -- score: closer and more directly ahead = better
+                    local score = dist - dot * 0.5
+                    if score < bestScore then
+                        bestScore = score
+                        closestVehicle = veh
+                        closestDist = dist
+                    end
+                end
+            end
+        end
+    end
+
+    -- fallback: if nothing in front, take nearest vehicle regardless of direction
+    if not closestVehicle then
+        local fallbackDist = 25.0
+        for _, veh in ipairs(vehicles) do
+            if veh ~= cache.vehicle and DoesEntityExist(veh) then
+                local dist = #(GetEntityCoords(veh) - coords)
+                if dist < fallbackDist then
+                    fallbackDist = dist
+                    closestVehicle = veh
+                    closestDist = dist
+                end
+            end
+        end
+    end
+
+    local vehicleData = closestVehicle and GetVehicleData(closestVehicle) or nil
+    local canReadPlate = closestDist <= 10.0
+
+    local dispatchData = {
+        message = 'Aktivt trafikkstop',
+        codeName = 'trafficstop',
+        code = '10-11',
+        icon = 'fas fa-traffic-light',
+        priority = 2,
+        information = 'Bistand ønskes i et aktivt trafikkstop.',
+        informationLabel = 'Operasjonssentral',
+        coords = coords,
+        street = GetStreetAndZone(coords),
+        heading = GetPlayerHeading(),
+        callsign = PlayerData.metadata["callsign"],
+        vehicle = vehicleData and vehicleData.name or nil,
+        plate = (vehicleData and canReadPlate) and vehicleData.plate or nil,
+        color = vehicleData and vehicleData.color or nil,
+        class = vehicleData and vehicleData.class or nil,
+        doors = vehicleData and vehicleData.doors or nil,
+        alertTime = nil,
+        jobs = { 'leo' }
+    }
+
+    TriggerServerEvent('ps-dispatch:server:notify', dispatchData)
+end
+exports('TrafficStop', TrafficStop)
+AddEventHandler('ps-mdt:client:trafficStop', TrafficStop)
+
+local function LockpickVehicle(vehicle)
+    local coords = GetEntityCoords(cache.ped)
+    local veh = GetVehicleData(vehicle)
+
+    local dispatchData = {
+        message = 'Innbrudd i kjøretøy',
+        codeName = 'lockpickvehicle',
+        code = '10-35',
+        icon = 'fas fa-car-burst',
+        priority = 3,
+        information = 'Noen prøver å dirke opp et kjøretøy på stedet.',
+        informationLabel = 'Operasjonssentral',
+        coords = coords,
+        street = GetStreetAndZone(coords),
+        heading = GetPlayerHeading(),
+        vehicle = veh and veh.name or nil,
+        color = veh and veh.color or nil,
+        class = veh and veh.class or nil,
+        doors = veh and veh.doors or nil,
+        alertTime = nil,
+        jobs = { 'leo' }
+    }
+
+    TriggerServerEvent('ps-dispatch:server:notify', dispatchData)
+end
+exports('LockpickVehicle', LockpickVehicle)

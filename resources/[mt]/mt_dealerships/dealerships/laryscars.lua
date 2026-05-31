@@ -2,7 +2,7 @@ Config.dealerships = Config.dealerships or {}
 
 Config.dealerships.cardealer3 = { -- Dealership ID, NEEDS TO BE THE SAME AS THE JOB!!!
     enabled = true, -- true or false to enable or disable the dealership
-    label = "Lary's Cars", -- Dealership label
+    label = "Larry's Cars", -- Dealership label
     logo = 'https://i.ibb.co/nkBN3bs/logo.png', -- Dealership logo that'll show on UI
     job = 'cardealer3', -- Dealership job or false to not player owned dealerships, NEEDS TO BE THE SAME AS THE ID!!!
     lockCatalogueJob = false, -- can be false for everyone to open the catalogue or a job if you want to lock it to some job

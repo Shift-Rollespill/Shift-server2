@@ -1,63 +1,183 @@
 local QBCore = exports['qb-core']:GetCoreObject()
+
 local CurrentTest, CurrentVehicle, CurrentCheckPoint, DriveErrors = nil, nil, 0, 0
 local LastCheckPoint, CurrentBlip, CurrentZoneType, IsAboveSpeedLimit, LastVehicleHealth = -1, nil, nil, false, nil
+local CurrentTheoryClass, CurrentDriveClass = nil, nil
+local CurrentTrailer = nil
+local HasNuiFocus = false
+local LowSpeedStartedAt, LowSpeedWarnedAt, LowSpeedPenaltyGiven = nil, nil, false
+local CrashCount, ForcedFailReturn, ReturnedWithTestVehicle = 0, false, false
 
--- START TEORI
-function StartTheoryTest()
-    CurrentTest = 'theory'
-    SendNUIMessage({ openQuestion = true })
-    SetNuiFocus(true, true)
-    SetNuiFocusKeepInput(true)
+local function setDmvNuiFocus(hasFocus)
+    HasNuiFocus = hasFocus
+    SetNuiFocus(hasFocus, hasFocus)
+    SetNuiFocusKeepInput(hasFocus)
 end
 
-function StopTheoryTest(success)
-    CurrentTest = nil
-    SendNUIMessage({ openQuestion = false })
-    SetNuiFocus(false)
-    SetNuiFocusKeepInput(false)
+local function getClass(class)
+    class = tostring(class or 'b'):lower()
+    return class, Config.LicenseClasses[class]
+end
 
-    if success then
-        -- 📌 Lagre teori som bestått i metadata
-        local ok = lib.callback.await('drivingschool:setTeoriPassed', false)
+local function getClassOptions(mode)
+    local licenses = lib.callback.await('drivingschool:test:checkLicenses', false) or {}
+    local options = {}
+
+    for _, class in ipairs(Config.LicenseOrder or {}) do
+        local classConfig = Config.LicenseClasses[class]
+        local hasTheory = classConfig.theory and licenses[classConfig.theory]
+        local hasLicense = licenses[classConfig.license]
+        local hasRequirement = not classConfig.requiresLicense or licenses[classConfig.requiresLicense]
+
+        if mode == 'theory' and classConfig.requiresTheory ~= false and not hasTheory and hasRequirement then
+            options[#options + 1] = {
+                title = ('%s - %s kr'):format(classConfig.label, classConfig.theoryCost),
+                description = classConfig.description,
+                icon = 'book-open',
+                onSelect = function()
+                    TriggerEvent('drivingtest:startTheory', class)
+                end
+            }
+        elseif mode == 'drive' and (hasTheory or classConfig.requiresTheory == false) and not hasLicense and classConfig.requiresDriveTest and hasRequirement then
+            options[#options + 1] = {
+                title = classConfig.driveCost > 0 and ('%s - %s kr'):format(classConfig.label, classConfig.driveCost) or classConfig.label,
+                description = classConfig.description,
+                icon = 'car',
+                onSelect = function()
+                    TriggerEvent('drivingtest:startDrive', class)
+                end
+            }
+        end
+    end
+
+    if #options == 0 then
+        options[#options + 1] = {
+            title = mode == 'theory' and 'Ingen teoriprøver tilgjengelig' or 'Ingen oppkjøringer tilgjengelig',
+            disabled = true
+        }
+    end
+
+    return options
+end
+
+local function getTheoryCatalog()
+    local licenses = lib.callback.await('drivingschool:test:checkLicenses', false) or {}
+    local catalog = {}
+
+    for _, class in ipairs(Config.LicenseOrder or {}) do
+        local classConfig = Config.LicenseClasses[class]
+        local hasTheory = classConfig.theory and licenses[classConfig.theory]
+        local hasRequirement = not classConfig.requiresLicense or licenses[classConfig.requiresLicense]
+
+        if classConfig.requiresTheory ~= false and not hasTheory and hasRequirement then
+            local group = classConfig.group or class
+
+            catalog[group] = catalog[group] or {
+                id = group,
+                title = classConfig.groupLabel or classConfig.label,
+                image = group,
+                classes = {}
+            }
+
+            catalog[group].classes[#catalog[group].classes + 1] = {
+                class = class,
+                label = classConfig.label,
+                description = classConfig.description,
+                cost = classConfig.theoryCost
+            }
+        end
+    end
+
+    local ordered = {}
+    local seen = {}
+    for _, class in ipairs(Config.LicenseOrder or {}) do
+        local classConfig = Config.LicenseClasses[class]
+        local group = classConfig.group or class
+        if catalog[group] and not seen[group] then
+            ordered[#ordered + 1] = catalog[group]
+            seen[group] = true
+        end
+    end
+
+    return ordered
+end
+
+local function StartTheoryTest(class)
+    CurrentTest = 'theory'
+    CurrentTheoryClass = class
+    SendNUIMessage({ openQuestion = true })
+    setDmvNuiFocus(true)
+end
+
+local function StopTheoryTest(success)
+    local class = CurrentTheoryClass
+
+    CurrentTest = nil
+    CurrentTheoryClass = nil
+    SendNUIMessage({ openQuestion = false })
+    setDmvNuiFocus(false)
+
+    if success and class then
+        local ok = lib.callback.await('drivingschool:setTeoriPassed', false, class)
         if not ok then
-            QBCore.Functions.Notify("Kunne ikke lagre teoriprøven!", "error")
+            QBCore.Functions.Notify('Kunne ikke lagre teoriprøven.', 'error')
             return
         end
 
-        QBCore.Functions.Notify("Bestått teoriprøven! Start oppkjøringen nå.", "success", 5000)
-        StartDriveTest('b')
+        local _, classConfig = getClass(class)
+        if classConfig and classConfig.requiresDriveTest == false then
+            QBCore.Functions.Notify('Teori bestått. Lisensen er utstedt.', 'success', 5000)
+        else
+            QBCore.Functions.Notify('Teori bestått. Velg oppkjøring når du er klar.', 'success', 5000)
+        end
     else
-        QBCore.Functions.Notify("Strøket på teoriprøven", "error")
+        if class then
+            TriggerServerEvent('drivingschool:cancelTheoryTest')
+        end
+
+        QBCore.Functions.Notify('Du strøk på teoriprøven.', 'error')
     end
 end
 
--- Create Blips
 CreateThread(function()
-	local blip = AddBlipForCoord(Config.Zones.DMVSchool.Pos.x, Config.Zones.DMVSchool.Pos.y, Config.Zones.DMVSchool.Pos.z)
-	SetBlipSprite(blip, 380)
-	SetBlipDisplay(blip, 4)
-	SetBlipScale(blip, 0.7)
-	SetBlipColour(blip, 1) -- Endret fra 0.8 til 0 (heltall)
-	SetBlipAsShortRange(blip, true)
+    local blip = AddBlipForCoord(Config.Zones.DMVSchool.Pos.x, Config.Zones.DMVSchool.Pos.y, Config.Zones.DMVSchool.Pos.z)
+    SetBlipSprite(blip, 380)
+    SetBlipDisplay(blip, 4)
+    SetBlipScale(blip, 0.7)
+    SetBlipColour(blip, 1)
+    SetBlipAsShortRange(blip, true)
 
-	BeginTextCommandSetBlipName("STRING")
-	AddTextComponentString('Statens vegvesen')
-	EndTextCommandSetBlipName(blip)
+    BeginTextCommandSetBlipName('STRING')
+    AddTextComponentString('Statens vegvesen')
+    EndTextCommandSetBlipName(blip)
 end)
-
 
 CreateThread(function()
     while true do
-        if CurrentTest == 'theory' then
-            DisableControlAction(0, 1, true)  -- Look left/right
-            DisableControlAction(0, 2, true)  -- Look up/down
-            DisableControlAction(0, 106, true) -- Vehicle mouse override
-            DisableControlAction(0, 142, true) -- Melee attack
-            DisableControlAction(0, 22, true)  -- Jump
-            DisableControlAction(0, 24, true)  -- Attack
-            DisableControlAction(0, 25, true)  -- Aim
-            DisableControlAction(0, 37, true)  -- Weapon wheel
-            DisableControlAction(0, 44, true)  -- Cover
+        if CurrentTest == 'theory' or HasNuiFocus then
+            DisableControlAction(0, 1, true)
+            DisableControlAction(0, 2, true)
+            DisableControlAction(0, 30, true)
+            DisableControlAction(0, 31, true)
+            DisableControlAction(0, 32, true)
+            DisableControlAction(0, 33, true)
+            DisableControlAction(0, 34, true)
+            DisableControlAction(0, 35, true)
+            DisableControlAction(0, 106, true)
+            DisableControlAction(0, 142, true)
+            DisableControlAction(0, 22, true)
+            DisableControlAction(0, 24, true)
+            DisableControlAction(0, 25, true)
+            DisableControlAction(0, 36, true)
+            DisableControlAction(0, 37, true)
+            DisableControlAction(0, 45, true)
+            DisableControlAction(0, 44, true)
+            DisableControlAction(0, 140, true)
+            DisableControlAction(0, 141, true)
+            DisableControlAction(0, 143, true)
+            DisableControlAction(0, 257, true)
+            DisableControlAction(0, 263, true)
+            DisableControlAction(0, 264, true)
             DisablePlayerFiring(PlayerPedId(), true)
             Wait(1)
         else
@@ -66,31 +186,75 @@ CreateThread(function()
     end
 end)
 
--- NUI callbacks
 function SetCurrentZoneType(type)
-	CurrentZoneType = type
+    CurrentZoneType = type
+    LowSpeedStartedAt, LowSpeedWarnedAt, LowSpeedPenaltyGiven = nil, nil, false
 end
 
-RegisterNUICallback('question', function(data, cb)
-	SendNUIMessage({ openSection = 'question' })
-	cb()
+local function addDriveError(message)
+    DriveErrors = DriveErrors + 1
+    if message then
+        QBCore.Functions.Notify(message, 'error')
+    end
+    QBCore.Functions.Notify(('Feil - %s / %s'):format(DriveErrors, Config.MaxErrors), 'error')
+end
+
+local function isPlayerInTestVehicle()
+    if not CurrentVehicle or not DoesEntityExist(CurrentVehicle) then return false end
+    return GetVehiclePedIsIn(PlayerPedId(), false) == CurrentVehicle
+end
+
+local function getFailReturnPoint()
+    local point = Config.FailReturnPoint or vector3(Config.startingped.x, Config.startingped.y, Config.startingped.z)
+    return point.x, point.y, point.z
+end
+
+local function startFailedReturn()
+    if ForcedFailReturn then return end
+
+    ForcedFailReturn = true
+    LowSpeedStartedAt, LowSpeedWarnedAt, LowSpeedPenaltyGiven = nil, nil, false
+
+    if DoesBlipExist(CurrentBlip) then
+        RemoveBlip(CurrentBlip)
+    end
+
+    local x, y, z = getFailReturnPoint()
+    CurrentBlip = AddBlipForCoord(x, y, z)
+    SetBlipRoute(CurrentBlip, 1)
+    QBCore.Functions.Notify('Du har for mange feil. Kjør raskeste vei tilbake til Statens vegvesen.', 'error', 7000)
+end
+
+RegisterNUICallback('close', function(_, cb)
+    StopTheoryTest(true)
+    cb()
 end)
 
-RegisterNUICallback('close', function(data, cb)
-	StopTheoryTest(true)
-	cb()
+RegisterNUICallback('kick', function(_, cb)
+    StopTheoryTest(false)
+    cb()
 end)
 
-RegisterNUICallback('kick', function(data, cb)
-	StopTheoryTest(false)
-	cb()
+RegisterNUICallback('exit', function(_, cb)
+    CurrentTest = nil
+    CurrentTheoryClass = nil
+    SendNUIMessage({ closeAll = true })
+    setDmvNuiFocus(false)
+    cb()
 end)
 
--- OPPKJØRING
-function StartDriveTest(class)
-    local testType = class or 'b'
-    local model = Config.VehicleByLicense[testType] or Config.VehicleByLicense['b']
-    local coords = { x = -1069.53, y = -1250.93, z = 5.13, h = 120.59 }
+RegisterNUICallback('startTheory', function(data, cb)
+    SendNUIMessage({ closeAll = true })
+    setDmvNuiFocus(false)
+    TriggerEvent('drivingtest:startTheory', data and data.class)
+    cb()
+end)
+
+local function StartDriveTest(class)
+    local className, classConfig = getClass(class)
+    local model = classConfig.vehicle or Config.VehicleByLicense[className] or Config.VehicleByLicense.b
+    local spawn = classConfig.driveSpawn or Config.DriveSpawnDefault
+    local coords = { x = spawn.x, y = spawn.y, z = spawn.z, h = spawn.w }
     local plate = Config.PlateText .. math.random(10000, 99999)
 
     QBCore.Functions.SpawnVehicle(model, function(vehicle)
@@ -104,237 +268,279 @@ function StartDriveTest(class)
         end
 
         TaskWarpPedIntoVehicle(PlayerPedId(), vehicle, -1)
-        TriggerEvent("vehiclekeys:client:SetOwner", QBCore.Functions.GetPlate(vehicle))
+        TriggerEvent('vehiclekeys:client:SetOwner', QBCore.Functions.GetPlate(vehicle))
         SetVehicleEngineOn(vehicle, true, true)
         SetVehicleDirtLevel(vehicle, 0)
         SetVehicleUndriveable(vehicle, false)
         WashDecalsFromVehicle(vehicle, 1.0)
 
+        if classConfig.trailer and classConfig.trailerSpawn then
+            local trailerSpawn = classConfig.trailerSpawn
+            QBCore.Functions.SpawnVehicle(classConfig.trailer, function(trailer)
+                SetEntityHeading(trailer, trailerSpawn.w)
+                SetVehicleDirtLevel(trailer, 0)
+                SetVehicleUndriveable(trailer, false)
+                CurrentTrailer = trailer
+            end, { x = trailerSpawn.x, y = trailerSpawn.y, z = trailerSpawn.z, h = trailerSpawn.w }, true)
+        end
+
         CurrentTest = 'drive'
+        CurrentDriveClass = className
         CurrentCheckPoint, DriveErrors, IsAboveSpeedLimit = 0, 0, false
+        LowSpeedStartedAt, LowSpeedWarnedAt, LowSpeedPenaltyGiven = nil, nil, false
+        CrashCount, ForcedFailReturn, ReturnedWithTestVehicle = 0, false, false
         CurrentVehicle, LastVehicleHealth = vehicle, GetEntityHealth(vehicle)
         CurrentZoneType, LastCheckPoint = 'residence', -1
     end, coords, true)
 end
 
+CreateThread(function()
+    while true do
+        if CurrentTest == 'drive' then
+            local playerPed = PlayerPedId()
+            local coords = GetEntityCoords(playerPed)
+            if ForcedFailReturn then
+                local x, y, z = getFailReturnPoint()
+                local distance = GetDistanceBetweenCoords(coords, x, y, z, true)
 
--- BETALING OG LISENS
-function ConfirmAndStartAdvancedTest(class, cost)
-    local input = lib.alertDialog({
-        header = 'Bekreft betaling',
-        content = ('Denne testen koster %s kr. Vil du fortsette?'):format(cost),
-        centered = true,
-        cancel = true
-    })
+                if distance <= 100.0 then
+                    DrawMarker(1, x, y, z, 0.0, 0.0, 0.0, 0, 0.0, 0.0, 1.5, 1.5, 1.5, 204, 102, 102, 100, false, true, 2, false, false, false, false)
+                end
 
-    if input == 'confirm' then
-        local hasMoney = lib.callback.await('drivingschool:canAfford', false, cost)
-        if not hasMoney then
-            lib.notify({ title = 'Ikke nok penger', description = 'Du har ikke råd til denne oppkjøringen.', type = 'error' })
-            return
-        end
+                if distance <= 4.0 then
+                    ReturnedWithTestVehicle = isPlayerInTestVehicle()
+                    StopDriveTest(false)
+                end
+            elseif DriveErrors > Config.MaxErrors then
+                startFailedReturn()
+            else
+                local nextCheckPoint = CurrentCheckPoint + 1
 
-        local success = lib.callback.await('drivingschool:payAndSetLicense', false, class, cost)
-        if success then
-            QBCore.Functions.Notify("Starter oppkjøring for klasse " .. class:upper(), "success")
-            StartDriveTest(class)
+                if not Config.CheckPoints[nextCheckPoint] then
+                    if DoesBlipExist(CurrentBlip) then
+                        RemoveBlip(CurrentBlip)
+                    end
+
+                    StopDriveTest(DriveErrors <= Config.MaxErrors)
+                else
+                    if CurrentCheckPoint ~= LastCheckPoint then
+                        if DoesBlipExist(CurrentBlip) then
+                            RemoveBlip(CurrentBlip)
+                        end
+
+                        CurrentBlip = AddBlipForCoord(Config.CheckPoints[nextCheckPoint].Pos.x, Config.CheckPoints[nextCheckPoint].Pos.y, Config.CheckPoints[nextCheckPoint].Pos.z)
+                        SetBlipRoute(CurrentBlip, 1)
+                        LastCheckPoint = CurrentCheckPoint
+                    end
+
+                    local distance = GetDistanceBetweenCoords(coords, Config.CheckPoints[nextCheckPoint].Pos.x, Config.CheckPoints[nextCheckPoint].Pos.y, Config.CheckPoints[nextCheckPoint].Pos.z, true)
+
+                    if distance <= 100.0 then
+                        DrawMarker(1, Config.CheckPoints[nextCheckPoint].Pos.x, Config.CheckPoints[nextCheckPoint].Pos.y, Config.CheckPoints[nextCheckPoint].Pos.z, 0.0, 0.0, 0.0, 0, 0.0, 0.0, 1.5, 1.5, 1.5, 102, 204, 102, 100, false, true, 2, false, false, false, false)
+                    end
+
+                    if distance <= 3.0 then
+                        if nextCheckPoint == #Config.CheckPoints then
+                            ReturnedWithTestVehicle = isPlayerInTestVehicle()
+                        end
+                        Config.CheckPoints[nextCheckPoint].Action(playerPed, CurrentVehicle, SetCurrentZoneType)
+                        CurrentCheckPoint = CurrentCheckPoint + 1
+                    end
+                end
+            end
+
+            Wait(0)
+        else
+            Wait(500)
         end
     end
-end
-
-CreateThread(function()
-	while true do
-		if CurrentTest == 'drive' then
-			local playerPed = PlayerPedId()
-			local coords = GetEntityCoords(playerPed)
-			local nextCheckPoint = CurrentCheckPoint + 1
-
-			if not Config.CheckPoints[nextCheckPoint] then
-				if DoesBlipExist(CurrentBlip) then
-					RemoveBlip(CurrentBlip)
-				end
-				CurrentTest = nil
-				QBCore.Functions.Notify("Driving Test Complete", "error")
-				StopDriveTest(DriveErrors < Config.MaxErrors)
-			else
-				if CurrentCheckPoint ~= LastCheckPoint then
-					if DoesBlipExist(CurrentBlip) then
-						RemoveBlip(CurrentBlip)
-					end
-					CurrentBlip = AddBlipForCoord(Config.CheckPoints[nextCheckPoint].Pos.x, Config.CheckPoints[nextCheckPoint].Pos.y, Config.CheckPoints[nextCheckPoint].Pos.z)
-					SetBlipRoute(CurrentBlip, 1)
-					LastCheckPoint = CurrentCheckPoint
-				end
-
-				local distance = GetDistanceBetweenCoords(coords, Config.CheckPoints[nextCheckPoint].Pos.x, Config.CheckPoints[nextCheckPoint].Pos.y, Config.CheckPoints[nextCheckPoint].Pos.z, true)
-
-				if distance <= 100.0 then
-					DrawMarker(1, Config.CheckPoints[nextCheckPoint].Pos.x, Config.CheckPoints[nextCheckPoint].Pos.y, Config.CheckPoints[nextCheckPoint].Pos.z, 0.0, 0.0, 0.0, 0, 0.0, 0.0, 1.5, 1.5, 1.5, 102, 204, 102, 100, false, true, 2, false, false, false, false)
-				end
-
-				if distance <= 3.0 then
-					Config.CheckPoints[nextCheckPoint].Action(playerPed, CurrentVehicle, SetCurrentZoneType)
-					CurrentCheckPoint = CurrentCheckPoint + 1
-				end
-			end
-			Wait(0)
-		else
-			Wait(500)
-		end
-	end
 end)
 
 CreateThread(function()
-	while true do
-		if CurrentTest == 'drive' then
-			local playerPed = PlayerPedId()
-			if IsPedInAnyVehicle(playerPed, false) then
-				local vehicle = GetVehiclePedIsIn(playerPed, false)
-				local speed = GetEntitySpeed(vehicle) * Config.SpeedMultiplier
-				local tooMuchSpeed = false
+    while true do
+        if CurrentTest == 'drive' then
+            local playerPed = PlayerPedId()
 
-				for k, v in pairs(Config.SpeedLimits) do
-					if CurrentZoneType == k and speed > v then
-						tooMuchSpeed = true
-						if not IsAboveSpeedLimit then
-							DriveErrors = DriveErrors + 1
-							IsAboveSpeedLimit = true
-							QBCore.Functions.Notify("Rolig på pedalen!", "error")
-							QBCore.Functions.Notify("Feil - " .. DriveErrors .. " / " .. Config.MaxErrors, "error")
-						end
-					end
-				end
+            if IsPedInAnyVehicle(playerPed, false) then
+                local vehicle = GetVehiclePedIsIn(playerPed, false)
+                local speed = GetEntitySpeed(vehicle) * Config.SpeedMultiplier
+                local tooMuchSpeed = false
 
-				if not tooMuchSpeed then
-					IsAboveSpeedLimit = false
-				end
+                for zone, limit in pairs(Config.SpeedLimits) do
+                    if CurrentZoneType == zone and speed > limit then
+                        tooMuchSpeed = true
 
-				local health = GetEntityHealth(vehicle)
-				if health < LastVehicleHealth then
-					DriveErrors = DriveErrors + 1
-					QBCore.Functions.Notify("Ikke kræsj så mye!", "error")
-					LastVehicleHealth = health
-					Wait(1500) -- avoid stacking faults
-				end
-			end
-			Wait(10)
-		else
-			Wait(500)
-		end
-	end
-end)
+                        if not IsAboveSpeedLimit then
+                            IsAboveSpeedLimit = true
+                            addDriveError('Rolig på pedalen!')
+                        end
+                    end
+                end
 
--- KJØRETEST STOPP
-function StopDriveTest(success)
-    if success then
-        lib.notify({ title = 'Oppkjøring bestått!', type = 'success' })
-        
-        if CurrentVehicle then
-            local model = GetEntityModel(CurrentVehicle)
-            if model == GetHashKey(Config.VehicleByLicense.a) then
-                TriggerServerEvent('gg-drivingschool:setLicenseA')
-            elseif model == GetHashKey(Config.VehicleByLicense.d) then
-                TriggerServerEvent('gg-drivingschool:setLicenseD')
-            elseif model == GetHashKey(Config.VehicleByLicense.C) then
-                TriggerServerEvent('gg-drivingschool:setLicenseC')
-            else
-                TriggerServerEvent('gg-drivingschool:setLicenseB')
+                if not tooMuchSpeed then
+                    IsAboveSpeedLimit = false
+                end
+
+                local minimumLimit = Config.MinimumSpeedLimits and Config.MinimumSpeedLimits[CurrentZoneType]
+                if minimumLimit and speed > 1.0 and speed < minimumLimit then
+                    local now = GetGameTimer()
+                    local postedLimit = (Config.PostedSpeedLimits and Config.PostedSpeedLimits[CurrentZoneType]) or Config.SpeedLimits[CurrentZoneType] or minimumLimit
+
+                    if not LowSpeedStartedAt then
+                        LowSpeedStartedAt = now
+                    elseif not LowSpeedWarnedAt and now - LowSpeedStartedAt >= (Config.LowSpeedWarningDelay or 5000) then
+                        LowSpeedWarnedAt = now
+                        QBCore.Functions.Notify(('Fartsgrensen er %s, opp med farten!'):format(postedLimit), 'error', 4500)
+                    elseif LowSpeedWarnedAt and not LowSpeedPenaltyGiven and now - LowSpeedWarnedAt >= (Config.LowSpeedPenaltyDelay or 10000) then
+                        LowSpeedPenaltyGiven = true
+                        addDriveError(('Du kjører for sakte. Fartsgrensen er %s.'):format(postedLimit))
+                    end
+                else
+                    LowSpeedStartedAt, LowSpeedWarnedAt, LowSpeedPenaltyGiven = nil, nil, false
+                end
+
+                local health = GetEntityHealth(vehicle)
+                if health < LastVehicleHealth then
+                    CrashCount = CrashCount + 1
+                    addDriveError('Ikke kræsj sa mye!')
+                    LastVehicleHealth = health
+                    Wait(1500)
+                end
             end
+
+            Wait(10)
+        else
+            Wait(500)
+        end
+    end
+end)
+
+function StopDriveTest(success)
+    if CurrentTest ~= 'drive' then return end
+
+    local class = CurrentDriveClass
+    CurrentTest = 'drive_finishing'
+
+    local penalties = {
+        crashes = CrashCount,
+        wrongVehicle = not ReturnedWithTestVehicle
+    }
+
+    if success and class then
+        lib.callback.await('drivingschool:payDrivePenalties', false, penalties)
+        local ok = lib.callback.await('drivingschool:completeDriveTest', false, class)
+        if ok then
+            lib.notify({ title = 'oppkjøring bestått!', type = 'success' })
+        else
+            lib.notify({ title = 'Kunne ikke lagre førerkortklassen.', type = 'error' })
         end
     else
+        lib.callback.await('drivingschool:payDrivePenalties', false, penalties)
+        if class then
+            TriggerServerEvent('drivingschool:cancelDriveTest')
+        end
+
         lib.notify({ title = 'Du strøk på oppkjøring.', type = 'error' })
+    end
+
+    if DoesBlipExist(CurrentBlip) then
+        RemoveBlip(CurrentBlip)
+    end
+
+    if CurrentTrailer and DoesEntityExist(CurrentTrailer) then
+        DeleteVehicle(CurrentTrailer)
+    end
+
+    if CurrentVehicle and DoesEntityExist(CurrentVehicle) then
+        DeleteVehicle(CurrentVehicle)
     end
 
     SetEntityCoords(PlayerPedId(), Config.startingped.x, Config.startingped.y, Config.startingped.z)
     SetEntityHeading(PlayerPedId(), Config.startingped.w)
-    CurrentTest = nil
+
+    CurrentTest, CurrentDriveClass, CurrentVehicle, CurrentTrailer = nil, nil, nil, nil
+    LowSpeedStartedAt, LowSpeedWarnedAt, LowSpeedPenaltyGiven = nil, nil, false
+    CrashCount, ForcedFailReturn, ReturnedWithTestVehicle = 0, false, false
 end
 
+RegisterNetEvent('drivingtest:startTheory', function(class)
+    local className, classConfig = getClass(class)
+    if not classConfig then return end
 
-
-RegisterNetEvent('drivingtest:start', function()
-    local hasItem = false
-
-    if Config.Inventory == 'ox' then
-        hasItem = exports.ox_inventory:Search('count', 'driver_license') >= 1
-    elseif Config.Inventory == 'qb' then
-        hasItem = QBCore.Functions.HasItem('driver_license')
-    end
-
-    if hasItem then
-        QBCore.Functions.Notify("Du har allerede førerkort!", "error")
-        return
-    end
-
-    local cost = Config.TestCost or 10000
-    local canAfford = lib.callback.await('drivingschool:canAfford', false, cost)
-    if not canAfford then
-        lib.notify({ title = 'Feil', description = ('Du trenger %s kr for å ta teoriprøven.'):format(cost), type = 'error' })
-        return
-    end
-
-    lib.callback.await('gg-drivingschool:payment')
-end)
-
-RegisterNetEvent('gg-drivingschool:paymentSuccess', function()
-    StartTheoryTest()
-end)
-
-RegisterNetEvent('drivingtest:selectNextTest', function()
-    lib.registerContext({
-        id = 'next_license_menu',
-        title = 'Utvid førerkort',
-        options = {
-            {
-                title = 'Motorsykkel – 5000 kr',
-                icon = 'fas fa-motorcycle',
-                onSelect = function()
-                    ConfirmAndStartAdvancedTest('a', 5000)
-                end
-            },
-            {
-                title = 'Buss – 8000 kr',
-                icon = 'fas fa-bus',
-                onSelect = function()
-                    ConfirmAndStartAdvancedTest('d', 8000)
-                end
-            },
-                        {
-                title = 'Lastebil – 12000 kr',
-                icon = 'fas fa-truck',
-                onSelect = function()
-                    ConfirmAndStartAdvancedTest('c', 12000)
-                end
-            }
-        }
+    local choice = lib.alertDialog({
+        header = 'Bekreft teoriprøve',
+        content = ('%s koster %s kr. Du far Teori etter bestått prøve, men ikke førerkort før oppkjøring er bestått.'):format(classConfig.label, classConfig.theoryCost),
+        centered = true,
+        cancel = true
     })
-    lib.showContext('next_license_menu')
+
+    if choice ~= 'confirm' then return end
+
+    local paid = lib.callback.await('drivingschool:payTheoryTest', false, className)
+    if paid then
+        StartTheoryTest(className)
+    end
 end)
 
-exports.ox_target:addSphereZone({
-    coords = vec3(-1093.62, -1277.77, 5.91),
-    radius = 1.5,
-    options = {
-        {
-            name = 'dmv_menu',
-            label = 'Teori',
-            icon = 'fas fa-id-card',
-            canInteract = function()
-                return not IsPedInAnyVehicle(PlayerPedId(), false)
-            end,
-            onSelect = function()
-                lib.showContext('driving_school_menu')
-            end
-        }
-    }
-})
+RegisterNetEvent('drivingtest:startDrive', function(class)
+    local className, classConfig = getClass(class)
+    if not classConfig then return end
 
+    local content = classConfig.driveCost > 0
+        and ('%s koster %s kr. Lisensen gis kun dersom du fullfører oppkjøringen.'):format(classConfig.label, classConfig.driveCost)
+        or ('Starter oppkjøring for %s. Lisensen gis kun dersom du fullfører oppkjøringen.'):format(classConfig.label)
 
+    local choice = lib.alertDialog({
+        header = 'Bekreft oppkjøring',
+        content = content,
+        centered = true,
+        cancel = true
+    })
+
+    if choice ~= 'confirm' then return end
+
+    local paid = lib.callback.await('drivingschool:payDriveTest', false, className)
+    if paid then
+        QBCore.Functions.Notify('Starter oppkjøring for ' .. classConfig.label, 'success')
+        StartDriveTest(className)
+    end
+end)
+
+RegisterNetEvent('drivingtest:openTheoryMenu', function()
+    if Config.UseOxLibTheoryMenu then
+        lib.registerContext({
+            id = 'dmv_theory_menu',
+            title = 'Teori',
+            menu = 'driving_school_menu',
+            options = getClassOptions('theory')
+        })
+
+        lib.showContext('dmv_theory_menu')
+        return
+    end
+
+    SendNUIMessage({
+        openTheoryCatalog = true,
+        catalog = getTheoryCatalog()
+    })
+    setDmvNuiFocus(true)
+end)
+
+RegisterNetEvent('drivingtest:openDriveMenu', function()
+    lib.registerContext({
+        id = 'dmv_drive_menu',
+        title = 'oppkjøring',
+        menu = 'driving_school_menu',
+        options = getClassOptions('drive')
+    })
+
+    lib.showContext('dmv_drive_menu')
+end)
 
 RegisterNetEvent('gg-drivingschool:client:confirmLicenseReplace', function(data)
     local choice = lib.alertDialog({
         header = 'Erstatt førerkort?',
-        content = ('Du har nå tilgang til nye klasser:\n**%s**\n\nVil du betale 700 kr for å oppdatere førerkortet ditt?'):format(data.type),
+        content = ('Du har na tilgang til nye klasser:\n**%s**\n\nVil du betale 700 kr for a oppdatere førerkortet ditt?'):format(data.type),
         centered = true,
         cancel = true
     })
@@ -344,139 +550,112 @@ RegisterNetEvent('gg-drivingschool:client:confirmLicenseReplace', function(data)
         if ok then
             lib.notify({ title = 'Førerkort oppdatert', type = 'success' })
         else
-            lib.notify({ title = 'Du har ikke råd til å kjøpe nytt førerkort.', type = 'error' })
+            lib.notify({ title = 'Du har ikke rad til a kjope nytt førerkort.', type = 'error' })
         end
     else
         lib.notify({ title = 'Avbrutt', type = 'info' })
     end
 end)
 
--- PED + MENY
 CreateThread(function()
     local startmodel = `cs_carbuyer`
     RequestModel(startmodel)
     while not HasModelLoaded(startmodel) do Wait(10) end
 
     local ped = CreatePed(0, startmodel, Config.startingped.x, Config.startingped.y, Config.startingped.z - 1.0, Config.startingped.w, false, false)
-    TaskStartScenarioInPlace(ped, 'WORLD_HUMAN_CLIPBOARD', true)
-    FreezeEntityPosition(ped, true)
+    SetEntityAsMissionEntity(ped, true, true)
     SetEntityInvincible(ped, true)
+    SetBlockingOfNonTemporaryEvents(ped, true)
+    SetPedDiesWhenInjured(ped, false)
+    SetPedCanRagdoll(ped, false)
+    SetPedCanRagdollFromPlayerImpact(ped, false)
+    SetPedCanBeTargetted(ped, false)
+    SetPedFleeAttributes(ped, 0, false)
+    SetPedCombatAttributes(ped, 17, true)
+    SetEntityProofs(ped, true, true, true, true, true, true, true, true)
+    SetEntityHeading(ped, Config.startingped.w)
+    Wait(250)
+    TaskStartScenarioInPlace(ped, 'WORLD_HUMAN_CLIPBOARD', 0, true)
+    Wait(500)
+    FreezeEntityPosition(ped, true)
 
     exports.ox_target:addLocalEntity(ped, {
         {
             name = 'dmv_menu',
-            label = 'Åpne meny',
+            label = 'Apne meny',
             icon = 'fas fa-clipboard',
             onSelect = function()
                 lib.showContext('driving_school_menu')
             end
         },
-		{
-			name = 'get_license',
-			label = 'Hent førerkort',
-			icon = 'fas fa-id-card',
-			canInteract = function()
-				local licenses = lib.callback.await('drivingschool:test:checkLicenses', false)
-				-- Sjekk at minst én relevant lisens er fullført
-				return licenses and (
-					(licenses.teori and licenses.b) or 
-					(licenses.a) or 
-					(licenses.d)
-				)
-			end,
-			onSelect = function()
-				lib.callback.await('gg-drivingschool:server:GetLicense', false)
-			end
-		}
-		,		
         {
-            name = 'expand_licenses',
-            label = 'Ta utvidet førerkort',
-            icon = 'fas fa-car',
+            name = 'get_license',
+            label = 'Hent førerkort',
+            icon = 'fas fa-id-card',
             canInteract = function()
-                local licenses = lib.callback.await('drivingschool:test:checkLicenses', false)
-                return licenses and licenses.b
+                local licenses = lib.callback.await('drivingschool:test:checkLicenses', false) or {}
+                for _, classConfig in pairs(Config.LicenseClasses) do
+                    if licenses[classConfig.license] then
+                        return true
+                    end
+                end
+
+                return false
             end,
             onSelect = function()
-                TriggerEvent('drivingtest:selectNextTest')
+                lib.callback.await('gg-drivingschool:server:GetLicense', false)
             end
+        }
+    })
+
+    exports.ox_target:addSphereZone({
+        coords = vec3(-1093.62, -1277.77, 5.91),
+        radius = 1.5,
+        options = {
+            {
+                name = 'dmv_menu',
+                label = 'Teori',
+                icon = 'fas fa-id-card',
+                canInteract = function()
+                    return not IsPedInAnyVehicle(PlayerPedId(), false)
+                end,
+                onSelect = function()
+                    lib.showContext('driving_school_menu')
+                end
+            }
         }
     })
 
     lib.registerContext({
         id = 'driving_school_menu',
-        title = 'Statens Vegvesen',
+        title = 'Trafikkskole',
         options = {
             {
-                title = 'Ta teori prøven',
-                icon = 'fas fa-book',
+                title = 'Åpne teoriprøven',
+                icon = 'book-open',
                 onSelect = function()
-                    TriggerEvent('drivingtest:start')
+                    TriggerEvent('drivingtest:openTheoryMenu')
+                end
+            },
+            {
+                title = 'Ta oppkjøring',
+                icon = 'car',
+                onSelect = function()
+                    TriggerEvent('drivingtest:openDriveMenu')
                 end
             }
         }
     })
 end)
 
--- KOMMANDOER
-RegisterCommand('giLisenser', function()
-    TriggerServerEvent('drivingschool:test:giveLicenses')
-end, false)
-
 RegisterCommand('sjekkLisenser', function()
     lib.callback('drivingschool:test:checkLicenses', false, function(licenses)
-        if not licenses then
-            lib.notify({ title = 'Feil', description = 'Fant ingen metadata', type = 'error' })
-            return
-        end
+        local message = 'Dine lisenser:\n'
 
-        local message = '📋 Dine lisenser:\n'
-        for k, v in pairs(licenses) do
-            message = message .. string.format('• %s: %s\n', k, v and '✔️' or '❌')
+        for key, value in pairs(licenses or {}) do
+            message = message .. ('%s: %s\n'):format(key, value and 'ja' or 'nei')
         end
 
         lib.notify({ title = 'Lisensstatus', description = message, duration = 7000 })
     end)
 end, false)
-
-
-	
-	RegisterCommand('nullstillLisenser', function()
-		local src = source
-		local Player = QBCore.Functions.GetPlayer(src)
-		if not Player then return end
-	
-		Player.Functions.SetMetaData('licences', {})
-		TriggerClientEvent('QBCore:Notify', src, 'Alle lisenser nullstilt', 'success')
-	end, false)
-	
-	RegisterNetEvent('gg-drivingschool:client:confirmLicenseReplace', function(data)
-		lib.print.debug('[DEBUG] Mottatt forespørsel om kort-oppdatering:')
-		lib.print.debug(json.encode(data))
-	
-		local choice = lib.alertDialog({
-			header = 'Erstatt førerkort?',
-			content = ('Du har nå tilgang til nye klasser:\n**%s**\n\nVil du betale 700 kr for å oppdatere førerkortet ditt?'):format(data.type),
-			centered = true,
-			cancel = true
-		})
-	
-		if choice == 'confirm' then
-			local ok = lib.callback.await('gg-drivingschool:server:ReplaceLicense', false, data)
-			lib.print.debug('[DEBUG] ReplaceLicense callback svar:', ok)
-	
-			if ok then
-				lib.notify({ title = 'Førerkort oppdatert', type = 'success' })
-			else
-				lib.notify({ title = 'Du har ikke råd til å kjøpe nytt førerkort.', type = 'error' })
-			end
-		else
-			lib.print.debug('[DEBUG] Bruker avbrøt utskifting')
-			lib.notify({ title = 'Avbrutt', type = 'info' })
-		end
-	end)
-
-	
-
-	
-	

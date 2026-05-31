@@ -132,12 +132,42 @@ exports.qbx_core:CreateUseableItem('meth', function(source)
     TriggerClientEvent('consumables:client:meth', source)
 end)
 
+local function consumeDurabilityUse(source, itemName)
+    local useDrain = {
+        lockpick = 10,
+        advancedlockpick = 5,
+    }
+
+    local drain = useDrain[itemName]
+    if not drain then return true end
+
+    local slotData = exports.ox_inventory:Search(source, 'slots', itemName)[1]
+    if not slotData then return false end
+
+    local durability = slotData.metadata?.durability or 100
+
+    if durability > 100 then
+        durability = 100
+    end
+
+    durability -= drain
+
+    if durability <= 0 then
+        return exports.ox_inventory:RemoveItem(source, itemName, 1, nil, slotData.slot)
+    end
+
+    exports.ox_inventory:SetDurability(source, slotData.slot, durability)
+    return true
+end
+
 exports.qbx_core:CreateUseableItem('lockpick', function(source)
+    if not consumeDurabilityUse(source, 'lockpick') then return end
     TriggerClientEvent('lockpicks:UseLockpick', source, false)
     TriggerEvent('lockpicks:UseLockpick', source, false)
 end)
 
 exports.qbx_core:CreateUseableItem('advancedlockpick', function(source)
+    if not consumeDurabilityUse(source, 'advancedlockpick') then return end
     TriggerClientEvent('lockpicks:UseLockpick', source, true)
     TriggerEvent('lockpicks:UseLockpick', source, true)
 end)

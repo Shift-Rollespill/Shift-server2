@@ -10,9 +10,9 @@ return {
                 return exports.shift_idcard:GetMetaLicense(source, {'id_card'})
             end
         },
-        { name = 'driver_license', amount = 1, metadata = function(source)
+        { name = 'temporary_driver_permit', amount = 1, metadata = function(source)
                 assert(GetResourceState('shift_idcard') == 'started', 'qbx_idcard resource not found. Required to give an id_card as a starting item')
-                return exports.shift_idcard:GetMetaLicense(source, {'driver_license'})
+                return exports.shift_idcard:GetMetaLicense(source, {'temporary_driver_permit'})
             end
         },
     }

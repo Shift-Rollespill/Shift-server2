@@ -59,7 +59,7 @@ Config.Tuning = {
       icon = "engine.svg",
       info = "A twin-turbo charged 2.5L engine. Can reach speeds of up to 100mph!",
       itemName = "i4_engine",
-      price = 80000,
+      price = 6000,
       audioNameHash = "sultan2",
       handlingOverwritesValues = true,
       handlingApplyOrder = 1,
@@ -78,7 +78,7 @@ Config.Tuning = {
       audioNameHash = "comet4",
       info = "Tuned V6 engine - capable of speeds up to 120mph.",
       itemName = "v6_engine",
-      price = 350000,
+      price = 11000,
       handlingOverwritesValues = true,
       handlingApplyOrder = 1,
       handling = {
@@ -95,7 +95,7 @@ Config.Tuning = {
       icon = "engine.svg",
       info = "Naturally aspirated 6.5L V8. Has awesome backfires and a crackling sound as you let off the gas. Sure to impress.",
       itemName = "v8_engine",
-      price = 465000,
+      price = 18000,
       audioNameHash = "jugular",
       handlingOverwritesValues = true,
       handlingApplyOrder = 1,
@@ -107,25 +107,6 @@ Config.Tuning = {
         fClutchChangeRateScaleDownShift = 6.0
       },
       restricted = "combustion",
-    },
-    [4] = {
-      name = "V12 6.0L",
-      icon = "engine.svg",
-      info = "A huge 6L V12 monster. Can reach speeds of over 130mph, be realistic and only put this in vehicles that could realistically fit a V12.",
-      itemName = "v12_engine",
-      price = 800000,
-      audioNameHash = "schafter3",
-      handlingOverwritesValues = true,
-      handlingApplyOrder = 1,
-      handling = {
-        fInitialDriveForce = 0.5,
-        fDriveInertia = 1.0,
-        fInitialDriveMaxFlatVel = 180.0,
-        fClutchChangeRateScaleUpShift = 6.0,
-        fClutchChangeRateScaleDownShift = 5.0
-      },
-      restricted = "combustion",
-      blacklist = {"panto"} -- Example of the blacklist feature - feel free to remove this (it couldn't fit a v12 though man, come on)
     }
   },
 
@@ -139,7 +120,7 @@ Config.Tuning = {
       icon = "wheels/offroad.svg",
       info = false,
       itemName = "slick_tyres",
-      price = 48000,
+      price = 4500,
       handlingOverwritesValues = true,
       handlingApplyOrder = 2,
       handling = {
@@ -152,7 +133,7 @@ Config.Tuning = {
       icon = "wheels/offroad.svg",
       info = false,
       itemName = "semi_slick_tyres",
-      price = 57247,
+      price = 3500,
       handlingOverwritesValues = true,
       handlingApplyOrder = 2,
       handling = {
@@ -165,7 +146,7 @@ Config.Tuning = {
       icon = "wheels/offroad.svg",
       info = false,
       itemName = "offroad_tyres",
-      price = 25000,
+      price = 3500,
       handlingOverwritesValues = true,
       handlingApplyOrder = 2,
       handling = {
@@ -184,7 +165,7 @@ Config.Tuning = {
       icon = "brakes.svg",
       info = "Powerful brakes with an immense stopping power",
       itemName = "ceramic_brakes",
-      price = 35000,
+      price = 4500,
       handlingOverwritesValues = true,
       handlingApplyOrder = 3,
       handling = {
@@ -197,44 +178,7 @@ Config.Tuning = {
   -- DRIVETRAINS
   -- You can customise, or add new drivetain options here.
   --
-  drivetrains = {
-    [1] = {
-      name = "AWD",
-      icon = "drivetrain.svg",
-      info = false,
-      itemName = "awd_drivetrain",
-      price = 150000,
-      handlingOverwritesValues = true,
-      handlingApplyOrder = 4,
-      handling = {
-        fDriveBiasFront = 0.5
-      },
-    },
-    [2] = {
-      name = "RWD",
-      icon = "drivetrain.svg",
-      info = false,
-      itemName = "rwd_drivetrain",
-      price = 120000,
-      handlingOverwritesValues = true,
-      handlingApplyOrder = 4,
-      handling = {
-        fDriveBiasFront = 0.0
-      },
-    },
-    [3] = {
-      name = "FWD",
-      icon = "drivetrain.svg",
-      info = false,
-      itemName = "fwd_drivetrain",
-      price = 100000,
-      handlingOverwritesValues = true,
-      handlingApplyOrder = 4,
-      handling = {
-        fDriveBiasFront = 1.0
-      },
-    }
-  },
+  drivetrains = {},
 
   --
   -- TURBOCHARGING
@@ -248,7 +192,7 @@ Config.Tuning = {
       icon = "turbo.svg",
       info = false,
       itemName = "turbocharger",
-      price = 1000000,
+      price = 9500,
       restricted = "combustion",
     }
   },
@@ -263,7 +207,7 @@ Config.Tuning = {
       icon = "wheels/tuner.svg",
       info = false,
       itemName = "drift_tuning_kit",
-      price = 125000,
+      price = 8000,
       handlingOverwritesValues = true,
       handlingApplyOrder = 5,
       handling = {
@@ -292,7 +236,7 @@ Config.Tuning = {
       icon = "transmission.svg",
       info = false,
       itemName = "manual_gearbox",
-      price = 100000,
+      price = 2500,
       manualGearbox = true,
       restricted = "combustion",
       minGameBuild = 3095

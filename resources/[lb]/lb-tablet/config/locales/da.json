@@ -1,0 +1,700 @@
+{
+    "LABEL": "Dansk",
+    "SEARCH": "Søg",
+    "CANCEL": "Annuller",
+    "NOW": "nu",
+    "D": "d",
+    "H": "h",
+    "M": "m",
+    "S": "s",
+    "APP_NAMES": {
+        "Police": "Politi",
+        "Ambulance": "Ambulance",
+        "Registration": "Registrering",
+        "Notes": "Noter",
+        "Browser": "Browser",
+        "Settings": "Indstillinger",
+        "Photos": "Fotos",
+        "Camera": "Kamera",
+        "Calculator": "Lommeregner",
+        "Apps": "Apps",
+        "Clock": "Ur",
+        "Maps": "Kort",
+        "Mail": "Mail",
+        "Services": "Tjenester",
+        "VoiceMemo": "Stemme Memos"
+    },
+    "APPS": {
+        "SETTINGS": {
+            "TITLE": "Indstillinger",
+            "BACK": "Tilbage",
+            "DONE": "Udført",
+            "EDIT": "Rediger",
+            "AIRPLANE_MODE": "Flytilstand",
+            "AIRPLANE_MODE_DESCRIPTION": "Deaktiver opkald, mobil data osv.",
+            "STREAMER_MODE": "Streamer Mode",
+            "STREAMER_MODE_DESCRIPTION": "Slører følsomme oplysninger",
+            "GENERAL": "Generelt",
+            "GENERAL_DESCRIPTION": "Generelle indstillinger for din tablet",
+            "ABOUT": "Om",
+            "NAME": "Navn",
+            "VERSION": "Version",
+            "MODEL_NAME": "Modelnavn",
+            "SERIAL_NUMBER": "Serienummer",
+            "DEVELOPED_BY": "Udviklet af",
+            "PURCHASE_AT": "Køb hos",
+            "SONGS": "Sange",
+            "VIDEOS": "Videoer",
+            "PHOTOS": "Fotos",
+            "APPLICATIONS": "Applikationer",
+            "CAPACITY": "Kapacitet",
+            "AVAILABLE": "Tilgængelig",
+            "SOFTWARE_UPDATE": "Softwareopdatering",
+            "AUTOMATIC_UPDATES": "Automatiske opdateringer",
+            "DATE_TIME": "Dato & Tid",
+            "24_HOUR_TIME": "24-timers format",
+            "SET_AUTOMATICALLY": "Indstil automatisk",
+            "TIME_ZONE": "Tidszone",
+            "LANGUAGE_REGION": "Sprog & Region",
+            "LANGUAGE": "Sprog",
+            "TEMPERATURE": "Temperatur",
+            "CELCIUS": "Celsius",
+            "FAHRENHEIT": "Fahrenheit",
+            "BATTERY": "Batteri",
+            "BATTERY_DESCRIPTION": "Vis batterilevetid og brug",
+            "SOUND_HAPTICS": "Lyd & Haptik",
+            "SOUND_HAPTICS_DESCRIPTION": "Ændre lyde og vibrationer",
+            "SOUND_HAPTICS_PATTERNS": "Lyd- og haptikmønstre",
+            "RINGTONE": "Ringetone",
+            "RINGTONE_VOLUME": "Ringetonevolumen",
+            "TEXT_TONE": "Text Tone",
+            "DEFAULT": "Default",
+            "PHONE_STORAGE": "Tablet Storage",
+            "STORAGE": "Lagerplads",
+            "USED": "Brugt",
+            "OF": "af",
+            "DISPLAY_BRIGHTNESS": "Skærm & Lysstyrke",
+            "DISPLAY_BRIGHTNESS_DESCRIPTION": "Juster skærm & lysstyrke",
+            "DARK": "Mørk",
+            "LIGHT": "Lys",
+            "APPEARANCE": "Udseende",
+            "AUTOMATIC": "Automatisk",
+            "BRIGHTNESS": "Lysstyrke",
+            "FRAME_COLOR": "Rammefarve",
+            "TABLET_SCALE": "Tablet Skala",
+            "WALLPAPER": "Baggrund",
+            "WALLPAPER_DESCRIPTION": "Skift baggrund og andre indstillinger for baggrunden",
+            "WALLPAPERS": "Baggrunde",
+            "CHOOSE_NEW_WALLPAPER": "Vælg en ny baggrund",
+            "NOTIFICATIONS": "Notifikationer",
+            "NOTIFICATIONS_DESCRIPTION": "Vælg hvilke apps der kan sende notifikationer",
+            "ALLOW_NOTIFICATIONS": "Tillad notifikationer",
+            "SOUNDS": "Lyde",
+            "CLOUD_BACKUP": "Cloud Backup",
+            "YOUR_PROFILE": "Din Profil",
+            "SUCCESS": "Succes",
+            "SUCCESS_TEXT": "Tabletten genstarter om 5 sekunder...",
+            "OK": "OK",
+            "ON": "Tændt",
+            "OFF": "Slukket",
+            "RESET_POPUP": {
+                "TITLE": "Nulstil Tablet",
+                "TEXT": "Er du sikker på, at du vil nulstille din tablet? [Dette vil fjerne alt]",
+                "CANCEL": "Annuller",
+                "CONFIRM": "Nulstil"
+            },
+            "UP_TO_DATE": "Din tablet er opdateret",
+            "BLUR_HOMESCREEN": "Slør startskærm"
+        },
+        "NOTES": {
+            "TITLE": "Noter",
+            "SEARCH_PLACEHOLDER": "Søg",
+            "FOOTER": "{amount} Noter",
+            "NEW_NOTE": "Ny Note",
+            "LAST_EDITED": "Sidst redigeret: {date}",
+            "DELETE_TITLE": "Slet {title}",
+            "DELETE_TEXT": "Er du sikker på, at du vil slette '{title}'?",
+            "BUTTON_CANCEL": "Annuller",
+            "BUTTON_DELETE": "Slet",
+            "PHONE": "Telefon",
+            "TABLET": "Tablet"
+        },
+        "CLOCK": {
+            "WORLDCLOCK": {
+                "TITLE": "Verdensur",
+                "TODAY": "I dag",
+                "TOMORROW": "I morgen",
+                "YESTERDAY": "I går",
+                "LOCAL_TIME": "Lokal tid",
+                "HRS": "{time} timer"
+            },
+            "ALARM": {
+                "TITLE": "Alarm",
+                "ADD": "Tilføj Alarm",
+                "CANCEL": "Annuller",
+                "EDIT": "Rediger",
+                "DONE": "Udført",
+                "SAVE": "Gem",
+                "LABEL": "Etiket",
+                "SOUND": "Lyd",
+                "SNOOZE": "Snooze",
+                "DELETE_TITLE": "Slet Alarm",
+                "DELETE_TEXT": "Er du sikker på, at du vil slette denne alarm?",
+                "BUTTON_CANCEL": "Annuller",
+                "BUTTON_DELETE": "Slet",
+                "ALARMS": "Alarmer",
+                "NEW_ALARM": "Ny Alarm",
+                "EDIT_ALARM": "Rediger Alarm"
+            },
+            "STOPWATCH": {
+                "TITLE": "Stopur",
+                "START": "Start",
+                "STOP": "Stop",
+                "RESET": "Nulstil",
+                "LAP": "Runde",
+                "TIME": "Tid",
+                "TOTAL": "Total",
+                "NO_LAPS": "Ingen runder"
+            },
+            "TIMER": {
+                "TITLE": "Timer",
+                "START": "Start",
+                "STOP": "Stop",
+                "CANCEL": "Annuller",
+                "HOURS": "Timer",
+                "MINUTES": "Minutter",
+                "SECONDS": "Sekunder",
+                "NO_RECENTS": "Ingen seneste"
+            },
+            "ALERT": {
+                "STOP": "Stop",
+                "RESTART": "Genstart"
+            }
+        },
+        "CAMERA": {
+            "VIDEO": "Video",
+            "PHOTO": "Foto",
+            "LANDSCAPE": "Landskab",
+            "UPLOADING": "Uploader"
+        },
+        "APPSTORE": {
+            "TITLE": "Apps",
+            "SEARCH": "Søg",
+            "GET": "Hent",
+            "OPEN": "Åbn",
+            "TODAY": "I dag",
+            "POPULAR_APPS": "Populære Apps",
+            "GAMES": "Spil",
+            "APPS": "Apps",
+            "WHAT_WE_PLAYING": "Hvad vi spiller",
+            "INFORMATION": "Information",
+            "PROVIDER": "Udbyder",
+            "SIZE": "Størrelse",
+            "COMPATIBILITY": "Kompatibilitet",
+            "IN_APP_PURCHASES": "In-App Purchases",
+            "WORKS_WITH_PHONE": "Fungerer med denne tablet",
+            "NO": "Nej",
+            "YES": "Ja",
+            "PURCHASE_APP_POPUP": {
+                "TITLE": "Køb App",
+                "DESCRIPTION": "Vil du købe {app} for {price}?",
+                "CANCEL": "Annuller",
+                "PROCEED": "Køb"
+            }
+        },
+        "PHOTOS": {
+            "TITLE": "Fotos",
+            "SELECT": "Vælg",
+            "CANCEL": "Annuller",
+            "EDIT": "Rediger",
+            "DONE": "Udført",
+            "DELETE": "Slet",
+            "SELECT_ITEMS": "Vælg Elementer",
+            "SELECTED_COUNT": "{count} Elementer valgt",
+            "PHOTOS": "Fotos",
+            "ALBUMS": "Albums",
+            "LIBRARY": "Bibliotek",
+            "GALLERY": "Galleri",
+            "MY_ALBUMS": "Mine Albums",
+            "MEDIA_TYPES": "Medietyper",
+            "FROM_MY_PHONE": "Fra min telefon",
+            "NEW_ALBUM_POPUP": {
+                "TITLE": "Nyt Album",
+                "DESCRIPTION": "Indtast et navn til dette album",
+                "PLACEHOLDER": "Titel",
+                "CANCEL": "Annuller",
+                "PROCEED": "Gem"
+            },
+            "REMOVE_ALBUM": {
+                "TITLE": "Fjern \"{name}\"",
+                "DESCRIPTION": "Er du sikker på, at du vil slette albummet \"{name}\"? Fotos vil ikke blive slettet",
+                "CANCEL": "Annuller",
+                "PROCEED": "Fjern"
+            },
+            "RENAME_ALBUM_POPUP": {
+                "TITLE": "Omdøb Album",
+                "DESCRIPTION": "Indtast et nyt navn til dette album",
+                "PLACEHOLDER": "Nyt album navn",
+                "CANCEL": "Annuller",
+                "PROCEED": "Fortsæt"
+            },
+            "DELETE_IMAGE_POPUP": {
+                "TITLE": "Slet billede",
+                "DESCRIPTION": "Er du sikker på, at du vil slette dette billede?",
+                "CANCEL": "Annuller",
+                "PROCEED": "Slet"
+            },
+            "IMPORT_IMAGE_POPUP": {
+                "TITLE": "Importér til Album",
+                "DESCRIPTION": "Importér et billede til dette album",
+                "CANCEL": "Annuller",
+                "PROCEED": "Importér",
+                "PLACEHOLDER": "Billede URL"
+            },
+            "NO_PHOTOS": "Ingen fotos eller videoer",
+            "NO_PHOTOS_INSTRUCTIONS": "Du kan tage fotos og videoer ved hjælp af kameraet",
+            "PHOTO_COUNT": "{amount} Fotos",
+            "VIDEO_COUNT": "{amount} Videoer",
+            "DELETE_CONTEXT_TITLE": "Vil du slette {type} eller fjerne dem fra dette album",
+            "THESE_PHOTOS": "disse fotos",
+            "THIS_PHOTO": "dette foto",
+            "REMOVE_FROM_ALBUM": "Fjern fra Album",
+            "ADD_TO_ALBUM": "Tilføj til Album",
+            "ADD_TO_FAVOURITES": "Tilføj til Favoritter",
+            "REMOVE_FROM_FAVOURITES": "Fjern fra Favoritter",
+            "VIDEOS": "Videoer",
+            "SELFIES": "Selfies",
+            "SCREENSHOTS": "Screenshots",
+            "IMPORTS": "Importerede",
+            "DUPLICATES": "Duplikater",
+            "YEARS": "År",
+            "MONTHS": "Måneder",
+            "DAYS": "Dage",
+            "ALL_PHOTOS": "Alle Fotos",
+            "FAVOURITES": "Favoritter",
+            "RECENTS": "Seneste"
+        },
+        "MAIL": {
+            "TITLE": "Mail",
+            "YOU": "Dig",
+            "UPDATED_NOW": "Opdateret lige nu",
+            "NEW_MESSAGE": "Ny besked",
+            "INBOX": "Indbakke",
+            "TO": "Til",
+            "FROM": "Fra",
+            "SUBJECT": "Emne",
+            "MESSAGE": "Besked",
+            "CANCEL": "Annuller",
+            "SEND": "Send",
+            "EMAIL": "Email",
+            "EMAIL_INVALID": "Ugyldig emailadresse",
+            "EMAIL_EXISTS": "Emailadresse findes allerede",
+            "PASSWORD": "Adgangskode",
+            "WRONG_PASSWORD": "Forkert adgangskode",
+            "LOGIN": "Log ind",
+            "NO_EMAIL": "Har du ikke en emailadresse?",
+            "CREATE_ONE": "Opret en",
+            "UNREAD": "Ulæst",
+            "CREATE_MAIL": "Opret Email",
+            "ALREADY_HAVE": "Har du allerede en emailadresse?",
+            "ADD_EMAIL": "Tilføj Email",
+            "RE": "Re: {subject}",
+            "CHANGE_ACCOUNT": "Skift konto",
+            "CHANGE_PASSWORD": "Skift adgangskode",
+            "DELETE_ACCOUNT": "Slet konto",
+            "SIGN_OUT_POPUP": {
+                "TITLE": "Log ud",
+                "DESCRIPTION": "Er du sikker på, at du vil logge ud?",
+                "CANCEL": "Annuller",
+                "PROCEED": "Fortsæt"
+            },
+            "DELETE_MAIL_POPUP": {
+                "TITLE": "Slet Email",
+                "DESCRIPTION": "Er du sikker på, at du vil slette denne email?",
+                "CANCEL": "Annuller",
+                "DELETE": "Slet"
+            }
+        },
+        "VOICEMEMO": {
+            "TITLE": "Stemmememo",
+            "VOICE_RECORDINGS": "Stemmememoer",
+            "SEARCH_RECORDINGS": "Søg optagelser",
+            "DEFAULT_NAME": "Ny optagelse",
+            "DELETE_POPUP": {
+                "TITLE": "Slet stemmememo",
+                "DESCRIPTION": "Er du sikker på, at du vil slette dette stemmememo?",
+                "CANCEL": "Annuller",
+                "PROCEED": "Fortsæt"
+            },
+            "NO_MICROPHONE_POPUP": {
+                "TITLE": "Ingen mikrofon",
+                "DESCRIPTION": "Vi har ikke adgang til din mikrofon, sørg for at have en tilsluttet og accepter popup'en i øverste højre hjørne af din skærm",
+                "OK": "OK"
+            },
+            "EMPTY_RECORDING_POPUP": {
+                "TITLE": "Tom optagelse",
+                "DESCRIPTION": "Du kan ikke gemme en optagelse uden lyd",
+                "OK": "OK"
+            }
+        },
+        "SERVICES": {
+            "ACTIONS": "Handlinger",
+            "COMPANIES": "Virksomheder",
+            "MESSAGES": "Beskeder",
+            "SETTINGS": "Indstillinger",
+            "CLOSED": "Lukket",
+            "YOUR_MESSAGES": "Dine beskeder",
+            "JOB_MESSAGES": "Jobbeskeder",
+            "DUTY": "Vagt",
+            "DUTY_DESCRIPTION": "Skift din vagtstatus",
+            "GO_ON_DUTY": "Tag vagt",
+            "GO_OFF_DUTY": "Slip vagt",
+            "JOB_CALLS": "Jobopkald",
+            "JOB_CALLS_DESCRIPTION": "{toggle} modtage opkald fra kunder.",
+            "ENABLE": "Aktiver",
+            "DISABLE": "Deaktiver",
+            "DISABLE_CALLS": "Deaktiver opkald",
+            "ENABLE_CALLS": "Aktiver opkald",
+            "BALANCE": "Balance",
+            "CURRENT_BALANCE": "Nuværende balance for virksomheden",
+            "MANAGE_EMPLOYEES": "Administrer medarbejdere",
+            "HIRE": "Ansæt",
+            "SET_GRADE": "Indstil grad",
+            "UNEMPLOYED": "Du er arbejdsløs",
+            "ALL": "Alle",
+            "AVAILABLE": "Tilgængelig",
+            "SEARCH_EMPLOYEES": "Søg medarbejdere",
+            "PERSONAL": "Personlig",
+            "JOB": "Job",
+            "PLACEHOLDER": "Tekstbesked",
+            "NOT_DELIVERED": "Ikke leveret",
+            "SENT_LOCATION": "Delte deres placering, klik for at åbne i kort",
+            "SENT_LOCATION_SHORT": "Delte deres placering",
+            "SEND_LOCATION_POPUP": {
+                "TITLE": "Del placering",
+                "TEXT": "Vil du dele din placering?",
+                "CANCEL": "Annuller",
+                "SEND": "Send"
+            },
+            "DELETE_CONVERSATION": {
+                "TITLE": "Slet samtale",
+                "DESCRIPTION": "Er du sikker på, at du vil slette denne samtale?",
+                "CANCEL": "Annuller",
+                "DELETE": "Slet"
+            },
+            "DEPOSIT_POPUP": {
+                "TITLE": "Indbetaling",
+                "DESCRIPTION": "Indbetal penge på virksomhedens konto",
+                "AMOUNT": "Beløb",
+                "CANCEL": "Annuller",
+                "PROCEED": "Fortsæt"
+            },
+            "WITHDRAW_POPUP": {
+                "TITLE": "Udbetaling",
+                "DESCRIPTION": "Udbetal penge fra virksomhedens konto",
+                "NOT_ENOUGH_MONEY": "Der er ikke nok penge på virksomhedens konto",
+                "AMOUNT": "Beløb",
+                "CANCEL": "Annuller",
+                "PROCEED": "Fortsæt"
+            },
+            "HIRE_POPUP": {
+                "TITLE": "Ansæt",
+                "DESCRIPTION": "Ansæt en ny medarbejder",
+                "PLACEHOLDER": "ID",
+                "CANCEL": "Annuller",
+                "PROCEED": "Fortsæt"
+            },
+            "FIRE_POPUP": {
+                "TITLE": "Afsked",
+                "DESCRIPTION": "Er du sikker på, at du vil afskedige {name}?",
+                "PLACEHOLDER": "ID",
+                "CANCEL": "Annuller",
+                "PROCEED": "Fortsæt"
+            }
+        },
+        "MDT": {},
+        "BROWSER": {
+            "TITLE": "Browser",
+            "SEARCH_PLACEHOLDER": "Søg eller indtast URL",
+            "FAILED_LOAD_PAGE": "Kunne ikke indlæse siden, måske understøtter den ikke iframing?"
+        },
+        "REGISTRATION": {
+            "TITLE": "Registrering",
+            "SELECT_CHARACTER": "Vælg Karakter",
+            "PLEASE_SELECT_CHARACTER": "Vælg venligst en karakter",
+            "CREATE_NEW": "Opret Ny",
+            "EDIT": "Rediger",
+            "SAVE": "Gem",
+            "DELETE": "Slet",
+            "CANCEL": "Annuller",
+            "DELETE_CHARACTER": "Slet Karakter",
+            "DESCRIPTION": "Beskrivelse",
+            "DESCRIPTION_PLACEHOLDER": "Dette er en beskrivelse...",
+            "ADD": "Tilføj",
+            "CHARACTER_INFO": "Karakterinfo",
+            "REMOVE_AVATAR": "Fjern Avatar",
+            "FIRSTNAME": "Fornavn",
+            "LASTNAME": "Efternavn",
+            "DOB": "Fødselsdato",
+            "PHONE_NUMBER": "Telefonnummer",
+            "GENDER": "Køn",
+            "MALE": "Mand",
+            "FEMALE": "Kvinde",
+            "JOB": "Job",
+            "HEIGHT": "Højde",
+            "FORMATTED_HEIGHT": "{height}cm",
+            "VEHICLES": "Køretøjer",
+            "VEHICLE": "Køretøj",
+            "REMOVE_PICTURE": "Fjern Billede",
+            "SEARCH_VEHICLES": "Søg Køretøjer",
+            "MODEL": "Model",
+            "PLATE": "Nummerplade",
+            "COLOR": "Farve",
+            "CREATE": "Opret",
+            "DELETE_VEHICLE": "Slet Køretøj",
+            "DELETE_VEHICLE_POPUP": {
+                "TITLE": "Slet Køretøj",
+                "DESCRIPTION": "Er du sikker på, at du vil slette dette køretøj?"
+            },
+            "LICENSES": "Licenser",
+            "ADD_LICENSE": "Tilføj Licens",
+            "DELETE_LICENSE_POPUP": {
+                "TITLE": "Slet Licens",
+                "DESCRIPTION": "Er du sikker på, at du vil slette denne licens?"
+            },
+            "PROPERTIES": "Ejendomme",
+            "ADD_PROPERTY_POPUP": {
+                "TITLE": "Ny Ejendom",
+                "DESCRIPTION": "Opret en ny ejendom",
+                "LABEL": "Ejendomsetiket",
+                "ADDRESS": "Ejendomsadresse"
+            },
+            "DELETE_PROPERTY_POPUP": {
+                "TITLE": "Slet Ejendom",
+                "DESCRIPTION": "Er du sikker på, at du vil slette denne ejendom?"
+            },
+            "ERROR": {
+                "TITLE": "Fejl",
+                "MISSING_FIELDS": "Du mangler følgende felter: {fields}",
+                "OK": "OK"
+            }
+        },
+        "MAPS": {
+            "GO": "Gå"
+        }
+    },
+    "COMPONENTS": {
+        "CONTEXT_MENU": {
+            "CANCEL": "Annuller"
+        },
+        "IMAGE": {
+            "SAVE_TO_GALLERY": "Gem i billeder"
+        },
+        "GALLERY": {
+            "CANCEL": "Annuller",
+            "EXTERNAL_URL": "Ekstern URL",
+            "EXTERNAL_URL_BLACKLISTED": "Denne URL er på den sorte liste",
+            "NO_IMAGES": "Ingen billeder"
+        },
+        "NOTIFICATIONS": {
+            "SENT_PHOTO": "Sendt et billede",
+            "SENT_GIF": "Sendt en GIF",
+            "NOW": "nu"
+        },
+        "SHARE": {
+            "COPY_PHOTO": "Kopier billede",
+            "COPY_VIDEO": "Kopier video",
+            "USE_WALLPAPER": "Brug som baggrund",
+            "COPY_NUMBER": "Kopier nummer",
+            "COPY_LINK": "Kopier link",
+            "AIRDROP_SENT": "Sendt",
+            "AIRDROP_ACCEPTED": "Accepteret",
+            "AIRDROP_DECLINED": "Afvist",
+            "AIRDROP_NO_USERS": "Ingen telefoner i nærheden",
+            "WALLPAPER_POPUP": {
+                "TITLE": "Brug som baggrund",
+                "TEXT": "Er du sikker på, at du vil indstille dette billede som din baggrund?",
+                "CANCEL": "Annuller",
+                "PROCEED": "Fortsæt"
+            },
+            "COPY_POPUP": {
+                "TITLE": "Succes",
+                "DESCRIPTION": "Kopieret til udklipsholder",
+                "OK": "OK"
+            }
+        },
+        "AIRDROP": {
+            "TITLE": "AirShare",
+            "TEXT": "{sender} vil du gerne dele {type}",
+            "VIDEO": "video",
+            "PHOTO": "billede",
+            "CONTACT": "kontakt",
+            "LOCATION": "placering",
+            "NOTE": "note",
+            "VOICEMEMO": "stemmememo",
+            "PLAYLIST": "afspilningsliste",
+            "DECLINE": "Afvis",
+            "ACCEPT": "Accepter"
+        },
+        "BATTERY": {
+            "LOW_BATTERY": "Lavt batteri",
+            "BATTERY_REMAINING": "{percent}% batteri tilbage",
+            "LOW_POWER_MODE": "Lavt strømforbrug",
+            "CLOSE": "Luk"
+        },
+        "COLOR_PICKER": {
+            "COLOR": "Farve"
+        }
+    },
+    "SETUP": {
+        "HELLO": "Hej",
+        "SELECT_LANGUAGE": "Vælg dit sprog",
+        "NEXT": "Klik for at åbne",
+        "APPEARANCE": "Tema",
+        "APPEARANCE_TEXT": "Vælg et mørkt eller lyst tema til din enhed",
+        "CONTINUE": "Fortsæt",
+        "WELCOME_TO": "Velkommen til",
+        "CLICK": "Klik for at komme i gang"
+    },
+    "HOMESCREEN": {
+        "DONE": "Færdig",
+        "CLOSE_ALL": "Luk alle",
+        "REMOVE_APP_POPUP": {
+            "TITLE": "Fjern '{app}'?",
+            "DESCRIPTION": "Sletning af denne app vil IKKE slette dens data. Appen kan senere geninstalleres fra App Store.",
+            "CANCEL": "Annuller",
+            "PROCEED": "Slet"
+        }
+    },
+    "LOCKSCREEN": {
+        "DELETE": "Slet",
+        "FONT_AND_COLOR": "Skrifttype & Farve"
+    },
+    "MISC": {
+        "GENDERS": {
+            "MALE": "Mand",
+            "FEMALE": "Kvinde"
+        },
+        "AIRPLANE_MODE_POPUP": {
+            "TITLE": "Fejl",
+            "DESCRIPTION": "Du prøver at udføre en handling, der kræver internetadgang, deaktiver flytilstand for at fortsætte.",
+            "OK": "OK"
+        }
+    },
+    "BACKEND": {
+        "CAMERA": {
+            "TAKE_PHOTO": "{key} Tag et billede",
+            "FLIP_CAMERA": "{key} Flip",
+            "TOGGLE_FLASH": "{key} Lommelygte",
+            "TOGGLE_CURSOR": "{key} Mus",
+            "CHANGE_MODE": "{key} {key2} Tilstand",
+            "ROLL": "{key} {key2} Rul",
+            "FREEZE": "{key} Fryse",
+            "UNFREEZE": "{key} Optø",
+            "TOGGLE_TIP": "{key} Skjul"
+        },
+        "SERVICES": {
+            "NEW_MESSAGE": "Ny besked",
+            "ANONYMOUS": "Anonymous"
+        },
+        "MISC": {
+            "X_TABLET": "{firstname}'s Tablet"
+        },
+        "MAIL": {
+            "AUTOMATIC_PASSWORD": {
+                "SENDER": "System",
+                "SUBJECT": "Din adgangskode",
+                "MESSAGE": "Hey,\n\nDin automatiske e-mailadresse er {address} og din adgangskode er {password}"
+            }
+        },
+        "LOGS": {
+            "TOOK_PHOTO": "Tog et billede",
+            "TOOK_VIDEO": "Tog en video",
+            "NEW_DISPATCH": "Ny dispatch: {title}"
+        },
+        "BASE_DISPATCH": {
+            "VEHICLE_CLASSES": {
+                "0": "kompakt",
+                "1": "sedan",
+                "2": "SUV",
+                "3": "coupe",
+                "4": "muskel bil",
+                "5": "sports classic",
+                "6": "sportsvogn",
+                "7": "superbil",
+                "8": "motorcykel",
+                "9": "off-road køretøj",
+                "10": "industrielt køretøj",
+                "11": "nyttigt køretøj",
+                "12": "van",
+                "13": "cykel",
+                "14": "båd",
+                "15": "helikopter",
+                "16": "fly",
+                "17": "service køretøj",
+                "18": "nødkøretøj",
+                "19": "militært køretøj",
+                "20": "kommercielt køretøj",
+                "21": "tog",
+                "22": "open-wheel bil"
+            },
+            "VEHICLE_DATA": {
+                "BODY_TYPE": "Karosseri Type",
+                "MANUFACTURER": "Producent",
+                "MODEL": "Model",
+                "COLOR": "Farve",
+                "PLATE": "Nummerplade"
+            },
+            "VEHICLE_THEFT": {
+                "CODE": "10-31",
+                "TITLE": "Bil tyveri - {plate}",
+                "DESCRIPTION": "En {gender_lower} er blevet set stjæle en {color_lower} {class} {manufacturer} {model} med nummerpladen {plate}."
+            },
+            "VEHICLE_JACKING": {
+                "CODE": "10-31",
+                "TITLE": "Bil tyveri - {plate}",
+                "DESCRIPTION": "En {gender_lower} er blevet set stjæle en {color_lower} {class} {manufacturer} {model} med nummerpladen {plate}."
+            },
+            "WEAPON_TYPES": {
+                "DIGISCANNER": "Digiscanner",
+                "FIREEXTINGUISHER": "Brandslukker",
+                "HACKINGDEVICE": "Hacking Enhed",
+                "HEAVY": "Tung",
+                "MELEE": "Nærkamp",
+                "METALDETECTOR": "Metal Detector",
+                "MG": "Maskinkanon",
+                "NIGHTVISION": "Nattesyn",
+                "PARACHUTE": "Faldskærm",
+                "PETROLCAN": "Benzindunk",
+                "PISTOL": "Pistol",
+                "RIFLE": "Rifle",
+                "SHOTGUN": "Shotgun",
+                "SMG": "SMG",
+                "SNIPER": "Sniper",
+                "STUNGUN": "Stun Gun",
+                "THROWN": "Thrown",
+                "TRANQILIZER": "Tranquilizer",
+                "UNARMED": "Ubevæbnet",
+                "UNKNOWN": "Skydevåben"
+            },
+            "GUNSHOT": {
+                "CODE": "10-31",
+                "TITLE": "Skud - {location}",
+                "DESCRIPTION": "En {gender_lower} er blevet set skyde en {weapon_type_lower} ved {location}."
+            },
+            "EXPLOSION": {
+                "TITLE": "Eksplosion",
+                "DESCRIPTION": "En eksplosion er blevet hørt ved {location}.",
+                "CODE": "10-31"
+            },
+            "ARMED": {
+                "TITLE": "Bevæbnet {gender}",
+                "DESCRIPTION": "En {gender_lower} er blevet set bevæbnet med en {weapon_type_lower} ved {location}.",
+                "CODE": "10-31"
+            }
+        },
+        "MDT": {},
+        "MDT_NOTIFICATIONS": {}
+    },
+    "MDT": {}
+}

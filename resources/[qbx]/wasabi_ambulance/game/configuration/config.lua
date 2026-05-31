@@ -480,7 +480,7 @@ Config.Locations = {
             Coords = vec3(-325.0, -588.59, 32.78),
             Sprite = 61,
             Color = 2,
-            Scale = 1.0,
+            Scale = 0.8,
             String = 'Ullevål Sykehus'
         },
 
@@ -923,7 +923,7 @@ Config.Locations = {
             Coords = vec3(1101.15, 2724.91, 39.22),
             Sprite = 61,
             Color = 2,
-            Scale = 1.0,
+            Scale = 0.8,
             String = 'Ullevål Sykehus'
         },
 

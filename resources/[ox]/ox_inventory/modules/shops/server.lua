@@ -2,6 +2,7 @@ if not lib then return end
 
 local Items = require 'modules.items.server'
 local Inventory = require 'modules.inventory.server'
+local TriggerEventHooks = require 'modules.hooks.server'
 local Shops = {}
 local locations = shared.target and 'targets' or 'locations'
 
@@ -95,6 +96,7 @@ local function createShop(shopType, id)
 		label = shop.name,
 		id = shopType..' '..id,
 		groups = groups,
+		society = shop.society,
 		items = table.clone(shop.inventory),
 		slots = #shop.inventory,
 		type = 'shop',
@@ -118,9 +120,9 @@ exports('RegisterShop', function(shopType, shopDetails)
 end)
 
 lib.callback.register('ox_inventory:openShop', function(source, data)
-	local left, shop = Inventory(source)
+	local playerInv, shop = Inventory(source)
 
-	if not left then return end
+	if not playerInv then return end
 
 	if data then
 		shop = Shops[data.type]
@@ -136,7 +138,7 @@ lib.callback.register('ox_inventory:openShop', function(source, data)
 		---@cast shop OxShop
 
 		if shop.groups then
-			local group = server.hasGroup(left, shop.groups)
+			local group = server.hasGroup(playerInv, shop.groups)
 			if not group then return end
 		end
 
@@ -144,12 +146,28 @@ lib.callback.register('ox_inventory:openShop', function(source, data)
 			return
 		end
 
+		local shopType, shopId = shop.id:match('^(.-) (%d-)$')
+
+        local hookPayload = {
+            source = source,
+            shopId = shopId,
+			shopType = shopType,
+            label = shop.label,
+            slots = shop.slots,
+            items = shop.items,
+            groups = shop.groups,
+            coords = shop.coords,
+            distance = shop.distance
+        }
+
+        if not TriggerEventHooks('openShop', hookPayload) then return end
+
 		---@diagnostic disable-next-line: assign-type-mismatch
-		left:openInventory(left)
-		left.currentShop = shop.id
+		playerInv:openInventory(playerInv)
+		playerInv.currentShop = shop.id
 	end
 
-	return { label = left.label, type = left.type, slots = left.slots, weight = left.weight, maxWeight = left.maxWeight }, shop
+	return { label = playerInv.label, type = playerInv.type, slots = playerInv.slots, weight = playerInv.weight, maxWeight = playerInv.maxWeight }, shop
 end)
 
 local function canAffordItem(inv, currency, price)
@@ -165,7 +183,43 @@ local function removeCurrency(inv, currency, price)
 	Inventory.RemoveItem(inv, currency, price)
 end
 
-local TriggerEventHooks = require 'modules.hooks.server'
+local function getSocietyName(society)
+	if type(society) == 'table' then
+		return society.name or society.account or society.job
+	end
+
+	return society
+end
+
+local function canAffordSociety(shop, currency, price)
+	local society = getSocietyName(shop.society)
+
+	if not society or currency ~= 'money' then
+		return false
+	end
+
+	local balance = exports['qb-management']:GetAccount(society) or 0
+
+	if balance >= price then
+		return true
+	end
+
+	return {
+		type = 'error',
+		description = ('Bedriften har ikke nok penger. Mangler %s kr.'):format(math.groupdigits(price - balance))
+	}
+end
+
+local function removeSocietyCurrency(shop, currency, price)
+	local society = getSocietyName(shop.society)
+
+	if not society or currency ~= 'money' then
+		return false
+	end
+
+	exports['qb-management']:RemoveMoney(society, price)
+	return true
+end
 
 local function isRequiredGrade(grade, rank)
 	if type(grade) == "table" then
@@ -228,6 +282,7 @@ lib.callback.register('ox_inventory:buyItem', function(source, data)
 
 			local metadata, count = Items.Metadata(playerInv, fromItem, fromData.metadata and table.clone(fromData.metadata) or {}, data.count)
 			local price = count * fromData.price
+			local isLienLinkShop = type(shopType) == 'string' and shopType:find('^shift_lienlink_company_') ~= nil
 
 			if toData == nil or (fromItem.name == toItem?.name and fromItem.stack and table.matches(toData.metadata, metadata)) then
 				local newWeight = playerInv.weight + (fromItem.weight + (metadata?.weight or 0)) * count
@@ -236,7 +291,8 @@ lib.callback.register('ox_inventory:buyItem', function(source, data)
 					return false, false, { type = 'error', description = locale('cannot_carry') }
 				end
 
-				local canAfford = canAffordItem(playerInv, currency, price)
+				local usesSocietyFund = not isLienLinkShop and shop.society and currency == 'money'
+				local canAfford = isLienLinkShop or (usesSocietyFund and canAffordSociety(shop, currency, price)) or canAffordItem(playerInv, currency, price)
 
 				if canAfford ~= true then
 					return false, false, canAfford
@@ -259,7 +315,12 @@ lib.callback.register('ox_inventory:buyItem', function(source, data)
 
 				Inventory.SetSlot(playerInv, fromItem, count, metadata, data.toSlot)
 				playerInv.weight = newWeight
-				removeCurrency(playerInv, currency, price)
+
+				if usesSocietyFund then
+					removeSocietyCurrency(shop, currency, price)
+				elseif not isLienLinkShop then
+					removeCurrency(playerInv, currency, price)
+				end
 
 				if fromData.count then
 					shop.items[data.fromSlot].count = fromData.count - count

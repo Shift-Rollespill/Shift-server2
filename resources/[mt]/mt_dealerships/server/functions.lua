@@ -4,9 +4,30 @@ webhooks = {
     adminCommand = 'https://discord.com/api/webhooks/1429910224944369664/U3-Knn_ZaoZONdIGdzjbt176PTHQIvegZh2DKgZXNDn3PiaqNJm_KNOGj96o1YKQP9LC'
 }
 
+local function getVehiclePrice(modelOrHash)
+    if not modelOrHash or type(Config.vehicles) ~= 'table' then return false end
+
+    if type(modelOrHash) == 'string' then
+        local vehicle = Config.vehicles[modelOrHash:lower()]
+        return vehicle and tonumber(vehicle.price) or false
+    end
+
+    for model, vehicle in pairs(Config.vehicles) do
+        if joaat(model) == modelOrHash then
+            return vehicle and tonumber(vehicle.price) or false
+        end
+    end
+
+    return false
+end
+
+exports('GetVehiclePrice', getVehiclePrice)
+
 ---@param account string
 ---@param amount integer
 addAccountMoney = function(account, amount)
+    if type(account) ~= 'string' or account == '' then return false end
+
     if Config.banking == 'Renewed-Banking' then
         exports['Renewed-Banking']:addAccountMoney(account, amount)
 
@@ -15,9 +36,9 @@ addAccountMoney = function(account, amount)
             acc.addMoney(amount)
         end)
 
-    elseif Config.banking == 'tgg-banking' then
+    elseif Config.banking == 'shift_banking' then
         -- account = society name (police, mechanic, etc.)
-        exports['tgg-banking']:AddSocietyMoney(account, amount)
+        exports['shift_banking']:AddSocietyMoney(account, amount)
 
     else
         exports[Config.banking]:AddMoney(account, amount)
@@ -28,6 +49,8 @@ end
 ---@param account string
 ---@param amount integer
 removeAccountMoney = function(account, amount)
+    if type(account) ~= 'string' or account == '' then return false end
+
     if Config.banking == 'Renewed-Banking' then
         exports['Renewed-Banking']:removeAccountMoney(account, amount)
 
@@ -36,9 +59,9 @@ removeAccountMoney = function(account, amount)
             acc.removeMoney(amount)
         end)
 
-    elseif Config.banking == 'tgg-banking' then
+    elseif Config.banking == 'shift_banking' then
         -- account = society name (police, mechanic, etc.)
-        exports['tgg-banking']:RemoveSocietyMoney(account, amount)
+        exports['shift_banking']:RemoveSocietyMoney(account, amount)
 
     else
         exports[Config.banking]:RemoveMoney(account, amount)
@@ -49,6 +72,8 @@ end
 ---@param account string
 ---@return number
 getAccountMoney = function(account)
+    if type(account) ~= 'string' or account == '' then return 0 end
+
     local value = 0
 
     if Config.banking == 'Renewed-Banking' then
@@ -59,9 +84,9 @@ getAccountMoney = function(account)
             value = acc.money or 0
         end)
 
-    elseif Config.banking == 'tgg-banking' then
+    elseif Config.banking == 'shift_banking' then
         -- account = society name (police, mechanic, etc.)
-        value = exports['tgg-banking']:GetSocietyAccountMoney(account) or 0
+        value = exports['shift_banking']:GetSocietyAccountMoney(account) or 0
 
     elseif Config.banking == 'qb-management' then
         value = exports[Config.banking]:GetMoney(account)

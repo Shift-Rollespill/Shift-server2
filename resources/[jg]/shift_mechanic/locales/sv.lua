@@ -172,9 +172,9 @@ Locales["sv"] = {
   contactMechanicToFulfill = "Kontakta din mekaniker för att arrangera utförandet av din beställning.",
   noPayment = "Ingen Betalning",
   deleteOrderConfirmation = "Tar du bort denna order kommer kunden att få full återbetalning, även om ordern är delvis uppfylld. Är du säker på att du vill radera den?",
-  highRpmWarning = "Staying at high RPMs for an extended time damages your engine!",
-  upshift = "Upshift",
-  downshift = "Downshift",
+  highRpmWarning = "Att stanna på högt varvtal under längre period kan skada din motor!",
+  upshift = "Växla upp",
+  downshift = "Växla ned",
 
   -- Mods
   repair = "Reparation",
@@ -242,7 +242,7 @@ Locales["sv"] = {
   drivetrains = "Drivlina",
   brakes = "Bromsar",
   driftTuning = "Driftjustering",
-  gearboxes = "Gearboxes",
+  gearboxes = "Växellådor",
 
   -- Service
   engineOil = "Motorolja",
@@ -293,7 +293,7 @@ Locales["sv"] = {
   tyre_smoke_kit = "Däckrökssats",
   bulletproof_tyres = "Kulskyddade Däck",
   extras_kit = "Extradelar Sats",
-  manual_gearbox = "Manual Gearbox",
+  manual_gearbox = "Manuell Växellåda",
 
   -- Fel & Meddelanden
   playerIsBusy = "Spelaren är upptagen för tillfället",
@@ -302,6 +302,11 @@ Locales["sv"] = {
   withdrawSuccess = "Utdrag lyckades",
   couldNotCompleteOrderError = "Det uppstod ett problem med att slutföra din beställning. Försök igen senare.",
   enterVehicleToStartDynoMsg = "Kliva in i förarsätet för att starta dynotestet",
+  orderVehicleDisconnectRequiredTitle = "Kliv in i fordonet",
+  orderVehicleDisconnectRequired = "Du måste kliva in i fordonet för att koppla från det.",
+  enterVehicleToDisconnectOrderVehicleMsg = "Kliv in i fordonets förarsäte för att koppla från det",
+  driverSeatToDisconnectOrderVehicleError = "Du måste sitta i förarsätet för att koppla från det här fordonet",
+  vehicleDisconnected = "Fordonet har kopplats från",
   startDynoMsg = "Tryck på [ENTER] för att starta dynotestet",
   noVehicleNearby = "Inget fordon i närheten",
   notInsideVehicle = "Du är inte i ett fordon",
@@ -352,10 +357,10 @@ Locales["sv"] = {
   passengersMustLeaveVehicleFirst = "Passagerare måste lämna fordonet först",
   cannotStanceVehicleType = "Du kan bara använda stans kittet på fordon med fjädringsjustering",
   tuningNotAvailable = "Inte tillgängligt för detta fordon",
-  leaveVehicleFirst = "Please leave the vehicle first",
+  leaveVehicleFirst = "Kliv ut ur fordonet först",
 
   -- Shops
-  shopNameError = "Invalid shop name",
-  failedGiveItem = "Failed to give item to player",
-  purchaseSuccess = "Successfully bought %dx %s",
+  shopNameError = "Ogiltigt affärs namn",
+  failedGiveItem = "Misslyckades med att ge item",
+  purchaseSuccess = "Köpte %dx %s",
 }

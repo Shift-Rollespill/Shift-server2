@@ -1,0 +1,43 @@
+{
+   "error": {
+     "canceled": "Avbrutt..",
+     "cruise_control_disabled": "Fartsholder deaktivert",
+     "cruise_control_unavailable": "Fartsholder ikke tilgjengelig",
+     "deleted_recording": "Opptak slettet!",
+     "later_aligator": "Sees senere, alligator!",
+     "stress_gain": "Føler deg mer stresset!",
+     "no_vehicle_nearby": "Ingen kjøretøy i nærheten å velte.",
+     "is_handcuffed": "Du er påsatt håndjern.",
+     "is_fastened": "Du har på deg setebeltet."
+   },
+   "success": {
+     "cruise_control_enabled": "Fartsholder aktivert",
+     "started_recording": "Startet opptak!",
+     "stopped_recording": "Stoppet opptak!",
+     "saved_recording": "Opptak lagret!",
+     "stress_relief": "Føler deg mer avslappet!",
+     "flipped_car": "Kjøretøyet ble veltet!"
+   },
+   "progress": {
+     "eating": "Spiser..",
+     "drinking": "Drikker..",
+     "drinking_liquor": "Drikker alkohol..",
+     "quick_sniff": "Sniffer raskt..",
+     "smoking_crack": "Røyker crack..",
+     "popping_pills": "Tar piller..",
+     "healing": "Leger sår..",
+     "smoking_meth": "Røyker meth..",
+     "lighting_joint": "Tenner joint..",
+     "flipping_car": "Velter kjøretøy..."
+   },
+   "info": {
+     "minutes": "minutter",
+     "seconds": "sekunder..",
+     "shuffleSeat": "Bytter sete"
+   },
+   "actions": {
+     "push_vehicle": "Trykk [~g~SHIFT~w~] og [~g~E~w~] for å skyve kjøretøyet til du slipper [~g~SHIFT~w~]",
+     "toggle_cruise_control": "Slå av/på fartsholder"
+   }
+ }
+ 

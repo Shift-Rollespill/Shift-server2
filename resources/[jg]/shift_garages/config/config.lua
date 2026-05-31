@@ -14,7 +14,7 @@ Config.Framework = "Qbox" -- or "QBCore", "Qbox", "ESX"
 Config.FuelSystem = "cdn-fuel" -- or "LegacyFuel", "ps-fuel", "lj-fuel", "ox_fuel", "cdn-fuel", "hyon_gas_station", "okokGasStation", "nd_fuel", "myFuel", "ti_fuel", "Renewed-Fuel", "rcore_fuel", "none"
 Config.VehicleKeys = "qb-vehiclekeys" -- or "qb-vehiclekeys", "MrNewbVehicleKeys", "jaksam-vehicles-keys", "qs-vehiclekeys", "mk_vehiclekeys", "wasabi_carlock", "cd_garage", "okokGarage", "t1ger_keys", "Renewed", "tgiann-hotwire" "none"
 Config.Notifications = "ox_lib" -- or "default", "okokNotify", "ox_lib", "ps-ui"
-Config.Banking = "tgg-banking" -- or "qb-banking", "qb-management", "esx_addonaccount", "Renewed-Banking", "okokBanking", "fd_banking"
+Config.Banking = "shift_banking" -- or "qb-banking", "qb-management", "esx_addonaccount", "Renewed-Banking", "okokBanking", "fd_banking"
 Config.Gangs = "auto" -- "qb-gangs", "rcore_gangs"
 
 -- Draw text UI prompts (key binding control IDs here: https://docs.fivem.net/docs/game-references/controls/)
@@ -209,18 +209,7 @@ blip = {
   scale = 0.6
 },
 },
-['Kafé UwU kundeparkering'] = {
-coords = vector3(-622.00457763672, -1052.0819091797, 23.033193588257),
-spawn = vector4(-616.10754394531, -1053.0361328125, 23.35662651062, 181.50619506836),
-distance = 5,
-type = 'car',
-hideblip = false,
-blip = {
-  id = 357,
-  color = 0,
-  scale = 0.6
-},
-},
+
 ['Skøyen'] = {
 coords = vector3(-1562.7432, -256.1815, 48.2770),
 spawn = vector4(-1561.8591, -254.9854, 48.2771, 153.2968),
@@ -633,7 +622,7 @@ Config.ImpoundShowBlips = true
 Config.ImpoundUniqueBlips = false
 Config.ImpoundTimeOptions = {0, 1, 4, 12, 24, 72, 168} -- in hours
 Config.ImpoundLocations = { -- IMPORTANT - Every impound name must be unique
-  ["Inntauing A"] = {
+  ["Bergning Inntauing"] = {
     coords = vector3(410.8, -1626.26, 29.29),
     spawn = vector4(408.44, -1630.88, 29.29, 136.88),
     distance = 15,
@@ -648,7 +637,7 @@ Config.ImpoundLocations = { -- IMPORTANT - Every impound name must be unique
     hideMarkers = true,
     markers = { id = 21, size = { x = 0.3, y = 0.3, z = 0.3 }, color = { r = 255, g = 255, b = 255, a = 120 }, bobUpAndDown = 0, faceCamera = 0, rotate = 1, drawOnEnts = 0 },
   },
-  ["Inntauing B"] = {
+  ["POLITIETS INNTAUING"] = {
     coords = vector3(1649.71, 3789.61, 34.79),
     spawn = vector4(1643.66, 3798.36, 34.49, 216.16),
     distance = 15,

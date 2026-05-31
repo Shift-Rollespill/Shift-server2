@@ -1,0 +1,17 @@
+{
+    "error": {
+      "not_standing_up": "Du må stå på fast grunn for å ta dette på deg...",
+      "need_otube": "Du må fylle oksygen! Skaff deg en ny lufttank!",
+      "underwater": "Du kan ikke gjøre dette under vann..."
+    },
+    "success": {
+      "took_out": "Du tok av deg utstyret!",
+      "tube_filled": "Du har fylt opp lufttanken din!"
+    },
+    "info": {
+      "put_suit": "Tar på deg dykkerdrakten...",
+      "pullout_suit": "Tar av deg dykkerdrakten...",
+      "filling_air": "Fyller luft..."
+    }
+  }
+  

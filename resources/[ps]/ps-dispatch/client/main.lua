@@ -8,6 +8,8 @@ local radius2 = {}
 local alertsMuted = false
 local alertsDisabled = false
 local waypointCooldown = false
+local pinnedDispatchId = nil
+local pinnedDispatchCoords = nil
 
 -- Functions
 ---@param bool boolean Toggles visibilty of the menu
@@ -161,8 +163,26 @@ local function setWaypoint()
     local timer = data.alertTime * 1000
 
     if not waypointCooldown and lib.table.contains(data.jobs, PlayerData.job.type) then
+        PlayerData.metadata.callsign = QBCore.Functions.GetPlayerData().metadata.callsign
         SetNewWaypoint(data.coords.x, data.coords.y)
         TriggerServerEvent('ps-dispatch:server:attach', data.id, PlayerData)
+        SendNUIMessage({ action = 'pinDispatch', data = { id = data.id } })
+        pinnedDispatchId = data.id
+        pinnedDispatchCoords = data.coords
+        local localId = data.id
+        local localCoords = data.coords
+        CreateThread(function()
+            while pinnedDispatchId == localId do
+                Wait(2000)
+                if localCoords == nil then break end
+                local playerCoords = GetEntityCoords(cache.ped)
+                local dist = #(playerCoords - vector3(localCoords.x, localCoords.y, localCoords.z))
+                if dist <= 200.0 then
+                    TriggerServerEvent('ps-dispatch:server:setUnitStatus', localId, PlayerData.citizenid, 'pastedet')
+                    break
+                end
+            end
+        end)
         lib.notify({ description = locale('waypoint_set'), position = 'top', type = 'success' })
         waypointCooldown = true
         SetTimeout(timer, function()
@@ -239,17 +259,46 @@ local function addBlip(data, blipData)
         if blipData.sound == "Lose_1st" then
             PlaySound(-1, blipData.sound, blipData.sound2, 0, 0, 1)
         else
-            TriggerServerEvent("InteractSound_SV:PlayOnSource", blipData.sound or blipData.alert.sound, 0.25)
+            TriggerServerEvent("InteractSound_SV:PlayOnSource", blipData.sound or (blipData.alert and blipData.alert.sound), 0.4)
         end
     end
 end
 
 -- Keybind
+local holdTimer = nil
+local holdId = 0
+local HOLD_MS = 1500
+
 local RespondToDispatch = lib.addKeybind({
     name = 'RespondToDispatch',
-    description = 'Set waypoint to last call location',
+    description = 'Hold to set waypoint to last call location',
     defaultKey = Config.RespondKeybind,
-    onPressed = setWaypoint,
+    onPressed = function()
+        if not isJobValid(PlayerData.job.type) then return end
+        if not IsOnDuty() then return end
+        if pinnedDispatchId ~= nil then
+            lib.notify({ description = 'Du er allerede tilknyttet et oppdrag. Meld deg av nåværende oppdrag først.', position = 'top', type = 'error' })
+            return
+        end
+        if holdTimer then ClearTimeout(holdTimer) end
+        holdId = holdId + 1
+        local myId = holdId
+        SendNUIMessage({ action = 'startHold', data = { duration = HOLD_MS } })
+        holdTimer = SetTimeout(HOLD_MS, function()
+            holdTimer = nil
+            if myId ~= holdId then return end
+            SendNUIMessage({ action = 'endHold', data = {} })
+            setWaypoint()
+        end)
+    end,
+    onReleased = function()
+        if holdTimer then
+            ClearTimeout(holdTimer)
+            holdTimer = nil
+        end
+        holdId = holdId + 1
+        SendNUIMessage({ action = 'cancelHold', data = {} })
+    end,
 })
 
 local OpenDispatchMenu = lib.addKeybind({
@@ -332,6 +381,42 @@ AddEventHandler('onResourceStop', function(resourceName)
     removeZones()
 end)
 
+RegisterCommand("toggleoffdispatch", function()
+    SendNUIMessage({ action = 'hideDispatchPin', data = {} })
+end, false)
+
+RegisterCommand("toggleondispatch", function()
+    SendNUIMessage({ action = 'showDispatchPin', data = {} })
+end, false)
+
+RegisterNetEvent('ps-dispatch:client:updateUnits', function(id, units)
+    SendNUIMessage({ action = 'updateDispatchUnits', data = { id = id, units = units } })
+end)
+
+RegisterNetEvent('ps-dispatch:client:dispatchExpired', function(id)
+    if pinnedDispatchId == id then
+        pinnedDispatchId = nil
+        pinnedDispatchCoords = nil
+        SendNUIMessage({ action = 'removeDispatchPin', data = {} })
+        lib.notify({
+            description = 'Oppdraget er automatisk avsluttet etter 30 minutter. Alle tilknyttede enheter er meldt av via dispatchen.',
+            position = 'top',
+            type = 'inform'
+        })
+    end
+end)
+
+RegisterCommand("coords", function()
+    local coords = GetEntityCoords(cache.ped)
+    local zone = GetStreetAndZone(coords)
+    lib.notify({
+        description = string.format("X: %.0f  Y: %.0f\nSone: %s", coords.x, coords.y, zone),
+        position = "top",
+        type = "info",
+        duration = 6000
+    })
+end, false)
+
 -- NUICallbacks
 RegisterNUICallback("hideUI", function(_, cb)
     toggleUI(false)
@@ -339,14 +424,67 @@ RegisterNUICallback("hideUI", function(_, cb)
 end)
 
 RegisterNUICallback("attachUnit", function(data, cb)
+    if pinnedDispatchId ~= nil and pinnedDispatchId ~= data.id then
+        lib.notify({ description = 'Du er allerede tilknyttet et oppdrag. Meld deg av nåværende oppdrag først.', position = 'top', type = 'error' })
+        cb("ok")
+        return
+    end
+
+    local age = (GetCloudTimeAsInt() * 1000) - (data.time or 0)
+    if age > 600000 then
+        lib.notify({ description = 'Oppdraget er utløpt og anses som løst', position = 'top', type = 'error' })
+        cb("ok")
+        return
+    end
+
+    -- coords may arrive as named-key table {x,y,z} or array-style {[1],[2],[3]} after the NUI round-trip
+    local c = data.coords or {}
+    local cx = tonumber(c.x or c[1]) or 0.0
+    local cy = tonumber(c.y or c[2]) or 0.0
+    local cz = tonumber(c.z or c[3]) or 0.0
+
+    PlayerData.metadata.callsign = QBCore.Functions.GetPlayerData().metadata.callsign
     TriggerServerEvent('ps-dispatch:server:attach', data.id, PlayerData)
-    SetNewWaypoint(data.coords.x, data.coords.y)
+    SetNewWaypoint(cx, cy)
+
+    pinnedDispatchId = data.id
+    pinnedDispatchCoords = { x = cx, y = cy, z = cz }
+
+    SendNUIMessage({
+        action = 'attachFromMenu',
+        data = {
+            call = { data = data, timer = 86400000 },
+            id = data.id
+        }
+    })
+
+    local localId = data.id
+    local localCoords = { x = cx, y = cy, z = cz }
+    CreateThread(function()
+        while pinnedDispatchId == localId do
+            Wait(2000)
+            local playerCoords = GetEntityCoords(cache.ped)
+            local dist = #(playerCoords - vector3(localCoords.x, localCoords.y, localCoords.z))
+            if dist <= 200.0 then
+                TriggerServerEvent('ps-dispatch:server:setUnitStatus', localId, PlayerData.citizenid, 'pastedet')
+                break
+            end
+        end
+    end)
+
+    lib.notify({ description = locale('waypoint_set'), position = 'top', type = 'success' })
     cb("ok")
 end)
 
 RegisterNUICallback("detachUnit", function(data, cb)
     TriggerServerEvent('ps-dispatch:server:detach', data.id, PlayerData)
     DeleteWaypoint()
+    if pinnedDispatchId == data.id then
+        pinnedDispatchId = nil
+        pinnedDispatchCoords = nil
+        SendNUIMessage({ action = 'removeDispatchPin', data = {} })
+    end
+    lib.notify({ description = 'Du har valgt å trekke deg fra et oppdrag', position = 'top', type = 'inform' })
     cb("ok")
 end)
 
@@ -376,7 +514,6 @@ RegisterNUICallback("clearBlips", function(data, cb)
 end)
 
 RegisterNUICallback("refreshAlerts", function(data, cb)
-    lib.notify({ description = locale('alerts_refreshed'), position = 'top', type = 'success' })
     local data = lib.callback.await('ps-dispatch:callback:getCalls', false)
     SendNUIMessage({ action = 'setDispatchs', data = data, })
     cb("ok")

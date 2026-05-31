@@ -1,0 +1,41 @@
+{
+  "error": {
+    "scrap_owned": "Du kan ikke skrote kjøretøy som eies av spillere.",
+    "cannot_scrap": "Denne kjøretøyklassen står ikke på skraphaug-lista.",
+    "not_driver": "Du må sitte i førersetet.",
+    "scrap_vehicle": "Du kan ikke skrote et kjøretøy akkurat nå.",
+    "no_list_available": "Det finnes ingen aktiv skraphaug-liste akkurat nå.",
+    "phone_unavailable": "lb-phone er ikke startet, så e-posten kunne ikke sendes.",
+    "canceled": "Avbrutt"
+  },
+  "text": {
+    "disassemble_vehicle": "[E] - Skrot kjøretøy",
+    "email_list": "[E] - Be om skraphaug-lista på e-post",
+    "email_list_target": "Be om skraphaug-lista på e-post",
+    "scrap_vehicle": "Skroter kjøretøy",
+    "email_sent": "Skraphaug-lista er på vei til e-posten din."
+  },
+  "email": {
+    "sender": "Skraphaug",
+    "subject": "Dagens skraphaug-liste",
+    "message": "Her er kjøretøyklassene vi tar imot i dag.<br />Lever et gyldig kjøretøy i en av klassene under, så kan du beholde delene du demonterer.<br /><br /><strong>Skraphaug-liste:</strong><br />"
+  },
+  "categories": {
+    "compacts": "Kompakt",
+    "coupes": "Coupe",
+    "cycles": "Sykkel",
+    "motorcycles": "Motorsykkel",
+    "muscle": "Muskelbil",
+    "offroad": "Offroad",
+    "sedans": "Sedan",
+    "sports": "Sportsbil",
+    "sportsclassics": "Sportsklassiker",
+    "super": "Superbil",
+    "suvs": "SUV",
+    "utility": "Nytte",
+    "vans": "Varebil",
+    "commercial": "Kommersiell",
+    "industrial": "Industri",
+    "service": "Service"
+  }
+}

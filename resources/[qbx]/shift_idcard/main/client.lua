@@ -36,7 +36,7 @@ end)
 
 RegisterNetEvent('um-idcard:client:startAnim', function(cardType)
     if not cardType or cardType == nil then return print('No Card Type') end
-    if not sharedConfig.licenses[cardType].prop or sharedConfig.licenses[cardType].prop == nil then return print('Card Type: '..cardType..' No Prop') end
+    if not sharedConfig.licenses[cardType].prop or sharedConfig.licenses[cardType].prop == '' then return end
     local prop = sharedConfig.licenses[cardType].prop
     if prop then
         local playerCoords = GetEntityCoords(cache.ped)
@@ -58,7 +58,10 @@ end)
 
 -- Client Callback Register
 lib.callback.register('um-idcard:client:callBack:getClosestPlayer', function()
-    return GetPlayerServerId(lib.getClosestPlayer(GetEntityCoords(cache.ped), 2.0, false))
+    local closestPlayer = lib.getClosestPlayer(GetEntityCoords(cache.ped), 2.0, false)
+    if not closestPlayer then return 0 end
+
+    return GetPlayerServerId(closestPlayer)
 end)
 
 lib.callback.register('um-idcard:client:callBack:getMugShot', function()
@@ -72,7 +75,10 @@ RegisterNUICallback('closeIdCard', function(_,cb)
 end)
 
 -- Loaded
-RegisterNetEvent('QBCore:Client:OnPlayerLoaded', function() sendConfigData() end)
+RegisterNetEvent('QBCore:Client:OnPlayerLoaded', function()
+    sendConfigData()
+    TriggerServerEvent('shift_idcard:server:ensureDocuments')
+end)
 
 AddEventHandler('onResourceStart', function(resourceName)
     if GetCurrentResourceName() ~= resourceName then return end
@@ -86,8 +92,11 @@ end)
 
 exports.ox_inventory:displayMetadata({
     firstname = 'Navn',
-    lastname = 'Errernavn',
-    nationality = 'nasjonalitet',
-    birthdate = 'Bursdag',
-    citizenid = 'eID'
+    lastname = 'Etternavn',
+    nationality = 'Nasjonalitet',
+    birthdate = 'Fodselsdato',
+    citizenid = 'eID',
+    documentNumber = 'Dokumentnr.',
+    classes = 'Klasser',
+    expires = 'Gyldig til'
 })

@@ -22,6 +22,7 @@
   "info": {
     "engine": "Zet motor aan/uit",
     "search_keys_dispatch": "[H] - Zoek Sleutels",
+    "search_keys": "Zoek voertuigsleutels",
     "toggle_locks": "Zet auto op slot of haal hem van het slot af",
     "vehicle_theft": "Voertuigdiefstal bezig. Type: "
   },

@@ -5,11 +5,12 @@ Config.DebugMode = false
 Config.Framework = 'qb-core'    -- your framework name here
 Config.Inventory = 'ox'         -- your inventory script here 'qb' - for 'qb-inventory' | 'ox' - for'ox_inventory'
 Config.Target = 'ox'            -- your target script name here 'qb' - for 'qb-target' | 'ox' - for 'ox_target' | 'interact' for world interaction
+Config.UseOxLibTheoryMenu = false -- true = ox_lib meny for teorivalg | false = tablet/NUI teorikatalog
 
 Config.startingped = vector4(-1085.95, -1267.83, 5.77, 210.99)
 Config.MaxErrors       = 6
 Config.SpeedMultiplier =  3.6
-Config.PlateText = "SV" -- Skilttekst for oppkjøringskjøretøy
+Config.PlateText = "SV " -- Skilttekst for oppkjøringskjøretøy
 
 Config.SpeedLimits = {
 	residence = 85,
@@ -17,11 +18,174 @@ Config.SpeedLimits = {
 	freeway   = 125
 }
 
+Config.PostedSpeedLimits = {
+	residence = 80,
+	town = 80,
+	freeway = 120
+}
+
+Config.MinimumSpeedLimits = {
+	town = 45,
+	freeway = 80
+}
+
+Config.LowSpeedWarningDelay = 5000
+Config.LowSpeedPenaltyDelay = 10000
+Config.CrashFinePerCrash = 750
+Config.WrongVehicleFine = 5000
+Config.FailReturnPoint = vector3(-1069.56, -1250.91, 5.13)
+
 Config.VehicleByLicense = {
-    b = 'blista',         -- Bil
-    a = 'bati',           -- Motorsykkel
-    d = 'bus',             -- Buss
-	c = 'gbvoyager'
+    am = 'faggio',
+    a1 = 'bati',
+    a2 = 'bati',
+    a = 'bati',
+    b = 'blista',
+    be = 'bison',
+    c1 = 'mule',
+    c = 'pounder',
+    d1 = 'rentalbus',
+    d = 'bus'
+}
+
+Config.DriveSpawnDefault = vector4(-1069.53, -1250.93, 5.13, 120.59)
+Config.HeavyVehicleSpawn = vector4(-1072.994, -1254.728, 5.73, 209.929)
+
+Config.LicenseOrder = { 'b', 'am', 'a1', 'a2', 'a', 'be', 'c1', 'c', 'd1', 'd' }
+
+Config.LicenseClasses = {
+    am = {
+        label = 'Klasse AM',
+        group = 'moped',
+        groupLabel = 'Moped',
+        description = 'Moped. Krever normalt ikke oppkjøring her.',
+        theory = 'teori_am',
+        license = 'am',
+        vehicle = 'faggio',
+        theoryCost = 750,
+        driveCost = 0,
+        requiresDriveTest = false,
+    },
+    a1 = {
+        label = 'Klasse A1',
+        group = 'motorcycle',
+        groupLabel = 'Motorsykkel',
+        description = 'Lett motorsykkel opptil 125 ccm.',
+        theory = 'teori_a1',
+        license = 'a1',
+        vehicle = 'bati',
+        theoryCost = 750,
+        driveCost = 2240,
+        requiresDriveTest = true,
+    },
+    a2 = {
+        label = 'Klasse A2',
+        group = 'motorcycle',
+        groupLabel = 'Motorsykkel',
+        description = 'Mellomtung motorsykkel.',
+        theory = 'teori_a2',
+        license = 'a2',
+        vehicle = 'bati',
+        theoryCost = 750,
+        driveCost = 2240,
+        requiresDriveTest = true,
+    },
+    a = {
+        label = 'Klasse A',
+        group = 'motorcycle',
+        groupLabel = 'Motorsykkel',
+        description = 'Tung motorsykkel.',
+        theory = 'teori_a',
+        license = 'a',
+        vehicle = 'bati',
+        theoryCost = 750,
+        driveCost = 2240,
+        requiresDriveTest = true,
+    },
+    b = {
+        label = 'Klasse B',
+        group = 'car',
+        groupLabel = 'Personbil',
+        description = 'Personbil og varebil opptil 3 500 kg.',
+        theory = 'teori_b',
+        license = 'b',
+        vehicle = 'blista',
+        theoryCost = 750,
+        driveCost = 1540,
+        requiresDriveTest = true,
+    },
+    be = {
+        label = 'Klasse BE',
+        group = 'car',
+        groupLabel = 'Personbil',
+        description = 'Personbil med tyngre tilhenger. Krever klasse B.',
+        license = 'be',
+        vehicle = 'bison',
+        driveCost = 1390,
+        requiresTheory = false,
+        requiresDriveTest = true,
+        requiresLicense = 'b',
+        trailer = 'trailersmall',
+        trailerSpawn = vector4(-1072.997, -1244.333, 5.436, 116.169),
+    },
+    c1 = {
+        label = 'Klasse C1',
+        group = 'truck',
+        groupLabel = 'Lastebil',
+        description = 'Lett lastebil mellom 3 500 og 7 500 kg. Krever klasse B.',
+        theory = 'teori_c1',
+        license = 'c1',
+        vehicle = 'mule',
+        theoryCost = 750,
+        driveCost = 1540,
+        requiresDriveTest = true,
+        requiresLicense = 'b',
+        driveSpawn = Config.HeavyVehicleSpawn,
+    },
+    c = {
+        label = 'Klasse C',
+        group = 'truck',
+        groupLabel = 'Lastebil',
+        description = 'Lastebil over 3 500 kg. Krever klasse B.',
+        theory = 'teori_c',
+        license = 'c',
+        vehicle = 'pounder',
+        theoryCost = 750,
+        driveCost = 1540,
+        requiresDriveTest = true,
+        requiresLicense = 'b',
+        driveSpawn = Config.HeavyVehicleSpawn,
+        trailer = 'trailers',
+        trailerSpawn = vector4(-1090.327, -1247.992, 5.199, 299.612),
+    },
+    d1 = {
+        label = 'Klasse D1',
+        group = 'bus',
+        groupLabel = 'Buss og minibuss',
+        description = 'Minibuss for inntil 16 passasjerer. Krever klasse B.',
+        theory = 'teori_d1',
+        license = 'd1',
+        vehicle = 'rentalbus',
+        theoryCost = 750,
+        driveCost = 1540,
+        requiresDriveTest = true,
+        requiresLicense = 'b',
+        driveSpawn = Config.HeavyVehicleSpawn,
+    },
+    d = {
+        label = 'Klasse D',
+        group = 'bus',
+        groupLabel = 'Buss og minibuss',
+        description = 'Buss. Krever klasse B.',
+        theory = 'teori_d',
+        license = 'd',
+        vehicle = 'bus',
+        theoryCost = 750,
+        driveCost = 1540,
+        requiresDriveTest = true,
+        requiresLicense = 'b',
+        driveSpawn = Config.HeavyVehicleSpawn,
+    },
 }
 
 Config.FuelScript = 'cdn-fuel'

@@ -30,7 +30,6 @@ files {
     'locales/*',
 	'web/build/index.html',
 	'web/build/**/*',
-    'web/assets/**/*',
     'vehiclesImages/*',
 }
 

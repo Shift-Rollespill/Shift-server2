@@ -1,0 +1,19 @@
+{
+  "footer_custom_picture": "Tilpasset bilde..",
+
+  "modal_custom_picture_title": "Bruke et tilpasset bilde",
+  "modal_custom_picture_description": "Det er mulig å bruke et tilpasset bilde som bakgrunn.",
+  "modal_custom_picture_format": "Vi anbefaler at bildet er i 16:9-format.",
+  "modal_custom_picture_example": "https://media.rahe.dev/img/9FkGZM8AySz6oj1XNV7pZk.jpg",
+  "modal_custom_picture_url": "Skriv inn bilde-URL",
+  "modal_custom_picture_save": "Lagre",
+  "modal_custom_picture_upload": "Om nødvendig kan du laste opp et bilde fra datamaskinen din",
+  "modal_custom_picture_button": "Åpne vårt anbefalte opplastingsnettsted",
+
+  "settings_dark_mode": "Mørk modus",
+  "settings_transparent_background": "Gjennomsiktig bakgrunn",
+
+  "installing_application": "Installerer applikasjon..",
+  "application_already_installed": "Applikasjonen er allerede installert!",
+  "installation_cancelled": "Installasjonen ble avbrutt."
+}

@@ -72,7 +72,7 @@ local function ShowNearestShopBlip()
                 RemoveBlip(Blips[shopType])
             end
 
-            if closestCoords then
+            if closestCoords and closest <= (Config.NearestShopBlipDistance or 20.0) then
                 Blips[shopType] = CreateBlip(blipConfig, closestCoords)
             end
         end
