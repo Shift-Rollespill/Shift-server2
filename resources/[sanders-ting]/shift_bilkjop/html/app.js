@@ -1,5 +1,9 @@
 var app = document.getElementById("app");
 var isDui = window.location.search.indexOf("dui=1") !== -1;
+var resourceMatch = window.location.search.match(/[?&]resource=([^&]+)/);
+var resourceName = typeof GetParentResourceName === "function"
+    ? GetParentResourceName()
+    : (resourceMatch ? decodeURIComponent(resourceMatch[1]) : "");
 
 if (isDui) {
     document.documentElement.classList.add("dui");
@@ -59,12 +63,19 @@ var departmentAccessTarget = document.getElementById("departmentAccessTarget");
 var departmentAccessSuggestions = document.getElementById("departmentAccessSuggestions");
 var departmentAccessList = document.getElementById("departmentAccessList");
 var saveDepartmentAccessButton = document.getElementById("saveDepartmentAccessButton");
+var vehicleAccessTarget = document.getElementById("vehicleAccessTarget");
+var vehicleAccessSuggestions = document.getElementById("vehicleAccessSuggestions");
+var vehicleAccessList = document.getElementById("vehicleAccessList");
+var saveVehicleAccessButton = document.getElementById("saveVehicleAccessButton");
+var toastContainer = document.getElementById("toastContainer");
 var selectedAdminCitizenid = "";
 var selectedDepartmentAdminCitizenid = "";
 var selectedDepartmentAccessCitizenid = "";
+var selectedVehicleAccessCitizenid = "";
 var adminSearchTimer = null;
 var departmentAdminSearchTimer = null;
 var departmentAccessSearchTimer = null;
+var vehicleAccessSearchTimer = null;
 
 var state = {
     pageName: "vehicles",
@@ -91,11 +102,12 @@ var state = {
     isFullAdmin: false,
     adminDepartments: {},
     departmentGroups: {},
+    adminVehicles: [],
     adminSearch: ""
 };
 
 var titles = {
-    vehicles: ["Kjøretøy", "Velg et kjøretøy du ønsker å leie. Pris trekkes automatisk fra bank hver dag."],
+    vehicles: ["Kjøretøy", "Velg et kjøretøy du ønsker å kjøpe eller leie."],
     rentals: ["Leie", "Oversikt over aktive leieavtaler og daglige trekk."],
     history: ["Historikk", "Tidligere leier, kostnader og leietid."],
     profile: ["Profil", "Brukerinformasjon, tilganger og betalingsmetode."],
@@ -133,8 +145,8 @@ function icon(name) {
 
 function nuiPost(name, data) {
     if (!data) data = {};
-    if (typeof GetParentResourceName !== "function") return Promise.resolve();
-    return fetch("https://" + GetParentResourceName() + "/" + name, {
+    if (!resourceName) return Promise.reject(new Error("Missing NUI resource name"));
+    return fetch("https://" + resourceName + "/" + name, {
         method: "POST",
         headers: { "Content-Type": "application/json; charset=UTF-8" },
         body: JSON.stringify(data)
@@ -192,10 +204,12 @@ function switchPage(pageName) {
 }
 
 function getCategoryInfo(category, index) {
+    var fallback;
     if (category.key && String(category.key).indexOf("department_") === 0) {
-        return [category.title || "Avdeling", category.subtitle || "Avdelingskjøretøy", "shield"];
+        return [category.title || "Avdeling", "", "shield"];
     }
-    return categoryMeta[category.rank] || [category.title || ("Gradering " + category.rank), category.subtitle || "Tilgjengelig etter gradering", "shield"];
+    fallback = categoryMeta[category.rank] || [category.title || ("Tilgang " + category.rank), "", "shield"];
+    return [category.title || fallback[0], "", fallback[2]];
 }
 
 function filteredVehicles() {
@@ -224,7 +238,7 @@ function renderCategories() {
             var button = document.createElement("button");
             button.type = "button";
             button.className = "category" + (category.rank === state.activeRank ? " active" : "") + (category.locked ? " locked" : "");
-            button.innerHTML = icon(info[2]) + "<strong>" + escapeHtml(info[0]) + "</strong><small>" + escapeHtml(info[1]) + "</small><span class=\"badge\">" + escapeHtml(category.count) + "</span>";
+            button.innerHTML = icon(info[2]) + "<strong>" + escapeHtml(info[0]) + "</strong>";
             button.addEventListener("click", function() {
                 state.activeRank = category.rank;
                 state.page = 1;
@@ -270,7 +284,7 @@ function renderVehicles() {
             card.innerHTML =
                 "<div class=\"image-wrap\"><span class=\"vehicle-tag\">" + escapeHtml(tag) + "</span><img src=\"" + escapeHtml(vehicle.image || "assets/police-vehicle.png") + "\" alt=\"\"></div>" +
                 "<div class=\"card-body\"><h3 title=\"" + escapeHtml(vehicle.label) + "\">" + escapeHtml(vehicle.label) + "</h3>" +
-                "<p class=\"vehicle-type\">" + escapeHtml(tag) + "</p><span class=\"seat-count\">" + icon("users") + escapeHtml(seatCount(vehicle)) + "</span>" +
+                "<span class=\"seat-count\">" + icon("users") + escapeHtml(seatCount(vehicle)) + "</span>" +
                 "<div class=\"card-row\"><span class=\"price\">" + formatMoney(vehicle.price) + "<small>" + (vehicle.mode === "rent" ? " kr / dag" : " kr") + "</small></span>" +
                 "<button class=\"buy-button\" type=\"button\" " + (vehicle.locked ? "disabled" : "") + ">" + (vehicle.locked ? "Låst" : (vehicle.mode === "rent" ? "Lei kjøretøy" : "Kjøp kjøretøy")) + "</button></div></div>";
             card.querySelector(".buy-button").addEventListener("click", function() { openConfirm(vehicle); });
@@ -348,14 +362,14 @@ function renderHistory() {
 }
 
 function renderProfile() {
-    var access = [
-        ["Politihøgskulen", state.access.phs === true],
-        ["Ordenspatruljen", state.access.ordenspatrulje === true],
-        ["Sivil", state.access.sivil === true],
-        ["Innsatsleder", state.access.innsatsleder === true],
-        ["UEH", state.access.ueh === true]
-    ];
+    var access = [];
+    var key;
     var i;
+    for (key in state.accessCategories) {
+        if (state.accessCategories.hasOwnProperty(key) && state.accessCategories[key].assignable === true) {
+            access.push([state.accessCategories[key].label || key, state.access[key] === true]);
+        }
+    }
     profileDetails.innerHTML = "<dt>Navn</dt><dd>" + escapeHtml(state.characterName) + "</dd><dt>Rolle</dt><dd>" + escapeHtml(state.roleName) + "</dd><dt>Bruker-ID</dt><dd>" + escapeHtml(state.citizenid || ("PHS-" + (1000 + state.grade))) + "</dd><dt>Status</dt><dd><span class=\"status\">Aktiv</span></dd>";
     profileStats.innerHTML = "<dt>Aktive leier</dt><dd>" + state.activeRentals.length + "</dd><dt>Tidligere leier</dt><dd>" + state.rentalHistory.length + "</dd><dt>Total kostnad</dt><dd>" + formatMoney(totalRentalCost()) + " kr</dd>";
     paymentMethod.textContent = state.paymentMethod === "cash" ? "Kontant" : "Bankkonto";
@@ -380,8 +394,7 @@ function formatAccessList(categories, labels) {
     categories = categories || {};
 
     for (key in categories) {
-        if (key === "phs" || key === "ordenspatrulje") continue;
-        if (categories.hasOwnProperty(key) && categories[key]) {
+        if (categories.hasOwnProperty(key) && categories[key] && state.accessCategories[key] && state.accessCategories[key].assignable === true) {
             values.push(labels[key] || key);
         }
     }
@@ -408,6 +421,12 @@ function formatRecordAccess(record, labels) {
         }
     }
 
+    for (key in record.vehicles || {}) {
+        if (record.vehicles.hasOwnProperty(key) && record.vehicles[key]) {
+            values.push("Kjøretøy: " + key);
+        }
+    }
+
     return values.length > 0 ? values.join(", ") : "Ingen";
 }
 
@@ -423,9 +442,10 @@ function renderAdmin() {
     adminRecordsTable.innerHTML = "";
     departmentAdminList.innerHTML = "";
     departmentAccessList.innerHTML = "";
+    vehicleAccessList.innerHTML = "";
 
     for (key in state.accessCategories) {
-        if (state.accessCategories.hasOwnProperty(key) && key !== "phs" && key !== "ordenspatrulje") {
+        if (state.accessCategories.hasOwnProperty(key) && state.accessCategories[key].assignable === true) {
             labels[key] = state.accessCategories[key].label || key;
             adminAccessList.innerHTML += "<label class=\"access-row\"><span>" + escapeHtml(labels[key]) + "</span><input type=\"checkbox\" data-access-key=\"" + escapeHtml(key) + "\"></label>";
         }
@@ -443,8 +463,14 @@ function renderAdmin() {
     }
 
     document.querySelector(".admin-panel").style.display = state.isFullAdmin ? "block" : "none";
-    document.querySelector(".department-admin-panel").style.display = state.isFullAdmin ? "block" : "none";
+    document.querySelector(".department-admin-panel").style.display = state.isFullAdmin && Object.keys(state.departmentGroups).length > 0 ? "block" : "none";
+    document.querySelector(".department-access-panel").style.display = Object.keys(state.adminDepartments).length > 0 ? "block" : "none";
     document.querySelector(".admin-records").style.display = state.isFullAdmin ? "block" : "none";
+    document.querySelector(".vehicle-access-panel").style.display = state.isFullAdmin ? "block" : "none";
+
+    for (key = 0; key < state.adminVehicles.length; key += 1) {
+        vehicleAccessList.innerHTML += "<label class=\"access-row\"><span>" + escapeHtml(state.adminVehicles[key].label) + "</span><input type=\"checkbox\" data-vehicle-access-key=\"" + escapeHtml(state.adminVehicles[key].vehicle) + "\"></label>";
+    }
 
     for (recordKey in state.accessRecords) {
         if (state.accessRecords.hasOwnProperty(recordKey)) {
@@ -459,6 +485,10 @@ function renderAdmin() {
         }
     }
 
+    if (count === 0) {
+        adminRecordsTable.innerHTML = "<tr><td colspan=\"2\">Ingen registrerte tilganger.</td></tr>";
+    }
+
     adminCount.textContent = state.isAdmin ? "1" : "0";
     accessCount.textContent = String(count);
     lastUpdated.textContent = latest > 0 ? formatDateTime(latest) : "Ikke registrert";
@@ -467,19 +497,39 @@ function renderAdmin() {
 function renderAdminSuggestions(results) {
     renderPlayerSuggestions(results, adminTarget, adminSuggestions, function(player) {
         selectedAdminCitizenid = player.citizenid;
+        setCheckedValues(adminAccessList, "data-access-key", (state.accessRecords[player.citizenid] || {}).categories);
     });
 }
 
 function renderDepartmentAdminSuggestions(results) {
     renderPlayerSuggestions(results, departmentAdminTarget, departmentAdminSuggestions, function(player) {
         selectedDepartmentAdminCitizenid = player.citizenid;
+        setCheckedValues(departmentAdminList, "data-department-admin-key", (state.accessRecords[player.citizenid] || {}).departmentAdmins);
     });
 }
 
 function renderDepartmentAccessSuggestions(results) {
     renderPlayerSuggestions(results, departmentAccessTarget, departmentAccessSuggestions, function(player) {
         selectedDepartmentAccessCitizenid = player.citizenid;
+        setCheckedValues(departmentAccessList, "data-department-access-key", (state.accessRecords[player.citizenid] || {}).departments);
     });
+}
+
+function renderVehicleAccessSuggestions(results) {
+    renderPlayerSuggestions(results, vehicleAccessTarget, vehicleAccessSuggestions, function(player) {
+        selectedVehicleAccessCitizenid = player.citizenid;
+        setCheckedValues(vehicleAccessList, "data-vehicle-access-key", (state.accessRecords[player.citizenid] || {}).vehicles);
+    });
+}
+
+function setCheckedValues(container, attribute, values) {
+    var boxes = container.querySelectorAll("input[" + attribute + "]");
+    var i;
+    values = values || {};
+
+    for (i = 0; i < boxes.length; i += 1) {
+        boxes[i].checked = values[boxes[i].getAttribute(attribute)] === true;
+    }
 }
 
 function renderPlayerSuggestions(results, target, suggestions, onSelect) {
@@ -595,16 +645,74 @@ function cancelConfirm() {
 
 function confirmBuy() {
     if (!state.pendingVehicle) return;
-    nuiPost("purchase", { vehicle: state.pendingVehicle.vehicle });
+    nuiPost("purchase", { vehicle: state.pendingVehicle.vehicle }).catch(function() {
+        showToast("Kunne ikke kontakte kjøretøysystemet.", false);
+    });
     cancelConfirm();
-    setOpen(false);
+}
+
+function showToast(message, success) {
+    var toast = document.createElement("div");
+    toast.className = "toast" + (success === false ? " error" : "");
+    toast.textContent = message || "Takk for kjøpet.";
+    toastContainer.appendChild(toast);
+    window.setTimeout(function() {
+        if (toast.parentNode) toast.parentNode.removeChild(toast);
+    }, 3600);
+}
+
+function applyDuiKey(payload) {
+    var target = document.activeElement;
+    var key = payload.key || "";
+    var start;
+    var end;
+    var value;
+
+    if (!target || (target.tagName !== "INPUT" && target.tagName !== "TEXTAREA")) return;
+
+    start = typeof target.selectionStart === "number" ? target.selectionStart : target.value.length;
+    end = typeof target.selectionEnd === "number" ? target.selectionEnd : start;
+    value = target.value || "";
+
+    if (key === "Backspace") {
+        if (start !== end) target.value = value.slice(0, start) + value.slice(end);
+        else if (start > 0) target.value = value.slice(0, start - 1) + value.slice(end);
+        start = start !== end ? start : Math.max(0, start - 1);
+    } else if (key === "Delete") {
+        target.value = start !== end ? value.slice(0, start) + value.slice(end) : value.slice(0, start) + value.slice(start + 1);
+    } else if (key === "ArrowLeft") {
+        start = Math.max(0, start - 1);
+    } else if (key === "ArrowRight") {
+        start = Math.min(value.length, end + 1);
+    } else if (key === "Home") {
+        start = 0;
+    } else if (key === "End") {
+        start = value.length;
+    } else if (key.length === 1 && !payload.ctrlKey && !payload.altKey && !payload.metaKey) {
+        target.value = value.slice(0, start) + key + value.slice(end);
+        start += key.length;
+    } else {
+        return;
+    }
+
+    target.setSelectionRange(start, start);
+    target.dispatchEvent(new Event("input", { bubbles: true }));
 }
 
 window.addEventListener("message", function(event) {
     var data = event.data || {};
     var payload = data.payload || {};
+    var wasOpen = app.classList.contains("open");
     if (data.action === "close") {
         setOpen(false);
+        return;
+    }
+    if (data.action === "toast") {
+        showToast(payload.message, payload.success);
+        return;
+    }
+    if (data.action === "key") {
+        applyDuiKey(payload);
         return;
     }
     if (data.action !== "open") return;
@@ -629,22 +737,30 @@ window.addEventListener("message", function(event) {
     state.isFullAdmin = payload.isFullAdmin === true;
     state.adminDepartments = payload.adminDepartments || {};
     state.departmentGroups = payload.departmentGroups || {};
+    state.adminVehicles = payload.adminVehicles || [];
     searchInput.value = "";
     adminTarget.value = "";
     departmentAdminTarget.value = "";
     departmentAccessTarget.value = "";
+    vehicleAccessTarget.value = "";
     selectedAdminCitizenid = "";
     selectedDepartmentAdminCitizenid = "";
     selectedDepartmentAccessCitizenid = "";
+    selectedVehicleAccessCitizenid = "";
     renderAdminSuggestions([]);
     renderDepartmentAdminSuggestions([]);
     renderDepartmentAccessSuggestions([]);
+    renderVehicleAccessSuggestions([]);
     filterButton.classList.remove("active");
     gradeLabel.textContent = state.roleName;
     roleLabel.textContent = state.characterName;
     balanceAmount.textContent = formatMoney(state.balance) + " kr";
     navAdmin.style.display = state.isAdmin ? "flex" : "none";
-    switchPage("vehicles");
+    if (!wasOpen || !pages[state.pageName] || (state.pageName === "admin" && !state.isAdmin)) {
+        switchPage("vehicles");
+    } else {
+        switchPage(state.pageName);
+    }
     renderAll();
     setOpen(true);
 });
@@ -708,6 +824,17 @@ saveDepartmentAccessButton.addEventListener("click", function() {
 
     nuiPost("saveDepartmentAccess", { target: selectedDepartmentAccessCitizenid || departmentAccessTarget.value, departments: departments });
 });
+saveVehicleAccessButton.addEventListener("click", function() {
+    var boxes = vehicleAccessList.querySelectorAll("input[type=\"checkbox\"]");
+    var vehicles = {};
+    var i;
+
+    for (i = 0; i < boxes.length; i += 1) {
+        vehicles[boxes[i].getAttribute("data-vehicle-access-key")] = boxes[i].checked;
+    }
+
+    nuiPost("saveVehicleAccess", { target: selectedVehicleAccessCitizenid || vehicleAccessTarget.value, vehicles: vehicles });
+});
 adminTarget.addEventListener("input", function() {
     var value = adminTarget.value || "";
     selectedAdminCitizenid = "";
@@ -750,6 +877,20 @@ departmentAccessTarget.addEventListener("input", function() {
         searchAdminPlayers(value, renderDepartmentAccessSuggestions);
     }, 180);
 });
+vehicleAccessTarget.addEventListener("input", function() {
+    var value = vehicleAccessTarget.value || "";
+    selectedVehicleAccessCitizenid = "";
+    clearTimeout(vehicleAccessSearchTimer);
+
+    if (value.length < 2) {
+        renderVehicleAccessSuggestions([]);
+        return;
+    }
+
+    vehicleAccessSearchTimer = setTimeout(function() {
+        searchAdminPlayers(value, renderVehicleAccessSuggestions);
+    }, 180);
+});
 adminSearch.addEventListener("input", function() {
     state.adminSearch = adminSearch.value || "";
     renderAdmin();
@@ -757,6 +898,18 @@ adminSearch.addEventListener("input", function() {
 prevPage.addEventListener("click", function() { state.page = Math.max(1, state.page - 1); renderVehicles(); });
 nextPage.addEventListener("click", function() { state.page += 1; renderVehicles(); });
 document.addEventListener("keydown", function(event) {
+    if (!isDui && !app.classList.contains("open")) {
+        nuiPost("duiKey", {
+            key: event.key,
+            ctrlKey: event.ctrlKey,
+            altKey: event.altKey,
+            metaKey: event.metaKey,
+            shiftKey: event.shiftKey
+        }).catch(function() {});
+        event.preventDefault();
+        return;
+    }
+
     if (event.key === "Escape") {
         if (confirmModal.classList.contains("open")) cancelConfirm();
         else if (app.classList.contains("open")) closeShop();

@@ -303,9 +303,21 @@ button { cursor: pointer; }
     bottom: 26px;
     overflow: auto;
     padding-right: 4px;
+    scrollbar-color: rgba(47, 129, 247, 0.7) rgba(255, 255, 255, 0.04);
+    scrollbar-width: thin;
 }
 
 .page.active { display: block; }
+
+.page::-webkit-scrollbar { width: 8px; }
+.page::-webkit-scrollbar-track {
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.04);
+}
+.page::-webkit-scrollbar-thumb {
+    border-radius: 8px;
+    background: rgba(47, 129, 247, 0.7);
+}
 
 .category-grid {
     display: flex;
@@ -316,8 +328,8 @@ button { cursor: pointer; }
     position: relative;
     flex: 1 1 0;
     min-width: 0;
-    height: 96px;
-    padding: 18px 46px 18px 76px;
+    height: 76px;
+    padding: 18px 18px 18px 70px;
     color: var(--text);
     text-align: left;
 }
@@ -332,9 +344,9 @@ button { cursor: pointer; }
 .category svg {
     position: absolute;
     left: 22px;
-    top: 29px;
-    width: 40px;
-    height: 40px;
+    top: 18px;
+    width: 38px;
+    height: 38px;
     padding: 8px;
     border-radius: 50%;
     background: rgba(255, 255, 255, 0.1);
@@ -344,31 +356,8 @@ button { cursor: pointer; }
     display: block;
     overflow: hidden;
     font-size: 15px;
-    white-space: nowrap;
-    text-overflow: ellipsis;
-}
-
-.category small {
-    display: block;
-    margin-top: 8px;
-    color: #c8d0dc;
-    font-size: 13px;
-    line-height: 1.3;
-}
-
-.badge {
-    position: absolute;
-    right: 16px;
-    bottom: 16px;
-    min-width: 28px;
-    height: 28px;
-    padding: 0 8px;
-    border-radius: 7px;
-    color: #dce9fb;
-    font-size: 13px;
-    line-height: 28px;
-    text-align: center;
-    background: rgba(255, 255, 255, 0.08);
+    line-height: 1.25;
+    white-space: normal;
 }
 
 .status {
@@ -515,12 +504,6 @@ button { cursor: pointer; }
     line-height: 1.2;
     white-space: nowrap;
     text-overflow: ellipsis;
-}
-
-.vehicle-type {
-    margin: 0;
-    color: #c3ccd8;
-    font-size: 14px;
 }
 
 .seat-count {
@@ -720,7 +703,8 @@ dd {
 
 .admin-panel,
 .department-admin-panel,
-.department-access-panel {
+.department-access-panel,
+.vehicle-access-panel {
     position: static;
 }
 
@@ -814,8 +798,9 @@ dd {
 }
 
 .admin-records {
-    max-height: 380px;
-    overflow: auto;
+    grid-column: 1 / -1;
+    min-height: 220px;
+    overflow-x: auto;
 }
 
 .admin-summary {
@@ -906,6 +891,7 @@ dd {
     top: 0;
     right: 0;
     bottom: 0;
+    z-index: 30;
     background: rgba(0, 0, 0, 0.52);
 }
 
@@ -939,6 +925,32 @@ dd {
     display: flex;
     justify-content: flex-end;
     gap: 10px;
+}
+
+.toast-container {
+    position: absolute;
+    z-index: 50;
+    top: 18px;
+    right: 18px;
+    display: grid;
+    gap: 10px;
+    width: min(330px, calc(100% - 36px));
+    pointer-events: none;
+}
+
+.toast {
+    padding: 14px 16px;
+    border: 1px solid rgba(53, 193, 125, 0.42);
+    border-radius: 8px;
+    color: #e8fff3;
+    background: rgba(10, 42, 29, 0.96);
+    box-shadow: 0 16px 30px rgba(0, 0, 0, 0.28);
+}
+
+.toast.error {
+    border-color: rgba(248, 113, 113, 0.42);
+    color: #fff0f0;
+    background: rgba(67, 22, 22, 0.96);
 }
 
 @media (max-width: 1280px) {

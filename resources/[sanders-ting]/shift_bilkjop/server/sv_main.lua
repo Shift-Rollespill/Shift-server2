@@ -16,6 +16,22 @@ local function saveAccessStore()
     SaveResourceFile(GetCurrentResourceName(), accessFile, json.encode(accessStore), -1)
 end
 
+local function migrateAccessStore()
+    local changed = false
+
+    for _, record in pairs(accessStore) do
+        if record.categories and record.categories.ueh ~= nil and record.categories.spesial == nil then
+            record.categories.spesial = record.categories.ueh
+            record.categories.ueh = nil
+            changed = true
+        end
+    end
+
+    if changed then
+        saveAccessStore()
+    end
+end
+
 local function loadDuiCalibration()
     local raw = LoadResourceFile(GetCurrentResourceName(), duiCalibrationFile)
     if raw and raw ~= "" then
@@ -28,6 +44,7 @@ local function saveDuiCalibration()
 end
 
 loadAccessStore()
+migrateAccessStore()
 loadDuiCalibration()
 
 CreateThread(function()
@@ -53,6 +70,65 @@ end)
 
 local function notify(src, message, notifyType)
     TriggerClientEvent("shift_bilkjop:notify", src, message, notifyType or "primary")
+end
+
+local function purchaseResult(src, success, message)
+    TriggerClientEvent("shift_bilkjop:purchaseResult", src, success == true, message)
+end
+
+local function societyName(dealer, playerData)
+    if dealer.society then return dealer.society end
+    if dealer.groupType == "gang" and playerData and playerData.job then
+        return playerData.job.name
+    end
+    return dealer.group
+end
+
+local function addSocietyMoney(dealer, amount, playerData)
+    local society = societyName(dealer, playerData)
+    if not society or society == false or amount <= 0 then return end
+
+    local ok, result = pcall(function()
+        return exports["qb-banking"]:AddMoney(society, amount)
+    end)
+
+    if not ok or result == false then
+        print(("[shift_bilkjop] Kunne ikke legge %s kr til society '%s'."):format(amount, society))
+    end
+end
+
+local function addPhonePayment(src, citizenid, amount, title, content)
+    if GetResourceState("lb-phone") ~= "started" then return end
+
+    local function addTransaction(row)
+        if row and row.phone_number then
+            exports.oxmysql:insert("INSERT INTO phone_wallet_transactions (phone_number, amount, company) VALUES (?, ?, ?)", {
+                row.phone_number,
+                -amount,
+                title
+            })
+            TriggerClientEvent("phone:wallet:addTransaction", src, {
+                amount = -amount,
+                company = title,
+                timestamp = os.time()
+            })
+        end
+
+        TriggerClientEvent("shift_bilkjop:phoneNotify", src, content)
+    end
+
+    exports.oxmysql:single("SELECT phone_number FROM phone_last_phone WHERE id = ? LIMIT 1", {
+        citizenid
+    }, function(row)
+        if row and row.phone_number then
+            addTransaction(row)
+            return
+        end
+
+        exports.oxmysql:single("SELECT phone_number FROM phone_phones WHERE owner_id = ? ORDER BY last_seen DESC LIMIT 1", {
+            citizenid
+        }, addTransaction)
+    end)
 end
 
 local function generateNorwegianPlate()
@@ -134,50 +210,65 @@ local function getDefaultAccess(playerData)
     local grade = getGradeLevel(playerData.job)
     local access = {}
 
-    if grade == 0 then
-        access.phs = true
-    else
-        access.ordenspatrulje = true
+    for key, permission in pairs(Config.Permissions or {}) do
+        if permission.default == true
+            or (permission.exactGrade ~= nil and grade == permission.exactGrade)
+            or (permission.minGrade ~= nil and grade >= permission.minGrade) then
+            access[key] = true
+        end
     end
 
     return access
 end
 
 local function getEffectiveAccess(playerData)
-    if getGradeLevel(playerData.job) == 0 then
-        return { phs = true }
-    end
-
     local stored = accessStore[playerData.citizenid]
     local access = getDefaultAccess(playerData)
 
     if stored and stored.categories then
-        access = {}
         for key, value in pairs(stored.categories) do
-            access[key] = value == true
-        end
-        if getGradeLevel(playerData.job) ~= 0 then
-            access.phs = nil
-            access.ordenspatrulje = true
-        end
-        if not next(access) then
-            access = getDefaultAccess(playerData)
+            local permission = Config.Permissions and Config.Permissions[key]
+            if permission and permission.assignable == true then
+                access[key] = value == true
+            end
         end
     end
 
     return access
 end
 
-local function canUseVehicleRank(rank, playerData)
-    local access = getEffectiveAccess(playerData)
+local function getVehicleAccess(playerData)
+    local stored = playerData and accessStore[playerData.citizenid]
+    return stored and stored.vehicles or {}
+end
 
-    for _, category in pairs(Config.AccessCategories or {}) do
-        if category.rank == rank and access[_] then
-            return true
+local function hasVehicleAccess(playerData, vehicleModel)
+    return getVehicleAccess(playerData)[vehicleModel] == true
+end
+
+local function getAdminVehicles()
+    local vehicles = {}
+    local dealer = Config.Vehicles.politi
+
+    for _, vehicle in ipairs(dealer and dealer.vehicles or {}) do
+        if vehicle.perms ~= "phs" then
+            vehicles[#vehicles + 1] = {
+                vehicle = vehicle.vehicle,
+                label = vehicle.label
+            }
         end
     end
 
-    return false
+    table.sort(vehicles, function(left, right)
+        return left.label < right.label
+    end)
+
+    return vehicles
+end
+
+local function canUsePermission(permissionKey, playerData)
+    local access = getEffectiveAccess(playerData)
+    return permissionKey and access[permissionKey] == true
 end
 
 local function getVehicleConfig(dealerKey, vehicleModel)
@@ -265,10 +356,11 @@ local function removeVehicleFromGarage(citizenid, plate, cb)
 end
 
 local function processRentalCharges(Player, cb)
+    cb = cb or function() end
     local playerData = Player.PlayerData
     local now = os.time()
 
-    exports.oxmysql:query(("SELECT id, price, plate, last_charge FROM `%s` WHERE citizenid = ? AND status = 'active'"):format(rentalsTable), {
+    exports.oxmysql:query(("SELECT id, dealer, vehicle, label, price, plate, last_charge FROM `%s` WHERE citizenid = ? AND status = 'active'"):format(rentalsTable), {
         playerData.citizenid
     }, function(rows)
         rows = rows or {}
@@ -294,6 +386,18 @@ local function processRentalCharges(Player, cb)
             local money = (Player.PlayerData.money and Player.PlayerData.money[Config.PaymentMethod]) or 0
 
             if money >= amount and Player.Functions.RemoveMoney(Config.PaymentMethod, amount) then
+                local dealer = Config.Vehicles[row.dealer] or {}
+                local _, rentalVehicle = getVehicleConfig(row.dealer, row.vehicle)
+                addSocietyMoney(dealer, amount, playerData)
+                addPhonePayment(
+                    Player.PlayerData.source,
+                    playerData.citizenid,
+                    amount,
+                    "PFT",
+                    rentalVehicle and rentalVehicle.perms == "phs"
+                        and ("Du betalte %s kr for leie av kjøretøy hos Politihøgskolen"):format(amount)
+                        or ("Du betalte %s kr for leie fra PFT"):format(amount)
+                )
                 exports.oxmysql:update(("UPDATE `%s` SET last_charge = ? WHERE id = ?"):format(rentalsTable), {
                     lastCharge + (days * 86400),
                     row.id
@@ -312,6 +416,16 @@ local function processRentalCharges(Player, cb)
     end)
 end
 
+CreateThread(function()
+    while true do
+        Wait(600000)
+
+        for _, Player in pairs(QBCore.Functions.GetQBPlayers()) do
+            processRentalCharges(Player)
+        end
+    end
+end)
+
 ---@param dealerKey string
 ---@param vehicleModel string
 ---@param spawnCoords table
@@ -325,22 +439,26 @@ RegisterNetEvent("custom:attemptPurchase", function(dealerKey, vehicleModel, spa
 
     if not dealer or not vehicle then
         notify(src, "Ugyldig kjoretoyvalg.", "error")
+        purchaseResult(src, false, "Ugyldig kjøretøyvalg.")
         return
     end
 
     if not hasGroupAccess(playerData, dealer.group, dealer.groupType) then
         notify(src, "Du har ikke tilgang til denne forhandleren.", "error")
+        purchaseResult(src, false, "Du har ikke tilgang til denne forhandleren.")
         return
     end
 
-    local playerRank = getPlayerRank(playerData, dealer.groupType)
-    local vehicleRank = vehicle.rank or 0
-    if dealer.groupType ~= "gang" and not canUseVehicleRank(vehicleRank, playerData) then
-        if vehicleRank == 0 then
+    local permissionKey = vehicle.perms
+    local permission = Config.Permissions and Config.Permissions[permissionKey] or {}
+    local purchaseMode = vehicle.mode or permission.mode or "buy"
+    if not canUsePermission(permissionKey, playerData) and not (permissionKey ~= "phs" and hasVehicleAccess(playerData, vehicle.vehicle)) then
+        if permissionKey == "phs" then
             notify(src, "Politihogskulen-kjoretoy er kun tilgjengelig for grad 0.", "error")
         else
-            notify(src, "Du har ikke hoy nok gradering for dette kjoretoyet.", "error")
+            notify(src, "Du har ikke tilgang til dette kjoretoyet.", "error")
         end
+        purchaseResult(src, false, "Du har ikke tilgang til dette kjøretøyet.")
         return
     end
 
@@ -354,18 +472,20 @@ RegisterNetEvent("custom:attemptPurchase", function(dealerKey, vehicleModel, spa
     local money = (playerData.money and playerData.money[Config.PaymentMethod]) or 0
     if money < vehicle.price then
         notify(src, ("Du har ikke nok penger! (%s kr)"):format(money), "error")
+        purchaseResult(src, false, "Du har ikke nok penger.")
         return
     end
 
     if not Player.Functions.RemoveMoney(Config.PaymentMethod, vehicle.price) then
         notify(src, "Betalingsfeil!", "error")
+        purchaseResult(src, false, "Betalingen kunne ikke gjennomføres.")
         return
     end
 
     local plate = generateNorwegianPlate()
     local vehicleHash = joaat and joaat(vehicle.vehicle) or GetHashKey(vehicle.vehicle)
 
-    if vehicleRank == 0 or dealer.groupType == "gang" then
+    if purchaseMode == "rent" then
         local now = os.time()
         exports.oxmysql:insert(("INSERT INTO `%s` (citizenid, dealer, vehicle, label, type, plate, price, started_at, last_charge, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"):format(rentalsTable), {
             playerData.citizenid,
@@ -382,16 +502,29 @@ RegisterNetEvent("custom:attemptPurchase", function(dealerKey, vehicleModel, spa
             if id then
                 addVehicleToGarage(playerData, vehicle.vehicle, vehicleHash, plate, function(added)
                     if added then
+                        addSocietyMoney(dealer, vehicle.price, playerData)
+                        addPhonePayment(
+                            src,
+                            playerData.citizenid,
+                            vehicle.price,
+                            "PFT",
+                            permissionKey == "phs"
+                                and ("Du betalte %s kr for leie av kjøretøy hos Politihøgskolen"):format(vehicle.price)
+                                or ("Du betalte %s kr for leie fra PFT"):format(vehicle.price)
+                        )
                         notify(src, ("Du leide en %s med skilt %s for %s kr!"):format(vehicle.label, plate, vehicle.price), "success")
-                        TriggerClientEvent("custom:spawnPurchasedVehicle", src, vehicle.vehicle, plate, spawnCoords)
+                        purchaseResult(src, true, "Takk for kjøpet.")
                     else
                         exports.oxmysql:update(("DELETE FROM `%s` WHERE id = ?"):format(rentalsTable), { id })
                         Player.Functions.AddMoney(Config.PaymentMethod, vehicle.price)
                         notify(src, "Feil ved lagring av leiebil i garasje.", "error")
+                        purchaseResult(src, false, "Leiebilen kunne ikke lagres i garasjen.")
                     end
                 end)
             else
+                Player.Functions.AddMoney(Config.PaymentMethod, vehicle.price)
                 notify(src, "Feil ved lagring av leieavtale.", "error")
+                purchaseResult(src, false, "Leieavtalen kunne ikke lagres.")
             end
         end)
         return
@@ -414,10 +547,14 @@ RegisterNetEvent("custom:attemptPurchase", function(dealerKey, vehicleModel, spa
         "Legion Square"
     }, function(id)
         if id then
+            addSocietyMoney(dealer, vehicle.price, playerData)
+            addPhonePayment(src, playerData.citizenid, vehicle.price, "PFT", ("Du betalte %s kr for kjøretøyet fra PFT"):format(vehicle.price))
             notify(src, ("Du kjopte en %s med skilt %s for %s kr!"):format(vehicle.label, plate, vehicle.price), "success")
-            TriggerClientEvent("custom:spawnPurchasedVehicle", src, vehicle.vehicle, plate, spawnCoords)
+            purchaseResult(src, true, "Takk for kjøpet.")
         else
+            Player.Functions.AddMoney(Config.PaymentMethod, vehicle.price)
             notify(src, "Feil ved lagring av kjoretoy!", "error")
+            purchaseResult(src, false, "Kjøretøyet kunne ikke lagres i garasjen.")
         end
     end)
 end)
@@ -436,11 +573,13 @@ QBCore.Functions.CreateCallback("shift_bilkjop:getAccessContext", function(sourc
         getRentalSnapshot(Player.PlayerData, function(rentals)
             cb({
                 access = getEffectiveAccess(Player.PlayerData),
+                vehicleAccess = getVehicleAccess(Player.PlayerData),
                 isAdmin = admin,
                 isFullAdmin = fullAdmin,
                 adminDepartments = getAdminDepartments(Player.PlayerData),
                 departments = (accessStore[Player.PlayerData.citizenid] and accessStore[Player.PlayerData.citizenid].departments) or {},
                 departmentGroups = Config.DepartmentAdminGroups or {},
+                adminVehicles = fullAdmin and getAdminVehicles() or {},
                 records = fullAdmin and accessStore or {},
                 activeRentals = rentals.activeRentals,
                 rentalHistory = rentals.rentalHistory
@@ -554,16 +693,55 @@ RegisterNetEvent("shift_bilkjop:savePlayerAccess", function(target, categories)
     end
 
     categories = categories or {}
-    categories.phs = nil
-    categories.ordenspatrulje = nil
+    for key in pairs(categories) do
+        local permission = Config.Permissions and Config.Permissions[key]
+        if not permission or permission.assignable ~= true then
+            categories[key] = nil
+        end
+    end
 
-    accessStore[citizenid] = {
-        categories = categories,
-        updatedBy = Player.PlayerData.citizenid,
-        updatedAt = os.time()
-    }
+    accessStore[citizenid] = accessStore[citizenid] or {}
+    accessStore[citizenid].categories = categories
+    accessStore[citizenid].updatedBy = Player.PlayerData.citizenid
+    accessStore[citizenid].updatedAt = os.time()
     saveAccessStore()
     notify(src, "Tilganger oppdatert.", "success")
+end)
+
+RegisterNetEvent("shift_bilkjop:saveVehicleAccess", function(target, vehicles)
+    local src = source
+    local Player = exports.qbx_core:GetPlayer(src)
+    if not Player or not isAccessAdmin(Player.PlayerData) then
+        notify(src, "Du har ikke tilgang til administrasjon.", "error")
+        return
+    end
+
+    local citizenid = tostring(target or ""):match("%(([^%)]+)%)") or tostring(target or "")
+    citizenid = citizenid:gsub("%s+", "")
+
+    if citizenid == "" then
+        notify(src, "Ugyldig spiller.", "error")
+        return
+    end
+
+    local allowed = {}
+    for _, vehicle in ipairs(getAdminVehicles()) do
+        allowed[vehicle.vehicle] = true
+    end
+
+    accessStore[citizenid] = accessStore[citizenid] or {}
+    accessStore[citizenid].vehicles = {}
+
+    for vehicleModel, value in pairs(vehicles or {}) do
+        if value == true and allowed[vehicleModel] then
+            accessStore[citizenid].vehicles[vehicleModel] = true
+        end
+    end
+
+    accessStore[citizenid].updatedBy = Player.PlayerData.citizenid
+    accessStore[citizenid].updatedAt = os.time()
+    saveAccessStore()
+    notify(src, "Kjøretøytilganger oppdatert.", "success")
 end)
 
 RegisterNetEvent("shift_bilkjop:saveDepartmentAdmins", function(target, departments)

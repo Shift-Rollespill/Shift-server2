@@ -8,6 +8,7 @@ local nuiReady = false
 local duiReady = false
 local pendingNuiPayload = nil
 local activeCamera = nil
+local blockPauseUntil = 0
 local requestModel
 local worldDuiOverride = nil
 local calibrationState = {
@@ -22,8 +23,17 @@ local duiState = {
     prop = nil,
     textureReplaced = false
 }
+local sendNui
+
+local function getDealerConfig(dealerKey)
+    for _, dealer in ipairs(Config.Dealers or {}) do
+        if dealer.key == dealerKey then return dealer end
+    end
+end
 
 local function interfaceMode()
+    local dealer = activeDealer and getDealerConfig(activeDealer.dealerKey)
+    if dealer and dealer.interfaceMode then return dealer.interfaceMode end
     return Config.Interface and Config.Interface.mode or "nui"
 end
 
@@ -126,8 +136,47 @@ local function drawWorldDui()
         left = math.min(tlX, trX, brX, blX),
         right = math.max(tlX, trX, brX, blX),
         top = math.min(tlY, trY, brY, blY),
-        bottom = math.max(tlY, trY, brY, blY)
+        bottom = math.max(tlY, trY, brY, blY),
+        topLeft = { x = tlX, y = tlY },
+        topRight = { x = trX, y = trY },
+        bottomRight = { x = brX, y = brY },
+        bottomLeft = { x = blX, y = blY }
     }
+end
+
+local function mapCursorToWorldDui(bounds, cursorX, cursorY, screenW, screenH)
+    if not bounds or not bounds.topLeft then return nil end
+
+    local pointX = cursorX / screenW
+    local pointY = cursorY / screenH
+    local tl = bounds.topLeft
+    local tr = bounds.topRight
+    local br = bounds.bottomRight
+    local bl = bounds.bottomLeft
+    local u = 0.5
+    local v = 0.5
+
+    for _ = 1, 8 do
+        local oneMinusU = 1.0 - u
+        local oneMinusV = 1.0 - v
+        local x = (tl.x * oneMinusU * oneMinusV) + (tr.x * u * oneMinusV) + (br.x * u * v) + (bl.x * oneMinusU * v)
+        local y = (tl.y * oneMinusU * oneMinusV) + (tr.y * u * oneMinusV) + (br.y * u * v) + (bl.y * oneMinusU * v)
+        local duX = ((tr.x - tl.x) * oneMinusV) + ((br.x - bl.x) * v)
+        local duY = ((tr.y - tl.y) * oneMinusV) + ((br.y - bl.y) * v)
+        local dvX = ((bl.x - tl.x) * oneMinusU) + ((br.x - tr.x) * u)
+        local dvY = ((bl.y - tl.y) * oneMinusU) + ((br.y - tr.y) * u)
+        local determinant = (duX * dvY) - (duY * dvX)
+
+        if math.abs(determinant) < 0.000001 then return nil end
+
+        local errorX = pointX - x
+        local errorY = pointY - y
+        u = u + ((errorX * dvY) - (errorY * dvX)) / determinant
+        v = v + ((duX * errorY) - (duY * errorX)) / determinant
+    end
+
+    if u < 0.0 or u > 1.0 or v < 0.0 or v > 1.0 then return nil end
+    return u, v
 end
 
 local function rotationToDirection(rotation)
@@ -207,9 +256,38 @@ local function drawCalibrationPreview()
     end
 end
 
+local function vectorLength(vector)
+    return math.sqrt((vector.x * vector.x) + (vector.y * vector.y) + (vector.z * vector.z))
+end
+
+local function dot(left, right)
+    return (left.x * right.x) + (left.y * right.y) + (left.z * right.z)
+end
+
+local function rectifyCalibrationPoints(points)
+    local tl = points[1]
+    local tr = points[2]
+    local br = points[3]
+    local bl = points[4]
+    local center = (tl + tr + br + bl) * 0.25
+    local right = normalize(((tr - tl) + (br - bl)) * 0.5)
+    local downApprox = ((bl - tl) + (br - tr)) * 0.5
+    local down = normalize(downApprox - (right * dot(downApprox, right)))
+    local halfWidth = (vectorLength(tr - tl) + vectorLength(br - bl)) * 0.25
+    local halfHeight = (vectorLength(bl - tl) + vectorLength(br - tr)) * 0.25
+
+    return {
+        center - (right * halfWidth) - (down * halfHeight),
+        center + (right * halfWidth) - (down * halfHeight),
+        center + (right * halfWidth) + (down * halfHeight),
+        center - (right * halfWidth) + (down * halfHeight)
+    }
+end
+
 local function saveWorldDuiCalibration()
     local points = calibrationState.points
     if #points ~= 4 then return end
+    points = rectifyCalibrationPoints(points)
 
     local serialized = { corners = {} }
     for index = 1, 4 do
@@ -262,8 +340,9 @@ local function ensureDui()
     local width = (Config.Interface and Config.Interface.duiWidth) or 1920
     local height = (Config.Interface and Config.Interface.duiHeight) or 1080
     local resource = GetCurrentResourceName()
-    local url = ("https://cfx-nui-%s/html/index.html?dui=1"):format(resource)
+    local url = ("https://cfx-nui-%s/html/index.html?dui=1&resource=%s"):format(resource, resource)
 
+    duiReady = false
     duiState.object = CreateDui(url, width, height)
     if not duiState.object then return false end
 
@@ -307,6 +386,18 @@ local function stopDealerCamera()
     ClearFocus()
 end
 
+local function closeDealerUi()
+    SetNuiFocusKeepInput(false)
+    SetNuiFocus(false, false)
+    SetPauseMenuActive(false)
+    blockPauseUntil = GetGameTimer() + 750
+    sendNui("close")
+    activeDealer = nil
+    pendingNuiPayload = nil
+    duiState.visible = false
+    stopDealerCamera()
+end
+
 local function startDealerCamera()
     local cameraConfig = Config.Interface and Config.Interface.camera
     if not cameraConfig or not cameraConfig.target then return end
@@ -331,7 +422,7 @@ local function startDealerCamera()
     RenderScriptCams(true, true, cameraConfig.transition or 900, true, true)
 end
 
-local function sendNui(action, payload)
+sendNui = function(action, payload)
     local message = {
         action = action,
         payload = payload
@@ -348,9 +439,11 @@ local function sendNui(action, payload)
     SendNUIMessage(message)
 end
 
-local function openNui(payload)
+local function openNui(payload, keepCamera)
     pendingNuiPayload = payload
-    startDealerCamera()
+    if (useDui() or useCameraOnly()) and not keepCamera then
+        startDealerCamera()
+    end
 
     if useCameraOnly() then
         SetNuiFocus(false, false)
@@ -367,17 +460,9 @@ local function openNui(payload)
         duiState.visible = true
         if ensureDui() then
             ensurePropDui()
-            sendNui("open", payload)
-            CreateThread(function()
-                for _ = 1, 15 do
-                    Wait(250)
-                    if not duiState.visible or not pendingNuiPayload then
-                        return
-                    end
-
-                    sendNui("open", pendingNuiPayload)
-                end
-            end)
+            if duiReady then
+                sendNui("open", payload)
+            end
         end
         return
     end
@@ -481,34 +566,34 @@ local function getAccessCategoryByRank(rank)
     return nil, nil
 end
 
-local function buildVehiclePayload(data, access, dealerLabel)
+local function buildVehiclePayload(data, access, dealerLabel, vehicleAccess)
     local vehicles = {}
-    local categoriesByRank = {}
+    local categoriesByPermission = {}
     local defaultImage = "assets/police-vehicle.png"
-    local usesAccessCategories = data.group == "police" and data.groupType == "job"
 
     for _, vehicle in ipairs(data.vehicles or {}) do
-        local rank = vehicle.rank or 0
-        local accessKey, categoryConfig = getAccessCategoryByRank(rank)
-        local hasAccess = usesAccessCategories and accessKey and access and access[accessKey] or not usesAccessCategories
+        local permissionKey = vehicle.perms
+        local categoryConfig = permissionKey and Config.AccessCategories[permissionKey]
+        local rank = categoryConfig and categoryConfig.rank or vehicle.rank or 999
+        local hasAccess = permissionKey and access and access[permissionKey] == true
+        hasAccess = hasAccess or (vehicleAccess and vehicleAccess[vehicle.vehicle] == true)
 
         if not hasAccess then
             goto continue
         end
 
-        local category = categoriesByRank[rank]
+        local category = categoriesByPermission[permissionKey or rank]
 
         if not category then
             category = {
                 rank = rank,
-                key = accessKey or ("department_" .. rank),
-                title = usesAccessCategories and categoryConfig.label or dealerLabel,
-                subtitle = usesAccessCategories and (rank == 0 and "Kun for grad 0" or "Tilgang gitt av politimester") or "Avdelingskjøretøy",
+                key = permissionKey or ("department_" .. rank),
+                title = (categoryConfig and categoryConfig.label) or dealerLabel,
                 count = 0,
                 locked = false,
-                mode = usesAccessCategories and (categoryConfig.mode or (rank == 0 and "rent" or "buy")) or "rent"
+                mode = vehicle.mode or (categoryConfig and categoryConfig.mode) or "buy"
             }
-            categoriesByRank[rank] = category
+            categoriesByPermission[permissionKey or rank] = category
         end
 
         category.count = category.count + 1
@@ -518,6 +603,7 @@ local function buildVehiclePayload(data, access, dealerLabel)
             label = vehicle.label,
             price = vehicle.price,
             rank = rank,
+            perms = permissionKey,
             type = vehicle.type or "Tjenestekjoretoy",
             image = vehicle.image or (Config.VehicleImages and Config.VehicleImages[vehicle.vehicle]) or defaultImage,
             locked = false,
@@ -528,7 +614,7 @@ local function buildVehiclePayload(data, access, dealerLabel)
     end
 
     local categories = {}
-    for _, category in pairs(categoriesByRank) do
+    for _, category in pairs(categoriesByPermission) do
         categories[#categories + 1] = category
     end
 
@@ -616,7 +702,7 @@ local function registerDealerTargets()
 
             exports.ox_target:addBoxZone({
                 coords = vec3(dealer.coords.x, dealer.coords.y, dealer.coords.z),
-                size = vec3(1.3, 1.3, 1.0),
+                size = dealer.targetSize or vec3(1.3, 1.3, 1.0),
                 rotation = dealer.coords.w or 0.0,
                 debug = false,
                 options = {
@@ -662,7 +748,7 @@ RegisterNetEvent("shift_bilkjop:notify", function(message, notifyType)
     QBCore.Functions.Notify(message, notifyType or "primary")
 end)
 
-function openDealerMenu(spawnCoords, dealerKey)
+function openDealerMenu(spawnCoords, dealerKey, keepCamera)
     local player = QBCore.Functions.GetPlayerData()
     local data = Config.Vehicles[dealerKey]
 
@@ -681,7 +767,7 @@ function openDealerMenu(spawnCoords, dealerKey)
         end
 
         local playerRank = getPlayerRank(player, data.groupType)
-        local vehicles, categories = buildVehiclePayload(data, accessContext.access, getDealerName(dealerKey))
+        local vehicles, categories = buildVehiclePayload(data, accessContext.access, getDealerName(dealerKey), accessContext.vehicleAccess)
 
         activeDealer = {
             dealerKey = dealerKey,
@@ -701,17 +787,19 @@ function openDealerMenu(spawnCoords, dealerKey)
             vehicles = vehicles,
             categories = categories,
             access = accessContext.access,
+            vehicleAccess = accessContext.vehicleAccess or {},
             accessRecords = accessContext.records,
             isAdmin = accessContext.isAdmin,
             isFullAdmin = accessContext.isFullAdmin,
             adminDepartments = accessContext.adminDepartments or {},
             departmentGroups = accessContext.departmentGroups or {},
+            adminVehicles = accessContext.adminVehicles or {},
             accessCategories = Config.AccessCategories,
             activeRentals = accessContext.activeRentals or {},
             rentalHistory = accessContext.rentalHistory or {}
         }
 
-        openNui(payload)
+        openNui(payload, keepCamera)
     end)
 end
 
@@ -735,12 +823,7 @@ RegisterNUICallback("ready", function(data, cb)
 end)
 
 RegisterNUICallback("close", function(_, cb)
-    SetNuiFocusKeepInput(false)
-    SetNuiFocus(false, false)
-    activeDealer = nil
-    pendingNuiPayload = nil
-    duiState.visible = false
-    stopDealerCamera()
+    closeDealerUi()
     cb({ ok = true })
 end)
 
@@ -751,15 +834,40 @@ RegisterNUICallback("purchase", function(data, cb)
     end
 
     TriggerServerEvent("custom:attemptPurchase", activeDealer.dealerKey, data.vehicle, activeDealer.spawnCoords)
-    SetNuiFocusKeepInput(false)
-    SetNuiFocus(false, false)
-    sendNui("close")
-    activeDealer = nil
-    pendingNuiPayload = nil
-    duiState.visible = false
-    stopDealerCamera()
+    cb({ ok = true })
+end)
+
+RegisterNUICallback("duiKey", function(data, cb)
+    if useDui() and duiState.visible and data and data.key then
+        sendNui("key", data)
+    end
 
     cb({ ok = true })
+end)
+
+RegisterNetEvent("shift_bilkjop:purchaseResult", function(success, message)
+    sendNui("toast", {
+        success = success == true,
+        message = message or (success and "Takk for kjøpet." or "Noe gikk galt.")
+    })
+
+    if success and activeDealer then
+        local dealer = activeDealer
+        CreateThread(function()
+            Wait(250)
+            openDealerMenu(dealer.spawnCoords, dealer.dealerKey, true)
+        end)
+    end
+end)
+
+RegisterNetEvent("shift_bilkjop:phoneNotify", function(message)
+    if GetResourceState("lb-phone") ~= "started" then return end
+
+    exports["lb-phone"]:SendNotification({
+        app = "Wallet",
+        title = "PFT",
+        content = message
+    })
 end)
 
 RegisterNUICallback("saveAccess", function(data, cb)
@@ -774,6 +882,11 @@ end)
 
 RegisterNUICallback("saveDepartmentAccess", function(data, cb)
     TriggerServerEvent("shift_bilkjop:saveDepartmentAccess", data.target, data.departments)
+    cb({ ok = true })
+end)
+
+RegisterNUICallback("saveVehicleAccess", function(data, cb)
+    TriggerServerEvent("shift_bilkjop:saveVehicleAccess", data.target, data.vehicles)
     cb({ ok = true })
 end)
 
@@ -863,7 +976,9 @@ CreateThread(function()
 
             local hit, hitCoords = raycastFromCursor(10.0)
             if hit then
-                DrawMarker(28, hitCoords.x, hitCoords.y, hitCoords.z, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.018, 0.018, 0.018, 53, 193, 125, 255, false, false, 2, false, nil, nil, false)
+                DrawLine(hitCoords.x - 0.018, hitCoords.y, hitCoords.z, hitCoords.x + 0.018, hitCoords.y, hitCoords.z, 53, 193, 125, 255)
+                DrawLine(hitCoords.x, hitCoords.y - 0.018, hitCoords.z, hitCoords.x, hitCoords.y + 0.018, hitCoords.z, 53, 193, 125, 255)
+                DrawLine(hitCoords.x, hitCoords.y, hitCoords.z - 0.018, hitCoords.x, hitCoords.y, hitCoords.z + 0.018, 53, 193, 125, 255)
             end
 
             local nextIndex = #calibrationState.points + 1
@@ -896,9 +1011,7 @@ CreateThread(function()
             DisableControlAction(0, 322, true)
 
             if IsDisabledControlJustPressed(0, 200) or IsDisabledControlJustPressed(0, 322) then
-                activeDealer = nil
-                pendingNuiPayload = nil
-                stopDealerCamera()
+                closeDealerUi()
             end
         else
             Wait(250)
@@ -915,19 +1028,37 @@ CreateThread(function()
 
             DisableControlAction(0, 1, true)
             DisableControlAction(0, 2, true)
+            DisableControlAction(0, 21, true)
+            DisableControlAction(0, 22, true)
+            DisableControlAction(0, 23, true)
             DisableControlAction(0, 24, true)
             DisableControlAction(0, 25, true)
+            DisableControlAction(0, 30, true)
+            DisableControlAction(0, 31, true)
+            DisableControlAction(0, 32, true)
+            DisableControlAction(0, 33, true)
+            DisableControlAction(0, 34, true)
+            DisableControlAction(0, 35, true)
+            DisableControlAction(0, 36, true)
             DisableControlAction(0, 37, true)
+            DisableControlAction(0, 44, true)
             DisableControlAction(0, 68, true)
             DisableControlAction(0, 69, true)
             DisableControlAction(0, 70, true)
+            DisableControlAction(0, 75, true)
             DisableControlAction(0, 91, true)
             DisableControlAction(0, 92, true)
+            DisableControlAction(0, 140, true)
+            DisableControlAction(0, 141, true)
             DisableControlAction(0, 142, true)
+            DisableControlAction(0, 143, true)
             DisableControlAction(0, 199, true)
             DisableControlAction(0, 200, true)
             DisableControlAction(0, 241, true)
             DisableControlAction(0, 242, true)
+            DisableControlAction(0, 257, true)
+            DisableControlAction(0, 263, true)
+            DisableControlAction(0, 264, true)
 
             local screen = (Config.Interface and Config.Interface.screen) or {}
             local x = screen.x or 0.5
@@ -950,9 +1081,17 @@ CreateThread(function()
             local panelW = worldBounds and ((worldBounds.right - worldBounds.left) * screenW) or (w * screenW)
             local panelH = worldBounds and ((worldBounds.bottom - worldBounds.top) * screenH) or (h * screenH)
 
-            if cursorX >= left and cursorX <= left + panelW and cursorY >= top and cursorY <= top + panelH then
-                local duiX = math.floor(((cursorX - left) / panelW) * ((Config.Interface and Config.Interface.duiWidth) or 1920))
-                local duiY = math.floor(((cursorY - top) / panelH) * ((Config.Interface and Config.Interface.duiHeight) or 1080))
+            local u, v
+            if worldBounds then
+                u, v = mapCursorToWorldDui(worldBounds, cursorX, cursorY, screenW, screenH)
+            elseif cursorX >= left and cursorX <= left + panelW and cursorY >= top and cursorY <= top + panelH then
+                u = (cursorX - left) / panelW
+                v = (cursorY - top) / panelH
+            end
+
+            if u and v then
+                local duiX = math.floor(u * ((Config.Interface and Config.Interface.duiWidth) or 1920))
+                local duiY = math.floor(v * ((Config.Interface and Config.Interface.duiHeight) or 1080))
 
                 SendDuiMouseMove(duiState.object, duiX, duiY)
 
@@ -975,16 +1114,24 @@ CreateThread(function()
             end
 
             if IsDisabledControlJustPressed(0, 200) or IsDisabledControlJustPressed(0, 322) then
-                SetNuiFocusKeepInput(false)
-                SetNuiFocus(false, false)
-                activeDealer = nil
-                pendingNuiPayload = nil
-                duiState.visible = false
-                stopDealerCamera()
-                sendNui("close")
+                closeDealerUi()
             end
         else
             Wait(250)
+        end
+    end
+end)
+
+CreateThread(function()
+    while true do
+        if GetGameTimer() < blockPauseUntil then
+            Wait(0)
+            DisableControlAction(0, 199, true)
+            DisableControlAction(0, 200, true)
+            DisableControlAction(0, 322, true)
+            SetPauseMenuActive(false)
+        else
+            Wait(100)
         end
     end
 end)
@@ -1005,22 +1152,6 @@ AddEventHandler("onResourceStop", function(resourceName)
     SetNuiFocusKeepInput(false)
     SetNuiFocus(false, false)
     stopDealerCamera()
-end)
-
-RegisterNetEvent("custom:spawnPurchasedVehicle", function(model, plate, coords)
-    local hash = requestModel(model)
-    if not hash then return end
-
-    local veh = CreateVehicle(hash, coords.x, coords.y, coords.z, coords.w, true, false)
-
-    SetVehicleNumberPlateText(veh, plate)
-    SetEntityAsMissionEntity(veh, true, true)
-    SetVehicleHasBeenOwnedByPlayer(veh, true)
-    SetVehRadioStation(veh, 'OFF')
-    SetVehicleFuelLevel(veh, 100.0)
-
-    TaskWarpPedIntoVehicle(PlayerPedId(), veh, -1)
-    TriggerEvent("vehiclekeys:client:SetOwner", plate)
 end)
 
 CreateThread(spawnDealers)

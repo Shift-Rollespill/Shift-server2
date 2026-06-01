@@ -181,6 +181,17 @@
                         <div id="departmentAccessList" class="access-list admin-access"></div>
                         <button id="saveDepartmentAccessButton" class="primary-action" type="button">Lagre avdelingstilgang</button>
                     </div>
+                    <div class="panel vehicle-access-panel">
+                        <h3>Del ut enkeltkjøretøy</h3>
+                        <p>Velg person og kjøretøy som skal legges til personens vanlige tilganger.</p>
+                        <label class="admin-field">
+                            <span>Person</span>
+                            <input id="vehicleAccessTarget" type="text" autocomplete="off" placeholder="Skriv navn, ID eller citizenid">
+                            <div id="vehicleAccessSuggestions" class="admin-suggestions"></div>
+                        </label>
+                        <div id="vehicleAccessList" class="access-list admin-access"></div>
+                        <button id="saveVehicleAccessButton" class="primary-action" type="button">Lagre kjøretøytilgang</button>
+                    </div>
                     <div class="table-card admin-records">
                         <h3>Registrerte tilganger</h3>
                         <label class="search admin-search">
@@ -206,6 +217,7 @@
                 </div>
             </div>
         </section>
+        <div id="toastContainer" class="toast-container" aria-live="polite"></div>
     </main>
 
     <script src="app.js"></script>

@@ -1,180 +1,119 @@
 Config = {}
 
-Config.Dealers = {
-    {
-        model = "",
-        coords = vec4(-577.07800292969, -609.85900878906, 27.38503074646, 184.81),
-        name = "Politiets forhandler",
-        group = "police",
-        groupType = "job",
-        spawnType = "prop",
-        spawnCoords = vec4(-556.54, -614.65, 26.33, 272.18),
-        key = "politi"
+-- Hvert kjøretøy peker direkte på en tilgang med `perms`.
+-- `assignable = true` betyr at politimesteren kan dele ut tilgangen i adminpanelet.
+Config.Permissions = {
+    phs = {
+        order = 0,
+        label = "Politihøgskulen",
+        mode = "rent",
+        exactGrade = 0,
+        assignable = false
     },
-    { -- UP
-        model = "",
-        coords = vec4(-579.28, -608.99, 27.38, 184.81),
-        name = "SU Forhandler",
-        group = "up",
-        groupType = "gang",
-        spawnType = "none",
-        spawnCoords = vector4(426.84, -989.65, 25.68, 243.68),
-        key = "up"
+    ot = {
+        order = 1,
+        label = "Ordenstjenesten",
+        mode = "buy",
+        minGrade = 1,
+        assignable = false
     },
-    { -- BT
-        model = "",
-        coords = vector4(447.89, -975.3, 26.1, 176.72),
-        name = "BT Forhandler",
-        group = "bt",
-        groupType = "gang",
-        spawnType = "none",
-        spawnCoords = vector4(420.04, -997.67, 22.33, 93.34),
-        key = "bt"
+    sivil = {
+        order = 2,
+        label = "Sivil",
+        mode = "buy",
+        assignable = true
     },
-    { -- UEH
-        model = "prop_laptop_01a",
-        coords = vector4(463.3, -973.12, 26.17, 4.4),
-        name = "UEH Forhandler",
-        group = "ueh",
-        groupType = "gang",
-        spawnType = "prop",
-        spawnCoords = vector4(420.05, -993.95, 22.33, 90.49),
-        key = "ueh"
+    innsatsleder = {
+        order = 3,
+        label = "Innsatsleder",
+        mode = "buy",
+        assignable = true
     },
-    { -- Hønefoss
-        model = "",
-        coords = vector4(1044.35, 2726.82, 38.45, 85.95),
-        name = "Hønefoss PD forhandler",
-        group = "honefoss",
-        groupType = "gang",
-        spawnType = "none",
-        spawnCoords = vector4(1052.36, 2737.12, 37.67, 357.92),
-        key = "honefoss"
+    spesial = {
+        order = 4,
+        label = "Spesialkjøretøy",
+        mode = "buy",
+        assignable = true
     },
-    {
-        model = "s_m_m_doctor_01",
-        coords = vector4(-293.42, -588.69, 26.78, 4.42),
-        name = "Helse forhandeler",
-        group = "ambulance",
-        groupType = "job",
-        spawnType = "ped",
-        spawnCoords = vector4(-307.71, -565.31, 27.63, 97.06),
-        key = "helse" 
-    },
+    ansatt = {
+        order = 10,
+        label = "Tjenestekjøretøy",
+        mode = "buy",
+        default = true,
+        assignable = false
+    }
 }
 
-
-Config.Vehicles = {
-    ["politi"] = {
-        group = "police",
-        groupType = "job",
+-- Legg til en ny bedrift ved å kopiere én laptopblokk.
+-- `interfaceMode = "nui"` åpner vanlig NUI. Politilaptopen bruker world DUI.
+Config.Laptops = {
+    politi = {
+        label = "Politiets kjøretøyutsalg",
+        job = "police",
+        society = "police",
+        interfaceMode = "world_dui",
+        coords = vec4(-577.07800292969, -609.85900878906, 27.38503074646, 184.81),
+        target = {
+            type = "zone",
+            size = vec3(1.3, 1.3, 1.0)
+        },
+        spawnCoords = vec4(-556.54, -614.65, 26.33, 272.18),
         vehicles = {
--- Rank 0 (Politihøgskulen)
-{ vehicle = "vsodysseyw3", label = "Odyssey PHS", price = 500, rank = 0, type = "SUV" },
-{ vehicle = "vsrhinehart", label = "Rhinehart PHS", price = 500, rank = 0, type = "Stasjonsvogn" },
-{ vehicle = "helapol", label = "Hela PHS", price = 500, rank = 0, type = "SUV" },
+            -- Politihøgskulen: kun grad 0 og alltid leie.
+            { vehicle = "odysseypolphs", label = "Odyssey PHS", price = 500, perms = "phs", type = "SUV" },
+            { vehicle = "rhinehartpolphs", label = "Rhinehart PHS", price = 500, perms = "phs", type = "Stasjonsvogn" },
+            { vehicle = "helapolphs", label = "Hela PHS", price = 500, perms = "phs", type = "SUV" },
 
--- Rank 1
-{ vehicle = "vsodysseys", label = "Odyssey Sivil", price = 30000, rank = 1 },      
-{ vehicle = "vsrhineharts", label = "Übermacht Rhinehart Sivil", price = 20000, rank = 1 }, 
-{ vehicle = "shfscout1", label = "Scout", price = 30000, rank = 1 },
-{ vehicle = "gstkmb1pol", label = "Vulcar", price = 30000, rank = 1 },
+            -- Ordenstjenesten: automatisk tilgang for alle over grad 0.
+            { vehicle = "odysseypol", label = "Odyssey", price = 7000, perms = "ot" },
+            { vehicle = "rhinehart", label = "Rhinehart", price = 10000, perms = "ot" },
+            { vehicle = "scoutpol", label = "Scout", price = 20000, perms = "ot" },
+            { vehicle = "helapol", label = "Hela", price = 15000, perms = "ot" },
+            { vehicle = "imperialpol", label = "Imperial", price = 7000, perms = "ot" },
+            { vehicle = "reblapol", label = "Rebla", price = 20000, perms = "ot" },
+            { vehicle = "streiterpol", label = "Streiter", price = 15000, perms = "ot" },
+            { vehicle = "imperialpolw3", label = "Imperial W3", price = 7000, perms = "ot" },
+            { vehicle = "everonpol", label = "Everon", price = 30000, perms = "ot" },
 
--- Rank 2
-{ vehicle = "vsstreiter", label = "Streiter", price = 25000, rank = 2 },
-{ vehicle = "vsstreiters", label = "Streiter Sivil", price = 30000, rank = 2 },
-{ vehicle = "vsrebla", label = "Rebla", price = 30000, rank = 2 },
-{ vehicle = "vsreblas", label = "Rebla Sivil", price = 33000, rank = 2 },
-
--- Rank 3
-{ vehicle = "vsdrafter", label = "Drafter", price = 35000, rank = 3 },
-{ vehicle = "vsdrafters", label = "Drafter Sivil", price = 40000, rank = 3 },
-
--- Rank 4
-{ vehicle = "vsxls", label = "Xls Innsatsleder", price = 25000, rank = 4 },
-
--- Rank 5
-{ vehicle = "vseveron", label = "Everon", price = 30000, rank = 5 },
-{ vehicle = "vsgauntlets", label = "Gauntlet Sivil", price = 65000, rank = 5 },
-
+            -- Tilgangene under deles ut manuelt fra adminpanelet.
+            { vehicle = "vsstreiters", label = "Streiter Sivil", price = 30000, perms = "sivil" },
+            { vehicle = "vsdrafters", label = "Drafter Sivil", price = 40000, perms = "sivil" },
+            { vehicle = "xlspol", label = "XLS Innsatsleder", price = 25000, perms = "innsatsleder" },
+            { vehicle = "xlspol", label = "XLS Innsatsleder", price = 25000, perms = "innsatsleder" },
+            { vehicle = "vseveron", label = "Everon", price = 30000, perms = "spesial" },
+            { vehicle = "vsgauntlets", label = "Gauntlet Sivil", price = 65000, perms = "spesial" }
         }
     },
-    ["helse"] = {
-        group = "ambulance",
-        groupType = "job",
-        vehicles = {
--- Rank 0 (Tilgjengelig for alle i helsepersonell)
-{ vehicle = "casmbu", label = "Castigator ambulanse", price = 73000, rank = 0 },           -- Stor utrykningsbil, men priset lavere grunnet offentlig drift
-{ vehicle = "vsimperialh", label = "Benefactor Imperial Ambulanse", price = 40000, rank = 0 }, -- Kompakt og rimelig – grei hverdagsambulanse
 
--- Rank 1
-{ vehicle = "vsreblah", label = "Übermacht Rebla legevakt", price = 25000, rank = 1 },       -- SUV-type, moderat pris
-{ vehicle = "vsrhineharth", label = "Übermacht Rhinehart akuttbil", price = 25000, rank = 1 }, -- Litt mer kapasitet, fortsatt rimelig
-
--- Rank 2
-{ vehicle = "vsxlsh", label = "XLS Innsatsleder", price = 45000, rank = 2 },                 -- Mer autoritet og kapasitet, men holdes lavt
-{ vehicle = "vsiwagen", label = "Iwagen Akuttbil", price = 30000, rank = 2 },              -- Moderne og robust, balansert pris
-
-        }
-    },
-    ["honefoss"] = {
-        group = "honefoss",
-        groupType = "gang",
+    -- Eksempel på en ekstra bedrift. Kopier blokken for flere bedrifter.
+    helse = {
+        label = "Helsevesenets kjøretøyutsalg",
+        job = "ambulance",
+        society = "ambulance",
+        interfaceMode = "nui",
+        coords = vec4(-293.42, -588.69, 26.78, 4.42),
+        target = {
+            type = "ped",
+            model = "s_m_m_doctor_01"
+        },
+        spawnCoords = vec4(-307.71, -565.31, 27.63, 97.06),
         vehicles = {
-            { vehicle = "vsclub", label = "Club", price = 15000, rank = 0 },
-            { vehicle = "vsfagaloa", label = "Fagaloa", price = 15000, rank = 0 },
-            { vehicle = "vsnebula", label = "Nebula", price = 15000, rank = 0 },
-            { vehicle = "vsnebula2", label = "Nebula2", price = 15000, rank = 0 },
-            { vehicle = "vsnebulawag", label = "Nebulawag", price = 15000, rank = 0 },
-            { vehicle = "vsnebulawag2", label = "Nebulawag2", price = 15000, rank = 0 },
-            { vehicle = "vsuranus", label = "Uranus", price = 15000, rank = 0 },
-            { vehicle = "vsvors", label = "Vorschlaghammer", price = 15000, rank = 0 },
-            { vehicle = "vsweevil", label = "Weevil", price = 15000, rank = 0 },
+            { vehicle = "casmbu", label = "Castigator ambulanse", price = 73000, perms = "ansatt" },
+            { vehicle = "vsimperialh", label = "Benefactor Imperial Ambulanse", price = 40000, perms = "ansatt" },
+            { vehicle = "vsreblah", label = "Übermacht Rebla legevakt", price = 25000, perms = "ansatt" },
+            { vehicle = "vsrhineharth", label = "Übermacht Rhinehart akuttbil", price = 25000, perms = "ansatt" },
+            { vehicle = "vsxlsh", label = "XLS Innsatsleder", price = 45000, perms = "ansatt" },
+            { vehicle = "vsiwagen", label = "Iwagen Akuttbil", price = 30000, perms = "ansatt" }
         }
-    },
-    ["up"] = {
-        group = "up",
-        groupType = "gang",
-        vehicles = {
-            { vehicle = "pbbgtsj", label = "Pbbgtsj", price = 45000, rank = 0 },
-            { vehicle = "pdvjv", label = "Pdvjv", price = 55000, rank = 0 },
-            { vehicle = "pvccjv", label = "Pvccjv", price = 75000, rank = 0 },
-            { vehicle = "pvcjv", label = "Pvcjv", price = 45000, rank = 0 },
-            { vehicle = "pvdtrt", label = "Pvdtrt", price = 45000, rank = 0 },
-            { vehicle = "spbgjv", label = "Spbgjv", price = 65000, rank = 0 },
-            { vehicle = "spnsbjv", label = "Spnsbjv", price = 55000, rank = 0 },            
-        }
-    },
-    ["bt"] = {
-        group = "bt",
-        groupType = "gang",
-        vehicles = {
-            { vehicle = "vsinsurgent", label = "Insurgent BT", price = 95000, rank = 3 },
-            { vehicle = "vsdubsta", label = "Dubsta sivil", price = 55000, rank = 0 },
-            { vehicle = "vsgranger", label = "Granger ", price = 45000, rank = 1 },
-            { vehicle = "vsxlss", label = "Sivil XLS", price = 65000, rank = 4 }, 
-            { vehicle = "vsscouts", label = "Scout sivil", price = 45000, rank = 0 },  
-            { vehicle = "vsdelta", label = "XLS Beredskap bt", price = 125000, rank = 3 },        
-        }
-    },
-    ["ueh"] = {
-        group = "ueh",
-        groupType = "gang",
-        vehicles = {
-            { vehicle = "vsscouts", label = "Scout sivil", price = 45000, rank = 0 },
-            { vehicle = "vsdubsta", label = "Dubsta sivil", price = 55000, rank = 0 },
-            { vehicle = "vsgranger", label = "Granger", price = 75000, rank = 1 },
-            { vehicle = "vsxlss", label = "Sivil XLS", price = 65000, rank = 4 }, 
-                      
-        }
-    },
+    }
 }
 
 Config.PaymentMethod = "bank"
 Config.AllowDuiCalibration = true
+Config.AdminMinGrade = 4
 
 Config.Interface = {
-    mode = "world_dui", -- "camera", "nui", "dui", "world_dui" eller "prop_dui"
+    mode = "world_dui",
     duiWidth = 1280,
     duiHeight = 720,
     screen = {
@@ -200,37 +139,60 @@ Config.Interface = {
         roll = 0.0,
         fov = 42.0,
         transition = 900
-    },
-    propDui = {
-        enabled = false,
-        model = "hei_prop_hei_monitor_overlay",
-        coords = vec4(-577.07800292969, -609.85900878906, 27.72, 184.81),
-        textureDict = "hei_prop_hei_monitor_overlay",
-        textureName = "hei_prop_hei_monitor_overlay"
     }
 }
 
--- Legg egne kjøretøybilder i html/assets/vehicles og pek modellnavnet hit.
--- Eksempel:
--- Config.VehicleImages = {
---     vsodysseyw3 = "assets/vehicles/vsodysseyw3.png",
---     vsdrafter = "assets/vehicles/vsdrafter.webp",
--- }
-Config.VehicleImages = {}
-
-Config.AdminMinGrade = 4 -- Politimester/admin for kjøretøytilganger
-
-Config.DepartmentAdminGroups = {
-    up = { label = "UP / Utrykningspolitiet" },
-    ueh = { label = "UEH" },
-    bt = { label = "BT" },
-    honefoss = { label = "Hønefoss" }
+-- Legg bilder i html/assets/vehicles og pek modellnavnet til filen her.
+Config.VehicleImages = {
+    -- vsodysseyw3 = "assets/vehicles/vsodysseyw3.png"
 }
 
-Config.AccessCategories = {
-    phs = { label = "Politihøgskulen", rank = 0, defaultForGrade0 = true, mode = "rent" },
-    ordenspatrulje = { label = "Ordenspatruljen", rank = 1, default = true, mode = "buy" },
-    sivil = { label = "Sivil", rank = 2, mode = "buy" },
-    innsatsleder = { label = "Innsatsleder", rank = 3, mode = "buy" },
-    ueh = { label = "UEH", rank = 5, mode = "buy" }
-}
+-- Interne kompatibilitetstabeller. Disse skal normalt ikke redigeres.
+Config.Dealers = {}
+Config.Vehicles = {}
+Config.AccessCategories = {}
+Config.DepartmentAdminGroups = {}
+
+for permissionKey, permission in pairs(Config.Permissions) do
+    Config.AccessCategories[permissionKey] = {
+        label = permission.label,
+        rank = permission.order,
+        mode = permission.mode,
+        assignable = permission.assignable,
+        default = permission.default,
+        exactGrade = permission.exactGrade,
+        minGrade = permission.minGrade
+    }
+end
+
+for laptopKey, laptop in pairs(Config.Laptops) do
+    local target = laptop.target or {}
+    local spawnType = target.type or "zone"
+
+    Config.Dealers[#Config.Dealers + 1] = {
+        key = laptopKey,
+        name = laptop.label,
+        group = laptop.job,
+        groupType = "job",
+        society = laptop.society,
+        interfaceMode = laptop.interfaceMode,
+        model = target.model or "",
+        coords = laptop.coords,
+        spawnType = spawnType == "zone" and "none" or spawnType,
+        targetSize = target.size,
+        spawnCoords = laptop.spawnCoords
+    }
+
+    Config.Vehicles[laptopKey] = {
+        group = laptop.job,
+        groupType = "job",
+        society = laptop.society,
+        interfaceMode = laptop.interfaceMode,
+        vehicles = laptop.vehicles
+    }
+
+    for _, vehicle in ipairs(laptop.vehicles or {}) do
+        local permission = Config.Permissions[vehicle.perms]
+        vehicle.rank = permission and permission.order or 999
+    end
+end
