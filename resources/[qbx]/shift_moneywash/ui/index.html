@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Shift Dialog</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    width: 100vw;
+    height: 100vh;
+    background: transparent;
+    font-family: Montserrat, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    padding-bottom: 4vh;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  #dialog-root {
+    pointer-events: all;
+    width: 520px;
+    display: none;
+    flex-direction: column;
+    gap: 0;
+    animation: slideUp 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+
+  #dialog-root.closing {
+    animation: slideDown 0.3s cubic-bezier(0.55, 0, 0.45, 1) forwards;
+  }
+
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(32px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes slideDown {
+    from { opacity: 1; transform: translateY(0); }
+    to   { opacity: 0; transform: translateY(32px); }
+  }
+
+  /* ── Header ── */
+  .dialog-header {
+    background: rgba(8, 12, 18, 0.96);
+    border: 1px solid #373a40;
+    border-bottom: none;
+    border-radius: 10px 10px 0 0;
+    padding: 18px 24px 14px;
+    text-align: center;
+  }
+
+  .npc-name {
+    font-size: 22px;
+    font-weight: 800;
+    color: #ffffff;
+    letter-spacing: 0.04em;
+    text-shadow: 0 0 24px rgba(0, 180, 200, 0.35);
+  }
+
+  .npc-divider {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 6px 0;
+    color: #00b4c8;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+  }
+
+  .npc-divider::before,
+  .npc-divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, #00b4c8, transparent);
+    opacity: 0.6;
+  }
+
+  .npc-subtitle {
+    font-size: 13px;
+    color: rgba(255,255,255,0.55);
+    font-weight: 500;
+    margin-top: 2px;
+  }
+
+  /* ── Body ── */
+  .dialog-body {
+    background: rgba(8, 12, 18, 0.96);
+    border: 1px solid #373a40;
+    border-top: 1px solid rgba(55, 58, 64, 0.5);
+    border-bottom: none;
+    padding: 14px 16px 10px;
+  }
+
+  /* NPC message (typewriter) */
+  .npc-message {
+    font-size: 13px;
+    color: rgba(255,255,255,0.7);
+    font-weight: 500;
+    min-height: 20px;
+    text-align: center;
+    margin-bottom: 14px;
+    line-height: 1.5;
+    transition: opacity 0.25s;
+  }
+
+  /* Options */
+  .options-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .opt-btn {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: rgba(55, 58, 64, 0.35);
+    border: 1px solid #373a40;
+    border-radius: 6px;
+    padding: 11px 13px;
+    color: #fff;
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s, transform 0.1s;
+    text-align: left;
+    line-height: 1.3;
+  }
+
+  .opt-btn:hover {
+    background: rgba(0, 180, 200, 0.12);
+    border-color: #00b4c8;
+  }
+
+  .opt-btn:active {
+    transform: scale(0.97);
+  }
+
+  .opt-btn.full-width {
+    grid-column: 1 / -1;
+  }
+
+  .opt-btn.leave {
+    background: rgba(120, 40, 40, 0.2);
+    border-color: rgba(180, 60, 60, 0.4);
+    color: rgba(255,255,255,0.6);
+  }
+
+  .opt-btn.leave:hover {
+    background: rgba(180, 60, 60, 0.2);
+    border-color: rgba(200, 80, 80, 0.7);
+    color: #fff;
+  }
+
+  .opt-icon {
+    width: 30px;
+    height: 30px;
+    border-radius: 6px;
+    background: rgba(0, 180, 200, 0.15);
+    border: 1px solid rgba(0, 180, 200, 0.3);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    font-size: 14px;
+    color: #00b4c8;
+  }
+
+  .opt-icon svg {
+    width: 15px;
+    height: 15px;
+  }
+
+  .opt-btn.leave .opt-icon {
+    background: rgba(180, 60, 60, 0.15);
+    border-color: rgba(180, 60, 60, 0.3);
+    color: rgba(200, 80, 80, 0.85);
+  }
+
+  /* Examples panel */
+  #examples-panel {
+    display: none;
+    flex-direction: column;
+    gap: 8px;
+    animation: fadeIn 0.2s ease;
+  }
+
+  #examples-panel.visible {
+    display: flex;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+  }
+
+  .examples-label {
+    font-size: 11.5px;
+    color: #00b4c8;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 2px;
+  }
+
+  .example-item {
+    background: rgba(0, 180, 200, 0.07);
+    border: 1px solid rgba(0, 180, 200, 0.2);
+    border-radius: 5px;
+    padding: 8px 12px;
+    font-size: 12px;
+    color: rgba(255,255,255,0.75);
+    font-style: italic;
+    line-height: 1.4;
+  }
+
+  .back-btn {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: transparent;
+    border: 1px solid #373a40;
+    border-radius: 5px;
+    padding: 7px 12px;
+    color: rgba(255,255,255,0.5);
+    font-family: inherit;
+    font-size: 11.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+    margin-top: 4px;
+    align-self: flex-start;
+  }
+
+  .back-btn:hover {
+    border-color: #00b4c8;
+    color: #00b4c8;
+  }
+
+  /* NPC response (after selection) */
+  #response-panel {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    animation: fadeIn 0.2s ease;
+  }
+
+  #response-panel.visible {
+    display: flex;
+  }
+
+  .response-text {
+    font-size: 13px;
+    color: rgba(255,255,255,0.85);
+    font-weight: 500;
+    text-align: center;
+    line-height: 1.6;
+    min-height: 22px;
+  }
+
+  .response-dot {
+    display: inline-flex;
+    gap: 5px;
+    margin-top: 4px;
+  }
+
+  .dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #00b4c8;
+    animation: pulse 1.2s ease-in-out infinite;
+  }
+  .dot:nth-child(2) { animation-delay: 0.2s; }
+  .dot:nth-child(3) { animation-delay: 0.4s; }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 0.3; transform: scale(0.8); }
+    50%       { opacity: 1;   transform: scale(1.1); }
+  }
+
+  /* ── Footer ── */
+  .dialog-footer {
+    background: rgba(8, 12, 18, 0.96);
+    border: 1px solid #373a40;
+    border-top: 1px solid rgba(55, 58, 64, 0.4);
+    border-radius: 0 0 10px 10px;
+    padding: 8px 16px 10px;
+    display: flex;
+    justify-content: center;
+  }
+
+  .hint-text {
+    font-size: 10.5px;
+    color: rgba(255,255,255,0.22);
+    letter-spacing: 0.04em;
+  }
+
+  .hint-key {
+    display: inline-block;
+    background: rgba(55,58,64,0.6);
+    border: 1px solid #373a40;
+    border-radius: 3px;
+    padding: 1px 5px;
+    font-size: 10px;
+    color: rgba(255,255,255,0.4);
+    margin: 0 2px;
+  }
+</style>
+</head>
+<body>
+
+<div id="dialog-root">
+  <!-- Header -->
+  <div class="dialog-header">
+    <div class="npc-name" id="npc-name">Ukjent</div>
+    <div class="npc-divider">Kontakt</div>
+    <div class="npc-subtitle" id="npc-subtitle">Hva kan jeg hjelpe deg med?</div>
+  </div>
+
+  <!-- Body -->
+  <div class="dialog-body">
+    <!-- Main options -->
+    <div id="options-panel">
+      <div class="options-grid">
+        <button class="opt-btn" id="btn-wash" onclick="selectWash()">
+          <div class="opt-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="9"/>
+              <path d="M9 12h6M12 9v6"/>
+              <path d="M15.5 8.5C14.8 7.6 13.5 7 12 7c-2.8 0-5 2.2-5 5s2.2 5 5 5c1.5 0 2.8-.6 3.5-1.5"/>
+            </svg>
+          </div>
+          <span>Jeg trenger å vaske noen penger</span>
+        </button>
+
+        <button class="opt-btn" id="btn-howto" onclick="showExamples()">
+          <div class="opt-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+            </svg>
+          </div>
+          <span>Hva skal jeg skrive til personen</span>
+        </button>
+
+        <button class="opt-btn full-width" id="btn-share" onclick="selectShare()">
+          <div class="opt-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="18" cy="5" r="3"/>
+              <circle cx="6" cy="12" r="3"/>
+              <circle cx="18" cy="19" r="3"/>
+              <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/>
+              <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
+            </svg>
+          </div>
+          <span>Del pakken med noen</span>
+        </button>
+
+        <button class="opt-btn leave full-width" onclick="selectLeave()">
+          <div class="opt-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="18" y1="6" x2="6" y2="18"/>
+              <line x1="6" y1="6" x2="18" y2="18"/>
+            </svg>
+          </div>
+          <span>Bare glem det</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Examples sub-panel -->
+    <div id="examples-panel">
+      <div class="examples-label">Eksempler på hva du kan skrive:</div>
+      <div class="example-item">"Jeg trenger å vaske noe cash"</div>
+      <div class="example-item">"Kan du hjelpe meg med å vaske litt penger?"</div>
+      <div class="example-item">"Trenger å vaske en del, diskret"</div>
+      <div class="example-item">"Hei, vil gjerne vaske litt"</div>
+      <button class="back-btn" onclick="hideExamples()">← Tilbake</button>
+    </div>
+
+    <!-- Response panel -->
+    <div id="response-panel">
+      <div class="response-dot">
+        <div class="dot"></div>
+        <div class="dot"></div>
+        <div class="dot"></div>
+      </div>
+      <div class="response-text" id="response-text"></div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <div class="dialog-footer">
+    <span class="hint-text"><span class="hint-key">ESC</span> for å lukke</span>
+  </div>
+</div>
+
+<script>
+  const root = document.getElementById('dialog-root');
+  const optionsPanel = document.getElementById('options-panel');
+  const examplesPanel = document.getElementById('examples-panel');
+  const responsePanel = document.getElementById('response-panel');
+  const responseText = document.getElementById('response-text');
+  const npcName = document.getElementById('npc-name');
+  const npcSubtitle = document.getElementById('npc-subtitle');
+
+  let typewriterTimer = null;
+  let closeTimer = null;
+  let isOpen = false;
+
+  function showDialog(data) {
+    isOpen = true;
+    npcName.textContent = data.name || 'Ukjent';
+    npcSubtitle.textContent = 'Hva kan jeg hjelpe deg med?';
+
+    showOptionsPanel();
+
+    root.style.display = 'flex';
+    root.classList.remove('closing');
+  }
+
+  function showOptionsPanel() {
+    optionsPanel.style.display = 'block';
+    examplesPanel.classList.remove('visible');
+    responsePanel.classList.remove('visible');
+  }
+
+  function showExamples() {
+    optionsPanel.style.display = 'none';
+    responsePanel.classList.remove('visible');
+    examplesPanel.classList.add('visible');
+
+    postNUI('emote', { type: 'think' });
+  }
+
+  function hideExamples() {
+    examplesPanel.classList.remove('visible');
+    optionsPanel.style.display = 'block';
+  }
+
+  function selectWash() {
+    document.getElementById('btn-wash').disabled = true;
+    document.getElementById('btn-howto').disabled = true;
+
+    postNUI('selectWash', {});
+  }
+
+  function showResponse(message) {
+    optionsPanel.style.display = 'none';
+    examplesPanel.classList.remove('visible');
+    responsePanel.classList.add('visible');
+    responseText.textContent = '';
+
+    // Typewriter
+    clearTimeout(typewriterTimer);
+    typeWriter(message, responseText, 0, function() {
+      closeTimer = setTimeout(closeDialog, 3000);
+    });
+  }
+
+  function typeWriter(text, el, idx, done) {
+    if (idx < text.length) {
+      el.textContent += text[idx];
+      typewriterTimer = setTimeout(function() {
+        typeWriter(text, el, idx + 1, done);
+      }, 28);
+    } else {
+      if (done) done();
+    }
+  }
+
+  function selectShare() {
+    document.getElementById('btn-share').disabled = true;
+    postNUI('selectShare', {});
+  }
+
+  function selectLeave() {
+    postNUI('leave', {});
+    closeDialog();
+  }
+
+  function closeDialog() {
+    if (!isOpen) return;
+    isOpen = false;
+    clearTimeout(typewriterTimer);
+    clearTimeout(closeTimer);
+    root.classList.add('closing');
+    setTimeout(function() {
+      root.style.display = 'none';
+      root.classList.remove('closing');
+      showOptionsPanel();
+      document.getElementById('btn-wash').disabled = false;
+      document.getElementById('btn-howto').disabled = false;
+      document.getElementById('btn-share').disabled = false;
+    }, 300);
+  }
+
+  function postNUI(type, data) {
+    fetch('https://shift_moneywash/' + type, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data),
+    });
+  }
+
+  window.addEventListener('message', function(ev) {
+    const d = ev.data;
+    if (!d || !d.action) return;
+
+    if (d.action === 'openDialog') {
+      showDialog(d);
+    } else if (d.action === 'showResponse') {
+      showResponse(d.message);
+    } else if (d.action === 'closeDialog') {
+      closeDialog();
+    }
+  });
+
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape' && isOpen) {
+      selectLeave();
+    }
+  });
+</script>
+</body>
+</html>

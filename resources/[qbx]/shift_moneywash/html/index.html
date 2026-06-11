@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+    <meta charset="UTF-8">
+    <title>Vaskemaskin</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="overlay">
+        <div id="panel">
+            <div id="title">Legg sedlene inn i maskinen</div>
+
+            <div id="workspace">
+                <!-- Washing machine -->
+                <div id="machine">
+                    <div id="machine-top">
+                        <div class="machine-light" id="light-power"></div>
+                        <div class="machine-light" id="light-wash"></div>
+                        <div id="machine-knob"></div>
+                    </div>
+                    <!-- Door container: drum ring + hinged door flap -->
+                    <div id="door-container">
+                        <div id="door-ring">
+                            <div id="door-inner">
+                                <div id="door-count">0</div>
+                                <div id="door-label">inn</div>
+                            </div>
+                        </div>
+                        <!-- Door swings open on Y-axis (hinged left) -->
+                        <div id="door-flap">
+                            <div id="door-handle"></div>
+                        </div>
+                    </div>
+                    <div id="machine-bottom">
+                        <div id="machine-slot"></div>
+                    </div>
+                </div>
+
+                <!-- Arrow indicators -->
+                <div id="arrows">
+                    <div class="arr">&#8592;</div>
+                    <div class="arr delay1">&#8592;</div>
+                    <div class="arr delay2">&#8592;</div>
+                </div>
+
+                <!-- Bills scattered on floor -->
+                <div id="bills-area">
+                    <div id="bills-label">Penger på gulvet</div>
+                    <div id="bills-container"></div>
+                </div>
+            </div>
+
+            <div id="counter-bar">
+                <div id="progress-fill"></div>
+            </div>
+            <div id="counter-text">0 / <span id="total-span">0</span> sedler lagt inn</div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
