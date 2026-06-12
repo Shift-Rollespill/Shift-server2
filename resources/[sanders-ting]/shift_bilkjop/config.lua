@@ -23,14 +23,26 @@ Config.Permissions = {
         mode = "buy",
         assignable = true
     },
-    innsatsleder = {
+    classic = {
         order = 3,
+        label = "Classic",
+        mode = "buy",
+        assignable = true
+    },
+    hund = {
+        order = 4,
+        label = "Hundepatrulje",
+        mode = "buy",
+        assignable = true
+    },
+    innsatsleder = {
+        order = 5,
         label = "Innsatsleder",
         mode = "buy",
         assignable = true
     },
     spesial = {
-        order = 4,
+        order = 6,
         label = "Spesialkjøretøy",
         mode = "buy",
         assignable = true
@@ -46,11 +58,13 @@ Config.Permissions = {
 
 -- Legg til en ny bedrift ved å kopiere én laptopblokk.
 -- `interfaceMode = "nui"` åpner vanlig NUI. Politilaptopen bruker world DUI.
+-- `garage` må være identisk med navnet på ansattparkeringen i shift_garages.
 Config.Laptops = {
     politi = {
         label = "Politiets kjøretøyutsalg",
         job = "police",
         society = "police",
+        garage = "Oslo politistasjon ansattparkering",
         interfaceMode = "world_dui",
         coords = vec4(-577.07800292969, -609.85900878906, 27.38503074646, 184.81),
         target = {
@@ -74,14 +88,34 @@ Config.Laptops = {
             { vehicle = "streiterpol", label = "Streiter", price = 15000, perms = "ot" },
             { vehicle = "imperialpolw3", label = "Imperial W3", price = 7000, perms = "ot" },
             { vehicle = "everonpol", label = "Everon", price = 30000, perms = "ot" },
+            
+            -- HUNDEPATRULJE: deler tilgang med ordenstjenesten
+            { vehicle = "streiterpolh", label = "Streiter Hundepatrulje", price = 30000, perms = "hund" },
+
+            -- innsatsleder: automatisk tilgang for alle over grad 1.
+            { vehicle = "xlspol", label = "XLS Innsatsleder", price = 25000, perms = "innsatsleder" },
+            { vehicle = "reblapolil", label = "Rebla Innsatsleder", price = 25000, perms = "innsatsleder" },
+            { vehicle = "vsvors", label = "Vorschlaghammer Innsatsleder", price = 35000, perms = "Innsatsleder" },
 
             -- Tilgangene under deles ut manuelt fra adminpanelet.
             { vehicle = "vsstreiters", label = "Streiter Sivil", price = 30000, perms = "sivil" },
             { vehicle = "vsdrafters", label = "Drafter Sivil", price = 40000, perms = "sivil" },
-            { vehicle = "xlspol", label = "XLS Innsatsleder", price = 25000, perms = "innsatsleder" },
-            { vehicle = "xlspol", label = "XLS Innsatsleder", price = 25000, perms = "innsatsleder" },
-            { vehicle = "vseveron", label = "Everon", price = 30000, perms = "spesial" },
-            { vehicle = "vsgauntlets", label = "Gauntlet Sivil", price = 65000, perms = "spesial" }
+            { vehicle = "vsgauntlets", label = "Gauntlet Sivil", price = 65000, perms = "sivil" },
+            { vehicle = "vsxlss", label = "XLS Sivil", price = 30000, perms = "sivil" },
+            { vehicle = "vsreblas", label = "Rebla Sivil", price = 30000, perms = "sivil" },
+            { vehicle = "vsrhineharts", label = "Rhinehart Sivil", price = 30000, perms = "sivil" },
+            { vehicle = "vssentinels", label = "Sentinel Sivil", price = 35000, perms = "sivil" },
+
+            --{ vehicle = "vsclub", label = "Club Classic", price = 25000, perms = "classic" },
+            --{ vehicle = "vsfagaloa", label = "Fagaloa Classic", price = 25000, perms = "classic" },
+            --{ vehicle = "vsnebula", label = "Nebula Classic", price = 25000, perms = "classic" },
+            { vehicle = "vsnebula2", label = "Nebula 2 Classic", price = 25000, perms = "classic" },
+            { vehicle = "vsuranus", label = "Uranus Classic", price = 25000, perms = "classic" },
+
+            { vehicle = "vsdelta", label = "Delta Beredskap", price = 50000, perms = "spesial" },
+            { vehicle = "vsinsurgent", label = "Insurgent Beredskap", price = 75000, perms = "spesial" },
+            { vehicle = "vsdubsta", label = "Dubsta Beredskap", price = 50000, perms = "spesial" },
+            { vehicle = "vsgranger", label = "Granger Beredskap", price = 50000, perms = "spesial" }
         }
     },
 
@@ -90,6 +124,7 @@ Config.Laptops = {
         label = "Helsevesenets kjøretøyutsalg",
         job = "ambulance",
         society = "ambulance",
+        garage = "Oslo sykehus ansattparkering",
         interfaceMode = "nui",
         coords = vec4(-293.42, -588.69, 26.78, 4.42),
         target = {
@@ -175,6 +210,7 @@ for laptopKey, laptop in pairs(Config.Laptops) do
         group = laptop.job,
         groupType = "job",
         society = laptop.society,
+        garage = laptop.garage,
         interfaceMode = laptop.interfaceMode,
         model = target.model or "",
         coords = laptop.coords,
@@ -187,6 +223,7 @@ for laptopKey, laptop in pairs(Config.Laptops) do
         group = laptop.job,
         groupType = "job",
         society = laptop.society,
+        garage = laptop.garage,
         interfaceMode = laptop.interfaceMode,
         vehicles = laptop.vehicles
     }

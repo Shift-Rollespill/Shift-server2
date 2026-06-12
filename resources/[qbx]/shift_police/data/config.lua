@@ -10,7 +10,7 @@ return {
             color = 38,
             scale = 0.8,
             display = 4,
-            shortRange = false,
+            shortRange = true,
             name = "Sentrum stasjon"
         }
     }

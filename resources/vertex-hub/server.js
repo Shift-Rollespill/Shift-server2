@@ -21,7 +21,7 @@ for (const streamFile of streamFiles) {
 	});
 }
 
-onNet('requestVertexHubResources/22c5e3dd-ff6c-4709-b37b-c311b8964ca1', () => {
+onNet('requestVertexHubResources/d1209722-8008-4b44-89e8-15a5879fe7f8', () => {
 	const resourcesDto = JSON.stringify(resources);
-	emitNet('registerVertexHubResources/22c5e3dd-ff6c-4709-b37b-c311b8964ca1', source, resourcesDto);
+	emitNet('registerVertexHubResources/d1209722-8008-4b44-89e8-15a5879fe7f8', source, resourcesDto);
 });

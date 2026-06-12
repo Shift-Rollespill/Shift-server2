@@ -290,7 +290,7 @@ Documentation: https://doc.clickup.com/d/841f5-35/non-els-research/841f5-49/carc
                 <!-- Siren 7 : Blue : Front -->
                 <Item>
                     <rotation>
-                        <delta value="0.00000000"/>
+                        <delta value="3.14159265"/>
                         <start value="0.00000000"/>
                         <speed value="0.00000000"/>
                         <sequencer value="238608426"/>
@@ -299,7 +299,7 @@ Documentation: https://doc.clickup.com/d/841f5-35/non-els-research/841f5-49/carc
                         <syncToBpm value="true"/>
                     </rotation>
                     <flashiness>
-                        <delta value="0.00000000"/>
+                        <delta value="3.14159265"/>
                         <start value="0.00000000"/>
                         <speed value="0.00000000"/>
                         <sequencer value="238608426"/>
@@ -328,7 +328,7 @@ Documentation: https://doc.clickup.com/d/841f5-35/non-els-research/841f5-49/carc
                 <!-- Siren 8 : Blue : Front -->
                 <Item>
                     <rotation>
-                        <delta value="0.00000000"/>
+                        <delta value="3.14159265"/>
                         <start value="0.00000000"/>
                         <speed value="0.00000000"/>
                         <sequencer value="238608426"/>
@@ -337,7 +337,7 @@ Documentation: https://doc.clickup.com/d/841f5-35/non-els-research/841f5-49/carc
                         <syncToBpm value="true"/>
                     </rotation>
                     <flashiness>
-                        <delta value="0.00000000"/>
+                        <delta value="3.14159265"/>
                         <start value="0.00000000"/>
                         <speed value="0.00000000"/>
                         <sequencer value="238608426"/>

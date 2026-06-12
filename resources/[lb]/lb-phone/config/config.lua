@@ -364,6 +364,17 @@ Config.CustomApps = {
         ui = "shift-faktura/ui/index.html",
         resourceName = "shift-faktura",
         fixBlur = true
+    },
+    ["shift-bykatalogen"] = {
+        name = "Bykatalogen",
+        description = "Søk opp personer og telefonnummer i byen.",
+        developer = "Shift",
+        defaultApp = false,
+        size = 512,
+        icon = "https://cfx-nui-shift-bykatalogen/ui/icon.svg",
+        ui = "shift-bykatalogen/ui/index.html",
+        resourceName = "shift-bykatalogen",
+        fixBlur = true
     }
 } -- https://docs.lbscripts.com/phone/custom-apps/
 

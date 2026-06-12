@@ -712,7 +712,7 @@ return {
 		},
 
 		['at_suppressor_light'] = {
-			label = 'Suppressor',
+			label = 'Lyddemper',
 			weight = 280,
 			type = 'muzzle',
 			client = {
@@ -728,7 +728,7 @@ return {
 		},
 
 		['at_suppressor_heavy'] = {
-			label = 'Suppressor',
+			label = 'Lyddemper',
 			weight = 280,
 			type = 'muzzle',
 			client = {

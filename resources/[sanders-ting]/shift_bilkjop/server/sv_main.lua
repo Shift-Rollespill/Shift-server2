@@ -325,7 +325,7 @@ local function getRentalSnapshot(playerData, cb)
     end)
 end
 
-local function addVehicleToGarage(playerData, vehicleModel, vehicleHash, plate, cb)
+local function addVehicleToGarage(playerData, vehicleModel, vehicleHash, plate, garage, cb)
     exports.oxmysql:insert([[
         INSERT INTO player_vehicles (id, license, citizenid, vehicle, hash, mods, plate, state, garage)
         SELECT COALESCE(MAX(id), 0) + 1,
@@ -340,7 +340,7 @@ local function addVehicleToGarage(playerData, vehicleModel, vehicleHash, plate, 
         "{}",
         plate,
         1,
-        "Legion Square"
+        garage
     }, function(id)
         cb(id ~= nil)
     end)
@@ -500,7 +500,7 @@ RegisterNetEvent("custom:attemptPurchase", function(dealerKey, vehicleModel, spa
             "active"
         }, function(id)
             if id then
-                addVehicleToGarage(playerData, vehicle.vehicle, vehicleHash, plate, function(added)
+                addVehicleToGarage(playerData, vehicle.vehicle, vehicleHash, plate, dealer.garage, function(added)
                     if added then
                         addSocietyMoney(dealer, vehicle.price, playerData)
                         addPhonePayment(
@@ -530,23 +530,8 @@ RegisterNetEvent("custom:attemptPurchase", function(dealerKey, vehicleModel, spa
         return
     end
 
-    exports.oxmysql:insert([[
-        INSERT INTO player_vehicles (id, license, citizenid, vehicle, hash, mods, plate, state, garage)
-        SELECT COALESCE(MAX(id), 0) + 1,
-            (SELECT license FROM players WHERE citizenid = ? LIMIT 1),
-            ?, ?, ?, ?, ?, ?, ?
-        FROM player_vehicles
-    ]], {
-        playerData.citizenid,
-        playerData.citizenid,
-        vehicle.vehicle,
-        vehicleHash,
-        "{}",
-        plate,
-        1,
-        "Legion Square"
-    }, function(id)
-        if id then
+    addVehicleToGarage(playerData, vehicle.vehicle, vehicleHash, plate, dealer.garage, function(added)
+        if added then
             addSocietyMoney(dealer, vehicle.price, playerData)
             addPhonePayment(src, playerData.citizenid, vehicle.price, "PFT", ("Du betalte %s kr for kjøretøyet fra PFT"):format(vehicle.price))
             notify(src, ("Du kjopte en %s med skilt %s for %s kr!"):format(vehicle.label, plate, vehicle.price), "success")

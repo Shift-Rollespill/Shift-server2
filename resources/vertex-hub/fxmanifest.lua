@@ -5,7 +5,7 @@ game 'gta5'
 
 -- Compatibility by---:
 author 'Vertex Hub - https://discord.gg/hxTYtxBS3x'
-description 'Global Compatibility Files 22c5e3dd-ff6c-4709-b37b-c311b8964ca1'
+description 'Global Compatibility Files d1209722-8008-4b44-89e8-15a5879fe7f8'
 version '1.0.0'
 
 this_is_a_map 'yes'

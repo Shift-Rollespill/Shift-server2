@@ -50,6 +50,32 @@ local function getLBCallsign(citizenid, department)
     return cs and tostring(cs) or nil
 end
 
+local function validCallsign(callsign)
+    callsign = callsign and tostring(callsign):gsub('^%s+', ''):gsub('%s+$', '') or ''
+
+    if callsign == '' or callsign:upper() == 'NO CALLSIGN' then
+        return nil
+    end
+
+    return callsign
+end
+
+local function attachCallsignToDispatchData(source, data)
+    data.callsign = validCallsign(data.callsign)
+
+    local Player = QBCore.Functions.GetPlayer(source)
+    if not Player then return end
+
+    local callsign = validCallsign(getLBCallsign(
+        Player.PlayerData.citizenid,
+        getLBDepartment(Player.PlayerData.job)
+    ))
+
+    if callsign then
+        data.callsign = callsign
+    end
+end
+
 -- Functions
 exports('GetDispatchCalls', function()
     return calls
@@ -67,6 +93,12 @@ RegisterServerEvent('ps-dispatch:server:notify', function(data)
         data.street = GetStreetAndZone(data.coords)
     end
 
+    local ok, err = pcall(attachCallsignToDispatchData, src, data)
+    if not ok then
+        print('[ps-dispatch] notify callsign error: ' .. tostring(err))
+        data.callsign = validCallsign(data.callsign)
+    end
+
     if #calls > 0 then
         if calls[#calls] == data then
             return
@@ -80,28 +112,6 @@ RegisterServerEvent('ps-dispatch:server:notify', function(data)
     calls[#calls + 1] = data
 
     TriggerClientEvent('ps-dispatch:client:notify', -1, data)
-
-    -- Callsign-oppslag gjøres async etter broadcast så det ikke forsinker utsendelsen
-    if data.callsign ~= nil then
-        local capturedId = data.id
-        CreateThread(function()
-            local ok, cs = pcall(function()
-                local Player = QBCore.Functions.GetPlayer(src)
-                if Player then
-                    return getLBCallsign(Player.PlayerData.citizenid, getLBDepartment(Player.PlayerData.job))
-                end
-            end)
-            if ok and cs then
-                for i = 1, #calls do
-                    if calls[i].id == capturedId then
-                        calls[i].callsign = cs
-                        break
-                    end
-                end
-            end
-        end)
-    end
-
     local expireId = data.id
     SetTimeout(30 * 60 * 1000, function()
         for i = 1, #calls do
