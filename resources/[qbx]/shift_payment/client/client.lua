@@ -2,7 +2,7 @@ local QBCore = exports['qb-core']:GetCoreObject()
 local cachedNearbyPlayers = {}
 local currentJob = nil
 
--- Cache nearby players within 5m
+-- Cache nearby players (5m radius, oppdateres hvert 5. sek)
 CreateThread(function()
     while true do
         local myCoords = GetEntityCoords(cache.ped)
@@ -21,7 +21,6 @@ CreateThread(function()
                 end
             end
         end
-        -- Live-oppdater spillere i NUI hvis POS er åpen
         if currentJob then
             SendNUIMessage({ action = 'updatePlayers', players = cachedNearbyPlayers })
         end
@@ -29,35 +28,15 @@ CreateThread(function()
     end
 end)
 
-local function buildBusinessData(job)
-    local business = Config.Businesses[job]
-    if not business then return nil end
-    local items = {}
-    for _, m in ipairs(business.menus) do
-        local info = exports.ox_inventory:Items(m.item)
-        items[#items + 1] = {
-            item        = m.item,
-            label       = (info and info.label) or m.item,
-            price       = m.price,
-            category    = m.category or 'Ukategorisert',
-            description = m.description or '',
-        }
-    end
-    return {
-        action = 'open',
-        job    = job,
-        label  = business.label,
-        items  = items,
-    }
-end
-
+-- Apne POS: henter produkter og innstillinger fra server
 local function openPOS(job)
-    local data = buildBusinessData(job)
-    if not data then return end
     currentJob = job
-    data.nearbyPlayers = cachedNearbyPlayers
-    SetNuiFocus(true, true)
-    SendNUIMessage(data)
+    lib.callback('shift_payment:getBusinessData', false, function(data)
+        if not data then currentJob = nil return end
+        data.nearbyPlayers = cachedNearbyPlayers
+        SetNuiFocus(true, true)
+        SendNUIMessage(data)
+    end, job)
 end
 
 -- ox_target zones
@@ -93,23 +72,23 @@ CreateThread(function()
     end
 end)
 
--- Public menu (ox_lib context menus, kun lesing)
+-- Public menu (ox_lib, kun lesing)
 function showPublicMenu(job)
     local business = Config.Businesses[job]
-    local categories = {}
+    local cats = {}
     for _, m in ipairs(business.menus) do
         local cat = m.category or 'Ukategorisert'
-        categories[cat] = categories[cat] or {}
+        cats[cat] = cats[cat] or {}
         local info = exports.ox_inventory:Items(m.item)
         local label = (info and info.label) or m.item
-        categories[cat][#categories[cat] + 1] = {
+        cats[cat][#cats[cat] + 1] = {
             title       = label,
             description = ('kr%s — %s'):format(m.price, m.description or ''),
             image       = 'nui://ox_inventory/web/images/' .. m.item .. '.png',
         }
     end
     local catOptions = {}
-    for cat, catItems in pairs(categories) do
+    for cat, catItems in pairs(cats) do
         catItems[#catItems + 1] = {
             title    = 'Tilbake',
             icon     = 'fas fa-arrow-left',
@@ -128,14 +107,15 @@ function showPublicMenu(job)
     lib.showContext('pub_' .. job)
 end
 
--- NUI: lukk kasse
+-- ==================== NUI CALLBACKS ====================
+
 RegisterNUICallback('closePOS', function(_, cb)
     cb({})
     SetNuiFocus(false, false)
     currentJob = nil
 end)
 
--- NUI: send faktura til kunde (nytt: receipt item-basert flyt)
+-- Send faktura til kunde (ansatt)
 RegisterNUICallback('chargeCustomer', function(data, cb)
     cb({})
     SetNuiFocus(false, false)
@@ -150,7 +130,7 @@ RegisterNUICallback('chargeCustomer', function(data, cb)
     })
 end)
 
--- NUI: hent ordrer (for ordrestyring-fanen)
+-- Hent ordrer (ordrestyring-fane)
 RegisterNUICallback('getOrders', function(data, cb)
     cb({})
     lib.callback('shift_payment:getOrders', false, function(orders)
@@ -158,32 +138,83 @@ RegisterNUICallback('getOrders', function(data, cb)
     end, currentJob)
 end)
 
--- NUI: marker ordre som klar
+-- Marker ordre som klar
 RegisterNUICallback('updateOrderStatus', function(data, cb)
     cb({})
     TriggerServerEvent('shift_betaling:server:updateOrderStatus', data.orderId, data.status)
 end)
 
--- NUI: avbryt ordre
+-- Avbryt ordre
 RegisterNUICallback('cancelOrder', function(data, cb)
     cb({})
     TriggerServerEvent('shift_betaling:server:cancelOrder', data.orderId)
 end)
 
--- NUI: betal fra kvittering (kunden klikker "Betal na")
+-- Betal fra kvittering (kunde)
 RegisterNUICallback('payReceipt', function(data, cb)
     cb({})
     SetNuiFocus(false, false)
     TriggerServerEvent('shift_betaling:server:payReceipt', data.orderId, data.method, data.employeeSource)
 end)
 
--- NUI: lukk kvittering uten betaling
+-- Lukk kvittering
 RegisterNUICallback('closeReceipt', function(_, cb)
     cb({})
     SetNuiFocus(false, false)
 end)
 
--- Server sender kvittering til kunden (via item-bruk)
+-- Hent produkter (produktfane)
+RegisterNUICallback('getProducts', function(data, cb)
+    cb({})
+    lib.callback('shift_payment:getProducts', false, function(products)
+        SendNUIMessage({ action = 'productsData', products = products or {} })
+    end, currentJob)
+end)
+
+-- Legg til produkt
+RegisterNUICallback('addProduct', function(data, cb)
+    cb({})
+    TriggerServerEvent('shift_betaling:server:addProduct', {
+        job      = currentJob,
+        item     = data.item,
+        label    = data.label,
+        category = data.category,
+        price    = data.price,
+        status   = data.status,
+    })
+end)
+
+-- Oppdater produkt
+RegisterNUICallback('updateProduct', function(data, cb)
+    cb({})
+    TriggerServerEvent('shift_betaling:server:updateProduct', {
+        id       = data.id,
+        label    = data.label,
+        category = data.category,
+        price    = data.price,
+        status   = data.status,
+    })
+end)
+
+-- Slett produkt
+RegisterNUICallback('deleteProduct', function(data, cb)
+    cb({})
+    TriggerServerEvent('shift_betaling:server:deleteProduct', { id = data.id })
+end)
+
+-- Lagre innstillinger
+RegisterNUICallback('saveSettings', function(data, cb)
+    cb({})
+    TriggerServerEvent('shift_betaling:server:saveSettings', {
+        job          = currentJob,
+        shop_name    = data.shop_name,
+        shop_phone   = data.shop_phone,
+        shop_address = data.shop_address,
+        shop_logo    = data.shop_logo,
+    })
+end)
+
+-- Server sender kvittering til kunden via item-bruk
 RegisterNetEvent('shift_payment:client:openReceipt', function(metadata)
     if not metadata then return end
     SetNuiFocus(true, true)
