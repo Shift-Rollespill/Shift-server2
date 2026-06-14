@@ -1,163 +1,186 @@
----@type QBX.Core
 local QBCore = exports['qb-core']:GetCoreObject()
 
--- Opprett bestillingstabellen
-CreateThread(function()
-    MySQL.query([[
-        CREATE TABLE IF NOT EXISTS business_orders (
-            id INT AUTO_INCREMENT PRIMARY KEY,
-            job VARCHAR(50) NOT NULL,
-            description TEXT,
-            items LONGTEXT,
-            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-            employee_id VARCHAR(50),
-            is_invoiced TINYINT(1) DEFAULT 0
-        );
-    ]])
-end)
+-- NOTE: legg til 'order_receipt' item i ox_inventory/data/items.lua:
+-- ['order_receipt'] = { label = 'Kvittering', weight = 0, stack = false, close = true, description = 'En kvittering fra et lokalt foretak.' }
 
----@param job string
----@param itemName string
----@return table? menuItem
-local function getMenuItem(job, itemName)
-    local menus = Config.Businesses[job] and Config.Businesses[job].menus or {}
-    for _, m in ipairs(menus) do
-        if m.item == itemName then return m end
-    end
-    return nil
+-- Opprett tabell ved oppstart
+MySQL.query([[
+    CREATE TABLE IF NOT EXISTS shift_payment_orders (
+        id           VARCHAR(30)  PRIMARY KEY,
+        job          VARCHAR(50)  NOT NULL,
+        customer_name VARCHAR(100),
+        order_type   VARCHAR(50),
+        table_num    VARCHAR(10),
+        items        LONGTEXT,
+        status       VARCHAR(20)  NOT NULL DEFAULT 'on_progress',
+        payment_status VARCHAR(10) NOT NULL DEFAULT 'unpaid',
+        total        INT          NOT NULL DEFAULT 0,
+        employee_source INT,
+        created_at   TIMESTAMP    DEFAULT CURRENT_TIMESTAMP
+    )
+]])
+
+local function generateOrderId()
+    local t = os.date('*t')
+    return ('ORD-%04d%02d%02d%02d%02d%02d'):format(t.year, t.month, t.day, t.hour, t.min, t.sec)
 end
 
--- Hent karakterinfo
-lib.callback.register('shift_betaling:server:getCharacterInfo', function(source, playerId)
-    local Player = QBCore.Functions.GetPlayer(playerId)
-    if not Player then return nil end
+-- ox_inventory: bruk av kvitteringsitem åpner NUI for kunden
+if GetResourceState('ox_inventory') == 'started' then
+    exports.ox_inventory:registerHook('useItem', function(payload)
+        if payload.item.name == 'order_receipt' then
+            TriggerClientEvent('shift_payment:client:openReceipt', payload.source, payload.item.metadata)
+            return false
+        end
+    end)
+end
 
-    return {
-        name = Player.PlayerData.charinfo.firstname .. " " .. Player.PlayerData.charinfo.lastname,
-        citizenid = Player.PlayerData.citizenid
-    }
-end)
+-- Ansatt sender faktura til kunde — oppretter ordre og gir kvitteringsitem
+RegisterNetEvent('shift_betaling:server:sendInvoice', function(recipientId, job, orderData)
+    local src    = source
+    local target = tonumber(recipientId)
+    if not target then return end
 
--- Hent alle uferdige bestillinger for meny
-lib.callback.register('shift_betaling:server:getPendingOrders', function(source, job)
-    local result = MySQL.query.await([[
-        SELECT * FROM business_orders
-        WHERE job = ? AND is_invoiced = 0
-    ]], { job })
+    local business = Config.Businesses[job]
+    if not business then return end
 
-    return result or {}
-end)
+    local total  = 0
+    local items  = orderData.items or {}
+    for _, it in ipairs(items) do
+        local price  = tonumber(it.price) or 0
+        local amount = tonumber(it.amount) or 1
+        total = total + price * amount
+    end
+    if total <= 0 then return end
 
--- Lagre ny bestilling i databasen
-RegisterNetEvent('shift_betaling:server:saveOrder', function(job, orderData)
-    local src = source
-    local Player = QBCore.Functions.GetPlayer(src)
-    if not Player then return end
+    local orderId = generateOrderId()
+    local t       = os.date('*t')
+    local dateStr = ('%02d/%02d/%04d'):format(t.day, t.month, t.year)
+    local timeStr = ('%02d:%02d'):format(t.hour, t.min)
 
-    local itemsJson = json.encode(orderData.items or {})
-    local insertedId = MySQL.insert.await([[
-        INSERT INTO business_orders (job, description, items, employee_id)
-        VALUES (?, ?, ?, ?)
-    ]], {
+    MySQL.insert('INSERT INTO shift_payment_orders (id, job, customer_name, order_type, table_num, items, total, employee_source) VALUES (?, ?, ?, ?, ?, ?, ?, ?)', {
+        orderId,
         job,
-        orderData.description or "",
-        itemsJson,
-        Player.PlayerData.citizenid
+        orderData.orderName or 'Ukjent',
+        orderData.orderType or '',
+        orderData.tableNum  or '',
+        json.encode(items),
+        total,
+        src,
     })
 
-    TriggerClientEvent('shift_betaling:client:orderSaved', src, insertedId)
+    local receiptMeta = {
+        orderId        = orderId,
+        business       = business.label,
+        address        = business.address or 'Los Santos',
+        phone          = business.phone   or '—',
+        job            = job,
+        items          = items,
+        total          = total,
+        orderType      = orderData.orderType or '',
+        tableNum       = orderData.tableNum  or '',
+        date           = dateStr,
+        time           = timeStr,
+        isPaid         = false,
+        employeeSource = src,
+    }
+
+    exports.ox_inventory:AddItem(target, 'order_receipt', 1, receiptMeta)
+
+    lib.notify(target, {
+        description = ('Du har mottatt en faktura pa kr%s fra %s. Sjekk inventaret ditt for kvittering.'):format(total, business.label),
+        type        = 'inform',
+        duration    = 8000,
+    })
+
+    lib.notify(src, {
+        description = ('Faktura pa kr%s sendt til spiller #%s.'):format(total, target),
+        type        = 'success',
+    })
 end)
 
--- ✅ Fakturer kunden og gi provisjon til ansatt + kvittering
-RegisterNetEvent('shift_betaling:server:chargeCustomer', function(employeeId, job, orderData, method)
+-- Kunden betaler fra kvittering-NUI
+RegisterNetEvent('shift_betaling:server:payReceipt', function(orderId, method, employeeSource)
     local src = source
+    if method ~= 'cash' and method ~= 'bank' then return end
+
+    local rows = MySQL.query.await('SELECT * FROM shift_payment_orders WHERE id = ? AND payment_status = ?', { orderId, 'unpaid' })
+    if not rows or #rows == 0 then
+        lib.notify(src, { description = 'Ordre ikke funnet eller allerede betalt.', type = 'error' })
+        return
+    end
+    local order = rows[1]
+    local final = tonumber(order.total) or 0
+    if final <= 0 then return end
+
     local customer = exports.qbx_core:GetPlayer(src)
     if not customer then return end
 
-    -- Valider betalingsmetode
-    if method ~= 'cash' and method ~= 'bank' then
-        lib.notify(src, { description = 'Ugyldig betalingsmetode.', type = 'error' })
-        return
-    end
-
-    -- Valider ansatt (QBX)
-    local employee =
-        exports.qbx_core:GetPlayer(tonumber(employeeId)) or
-        exports.qbx_core:GetPlayerByCitizenId(employeeId)
-
-    if not employee or employee.PlayerData.job.name ~= job then
-        lib.notify(src, { description = 'Ugyldig ansatt.', type = 'error' })
-        return
-    end
-
-    -- Kalkuler total
-    local total = 0
-    local receipt = {}
-
-    for _, item in ipairs(orderData.items or {}) do
-        local amount = tonumber(item.amount) or 1
-        local price = tonumber(item.price)
-        if not price or price <= 0 then return end
-
-        local sum = price * amount
-        total += sum
-        receipt[#receipt + 1] = string.format('%s x%s = kr%s', item.item, amount, sum)
-    end
-
-    if total <= 0 then return end
-
-    local percentage = tonumber(orderData.percentage) or 0
-    local discount = math.floor((percentage / 100) * total)
-    local finalPrice = total - discount
-
-    -- Sjekk saldo
-    if customer.Functions.GetMoney(method) < finalPrice then
+    if customer.Functions.GetMoney(method) < final then
         lib.notify(src, { description = 'Du har ikke nok penger.', type = 'error' })
         return
     end
 
-    -- Trekk penger
-    if not customer.Functions.RemoveMoney(method, finalPrice, 'business-payment') then
+    if not customer.Functions.RemoveMoney(method, final, 'business-payment') then
         lib.notify(src, { description = 'Kunne ikke trekke penger.', type = 'error' })
         return
     end
 
-    -- Sørg for at society-konto finnes
-    if type(job) ~= 'string' or job == '' then
-        lib.notify(src, { description = 'Mangler gyldig bedrift for betalingen.', type = 'error' })
-        return
-    end
-
+    local job = order.job
     local acc = exports['shift_banking']:GetSocietyAccount(job)
     if not acc then
-        local created = exports['shift_banking']:CreateBusinessAccount(job, 0, job, "#00A8FF")
+        local created = exports['shift_banking']:CreateBusinessAccount(job, 0, job, '#00A8FF')
         if not created or not created.success then
-            lib.notify(src, { description = 'Kunne ikke opprette bedriftskonto.', type = 'error' })
+            customer.Functions.AddMoney(method, final)
+            lib.notify(src, { description = 'Betalingsfeil. Kontakt admin.', type = 'error' })
             return
         end
     end
 
-    -- Legg penger til bedrift
-    exports['shift_banking']:AddSocietyMoney(job, finalPrice)
+    exports['shift_banking']:AddSocietyMoney(job, final)
 
+    MySQL.update('UPDATE shift_payment_orders SET payment_status = ? WHERE id = ?', { 'paid', orderId })
 
-    -- Merk ordre som betalt
-    MySQL.update.await([[
-        UPDATE business_orders
-        SET is_invoiced = 1
-        WHERE id = ?
-    ]], { orderData.id })
+    exports.ox_inventory:RemoveItem(src, 'order_receipt', 1)
 
-    -- Kvittering
     lib.notify(src, {
-        description = ('Du betalte kr%s\n\n%s'):format(finalPrice, table.concat(receipt, '\n')),
-        type = 'success'
+        description = ('Betalt kr%s til %s!'):format(final, Config.Businesses[job] and Config.Businesses[job].label or job),
+        type        = 'success',
+        duration    = 6000,
     })
+
+    local empSrc = tonumber(employeeSource)
+    if empSrc and empSrc > 0 then
+        local emp = exports.qbx_core:GetPlayer(empSrc)
+        if emp then
+            lib.notify(empSrc, {
+                description = ('Betaling mottatt: kr%s fra spiller #%s'):format(final, src),
+                type        = 'success',
+                duration    = 5000,
+            })
+        end
+    end
 end)
 
+-- Ansatt merker ordre som klar
+RegisterNetEvent('shift_betaling:server:updateOrderStatus', function(orderId, status)
+    if status ~= 'ready' and status ~= 'on_progress' then return end
+    MySQL.update('UPDATE shift_payment_orders SET status = ? WHERE id = ?', { status, orderId })
+end)
 
--- Kunden velger betalingsmåte
-RegisterNetEvent('shift_betaling:server:askCustomerPayment', function(customerId, job, orderData)
-    local src = source
-    TriggerClientEvent('shift_betaling:client:choosePaymentMethod', customerId, src, job, orderData)
+-- Avbryt ordre
+RegisterNetEvent('shift_betaling:server:cancelOrder', function(orderId)
+    MySQL.update('UPDATE shift_payment_orders SET status = ? WHERE id = ?', { 'cancelled', orderId })
+end)
+
+-- Hent aktive ordrer for en bedrift
+lib.callback.register('shift_payment:getOrders', function(source, job)
+    if not job then return {} end
+    local player = exports.qbx_core:GetPlayer(source)
+    if not player then return {} end
+    local orders = MySQL.query.await(
+        'SELECT * FROM shift_payment_orders WHERE job = ? AND status != ? ORDER BY created_at DESC LIMIT 50',
+        { job, 'cancelled' }
+    )
+    return orders or {}
 end)

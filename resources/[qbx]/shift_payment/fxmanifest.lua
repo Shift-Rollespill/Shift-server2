@@ -5,9 +5,15 @@ game 'gta5'
 
 author 'sandeeer'
 description 'Shift RP Betaling for bedrift'
-version '1.0.0'
+version '2.0.0'
 
 lua54 'yes'
+
+ui_page 'ui/index.html'
+
+files {
+    'ui/index.html',
+}
 
 shared_scripts {
     '@ox_lib/init.lua',
@@ -22,4 +28,3 @@ server_scripts {
     '@oxmysql/lib/MySQL.lua',
     'server/server.lua',
 }
-

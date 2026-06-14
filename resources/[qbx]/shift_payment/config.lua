@@ -2,7 +2,9 @@ Config = {}
 
 Config.Businesses = {
     catcafe = {
-        label = "UwU Kafé",
+        label   = "UwU Kafé",
+        address = "Legion Square, Los Santos",
+        phone   = "55 55 55 55",
         position = {vector3(-584.07, -1058.69, 22.0), vector3(-584.09, -1061.47, 22.0)},
         menuPosition = {vector3(-584.07, -1058.69, 22.0), vector3(-584.09, -1061.47, 22.0)},
         jobs = { "catcafe" },
@@ -167,7 +169,9 @@ Config.Businesses = {
     },
 
     burgershot = {
-        label = "Burgershot",
+        label   = "Burgershot",
+        address = "Senora Freeway, Blaine County",
+        phone   = "66 66 66 66",
         position = {vector3(-1187.52, -893.66, 14.0), vector3(-1188.94, -894.73, 14.0), vec3(-1190.56, -895.75, 14.0)},
         menuPosition = {vector3(-1187.52, -893.66, 14.0), vector3(-1188.94, -894.73, 14.0), vec3(-1190.56, -895.75, 14.0)},
         jobs = { "burgershot" },
@@ -196,7 +200,9 @@ Config.Businesses = {
     },
 
         pizzathis = {
-        label = "Pizzathis",
+        label   = "Pizzathis",
+        address = "Vespucci Blvd, Los Santos",
+        phone   = "77 77 77 77",
         position = {vector3(-1523.25, -906.71, 10.18)},
         menuPosition = {vector3(-1523.25, -906.71, 10.18)},
         jobs = { "pizzathis" },
@@ -225,7 +231,9 @@ Config.Businesses = {
     },
 
         taco = {
-        label = "Taco Farmer",
+        label   = "Taco Farmer",
+        address = "Olympic Fwy, Los Santos",
+        phone   = "88 88 88 88",
         position = {vector3(13.36, -1601.15, 29.44)},
         menuPosition = {vector3(13.36, -1601.15, 29.44)},
         jobs = { "taco" },
@@ -254,7 +262,9 @@ Config.Businesses = {
     },
 
         rexauto = {
-        label = "Rex Auto",
+        label   = "Rex Auto",
+        address = "Route 68, Harmony",
+        phone   = "11 22 33 44",
         position = {vec3(2542.53, 2638.94, 38.12)},
         menuPosition = {},
         jobs = { "mechanic3" },
@@ -268,7 +278,9 @@ Config.Businesses = {
         }             
     },
         rexdiner = {
-        label = "Rex Auto",
+        label   = "Rex Diner",
+        address = "Route 68, Harmony",
+        phone   = "11 22 33 55",
         position = {vec3(2536.84, 2586.74, 38.7)},
         menuPosition = {vec3(2536.84, 2587.15, 38.7)},
         jobs = { "mechanic3" },
@@ -295,7 +307,9 @@ Config.Businesses = {
     },
 
         hayesauto = {
-        label = "Hayes Auto",
+        label   = "Hayes Auto",
+        address = "El Burro Heights, Los Santos",
+        phone   = "22 33 44 55",
         position = {vec3(272.17, -1821.43, 26.98)},
         menuPosition = {},
         jobs = { "mechanic2" },
@@ -310,7 +324,9 @@ Config.Businesses = {
     },
     
         autoexotic = {
-        label = "Auto Exotic",
+        label   = "Auto Exotic",
+        address = "Adam Warren Ave, Los Santos",
+        phone   = "33 44 55 66",
         position = {vec3(543.44665527344, -200.08795166016, 54.280776977539)},
         menuPosition = {},
         jobs = { "mechanic" },
@@ -325,7 +341,9 @@ Config.Businesses = {
     },
 
         mechanic4 = {
-        label = "Auto Repairs",
+        label   = "Auto Repairs",
+        address = "Sandy Shores, Blaine County",
+        phone   = "44 55 66 77",
         position = {vec3(1165.6484375, 2649.9152832031, 37.729316711426)},
         menuPosition = {},
         jobs = { "mechanic4" },
