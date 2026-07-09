@@ -65,15 +65,18 @@ RegisterServerEvent('ND_Police:distributeEvidence', function(nodes)
 end)
 
 RegisterServerEvent('ND_Police:collectEvidence', function(nodes)
+    if type(nodes) ~= 'table' then return end
     local items = {}
 
     for i = 1, #nodes do
         local coords = nodes[i]
 
-        lib.table.merge(items, evidence[coords])
+        if evidence[coords] then
+            lib.table.merge(items, evidence[coords])
 
-        clearEvidence[coords] = true
-        evidence[coords] = nil
+            clearEvidence[coords] = true
+            evidence[coords] = nil
+        end
     end
 
     local success = false

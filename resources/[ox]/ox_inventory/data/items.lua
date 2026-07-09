@@ -477,13 +477,6 @@ return {
     stack = true,
     close = true,
     description = "Godt norsk vann",
-    client = {
-        status = { thirst = 330000 },
-        anim = { dict = 'mp_player_intdrink', clip = 'loop_bottle' },
-        prop = { model = 'vw_prop_casino_water_bottle_01a', 
-        pos = vec3(0.008, 0.0, -0.05), rot = vec3(0.0, 0.0, -40.0) },
-        usetime = 7500,
-    },
 },
 
 ['milk'] = { -- melk, melk, melk
@@ -573,13 +566,6 @@ return {
     stack = true,
     close = true,
     description = "Hei, det er brus i kokainen min",
-    client = {
-        status = { thirst = 210000 },
-        anim = { dict = 'mp_player_intdrink', clip = 'loop_bottle' },
-        prop = { model = 'prop_ecola_can', 
-        pos = vec3(0.0, 0.0, 0.0), rot = vec3(0.0, 0.0, 130.0) },
-        usetime = 5000,
-    },
 },
 
 ['sprunk'] = { -- Karbonisert sirup er godt for sjelen
@@ -588,13 +574,6 @@ return {
     stack = true,
     close = true,
     description = "Det smaker som om vann slo deg i halsen",
-    client = {
-        status = { thirst = 210000 },
-        anim = { dict = 'mp_player_intdrink', clip = 'loop_bottle' },
-        prop = { model = 'ng_proc_sodacan_01b', 
-        pos = vec3(0.005, -0.001, 0.08), rot = vec3(0.0, 0.0, 160.0) },
-        usetime = 5000,
-    },
 },
 
 ['orangotang'] = { -- Karbonisert sirup er godt for sjelen
@@ -618,13 +597,6 @@ return {
     stack = true,
     close = true,
     description = "Å drikke for mye av dette vil nok ikke drepe deg. Tror jeg.",
-    client = {
-        status = { thirst = 210000 },
-        anim = { dict = 'mp_player_intdrink', clip = 'loop_bottle' },
-        prop = { model = 'sf_prop_sf_can_01a', 
-        pos = vec3(0.025, 0.010, 0.05), rot = vec3(5.0, 5.0, -180.5) },
-        usetime = 5000,
-    },
 },
 
 ----------------------------------------------------------------------------------------------------
@@ -2994,15 +2966,9 @@ return {
     client = { image = "pisswaser3.png", event = "shift_vanillaunicorn:client:Consume", }
 },
 
--- Brus
-['sprunk'] = { label = "Sprunk", weight = 100, stack = true, close = true, description = "Kullsyreholdig grønn brus",
-    client = { image = "sprunk.png", event = "shift_vanillaunicorn:client:Consume", }
-},
+-- Brus (ecola/sprunk handled by weave – no duplicate definitions)
 ['sprunklight'] = { label = "Sprunk Light", weight = 100, stack = true, close = true, description = "Lettversjon av Sprunk",
     client = { image = "sprunklight.png", event = "shift_vanillaunicorn:client:Consume", }
-},
-['ecola'] = { label = "eCola", weight = 100, stack = true, close = true, description = "Kullsyreholdig cola",
-    client = { image = "ecola.png", event = "shift_vanillaunicorn:client:Consume", }
 },
 ['ecolalight'] = { label = "eCola Light", weight = 100, stack = true, close = true, description = "Lett cola",
     client = { image = "ecolalight.png", event = "shift_vanillaunicorn:client:Consume", }
@@ -5152,6 +5118,165 @@ goldpan = { label = "Gullvaskepanne", weight = 10, stack = true, close = false, 
     stack = true,
     close = true,
     description = 'gunpowder'
+},
+['order_receipt'] = {
+    label = 'Kvittering',
+    weight = 0,
+    stack = false,
+    close = true,
+    description = 'En kvittering fra et lokalt foretak.',
+    client = {
+        export = 'shift_payment.openReceiptNUI',
+    },
+},
+
+-- =========================================================
+-- UTILITY_KITCHEN – KEBAB (mangler i ox_inventory)
+-- =========================================================
+['doner_kebab_pita'] = {
+    label = 'Pita Kebab',
+    weight = 400,
+    stack = false,
+    close = true,
+    description = 'Hjemmelaget doner kebab i pita.',
+},
+['doner_kebab_wrap'] = {
+    label = 'Wrap Kebab',
+    weight = 350,
+    stack = false,
+    close = true,
+    description = 'Doner kebab rullet i wrap.',
+},
+['falafels'] = {
+    label = 'Falafel',
+    weight = 300,
+    stack = false,
+    close = true,
+    description = 'Sprø falafelkuler av kikeerter.',
+},
+
+-- =========================================================
+-- BURGERSHOT – Eksklusive drikker og dessert
+-- =========================================================
+['bs_milkshake'] = {
+    label = 'BS Milkshake',
+    weight = 400,
+    stack = false,
+    close = true,
+    description = 'Burgershots signaturmilkshake.',
+},
+['bs_fruit_punch'] = {
+    label = 'BS Fruit Punch',
+    weight = 300,
+    stack = false,
+    close = true,
+    description = 'Søt fruktpunch kun hos Burgershot.',
+},
+['bs_bubbletea'] = {
+    label = 'BS Bubble Tea',
+    weight = 350,
+    stack = false,
+    close = true,
+    description = 'Burgershots bubble tea med tapioka.',
+},
+['bs_tropical'] = {
+    label = 'BS Tropical Punch',
+    weight = 300,
+    stack = false,
+    close = true,
+    description = 'Tropikal punch med mango og ananas.',
+},
+['bs_cakepop'] = {
+    label = 'Cake Pop',
+    weight = 100,
+    stack = false,
+    close = true,
+    description = 'En søt liten kake på pinne.',
+},
+
+-- =========================================================
+-- PIZZATHIS – Eksklusive drikker og dessert
+-- =========================================================
+['pt_limonata'] = {
+    label = 'Limonata',
+    weight = 300,
+    stack = false,
+    close = true,
+    description = 'Ekte italiensk sitronbrus.',
+},
+['pt_aranciata'] = {
+    label = 'Aranciata',
+    weight = 300,
+    stack = false,
+    close = true,
+    description = 'Ekte italiensk appelsinbrus.',
+},
+['pt_succo_uva'] = {
+    label = "Succo d'Uva",
+    weight = 300,
+    stack = false,
+    close = true,
+    description = 'Fersk druemost fra Italia.',
+},
+['pt_acqua'] = {
+    label = 'Acqua Frizzante',
+    weight = 300,
+    stack = false,
+    close = true,
+    description = 'Kullsyreholdig mineralvann.',
+},
+['pt_tiramisu'] = {
+    label = 'Tiramisu',
+    weight = 200,
+    stack = false,
+    close = true,
+    description = 'Klassisk italiensk mascarpone-dessert.',
+},
+['pt_mochi'] = {
+    label = 'Mochi',
+    weight = 100,
+    stack = false,
+    close = true,
+    description = 'Japansk rispudding fylt med is.',
+},
+
+-- =========================================================
+-- AMIR KEBAB – Eksklusive drikker og dessert
+-- =========================================================
+['ak_ayran'] = {
+    label = 'Ayran',
+    weight = 300,
+    stack = false,
+    close = true,
+    description = 'Tyrkisk kjølt yogurtdrikke.',
+},
+['ak_cay'] = {
+    label = 'Türk Çayı',
+    weight = 200,
+    stack = false,
+    close = true,
+    description = 'Sterk tyrkisk te servert i glass.',
+},
+['ak_pomegranate'] = {
+    label = 'Nar Suyu',
+    weight = 300,
+    stack = false,
+    close = true,
+    description = 'Fersk granateeplejuice.',
+},
+['ak_peach_nectar'] = {
+    label = 'Şeftali Nektarı',
+    weight = 300,
+    stack = false,
+    close = true,
+    description = 'Søt tyrkisk ferskenektar.',
+},
+['ak_baklava'] = {
+    label = 'Baklava',
+    weight = 150,
+    stack = false,
+    close = true,
+    description = 'Tyrkisk baklava med valnøtter og honning.',
 },
 
 }

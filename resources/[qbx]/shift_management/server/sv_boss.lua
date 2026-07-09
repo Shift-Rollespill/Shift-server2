@@ -58,14 +58,17 @@ QBCore.Functions.CreateCallback('qb-bossmenu:server:GetEmployees', function(sour
 	local src = source
 	local Player = QBCore.Functions.GetPlayer(src)
 
-	if not Player.PlayerData.job.isboss then
+	if not Player or not Player.PlayerData.job.isboss then
 		ExploitBan(src, 'GetEmployees Exploiting')
 		return
 	end
 
+	-- Bossen kan kun hente ansatte i egen jobb; hindrer også SQL-injeksjon via jobname
+	jobname = Player.PlayerData.job.name
+
 	local employees = {}
 
-	local players = MySQL.query.await("SELECT * FROM `players` WHERE `job` LIKE '%" .. jobname .. "%'", {})
+	local players = MySQL.query.await("SELECT citizenid FROM `players` WHERE `job` LIKE ?", { '%' .. jobname .. '%' })
 
 	if players[1] ~= nil then
 		for _, value in pairs(players) do
@@ -89,17 +92,14 @@ QBCore.Functions.CreateCallback('qb-bossmenu:server:GetEmployees', function(sour
 end)
 
 RegisterNetEvent('qb-bossmenu:server:RegisterStash', function(stashId)
+    local src = source
     if not stashId then return end
 
-    -- Define the stash properties
-    local stashSlots = 50  -- Number of slots
-    local stashWeight = 200000  -- Maximum weight
+    -- Kun boss kan registrere bedriftslager, og kun for egen jobb
+    local Player = QBCore.Functions.GetPlayer(src)
+    if not Player or not Player.PlayerData.job.isboss then return end
 
-    -- Debugging output
-    print("^2[INFO] Registering stash: " .. stashId .. " with " .. stashSlots .. " slots and " .. stashWeight .. " weight.^0")
-
-    -- Register the stash in ox_inventory
-    exports.ox_inventory:RegisterStash(stashId, "Lager", stashSlots, stashWeight)
+    exports.ox_inventory:RegisterStash(stashId, "Lager", 50, 200000)
 end)
 
 -- Grade Change
@@ -108,10 +108,12 @@ RegisterNetEvent('qb-bossmenu:server:GradeUpdate', function(data)
 	local Player = QBCore.Functions.GetPlayer(src)
 	local Employee = QBCore.Functions.GetPlayerByCitizenId(data.cid) or QBCore.Functions.GetOfflinePlayerByCitizenId(data.cid)
 
-	if not Player.PlayerData.job.isboss then
+	if not Player or not Player.PlayerData.job.isboss then
 		ExploitBan(src, 'GradeUpdate Exploiting')
 		return
 	end
+	data.grade = tonumber(data.grade)
+	if not data.grade then return end
 	if data.grade > Player.PlayerData.job.grade.level then
 		TriggerClientEvent('QBCore:Notify', src, 'You cannot promote to this rank!', 'error')
 		return
@@ -138,7 +140,7 @@ RegisterNetEvent('qb-bossmenu:server:FireEmployee', function(target)
     local Player = QBCore.Functions.GetPlayer(src)
     local Employee = QBCore.Functions.GetPlayerByCitizenId(target) or QBCore.Functions.GetOfflinePlayerByCitizenId(target)
 
-    if not Player.PlayerData.job.isboss then
+    if not Player or not Player.PlayerData.job.isboss then
         ExploitBan(src, 'FireEmployee Exploiting')
         return
     end
@@ -187,7 +189,7 @@ RegisterNetEvent('qb-bossmenu:server:HireEmployee', function(recruit)
 	local Player = QBCore.Functions.GetPlayer(src)
 	local Target = QBCore.Functions.GetPlayer(recruit)
 
-	if not Player.PlayerData.job.isboss then
+	if not Player or not Player.PlayerData.job.isboss then
 		ExploitBan(src, 'HireEmployee Exploiting')
 		return
 	end

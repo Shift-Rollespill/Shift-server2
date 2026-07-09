@@ -1,26 +1,63 @@
-local QBCore = exports['qb-core']:GetCoreObject()
 local cachedNearbyPlayers = {}
 local currentJob = nil
 
--- Cache nearby players (5m radius, oppdateres hvert 5. sek)
+local function getFallbackPlayerName(serverId)
+    for _, playerId in ipairs(GetActivePlayers()) do
+        if GetPlayerServerId(playerId) == serverId then
+            return GetPlayerName(playerId) or ('Spiller #' .. serverId)
+        end
+    end
+    return 'Spiller #' .. serverId
+end
+
+local function getCharacterPlayers(serverIds)
+    local ok, players = pcall(function()
+        return lib.callback.await('shift_payment:getCharacterNames', false, serverIds)
+    end)
+
+    if ok and type(players) == 'table' then
+        return players
+    end
+
+    local fallback = {}
+    for _, serverId in ipairs(serverIds) do
+        fallback[#fallback + 1] = {
+            id = serverId,
+            name = getFallbackPlayerName(serverId),
+        }
+    end
+    return fallback
+end
+
+local function getInvoiceRecipients()
+    local serverIds = { GetPlayerServerId(PlayerId()) }
+
+    for _, playerId in ipairs(GetActivePlayers()) do
+        if playerId ~= PlayerId() then
+            serverIds[#serverIds + 1] = GetPlayerServerId(playerId)
+        end
+    end
+
+    local players = getCharacterPlayers(serverIds)
+    local selfId = serverIds[1]
+    for _, player in ipairs(players) do
+        player.self = player.id == selfId
+    end
+
+    return players
+end
+
+-- Cache alle spillere på serveren (oppdateres hvert 5. sek)
 CreateThread(function()
     while true do
-        local myCoords = GetEntityCoords(cache.ped)
+        local recipients = getInvoiceRecipients()
         cachedNearbyPlayers = {}
-        for _, i in ipairs(GetActivePlayers()) do
-            if i ~= PlayerId() then
-                local ped = GetPlayerPed(i)
-                if DoesEntityExist(ped) then
-                    local dist = #(GetEntityCoords(ped) - myCoords)
-                    if dist <= 5.0 then
-                        cachedNearbyPlayers[#cachedNearbyPlayers + 1] = {
-                            id   = GetPlayerServerId(i),
-                            dist = dist,
-                        }
-                    end
-                end
+        for _, player in ipairs(recipients) do
+            if not player.self then
+                cachedNearbyPlayers[#cachedNearbyPlayers + 1] = player
             end
         end
+
         if currentJob then
             SendNUIMessage({ action = 'updatePlayers', players = cachedNearbyPlayers })
         end
@@ -33,7 +70,7 @@ local function openPOS(job)
     currentJob = job
     lib.callback('shift_payment:getBusinessData', false, function(data)
         if not data then currentJob = nil return end
-        data.nearbyPlayers = cachedNearbyPlayers
+        data.nearbyPlayers = getInvoiceRecipients()
         SetNuiFocus(true, true)
         SendNUIMessage(data)
     end, job)
@@ -72,39 +109,40 @@ CreateThread(function()
     end
 end)
 
--- Public menu (ox_lib, kun lesing)
+-- Public menu (NUI overlay) — uses live DB products matching POS
 function showPublicMenu(job)
     local business = Config.Businesses[job]
-    local cats = {}
-    for _, m in ipairs(business.menus) do
-        local cat = m.category or 'Ukategorisert'
-        cats[cat] = cats[cat] or {}
-        local info = exports.ox_inventory:Items(m.item)
-        local label = (info and info.label) or m.item
-        cats[cat][#cats[cat] + 1] = {
-            title       = label,
-            description = ('kr%s — %s'):format(m.price, m.description or ''),
-            image       = 'nui://ox_inventory/web/images/' .. m.item .. '.png',
-        }
-    end
-    local catOptions = {}
-    for cat, catItems in pairs(cats) do
-        catItems[#catItems + 1] = {
-            title    = 'Tilbake',
-            icon     = 'fas fa-arrow-left',
-            onSelect = function() showPublicMenu(job) end,
-        }
-        catOptions[#catOptions + 1] = {
-            title    = cat,
-            icon     = 'fas fa-utensils',
-            onSelect = function()
-                lib.registerContext({ id = 'pub_' .. job .. cat, title = cat, options = catItems })
-                lib.showContext('pub_' .. job .. cat)
-            end,
-        }
-    end
-    lib.registerContext({ id = 'pub_' .. job, title = 'Meny — ' .. business.label, options = catOptions })
-    lib.showContext('pub_' .. job)
+    if not business then return end
+
+    lib.callback('shift_payment:getProducts', false, function(products)
+        local cats = {}
+        local catOrder = {}
+        for _, p in ipairs(products or {}) do
+            if p.status ~= 'unavailable' then
+                local cat = p.category or 'Ukategorisert'
+                if not cats[cat] then
+                    cats[cat] = {}
+                    catOrder[#catOrder + 1] = cat
+                end
+                cats[cat][#cats[cat] + 1] = {
+                    label       = p.label or p.item,
+                    price       = p.price,
+                    item        = p.item,
+                    ingredients = p.ingredients,
+                }
+            end
+        end
+        local pages = {}
+        for _, cat in ipairs(catOrder) do
+            pages[#pages + 1] = { category = cat, items = cats[cat] }
+        end
+        SetNuiFocus(true, true)
+        SendNUIMessage({
+            action   = 'openPublicMenu',
+            business = business.label,
+            pages    = pages,
+        })
+    end, job)
 end
 
 -- ==================== NUI CALLBACKS ====================
@@ -122,11 +160,14 @@ RegisterNUICallback('chargeCustomer', function(data, cb)
     local job = currentJob
     currentJob = nil
     TriggerServerEvent('shift_betaling:server:sendInvoice', data.recipientId, job, {
-        items     = data.items,
-        orderName = data.orderName,
-        orderType = data.orderType,
-        tableNum  = data.tableNum,
-        total     = data.total,
+        items      = data.items,
+        orderName  = data.orderName,
+        orderType  = data.orderType,
+        tableNum   = data.tableNum,
+        total      = data.total,
+        discount   = data.discount or 0,
+        method     = data.method or 'cash',
+        couponCode = data.couponCode or '',
     })
 end)
 
@@ -150,6 +191,13 @@ RegisterNUICallback('cancelOrder', function(data, cb)
     TriggerServerEvent('shift_betaling:server:cancelOrder', data.orderId)
 end)
 
+RegisterNUICallback('getCancelledOrders', function(data, cb)
+    cb({})
+    lib.callback('shift_payment:getCancelledOrders', false, function(orders)
+        SendNUIMessage({ action = 'cancelledOrdersData', orders = orders or {} })
+    end, currentJob)
+end)
+
 -- Betal fra kvittering (kunde)
 RegisterNUICallback('payReceipt', function(data, cb)
     cb({})
@@ -161,6 +209,17 @@ end)
 RegisterNUICallback('closeReceipt', function(_, cb)
     cb({})
     SetNuiFocus(false, false)
+end)
+
+-- Lukk offentlig meny
+RegisterNUICallback('closePublicMenu', function(_, cb)
+    cb({})
+    SetNuiFocus(false, false)
+end)
+
+-- lb-phone notifikasjon sendt fra server
+RegisterNetEvent('shift_payment:phoneNotify', function(data)
+    exports['lb-phone']:SendNotification(data)
 end)
 
 -- Hent produkter (produktfane)
@@ -175,12 +234,13 @@ end)
 RegisterNUICallback('addProduct', function(data, cb)
     cb({})
     TriggerServerEvent('shift_betaling:server:addProduct', {
-        job      = currentJob,
-        item     = data.item,
-        label    = data.label,
-        category = data.category,
-        price    = data.price,
-        status   = data.status,
+        job         = currentJob,
+        item        = data.item,
+        label       = data.label,
+        category    = data.category,
+        price       = data.price,
+        status      = data.status,
+        ingredients = data.ingredients,
     })
 end)
 
@@ -188,11 +248,12 @@ end)
 RegisterNUICallback('updateProduct', function(data, cb)
     cb({})
     TriggerServerEvent('shift_betaling:server:updateProduct', {
-        id       = data.id,
-        label    = data.label,
-        category = data.category,
-        price    = data.price,
-        status   = data.status,
+        id          = data.id,
+        label       = data.label,
+        category    = data.category,
+        price       = data.price,
+        status      = data.status,
+        ingredients = data.ingredients,
     })
 end)
 
@@ -200,6 +261,24 @@ end)
 RegisterNUICallback('deleteProduct', function(data, cb)
     cb({})
     TriggerServerEvent('shift_betaling:server:deleteProduct', { id = data.id })
+end)
+
+-- Kuponger
+RegisterNUICallback('addCoupon', function(data, cb)
+    cb({})
+    TriggerServerEvent('shift_betaling:server:addCoupon', {
+        job      = currentJob,
+        code     = data.code,
+        type     = data.type,
+        value    = data.value,
+        maxUses  = data.maxUses,
+        expires  = data.expires,
+    })
+end)
+
+RegisterNUICallback('deleteCoupon', function(data, cb)
+    cb({})
+    TriggerServerEvent('shift_betaling:server:deleteCoupon', { job = currentJob, code = data.code })
 end)
 
 -- Lagre innstillinger
@@ -214,9 +293,44 @@ RegisterNUICallback('saveSettings', function(data, cb)
     })
 end)
 
--- Server sender kvittering til kunden via item-bruk
-RegisterNetEvent('shift_payment:client:openReceipt', function(metadata)
-    if not metadata then return end
-    SetNuiFocus(true, true)
-    SendNUIMessage({ action = 'openReceipt', receipt = metadata })
+-- ox_inventory kaller denne eksporten direkte når spilleren bruker order_receipt
+-- data inneholder itemdefinisjonen; metadata hentes fra selve inventory-sloten
+exports('openReceiptNUI', function(data)
+    -- Hindre at kvitteringen konsumeres ved åpning (den slettes kun ved betaling)
+    if type(data.export) == 'function' then
+        data.export(false)
+    end
+
+    local slot = data and data.slot
+    if not slot then return end
+
+    -- Kjør i coroutine så MySQL.query.await fungerer
+    CreateThread(function()
+        -- Søk opp order_receipt i inventory og hent metadata fra riktig slot
+        local items = exports.ox_inventory:Search('slots', 'order_receipt')
+        local metadata = nil
+
+        if items then
+            for _, item in pairs(items) do
+                if item.slot == slot then
+                    metadata = item.metadata
+                    break
+                end
+            end
+        end
+
+        if not metadata or not next(metadata) then return end
+
+        -- Sync live order status (cancelled / paid) from server
+        if metadata.orderId then
+            local status = lib.callback.await('shift_payment:getOrderStatus', false, metadata.orderId)
+            if status then
+                metadata.cancelled = status.status == 'cancelled'
+                metadata.isPaid    = status.payment_status == 'paid'
+            end
+        end
+
+        SetNuiFocus(true, true)
+        SendNUIMessage({ action = 'openReceipt', receipt = metadata })
+    end)
 end)

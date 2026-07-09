@@ -146,6 +146,7 @@ end
 
 RegisterNetEvent("ND_Police:syncAgressiveCuff", function(target, angle, cuffType, slot, heading, itemName)
     local src = source
+    target = tonumber(target)
     itemName = itemName or cuffType
     if not cuffCheck(src, target, cuffType, itemName) then return end
 
@@ -191,6 +192,7 @@ end)
 
 RegisterNetEvent("ND_Police:syncNormalCuff", function(target, angle, cuffType, slot, itemName)
     local src = source
+    target = tonumber(target)
     itemName = itemName or cuffType
     if not cuffCheck(src, target, cuffType, itemName) then return end
 
@@ -231,6 +233,7 @@ end)
 
 RegisterNetEvent("ND_Police:uncuffPed", function(target, cuffType)
     local src = source
+    target = tonumber(target)
     if not uncuffCheck(src, target, cuffType) then return end
 
     local playerCuffType = Player(target).state.cuffType or "cuffs"

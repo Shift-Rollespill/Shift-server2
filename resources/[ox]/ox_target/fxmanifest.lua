@@ -1,5 +1,3 @@
-shared_script '@WaveShield/resource/include.lua'
-
 -- FX Information
 fx_version 'cerulean'
 use_experimental_fxv2_oal 'yes'

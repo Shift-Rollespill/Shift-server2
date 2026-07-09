@@ -1,7 +1,19 @@
 local config = require 'config.server'
+local clientConfig = require 'config.client'
+local lastDelivery = {}
 
 RegisterNetEvent('qbx_recycle:server:getItem', function()
     local src = source
+
+    -- Spilleren må stå ved leveringspunktet
+    local coords = GetEntityCoords(GetPlayerPed(src))
+    local drop = clientConfig.dropLocation
+    if #(coords - vec3(drop.x, drop.y, drop.z)) > 10.0 then return end
+
+    -- Leveringer tar minst ~9 sek (plukk + lever); blokker spam
+    local nowTime = os.time()
+    if lastDelivery[src] and nowTime - lastDelivery[src] < 5 then return end
+    lastDelivery[src] = nowTime
 
     for _ = 1, math.random(1, config.maxItemsReceived), 1 do
         local randItem = config.itemTable[math.random(1, #config.itemTable)]
@@ -33,4 +45,8 @@ RegisterNetEvent('qbx_recycle:server:getItem', function()
             exports.qbx_core:Notify(src, locale('error.overweight_check'), 'error')
         end
     end
+end)
+
+AddEventHandler('playerDropped', function()
+    lastDelivery[source] = nil
 end)

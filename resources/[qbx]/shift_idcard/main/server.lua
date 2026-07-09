@@ -356,7 +356,9 @@ CreateThread(function()
     end
 end)
 
-RegisterNetEvent('um-idcard:server:sendData', function(src, item, metadata, slot)
+-- Lokal event (IKKE nettverk): trigges kun server-side fra denne ressursen.
+-- Registrering som RegisterNetEvent ville latt en klient fjerne items fra vilkårlige spillere.
+AddEventHandler('um-idcard:server:sendData', function(src, item, metadata, slot)
     metadata = metadata or {}
 
     if metadata.expiresAt and metadata.expiresAt <= now() then

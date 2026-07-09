@@ -1,13 +1,16 @@
 lib.versionCheck('Qbox-project/qbx_customs')
 local sharedConfig = require 'config.shared'
 
----@return number
+---@return number?
 local function getModPrice(mod, level)
+    local entry = sharedConfig.prices[mod]
+    if entry == nil then return nil end
     if mod == 'cosmetic' or mod == 'colors' or mod == 18 then
-        return sharedConfig.prices[mod] --[[@as number]]
-    else
-        return sharedConfig.prices[mod][level]
+        return type(entry) == 'number' and entry or nil
     end
+    if type(entry) ~= 'table' then return nil end
+    local price = entry[level]
+    return type(price) == 'number' and price or nil
 end
 
 ---@param source number
@@ -15,6 +18,7 @@ end
 ---@return boolean
 local function removeMoney(source, amount)
     local player = exports.qbx_core:GetPlayer(source)
+    if not player or type(amount) ~= 'number' or amount < 0 then return false end
     local cashBalance = player.Functions.GetMoney('cash')
     local bankBalance = player.Functions.GetMoney('bank')
 
@@ -45,7 +49,9 @@ lib.callback.register('qbx_customs:server:pay', function(source, mod, level)
         end
     end
 
-    return removeMoney(source, getModPrice(mod, level))
+    local price = getModPrice(mod, level)
+    if not price then return false end
+    return removeMoney(source, price)
 end)
 
 -- Won't charge money for repairs if the player's job is in the list
@@ -63,7 +69,7 @@ lib.callback.register('qbx_customs:server:repair', function(source, bodyHealth)
         end
     end
 
-    local price = math.ceil(1000 - bodyHealth)
+    local price = math.ceil(math.max(0, math.min(1000, 1000 - (tonumber(bodyHealth) or 0))))
     return removeMoney(source, price)
 end)
 

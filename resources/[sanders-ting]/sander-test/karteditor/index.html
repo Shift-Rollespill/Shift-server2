@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<title>Kart-editor</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app" class="hidden">
+    <div id="toolbar">
+        <span id="title">KART-EDITOR</span>
+        <button id="tool-select" class="tool active" title="Klikk på en sone/vei for å endre eller slette">Velg</button>
+        <button id="tool-zone" class="tool" title="Klikk hjørner rundt området, Enter/dobbeltklikk for å fullføre">Tegn sone</button>
+        <button id="tool-road" class="tool" title="Klikk langs veien, Enter/dobbeltklikk for å fullføre">Tegn vei</button>
+        <button id="tool-calib" class="tool" title="Kalibrer kartbildet mot spillverdenen">Kalibrer</button>
+        <button id="btn-gta" class="toggle" title="Vis/skjul GTA sine interne sonegrenser (rosa linjer) – nyttig for å unngå at to soner deler samme felt">GTA-soner</button>
+        <span id="draft-info" class="hidden"></span>
+        <button id="btn-finish" class="hidden">Fullfør (Enter)</button>
+        <button id="btn-undo" class="hidden">Angre punkt</button>
+        <button id="btn-cancel-draft" class="hidden">Avbryt</button>
+        <span class="spacer"></span>
+        <button id="btn-close">Lukk (Esc)</button>
+    </div>
+
+    <div id="main">
+        <canvas id="canvas"></canvas>
+
+        <div id="sidebar">
+            <h3>Soner</h3>
+            <div id="list-zones" class="list"></div>
+            <h3>Veier</h3>
+            <div id="list-roads" class="list"></div>
+        </div>
+
+        <div id="statusbar">
+            <span id="calib-status"></span>
+            <span id="coords"></span>
+            <span id="hint">Høyreklikk-dra = flytt · Hjul = zoom</span>
+        </div>
+
+        <div id="calib-panel" class="hidden">
+            <h3>Kalibrering</h3>
+            <p>Kartbildet må kobles til spillverdenen med <b>2 punkter</b>:</p>
+            <ol>
+                <li>Stå på et gjenkjennelig sted i spillet</li>
+                <li>Trykk «Sett punkt», og klikk på samme sted i kartbildet</li>
+                <li>Kjør et godt stykke unna (helst diagonalt), åpne editoren igjen og gjenta for punkt 2</li>
+            </ol>
+            <div class="calib-row">
+                <span id="calib-p1-status">Punkt 1: ikke satt</span>
+                <button id="btn-calib-1">Sett punkt 1 (der du står)</button>
+            </div>
+            <div class="calib-row">
+                <span id="calib-p2-status">Punkt 2: ikke satt</span>
+                <button id="btn-calib-2">Sett punkt 2 (der du står)</button>
+            </div>
+            <p id="calib-click-hint" class="hidden warn">Klikk nå i kartbildet der du står i spillet …</p>
+        </div>
+
+        <div id="dialog" class="hidden">
+            <h3 id="dialog-title">Navn</h3>
+            <input id="dialog-input" type="text" maxlength="40" placeholder="F.eks. Frogner eller Ring 1">
+            <div class="dialog-buttons">
+                <button id="dialog-ok">Lagre</button>
+                <button id="dialog-cancel">Avbryt</button>
+            </div>
+        </div>
+
+        <div id="selpanel" class="hidden">
+            <span id="sel-name"></span>
+            <button id="sel-rename">Endre navn</button>
+            <button id="sel-kart" title="Skal navnet trykkes inn på selve kartet ved neste baking? (Slå AV for navn som allerede står på kartet)">Kartnavn: AV</button>
+            <button id="sel-delete" class="danger">Slett</button>
+            <button id="sel-close">×</button>
+        </div>
+
+        <div id="nocalib-banner" class="hidden">
+            Kartet er ikke kalibrert enda – bruk «Kalibrer» før du tegner,
+            ellers havner ikke soner/veier på riktig sted i spillet.
+        </div>
+    </div>
+</div>
+<script src="app.js"></script>
+</body>
+</html>

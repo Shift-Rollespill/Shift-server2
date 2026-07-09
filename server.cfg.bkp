@@ -9,7 +9,8 @@ set luxu_admin_api_key "b0a8e07a-6838-4054-acce-1272af940a67"
 
 add_ace resource.luxu_admin command allow
 set mumble_allowExternalConnections true
-add_unsafe_child_process_permission luxu_admin # Must be set before any resource starts! Very important
+# Must be set before any resource starts! Very important
+add_unsafe_child_process_permission luxu_admin
 
 setr cl_customCrosshair false
 ## You MAY edit the following:
@@ -17,14 +18,15 @@ sv_licenseKey "cfxk_WOS33bAvfFbwyTYvN8yc_35eN4C"
 sv_hostname "Shift Rollespill"
 sets sv_projectName "Shift Rollespill"
 sets sv_projectDesc "Bli med i dag!"
-sets locale "nb-NO" # replace with your language and location code, like en-US, pt-BR, etc
+# Locale format example: nb-NO, en-US, pt-BR
+sets locale "nb-NO"
 load_server_icon myLogo.png
 set sv_enforceGameBuild 3258
 set resources_useSystemChat false
 set mysql_connection_string "mysql://root:shift20@localhost:3307/Qbox_24F80A?charset=utf8mb4"
 sets banner_detail "http://url.to/image.png"
 sets banner_connecting "http://url.to/image.png"
-sets Developers"Shift - Utvikler"
+sets Developers "Shift - Utvikler"
 sets Discord "https://discord.gg/nGgsDwUYQC"
 sets TikTok "https://www.tiktok.com/@shiftrollespill"
 sets YouTube "https://www.youtube.com/@ShiftRollespill"
@@ -45,22 +47,35 @@ exec voice.cfg
 
 # Qbox config
 setr qb_locale "en"
-setr qbx:enableBridge "true" # When true, enables the qb-core bridge for qbx_core
-set qbx:enableQueue "true" # When true, enables qbx_core's built-in queue system
-set qbx:bucketLockdownMode "inactive" # Sets the lockdown mode as inactive read here: https://docs.fivem.net/natives/?_0xA0F2201F
-set qbx:discordLink "https://discord.gg/nGgsDwUYQC" # Sets the servers discord link
-set qbx:max_jobs_per_player 1 # Sets the number of jobs per player
-set qbx:max_gangs_per_player 1 # Sets the number of gangs per player
-set qbx:setjob_replaces "true" # When true, the SetJob function deletes the previous primary job of the player before setting the new one
-set qbx:setgang_replaces "true" # When true, the SetGang function deletes the previous primary gang of the player before setting the new one
-set qbx:cleanPlayerGroups "true" # When true, on server startup, the database will be checked for any groups/grades players have that are not in config files and removes them from the database if so
-set qbx:allowMethodOverrides "true" # When true, enables the ability of resources to override existing methods in the player object
-set qbx:disableOverrideWarning "false" # When true, disables warnings from resources overriding existing methods in the player object
-setr qbx:enableVehiclePersistence "false" # When true, player vehicles marked for persistence will be respawned when deleted
-set qbx:acknowledge "true" # When true, disables the default service message
+# Enables the qb-core bridge for qbx_core
+setr qbx:enableBridge "true"
+# Enables qbx_core's built-in queue system
+set qbx:enableQueue "true"
+# Sets the lockdown mode as inactive
+set qbx:bucketLockdownMode "inactive"
+# Sets the server Discord link
+set qbx:discordLink "https://discord.gg/nGgsDwUYQC"
+# Sets the number of jobs per player
+set qbx:max_jobs_per_player 1
+# Sets the number of gangs per player
+set qbx:max_gangs_per_player 1
+# Deletes the previous primary job before setting a new one
+set qbx:setjob_replaces "true"
+# Deletes the previous primary gang before setting a new one
+set qbx:setgang_replaces "true"
+# Cleans player groups/grades that no longer exist in config files
+set qbx:cleanPlayerGroups "true"
+# Enables resources to override existing methods in the player object
+set qbx:allowMethodOverrides "true"
+# Shows warnings from resources overriding existing methods in the player object
+set qbx:disableOverrideWarning "false"
+# Respawns player vehicles marked for persistence when deleted
+setr qbx:enableVehiclePersistence "false"
+# Disables the default service message
+set qbx:acknowledge "true"
 
 # Message displayed to players in the chat after loading in
-setr qbx:motd "<p style='padding: 1rem; background-color: rgb(30, 30, 30); border-radius: 1rem; text-align: center;'><span style='color: rgb(40, 200, 40);'>Welcome to Qbox!</span><br>Learn more at <span id='link' style='color: rgb(100, 100, 255);' onclick='window.invokeNative(\"openUrl\", \"https://docs.qbox.re/\")'>docs.qbox.re</span></p><style>span#link:hover { cursor: pointer; }</style>"
+setr qbx:motd "Velkommen til Shift Rollespill"
 
 # illenium-appearance locale config
 setr illenium-appearance:locale "en"
@@ -100,9 +115,9 @@ ensure ox_target
 ensure [ox]
 ensure utility_lib
 ensure wasabi_bridge
-ensure [standalone]
-ensure ps-dispatch
 ensure [qbx]
+ensure [weave]
+ensure [standalone]
 ensure [voice]
 
 # Andre pri
@@ -124,7 +139,9 @@ ensure [biler]
 ensure [rahe]
 ensure [jg]
 ensure [utility]
-ensure [fluffymods]
+# Custom fluffymods weapon pack disabled; removed from ox_inventory/qbx.
+# New asset streams start via ensure [assets] above.
+# ensure [fluffymods]
 ensure [17mov]
 ensure lunar_bridge
 ensure [lunar]
@@ -150,17 +167,23 @@ ensure ox_compat
 ensure luxu_admin
 
 ## Permissions ##
-add_principal identifier.fivem:7115890 group.admin #Sander
-add_principal identifier.discord:1029636462678913044 group.admin #Sander
-add_principal identifier.fivem:9032474 group.admin #Jonas
-add_principal identifier.discord:784510705889181718 group.admin #Jonas
-add_principal identifier.discord:535460229236654081 group.admin #olive
-add_principal identifier.fivem:16559519 group.admin #olive
-add_principal identifier.discord:870946492523880450 group.admin #Finnair
-add_principal identifier.discord:840345226030874644 group.admin #Lien
-add_principal identifier.fivem:8408976 group.admin #Lien
-add_principal identifier.fivem:14751833 group.admin #Andre Sander
-add_principal identifier.discord:688101212750610487 group.admin #Andre Sander
+# Sander
+add_principal identifier.fivem:7115890 group.admin
+add_principal identifier.discord:1029636462678913044 group.admin
+# Jonas
+add_principal identifier.fivem:9032474 group.admin
+add_principal identifier.discord:784510705889181718 group.admin
+# Olive
+add_principal identifier.discord:535460229236654081 group.admin
+add_principal identifier.fivem:16559519 group.admin
+# Finnair
+add_principal identifier.discord:870946492523880450 group.admin
+# Lien
+add_principal identifier.discord:840345226030874644 group.admin
+add_principal identifier.fivem:8408976 group.admin
+# Andre Sander
+add_principal identifier.fivem:14751833 group.admin
+add_principal identifier.discord:688101212750610487 group.admin
 
 add_ace resource.rcore_whiteboard command.add_ace allow
 add_ace resource.rcore_whiteboard command.add_principal allow
@@ -184,8 +207,10 @@ exec misc.cfg
 # ==========================================================
 
 # YSeries Logging Webhooks - Add these to your server.cfg
-set marketsApiKey "d4m2m3hr01qr851rhpegd4m2m3hr01qr851rhpf0" ## Trading
-set yseriesPexelsApiKey "4OoAKJf5mXEvNWXczdeirkPEu9xVu9b39AF6Zh9NqlEtO7hi9qKxC3vy" ##wallpaper
+## Trading
+set marketsApiKey "d4m2m3hr01qr851rhpegd4m2m3hr01qr851rhpf0"
+## Wallpaper
+set yseriesPexelsApiKey "4OoAKJf5mXEvNWXczdeirkPEu9xVu9b39AF6Zh9NqlEtO7hi9qKxC3vy"
 
 set yseriesInstashotsPostsLogs "https://discord.com/api/webhooks/1386461980227010790/Cby2w_13K4WoEzAkvcGkwJ15L0ludjiY27a6LYKuReic_D7oxXm8x-CbKNUN_vbgucCC"
 set yseriesInstashotsMessagesLogs "https://discord.com/api/webhooks/1386462176331563071/l11pLQTjx-x42uixWYmQjQCRvyeI4qQGT54QFFqn46W43TMZJcSLC5Vi0hqrCJdm9m2P"

@@ -29,10 +29,10 @@ Config.Tax = {
         }
     },
 
-    -- Ready for future company-income taxation. Not used by payroll yet.
+    -- Omsetningsskatt brukt av shift_payment ved salg.
     revenue = {
-        enabled = false,
-        defaultRate = 0.0,
+        enabled = true,
+        defaultRate = 10.0,
     },
 
     distribution = {

@@ -5,13 +5,16 @@ QBCore.Functions.CreateCallback('qb-gangmenu:server:GetEmployees', function(sour
 	local src = source
 	local Player = QBCore.Functions.GetPlayer(src)
 
-	if not Player.PlayerData.gang.isboss then
+	if not Player or not Player.PlayerData.gang.isboss then
 		ExploitBan(src, 'GetEmployees Exploiting')
 		return
 	end
 
+	-- Bruk bossens egen gang; hindrer SQL-injeksjon via gangname
+	gangname = Player.PlayerData.gang.name
+
 	local employees = {}
-	local players = MySQL.query.await("SELECT * FROM `players` WHERE `gang` LIKE '%" .. gangname .. "%'", {})
+	local players = MySQL.query.await("SELECT citizenid FROM `players` WHERE `gang` LIKE ?", { '%' .. gangname .. '%' })
 	if players[1] ~= nil then
 		for _, value in pairs(players) do
 			local Target = QBCore.Functions.GetPlayerByCitizenId(value.citizenid) or QBCore.Functions.GetOfflinePlayerByCitizenId(value.citizenid)
@@ -55,8 +58,6 @@ RegisterNetEvent('qb-gangmenu:server:stash', function()
 
             -- Åbn stash for spilleren
             TriggerClientEvent('ox_inventory:openInventory', src, 'stash', stashName)
-
-            print("^2[INFO] Opened gang stash: " .. stashName .. "^0")
             return
         end
     end
@@ -68,10 +69,12 @@ RegisterNetEvent('qb-gangmenu:server:GradeUpdate', function(data)
 	local Player = QBCore.Functions.GetPlayer(src)
 	local Employee = QBCore.Functions.GetPlayerByCitizenId(data.cid) or QBCore.Functions.GetOfflinePlayerByCitizenId(data.cid)
 
-	if not Player.PlayerData.gang.isboss then
+	if not Player or not Player.PlayerData.gang.isboss then
 		ExploitBan(src, 'GradeUpdate Exploiting')
 		return
 	end
+	data.grade = tonumber(data.grade)
+	if not data.grade then return end
 	if data.grade > Player.PlayerData.gang.grade.level then
 		TriggerClientEvent('QBCore:Notify', src, 'You cannot promote to this rank!', 'error')
 		return
@@ -98,7 +101,7 @@ RegisterNetEvent('qb-gangmenu:server:FireMember', function(target)
 	local Player = QBCore.Functions.GetPlayer(src)
 	local Employee = QBCore.Functions.GetPlayerByCitizenId(target) or QBCore.Functions.GetOfflinePlayerByCitizenId(target)
 
-	if not Player.PlayerData.gang.isboss then
+	if not Player or not Player.PlayerData.gang.isboss then
 		ExploitBan(src, 'FireEmployee Exploiting')
 		return
 	end
@@ -132,7 +135,7 @@ RegisterNetEvent('qb-gangmenu:server:HireMember', function(recruit)
 	local Player = QBCore.Functions.GetPlayer(src)
 	local Target = QBCore.Functions.GetPlayer(recruit)
 
-	if not Player.PlayerData.gang.isboss then
+	if not Player or not Player.PlayerData.gang.isboss then
 		ExploitBan(src, 'HireEmployee Exploiting')
 		return
 	end

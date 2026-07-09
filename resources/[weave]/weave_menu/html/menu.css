@@ -1,0 +1,119 @@
+.wmenu-notifications-container {
+	position: absolute;
+	width: 22vh;
+	background-color: black;
+	height: 22vh;
+}
+
+.wmenu-notifications {
+
+}
+
+.wmenu-container {
+	position: absolute;
+	top: 40vh;
+	left: 100vh;
+	/*margin-left: 100vh;/*1000px;*/
+	/*margin-top: 40vh;/*400px;*/
+	width: 22vh;/*150px;*/
+	overflow: hidden;
+  	font-family: "Montserrat", sans-serif;
+  	font-optical-sizing: auto;
+  	font-weight: 300;
+  	font-style: normal;
+  	-moz-user-select: none;
+  	-khtml-user-select: none;
+  	-webkit-user-select: none;
+  	user-select: none;
+}
+
+.wtitle-container {
+	display: flex;
+}
+
+.wtitle {
+  	display: inline-flex;
+  	padding-left: 1vh;
+  	justify-content: flex-start;/*center;*/
+  	align-items: center;
+  	flex-grow: 1;
+	height: 3.5vh;/*2.8vh;/*30px;*/
+	background-color: rgba(0, 0, 0, 0.6);
+	color: #fff;
+	/*margin: 0.28vh;/*3px;*/
+	margin-bottom: 0.28vh;
+	border-radius: 0.463vh 0.463vh 0.463vh 0.463vh;/*5px 5px 5px 5px;*/
+	text-align: center;
+
+}
+
+.wclose {
+  display: inline-flex;
+  justify-content: center;/*center;*/
+  align-items: center;
+	height: 3.5vh;/*2.8vh;/*30px;*/
+	width: 3.5vh;
+	background-color: rgba(0, 0, 0, 0.6);
+	color: #fff;
+	margin-left: 0.28vh;/*3px;*/
+	margin-right: 0.28vh;/*3px;*/
+	margin-bottom: 0.28vh;
+	border-radius: 0.463vh 0.463vh 0.463vh 0.463vh;/*5px 5px 5px 5px;*/
+	text-align: center;	
+}
+
+.wclose:hover {
+	background-color: rgba(255, 0, 0, 0.6);
+}
+
+.wicon {
+	pointer-events: none;
+}
+
+.witems {
+	max-height: 37vh;
+  	overflow-x: none;
+  	overflow-y: auto;
+
+}
+
+/* width */
+::-webkit-scrollbar {
+  width: 0.926vh;/* 1.206vh;/*10px;*/
+  width: 1.486vh;
+
+}
+
+/* Track */
+::-webkit-scrollbar-track {
+  /*box-shadow: inset 0 0 5px grey;*/
+  border-radius: 0.926vh;/*10px;*/
+}
+
+/* Handle */
+::-webkit-scrollbar-thumb {
+	border: 0.28vh solid transparent;
+  	background: rgba(0, 0, 0, 0.6);  /*#171717e6;*/
+  	background-clip: padding-box;
+  	border-radius: 0.926vh;/*10px;*/
+}
+
+.wmenu-item {
+  	display: flex;
+  	justify-content: flex-start;
+  	align-items: center;
+	height: 3.5vh;/*2.8vh;/*30px;*/
+	background-color: rgba(0, 0, 0, 0.6);
+	color: #fff;
+	padding-left: 1vh;
+	margin-right: 0.28vh;/*3px;*/
+	margin-bottom: 0.28vh;/*3px;*/
+	border-radius: 0.463vh 0.463vh 0.463vh 0.463vh;/*5px 5px 5px 5px;*/
+	text-align: center;
+
+}
+
+.wmenu-item:hover {
+	background-color: #fff;
+	color: #000;
+}

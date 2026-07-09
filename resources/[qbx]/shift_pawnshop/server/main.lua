@@ -63,6 +63,13 @@ end
 RegisterNetEvent('qb-pawnshop:server:sellPawnItems', function(itemName, itemAmount)
     local src = source
     local Player = exports.qbx_core:GetPlayer(src)
+    if not Player then return end
+
+    itemAmount = math.floor(tonumber(itemAmount) or 0)
+    if itemAmount < 1 or itemAmount > 1000 then
+        exploitBan(src, 'sellPawnItems Exploiting')
+        return
+    end
 
     if not isPlayerAtPawnShop(src) then
         exploitBan(src, 'sellPawnItems Exploiting')
@@ -92,10 +99,16 @@ end)
 RegisterNetEvent('qb-pawnshop:server:meltItemRemove', function(itemName, itemAmount)
     local src = source
     local Player = exports.qbx_core:GetPlayer(src)
+    if not Player then return end
 
     if playersMelting[src] then
         return
     end
+
+    itemAmount = math.floor(tonumber(itemAmount) or 0)
+    if itemAmount < 1 or itemAmount > 1000 then return end
+
+    if not isPlayerAtPawnShop(src) then return end
 
     local meltingItem = getMeltingItemFromName(itemName)
     if not meltingItem then
@@ -119,20 +132,20 @@ end)
 RegisterNetEvent('qb-pawnshop:server:pickupMelted', function()
     local src = source
     local Player = exports.qbx_core:GetPlayer(src)
+    if not Player then return end
 
     if not isPlayerAtPawnShop(src) then
         exploitBan(src, 'pickupMelted Exploiting')
         return
     end
 
-    local meltingItem = getMeltingItemFromName(playersMelting[src].itemName)
-    if not meltingItem then
+    if not playersMelting[src] or playersMelting[src].endTime > os.time() then
         exploitBan(src, 'pickupMelted Exploiting')
         return
     end
 
-
-    if not playersMelting[src] or playersMelting[src].endTime > os.time() then
+    local meltingItem = getMeltingItemFromName(playersMelting[src].itemName)
+    if not meltingItem then
         exploitBan(src, 'pickupMelted Exploiting')
         return
     end
@@ -154,4 +167,9 @@ RegisterNetEvent('qb-pawnshop:server:pickupMelted', function()
     end
     TriggerClientEvent('qb-pawnshop:client:resetPickup', src)
     TriggerClientEvent('qb-pawnshop:client:openMenu', src)
+end)
+
+-- Rydd opp smelte-state ved disconnect så ny spiller med samme server-ID ikke arver den
+AddEventHandler('playerDropped', function()
+    playersMelting[source] = nil
 end)

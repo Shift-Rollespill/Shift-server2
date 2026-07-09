@@ -59,8 +59,8 @@ local function InitiateRegisterRobbery()
     TaskPlayAnim(cache.ped, dict, anim, 8.0, 8.0, -1, 51, 1.0, false, false, false)
     local skillcheck = Minigame(shared.registers.minigame)
     ClearPedTasks(cache.ped)
-    TriggerServerEvent('lation_247robbery:ConsumeLockpickUse')
     if not skillcheck then
+        TriggerServerEvent('lation_247robbery:DoesLockpickBreak')
         activeRegister = false
         return
     end

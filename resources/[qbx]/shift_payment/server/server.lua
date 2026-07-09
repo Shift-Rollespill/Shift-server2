@@ -1,24 +1,33 @@
-local QBCore = exports['qb-core']:GetCoreObject()
-
 -- NOTE: legg til 'order_receipt' item i ox_inventory/data/items.lua:
 -- ['order_receipt'] = { label = 'Kvittering', weight = 0, stack = false, close = true, description = 'En kvittering fra et lokalt foretak.' }
 
 -- Opprett tabeller
 MySQL.query([[
     CREATE TABLE IF NOT EXISTS shift_payment_orders (
-        id            VARCHAR(30)  PRIMARY KEY,
-        job           VARCHAR(50)  NOT NULL,
-        customer_name VARCHAR(100),
-        order_type    VARCHAR(50),
-        table_num     VARCHAR(10),
-        items         LONGTEXT,
-        status        VARCHAR(20)  NOT NULL DEFAULT 'on_progress',
-        payment_status VARCHAR(10) NOT NULL DEFAULT 'unpaid',
-        total         INT          NOT NULL DEFAULT 0,
+        id             VARCHAR(30)  PRIMARY KEY,
+        job            VARCHAR(50)  NOT NULL,
+        customer_name  VARCHAR(100),
+        order_type     VARCHAR(50),
+        table_num      VARCHAR(10),
+        items          LONGTEXT,
+        status         VARCHAR(20)  NOT NULL DEFAULT 'on_progress',
+        payment_status VARCHAR(10)  NOT NULL DEFAULT 'unpaid',
+        subtotal       INT          NOT NULL DEFAULT 0,
+        tax            INT          NOT NULL DEFAULT 0,
+        total          INT          NOT NULL DEFAULT 0,
         employee_source INT,
-        created_at    TIMESTAMP    DEFAULT CURRENT_TIMESTAMP
+        created_at     TIMESTAMP    DEFAULT CURRENT_TIMESTAMP
     )
 ]])
+
+-- Migrasjon: legg til kolonner sekvensielt hvis de mangler
+CreateThread(function()
+    MySQL.query.await([[ALTER TABLE shift_payment_orders ADD COLUMN IF NOT EXISTS subtotal INT NOT NULL DEFAULT 0]])
+    MySQL.query.await([[ALTER TABLE shift_payment_orders ADD COLUMN IF NOT EXISTS tax INT NOT NULL DEFAULT 0]])
+    MySQL.query.await([[UPDATE shift_payment_orders SET subtotal = total WHERE subtotal = 0 AND total > 0]])
+    MySQL.query.await([[ALTER TABLE shift_payment_orders ADD COLUMN IF NOT EXISTS coupon_code VARCHAR(50) DEFAULT NULL]])
+    MySQL.query.await([[ALTER TABLE shift_payment_products ADD COLUMN IF NOT EXISTS ingredients TEXT DEFAULT NULL]])
+end)
 
 MySQL.query([[
     CREATE TABLE IF NOT EXISTS shift_payment_products (
@@ -43,6 +52,21 @@ MySQL.query([[
     )
 ]])
 
+MySQL.query([[
+    CREATE TABLE IF NOT EXISTS shift_payment_coupons (
+        id         INT AUTO_INCREMENT PRIMARY KEY,
+        job        VARCHAR(50)  NOT NULL,
+        code       VARCHAR(50)  NOT NULL,
+        type       VARCHAR(10)  NOT NULL DEFAULT 'percent',
+        value      INT          NOT NULL DEFAULT 0,
+        max_uses   INT          DEFAULT NULL,
+        used_count INT          NOT NULL DEFAULT 0,
+        expires    VARCHAR(20)  DEFAULT NULL,
+        status     VARCHAR(10)  NOT NULL DEFAULT 'active',
+        UNIQUE KEY job_code (job, code)
+    )
+]])
+
 -- Seed produkter fra config (kun hvis tabellen er tom for den bedriften)
 CreateThread(function()
     Wait(2000)
@@ -51,34 +75,58 @@ CreateThread(function()
         if existing and existing[1] and existing[1].cnt == 0 then
             for _, m in ipairs(biz.menus or {}) do
                 local prodId = ('PD-%04d'):format(math.random(1000, 9999))
-                MySQL.insert('INSERT IGNORE INTO shift_payment_products (id, job, item, label, category, price, status) VALUES (?, ?, ?, ?, ?, ?, ?)', {
-                    prodId, job, m.item, m.item, m.category or 'Ukategorisert', m.price, 'available',
+                MySQL.insert('INSERT IGNORE INTO shift_payment_products (id, job, item, label, category, price, status, ingredients) VALUES (?, ?, ?, ?, ?, ?, ?, ?)', {
+                    prodId, job,
+                    m.item,
+                    m.label or m.item,
+                    m.category or 'Ukategorisert',
+                    m.price,
+                    'available',
+                    (m.ingredients ~= nil and m.ingredients ~= '') and m.ingredients or nil,
                 })
             end
         end
     end
 end)
 
--- ox_inventory: item-bruk apner kvittering-NUI for kunden
-if GetResourceState('ox_inventory') == 'started' then
-    exports.ox_inventory:registerHook('useItem', function(payload)
-        if payload.item.name == 'order_receipt' then
-            TriggerClientEvent('shift_payment:client:openReceipt', payload.source, payload.item.metadata)
-            return false
-        end
-    end)
-end
+-- Kvittering åpnes client-side via client.event i ox_inventory/data/items.lua
+-- Server trenger ikke gjøre noe for å åpne NUI-en
 
 -- ==================== HELPERS ====================
 
 local function generateOrderId()
     local t = os.date('*t')
-    return ('ORD-%04d%02d%02d%02d%02d%02d'):format(t.year, t.month, t.day, t.hour, t.min, t.sec)
+    -- Tilfeldig suffiks hindrer PK-kollisjon når to ordrer opprettes samme sekund
+    return ('ORD-%04d%02d%02d%02d%02d%02d%03d'):format(t.year, t.month, t.day, t.hour, t.min, t.sec, math.random(0, 999))
+end
+
+-- Verifiser at spilleren er ansatt i bedriften
+local function getEmployee(src, job)
+    if not job or not Config.Businesses[job] then return nil end
+    local employee = exports.qbx_core:GetPlayer(src)
+    if not employee or employee.PlayerData.job.name ~= job then return nil end
+    return employee
+end
+
+local function getRevenueTaxRate(job)
+    local ok, rate = pcall(function()
+        return exports['shift_nav']:GetRevenueTax(job)
+    end)
+    if ok and rate and type(rate) == 'number' then
+        return rate
+    end
+    return 0.0
+end
+
+local function distributeExternalTax(amount, job)
+    if amount <= 0 then return end
+    pcall(function()
+        exports['shift_nav']:DistributeExternalTax(amount, job)
+    end)
 end
 
 -- ==================== CALLBACKS ====================
 
--- Hent produkter + innstillinger for en bedrift (brukes ved POS-apning)
 lib.callback.register('shift_payment:getBusinessData', function(source, job)
     if not job then return nil end
     local biz = Config.Businesses[job]
@@ -94,26 +142,83 @@ lib.callback.register('shift_payment:getBusinessData', function(source, job)
     )
     local s = settings and settings[1] or {}
 
+    -- qbx_core sets isboss on PlayerData.job directly (not inside .grade)
+    local isBoss = false
+    local employee = exports.qbx_core:GetPlayer(source)
+    if employee then
+        isBoss = employee.PlayerData.job.isboss == true
+    end
+
+    local coupons = MySQL.query.await('SELECT * FROM shift_payment_coupons WHERE job = ?', { job }) or {}
+
     return {
         action   = 'open',
         job      = job,
         label    = s.shop_name or biz.label,
         items    = products or {},
         settings = s,
+        taxRate  = getRevenueTaxRate(job),
+        isBoss   = isBoss,
+        coupons  = coupons,
     }
 end)
 
--- Hent kun produkter (brukes fra produktfanen)
+-- ==================== COUPONS ====================
+
+RegisterNetEvent('shift_betaling:server:addCoupon', function(data)
+    local src = source
+    local job = data.job
+    if not job or not Config.Businesses[job] then return end
+    local employee = exports.qbx_core:GetPlayer(src)
+    if not employee or employee.PlayerData.job.name ~= job then return end
+
+    MySQL.query([[
+        INSERT INTO shift_payment_coupons (job, code, type, value, max_uses, expires, status)
+        VALUES (?, ?, ?, ?, ?, ?, 'active')
+        ON DUPLICATE KEY UPDATE type=VALUES(type), value=VALUES(value), max_uses=VALUES(max_uses), expires=VALUES(expires), status='active'
+    ]], {
+        job,
+        data.code    or '',
+        data.type    or 'percent',
+        tonumber(data.value) or 0,
+        tonumber(data.maxUses) or nil,
+        data.expires or nil,
+    })
+end)
+
+RegisterNetEvent('shift_betaling:server:deleteCoupon', function(data)
+    local src = source
+    local job = data.job
+    if not job then return end
+    local employee = exports.qbx_core:GetPlayer(src)
+    if not employee or employee.PlayerData.job.name ~= job then return end
+    MySQL.query('DELETE FROM shift_payment_coupons WHERE job = ? AND code = ?', { job, data.code or '' })
+end)
+
 lib.callback.register('shift_payment:getProducts', function(source, job)
     if not job then return {} end
     return MySQL.query.await('SELECT * FROM shift_payment_products WHERE job = ? ORDER BY category, label', { job }) or {}
 end)
 
--- Hent aktive ordrer for en bedrift
 lib.callback.register('shift_payment:getOrders', function(source, job)
     if not job then return {} end
     return MySQL.query.await(
         'SELECT * FROM shift_payment_orders WHERE job = ? AND status != ? ORDER BY created_at DESC LIMIT 50',
+        { job, 'cancelled' }
+    ) or {}
+end)
+
+lib.callback.register('shift_payment:getOrderStatus', function(source, orderId)
+    if not orderId then return nil end
+    local rows = MySQL.query.await('SELECT status, payment_status FROM shift_payment_orders WHERE id = ?', { orderId })
+    if rows and rows[1] then return rows[1] end
+    return nil
+end)
+
+lib.callback.register('shift_payment:getCancelledOrders', function(source, job)
+    if not job then return {} end
+    return MySQL.query.await(
+        'SELECT * FROM shift_payment_orders WHERE job = ? AND status = ? ORDER BY created_at DESC LIMIT 30',
         { job, 'cancelled' }
     ) or {}
 end)
@@ -130,13 +235,14 @@ RegisterNetEvent('shift_betaling:server:addProduct', function(data)
     if not employee or employee.PlayerData.job.name ~= job then return end
 
     local prodId = ('PD-%04d'):format(math.random(1000, 9999))
-    MySQL.insert('INSERT INTO shift_payment_products (id, job, item, label, category, price, status) VALUES (?, ?, ?, ?, ?, ?, ?)', {
+    MySQL.insert('INSERT INTO shift_payment_products (id, job, item, label, category, price, status, ingredients) VALUES (?, ?, ?, ?, ?, ?, ?, ?)', {
         prodId, job,
         data.item    or '',
         data.label   or data.item or '',
         data.category or 'Ukategorisert',
         tonumber(data.price) or 0,
         data.status  or 'available',
+        data.ingredients ~= '' and data.ingredients or nil,
     })
 end)
 
@@ -149,11 +255,12 @@ RegisterNetEvent('shift_betaling:server:updateProduct', function(data)
     local employee = exports.qbx_core:GetPlayer(src)
     if not employee or employee.PlayerData.job.name ~= job then return end
 
-    MySQL.update('UPDATE shift_payment_products SET label=?, category=?, price=?, status=? WHERE id=?', {
+    MySQL.update('UPDATE shift_payment_products SET label=?, category=?, price=?, status=?, ingredients=? WHERE id=?', {
         data.label    or '',
         data.category or 'Ukategorisert',
         tonumber(data.price) or 0,
         data.status   or 'available',
+        data.ingredients ~= '' and data.ingredients or nil,
         data.id,
     })
 end)
@@ -196,33 +303,53 @@ RegisterNetEvent('shift_betaling:server:sendInvoice', function(recipientId, job,
     local src    = source
     local target = tonumber(recipientId)
     if not target then return end
+    if type(orderData) ~= 'table' then return end
 
     local business = Config.Businesses[job]
     if not business then return end
 
-    -- Hent oppdatert bedriftsnavn fra innstillinger hvis tilgjengelig
+    -- Kun ansatte i bedriften kan sende faktura
+    if not getEmployee(src, job) then return end
+
+    -- Mottakeren må være en faktisk spiller på serveren
+    if not exports.qbx_core:GetPlayer(target) then return end
+
     local settingsRows = MySQL.query.await('SELECT * FROM shift_payment_settings WHERE job = ?', { job })
     local s = settingsRows and settingsRows[1] or {}
 
-    local total = 0
+    local rawSubtotal = 0
     local items = orderData.items or {}
     for _, it in ipairs(items) do
-        total = total + (tonumber(it.price) or 0) * (tonumber(it.amount) or 1)
+        rawSubtotal = rawSubtotal + (tonumber(it.price) or 0) * (tonumber(it.amount) or 1)
     end
-    if total <= 0 then return end
+    if rawSubtotal <= 0 then return end
+
+    local taxRate    = getRevenueTaxRate(job)
+    local rawTax     = math.floor(rawSubtotal * taxRate / 100 + 0.5)
+    local grandTotal = rawSubtotal + rawTax
+    local discount   = math.min(grandTotal, math.max(0, tonumber(orderData.discount) or 0))
+    local total      = grandTotal - discount
+    local subtotal   = rawSubtotal
+    local tax        = rawTax
+    -- Respect employee price override if client sent a different total
+    local clientTotal = tonumber(orderData.total)
+    if clientTotal and clientTotal > 0 and clientTotal ~= total then
+        total = clientTotal
+    end
 
     local orderId = generateOrderId()
     local t       = os.date('*t')
     local dateStr = ('%02d/%02d/%04d'):format(t.day, t.month, t.year)
     local timeStr = ('%02d:%02d'):format(t.hour, t.min)
 
-    MySQL.insert('INSERT INTO shift_payment_orders (id, job, customer_name, order_type, table_num, items, total, employee_source) VALUES (?, ?, ?, ?, ?, ?, ?, ?)', {
+    local couponCode = orderData.couponCode and orderData.couponCode ~= '' and orderData.couponCode or nil
+    MySQL.insert('INSERT INTO shift_payment_orders (id, job, customer_name, order_type, table_num, items, subtotal, tax, total, employee_source, coupon_code) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)', {
         orderId, job,
         orderData.orderName or 'Ukjent',
         orderData.orderType or '',
         orderData.tableNum  or '',
         json.encode(items),
-        total, src,
+        subtotal, tax, total, src, couponCode,
     })
 
     local receiptMeta = {
@@ -233,49 +360,68 @@ RegisterNetEvent('shift_betaling:server:sendInvoice', function(recipientId, job,
         logo           = s.shop_logo    or '',
         job            = job,
         items          = items,
+        subtotal       = subtotal,
+        discount       = discount,
+        tax            = tax,
         total          = total,
+        taxRate        = taxRate,
         orderType      = orderData.orderType or '',
         tableNum       = orderData.tableNum  or '',
         date           = dateStr,
         time           = timeStr,
         isPaid         = false,
         employeeSource = src,
+        paymentMethod  = orderData.method or 'cash',
     }
 
     exports.ox_inventory:AddItem(target, 'order_receipt', 1, receiptMeta)
 
-    lib.notify(target, {
-        description = ('Du har mottatt en faktura pa kr%s fra %s. Sjekk inventaret ditt.'):format(total, receiptMeta.business),
-        type = 'inform', duration = 8000,
-    })
-    lib.notify(src, {
-        description = ('Faktura pa kr%s sendt til spiller #%s.'):format(total, target),
-        type = 'success',
-    })
+    if orderData.couponCode and orderData.couponCode ~= '' then
+        MySQL.query('UPDATE shift_payment_coupons SET used_count = used_count + 1 WHERE job = ? AND code = ?', { job, orderData.couponCode })
+    end
 end)
 
 RegisterNetEvent('shift_betaling:server:payReceipt', function(orderId, method, employeeSource)
     local src = source
     if method ~= 'cash' and method ~= 'bank' then return end
 
-    local rows = MySQL.query.await('SELECT * FROM shift_payment_orders WHERE id = ? AND payment_status = ?', { orderId, 'unpaid' })
+    local rows = MySQL.query.await('SELECT * FROM shift_payment_orders WHERE id = ? AND payment_status = ? AND status != ?', { orderId, 'unpaid', 'cancelled' })
     if not rows or #rows == 0 then
         lib.notify(src, { description = 'Ordre ikke funnet eller allerede betalt.', type = 'error' })
         return
     end
-    local order = rows[1]
-    local final = tonumber(order.total) or 0
-    if final <= 0 then return end
+    local order    = rows[1]
+    local total    = tonumber(order.total) or 0
+    if total <= 0 then return end
+    local rawSub   = tonumber(order.subtotal) or total
+    local rawTax   = tonumber(order.tax) or 0
+    local rawGrand = rawSub + rawTax
 
     local customer = exports.qbx_core:GetPlayer(src)
     if not customer then return end
 
-    if customer.Functions.GetMoney(method) < final then
-        lib.notify(src, { description = 'Du har ikke nok penger.', type = 'error' })
+    if customer.Functions.GetMoney(method) < total then
+        if method == 'bank' then
+            TriggerClientEvent('shift_payment:phoneNotify', src, {
+                app     = 'shift-faktura',
+                title   = 'Bank',
+                content = 'Du har ikke nok midler',
+            })
+        else
+            lib.notify(src, { description = 'Du har ikke nok kontanter.', type = 'error' })
+        end
         return
     end
-    if not customer.Functions.RemoveMoney(method, final, 'business-payment') then
-        lib.notify(src, { description = 'Kunne ikke trekke penger.', type = 'error' })
+    if not customer.Functions.RemoveMoney(method, total, 'business-payment') then
+        lib.notify(src, { description = 'Betalingsfeil. Kontakt admin.', type = 'error' })
+        return
+    end
+
+    -- Atomisk lås: hindrer at samme ordre betales to ganger samtidig
+    local claimed = MySQL.update.await('UPDATE shift_payment_orders SET payment_status = ? WHERE id = ? AND payment_status = ?', { 'paid', orderId, 'unpaid' })
+    if not claimed or claimed < 1 then
+        customer.Functions.AddMoney(method, total, 'business-payment-refund')
+        lib.notify(src, { description = 'Ordren er allerede betalt.', type = 'error' })
         return
     end
 
@@ -284,28 +430,50 @@ RegisterNetEvent('shift_betaling:server:payReceipt', function(orderId, method, e
     if not acc then
         local created = exports['shift_banking']:CreateBusinessAccount(job, 0, job, '#00A8FF')
         if not created or not created.success then
-            customer.Functions.AddMoney(method, final)
+            customer.Functions.AddMoney(method, total, 'business-payment-refund')
+            MySQL.update('UPDATE shift_payment_orders SET payment_status = ? WHERE id = ?', { 'unpaid', orderId })
             lib.notify(src, { description = 'Betalingsfeil. Kontakt admin.', type = 'error' })
             return
         end
     end
 
-    exports['shift_banking']:AddSocietyMoney(job, final)
-    MySQL.update('UPDATE shift_payment_orders SET payment_status = ? WHERE id = ?', { 'paid', orderId })
-    exports.ox_inventory:RemoveItem(src, 'order_receipt', 1)
+    -- Bedriften far delsum (uten avgift), avgiften distribueres til politi/ambulanse/NAV
+    local bizAmount = total
+    local taxAmount = 0
+    if rawGrand > 0 and rawTax > 0 then
+        taxAmount = math.floor(total * rawTax / rawGrand + 0.5)
+        bizAmount = total - taxAmount
+    end
+    exports['shift_banking']:AddSocietyMoney(job, bizAmount)
+    if taxAmount > 0 then
+        distributeExternalTax(taxAmount, job)
+    end
+
+    -- Fjern kvitteringen som hører til akkurat denne ordren (spilleren kan ha flere)
+    local slots = exports.ox_inventory:Search(src, 'slots', 'order_receipt') or {}
+    for _, slotItem in pairs(slots) do
+        if slotItem.metadata and slotItem.metadata.orderId == orderId then
+            exports.ox_inventory:RemoveItem(src, 'order_receipt', 1, nil, slotItem.slot)
+            break
+        end
+    end
 
     local bizName = Config.Businesses[job] and Config.Businesses[job].label or job
-    lib.notify(src, {
-        description = ('Betalt kr%s til %s!'):format(final, bizName),
-        type = 'success', duration = 6000,
-    })
+    -- Only send lb-phone notification for bank payments, not cash
+    if method == 'bank' then
+        TriggerClientEvent('shift_payment:phoneNotify', src, {
+            app     = 'shift-faktura',
+            title   = 'Bank',
+            content = ('Betalte %s kr fra %s'):format(total, bizName),
+        })
+    end
 
     local empSrc = tonumber(employeeSource)
     if empSrc and empSrc > 0 then
         local emp = exports.qbx_core:GetPlayer(empSrc)
         if emp then
             lib.notify(empSrc, {
-                description = ('Betaling mottatt: kr%s fra spiller #%s'):format(final, src),
+                description = ('Betaling mottatt: kr%s fra spiller #%s'):format(total, src),
                 type = 'success', duration = 5000,
             })
         end
@@ -313,10 +481,16 @@ RegisterNetEvent('shift_betaling:server:payReceipt', function(orderId, method, e
 end)
 
 RegisterNetEvent('shift_betaling:server:updateOrderStatus', function(orderId, status)
+    local src = source
     if status ~= 'ready' and status ~= 'on_progress' then return end
+    local row = MySQL.single.await('SELECT job FROM shift_payment_orders WHERE id = ?', { orderId })
+    if not row or not getEmployee(src, row.job) then return end
     MySQL.update('UPDATE shift_payment_orders SET status = ? WHERE id = ?', { status, orderId })
 end)
 
 RegisterNetEvent('shift_betaling:server:cancelOrder', function(orderId)
+    local src = source
+    local row = MySQL.single.await('SELECT job FROM shift_payment_orders WHERE id = ?', { orderId })
+    if not row or not getEmployee(src, row.job) then return end
     MySQL.update('UPDATE shift_payment_orders SET status = ? WHERE id = ?', { 'cancelled', orderId })
 end)

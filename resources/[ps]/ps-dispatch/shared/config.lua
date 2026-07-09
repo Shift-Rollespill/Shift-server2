@@ -40,13 +40,13 @@ Config.EnableHuntingBlip = false
 -- Gul sone er standard (alt som ikke er i en definert sone)
 -- Legg til/endre punkter (vector2) for å justere sonegrenser
 -- ============================================================
-Config.ShootingSilencedChance = 0.05  -- 5% sjanse med lyddemper (gjelder overalt)
-Config.ShootingDefaultChance  = 0.20  -- Gul sone (Blaine County / forsteder)
+Config.ShootingSilencedChance = 0.15  -- 5% sjanse med lyddemper (gjelder overalt)
+Config.ShootingDefaultChance  = 0.35  -- Gul sone (Blaine County / forsteder)
 
 Config.ShootingZones = {
     {
-        label  = 'Rød sone – 40% sjanse',
-        chance = 0.40,
+        label  = 'Rød sone – 70% sjanse',
+        chance = 0.70,
         points = {
             vector2(-1412.81, -1874.91),
             vector2(-2062.86,  -998.78),
@@ -66,8 +66,8 @@ Config.ShootingZones = {
         },
     },
     {
-        label  = 'Gul sone – 20% sjanse',
-        chance = 0.20,
+        label  = 'Gul sone – 40% sjanse',
+        chance = 0.40,
         points = {
             vector2(-2017.89,  4438.30),
             vector2(-2429.45,  5358.62),
@@ -135,7 +135,7 @@ Config.ShootingZones = {
     },
     {
         label  = 'Grønn sone – 10% sjanse',
-        chance = 0.10,
+        chance = 0.20,
         points = {
             vector2(  484.02,  6278.94),
             vector2(  -41.28,  6013.67),

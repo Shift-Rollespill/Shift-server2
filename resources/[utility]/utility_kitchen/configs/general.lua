@@ -1,7 +1,7 @@
 Config = {}
 
 Config.Debug = false
-Config.RequireItems = true -- Enable the items requirements and usage
+Config.RequireItems = false -- Enable the items requirements and usage
 Config.KitchenSpecificJobs = true -- Enable kitchen specific job requirements (if you dont have kitchen specific jobs you can disable this to improve performance)
 Config.CheckItems = true -- Check if items are available in your inventory (do not disable if you do not know what you are doing)
 Config.FirePropagateToPlayers = false -- Fire will propagate to all players (also causing fire damage)

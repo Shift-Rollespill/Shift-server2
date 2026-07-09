@@ -29,6 +29,7 @@ local function InitializeFramework()
         end)
 
     elseif GetResourceState('qbx_core') == 'started' then
+        QBCore = exports['qb-core']:GetCoreObject()
         Framework = 'qbx'
 
         AddEventHandler('QBCore:Client:OnPlayerLoaded', function()
@@ -123,7 +124,7 @@ function GetPlayerData()
     elseif Framework == 'qb' then
         return QBCore.Functions.GetPlayerData()
     elseif Framework == 'qbx' then
-        return exports.qbx_core:GetPlayerData()
+        return QBCore.Functions.GetPlayerData()
     elseif Framework == 'ox' then
         return Ox.GetPlayer()
     else

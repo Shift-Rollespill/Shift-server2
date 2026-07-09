@@ -999,8 +999,6 @@ function GetBucket(src)
         EvBuckets[src] = curbucket
     end
 
-    print(curbucket, 'here')
-
     return curbucket
 end
 

@@ -1,0 +1,20 @@
+Config = {
+    framework = 'auto',
+    speedUnit = 'kph',
+    minimapAlways = false,
+    compassAlways = false,
+    compassLocation = 'top',
+    cinematicBars = true,
+    useBuiltInSeatbeltLogic = true,
+    hudCommand = 'shift_hud',
+    colors = {
+        white = '#F2F2F2',
+        black = '#0A0A0A',
+        green = '#06CE6B',
+        blue = '#2B78FC',
+        orange = '#FB8607',
+        red = '#FE2436',
+        border = '#434346',
+        muted = '#646260',
+    },
+}

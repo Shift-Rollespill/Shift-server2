@@ -226,7 +226,7 @@ lib.callback.register('drivingschool:payTheoryTest', function(source, class)
         return false
     end
 
-    ActiveTheoryTests[source] = className
+    ActiveTheoryTests[source] = { class = className, startedAt = os.time() }
     return true
 end)
 
@@ -236,7 +236,13 @@ lib.callback.register('drivingschool:setTeoriPassed', function(source, class)
     if not Player or not classConfig then return false end
     normalizeTheory(Player)
 
-    if ActiveTheoryTests[source] ~= className then
+    local activeTheory = ActiveTheoryTests[source]
+    if type(activeTheory) ~= 'table' or activeTheory.class ~= className then
+        return false
+    end
+
+    -- Teoriprøven kan ikke fullføres på under 15 sekunder
+    if os.time() - activeTheory.startedAt < 15 then
         return false
     end
 
@@ -295,7 +301,7 @@ lib.callback.register('drivingschool:payDriveTest', function(source, class)
         return false
     end
 
-    ActiveDriveTests[source] = className
+    ActiveDriveTests[source] = { class = className, startedAt = os.time() }
     return true
 end)
 
@@ -304,7 +310,13 @@ lib.callback.register('drivingschool:completeDriveTest', function(source, class)
     local className, classConfig = getClass(class)
     if not Player or not classConfig then return false end
 
-    if ActiveDriveTests[source] ~= className then
+    local activeDrive = ActiveDriveTests[source]
+    if type(activeDrive) ~= 'table' or activeDrive.class ~= className then
+        return false
+    end
+
+    -- Oppkjøring kan ikke fullføres på under 60 sekunder
+    if os.time() - activeDrive.startedAt < 60 then
         return false
     end
 
@@ -381,34 +393,19 @@ lib.callback.register('gg-drivingschool:server:GetLicense', function(source)
     end
 end)
 
-lib.callback.register('gg-drivingschool:server:ReplaceLicense', function(source, data)
+lib.callback.register('gg-drivingschool:server:ReplaceLicense', function(source)
     local Player = QBCore.Functions.GetPlayer(source)
     if not Player then return false end
 
+    -- Bygg all lisensdata server-side; klientdata kan ikke stoles på
+    local licences = getLicences(Player)
+    local typeStr = getLicenseTypeString(licences)
+    if typeStr == '' then return false end
+
     if not takePayment(Player, 700) then return false end
 
-    local inventory = exports.ox_inventory:Search(source, 'slots', 'driver_license') or {}
-    for _, item in pairs(inventory) do
-        exports.ox_inventory:RemoveItem(source, 'driver_license', item.count, item.metadata, item.slot)
-    end
-
-    if GetResourceState('shift_idcard') == 'started' then
-        exports.shift_idcard:CreateNorwegianDocument(source, 'driver_license', {
-            firstname = data.firstname,
-            lastname = data.lastname,
-            birthdate = data.birthdate,
-            type = data.type,
-            classes = data.type
-        })
-    else
-        exports.ox_inventory:AddItem(source, 'driver_license', 1, {
-            firstname = data.firstname,
-            lastname = data.lastname,
-            birthdate = data.birthdate,
-            type = data.type,
-            classes = data.type
-        })
-    end
+    -- createDriverLicenseItem fjerner gamle førerkort selv
+    createDriverLicenseItem(source, Player, typeStr)
 
     return true
 end)

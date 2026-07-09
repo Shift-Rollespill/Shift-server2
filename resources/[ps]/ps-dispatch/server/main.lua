@@ -60,8 +60,22 @@ local function validCallsign(callsign)
     return callsign
 end
 
+local CallsignAlertCodes = {
+    officerdown = true,
+    emsdown = true,
+}
+
+local function shouldShowCallsignOnAlert(data)
+    return data and CallsignAlertCodes[tostring(data.codeName or ''):lower()] == true
+end
+
 local function attachCallsignToDispatchData(source, data)
     data.callsign = validCallsign(data.callsign)
+
+    if not shouldShowCallsignOnAlert(data) then
+        data.callsign = nil
+        return
+    end
 
     local Player = QBCore.Functions.GetPlayer(source)
     if not Player then return end
@@ -96,7 +110,7 @@ RegisterServerEvent('ps-dispatch:server:notify', function(data)
     local ok, err = pcall(attachCallsignToDispatchData, src, data)
     if not ok then
         print('[ps-dispatch] notify callsign error: ' .. tostring(err))
-        data.callsign = validCallsign(data.callsign)
+        data.callsign = shouldShowCallsignOnAlert(data) and validCallsign(data.callsign) or nil
     end
 
     if #calls > 0 then
@@ -242,7 +256,7 @@ lib.addCommand('dispatch', {
     TriggerClientEvent("ps-dispatch:client:openMenu", source, calls)
 end)
 
-lib.addCommand('112', {
+--[[lib.addCommand('112', {
     help = 'Send en melding til 112',
     params = { { name = 'message', type = 'string', help = '911 Message' }},
 }, function(source, args, raw)
@@ -272,4 +286,4 @@ lib.addCommand('113a', {
     local fullMessage = raw:sub(5)
     TriggerClientEvent('ps-dispatch:client:sendEmergencyMsg', source, fullMessage, "311", true)
 end)
-
+]]

@@ -7,6 +7,24 @@ local start = false
 local lastrob = 0
 local itemdelete = false
 
+-- Throttle for belønnings-events: hindrer at en cheater spammer AddItem/AddMoney
+-- mens en annen spiller har startet ranet (start == true).
+local rewardThrottle = {}
+local function canClaimReward(src, key, minSeconds)
+    local nowMs = GetGameTimer()
+    rewardThrottle[src] = rewardThrottle[src] or {}
+    local last = rewardThrottle[src][key] or 0
+    if nowMs - last < (minSeconds or 1) * 1000 then
+        return false
+    end
+    rewardThrottle[src][key] = nowMs
+    return true
+end
+
+AddEventHandler('playerDropped', function()
+    rewardThrottle[source] = nil
+end)
+
 RegisterNetEvent('estrp-r68robbery:server:bankrefresh', function()
     local xPlayer = QBCore.Functions.GetPlayer(source)
     if itemdelete == false then
@@ -93,13 +111,11 @@ RegisterNetEvent('estrp-r68robbery:server:rewardItem', function()
     if not start then return end  -- ✅ Only proceed if start == true
     local src = source
     local xPlayer = QBCore.Functions.GetPlayer(src)
+    if not xPlayer then return end
+    if not canClaimReward(src, 'box', 1) then return end
+
     local citizenID = xPlayer.PlayerData.citizenid  -- Assuming citizenid is stored here
     local characterName = xPlayer.PlayerData.charinfo.firstname .. " " .. xPlayer.PlayerData.charinfo.lastname
-
-    -- Check if the player is valid
-    if not xPlayer then
-        return
-    end
 
     local itemIndex = math.random(1, #Config.BoxRewards)
     local rewardItem = Config.BoxRewards[itemIndex]["item"]
@@ -131,16 +147,13 @@ end)
 RegisterNetEvent('estrp-r68robbery:server:rewardItemtrolley')
 AddEventHandler('estrp-r68robbery:server:rewardItemtrolley', function()
     if not start then return end  -- ✅ Only proceed if start == true
-        local src = source
+    local src = source
     local xPlayer = QBCore.Functions.GetPlayer(src)
+    if not xPlayer then return end
+    if not canClaimReward(src, 'trolley', 1) then return end
+
     local citizenID = xPlayer.PlayerData.citizenid  -- Assuming citizenid is stored here
     local characterName = xPlayer.PlayerData.charinfo.firstname .. " " .. xPlayer.PlayerData.charinfo.lastname
-
-
-    -- Check if the player is valid
-    if not xPlayer then
-        return
-    end
 
     local itemIndex = math.random(1, #Config.GoldTrolley)
     local rewardItem = Config.GoldTrolley[itemIndex]["item"]
@@ -171,6 +184,8 @@ AddEventHandler('estrp-r68robbery:rewardCash', function()
     if not start then return end  -- ✅ Only proceed if start == true
     local _source = source
     local xPlayer = QBCore.Functions.GetPlayer(_source)
+    if not xPlayer then return end
+    if not canClaimReward(_source, 'cash', 1) then return end
 
     local reward
     local markedreward
@@ -275,6 +290,8 @@ AddEventHandler('estrp-r68robbery:server:CutrewardItem', function(reward, count,
     if not start then return end  -- ✅ Only proceed if start == true
     local src = source
     local xPlayer = QBCore.Functions.GetPlayer(src)
+    if not xPlayer then return end
+    if not canClaimReward(src, 'cut_' .. tostring(reward), 1) then return end
     local whitelistItems = {}
     local sourcePed = GetPlayerPed(src)
     local sourceCoords = GetEntityCoords(sourcePed)

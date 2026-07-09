@@ -76,6 +76,17 @@ RegisterNetEvent('qbx_scrapyard:server:scrapVehicle', function(listKey, netId)
     local entity = NetworkGetEntityFromNetworkId(netId)
     if not player or not listKey or not DoesEntityExist(entity) then return end
 
+    -- Spilleren må faktisk stå ved kjøretøyet
+    local playerCoords = GetEntityCoords(GetPlayerPed(src))
+    if #(playerCoords - GetEntityCoords(entity)) > 15.0 then return end
+
+    -- Eide kjøretøy kan ikke skrotes
+    local plate = GetVehicleNumberPlateText(entity)
+    if plate then
+        local owned = MySQL.scalar.await('SELECT 1 FROM player_vehicles WHERE plate = ? LIMIT 1', { plate:gsub('^%s+', ''):gsub('%s+$', '') })
+        if owned then return end
+    end
+
     local model = GetEntityModel(entity)
     local vehicleData = exports.qbx_core:GetVehiclesByHash(model)
     if not vehicleData or vehicleData.category ~= listKey then return end

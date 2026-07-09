@@ -30,6 +30,7 @@ end
 --- @return boolean
 local function IsPlayerNearby(source, location)
     if not source or not location then return false end
+    if not locations[location] then return false end
     local playerPos = GetEntityCoords(GetPlayerPed(source))
     for _, coords in pairs(locations[location]) do
         if #(playerPos - coords) <= 2.5 then
@@ -123,15 +124,16 @@ lib.callback.register('lation_247robbery:StartRobbery', function(source)
     return true
 end)
 
-local function consumeRegisterLockpickUse(source)
+-- Event to handle lockpick breaking chance
+RegisterNetEvent('lation_247robbery:DoesLockpickBreak', function()
     if not source then
-        EventLog('[main.lua]: lation_247robbery:ConsumeLockpickUse: unable to retrieve source', 'error')
+        EventLog('[main.lua]: lation_247robbery:DoesLockpickBreak: unable to retrieve source', 'error')
         return
     end
     local source = source
     local identifier = GetIdentifier(source)
     if not identifier then
-        EventLog('[main.lua]: lation_247robbery:ConsumeLockpickUse: unable to retrieve player identifier', 'error')
+        EventLog('[main.lua]: lation_247robbery:DoesLockpickBreak: unable to retrieve player identifier', 'error')
         return
     end
     if not GlobalState.started then
@@ -139,51 +141,19 @@ local function consumeRegisterLockpickUse(source)
         return
     end
     if not states[identifier] or states[identifier].state ~= 'in_progress' then
-        EventLog('[main.lua]: lation_247robbery:ConsumeLockpickUse: robbery wasnt initiated for player', 'error')
+        EventLog('[main.lua]: lation_247robbery:DoesLockpickBreak: robbery wasnt initiated for player', 'error')
         return
     end
     local isNearRegister = IsPlayerNearby(source, 'registers')
     if not isNearRegister then
-        EventLog('[main.lua]: lation_247robbery:ConsumeLockpickUse: player not nearby any registers', 'error')
+        EventLog('[main.lua]: lation_247robbery:DoesLockpickBreak: player not nearby any registers', 'error')
         return
     end
-
-    local slotData = exports.ox_inventory:Search(source, 'slots', shared.registers.item)[1]
-    local useDrain = {
-        lockpick = 10,
-        advancedlockpick = 5,
-    }
-    local drain = useDrain[shared.registers.item]
-
-    if not drain or not slotData then return end
-
-    local durability = slotData.metadata?.durability or 100
-
-    if durability > 100 then
-        durability = 100
-    end
-
-    durability -= drain
-
-    if durability <= 0 then
+    if math.random(100) <= shared.registers.breakChance then
         RemoveItem(source, shared.registers.item, 1)
         TriggerClientEvent('lation_247robbery:Notify', source, locale('notify.item-broke'), 'error')
-        if GlobalState.started then GlobalState.started = false end
-        return
     end
-
-    exports.ox_inventory:SetDurability(source, slotData.slot, durability)
-
     if GlobalState.started then GlobalState.started = false end
-end
-
-RegisterNetEvent('lation_247robbery:ConsumeLockpickUse', function()
-    consumeRegisterLockpickUse(source)
-end)
-
--- Backwards compatible event name
-RegisterNetEvent('lation_247robbery:DoesLockpickBreak', function()
-    consumeRegisterLockpickUse(source)
 end)
 
 -- Event to handle robbery completion and rewards

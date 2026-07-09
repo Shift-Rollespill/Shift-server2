@@ -3,6 +3,10 @@ local glm = require 'glm'
 local canSearchTarget
 
 RegisterServerEvent('ND_Police:deploySpikestrip', function(data)
+    if type(data) ~= 'table' or type(data.segment) ~= 'table' or not data.segment[1] or not data.segment[2] then return end
+    data.size = math.floor(tonumber(data.size) or 0)
+    if data.size < 1 or data.size > 4 then return end
+
     local count = Ox_inventory:Search(source, 'count', 'spikestrip')
 
     if count < data.size then return end

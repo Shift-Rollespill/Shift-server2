@@ -10,6 +10,11 @@ local function now()
     return os.time()
 end
 
+-- Fallback-nummer når ingen aktiv kontakt finnes (phone.lua sin getSystemNumber er lokal der)
+local function getSystemNumber()
+    return tostring(Config.Phone.systemNumber or '47912345'):gsub('%D', '')
+end
+
 local function clamp(value, min, max)
     value = tonumber(value) or 0
     if value < min then return min end

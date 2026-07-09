@@ -239,9 +239,11 @@ RegisterNetEvent('qbx_properties:server:letRingerIn', function(visitorCid)
     if not visitor then return end
 
     EnterProperty(visitor.PlayerData.source, propertyId)
-    for i = 1, #ring[propertyId] do
-        if ring[propertyId][i] == visitor.PlayerData.source then
-            table.remove(ring[propertyId], i)
+    local ringers = ring[propertyId]
+    if not ringers then return end
+    for i = 1, #ringers do
+        if ringers[i] == visitor.PlayerData.source then
+            table.remove(ringers, i)
             break
         end
     end
@@ -335,9 +337,13 @@ AddEventHandler('playerDropped', function ()
         end
     end
 
+    local propertyId = enteredProperty[playerSource]
+    enteredProperty[playerSource] = nil
+
     Wait(50)
-    local coords = json.decode(MySQL.single.await('SELECT coords FROM properties WHERE id = ?', {enteredProperty[playerSource]}).coords)
+    local coords = json.decode(MySQL.single.await('SELECT coords FROM properties WHERE id = ?', {propertyId}).coords)
     MySQL.update('UPDATE players SET position = ? WHERE citizenid = ?', { json.encode(vec4(coords.x, coords.y, coords.z, 0.0)), citizenid[playerSource] })
+    citizenid[playerSource] = nil
 end)
 
 local function startRentThread(propertyId)
@@ -360,7 +366,8 @@ local function startRentThread(propertyId)
                 end
             end
 
-            Wait(property.rent_interval * 3600000)
+            -- Minimum 1 minutt mellom trekk; hindrer DB-spam hvis rent_interval er 0/negativ
+            Wait(math.max(60000, (tonumber(property.rent_interval) or 1) * 3600000))
         end
 
         MySQL.update('UPDATE properties SET owner = ? WHERE id = ?', {nil, propertyId})
@@ -384,7 +391,7 @@ RegisterNetEvent('qbx_properties:server:rentProperty', function(propertyId)
 
     exports.qbx_core:Notify(playerSource, string.format('Successfully started renting %s', property.property_name), 'success')
     MySQL.update('UPDATE properties SET owner = ? WHERE id = ?', {player.PlayerData.citizenid, propertyId})
-    startRentThread()
+    startRentThread(propertyId)
 end)
 
 RegisterNetEvent('qbx_properties:server:buyProperty', function(propertyId)

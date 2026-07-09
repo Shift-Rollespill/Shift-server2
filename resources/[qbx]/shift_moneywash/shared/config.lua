@@ -1,10 +1,10 @@
 Config = {}
 
-Config.Debug = true
+Config.Debug = false
 Config.DebugAllowEveryone = false
 Config.AdminAce = 'admin'
 Config.AdminPermissions = { 'god', 'admin' }
-Config.DebugSeconds = true
+Config.DebugSeconds = false
 
 Config.Items = {
     dirty = 'black_money',
