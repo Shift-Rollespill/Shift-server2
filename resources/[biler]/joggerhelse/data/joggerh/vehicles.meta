@@ -91,7 +91,7 @@
       <frequency value="50" />
       <swankness>SWANKNESS_2</swankness>
       <maxNum value="12" />
-      <flags>FLAG_IS_VAN FLAG_IS_BULKY FLAG_HAS_LIVERY FLAG_LAW_ENFORCEMENT FLAG_EMERGENCY_SERVICE</flags>
+      <flags>FLAG_IS_VAN FLAG_IS_BULKY FLAG_HAS_LIVERY FLAG_EMERGENCY_SERVICE FLAG_PEDS_CAN_STAND_ON_TOP</flags>
       <type>VEHICLE_TYPE_CAR</type>
       <plateType>VPT_FRONT_AND_BACK_PLATES</plateType>
       <dashboardType>VDT_RACE</dashboardType>
@@ -103,7 +103,20 @@
         <Item>trailersmall</Item>
         <Item>trailersmall2</Item>
       </additionalTrailers>
-      <drivers />
+      <drivers>
+        <Item>
+          <driverName>S_M_M_AutoShop_01</driverName>
+          <npcName />
+        </Item>
+        <Item>
+          <driverName>S_M_M_AutoShop_02</driverName>
+          <npcName />
+        </Item>
+        <Item>
+          <driverName>S_M_M_Trucker_01</driverName>
+          <npcName />
+        </Item>
+      </drivers>
       <extraIncludes />
       <doorsWithCollisionWhenClosed />
       <driveableDoors />

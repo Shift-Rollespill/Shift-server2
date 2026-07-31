@@ -45,6 +45,16 @@ cfg.searchRewards = {
                 chance = 70,
                 amount = 4, -- number | table  -- {1, 10} = Random amount between 1 and 10
             },
+            ['WEAPON_CERAMICPISTOL'] = {
+                label = 'Combat Pistol',
+                chance = 1, -- veldig liten sjanse
+                amount = 1,
+            },
+            ['combat_pistol_blueprint'] = {
+                label = 'Combat Pistol Blueprint',
+                chance = 8, -- litt høyere sjanse enn selve pistolen, men ikke høy
+                amount = 1,
+            },
         },
     },
 }
@@ -62,6 +72,16 @@ cfg.safeRewards = {
             label = 'Gold Watch',
             chance = 70,
             amount = 1, -- number | table  -- {1, 10} = Random amount between 1 and 10
+        },
+        ['WEAPON_CERAMICPISTOL'] = {
+            label = 'Combat Pistol',
+            chance = 1, -- veldig liten sjanse
+            amount = 1,
+        },
+        ['combat_pistol_blueprint'] = {
+            label = 'Combat Pistol Blueprint',
+            chance = 8, -- litt høyere sjanse enn selve pistolen, men ikke høy
+            amount = 1,
         },
     },
 }

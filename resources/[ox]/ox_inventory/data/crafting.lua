@@ -105,22 +105,64 @@ return {
         name = 'Våpencrafting',
         items = {
             {
-                name = 'WEAPON_CERAMICPISTOL',
+                name = 'WEAPON_CERAMICPISTOL', -- Combat Pistol
                 ingredients = {
-                    metalscrap = 270,
-					money = 250000,
-					iron = 277,
+                    weaponpart1 = 564,
+					weaponpart2 = 374,
+					iron = 193,
+					combat_pistol_blueprint = 1,
+					pistolmold = 0.34, -- moldet varer 3 crafts (1/3 forbruk per gang)
                 },
                 duration = 15000,
                 count = 1,
             },
 			{
+				name = 'WEAPON_MACHINEPISTOL',
+				ingredients = {
+					weaponpart1 = 759,
+					weaponpart2 = 592,
+					iron = 366,
+					machine_pistol_blueprint = 1,
+					blueprint = 2,
+					pistolmold = 0.34, -- moldet varer 3 crafts
+				},
+				duration = 20000,
+				count = 1,
+			},
+			{
+				name = 'WEAPON_COMPACTRIFLE',
+				ingredients = {
+					weaponpart1 = 1345,
+					weaponpart2 = 965,
+					iron = 355,
+					compact_rifle_blueprint = 2,
+					blueprint = 3,
+					riflemold = 0.34, -- moldet varer 3 crafts
+				},
+				duration = 30000,
+				count = 1,
+			},
+			{
+				name = 'WEAPON_SAWNOFFSHOTGUN', -- Avsagd hagle
+				ingredients = {
+					weaponpart1 = 1500,
+					weaponpart2 = 1100,
+					iron = 400,
+					bpdbshotgun = 4,
+					blueprint = 2,
+					shotgunmold = 0.34, -- moldet varer 3 crafts
+				},
+				duration = 35000,
+				count = 1,
+			},
+			{
                 name = 'ammo-9',
                 ingredients = {
                     steel = 183,
-					money = 5000,
-					copper = 150,
-					gunpowder = 200,
+					copper = 153,
+					gunpowder = 253,
+					weaponpart1 = 126,
+					-- blueprint = 1, -- fjern kommentar om ammo også skal kreve en vanlig blueprint
                 },
                 duration = 5000,
                 count = 10,
@@ -139,5 +181,3 @@ return {
         },
     },
 }
-
-

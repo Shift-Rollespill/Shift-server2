@@ -45,6 +45,16 @@ RegisterNetEvent('qbx_recycle:server:getItem', function()
             exports.qbx_core:Notify(src, locale('error.overweight_check'), 'error')
         end
     end
+
+    -- Veldig liten sjanse for å finne et vanlig blueprint (ikke våpen-spesifikt)
+    local rareRoll = math.random(1, 100)
+    if rareRoll <= config.rareItemChance then
+        if exports.ox_inventory:CanCarryItem(src, config.rareItem, 1) then
+            exports.ox_inventory:AddItem(src, config.rareItem, 1)
+        else
+            exports.qbx_core:Notify(src, locale('error.overweight_check'), 'error')
+        end
+    end
 end)
 
 AddEventHandler('playerDropped', function()

@@ -1,0 +1,13 @@
+{
+  "name": "db-cleanup",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Finner tabeller i FiveM-databasen som ikke lenger brukes av noen ressurs, som hjelp til opprydding.",
+  "main": "find-unused-tables.js",
+  "scripts": {
+    "start": "node find-unused-tables.js"
+  },
+  "dependencies": {
+    "mysql2": "^3.11.0"
+  }
+}

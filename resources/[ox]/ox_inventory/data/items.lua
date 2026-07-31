@@ -1647,6 +1647,11 @@ return {
     weight = 3000,
 },
 
+['lommelykt'] = {
+    label = 'Lommelykt',
+    weight = 200,
+},
+
 ['antipatharia_coral'] = {
     label = 'Antipatharia',
     weight = 1000,
@@ -2349,28 +2354,65 @@ return {
     ['coke_bag'] = {
         label = 'Pose med kokain',
         description = "1 gram kokain per pose",
-        weight = 1,
+        weight = 10,
         stack = true
     },
-    
+
     ['coke'] = {
         label = 'Kokain',
         description = "Rent kokain",
         weight = 1,
         stack = true
     },
-    
+
     ['coke_leaf'] = {
-        label = 'Kokablad',
-        weight = 1,
+        label = 'Kokainblader',
+        weight = 5,
         stack = true
     },
     
     ['empty_bag'] = {
         label = 'Tom pose',
-        description = "Kanskje nyttig for å pakke ting?",
         weight = 1,
-        stack = true
+        stack = true,
+        buttons = {
+            {
+                label = 'Pakk',
+                action = function(slot)
+                    exports.shift_drugs:packBag(slot)
+                end,
+            },
+        },
+    },
+
+    ['trimming_scissors'] = {
+        label = 'Saks',
+        weight = 200,
+        stack = true,
+        close = true,
+    },
+
+    ['baking_soda'] = {
+        label = 'Bakepulver',
+        weight = 50,
+        stack = true,
+        client = { image = 'bakingsoda.png' },
+    },
+
+    ['coke_brick_small'] = {
+        label = 'Liten kokainbrikk',
+        description = "En presset brikk kokain, klar for gatesalg",
+        weight = 500,
+        stack = true,
+        close = true
+    },
+
+    ['coke_brick_large'] = {
+        label = 'Stor kokainbrikk',
+        description = "En stor, tett presset brikk kokain. Selges dyrt.",
+        weight = 5000,
+        stack = true,
+        close = true
     },
     
     ['fertilizer'] = {
@@ -2414,17 +2456,56 @@ return {
     },
     
     ['weed_seed'] = {
-        label = 'Marihuanafrø',
-        description = "Frø til marihuanaplante",
+        label = 'Hunnfrø',
+        description = "Frø til marihuanaplante (hunn)",
         weight = 5,
-        stack = true
+        stack = true,
+        buttons = {
+            {
+                label = 'Plant',
+                action = function(slot)
+                    exports.shift_drugs:plantFemaleSeed(slot)
+                end,
+            },
+        },
     },
-    
+
+    ['weed_seed_male'] = {
+        label = 'Hannfrø',
+        description = "Brukes til å bestøve en hunnplante, eller plantes for flere hannfrø",
+        weight = 5,
+        stack = true,
+        client = { image = 'weed_seed.png' },
+        buttons = {
+            {
+                label = 'Plant',
+                action = function(slot)
+                    exports.shift_drugs:plantMaleSeed(slot)
+                end,
+            },
+        },
+    },
+
+    ['weed_branch'] = {
+        label = 'Marihuanagren',
+        description = "Nyhøstet gren, må tørkes før den kan brukes",
+        weight = 15,
+        stack = true,
+    },
+
     ['weed'] = {
         label = 'Marihuana',
         description = "Marihuana",
         weight = 1,
-        stack = true
+        stack = true,
+        buttons = {
+            {
+                label = 'Pakk',
+                action = function(slot)
+                    exports.shift_drugs:packWeed(slot)
+                end,
+            },
+        },
     },
     
     ['weed_joint'] = {
@@ -5279,4 +5360,147 @@ goldpan = { label = "Gullvaskepanne", weight = 10, stack = true, close = false, 
     description = 'Tyrkisk baklava med valnøtter og honning.',
 },
 
+-- =========================================================
+-- Weapon crafting
+-- =========================================================
+["blueprint"] = {
+    label = "Blueprint",
+    weight = 1,
+    stack = true,
+    close = true
+},
+["combat_pistol_blueprint"] = {
+    label = "Combat Pistol Blueprint",
+    weight = 1,
+    stack = true,
+    close = true
+},
+["machine_pistol_blueprint"] = {
+    label = "Machine Pistol Blueprint",
+    weight = 1,
+    stack = true,
+    close = true
+},
+--["uzi_blueprint"] = {
+--    label = "Uzi Blueprint",
+--    weight = 1,
+--    stack = true,
+--    close = true
+--},
+["compact_rifle_blueprint"] = {
+    label = "Compact Rifle Blueprint",
+    weight = 1,
+    stack = true,
+    close = true
+},
+["weaponpart2"] = {
+    label = "Weapon Parts2",
+    weight = 1,
+    stack = true,
+    close = true
+},
+["weaponpart1"] = {
+    label = "Weapon Parts1",
+    weight = 1,
+    stack = true,
+    close = true
+},
+
+["pistolmold"] = {
+    label = "Pistolmold",
+    weight = 1,
+    stack = true,
+    close = true
+},
+
+["riflemold"] = {
+    label = "Riflemold",
+    weight = 1,
+    stack = true,
+    close = true
+},
+
+["bpdbshotgun"] = {
+    label = "Bpdbshotgun",
+    weight = 1,
+    stack = true,
+    close = true
+},
+
+["shotgunmold"] = {
+    label = "Shotgunmold",
+    weight = 1,
+    stack = true,
+    close = true
+},
+
+-- =========================================================
+-- Belønninger (hus-ran / rød telefon)
+-- =========================================================
+["gold_watch"] = {
+    label = "Gold Watch",
+    weight = 200,
+    stack = true,
+    close = true,
+    description = "En eksklusiv gullklokke. Kan nok selges for en fin sum."
+},
+["coke_brick"] = {
+    label = "Kokainbrikk",
+    weight = 5000,
+    stack = true,
+    close = true,
+    description = "En pakket brikk med kokain."
+},
+
+-- =========================================================
+-- shift_cryptomining
+-- =========================================================
+
+['card_2070'] = {
+    label = 'LSX 2070',
+    weight = 750,
+    stack = true
+},
+
+['card_2080'] = {
+    label = 'LSX 2080',
+    weight = 750,
+    stack = true
+},
+
+['card_3080'] = {
+    label = 'LSX 3080',
+    weight = 1000,
+    stack = true
+},
+
+['card_3090'] = {
+    label = 'LSX 3090',
+    weight = 1000,
+    stack = true
+},
+
+['card_4080'] = {
+    label = 'LSX 4080',
+    weight = 1500,
+    stack = true
+},
+
+['card_4090'] = {
+    label = 'LSX 4090',
+    weight = 1500,
+    stack = true
+},
+
+['warehouse_locator'] = {
+    label = 'Warehouse locator',
+    weight = 200,
+    stack = true
+},
+
+['usb_drive'] = {
+    label = 'USB drive',
+    weight = 100,
+    stack = true
+},
 }

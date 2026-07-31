@@ -26,12 +26,18 @@ server_script '**/server.lua'
 files {
     'locales/*.json',
     '**/config.json',
-    '**/config.lua'
+    '**/config.lua',
+    'shift_lommelykt/stream/flashlight_corona_prop.ytyp',
+    'shift_lommelykt/stream/flashlight_corona_prop.ydr',
+    'shift_lommelykt/stream/flashlightanim@walk@base.ycd'
 }
+
+data_file 'DLC_ITYP_REQUEST' 'shift_lommelykt/stream/flashlight_corona_prop.ytyp'
 
 dependencies {
     'ox_lib',
-    'qbx_core'
+    'qbx_core',
+    'ox_inventory'
 }
 
 lua54 'yes'

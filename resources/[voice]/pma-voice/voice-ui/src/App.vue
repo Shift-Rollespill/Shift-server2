@@ -9,9 +9,6 @@
 			<p v-if="voice.radioEnabled && voice.radioChannel !== 0" :class="{ talking: voice.usingRadio }">
 				{{ voice.radioChannel }} Mhz [Radio]
 			</p>
-			<p v-if="voice.voiceModes.length" :class="{ talking: voice.talking }">
-				{{ voice.voiceModes[voice.voiceMode][1] }} [Range]
-			</p>
 		</div>
 	</body>
 </template>

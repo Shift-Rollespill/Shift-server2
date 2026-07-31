@@ -296,7 +296,7 @@ Config.MechanicLocations = {
         coords = vector3(-210.921, -1323.621, 30.282),
         size = 5.0,
         showBlip = false,
-      }
+      } 
     },
     mods = {
       repair      = { enabled = true, price = 6500, percentVehVal = 0.025 },

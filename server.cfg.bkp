@@ -1,7 +1,7 @@
 ## You CAN edit the following:
 endpoint_add_tcp "0.0.0.0:30120"
 endpoint_add_udp "0.0.0.0:30120"
-sv_maxclients 35
+sv_maxclients 5
 set steam_webApiKey "none"
 sets tags "Custom, OX, QBox, Norsk"
 set luxu_admin_api_key "b0a8e07a-6838-4054-acce-1272af940a67"
@@ -18,6 +18,7 @@ sv_licenseKey "cfxk_WOS33bAvfFbwyTYvN8yc_35eN4C"
 sv_hostname "Shift Rollespill"
 sets sv_projectName "Shift Rollespill"
 sets sv_projectDesc "Bli med i dag!"
+
 # Locale format example: nb-NO, en-US, pt-BR
 sets locale "nb-NO"
 load_server_icon myLogo.png
@@ -156,7 +157,9 @@ add_ace group.admin command.propcollector allow
 
 # Denne SKAL starte sist!
 ensure xsound
-ensure 0r-hud-v3
+# 0r-hud-v3 erstattet av minimal-hud (resources/[standalone]/minimal-hud, auto-ensures via "ensure [standalone]" over)
+# ensure 0r-hud-v3
+#stop 0r-hud-v3
 
 
 
@@ -167,6 +170,9 @@ ensure ox_compat
 ensure luxu_admin
 
 ## Permissions ##
+# Kennet
+add_principal identifier.discord:1268241487762686044 group.admin
+add_principal identifier.fivem:14631340 group.admin
 # Sander
 add_principal identifier.fivem:7115890 group.admin
 add_principal identifier.discord:1029636462678913044 group.admin

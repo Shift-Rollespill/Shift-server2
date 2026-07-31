@@ -64,10 +64,11 @@ Config.BlacklistPeds = {
 Config.SellAnywhere = false
 
 -- SellItems to be configured only if [Config.SellAnywhere = true]
+-- Kun coke produseres av et script på serveren nå (shift_drugs) - resten markert ut.
 Config.SellItems = {
-    { item = 'cokebaggy',    price = math.random(100, 200) },
-    { item = 'weed_amnesia', price = math.random(100, 200) },
-    { item = 'meth',         price = math.random(100, 200) },
+    { item = 'coke_bag', price = math.random(300, 450) },
+    -- { item = 'weed_amnesia', price = math.random(100, 200) },
+    -- { item = 'meth',         price = math.random(100, 200) },
 }
 
 -- Restrict selling in below zones only if [Config.SellAnywhere = true]
@@ -129,10 +130,14 @@ Config.SellZones = { -- Sell zones and their drugs
         thickness = 65.0,
         randomSellAmount = { min = 1, max = 6 },
         items = {
-            { item = 'meth_bag',    price = math.random(1600, 2300) },
-            { item = 'coke_bag', price = math.random(2800, 3800) },
-            { item = 'weed_bag',         price = math.random(1500, 2000) },
-            { item = 'heroin_bag',         price = math.random(1500, 2100) },
+            -- Kun coke og weed produseres av et script på serveren nå (shift_drugs).
+            -- meth/heroin er markert ut siden det ikke finnes noe script som lager dem.
+            -- { item = 'meth_bag',    price = math.random(1600, 2300) },
+            { item = 'coke_bag',         price = math.random(300, 450) },       -- løs pose (~1g)
+            { item = 'coke_brick_small', price = math.random(2800, 3800) },     -- liten brikk (10x pose)
+            { item = 'coke_brick_large', price = math.random(32000, 42000) },   -- stor brikk (10x liten brikk, selges dyrt)
+            { item = 'weed_bag',         price = math.random(400, 650) },       -- 10 gram marihuana per pose
+            -- { item = 'heroin_bag',       price = math.random(1500, 2100) },
         }
     },
     ['paleto'] = {
@@ -145,10 +150,14 @@ Config.SellZones = { -- Sell zones and their drugs
         thickness = 65.0,
         randomSellAmount = { min = 1, max = 6 },
         items = {
-            { item = 'meth_bag',    price = math.random(1600, 2300) },
-            { item = 'coke_bag', price = math.random(2800, 3800) },
-            { item = 'weed_bag',         price = math.random(1500, 2000) },
-            { item = 'heroin_bag',         price = math.random(1500, 2100) },
+            -- Kun coke og weed produseres av et script på serveren nå (shift_drugs).
+            -- meth/heroin er markert ut siden det ikke finnes noe script som lager dem.
+            -- { item = 'meth_bag',    price = math.random(1600, 2300) },
+            { item = 'coke_bag',         price = math.random(300, 450) },       -- løs pose (~1g)
+            { item = 'coke_brick_small', price = math.random(2800, 3800) },     -- liten brikk (10x pose)
+            { item = 'coke_brick_large', price = math.random(32000, 42000) },   -- stor brikk (10x liten brikk, selges dyrt)
+            { item = 'weed_bag',         price = math.random(400, 650) },       -- 10 gram marihuana per pose
+            -- { item = 'heroin_bag',       price = math.random(1500, 2100) },
         }
     },
 }

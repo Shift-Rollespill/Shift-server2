@@ -34,6 +34,8 @@ return {
 			
 			{ name = 'wallet', price = 150 },
 			{ name = 'weed_papers', price = 150 },
+			{ name = 'flour_box', price = 90 },
+			{ name = 'empty_bag', price = 50 },
 
 			-- { name = 'vape', price = 299 },
 			-- { name = 'cig_69brand', price = 145 },
@@ -188,7 +190,8 @@ return {
 		{ name = 'cable_cutter', price = 600},
 		{ name = 'app_tablet', price = 6600},
 		{ name = 'weapon_crowbar', price = 1200},
-		
+		{ name = 'trimming_scissors', price = 500},
+
 		}, locations = {
 			vec3(2748.0, 3473.0, 55.67),
 			vec3(342.99, -1298.26, 32.51)
@@ -353,6 +356,10 @@ return {
 			{ name = 'WEAPON_KNIFE', price = 3000 },
 			{ name = 'WEAPON_BAT', price = 1500 },
 			{ name = 'WEAPON_SWITCHBLADE', price = 3500 },
+
+			{ name = 'Støpeform Pistol', price = 25000 },
+			{ name = 'Støpeform AK47', price = 50000 },
+			{ name = 'Støpeform Avsagdhagle', price = 100000 },
 
 			-- { name = 'ammo-9', price = 6 },
 			
