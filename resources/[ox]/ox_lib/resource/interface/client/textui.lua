@@ -12,9 +12,11 @@
 ---@field iconColor? string;
 ---@field style? string | table;
 ---@field alignIcon? 'top' | 'center';
+---@field coords? vector3 Anchors the prompt to a 3D world position instead of a fixed screen edge (`position` is ignored when set) — callers choose per-call whether to use 2D or 3D placement.
 
 local isOpen = false
 local currentText
+local worldThreadId = 0
 
 ---@param text string
 ---@param options? TextUIOptions
@@ -25,6 +27,27 @@ function lib.showTextUI(text, options)
 
     options.text = text
     currentText = text
+
+    worldThreadId += 1
+    local threadId = worldThreadId
+    local coords = options.coords
+    options.coords = nil
+    options.world = coords ~= nil
+
+    if coords then
+        CreateThread(function()
+            while currentText == text and threadId == worldThreadId do
+                local onScreen, x, y = GetScreenCoordFromWorldCoord(coords.x, coords.y, coords.z)
+
+                SendNUIMessage({
+                    action = 'textUiWorldPosition',
+                    data = { onScreen = onScreen, x = x, y = y }
+                })
+
+                Wait(0)
+            end
+        end)
+    end
 
     SendNUIMessage({
         action = 'textUi',
@@ -39,6 +62,7 @@ function lib.hideTextUI()
         action = 'textUiHide'
     })
 
+    worldThreadId += 1
     isOpen = false
     currentText = nil
 end
