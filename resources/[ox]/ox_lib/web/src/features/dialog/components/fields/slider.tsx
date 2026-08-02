@@ -2,6 +2,7 @@ import { Box, Slider, Text } from '@mantine/core';
 import { ISlider } from '../../../../typings/dialog';
 import { Control, useController } from 'react-hook-form';
 import { FormValues } from '../../InputDialog';
+import { useState } from 'react';
 
 interface Props {
   row: ISlider;
@@ -16,6 +17,12 @@ const SliderField: React.FC<Props> = (props) => {
     defaultValue: props.row.default ?? props.row.min ?? 0,
   });
 
+  // Dragging fed straight into RHF's onChange re-validates/re-renders the
+  // whole form on every pixel of movement, which is what caused the visible
+  // drag lag. Track the thumb locally for instant feedback and only commit
+  // to form state once the drag ends.
+  const [dragValue, setDragValue] = useState(controller.field.value);
+
   return (
     <Box>
       <Text sx={(theme) => ({ color: theme.other.text, fontSize: 13, fontWeight: 600, marginBottom: 4 })}>
@@ -23,11 +30,12 @@ const SliderField: React.FC<Props> = (props) => {
       </Text>
       <Slider
         mb={10}
-        value={controller.field.value}
+        value={dragValue}
         name={controller.field.name}
         ref={controller.field.ref}
         onBlur={controller.field.onBlur}
-        onChange={controller.field.onChange}
+        onChange={setDragValue}
+        onChangeEnd={controller.field.onChange}
         defaultValue={props.row.default ?? props.row.min ?? 0}
         min={props.row.min}
         max={props.row.max}

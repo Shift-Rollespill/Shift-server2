@@ -21,7 +21,7 @@ export const debugInput = () => {
             description: 'Description that tells you what this input field does',
           },
           {
-            type: 'date',
+            type: 'date-range',
             label: 'Rental period',
             format: 'DD/MM/YYYY',
           },

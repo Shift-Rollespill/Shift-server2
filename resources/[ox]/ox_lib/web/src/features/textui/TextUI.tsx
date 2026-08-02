@@ -119,26 +119,26 @@ const useStyles = createStyles((theme, params: { position?: TextUiPosition }) =>
   smallCornerTL: {
     top: -2,
     left: -2,
-    borderTop: '1.5px solid rgba(255, 255, 255, 0.85)',
-    borderLeft: '1.5px solid rgba(255, 255, 255, 0.85)',
+    borderTop: `1.5px solid ${theme.other.cornerLine}`,
+    borderLeft: `1.5px solid ${theme.other.cornerLine}`,
   },
   smallCornerTR: {
     top: -2,
     right: -2,
-    borderTop: '1.5px solid rgba(255, 255, 255, 0.85)',
-    borderRight: '1.5px solid rgba(255, 255, 255, 0.85)',
+    borderTop: `1.5px solid ${theme.other.cornerLine}`,
+    borderRight: `1.5px solid ${theme.other.cornerLine}`,
   },
   smallCornerBL: {
     bottom: -2,
     left: -2,
-    borderBottom: '1.5px solid rgba(255, 255, 255, 0.85)',
-    borderLeft: '1.5px solid rgba(255, 255, 255, 0.85)',
+    borderBottom: `1.5px solid ${theme.other.cornerLine}`,
+    borderLeft: `1.5px solid ${theme.other.cornerLine}`,
   },
   smallCornerBR: {
     bottom: -2,
     right: -2,
-    borderBottom: '1.5px solid rgba(255, 255, 255, 0.85)',
-    borderRight: '1.5px solid rgba(255, 255, 255, 0.85)',
+    borderBottom: `1.5px solid ${theme.other.cornerLine}`,
+    borderRight: `1.5px solid ${theme.other.cornerLine}`,
   },
 }));
 

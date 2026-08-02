@@ -47309,7 +47309,7 @@ cache/files/cfx-fm-aldente/resource.rpf
 .claude/tools/bake_names.js
 .claude/launch.json
 tools/db-cleanup/node_modules/
-resources/[ox]/ox_lib/web/node_modules/
+resources/\[ox\]/ox_lib/web/node_modules/
 _resource_backups/Shift-Drugs_wip_20260721_002335/bridge/client/bridge_client.lua
 _resource_backups/Shift-Drugs_wip_20260721_002335/bridge/server/bridge_server.lua
 _resource_backups/Shift-Drugs_wip_20260721_002335/bridge/server/inventory_bridge.lua

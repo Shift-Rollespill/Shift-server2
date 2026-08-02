@@ -1,31 +1,25 @@
 import { useRef, useState } from 'react';
 import { useNuiEvent } from '../../hooks/useNuiEvent';
-import Indicator from './indicator';
+import Indicator, { TARGET_RADIUS } from './indicator';
 import { fetchNui } from '../../utils/fetchNui';
 import { Box, createStyles } from '@mantine/core';
 import type { GameDifficulty, SkillCheckProps } from '../../typings';
 
-export const circleCircumference = 2 * 50 * Math.PI;
-
-const getRandomAngle = (min: number, max: number) => Math.floor(Math.random() * (max - min)) + min;
-
-const difficultyOffsets = {
-  easy: 50,
-  medium: 40,
-  hard: 25,
+// Tolerance is expressed as a radius band (px, in the SVG's local 500x500
+// coordinate space) around TARGET_RADIUS the shrinking ring must land in when
+// the key is pressed — not an angular arc length like the old clock-needle
+// version, so these numbers aren't directly comparable to the old offsets.
+const difficultyTolerances = {
+  easy: 18,
+  medium: 12,
+  hard: 7,
 };
 
 type FlashState = 'success' | 'fail' | null;
 
-const useStyles = createStyles((theme, params: { difficultyOffset: number; flash: FlashState }) => {
+const useStyles = createStyles((theme, params: { tolerance: number; flash: FlashState }) => {
   const flashColor =
     params.flash === 'success' ? theme.other.success : params.flash === 'fail' ? theme.other.danger : theme.other.accent;
-  const flashGlow =
-    params.flash === 'success'
-      ? 'rgba(0, 163, 121, 0.75)'
-      : params.flash === 'fail'
-      ? 'rgba(255, 0, 78, 0.75)'
-      : 'rgba(0, 180, 200, 0.75)';
 
   return {
     svg: {
@@ -33,57 +27,36 @@ const useStyles = createStyles((theme, params: { difficultyOffset: number; flash
       top: '50%',
       left: '50%',
       transform: 'translate(-50%, -50%)',
-      r: 50,
       width: 500,
       height: 500,
     },
-    track: {
-      fill: 'transparent',
-      stroke: theme.other.border,
-      strokeWidth: 8,
-      r: 50,
-      cx: 250,
-      cy: 250,
-      strokeDasharray: circleCircumference,
-      '@media (min-height: 1440px)': {
-        strokeWidth: 10,
-        r: 65,
-        strokeDasharray: 2 * 65 * Math.PI,
-      },
-    },
-    skillArea: {
-      fill: 'transparent',
+    // The fixed "goal" zone — a translucent band centered on TARGET_RADIUS,
+    // as wide as the difficulty's tolerance. The shrinking ring must overlap
+    // it when the key is pressed.
+    targetZone: {
+      fill: 'none',
       stroke: flashColor,
-      strokeWidth: 8,
-      r: 50,
+      strokeWidth: params.tolerance * 2,
+      strokeOpacity: params.flash ? 0.85 : 0.32,
+      r: TARGET_RADIUS,
       cx: 250,
       cy: 250,
-      strokeDasharray: circleCircumference,
-      strokeDashoffset: circleCircumference - (Math.PI * 50 * params.difficultyOffset) / 180,
-      filter: `drop-shadow(0 0 6px ${flashGlow})`,
-      transition: 'stroke 100ms ease, filter 100ms ease',
+      transition: 'stroke 100ms ease, stroke-opacity 100ms ease',
       '@media (min-height: 1440px)': {
-        strokeWidth: 10,
-        r: 65,
-        strokeDasharray: 2 * 65 * Math.PI,
-        strokeDashoffset: 2 * 65 * Math.PI - (Math.PI * 65 * params.difficultyOffset) / 180,
+        r: TARGET_RADIUS * 1.3,
+        strokeWidth: params.tolerance * 2 * 1.3,
       },
     },
+    // The moving reticle, closing in from START_RADIUS toward the center.
     indicator: {
-      stroke: theme.other.danger,
-      strokeWidth: 16,
-      fill: 'transparent',
-      r: 50,
+      fill: 'none',
+      stroke: theme.other.text,
+      strokeWidth: 3,
       cx: 250,
       cy: 250,
-      strokeDasharray: circleCircumference,
-      strokeDashoffset: circleCircumference - 3,
-      filter: 'drop-shadow(0 0 5px rgba(255, 0, 78, 0.75))',
+      filter: 'drop-shadow(0 0 4px rgba(255, 255, 255, 0.55))',
       '@media (min-height: 1440px)': {
-        strokeWidth: 18,
-        r: 65,
-        strokeDasharray: 2 * 65 * Math.PI,
-        strokeDashoffset: 2 * 65 * Math.PI - 5,
+        strokeWidth: 4,
       },
     },
     button: {
@@ -119,22 +92,20 @@ const SkillCheck: React.FC = () => {
   const dataRef = useRef<{ difficulty: GameDifficulty | GameDifficulty[]; inputs?: string[] } | null>(null);
   const dataIndexRef = useRef<number>(0);
   const [skillCheck, setSkillCheck] = useState<SkillCheckProps>({
-    angle: 0,
-    difficultyOffset: 50,
+    tolerance: 18,
     difficulty: 'easy',
     key: 'e',
   });
-  const { classes } = useStyles({ difficultyOffset: skillCheck.difficultyOffset, flash });
+  const { classes } = useStyles({ tolerance: skillCheck.tolerance, flash });
 
   useNuiEvent('startSkillCheck', (data: { difficulty: GameDifficulty | GameDifficulty[]; inputs?: string[] }) => {
     dataRef.current = data;
     dataIndexRef.current = 0;
     const gameData = Array.isArray(data.difficulty) ? data.difficulty[0] : data.difficulty;
-    const offset = typeof gameData === 'object' ? gameData.areaSize : difficultyOffsets[gameData];
+    const tolerance = typeof gameData === 'object' ? gameData.areaSize : difficultyTolerances[gameData];
     const randomKey = data.inputs ? data.inputs[Math.floor(Math.random() * data.inputs.length)] : 'e';
     setSkillCheck({
-      angle: -90 + getRandomAngle(120, 360 - offset),
-      difficultyOffset: offset,
+      tolerance,
       difficulty: gameData,
       keys: data.inputs?.map((input) => input.toLowerCase()),
       key: randomKey.toLowerCase(),
@@ -174,11 +145,10 @@ const SkillCheck: React.FC = () => {
       const key = dataRef.current.inputs
         ? dataRef.current.inputs[Math.floor(Math.random() * dataRef.current.inputs.length)]
         : 'e';
-      const offset = typeof data === 'object' ? data.areaSize : difficultyOffsets[data];
+      const tolerance = typeof data === 'object' ? data.areaSize : difficultyTolerances[data];
       setSkillCheck((prev) => ({
         ...prev,
-        angle: -90 + getRandomAngle(120, 360 - offset),
-        difficultyOffset: offset,
+        tolerance,
         difficulty: data,
         key: key.toLowerCase(),
       }));
@@ -190,13 +160,9 @@ const SkillCheck: React.FC = () => {
       {visible && (
         <>
           <svg className={classes.svg}>
-            {/*Circle track*/}
-            <circle className={classes.track} />
-            {/*SkillCheck area*/}
-            <circle transform={`rotate(${skillCheck.angle}, 250, 250)`} className={classes.skillArea} />
+            <circle className={classes.targetZone} />
             <Indicator
-              angle={skillCheck.angle}
-              offset={skillCheck.difficultyOffset}
+              tolerance={skillCheck.tolerance}
               multiplier={
                 skillCheck.difficulty === 'easy'
                   ? 1

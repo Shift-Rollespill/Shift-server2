@@ -15,42 +15,22 @@ const shrinkWidth = keyframes({
   '100%': { transform: 'scaleX(0)' },
 });
 
-const useStyles = createStyles((theme, params: { accent: string; fill: string; soft: string; duration: number }) => ({
+const useStyles = createStyles((theme, params: { accent: string; duration: number }) => ({
   container: {
     position: 'relative',
     overflow: 'hidden',
     width: 300,
     height: 'fit-content',
-    backgroundColor: params.fill,
+    backgroundColor: theme.other.bg,
     color: theme.other.text,
-    padding: '14px 16px 17px 16px',
+    padding: '14px 16px 17px 18px',
     borderRadius: theme.other.radius.lg,
     fontFamily: theme.other.fontFamily,
-    border: `1.5px solid ${params.accent}`,
-    boxShadow: `0 0 14px ${params.soft}, ${theme.other.shadowToast}`,
-  },
-  cornerMark: {
-    position: 'absolute',
-    width: 9,
-    height: 9,
-    opacity: 0.55,
-    pointerEvents: 'none',
-  },
-  cornerTopRight: {
-    top: 6,
-    right: 6,
-    borderTop: '1.5px solid rgba(255, 255, 255, 0.85)',
-    borderRight: '1.5px solid rgba(255, 255, 255, 0.85)',
-  },
-  cornerBottomRight: {
-    bottom: 6,
-    right: 6,
-    borderBottom: '1.5px solid rgba(255, 255, 255, 0.85)',
-    borderRight: '1.5px solid rgba(255, 255, 255, 0.85)',
+    boxShadow: `inset 3px 0 0 ${params.accent}, 0 12px 32px rgba(0, 0, 0, 0.55)`,
   },
   icon: {
     flexShrink: 0,
-    color: theme.other.text,
+    color: params.accent,
   },
   title: {
     fontWeight: 700,
@@ -60,7 +40,7 @@ const useStyles = createStyles((theme, params: { accent: string; fill: string; s
   },
   description: {
     fontSize: 12.5,
-    color: 'rgba(255, 255, 255, 0.85)',
+    color: theme.other.textMuted,
     fontFamily: theme.other.fontFamily,
     lineHeight: 1.35,
   },
@@ -76,11 +56,11 @@ const useStyles = createStyles((theme, params: { accent: string; fill: string; s
     right: 0,
     bottom: 0,
     height: 3,
-    backgroundColor: 'rgba(255, 255, 255, 0.18)',
+    backgroundColor: theme.other.border,
   },
   progressFill: {
     height: '100%',
-    backgroundColor: 'rgba(255, 255, 255, 0.85)',
+    backgroundColor: params.accent,
     transformOrigin: 'left',
     animation: `${shrinkWidth} linear forwards`,
     animationDuration: `${params.duration}ms`,
@@ -153,12 +133,6 @@ const Notifications: React.FC = () => {
 
     const colorKey = getNotificationColorKey(data.type);
     const accentColor = data.iconColor ? tinycolor(data.iconColor).toRgbString() : notificationColors[colorKey].solid;
-    const fillColor = data.iconColor
-      ? tinycolor(data.iconColor).darken(18).toRgbString()
-      : notificationColors[colorKey].deep;
-    const softColor = data.iconColor
-      ? tinycolor(data.iconColor).setAlpha(0.35).toRgbString()
-      : notificationColors[colorKey].soft;
 
     toast.custom(
       (t) => {
@@ -171,8 +145,6 @@ const Notifications: React.FC = () => {
             enterOffset={enterOffset}
             exitOffset={exitOffset}
             accentColor={accentColor}
-            fillColor={fillColor}
-            softColor={softColor}
             data={data}
             duration={duration}
             style={data.style}
@@ -195,26 +167,23 @@ const NotificationCard: React.FC<{
   enterOffset: { x?: number | string; y?: number | string };
   exitOffset: { x?: number | string; y?: number | string };
   accentColor: string;
-  fillColor: string;
-  softColor: string;
   data: NotificationProps;
   duration: number;
   style?: NotificationProps['style'];
-}> = ({ visible, enterOffset, exitOffset, accentColor, fillColor, softColor, data, duration, style }) => {
-  const { classes } = useStyles({ accent: accentColor, fill: fillColor, soft: softColor, duration });
+}> = ({ visible, enterOffset, exitOffset, accentColor, data, duration, style }) => {
+  const { classes } = useStyles({ accent: accentColor, duration });
 
   return (
     <motion.div
-      initial={{ opacity: 0, ...enterOffset }}
+      style={{ transformPerspective: 1000 }}
+      initial={{ opacity: 0, rotateX: 12, ...enterOffset }}
       animate={
         visible
-          ? { opacity: 1, x: 0, y: 0, transition: enterTransition }
-          : { opacity: 0, ...exitOffset, transition: exitTransition }
+          ? { opacity: 1, x: 0, y: 0, rotateX: 0, transition: enterTransition }
+          : { opacity: 0, rotateX: 12, ...exitOffset, transition: exitTransition }
       }
     >
       <Box className={classes.container} sx={style}>
-        <Box className={`${classes.cornerMark} ${classes.cornerTopRight}`} />
-        <Box className={`${classes.cornerMark} ${classes.cornerBottomRight}`} />
         <Group noWrap spacing={12}>
           {data.icon && (
             <Box

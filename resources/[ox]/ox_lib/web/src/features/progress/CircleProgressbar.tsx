@@ -5,14 +5,11 @@ import { fetchNui } from '../../utils/fetchNui';
 import ScaleFade from '../../transitions/ScaleFade';
 import type { CircleProgressbarProps } from '../../typings';
 
-const PETAL_COUNT = 8;
 const SIZE = 130;
 const CENTER = SIZE / 2;
-const INNER_RADIUS = 22;
-const PETAL_LENGTH = 26;
-const PETAL_WIDTH = 11;
-
-const petals = Array.from({ length: PETAL_COUNT }, (_, i) => i * (360 / PETAL_COUNT));
+const RADIUS = 52;
+const STROKE_WIDTH = 10;
+const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
 
 const useStyles = createStyles((theme, params: { position: 'middle' | 'bottom' }) => ({
   container: {
@@ -27,22 +24,25 @@ const useStyles = createStyles((theme, params: { position: 'middle' | 'bottom' }
   wrapper: {
     marginTop: params.position === 'middle' ? 25 : undefined,
   },
-  petalDim: {
-    fill: 'rgba(255, 255, 255, 0.12)',
-    transition: 'fill 150ms ease',
+  track: {
+    fill: 'none',
+    stroke: theme.other.border,
+    strokeWidth: STROKE_WIDTH,
   },
-  petalLit: {
-    fill: theme.other.accent,
-    filter: 'drop-shadow(0 0 5px rgba(0, 180, 200, 0.85))',
-    transition: 'fill 150ms ease',
+  fill: {
+    fill: 'none',
+    stroke: theme.other.accentDeep,
+    strokeWidth: STROKE_WIDTH,
+    strokeLinecap: 'round',
+    transition: 'stroke-dashoffset 150ms linear',
   },
   label: {
-    fontSize: 14,
-    fontWeight: 600,
+    fontSize: 15,
+    fontWeight: 700,
     color: theme.other.text,
     marginTop: 10,
     textAlign: 'center',
-    textShadow: '0 1px 3px rgba(0, 0, 0, 0.7)',
+    textShadow: '0 1px 2px rgba(0, 0, 0, 0.9), 0 0 6px rgba(0, 0, 0, 0.75)',
     maxWidth: SIZE + 80,
   },
 }));
@@ -80,7 +80,7 @@ const CircleProgressbar: React.FC = () => {
     }, onePercent);
   });
 
-  const litCount = Math.round((value / 100) * PETAL_COUNT);
+  const dashOffset = CIRCUMFERENCE * (1 - value / 100);
 
   return (
     <>
@@ -88,22 +88,18 @@ const CircleProgressbar: React.FC = () => {
         <ScaleFade visible={visible} onExitComplete={() => fetchNui('progressComplete')}>
           <Stack spacing={0} align="center" className={classes.wrapper}>
             <svg width={SIZE} height={SIZE} viewBox={`0 0 ${SIZE} ${SIZE}`}>
-              {petals.map((angle, index) => (
-                <rect
-                  key={index}
-                  x={-PETAL_WIDTH / 2}
-                  y={-(INNER_RADIUS + PETAL_LENGTH)}
-                  width={PETAL_WIDTH}
-                  height={PETAL_LENGTH}
-                  rx={PETAL_WIDTH / 2}
-                  className={index < litCount ? classes.petalLit : classes.petalDim}
-                  transform={`translate(${CENTER}, ${CENTER}) rotate(${angle})`}
-                />
-              ))}
+              <circle className={classes.track} cx={CENTER} cy={CENTER} r={RADIUS} />
+              <circle
+                className={classes.fill}
+                cx={CENTER}
+                cy={CENTER}
+                r={RADIUS}
+                strokeDasharray={CIRCUMFERENCE}
+                strokeDashoffset={dashOffset}
+                transform={`rotate(-90 ${CENTER} ${CENTER})`}
+              />
             </svg>
-            <Text className={classes.label}>
-              {label ? `${label} · ${value}%` : `${value}%`}
-            </Text>
+            <Text className={classes.label}>{label ? `${label} · ${value}%` : `${value}%`}</Text>
           </Stack>
         </ScaleFade>
       </Stack>

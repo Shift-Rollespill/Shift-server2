@@ -8,7 +8,7 @@ import remarkGfm from 'remark-gfm';
 import type { AlertProps } from '../../typings';
 import MarkdownComponents from '../../config/MarkdownComponents';
 import LibIcon from '../../components/LibIcon';
-import { cancelButtonSx, confirmButtonSx, modalShellStyles } from './dialogTheme';
+import { cancelButtonSx, confirmButtonSx, modalShellStyles, modalTiltTransition } from './dialogTheme';
 
 // Small diagonal notches cut from two opposite corners of each button —
 // the distinctive beveled-button motif from the reference design.
@@ -82,7 +82,7 @@ const AlertDialog: React.FC = () => {
         withCloseButton={false}
         overlayOpacity={0.5}
         exitTransitionDuration={150}
-        transition="fade"
+        transition={modalTiltTransition}
         styles={(theme) => {
           const shell = modalShellStyles(theme);
           return { ...shell, title: { ...shell.title, textAlign: 'left', color: theme.other.accent } };

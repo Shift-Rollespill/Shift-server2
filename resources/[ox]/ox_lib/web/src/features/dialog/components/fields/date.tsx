@@ -40,6 +40,22 @@ const dateFieldStyles = (theme: MantineTheme) => ({
     '&:hover': {
       backgroundColor: theme.other.accentSoft,
     },
+    // Rental-period style range: the days between the two clicks get a soft
+    // accent bar connecting them, capped with rounded ends at the picked days.
+    // Declared before data-selected so the endpoints' solid fill (below) wins
+    // over this soft tint where both attributes match the same cell.
+    '&[data-in-range]': {
+      backgroundColor: theme.other.accentSoft,
+      borderRadius: 0,
+    },
+    '&[data-first-in-range]': {
+      borderTopLeftRadius: theme.other.radius.sm,
+      borderBottomLeftRadius: theme.other.radius.sm,
+    },
+    '&[data-last-in-range]': {
+      borderTopRightRadius: theme.other.radius.sm,
+      borderBottomRightRadius: theme.other.radius.sm,
+    },
     '&[data-selected]': {
       backgroundColor: theme.other.accent,
       color: '#04141a',

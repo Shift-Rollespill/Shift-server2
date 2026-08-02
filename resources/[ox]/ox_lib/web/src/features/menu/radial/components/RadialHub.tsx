@@ -47,12 +47,13 @@ const useStyles = createStyles((theme) => ({
 // its (left, top) anchor point while scale/opacity animate independently —
 // same trick as RadialItemButton.
 export const hubVariants: Variants = {
-  hidden: { opacity: 0, scale: 0.5, x: '-50%', y: '-50%' },
+  hidden: { opacity: 0, scale: 0.5, x: '-50%', y: '-50%', rotateX: 40 },
   visible: {
     opacity: 1,
     scale: 1,
     x: '-50%',
     y: '-50%',
+    rotateX: 0,
     transition: { type: 'spring', stiffness: 380, damping: 24 },
   },
 };
@@ -86,7 +87,7 @@ const RadialHub: React.FC<Props> = ({ left, top, icon, onClick }) => {
   return (
     <motion.div
       className={classes.hub}
-      style={{ left, top }}
+      style={{ left, top, transformPerspective: 900 }}
       variants={hubVariants}
       whileHover={{ scale: 1.08 }}
       whileTap={{ scale: 0.92 }}

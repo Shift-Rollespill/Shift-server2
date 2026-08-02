@@ -16,7 +16,7 @@ import DateField from './components/fields/date';
 import TextareaField from './components/fields/textarea';
 import TimeField from './components/fields/time';
 import dayjs from 'dayjs';
-import { cancelButtonSx, confirmButtonSx, modalShellStyles } from './dialogTheme';
+import { cancelButtonSx, confirmButtonSx, modalShellStyles, modalTiltTransition } from './dialogTheme';
 
 export type FormValues = {
   test: {
@@ -128,7 +128,7 @@ const InputDialog: React.FC = () => {
         title={fields.heading}
         withCloseButton={false}
         overlayOpacity={0.5}
-        transition="fade"
+        transition={modalTiltTransition}
         exitTransitionDuration={150}
       >
         <form onSubmit={onSubmit}>

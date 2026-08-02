@@ -2,8 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import type { SkillCheckProps } from '../../typings';
 
 interface Props {
-  angle: number;
-  offset: number;
+  tolerance: number;
   multiplier: number;
   skillCheck: SkillCheckProps;
   className: string;
@@ -11,16 +10,12 @@ interface Props {
 }
 
 const BASE_DURATION_MS = 2000;
+export const START_RADIUS = 140;
+export const TARGET_RADIUS = 50;
+const MIN_RADIUS = 0;
 
-const Indicator: React.FC<Props> = ({
-  angle,
-  offset,
-  multiplier,
-  handleComplete,
-  skillCheck,
-  className,
-}) => {
-  const [indicatorAngle, setIndicatorAngle] = useState(-90);
+const Indicator: React.FC<Props> = ({ tolerance, multiplier, handleComplete, skillCheck, className }) => {
+  const [radius, setRadius] = useState(START_RADIUS);
   const [keyPressed, setKeyPressed] = useState<false | string>(false);
 
   const rafIdRef = useRef<number | null>(null);
@@ -48,11 +43,11 @@ const Indicator: React.FC<Props> = ({
       const duration = BASE_DURATION_MS / speed;
 
       const progress = Math.min(elapsed / duration, 1);
-      const newAngle = -90 + progress * 360;
+      const newRadius = START_RADIUS - progress * (START_RADIUS - MIN_RADIUS);
 
-      setIndicatorAngle(newAngle);
+      setRadius(newRadius);
 
-      if (newAngle + 90 >= 360) {
+      if (newRadius <= MIN_RADIUS) {
         completedRef.current = true;
         stopAnimation();
         handleComplete(false);
@@ -83,7 +78,7 @@ const Indicator: React.FC<Props> = ({
   );
 
   useEffect(() => {
-    setIndicatorAngle(-90);
+    setRadius(START_RADIUS);
     startTimeRef.current = null;
     completedRef.current = false;
 
@@ -107,22 +102,21 @@ const Indicator: React.FC<Props> = ({
     window.removeEventListener('keydown', keyHandler);
     completedRef.current = true;
 
-    if (keyPressed !== skillCheck.key || indicatorAngle < angle || indicatorAngle > angle + offset)
-      handleComplete(false);
+    const inZone = Math.abs(radius - TARGET_RADIUS) <= tolerance;
+    if (keyPressed !== skillCheck.key || !inZone) handleComplete(false);
     else handleComplete(true);
 
     setKeyPressed(false);
   }, [
     keyPressed,
-    angle,
-    offset,
-    indicatorAngle,
+    radius,
+    tolerance,
     skillCheck,
     keyHandler,
     handleComplete,
   ]);
 
-  return <circle transform={`rotate(${indicatorAngle}, 250, 250)`} className={className} />;
+  return <circle r={radius} className={className} />;
 };
 
 export default Indicator;

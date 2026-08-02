@@ -17,6 +17,7 @@ export const tokens = {
   border: 'rgba(55, 58, 64, 0.8)',
 
   accent: '#00B4C8',
+  accentDeep: '#00818F',
   accentSoft: 'rgba(0, 180, 200, 0.14)',
 
   info: '#2284D9',
@@ -37,6 +38,9 @@ export const tokens = {
 
   text: '#ffffff',
   textMuted: 'rgba(255, 255, 255, 0.6)',
+  // Grayish stand-in for the corner-notch accents on boxes/cards — deliberately
+  // not white, so decorative edges read as muted metal rather than a bright outline.
+  cornerLine: 'rgba(148, 158, 168, 0.75)',
 
   radius: { sm: 4, md: 6, lg: 8 },
 

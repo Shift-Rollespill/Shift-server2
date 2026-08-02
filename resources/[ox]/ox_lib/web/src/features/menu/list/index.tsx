@@ -1,5 +1,4 @@
 import { Box, createStyles, Stack, Tooltip } from '@mantine/core';
-import { motion } from 'framer-motion';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useNuiEvent } from '../../../hooks/useNuiEvent';
 import ListItem from './ListItem';
@@ -8,6 +7,7 @@ import FocusTrap from 'focus-trap-react';
 import { fetchNui } from '../../../utils/fetchNui';
 import type { MenuPosition, MenuSettings } from '../../../typings';
 import LibIcon from '../../../components/LibIcon';
+import ScaleFade from '../../../transitions/ScaleFade';
 
 const useStyles = createStyles((theme, params: { position?: MenuPosition }) => ({
   tooltip: {
@@ -199,10 +199,7 @@ const ListMenu: React.FC = () => {
   return (
     <>
       {visible && (
-        <motion.div
-          initial={{ opacity: 0, scale: 0.95, y: 6 }}
-          animate={{ opacity: 1, scale: 1, y: 0, transition: { duration: 0.2, ease: [0, 0, 0.2, 1] } }}
-        >
+        <ScaleFade visible={visible}>
           <Tooltip
             label={
               isValuesObject(menu.items[selected].values)
@@ -250,7 +247,7 @@ const ListMenu: React.FC = () => {
               )}
             </Box>
           </Tooltip>
-        </motion.div>
+        </ScaleFade>
       )}
     </>
   );
