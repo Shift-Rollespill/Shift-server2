@@ -131,6 +131,7 @@ local function startTargeting()
     local flag = 511
     local hit, entityHit, endCoords, distance, lastEntity, entityType, entityModel, hasTarget, zonesChanged
     local zones = {}
+    local nuiCursor = false
 
     CreateThread(function()
         local dict, texture = utils.getTexture()
@@ -154,14 +155,31 @@ local function startTargeting()
             DisableControlAction(0, 142, true)
 
             if state.isNuiFocused() then
-                DisableControlAction(0, 1, true)
-                DisableControlAction(0, 2, true)
+                -- let the NUI's own E-cycle/hold-confirm handle this input instead of the game
+                -- (e.g. entering a vehicle) while a target is up
+                DisableControlAction(0, 51, true)
 
-                if not hasTarget or options and IsDisabledControlJustPressed(0, 25) then
-                    state.setNuiFocus(false, false)
+                if nuiCursor then
+                    DisableControlAction(0, 1, true)
+                    DisableControlAction(0, 2, true)
                 end
-            elseif hasTarget and IsDisabledControlJustPressed(0, mouseButton) then
-                state.setNuiFocus(true, true)
+
+                if not hasTarget then
+                    state.setNuiFocus(false, false)
+                    nuiCursor = false
+                elseif nuiCursor and IsDisabledControlJustPressed(0, 25) then
+                    -- right-click closes the mouse cursor, but keeps keyboard focus so E still works
+                    state.setNuiFocus(true, false)
+                    nuiCursor = false
+                elseif not nuiCursor and IsDisabledControlJustPressed(0, mouseButton) then
+                    state.setNuiFocus(true, true)
+                    nuiCursor = true
+                end
+            elseif hasTarget then
+                -- grant keyboard-only focus the moment a target is acquired, so E works
+                -- immediately without needing a click first; camera stays free to look around
+                state.setNuiFocus(true, false)
+                nuiCursor = false
             end
 
             Wait(0)

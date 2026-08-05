@@ -1,30 +1,26 @@
-import { fetchNui } from "./fetchNui.js";
+// Flattens the Lua-side `options`/`zones` tables into a single ordered list.
+// `id` stays 1-based and `zoneId` stays 1-based-or-undefined to match the
+// indices `client/main.lua`'s NUI 'select' callback expects back.
+export function flattenOptions(eventData) {
+  const list = [];
 
-const optionsWrapper = document.getElementById("options-wrapper");
+  if (eventData.options) {
+    for (const type in eventData.options) {
+      eventData.options[type].forEach((data, index) => {
+        if (data.hide) return;
+        list.push({ type, id: index + 1, zoneId: undefined, data });
+      });
+    }
+  }
 
-function onClick() {
-  // when nuifocus is disabled after a click, the hover event is never released
-  this.style.pointerEvents = "none";
+  if (eventData.zones) {
+    eventData.zones.forEach((zoneOptions, zoneIndex) => {
+      zoneOptions.forEach((data, index) => {
+        if (data.hide) return;
+        list.push({ type: "zones", id: index + 1, zoneId: zoneIndex + 1, data });
+      });
+    });
+  }
 
-  fetchNui("select", [this.targetType, this.targetId, this.zoneId]);
-  // is there a better way to handle this? probably
-  setTimeout(() => (this.style.pointerEvents = "auto"), 100);
-}
-
-export function createOptions(type, data, id, zoneId) {
-  if (data.hide) return;
-
-  const option = document.createElement("div");
-  const iconElement = `<i class="fa-fw ${data.icon} option-icon" ${
-    data.iconColor ? `style = color:${data.iconColor} !important` : null
-  }"></i>`;
-
-  option.innerHTML = `${iconElement}<p class="option-label">${data.label}</p>`;
-  option.className = "option-container";
-  option.targetType = type;
-  option.targetId = id;
-  option.zoneId = zoneId;
-
-  option.addEventListener("click", onClick);
-  optionsWrapper.appendChild(option);
+  return list;
 }

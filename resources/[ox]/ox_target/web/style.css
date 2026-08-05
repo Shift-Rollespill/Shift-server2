@@ -1,97 +1,153 @@
-@import url("https://fonts.googleapis.com/css2?family=Nunito:wght@300;400;500;600;700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap");
 
 :root {
-  --color-default: #cecece;
-  --color-hover: #0099d5;
+  --color-default: #cfd2da;
+  --color-hover: white;
+  --accent: #00b4c8;
+  --gray: #7a7f87;
+  --box-bg: rgba(20, 20, 20, 0.78);
 }
 
-b ody {
+body {
   visibility: hidden;
   user-select: none;
   white-space: nowrap;
   margin: 0;
   user-select: none;
   overflow: hidden;
+  font-family: "Inter", sans-serif;
 }
 
-p {
+p,
+span {
   margin: 0;
 }
 
-.material-symbols-outlined {
-  font-variation-settings: "FILL" 0, "wght" 300, "GRAD" 0, "opsz" 40;
+#target-dot {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0;
+  height: 0;
 }
 
-#eye {
+/* A plain outline-circle glyph instead of a filled dot/SVG ring - white
+   while idle (no target), switches to the accent color once options are up.
+   The arrow only ever shows alongside it (never in the idle state). */
+#dot-icon {
   position: absolute;
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
-  font-size: 22pt;
-  fill: var(--color-default);
+  font-size: 10px;
+  color: rgba(255, 255, 255, 0.85);
+  transition: font-size 150ms ease, color 150ms ease;
 }
 
-#eye .eye-hover .option-icon {
-  fill: var(--color-hover);
-  color: var(--color-hover);
+#target-dot.active #dot-icon {
+  font-size: 16px;
+  color: var(--accent);
 }
 
-.eye-hover {
-  fill: var(--color-hover);
-  color: var(--color-hover);
+#target-dot.confirming #dot-icon {
+  color: white;
 }
 
-#options-wrapper {
+/* Tracks the real cursor position (see main.js) - rotates to point from the
+   dot toward wherever the mouse currently is, and only appears once there
+   are options to point at. */
+#dot-arrow {
   position: absolute;
-  top: calc(48.4%);
-  left: calc(50% + 18pt);
-  margin-top: 16pt;
+  top: 50%;
+  left: 50%;
+  font-size: 13px;
+  color: var(--accent);
+  opacity: 0;
+  transition: opacity 150ms ease;
+  pointer-events: none;
 }
 
-.option-container {
-  cursor: pointer;
-  color: var(--color-default);
-  display: flex;
-  flex-direction: row;
-  justify-content: flex-start;
-  align-items: center;
-  font-family: "Nunito";
-  border-radius: 4pt;
-  background: linear-gradient(
-    90deg,
-    rgba(26, 27, 31, 0.8) 0%,
-    rgba(26, 27, 31, 0.8) 66%,
-    rgba(26, 27, 31, 0.8) 100%
-  );
-  font-size: 11pt;
-  line-height: 22pt;
-  vertical-align: middle;
-  margin: 2pt;
-  transition: 300ms;
-  transform-origin: left top;
-  scale: 1;
-  height: 22pt;
-  min-width: 150pt;
-  width: auto;
+#target-dot.active #dot-arrow {
+  opacity: 1;
+}
+
+#radial-options {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0;
+  height: 0;
+  opacity: 0;
+  transform: scale(0.85);
+  transition: opacity 160ms ease, transform 160ms ease;
+}
+
+#radial-options.visible {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.radial-option {
+  position: absolute;
   top: 0;
+  left: 0;
+  cursor: pointer;
 }
 
-.option-container:hover {
-  transform-origin: left top;
-  color: var(--color-hover);
-  margin-left: 3pt;
+/* The box's outline itself tapers to a point on the side facing the dot -
+   one single shape (clip-path), not a box plus a separate tail element.
+   Extra padding is reserved on the pointed side so the icon/label content
+   still centers within the "rectangle" part, clear of the point. */
+.option-box {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6pt;
+  padding-top: 5pt;
+  padding-right: 10pt;
+  padding-bottom: 5pt;
+  padding-left: 10pt;
+  border-radius: 4pt;
+  background: var(--box-bg);
+  transition: background-color 150ms ease, filter 150ms ease;
+}
+
+.radial-option:hover .option-box {
+  background: rgba(0, 180, 200, 0.3);
+  filter: drop-shadow(0 0 6px rgba(0, 180, 200, 0.55));
+}
+
+/* Each box tapers to a point on the side facing the dot - the taper runs
+   the box's full edge-to-edge height/width (corner to point to corner),
+   not a small notch with flat straight segments above/below it. */
+.point-down {
+  padding-bottom: calc(5pt + 12px);
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 12px), 50% 100%, 0 calc(100% - 12px));
+}
+
+.point-up {
+  padding-top: calc(5pt + 12px);
+  clip-path: polygon(50% 0, 100% 12px, 100% 100%, 0 100%, 0 12px);
+}
+
+.point-right {
+  padding-right: calc(10pt + 12px);
+  clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 50%, calc(100% - 12px) 100%, 0 100%);
+}
+
+.point-left {
+  padding-left: calc(10pt + 12px);
+  clip-path: polygon(12px 0, 100% 0, 100% 100%, 12px 100%, 0 50%);
 }
 
 .option-icon {
-  font-size: 12pt;
-  line-height: 22pt;
-  width: 14pt;
-  margin: 5pt;
-  color: var(--color-default);
+  font-size: 10pt;
+  color: white;
 }
 
 .option-label {
+  font-family: "Inter", sans-serif;
+  font-size: 9pt;
   font-weight: 500;
-  white-space: nowrap;
-  padding-right: 8px;
+  color: white;
 }
