@@ -5,14 +5,10 @@
 -- Modify this with whatever progress bar/circle/both you want
 
 ---Displays a running progress based on its type.
----@param type "progressBar" | "progressCircle"
+---@param type "progressBar" | "progressCircle" | string
 ---@param data table Same data as used in ox_lib progress bar/circle. Subject to change.
 ---@return boolean
 function WSB.progressUI(data, type)
-
-    -- Remove under this line to use your own progress bar/circle system or ox_lib
-    if not data.color then data.color = Config.DefaultColor end
-    -- Remove above this line if you are using your own progress bar/circle system or ox_lib
 
     local oxLib = GetResourceState('ox_lib')
     if oxLib ~= 'started' and oxLib ~= 'starting' then
@@ -25,6 +21,7 @@ function WSB.progressUI(data, type)
     else
         return exports.ox_lib:progressCircle(data)
     end
+
 end
 
 -- Compatibility functions for ox_lib

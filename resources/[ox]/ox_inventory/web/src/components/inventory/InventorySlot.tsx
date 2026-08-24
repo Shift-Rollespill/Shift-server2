@@ -1,14 +1,15 @@
 import React, { useCallback, useRef } from 'react';
 import { DragSource, Inventory, InventoryType, Slot, SlotWithItem } from '../../typings';
 import { useDrag, useDragDropManager, useDrop } from 'react-dnd';
-import { useAppDispatch } from '../../store';
+import { useAppDispatch, useAppSelector } from '../../store';
 import WeightBar from '../utils/WeightBar';
 import { onDrop } from '../../dnd/onDrop';
 import { onBuy } from '../../dnd/onBuy';
 import { Items } from '../../store/items';
 import { canCraftItem, canPurchaseItem, getItemUrl, isSlotWithItem } from '../../helpers';
 import { onUse } from '../../dnd/onUse';
-import { Locale } from '../../store/locale';
+import { addToCart } from '../../store/cart';
+import { selectItemAmount } from '../../store/inventory';
 import { onCraft } from '../../dnd/onCraft';
 import useNuiEvent from '../../hooks/useNuiEvent';
 import { ItemsPayload } from '../../reducers/refreshSlots';
@@ -21,14 +22,16 @@ interface SlotProps {
   inventoryType: Inventory['type'];
   inventoryGroups: Inventory['groups'];
   item: Slot;
+  showHotkeyNumber?: boolean;
 }
 
 const InventorySlot: React.ForwardRefRenderFunction<HTMLDivElement, SlotProps> = (
-  { item, inventoryId, inventoryType, inventoryGroups },
+  { item, inventoryId, inventoryType, inventoryGroups, showHotkeyNumber },
   ref
 ) => {
   const manager = useDragDropManager();
   const dispatch = useAppDispatch();
+  const itemAmount = useAppSelector(selectItemAmount);
   const timerRef = useRef<number | null>(null);
 
   const canDrag = useCallback(() => {
@@ -115,7 +118,15 @@ const InventorySlot: React.ForwardRefRenderFunction<HTMLDivElement, SlotProps> =
   const handleClick = (event: React.MouseEvent<HTMLDivElement>) => {
     dispatch(closeTooltip());
     if (timerRef.current) clearTimeout(timerRef.current);
-    if (event.ctrlKey && isSlotWithItem(item) && inventoryType !== 'shop' && inventoryType !== 'crafting') {
+    if (inventoryType === 'shop') {
+      if (
+        event.shiftKey &&
+        isSlotWithItem(item) &&
+        canPurchaseItem(item, { type: inventoryType, groups: inventoryGroups })
+      ) {
+        dispatch(addToCart({ slot: item.slot, count: itemAmount > 0 ? itemAmount : 1, max: item.count }));
+      }
+    } else if (event.ctrlKey && isSlotWithItem(item) && inventoryType !== 'crafting') {
       onDrop({ item: item, inventory: inventoryType });
     } else if (event.altKey && isSlotWithItem(item) && inventoryType === 'player') {
       onUse(item);
@@ -140,7 +151,7 @@ const InventorySlot: React.ForwardRefRenderFunction<HTMLDivElement, SlotProps> =
         border: isOver ? '1px dashed rgba(255,255,255,0.4)' : '',
       }}
     >
-      {inventoryType === 'player' && item.slot <= 5 && <div className="inventory-slot-hotkey-number">{item.slot}</div>}
+      {showHotkeyNumber && <div className="inventory-slot-hotkey-number">{item.slot}</div>}
       {isSlotWithItem(item) && (
         <div
           className="item-slot-wrapper"
@@ -197,9 +208,6 @@ const InventorySlot: React.ForwardRefRenderFunction<HTMLDivElement, SlotProps> =
             </div>
           </div>
           <div>
-            {inventoryType !== 'shop' && item?.durability !== undefined && (
-              <WeightBar percent={item.durability} durability />
-            )}
             {inventoryType === 'shop' && item?.price !== undefined && (
               <>
                 {item?.currency !== 'money' && item.currency !== 'black_money' && item.price > 0 && item.currency ? (
@@ -225,8 +233,7 @@ const InventorySlot: React.ForwardRefRenderFunction<HTMLDivElement, SlotProps> =
                         style={{ color: item.currency === 'money' || !item.currency ? '#2ECC71' : '#E74C3C' }}
                       >
                         <p>
-                          {Locale.$ || '$'}
-                          {item.price.toLocaleString('en-us')}
+                          {item.price.toLocaleString('en-us')} Kr
                         </p>
                       </div>
                     )}
@@ -239,6 +246,9 @@ const InventorySlot: React.ForwardRefRenderFunction<HTMLDivElement, SlotProps> =
                 {item.metadata?.label ? item.metadata.label : Items[item.name]?.label || item.name}
               </div>
             </div>
+            {inventoryType !== 'shop' && item?.durability !== undefined && (
+              <WeightBar percent={item.durability} durability />
+            )}
           </div>
         </div>
       )}

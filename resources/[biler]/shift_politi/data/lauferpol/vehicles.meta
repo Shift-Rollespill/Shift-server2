@@ -15,7 +15,7 @@
       <animConvRoofName>null</animConvRoofName>
       <animConvRoofWindowsAffected />
       <ptfxAssetName>null</ptfxAssetName>
-      <audioNameHash>laufer</audioNameHash>
+      <audioNameHash>speedo</audioNameHash>
       <layout>LAYOUT_VAN_VIVANITE</layout>
       <coverBoundOffsets>VIVANITE_COVER_OFFSET_INFO</coverBoundOffsets>
       <explosionInfo>EXPLOSION_INFO_DEFAULT</explosionInfo>

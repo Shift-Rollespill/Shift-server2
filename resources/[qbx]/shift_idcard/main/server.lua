@@ -267,17 +267,19 @@ local function ensureTemporaryPermit(src)
             ox_inventory:RemoveItem(src, 'temporary_driver_permit', item.count or 1, item.metadata, item.slot)
         end
         local licences = getLicences(player)
-        licences.temporary_driver_permit = nil
-        licences.temporary_driver_permit_expires = nil
-        player.Functions.SetMetaData('licences', licences)
+        if licences.temporary_driver_permit ~= nil or licences.temporary_driver_permit_expires ~= true then
+            licences.temporary_driver_permit = nil
+            licences.temporary_driver_permit_expires = true
+            player.Functions.SetMetaData('licences', licences)
+        end
         return
     end
 
     if row then
         local licences = getLicences(player)
-        if licences.temporary_driver_permit ~= true or licences.temporary_driver_permit_expires ~= row.expires_at then
+        if licences.temporary_driver_permit ~= true or licences.temporary_driver_permit_expires ~= nil then
             licences.temporary_driver_permit = true
-            licences.temporary_driver_permit_expires = row.expires_at
+            licences.temporary_driver_permit_expires = nil
             player.Functions.SetMetaData('licences', licences)
         end
         return
@@ -294,7 +296,7 @@ local function ensureTemporaryPermit(src)
 
     local licences = getLicences(player)
     licences.temporary_driver_permit = true
-    licences.temporary_driver_permit_expires = metadata.expiresAt
+    licences.temporary_driver_permit_expires = nil
     player.Functions.SetMetaData('licences', licences)
 end
 

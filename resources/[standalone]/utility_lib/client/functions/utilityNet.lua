@@ -8,6 +8,7 @@ local DebugInfos = false
 local DeletedEntities = {}
 local LocalEntities = {}
 local busyEntities = {}
+local localRenderDistances = {}
 
 local _currentSlice = nil -- We need to have always the currentSlice in sync with render loop
 
@@ -15,6 +16,14 @@ local EntitiesPromise = nil
 local Entities = {}
 
 --#region Helpers
+local EnsureModelHash = function(model)
+    if not tonumber(model) then
+        model = joaat(model)
+    end
+
+    return model
+end
+
 local GetEntitiesAndCache = function(slices)
     if slices then
         if type(slices) == "table" then
@@ -458,7 +467,7 @@ local RenderLocalEntities = function(entities)
     end
 end
 
-local CanEntityBeRendered = function(uNetId, entityData, slices)
+local CanEntityBeRendered = function(uNetId, entityData, slices, playerCoords)
     -- Default values
     local entityData = entityData or UtilityNet.InternalFindFromNetId(uNetId)
 
@@ -485,11 +494,23 @@ local CanEntityBeRendered = function(uNetId, entityData, slices)
         return false
     end
 
+    if entityData.createdBy and GetResourceState(entityData.createdBy) ~= 'started' then
+        if DebugInfos then
+            print("CanEntityBeRendered: entity with uNetId: "..tostring(uNetId).." is not loaded")
+        end
+        return false
+    end
+
     -- Render only if within render distance
-    local coords = GetEntityCoords(PlayerPedId())
+    local coords = playerCoords or GetEntityCoords(PlayerPedId())
     local attached = entityData.attached
-    local renderDistance = GlobalState.ModelsRenderDistance[entityData.model] or 50.0
-    
+    local model = EnsureModelHash(entityData.model)
+
+    if not localRenderDistances[model] then
+        localRenderDistances[model] = GlobalState.ModelsRenderDistance[model] or 50.0
+    end
+
+    local renderDistance = localRenderDistances[model]
     local entityCoords = entityData.coords
 
     if attached then
@@ -566,35 +587,67 @@ StartUtilityNetRenderLoop = function()
 
             -- Render/Unrender near slices entities
             local needRender = {}
+            local playerCoords = GetEntityCoords(PlayerPedId())
 
-            UtilityNet.ForEachEntity(function(v)
-                nEntities = nEntities + 1
-                local canRender = CanEntityBeRendered(v.id, v)
 
-                if not LocalEntities[v.id] and canRender then
-                    local obj = UtilityNet.GetEntityFromUNetId(v.id) or 0
-                    local state = Entity(obj).state or {}
+            ---------------------------------------------
+            -- INLINE CODE OF UtilityNet.ForEachEntity --
+            ---------------------------------------------
+            -- This has been done for performance, its a lot faster (0.10ms vs 0.01ms),
+            -- since it reduce functions calls and overhead provided by stack allocations
 
-                    if not state.rendered and not IsNetIdBusy(v.id) then
-                        if DebugRendering then
-                            print("RenderLocalEntity", v.id, "Loop")
+            -- This code can be read as:
+            --      UtilityNet.ForEachEntity(function(entity)
+            --          -- Render loop
+            --      end, slices)
+
+            local n = 0
+            local _entities = GetEntitiesAndCache(slices)
+
+            if _entities then
+                -- Manual pairs loop for performance
+                local _k, _v = next(_entities)
+
+                while _k do
+                    local k,v = next(_v)
+
+                    while k do
+                        n = n + 1
+
+                        -- Render loop
+                        nEntities = nEntities + 1
+                        local canRender = CanEntityBeRendered(v.id, v, nil, playerCoords)
+
+                        if not LocalEntities[v.id] and canRender then
+                            local obj = UtilityNet.GetEntityFromUNetId(v.id) or 0
+                            local state = Entity(obj).state or {}
+
+                            if not state.rendered and not IsNetIdBusy(v.id) then
+                                if DebugRendering then
+                                    print("RenderLocalEntity", v.id, "Loop")
+                                end
+
+                                needRender[#needRender + 1] = v
+                            end
+                        elseif LocalEntities[v.id] and not canRender then
+                            if DebugRendering then
+                                print("UnrenderLocalEntity", v.id, "Loop")
+                            end
+
+                            UnrenderLocalEntity(v.id)
                         end
 
-                        needRender[#needRender + 1] = v
-                    end
-                elseif LocalEntities[v.id] and not canRender then
-                    if DebugRendering then
-                        print("UnrenderLocalEntity", v.id, "Loop")
+            
+                        k,v = next(_entities[_k], k)
                     end
 
-                    UnrenderLocalEntity(v.id)
+                    _k, _v = next(_entities, _k)
                 end
+            end
 
-                local outOfTime = (GetGameTimer() - start) > Config.UtilityNetDynamicUpdate
-                if outOfTime then
-                    Citizen.Wait(sleep * (2/3))
-                end
-            end, slices)
+            ------------------------------------------
+            -- END CODE OF UtilityNet.ForEachEntity --
+            ------------------------------------------
 
             local ok, err = pcall(RenderLocalEntities, needRender)
 
@@ -904,6 +957,15 @@ AddEventHandler("onResourceStop", function(resource)
                     UnrenderLocalEntity(k)
                 end)
             end
+        end
+    end
+end)
+
+-- Update render distances cache
+AddStateBagChangeHandler("ModelsRenderDistance", nil, function(bagName, key, value)
+    for model, dist in pairs(value) do
+        if localRenderDistances[model] then
+            localRenderDistances[model] = dist
         end
     end
 end)

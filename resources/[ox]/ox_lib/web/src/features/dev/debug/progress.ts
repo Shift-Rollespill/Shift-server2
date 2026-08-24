@@ -1,25 +1,27 @@
 import { debugData } from '../../../utils/debugData';
-import { ProgressbarProps } from '../../../typings';
+import { CircleProgressbarProps, ProgressbarProps } from '../../../typings';
 
 export const debugProgressbar = () => {
   debugData<ProgressbarProps>([
     {
       action: 'progress',
       data: {
-        label: 'Using Lockpick',
+        label: 'Searching for the car keys...',
         duration: 8000,
+        canCancel: true,
       },
     },
   ]);
 };
 
 export const debugCircleProgressbar = () => {
-  debugData([
+  debugData<CircleProgressbarProps>([
     {
       action: 'circleProgress',
       data: {
         duration: 8000,
         label: 'Using Armour',
+        icon: 'shield-halved',
       },
     },
   ]);

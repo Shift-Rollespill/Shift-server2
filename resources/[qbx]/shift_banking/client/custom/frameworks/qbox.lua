@@ -51,9 +51,9 @@ RegisterNetEvent('QBCore:Client:OnMoneyChange', function(moneyType, amount, oper
     if moneyType ~= 'bank' then return end
 
     if operation == 'add' then
-        PlayerData.playerMoney = PlayerData.playerMoney + amount
+        PlayerData.playerMoney = (PlayerData.playerMoney or 0) + amount
     elseif operation == 'remove' then
-        PlayerData.playerMoney = PlayerData.playerMoney - amount
+        PlayerData.playerMoney = (PlayerData.playerMoney or 0) - amount
     elseif operation == 'set' then
         PlayerData.playerMoney = amount
     end

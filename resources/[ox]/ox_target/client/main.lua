@@ -30,7 +30,6 @@ local nearbyZones
 
 -- Toggle ox_target, instead of holding the hotkey
 local toggleHotkey = GetConvarInt('ox_target:toggleHotkey', 0) == 1
-local mouseButton = GetConvarInt('ox_target:leftClick', 1) == 1 and 24 or 25
 local debug = GetConvarInt('ox_target:debug', 0) == 1
 local vec0 = vec3(0, 0, 0)
 
@@ -131,7 +130,6 @@ local function startTargeting()
     local flag = 511
     local hit, entityHit, endCoords, distance, lastEntity, entityType, entityModel, hasTarget, zonesChanged
     local zones = {}
-    local nuiCursor = false
 
     CreateThread(function()
         local dict, texture = utils.getTexture()
@@ -155,31 +153,16 @@ local function startTargeting()
             DisableControlAction(0, 142, true)
 
             if state.isNuiFocused() then
-                -- let the NUI's own E-cycle/hold-confirm handle this input instead of the game
-                -- (e.g. entering a vehicle) while a target is up
-                DisableControlAction(0, 51, true)
-
-                if nuiCursor then
-                    DisableControlAction(0, 1, true)
-                    DisableControlAction(0, 2, true)
-                end
+                DisableControlAction(0, 1, true)
+                DisableControlAction(0, 2, true)
 
                 if not hasTarget then
                     state.setNuiFocus(false, false)
-                    nuiCursor = false
-                elseif nuiCursor and IsDisabledControlJustPressed(0, 25) then
-                    -- right-click closes the mouse cursor, but keeps keyboard focus so E still works
-                    state.setNuiFocus(true, false)
-                    nuiCursor = false
-                elseif not nuiCursor and IsDisabledControlJustPressed(0, mouseButton) then
-                    state.setNuiFocus(true, true)
-                    nuiCursor = true
                 end
             elseif hasTarget then
-                -- grant keyboard-only focus the moment a target is acquired, so E works
-                -- immediately without needing a click first; camera stays free to look around
-                state.setNuiFocus(true, false)
-                nuiCursor = false
+                -- grant mouse-cursor focus the moment a target is acquired, so the
+                -- radial menu can be hovered/clicked immediately without a click first
+                state.setNuiFocus(true, true)
             end
 
             Wait(0)

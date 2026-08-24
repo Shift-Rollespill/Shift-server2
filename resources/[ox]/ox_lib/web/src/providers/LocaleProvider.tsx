@@ -32,6 +32,7 @@ interface Locale {
     confirm: string;
     more: string;
   };
+  progress_cancel_hint?: string;
 }
 
 interface LocaleContextValue {

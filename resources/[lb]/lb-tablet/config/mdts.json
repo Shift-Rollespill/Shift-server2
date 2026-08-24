@@ -1,12 +1,12 @@
 {
     "$schema": "../.vscode/mdts.schema.json",
     "Police": {
-        "name": "Politi",
+        "name": "Politioperativt system",
         "department": "Politioperativt system",
         "deviceName": "Oslo politidistrikt",
         "appIcon": "./assets/img/icons/apps/Police.png",
         "icon": "./assets/img/icons/mdt/logo.webp",
-        "colorTheme": "#348de9",
+        "colorTheme": "#003865",
         "callsign": {
             "enabled": true,
             "format": "A-30",
@@ -43,7 +43,7 @@
             {
                 "type": "home",
                 "icon": "IoHome",
-                "label": "Hjem",
+                "label": "HOVEDSIDE",
                 "content": [
                     "reports",
                     "cases",
@@ -59,7 +59,7 @@
             },
             {
                 "type": "bulletin",
-                "label": "Oppslag",
+                "label": "OPPSLAGSTAVLE",
                 "icon": "IoBookmark",
                 "permissions": {
                     "police": {
@@ -73,7 +73,7 @@
             },
             {
                 "type": "dispatch",
-                "label": "Oppdrag",
+                "label": "OPPDRAG",
                 "icon": "IoRadio",
                 "permissions": {
                     "police": {
@@ -84,7 +84,7 @@
             },
             {
                 "type": "units",
-                "label": "Enheter",
+                "label": "ENHETER",
                 "icon": "IoGrid",
                 "default": {
                     "status": "available",
@@ -121,7 +121,7 @@
             },
             {
                 "type": "users",
-                "label": "Profiler",
+                "label": "FOLKEREGISTERET",
                 "icon": "IoPerson",
                 "canFine": true,
                 "canJail": true,
@@ -210,7 +210,7 @@
                     {
                         "id": "licenses",
                         "type": "licenses",
-                        "label": "Førerkort og lisenser"
+                        "label": "Lisenser"
                     },
                     {
                         "id": "vehicles",
@@ -265,7 +265,7 @@
             },
             {
                 "type": "vehicles",
-                "label": "Kjøretøy",
+                "label": "AUTOSYS",
                 "icon": "IoCarSport",
                 "fields": [
                     {
@@ -359,7 +359,7 @@
             },
             {
                 "type": "properties",
-                "label": "Eiendommer",
+                "label": "BOLIG",
                 "icon": "IoBusiness",
                 "fields": [
                     {
@@ -413,7 +413,7 @@
             },
             {
                 "type": "weapons",
-                "label": "Våpen",
+                "label": "VÅPEN",
                 "icon": "IoLocate",
                 "fields": [
                     {
@@ -481,7 +481,7 @@
             {
                 "type": "reports",
                 "id": "reports",
-                "label": "Rapporter",
+                "label": "STRAFFESAKER",
                 "name": "rapport",
                 "icon": "IoFolder",
                 "fields": [
@@ -512,14 +512,14 @@
                     {
                         "id": "weapons",
                         "type": "weapon",
-                        "label": "Involverte våpen",
+                        "label": "Involvert bevæpning",
                         "multiple": true
                     },
                     {
                         "id": "description",
                         "type": "text",
                         "label": "Beskrivelse",
-                        "template": "# Rapport\n\n**Dato og tidspunkt:**\n00.00.2026, 00:00\n\n**Involverte betjenter:**\n(F. Etternavn | tjenestenummer)\n\n**Sted:**\n\n**Skrevet av:**\n(F. Etternavn | tjenestenummer)\n\n____________________________________________________________\n\n## Sammendrag\nKort beskrivelse av hva som har skjedd.\n\n## Involverte personer\n**Mistenkt(e):**\n**Fornærmede:**\n**Vitner:**\n**Andre involverte:**\n\n## Hendelsesforløp\nBeskriv hendelsen i kronologisk rekkefølge. Ta med observasjoner, uttalelser, kjøretøy, våpen, skader og andre relevante detaljer.\n\n____________________________________________________________\n\n## Tiltak utført\n**Pågripelse/innbringelse:**\n**Avhør/samtaler:**\n**Søk/ransaking:**\n**Varslede enheter/personer:**\n\n____________________________________________________________\n\n## Videre oppfølging\nHva gjenstår, hvem følger opp, og eventuelle anbefalte tiltak.\n\n## Notater\nAndre relevante opplysninger."
+                        "template": "# Sak\n\n**Dato opprettet:**\n**Opprettet av:** (F. Etternavn | tjenestenummer)\n**Saksansvarlig:**\n**Sakstype:**\n**Status:** (Åpen / Under etterforskning / Avsluttet)\n\n____________________________________________________________\n\n## Kort sammendrag\nBeskriv saken kort og tydelig.\n\n## Bakgrunn\nHva startet saken, og hvorfor er den opprettet?\n\n____________________________________________________________\n\n## Involverte personer\n**Mistenkt(e):**\n**Fornærmede:**\n**Vitner:**\n**Kontaktpersoner:**\n\n____________________________________________________________\n\n## Tidslinje\n- **Dato/tid:** Hendelse eller tiltak\n- **Dato/tid:** Hendelse eller tiltak\n\n____________________________________________________________\n\n## Bevisoversikt\n**Viktigste bevis:**\n**Rapporter koblet til saken:**\n**Bilder/video/lyd:**\n**Beslag:**\n**Kjøretøy/eiendom:**\n\n____________________________________________________________\n\n## Etterforskningsskritt\n**Utført:**\n**Planlagt:**\n**Mangler:**\n\n____________________________________________________________\n\n## Vurdering\nForeløpig vurdering av mistankegrunnlag, risiko og videre behov.\n\n## Konklusjon / neste steg\nHva skal gjøres videre, frister og ansvarlig person."
                     },
                     {
                         "id": "officers",
@@ -562,7 +562,7 @@
             {
                 "type": "reports",
                 "id": "cases",
-                "label": "Saker",
+                "label": "RAPPORTER",
                 "name": "sak",
                 "icon": "IoReceipt",
                 "fields": [
@@ -594,7 +594,7 @@
                     {
                         "id": "weapons",
                         "type": "weapon",
-                        "label": "Involverte våpen",
+                        "label": "Involvert bevæpning",
                         "multiple": true
                     },
                     {
@@ -607,7 +607,7 @@
                         "id": "description",
                         "type": "text",
                         "label": "Beskrivelse",
-                        "template": "# Sak\n\n**Dato opprettet:**\n**Opprettet av:** (F. Etternavn | tjenestenummer)\n**Saksansvarlig:**\n**Sakstype:**\n**Status:** (Åpen / Under etterforskning / Avsluttet)\n\n____________________________________________________________\n\n## Kort sammendrag\nBeskriv saken kort og tydelig.\n\n## Bakgrunn\nHva startet saken, og hvorfor er den opprettet?\n\n____________________________________________________________\n\n## Involverte personer\n**Mistenkt(e):**\n**Fornærmede:**\n**Vitner:**\n**Kontaktpersoner:**\n\n____________________________________________________________\n\n## Tidslinje\n- **Dato/tid:** Hendelse eller tiltak\n- **Dato/tid:** Hendelse eller tiltak\n\n____________________________________________________________\n\n## Bevisoversikt\n**Viktigste bevis:**\n**Rapporter koblet til saken:**\n**Bilder/video/lyd:**\n**Beslag:**\n**Kjøretøy/eiendom:**\n\n____________________________________________________________\n\n## Etterforskningsskritt\n**Utført:**\n**Planlagt:**\n**Mangler:**\n\n____________________________________________________________\n\n## Vurdering\nForeløpig vurdering av mistankegrunnlag, risiko og videre behov.\n\n## Konklusjon / neste steg\nHva skal gjøres videre, frister og ansvarlig person."
+                        "template": "# Rapport\n\n**Dato og tidspunkt:**\n00.00.2026, 00:00\n\n**Involverte betjenter:**\n(F. Etternavn | tjenestenummer)\n\n**Sted:**\n\n**Skrevet av:**\n(F. Etternavn | tjenestenummer)\n\n____________________________________________________________\n\n## Sammendrag\nKort beskrivelse av hva som har skjedd.\n\n## Involverte personer\n**Mistenkt(e):**\n**Fornærmede:**\n**Vitner:**\n**Andre involverte:**\n\n## Hendelsesforløp\nBeskriv hendelsen i kronologisk rekkefølge. Ta med observasjoner, uttalelser, kjøretøy, våpen, skader og andre relevante detaljer.\n\n____________________________________________________________\n\n## Tiltak utført\n**Pågripelse/innbringelse:**\n**Avhør/samtaler:**\n**Søk/ransaking:**\n**Varslede enheter/personer:**\n\n____________________________________________________________\n\n## Videre oppfølging\nHva gjenstår, hvem følger opp, og eventuelle anbefalte tiltak.\n\n## Notater\nAndre relevante opplysninger."
                     },
                     {
                         "id": "officers",
@@ -624,7 +624,7 @@
                     },
                     {
                         "id": "criminals",
-                        "label": "Criminals Involved",
+                        "label": "Kriminelle Involved",
                         "type": "person",
                         "multiple": true,
                         "catalog": true
@@ -645,7 +645,7 @@
             {
                 "type": "reports",
                 "id": "warrants",
-                "label": "Ordrer",
+                "label": "PÅLEGG & ORDRER",
                 "name": "ordre",
                 "icon": "IoDocumentAttach",
                 "fields": [
@@ -664,12 +664,7 @@
                         "options": [
                             "Arrestordre",
                             "Ransakingsordre",
-                            "Fremstillingsordre",
-                            "Utleveringsordre",
-                            "Brudd på prøvetid",
-                            "Vitnepålegg",
-                            "Fullbyrdelsesordre",
-                            "Brudd på prøveløslatelse"
+                            "Bortvisningsordre"
                         ]
                     },
                     {
@@ -760,7 +755,7 @@
             },
             {
                 "type": "catalog",
-                "label": "Lovbrudd",
+                "label": "LOVDATA",
                 "name": "lovbrudd",
                 "icon": "IoBook",
                 "fine": true,
@@ -790,7 +785,7 @@
             },
             {
                 "type": "employees",
-                "label": "Ansatte",
+                "label": "PERSONELL",
                 "icon": "IoPeople",
                 "permissions": {
                     "police": {
@@ -800,7 +795,7 @@
             },
             {
                 "type": "chat",
-                "label": "Chat",
+                "label": "MELDINGER",
                 "icon": "IoChatbubbleEllipses",
                 "permissions": {
                     "police": {
@@ -814,7 +809,7 @@
             },
             {
                 "type": "phone",
-                "label": "Telefon",
+                "label": "TELEFON",
                 "icon": "IoPhonePortrait",
                 "triangulation": {
                     "requireCall": false,
@@ -848,7 +843,7 @@
             },
             {
                 "type": "jail",
-                "label": "Fengsel",
+                "label": "FENGSEL",
                 "icon": "IoHandRight",
                 "fields": [
                     {
@@ -875,18 +870,18 @@
             },
             {
                 "type": "logs",
-                "label": "Logger",
+                "label": "LOGGER",
                 "icon": "IoPrint",
                 "permissions": {
                     "police": {
-                        "view": 10
+                        "view": 11
                     }
                 }
             }
         ]
     },
     "Ambulance": {
-        "name": "Ambulanse",
+        "name": "Helseoperativt system",
         "department": "Helseoperativt system",
         "deviceName": "Oslo universitetssykehus",
         "appIcon": "./assets/img/icons/apps/Ambulance.png",
@@ -920,7 +915,7 @@
             {
                 "type": "home",
                 "icon": "IoHome",
-                "label": "Hjem",
+                "label": "HOVEDSIDE",
                 "content": [
                     "reports",
                     "bulletin",
@@ -934,7 +929,7 @@
             },
             {
                 "type": "bulletin",
-                "label": "Oppslag",
+                "label": "Oppslagstavle",
                 "icon": "IoBookmark",
                 "permissions": {
                     "ambulance": {
@@ -948,7 +943,7 @@
             },
             {
                 "type": "dispatch",
-                "label": "Oppdrag",
+                "label": "OPPDRAG",
                 "icon": "IoRadio",
                 "permissions": {
                     "ambulance": {
@@ -959,7 +954,7 @@
             },
             {
                 "type": "units",
-                "label": "Enheter",
+                "label": "ENHETER",
                 "icon": "IoGrid",
                 "default": {
                     "status": "available",
@@ -996,7 +991,7 @@
             },
             {
                 "type": "users",
-                "label": "Journaler",
+                "label": "JOURNAL",
                 "icon": "IoPerson",
                 "canFine": true,
                 "fineLabel": "Faktura",
@@ -1073,7 +1068,7 @@
             {
                 "type": "reports",
                 "id": "reports",
-                "label": "Rapporter",
+                "label": "RAPPORTER",
                 "icon": "IoFolder",
                 "fields": [
                     {
@@ -1120,7 +1115,7 @@
                     },
                     {
                         "id": "doctors",
-                        "label": "Involvert helsepersonell",
+                        "label": "Involvert personell",
                         "type": "employee",
                         "multiple": true
                     }
@@ -1137,7 +1132,7 @@
             },
             {
                 "type": "catalog",
-                "label": "Tilstander",
+                "label": "DIAGNOSER",
                 "name": "tilstand",
                 "icon": "IoMedical",
                 "severities": [
@@ -1169,7 +1164,7 @@
             },
             {
                 "type": "employees",
-                "label": "Ansatte",
+                "label": "PERSONELL",
                 "icon": "IoPeople",
                 "permissions": {
                     "ambulance": {
@@ -1179,7 +1174,7 @@
             },
             {
                 "type": "chat",
-                "label": "Chat",
+                "label": "MELDINGER",
                 "icon": "IoChatbubbleEllipses",
                 "permissions": {
                     "ambulance": {
@@ -1193,7 +1188,7 @@
             },
             {
                 "type": "logs",
-                "label": "Logger",
+                "label": "LOGGER",
                 "icon": "IoPrint",
                 "permissions": {
                     "ambulance": {

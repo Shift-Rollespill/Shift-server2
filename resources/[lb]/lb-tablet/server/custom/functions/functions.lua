@@ -18,6 +18,19 @@ function BillPlayer(billerIdentifier, billedIdentifier, amount, reason)
 
     if Config.BillingScript == "framework" then
         return FrameworkBillPlayer(billerIdentifier, billedIdentifier, playerJob.name, amount, reason)
+    elseif Config.BillingScript == "shift-faktura" then
+        local result = exports["shift-faktura"]:CreateInvoice({
+            senderType = "company",
+            senderCitizenId = billerIdentifier,
+            senderName = GetCharacterNameFromIdentifier(billerIdentifier) or playerJob.label,
+            senderJob = playerJob.name,
+            senderJobLabel = playerJob.label,
+            receiverCitizenId = billedIdentifier,
+            amount = amount,
+            description = reason or playerJob.label,
+        })
+
+        return result ~= nil and result.ok == true
     elseif Config.BillingScript == "vivum" then
         local successPromise = promise.new()
 

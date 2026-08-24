@@ -25,13 +25,6 @@ function WSB.alertDialog(data)
     --
     -- (Basically follow the same as ox_lib menu system and transfer the options to your alert system)]
 
-    -- Remove below this if you are using your own menu system / want to use ox_lib
-    if not data.color then data.color = Config.DefaultColor end
-
-
-    -- Remove above this to use your own alert dialog or ox_lib
-
-    
     local oxLib = GetResourceState('ox_lib')
     if oxLib ~= 'started' and oxLib ~= 'starting' then
         print(

@@ -142,15 +142,5 @@
       </firstPersonDrivebyData>
     </Item>
   </InitDatas>
-  <txdRelationships>
-    <!-- Benefactor Jogger Textures -->
-    <Item>
-      <parent>vehicles_gendials</parent>
-      <child>vehicles_tfjogger_interior</child>
-    </Item>
-    <Item>
-      <parent>vehicles_tfjogger_interior</parent>
-      <child>joggerhelse</child>
-    </Item>
-  </txdRelationships>
+  <txdRelationships />
 </CVehicleModelInfo__InitDataList>

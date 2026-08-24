@@ -56,7 +56,7 @@ Config.Translation = {
 
     ru = {
         -- give item menu and notification
-        choose_player = 'Выбери игрока', 
+        choose_player = 'Выбери игрока',
         no_players_near = "Рядом никого нет",
         -- actions
         take_a_bite = 'Откусить',
@@ -207,113 +207,113 @@ Config.Translation = {
 
 Config.Bars = {
     {
-        enable = false, 
-        coords = vector3(1984.23, 3054.46, 46.22), 
-        heading = 240.87, 
-        bartender = "ig_janet",         
-        idle = {lib = "anim@amb@clubhouse@bar@drink@base", anim = "idle_a_bartender"}, 
-        pour = {lib = "anim@amb@clubhouse@bar@drink@two", anim = "two_bartender", attach = 'bar_b_attach', attachtime = 2000, duration = 5000}, 
-        blip = 442, 
-        color = 46, 
-        name = 'YJ', 
+        enable = false,
+        coords = vector3(1984.23, 3054.46, 46.22),
+        heading = 240.87,
+        bartender = "ig_janet",
+        idle = {lib = "anim@amb@clubhouse@bar@drink@base", anim = "idle_a_bartender"},
+        pour = {lib = "anim@amb@clubhouse@bar@drink@two", anim = "two_bartender", attach = 'bar_b_attach', attachtime = 2000, duration = 5000},
+        blip = 442,
+        color = 46,
+        name = 'YJ',
         label = 'Yellow Jack'
     },
-    
-    {
-        enable = false, 
-        coords = vector3(129.03, -1283.20, 28.27), 
-        heading = 129.57, 
-        bartender = "s_f_y_bartender_01",         
-        idle = {lib = "mini@strip_club@drink@idle_a", anim = "idle_a_bartender"}, 
-        pour = {lib = "mini@strip_club@drink@one", anim = "one_bartender", attach = 'b_attach', attachtime = 1500, duration = 4500}, 
-        blip = 121, 
-        color = 8, 
-        name = 'VU', 
-        label = 'Vanilla Unicorn'
-    }, 
 
     {
-        enable = false, 
-        coords = vector3(-561.82, 286.42, 81.18), 
-        heading = 270.91, 
-        bartender = "s_m_y_barman_01",         
-        idle = {lib = "mini@strip_club@drink@idle_a", anim = "idle_a_bartender"}, 
-        pour = {lib = "mini@strip_club@drink@one", anim = "one_bartender", attach = 'b_attach', attachtime = 1500, duration = 4500}, 
-        blip = 208, 
-        color = 6, 
-        name = 'TLL', 
+        enable = false,
+        coords = vector3(129.03, -1283.20, 28.27),
+        heading = 129.57,
+        bartender = "s_f_y_bartender_01",
+        idle = {lib = "mini@strip_club@drink@idle_a", anim = "idle_a_bartender"},
+        pour = {lib = "mini@strip_club@drink@one", anim = "one_bartender", attach = 'b_attach', attachtime = 1500, duration = 4500},
+        blip = 121,
+        color = 8,
+        name = 'VU',
+        label = 'Vanilla Unicorn'
+    },
+
+    {
+        enable = false,
+        coords = vector3(-561.82, 286.42, 81.18),
+        heading = 270.91,
+        bartender = "s_m_y_barman_01",
+        idle = {lib = "mini@strip_club@drink@idle_a", anim = "idle_a_bartender"},
+        pour = {lib = "mini@strip_club@drink@one", anim = "one_bartender", attach = 'b_attach', attachtime = 1500, duration = 4500},
+        blip = 208,
+        color = 6,
+        name = 'TLL',
         label = 'Tequi-la-la'
     },
 
     -- Pre-configured bartenders for kiiya Interiors (https://kiiya.tebex.io/). If you use any of them, change "enable" to true.
 
     {
-        enable = false, 
-        coords = vector3(-570.06, 219.24, 81.4), 
-        heading = 356.24, 
-        bartender = "s_f_y_clubbar_01",         
-        idle = {lib = "mini@strip_club@drink@idle_a", anim = "idle_a_bartender"}, 
-        pour = {lib = "mini@strip_club@drink@one", anim = "one_bartender", attach = 'b_attach', attachtime = 1500, duration = 4500}, 
-        blip = 121, 
-        color = 8, 
-        name = 'LR', 
+        enable = false,
+        coords = vector3(-570.06, 219.24, 81.4),
+        heading = 356.24,
+        bartender = "s_f_y_clubbar_01",
+        idle = {lib = "mini@strip_club@drink@idle_a", anim = "idle_a_bartender"},
+        pour = {lib = "mini@strip_club@drink@one", anim = "one_bartender", attach = 'b_attach', attachtime = 1500, duration = 4500},
+        blip = 121,
+        color = 8,
+        name = 'LR',
         label = 'Lust Resort'
     },
 
     {
-        enable = false, 
-        coords = vector3(-855.47, -1130.73, 6.09), 
-        heading = 208.58, 
-        bartender = "s_f_y_shop_low", 
-        idle = {lib = "anim@amb@clubhouse@bar@drink@base", anim = "idle_a_bartender"}, 
-        pour = {lib = "anim@amb@clubhouse@bar@drink@two", anim = "two_bartender", attach = 'bar_b_attach', attachtime = 2000, duration = 5000}, 
-        blip = 417, 
-        color = 44, 
-        name = 'WW', 
+        enable = false,
+        coords = vector3(-855.47, -1130.73, 6.09),
+        heading = 208.58,
+        bartender = "s_f_y_shop_low",
+        idle = {lib = "anim@amb@clubhouse@bar@drink@base", anim = "idle_a_bartender"},
+        pour = {lib = "anim@amb@clubhouse@bar@drink@two", anim = "two_bartender", attach = 'bar_b_attach', attachtime = 2000, duration = 5000},
+        blip = 417,
+        color = 44,
+        name = 'WW',
         label = 'Wigwam'
     },
 
     {
-        enable = false, 
-        coords = vector3(-1387.66, -682.78, 23.79), 
+        enable = false,
+        coords = vector3(-1387.66, -682.78, 23.79),
         heading = 180.17,
-        bartender = "s_m_y_waiter_01",          
-        idle = {lib = "anim@amb@clubhouse@bar@drink@base", anim = "idle_a_bartender"}, 
-        pour = {lib = "anim@amb@clubhouse@bar@drink@two", anim = "two_bartender", attach = 'bar_b_attach', attachtime = 2000, duration = 5000}, 
-        blip = 208, 
-        color = 5, 
-        name = 'THB', 
+        bartender = "s_m_y_waiter_01",
+        idle = {lib = "anim@amb@clubhouse@bar@drink@base", anim = "idle_a_bartender"},
+        pour = {lib = "anim@amb@clubhouse@bar@drink@two", anim = "two_bartender", attach = 'bar_b_attach', attachtime = 2000, duration = 5000},
+        blip = 208,
+        color = 5,
+        name = 'THB',
         label = 'Three Hawker Boys'
     },
 
     {
-        enable = false, 
-        coords = vector3(-3124.55, 548.1, 2.83), 
-        heading = 276.02, 
-        bartender = "a_m_y_beach_01",         
-        idle = {lib = "anim@amb@clubhouse@bar@drink@base", anim = "idle_a_bartender"}, 
-        pour = {lib = "anim@amb@clubhouse@bar@drink@two", anim = "two_bartender", attach = 'bar_b_attach', attachtime = 2000, duration = 5000}, 
-        blip = 836, 
-        color = 24, 
-        name = 'OR', 
+        enable = false,
+        coords = vector3(-3124.55, 548.1, 2.83),
+        heading = 276.02,
+        bartender = "a_m_y_beach_01",
+        idle = {lib = "anim@amb@clubhouse@bar@drink@base", anim = "idle_a_bartender"},
+        pour = {lib = "anim@amb@clubhouse@bar@drink@two", anim = "two_bartender", attach = 'bar_b_attach', attachtime = 2000, duration = 5000},
+        blip = 836,
+        color = 24,
+        name = 'OR',
         label = 'Oasis Resort'
-    },    
+    },
 
     {
-        enable = false, 
+        enable = false,
         coords = vector3(-687.22, 5798.32, 16.33),
-        heading = 63.69,  
-        bartender = "a_f_o_salton_01",         
-        idle = {lib = "anim@amb@clubhouse@bar@drink@base", anim = "idle_a_bartender"}, 
-        pour = {lib = "anim@amb@clubhouse@bar@drink@two", anim = "two_bartender", attach = 'bar_b_attach', attachtime = 2000, duration = 5000}, 
-        blip = 106, 
-        color = 31, 
-        name = 'BL', 
+        heading = 63.69,
+        bartender = "a_f_o_salton_01",
+        idle = {lib = "anim@amb@clubhouse@bar@drink@base", anim = "idle_a_bartender"},
+        pour = {lib = "anim@amb@clubhouse@bar@drink@two", anim = "two_bartender", attach = 'bar_b_attach', attachtime = 2000, duration = 5000},
+        blip = 106,
+        color = 31,
+        name = 'BL',
         label = 'Bayview Lodge'
     },
 }
 
--- You can add your own buttons. All the input indexes that you add to array 
+-- You can add your own buttons. All the input indexes that you add to array
 -- will be disabled to avoid using default GTA bindings when eating or drinking.
 
 Config.Buttons = {
@@ -332,7 +332,6 @@ Config.CancelScenarioButton = 289 -- F2 key
 -- Change it, if you aren't satisfied with drunk screen effect.
 -- There are three types of drunk effect - "realistic", "gta5" and "none"
 -- If you'll set it to "none", there will be no screen effect or camera movement
--- when your character is drunk. 
+-- when your character is drunk.
 
 Config.DrunkEffect = "realistic"
-

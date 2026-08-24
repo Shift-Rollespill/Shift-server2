@@ -591,6 +591,7 @@
                     "CHANGE_POINTS_TITLE": "Setze points",
                     "CHANGE_POINTS_DESCRIPTION": "Points for {license} (0–{limit})",
                     "CHANGE_POINTS_PLACEHOLDER": "Points",
+                    "NO_LICENSES_AVAILABLE": "There are no licenses available to add",
                     "REVOKE_LICENSE": {
                         "TITLE": "Lizenz entziehen",
                         "DESCRIPTION": "Möchten Sie die Lizenz {license} wirklich entziehen?",
@@ -615,26 +616,44 @@
                 "INVOLVED": "Involviert",
                 "CHARGES": "Anklagen",
                 "NO_CHARGES": "Keine Anklagen",
-                "FINE_PLAYER": {
-                    "TITLE": "Spieler bestrafen",
-                    "DESCRIPTION": "Möchten Sie {name} bestrafen?",
-                    "DESCRIPTION_DETAILS": "Bitte geben Sie den Betrag und die Beschreibung ein.",
-                    "FINE_WITH_X": "Fine with {catalogLabel}",
-                    "FINE_WITHOUT_X": "Fine without {catalogLabel}",
-                    "X_ADDED": "{catalogLabel} added",
-                    "ADD_MORE_X": "Added: {catalogLabel}. Add another {catalogLabel}?",
-                    "ADD_ANOTHER": "Hinzufügen another",
-                    "CANCEL": "Abbrechen",
-                    "PROCEED": "Fortfahren",
-                    "FINE": "Strafe",
-                    "AMOUNT_PLACEHOLDER": "Betrag",
-                    "DESCRIPTION_PLACEHOLDER": "Beschreibung",
-                    "SEND_FINE": "Geldstrafe senden",
-                    "SUCCESS": "Erfolg",
-                    "FINE_SENT": "Geldstrafe an {name} geschickt",
-                    "ERROR": "Fehler",
-                    "FINE_FAILED": "Failed to send fine to {name}",
-                    "OK": "OK"
+                "PUNISHMENT": {
+                    "SHARED": {
+                        "OFFENCES_LABEL": "Offences",
+                        "OFFENCES_HINT": "tap one to remove",
+                        "ADD_OFFENCE": "Add {catalogName}",
+                        "CANCEL": "Cancel",
+                        "SUCCESS_TITLE": "Success",
+                        "ERROR_TITLE": "Error",
+                        "OK": "OK"
+                    },
+                    "FINE": {
+                        "DEFAULT_ACTION": "Fine",
+                        "DEFAULT_ACTION_LOWER": "fine",
+                        "BUTTON": "{action}",
+                        "TITLE": "{action} {name}",
+                        "SEND": "Send {action}",
+                        "AMOUNT_LABEL": "Amount",
+                        "AMOUNT_HINT": "override calculated total",
+                        "TOTAL_LABEL": "Total {actionLower}",
+                        "DESCRIPTION_LABEL": "Description",
+                        "DESCRIPTION_PLACEHOLDER": "Reason for the {actionLower}",
+                        "SUCCESS_DESCRIPTION": "{action} sent to {name}",
+                        "ERROR_DESCRIPTION": "Failed to send {actionLower} to {name}"
+                    },
+                    "JAIL": {
+                        "DEFAULT_ACTION": "Jail",
+                        "BUTTON": "{action}",
+                        "TITLE": "{action} {name}",
+                        "SEND": "Send to {action}",
+                        "SENTENCE_LABEL": "Sentence (months)",
+                        "SENTENCE_HINT": "override calculated total",
+                        "TOTAL_LABEL": "Total sentence",
+                        "TOTAL_SUFFIX": "months",
+                        "REASON_LABEL": "Reason",
+                        "REASON_PLACEHOLDER": "Reason for the sentence",
+                        "SUCCESS_DESCRIPTION": "Jailed {name} for {sentence} months",
+                        "ERROR_DESCRIPTION": "Failed to jail {name}"
+                    }
                 }
             },
             "VEHICLES": {
@@ -873,7 +892,10 @@
                 "SEVERITIES": {
                     "INFRACTION": "Infraction",
                     "MISDEMEANOR": "Misdemeanor",
-                    "FELONY": "Felony"
+                    "FELONY": "Felony",
+                    "PARTS": "Parts",
+                    "LABOR": "Labor",
+                    "SERVICE": "Service"
                 },
                 "NO_ITEMS_FOUND": "Keine Items Found",
                 "ADD_ITEM": {
@@ -2020,6 +2042,7 @@
                 "UNITS": "Einheiten",
                 "VEHICLES": "Fahrzeuge",
                 "SERVICEREPORTS": "Service Reports",
+                "CATALOG": "Catalog",
                 "EMPLOYEES": "Employees",
                 "CHAT": "Chat",
                 "LOGS": "Logs"

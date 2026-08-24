@@ -15,7 +15,7 @@ import { HelicopterGauge } from "./helicopter";
 type PlayerStatusIndicator = "square" | "bar" | "circle" | "segmented" | "segmented-bar";
 type VehicleHudStyle = "bars" | "speedometer" | "speedometer-column";
 
-const SPEEDOMETER_FONT = "'Eurostile', 'Arial Narrow', Arial, sans-serif";
+const SPEEDOMETER_FONT = "Inter Variable, Inter, -apple-system, sans-serif";
 
 const playerHudPositionStyles: Record<PlayerHudPosition, React.CSSProperties> = {
   "bottom-left": {
@@ -517,7 +517,7 @@ const SpeedometerGauge = memo(function SpeedometerGauge({
           <g key={`gear-${i}`}>
             <path
               d={createGearLine(0, 0, 37, 43, angle)}
-              stroke="#ced4da"
+              stroke={theme.other.textMuted}
               strokeWidth="1"
               opacity="1"
             />
@@ -526,7 +526,7 @@ const SpeedometerGauge = memo(function SpeedometerGauge({
               y={textPosition.y}
               textAnchor="middle"
               alignmentBaseline="middle"
-              fill="#ced4da"
+              fill={theme.other.textMuted}
               fontSize="3"
               fontWeight="bold"
             >
@@ -535,7 +535,7 @@ const SpeedometerGauge = memo(function SpeedometerGauge({
           </g>
         );
       }),
-    [createGearLine, polarToCartesian]
+    [createGearLine, polarToCartesian, theme]
   );
 
   const speedDisplay = useMemo(() => {
@@ -587,7 +587,7 @@ const SpeedometerGauge = memo(function SpeedometerGauge({
           height: "100%",
         }}
       >
-          <path d={createArc(0, 0, 40, -120, 120)} fill="none" stroke="#141517" strokeWidth="4" />
+          <path d={createArc(0, 0, 40, -120, 120)} fill="none" stroke={theme.other.border} strokeWidth="4" />
           <motion.path
             d={createArc(0, 0, 40, -120, 120)}
             fill="none"
@@ -598,7 +598,7 @@ const SpeedometerGauge = memo(function SpeedometerGauge({
             animate={{ strokeDashoffset: 1 - percentage / 100 }}
             transition={{ type: "tween", ease: "linear", duration: 0.15 }}
             style={{
-              stroke: percentage >= 90 ? "#ff8787" : percentage >= 85 ? "#4dabf7" : "#4dabf7",
+              stroke: percentage >= 90 ? theme.other.danger : theme.other.accent,
             }}
           />
 

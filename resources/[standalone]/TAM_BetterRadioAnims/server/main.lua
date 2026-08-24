@@ -39,29 +39,29 @@ local scully = hasResource("scully_emotemenu")
 local rpemotes = hasResource("rpemotes-reborn")
 local rpradio = hasResource("rp-radio")
 
-infoPrint("-----------------------------------------------")
-if scully and not rpemotes then
-    infoPrint("Successfully loaded TAM_BetterRadioAnims")
-    infoPrint("Successfully loaded scully_emotemenu integration!")
-elseif not scully and rpemotes then
-    infoPrint("Successfully loaded TAM_BetterRadioAnims")
-    infoPrint("Successfully loaded rpemotes-reborn integration!")
-elseif scully and rpemotes then
-    infoPrint("Successfully loaded TAM_BetterRadioAnims")
-    infoPrint("Both scully_emotemenu and rpemotes-reborn are running. TAM will prioritize scully_emotemenu.")
-else
-    infoPrint("Successfully loaded TAM_BetterRadioAnims")
-    infoPrint("No emote resource detected at startup. TAM will wait for scully_emotemenu or rpemotes-reborn to start.")
-end
+-- infoPrint("-----------------------------------------------")
+-- if scully and not rpemotes then
+--     infoPrint("Successfully loaded TAM_BetterRadioAnims")
+--     infoPrint("Successfully loaded scully_emotemenu integration!")
+-- elseif not scully and rpemotes then
+--     infoPrint("Successfully loaded TAM_BetterRadioAnims")
+--     infoPrint("Successfully loaded rpemotes-reborn integration!")
+-- elseif scully and rpemotes then
+--     infoPrint("Successfully loaded TAM_BetterRadioAnims")
+--     infoPrint("Both scully_emotemenu and rpemotes-reborn are running. TAM will prioritize scully_emotemenu.")
+-- else
+--     infoPrint("Successfully loaded TAM_BetterRadioAnims")
+--     infoPrint("No emote resource detected at startup. TAM will wait for scully_emotemenu or rpemotes-reborn to start.")
+-- end
 
-if rpradio then
-    infoPrint("rp-radio is NOT compatible with this resource and this resource will NOT work with it. Please remove it to use this resource.")
-end
+-- if rpradio then
+--     infoPrint("rp-radio is NOT compatible with this resource and this resource will NOT work with it. Please remove it to use this resource.")
+-- end
 
-if config.debug then
-    infoPrint("Debug mode is enabled!")
-end
+-- if config.debug then
+--     infoPrint("Debug mode is enabled!")
+-- end
 
-infoPrint("Join our Discord for support: discord.gg/threeamigos")
-infoPrint("Documentation: docs.threeamigos.shop")
-infoPrint("-----------------------------------------------")
+-- infoPrint("Join our Discord for support: discord.gg/threeamigos")
+-- infoPrint("Documentation: docs.threeamigos.shop")
+-- infoPrint("-----------------------------------------------")

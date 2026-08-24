@@ -11,8 +11,11 @@ files {
     "audiodata/nd_police.dat54.rel",
     "audiodirectory/nd_police.awc",
     "data/**",
-    "bridge/**/client.lua"
+    "bridge/**/client.lua",
+    "html/cuffescape/**"
 }
+
+ui_page "html/cuffescape/index.html"
 
 data_file "DLC_ITYP_REQUEST" "stream/cuffs_main.ytyp"
 data_file "AUDIO_WAVEPACK" "audiodirectory"
@@ -38,6 +41,7 @@ server_scripts {
 
 client_scripts {
     'client/main.lua',
+    'client/cuff_escape.lua',
     'client/cuff.lua',
     'client/escort.lua',
     'client/spikes.lua',

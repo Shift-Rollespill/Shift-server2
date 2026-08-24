@@ -5,6 +5,9 @@ import { Locale } from '../../store/locale';
 import ReactMarkdown from 'react-markdown';
 import { useAppSelector } from '../../store';
 import ClockIcon from '../utils/icons/ClockIcon';
+import BookmarkIcon from '../utils/icons/BookmarkIcon';
+import InfoIcon from '../utils/icons/InfoIcon';
+import ComponentsIcon from '../utils/icons/ComponentsIcon';
 import { getItemUrl } from '../../helpers';
 import Divider from '../utils/Divider';
 
@@ -52,32 +55,36 @@ const SlotTooltip: React.ForwardRefRenderFunction<
           {inventoryType !== 'crafting' ? (
             <>
               {item.durability !== undefined && (
-                <p>
-                  {Locale.ui_durability}: {Math.trunc(item.durability)}
-                </p>
+                <div className="tooltip-meta-row">
+                  <ClockIcon />
+                  <p>{Math.trunc(item.durability)}%</p>
+                </div>
               )}
               {item.metadata?.ammo !== undefined && (
-                <p>
-                  {Locale.ui_ammo}: {item.metadata.ammo}
-                </p>
-              )}
-              {ammoName && (
-                <p>
-                  {Locale.ammo_type}: {ammoName}
-                </p>
+                <div className="tooltip-meta-row">
+                  <BookmarkIcon />
+                  <p>
+                    {item.metadata.ammo} {Locale.ui_ammo}
+                    {ammoName ? ` (${ammoName})` : ''}
+                  </p>
+                </div>
               )}
               {item.metadata?.serial && (
-                <p>
-                  {Locale.ui_serial}: {item.metadata.serial}
-                </p>
+                <div className="tooltip-meta-row">
+                  <InfoIcon />
+                  <p>{item.metadata.serial}</p>
+                </div>
               )}
               {item.metadata?.components && item.metadata?.components[0] && (
-                <p>
-                  {Locale.ui_components}:{' '}
-                  {(item.metadata?.components).map((component: string, index: number, array: []) =>
-                    index + 1 === array.length ? Items[component]?.label : Items[component]?.label + ', '
-                  )}
-                </p>
+                <div className="tooltip-meta-row">
+                  <ComponentsIcon />
+                  <p>
+                    {Locale.ui_components}:{' '}
+                    {(item.metadata?.components).map((component: string, index: number, array: []) =>
+                      index + 1 === array.length ? Items[component]?.label : Items[component]?.label + ', '
+                    )}
+                  </p>
+                </div>
               )}
               {item.metadata?.weapontint && (
                 <p>

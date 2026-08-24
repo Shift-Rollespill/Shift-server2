@@ -1,4 +1,4 @@
-import { Box, Button, createStyles, Group, Modal, Stack } from '@mantine/core';
+import { Button, createStyles, Group, Modal, Stack, Text } from '@mantine/core';
 import { useState } from 'react';
 import ReactMarkdown from 'react-markdown';
 import { useNuiEvent } from '../../hooks/useNuiEvent';
@@ -8,41 +8,53 @@ import remarkGfm from 'remark-gfm';
 import type { AlertProps } from '../../typings';
 import MarkdownComponents from '../../config/MarkdownComponents';
 import LibIcon from '../../components/LibIcon';
-import { cancelButtonSx, confirmButtonSx, modalShellStyles, modalTiltTransition } from './dialogTheme';
-
-// Small diagonal notches cut from two opposite corners of each button —
-// the distinctive beveled-button motif from the reference design.
-const CUT_CORNERS = 'polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px))';
+import { modalShellStyles, modalTiltTransition } from './dialogTheme';
 
 const useStyles = createStyles((theme) => ({
   contentStack: {
     color: theme.other.text,
   },
-  callout: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: 10,
-    padding: '10px 14px',
-    backgroundColor: 'rgba(255, 255, 255, 0.04)',
-    border: `1px solid ${theme.other.border}`,
-    borderRadius: theme.other.radius.md,
-  },
-  calloutIcon: {
-    flexShrink: 0,
-    width: 26,
-    height: 26,
-    borderRadius: '50%',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: theme.other.infoSoft,
-    color: theme.other.info,
-  },
-  calloutText: {
-    color: theme.other.text,
+  message: {
     fontSize: 14,
+    color: theme.other.textMuted,
+    lineHeight: 1.45,
+  },
+  actionInner: {
+    justifyContent: 'flex-start',
+  },
+  actionLabel: {
+    width: '100%',
+  },
+  cancelText: {
+    fontWeight: 700,
+    fontSize: 14,
+    textTransform: 'uppercase',
+    letterSpacing: 0.3,
+    color: theme.other.textMuted,
+  },
+  confirmText: {
+    fontWeight: 700,
+    fontSize: 14,
+    textTransform: 'uppercase',
+    letterSpacing: 0.3,
+    color: theme.other.accent,
   },
 }));
+
+// Mantine's default-variant Button styling out-specifies a plain className
+// override, so the transparent bg + hover edge (matching ContextButton) has
+// to go through `sx`, not a createStyles class applied via className.
+const actionSx = (theme: import('@mantine/core').MantineTheme) => ({
+  height: 'fit-content',
+  width: '100%',
+  padding: '10px 12px',
+  borderRadius: theme.other.radius.sm,
+  backgroundColor: 'transparent',
+  transition: 'box-shadow 120ms ease',
+  '&:hover': {
+    boxShadow: `inset 3px 0 0 ${theme.other.accent}`,
+  },
+});
 
 const AlertDialog: React.FC = () => {
   const { locale } = useLocales();
@@ -89,46 +101,43 @@ const AlertDialog: React.FC = () => {
         }}
         title={<ReactMarkdown components={MarkdownComponents}>{dialogData.header}</ReactMarkdown>}
       >
-        <Stack className={classes.contentStack}>
-          <Group className={classes.callout} noWrap align="flex-start">
-            <Box className={classes.calloutIcon}>
-              <LibIcon icon="circle-info" fixedWidth size="sm" />
-            </Box>
-            <ReactMarkdown
-              remarkPlugins={[remarkGfm]}
-              className={classes.calloutText}
-              components={{
-                ...MarkdownComponents,
-                img: ({ ...props }) => <img style={{ maxWidth: '100%', maxHeight: '100%' }} {...props} />,
-              }}
-            >
-              {dialogData.content}
-            </ReactMarkdown>
-          </Group>
-          <Group position="right" spacing={10}>
+        <Stack className={classes.contentStack} spacing={18}>
+          <ReactMarkdown
+            remarkPlugins={[remarkGfm]}
+            className={classes.message}
+            components={{
+              ...MarkdownComponents,
+              img: ({ ...props }) => <img style={{ maxWidth: '100%', maxHeight: '100%' }} {...props} />,
+            }}
+          >
+            {dialogData.content}
+          </ReactMarkdown>
+          <Stack spacing={2}>
             {dialogData.cancel && (
               <Button
-                uppercase
+                classNames={{ inner: classes.actionInner, label: classes.actionLabel }}
+                sx={actionSx}
                 variant="default"
-                sx={(theme) => ({ ...cancelButtonSx(theme), clipPath: CUT_CORNERS })}
                 onClick={() => closeAlert('cancel')}
-                mr={3}
               >
-                {dialogData.labels?.cancel || locale.ui.cancel}
+                <Group spacing={10} noWrap>
+                  <LibIcon icon="xmark" fixedWidth className={classes.cancelText} />
+                  <Text className={classes.cancelText}>{dialogData.labels?.cancel || locale.ui.cancel}</Text>
+                </Group>
               </Button>
             )}
             <Button
-              uppercase
-              variant={dialogData.cancel ? 'filled' : 'default'}
-              sx={(theme) => ({
-                ...(dialogData.cancel ? confirmButtonSx(theme) : cancelButtonSx(theme)),
-                clipPath: CUT_CORNERS,
-              })}
+              classNames={{ inner: classes.actionInner, label: classes.actionLabel }}
+              sx={actionSx}
+              variant="default"
               onClick={() => closeAlert('confirm')}
             >
-              {dialogData.labels?.confirm || locale.ui.confirm}
+              <Group spacing={10} noWrap>
+                <LibIcon icon="check" fixedWidth className={classes.confirmText} />
+                <Text className={classes.confirmText}>{dialogData.labels?.confirm || locale.ui.confirm}</Text>
+              </Group>
             </Button>
-          </Group>
+          </Stack>
         </Stack>
       </Modal>
     </>

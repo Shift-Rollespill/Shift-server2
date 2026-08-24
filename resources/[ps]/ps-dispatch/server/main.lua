@@ -39,14 +39,6 @@ local function getLBCallsign(citizenid, department)
         cs = safeScalar('SELECT callsign FROM lbtablet_mdt_employees WHERE id = ? AND department = ? LIMIT 1', { citizenid, 'Ambulance' })
     end
 
-    -- Fallback for pre-1.6 lb-tablet databases that have not been converted yet.
-    if not cs then
-        cs = safeScalar('SELECT callsign FROM lbtablet_police_accounts WHERE id = ? LIMIT 1', { citizenid })
-    end
-    if not cs then
-        cs = safeScalar('SELECT callsign FROM lbtablet_ambulance_accounts WHERE id = ? LIMIT 1', { citizenid })
-    end
-
     return cs and tostring(cs) or nil
 end
 
@@ -69,6 +61,13 @@ local function shouldShowCallsignOnAlert(data)
     return data and CallsignAlertCodes[tostring(data.codeName or ''):lower()] == true
 end
 
+local function formatNameCallsign(firstname, lastname)
+    firstname = tostring(firstname or ''):gsub('^%s+', ''):gsub('%s+$', '')
+    lastname = tostring(lastname or ''):gsub('^%s+', ''):gsub('%s+$', '')
+    if firstname == '' or lastname == '' then return nil end
+    return firstname:sub(1, 1):upper() .. '. ' .. lastname
+end
+
 local function attachCallsignToDispatchData(source, data)
     data.callsign = validCallsign(data.callsign)
 
@@ -84,6 +83,11 @@ local function attachCallsignToDispatchData(source, data)
         Player.PlayerData.citizenid,
         getLBDepartment(Player.PlayerData.job)
     ))
+
+    if not callsign then
+        local charinfo = Player.PlayerData.charinfo
+        callsign = charinfo and formatNameCallsign(charinfo.firstname, charinfo.lastname)
+    end
 
     if callsign then
         data.callsign = callsign

@@ -20,10 +20,6 @@ function WSB.showTextUI(msg, options)
     --     iconAnimation = 'pulse', -- currently only pusle available
     -- }
 
-    -- Remove under this to use your own text UI --
-    textUI = msg
-    -- Remove above this if you are using your own menu system / want to use ox_lib
-
     local oxLib = GetResourceState('ox_lib')
     if oxLib ~= 'started' and oxLib ~= 'starting' then
         print(
@@ -36,10 +32,6 @@ end
 
 -- Hide text UI
 function WSB.hideTextUI()
-    -- Remove under this to use your own text UI --
-    textUI = false
-    -- Remove above this if you are using your own menu system / want to use ox_lib
-
     local oxLib = GetResourceState('ox_lib')
     if oxLib ~= 'started' and oxLib ~= 'starting' then
         print(
@@ -48,6 +40,7 @@ function WSB.hideTextUI()
     end
     exports.ox_lib:hideTextUI()
     textUI = false
+    
 end
 
 -- Checking for text UI

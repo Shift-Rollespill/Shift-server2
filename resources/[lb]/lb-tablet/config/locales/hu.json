@@ -591,6 +591,7 @@
                     "CHANGE_POINTS_TITLE": "Pontok beállítása",
                     "CHANGE_POINTS_DESCRIPTION": "Pontok a(z) {license} engedélyhez (0–{limit})",
                     "CHANGE_POINTS_PLACEHOLDER": "Pontok",
+                    "NO_LICENSES_AVAILABLE": "There are no licenses available to add",
                     "REVOKE_LICENSE": {
                         "TITLE": "Engedély visszavonása",
                         "DESCRIPTION": "Biztosan visszavonod a(z) {license} engedélyt?",
@@ -615,26 +616,44 @@
                 "INVOLVED": "Érintett",
                 "CHARGES": "Vádak",
                 "NO_CHARGES": "Nincsenek vádak",
-                "FINE_PLAYER": {
-                    "TITLE": "Játékos megbírságolása",
-                    "DESCRIPTION": "Meg szeretnéd bírságolni {name} személyt?",
-                    "DESCRIPTION_DETAILS": "Kérjük add meg az összeget és a leírást",
-                    "FINE_WITH_X": "Bírság ezzel: {catalogLabel}",
-                    "FINE_WITHOUT_X": "Bírság enélkül {catalogLabel}",
-                    "X_ADDED": "{catalogLabel} hozzáadva",
-                    "ADD_MORE_X": "Hozzáadva: {catalogLabel}. Hozzáadsz mégegyet {catalogLabel}?",
-                    "ADD_ANOTHER": "Hozzáadás",
-                    "CANCEL": "Mégse",
-                    "PROCEED": "Folytatás",
-                    "FINE": "Bírság",
-                    "AMOUNT_PLACEHOLDER": "Összeg",
-                    "DESCRIPTION_PLACEHOLDER": "Leírás",
-                    "SEND_FINE": "Bírság küldése",
-                    "SUCCESS": "Sikeres",
-                    "FINE_SENT": "Bírság elküldve {name} személynek",
-                    "ERROR": "Hiba",
-                    "FINE_FAILED": "Nem sikerült elküldeni a bírságot {name} személynek",
-                    "OK": "OK"
+                "PUNISHMENT": {
+                    "SHARED": {
+                        "OFFENCES_LABEL": "Offences",
+                        "OFFENCES_HINT": "tap one to remove",
+                        "ADD_OFFENCE": "Add {catalogName}",
+                        "CANCEL": "Cancel",
+                        "SUCCESS_TITLE": "Success",
+                        "ERROR_TITLE": "Error",
+                        "OK": "OK"
+                    },
+                    "FINE": {
+                        "DEFAULT_ACTION": "Fine",
+                        "DEFAULT_ACTION_LOWER": "fine",
+                        "BUTTON": "{action}",
+                        "TITLE": "{action} {name}",
+                        "SEND": "Send {action}",
+                        "AMOUNT_LABEL": "Amount",
+                        "AMOUNT_HINT": "override calculated total",
+                        "TOTAL_LABEL": "Total {actionLower}",
+                        "DESCRIPTION_LABEL": "Description",
+                        "DESCRIPTION_PLACEHOLDER": "Reason for the {actionLower}",
+                        "SUCCESS_DESCRIPTION": "{action} sent to {name}",
+                        "ERROR_DESCRIPTION": "Failed to send {actionLower} to {name}"
+                    },
+                    "JAIL": {
+                        "DEFAULT_ACTION": "Jail",
+                        "BUTTON": "{action}",
+                        "TITLE": "{action} {name}",
+                        "SEND": "Send to {action}",
+                        "SENTENCE_LABEL": "Sentence (months)",
+                        "SENTENCE_HINT": "override calculated total",
+                        "TOTAL_LABEL": "Total sentence",
+                        "TOTAL_SUFFIX": "months",
+                        "REASON_LABEL": "Reason",
+                        "REASON_PLACEHOLDER": "Reason for the sentence",
+                        "SUCCESS_DESCRIPTION": "Jailed {name} for {sentence} months",
+                        "ERROR_DESCRIPTION": "Failed to jail {name}"
+                    }
                 }
             },
             "VEHICLES": {
@@ -873,7 +892,10 @@
                 "SEVERITIES": {
                     "INFRACTION": "Szabálysértés",
                     "MISDEMEANOR": "Vétség",
-                    "FELONY": "Bűntett"
+                    "FELONY": "Bűntett",
+                    "PARTS": "Parts",
+                    "LABOR": "Labor",
+                    "SERVICE": "Service"
                 },
                 "NO_ITEMS_FOUND": "Nem található elem",
                 "ADD_ITEM": {
@@ -2020,6 +2042,7 @@
                 "UNITS": "Egységek",
                 "VEHICLES": "Járművek",
                 "SERVICEREPORTS": "Szervizjelentések",
+                "CATALOG": "Catalog",
                 "EMPLOYEES": "Alkalmazottak",
                 "CHAT": "Chat",
                 "LOGS": "Naplók"

@@ -31,11 +31,12 @@ Config.Framework = "qbox"
         * standalone: no framework, standalone framework using the registration database by default
 ]]
 
-Config.BillingScript = "auto" --[[
+Config.BillingScript = "shift-faktura" --[[
     Supported options:
         * auto
         * framework
         * vivum
+        * shift-faktura: bills go out as pending invoices through the shift-faktura app (exports("CreateInvoice", ...))
 ]]
 
 Config.RegistrationApp = false -- add an app that lets players create their own characters, vehicles etc? useful for standalone servers
@@ -45,7 +46,7 @@ Config.Item.Require = true -- require a tablet item to use the tablet
 Config.Item.Name = "tablet" -- name of the tablet item
 Config.Item.Inventory = "auto"
 Config.HousingScript = "nolag_properties"
-Config.JailScript = "auto"
+Config.JailScript = "xt"
 --[[
     Supported jail scripts:
         * auto: automatically detect the jail script (recommended)
@@ -795,12 +796,21 @@ Config.MDT.Notifications = {
 
 -- Here you can set the max points a licene has, or false to disable points for that license
 Config.MDT.MaxLicensePoints = {
-    drive = 12,
-    driver = 12,
+    forerkort = 7,
     weapon = false,
+    am = false,
+    a1 = false,
+    a2 = false,
+    a = false,
+    b = false,
+    be = false,
+    c1 = false,
+    c = false,
+    d1 = false,
+    d = false,
 }
 
-Config.MDT.DefaultMaxLicensePoints = 4 -- the default max points for licenses that aren't specified in Config.MDT.MaxLicensePoints. Set to false to disable points for unspecified licenses.
+Config.MDT.DefaultMaxLicensePoints = false -- the default max points for licenses that aren't specified in Config.MDT.MaxLicensePoints. Set to false to disable points for unspecified licenses.
 
 Config.LiveEdit = {}
 Config.LiveEdit.Enabled = true

@@ -112,11 +112,20 @@ ensure baseevents
 # Første pri
 ensure ox_lib
 ensure qbx_core
+# --- FLYTTET HIT FOR TESTING (var nederst i "Andre pri"-blokken før lunar) ---
+ensure lunar_bridge
+# --- SLUTT PÅ FLYTTET LINJE ---
 ensure ox_target
 ensure [ox]
 ensure utility_lib
 ensure wasabi_bridge
 ensure [qbx]
+# shift_multichar_simple is the active multicharacter script. The wildcard
+# above auto-starts everything in [qbx], so every other multicharacter
+# implementation must be explicitly stopped to avoid them fighting over the
+# same qbx_core character-select flow. Remove a "stop" line to switch back.
+stop shift_multicharacter
+stop shift_charselect
 ensure [weave]
 ensure [standalone]
 ensure [voice]
@@ -140,11 +149,8 @@ ensure [biler]
 ensure [rahe]
 ensure [jg]
 ensure [utility]
-# Custom fluffymods weapon pack disabled; removed from ox_inventory/qbx.
-# New asset streams start via ensure [assets] above.
-# ensure [fluffymods]
+
 ensure [17mov]
-ensure lunar_bridge
 ensure [lunar]
 ensure [kq]
 ensure [rcore]
@@ -155,18 +161,9 @@ ensure tstudio_propcollector
 # Grant access to admins
 add_ace group.admin command.propcollector allow
 
-# Denne SKAL starte sist!
+# Disse SKAL starte sist!
 ensure xsound
-# 0r-hud-v3 erstattet av minimal-hud (resources/[standalone]/minimal-hud, auto-ensures via "ensure [standalone]" over)
-# ensure 0r-hud-v3
-#stop 0r-hud-v3
-
-
-
 ensure vertex-hub
-ensure ox_compat
-
-
 ensure luxu_admin
 
 ## Permissions ##

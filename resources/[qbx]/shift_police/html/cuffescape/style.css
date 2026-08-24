@@ -1,0 +1,146 @@
+:root {
+  --cuff-font: 'Roboto Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  --cuff-blue: #00b4c8;
+  --cuff-green: #00a379;
+  --cuff-danger: #ff004e;
+  --cuff-track: rgba(0, 0, 0, 0.5);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  width: 100vw;
+  height: 100vh;
+  background: none;
+  overflow: hidden;
+  font-family: var(--cuff-font);
+  user-select: none;
+}
+
+.cuff-escape {
+  position: absolute;
+  left: 50%;
+  bottom: 18%;
+  transform: translateX(-50%);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 150ms ease;
+}
+
+.cuff-escape.visible {
+  opacity: 1;
+}
+
+.cuff-escape.hidden {
+  display: none;
+}
+
+.cuff-panel {
+  width: 420px;
+  padding: 4px 4px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  color: var(--cuff-blue);
+  transition: color 150ms ease;
+}
+
+.cuff-panel.state-success {
+  color: var(--cuff-green);
+}
+
+.cuff-panel.state-fail {
+  color: var(--cuff-danger);
+}
+
+.cuff-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.cuff-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9), 0 0 8px rgba(0, 0, 0, 0.6);
+}
+
+.cuff-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 6px currentColor;
+}
+
+.cuff-right {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9), 0 0 8px rgba(0, 0, 0, 0.6);
+}
+
+/* Thin rounded countdown bar, styled like ox_inventory's durability-bar —
+   dark translucent track, color mixed live in script.js from blue (start)
+   to green (fully cuffed). Drains right-to-left as cuffPercent climbs. */
+.cuff-timeline {
+  width: 100%;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--cuff-track);
+  overflow: hidden;
+}
+
+.cuff-timeline-fill {
+  height: 100%;
+  width: 100%;
+  border-radius: 999px;
+  background: var(--cuff-blue);
+  transition: width 60ms linear, background-color 200ms linear;
+}
+
+.cuff-shake-label {
+  align-self: center;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9), 0 0 8px rgba(0, 0, 0, 0.6);
+}
+
+.cuff-arrow {
+  font-size: 14px;
+  transition: transform 90ms ease-out;
+}
+
+.cuff-arrow.pulse {
+  transform: scale(1.4);
+}
+
+.cuff-rail {
+  width: 100%;
+  height: 30px;
+  background: var(--cuff-track);
+  overflow: hidden;
+}
+
+.cuff-fill {
+  height: 100%;
+  width: 0%;
+  background: currentColor;
+  box-shadow: 0 0 10px currentColor;
+  /* No width transition on purpose — this bar saws up (gain) and down
+     (decay) almost every tick, and a transition here always chases a target
+     that's already moved again, which reads as the bar lagging behind your
+     input. Snapping instantly keeps it 1:1 with what you're actually doing. */
+}

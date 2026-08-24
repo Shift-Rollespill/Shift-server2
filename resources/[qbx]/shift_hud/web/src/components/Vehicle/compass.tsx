@@ -126,7 +126,7 @@ export const Compass = () => {
                 ta="left"
                 style={{
                   lineHeight: 1,
-                  color: "rgba(255,255,255,0.95)",
+                  color: theme.other.text,
                   textTransform: "uppercase",
                 }}
               >
@@ -169,7 +169,7 @@ export const Compass = () => {
                 ta="left"
                 style={{
                   lineHeight: 1,
-                  color: "rgba(255,255,255,0.95)",
+                  color: theme.other.text,
                   textTransform: "uppercase",
                 }}
               >
@@ -207,7 +207,7 @@ export const Compass = () => {
                 style={{
                   width: "36vh",
                   lineHeight: 1,
-                  color: "rgba(255,255,255,0.95)",
+                  color: theme.other.text,
                   textTransform: "uppercase",
                 }}
               >
@@ -222,7 +222,7 @@ export const Compass = () => {
                 style={{
                   width: "30vh",
                   lineHeight: 1,
-                  color: "rgba(255,255,255,0.75)",
+                  color: theme.other.textMuted,
                   textTransform: "uppercase",
                 }}
               >

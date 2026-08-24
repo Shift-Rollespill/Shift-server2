@@ -3,7 +3,6 @@ if not lib then return end
 local shopTypes = {}
 local shops = {}
 local createBlip = require 'modules.utils.client'.CreateBlip
-local SHOP_INTERACTION_DISTANCE = 35.0
 
 for shopType, shopData in pairs(lib.load('data.shops') or {} --[[@as table<string, OxShop>]]) do
 	local shop = {
@@ -55,7 +54,7 @@ local function onEnterShop(point)
                     client.openInventory('shop', { id = point.invId, type = point.type })
                 end,
                 iconColor = point.iconColor,
-                distance = SHOP_INTERACTION_DISTANCE
+                distance = point.shopDistance or 2.0
             }
 		})
 
@@ -65,27 +64,9 @@ end
 
 local Utils = require 'modules.utils.client'
 
-local function removeNearbyBlip(point)
-	if point.blip then
-		RemoveBlip(point.blip)
-		point.blip = nil
-	end
-end
-
-local function updateNearbyBlip(point)
-	if not point.blipData then return end
-
-	if point.currentDistance and point.currentDistance <= SHOP_INTERACTION_DISTANCE then
-		point.blip = point.blip or createBlip(point.blipData, point.blipCoords or point.coords)
-	else
-		removeNearbyBlip(point)
-	end
-end
-
 local function onExitShop(point)
 	local entity = point.entity
 
-	removeNearbyBlip(point)
 	if not entity then return end
 
 	exports.ox_target:removeLocalEntity(entity)
@@ -143,7 +124,7 @@ local function refreshShops()
                         onSelect = function()
                             client.openInventory('shop', { type = type })
                         end,
-                        distance = SHOP_INTERACTION_DISTANCE
+                        distance = 2
                     },
 				})
 			elseif shop.targets then
@@ -152,17 +133,16 @@ local function refreshShops()
 					local shopid = ('%s-%s'):format(type, i)
 
 					if target.ped then
-						id = id + 1
+						id += 1
 
 						shops[id] = lib.points.new({
 							coords = target.loc,
 							heading = target.heading,
-							distance = SHOP_INTERACTION_DISTANCE,
+							distance = 60,
 							inv = 'shop',
 							invId = i,
 							type = type,
-							blipData = blip and hasShopAccess(shop) and blip,
-							blipCoords = target.loc,
+							blip = blip and hasShopAccess(shop) and createBlip(blip, target.loc),
 							ped = target.ped,
 							scenario = target.scenario,
 							label = label,
@@ -171,17 +151,14 @@ local function refreshShops()
 							iconColor = target.iconColor,
 							onEnter = onEnterShop,
 							onExit = onExitShop,
-							nearby = updateNearbyBlip,
-							shopDistance = SHOP_INTERACTION_DISTANCE,
+							shopDistance = target.distance,
 						})
 					else
 						if not hasShopAccess(shop) then goto nextShop end
 
-						id = id + 1
+						id += 1
 
-						shops[id] = lib.points.new({
-							coords = target.coords or target.loc,
-							distance = SHOP_INTERACTION_DISTANCE,
+						shops[id] = {
 							zoneId = Utils.CreateBoxZone(target, {
                                 {
                                     name = shopid,
@@ -192,13 +169,11 @@ local function refreshShops()
                                         client.openInventory('shop', { id = i, type = type })
                                     end,
                                     iconColor = target.iconColor,
-                                    distance = SHOP_INTERACTION_DISTANCE
+                                    distance = target.distance
                                 }
                             }),
-							blipData = blip,
-							nearby = updateNearbyBlip,
-							onExit = removeNearbyBlip,
-						})
+							blip = blip and createBlip(blip, target.coords)
+						}
 					end
 
 					::nextShop::
@@ -210,11 +185,11 @@ local function refreshShops()
 
 			for i = 1, #shop.locations do
 				local coords = shop.locations[i]
-				id = id + 1
+				id += 1
 
-				shops[id] = lib.points.new(coords, SHOP_INTERACTION_DISTANCE, {
+				shops[id] = lib.points.new(coords, 16, {
 					coords = coords,
-					distance = SHOP_INTERACTION_DISTANCE,
+					distance = 16,
 					inv = 'shop',
 					invId = i,
 					type = type,
@@ -223,13 +198,8 @@ local function refreshShops()
                         options = shop.icon and { icon = shop.icon } or shopPrompt,
                         message = ('**%s**  \n%s'):format(label, locale('interact_prompt', GetControlInstructionalButton(0, 38, true):sub(3)))
                     },
-                    nearby = function(point)
-						Utils.nearbyMarker(point)
-						updateNearbyBlip(point)
-					end,
-					onExit = removeNearbyBlip,
-					blipData = blip,
-					blipCoords = coords
+					nearby = Utils.nearbyMarker,
+					blip = blip and createBlip(blip, coords)
 				})
 			end
 		end

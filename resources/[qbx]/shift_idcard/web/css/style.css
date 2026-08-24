@@ -655,21 +655,17 @@ body {
     border: 0.1vh solid #b9b9b9;
 }
 
-.paper-logo {
-    margin: 0 auto 0.6vh;
-    width: 5vh;
-    height: 3.8vh;
-    display: grid;
-    place-items: center;
-    background: #b21d20;
-    color: #f5d54a;
-    font-weight: 900;
-    border-bottom: 0.45vh solid #d6b32d;
+.paper-logo-img {
+    display: block;
+    margin: 0 auto 0.8vh;
+    height: 6.5vh;
+    width: auto;
 }
 
 .temporary-paper h1 {
     margin: 0 0 2.2vh;
-    font-size: 2.4vh;
+    font-size: 1.2vh;
+    text-align: left;
 }
 
 .paper-grid {

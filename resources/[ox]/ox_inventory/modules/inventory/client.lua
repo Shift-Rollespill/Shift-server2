@@ -115,7 +115,7 @@ if shared.target then
 
     exports.ox_target:addGlobalVehicle({
         icon = 'fas fa-truck-ramp-box',
-        label = 'Åpne bagasjerom',
+        label = locale('open_label', locale('storage')),
         distance = 1.5,
         canInteract = Inventory.CanAccessTrunk,
         onSelect = function(data)
@@ -325,7 +325,7 @@ Inventory.Evidence = setmetatable(lib.load('data.evidence'), {
                 evidence.point:remove()
             elseif evidence.zoneId then
                 exports.ox_target:removeZone(evidence.zoneId)
-                evidence.zone = nil
+                evidence.zoneId = nil
             end
 
             if client.hasGroup(shared.police) then

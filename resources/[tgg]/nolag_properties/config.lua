@@ -28,7 +28,7 @@ Config = {
         Jobs = {
             -- ["job name"] = minimum grade to breach door,
             ["police"] = 0,
-            ["sheriff"] = 1,
+            -- ["sheriff"] = 1,
         },
     },
 
@@ -129,7 +129,7 @@ Config = {
     Weather = "Renewed-Weathersync",
     --[[
         Supported banking scripts:
-        * shift_banking
+        * tgg-banking
         * Renewed-Banking
         * snipe-banking
         * okokBanking (Only for QB, use esx_addonaccount for ESX)
@@ -190,9 +190,10 @@ Config = {
         Enable = false,                -- Enable lockpicking by other players (default: false)
         RequireOwnerOnline = false,    -- Require the property owner or renter (if the property is rented) to be online to lockpick the property (default: false)
         AllowCompanyProperties = true, -- Allow lockpicking of company/society owned properties (default: true)
+        ShowLockpickButton = false,     -- Show the lockpick button in the interaction menu (default: true)
 
         Item = {
-            Require = true,         -- Require a lockpick item to lockpick (default: false)
+            Require = false,         -- Require a lockpick item to lockpick (default: false)
             Name = 'lockpick',       -- The name of the lockpick item
             Amount = 1,              -- The amount of lockpick items required
             RemoveOnFail = true,     -- Remove the lockpick item on failed attempt (default: true)
@@ -214,6 +215,7 @@ Config = {
 
     LockDoorsByDefault = false,                  -- Save the door lock state to the database
     ExitEnterWhileLocked = true,                 -- Allow entering and exiting while locked (if you have a key)
+    EnterExitAnimations = false,                 -- Enable enter and exit animations
     OpenForPreview = true,                       -- Allow the property to be enter for preview (if the property is for sale or for rent)
     SpawnInProperty = true,                      -- Spawn the player in the property if they disconnected while inside one otherwise it will spawn them at the outside door (default: true)
     PropertyPrice = { 1, 1000000 },              -- The price of the property, first number is the minimum, second is the maximum.
@@ -238,7 +240,7 @@ Config = {
     DefaultFurnitureWeight = 1000, -- The default weight for the furniture
     -- If enabled, furniture buy/sell money for society-owned or society-rented properties
     -- will use the society account. If disabled, money is taken from/paid to the player.
-    FurnitureUseSocietyAccountForSocietyProperties = true,
+    FurnitureUseSocietyAccountForSocietyProperties = false,
     -- Ability to add myself as a keyholder (default: false) If set to true the player will be able to add himself as a keyholder when he is owner of the property
     AllowSelfAsKeyholder = false,
 
@@ -255,7 +257,7 @@ Config = {
 
     --[[ Utility Bills ]]
     UtilityBills = {
-        Enabled = true,
+        Enabled = false,
         BillingPeriod = 7, -- Billing period in days
         GratisPeriod = 3,  -- The number of days before the utility is cut off
         Prices = {
@@ -270,7 +272,7 @@ Config = {
     -- Track electricity usage based on time spent inside with lights on
     -- Track water usage when using showers and sinks
     UtilityConsumption = {
-        Enabled = true,
+        Enabled = false,
         Electricity = {
             Enabled = true,
             -- Cost per minute with lights on inside the property
@@ -313,14 +315,14 @@ Config = {
     -- This is the starter apartment that will be used for the player when they first join the server
     -- You can change the building id to the one you want to use as a starter apartment
     StarterApartment = {
-        Enabled = true,             -- Enable the starter apartment
+        Enabled = false,             -- Enable the starter apartment
         DisableForceSale = true,    -- Disable the starter apartment from being force sold
         DisableSell = true,         -- Disable the starter apartment from being set for sale
         DisableRent = true,         -- Disable the starter apartment from being set for rent
         DisableInactivity = true,   -- Disable the starter apartment from being set for sale by inactivity
         DisableFurniture = true,    -- Disable furniture functionality for starter apartments
         BuildingId = 1,             -- The building id of the starter apartment
-        Address = "Los Santos",     -- The address of the starter apartment
+        Address = "Oslo",     -- The address of the starter apartment
         Name = "Starter Apartment", -- The name of the starter apartment
         UniqueName = true,          -- If true, the name will be unique it will add a number to the name if there is already a property with the same name
         RentedInstead = true,       -- If true, the apartment will be rented instead of owned
@@ -505,7 +507,7 @@ Config = {
                 Category = 50, -- Owned Property
                 Display = 2,
                 ShortRange = false,
-                Disabled = false,
+                Disabled = true,
             },
             ["forSale"] = {
                 Color = 69,
@@ -514,7 +516,7 @@ Config = {
                 Category = 52, -- Property For Sale
                 Display = 2,
                 ShortRange = true,
-                Disabled = false,
+                Disabled = true,
             },
             ["forRent"] = {
                 Color = 69,
@@ -523,7 +525,7 @@ Config = {
                 Category = 53, -- Property For Rent
                 Display = 2,
                 ShortRange = true,
-                Disabled = false,
+                Disabled = true,
             },
             ["renter"] = {
                 Color = 5,
@@ -532,7 +534,7 @@ Config = {
                 Category = 51, -- Rented Property
                 Display = 2,
                 ShortRange = true,
-                Disabled = false,
+                Disabled = true,
             },
             ["keyholder"] = {
                 Color = 9,
@@ -541,7 +543,7 @@ Config = {
                 Category = 54, -- Property with Key
                 Display = 2,
                 ShortRange = true,
-                Disabled = false,
+                Disabled = true,
             },
         },
         ["shell"] = {
@@ -561,7 +563,7 @@ Config = {
                 Category = 50, -- Owned Property
                 Display = 2,
                 ShortRange = false,
-                Disabled = false,
+                Disabled = true,
             },
             ["forSale"] = {
                 Color = 69,
@@ -570,7 +572,7 @@ Config = {
                 Category = 52, -- Property For Sale
                 Display = 2,
                 ShortRange = true,
-                Disabled = false,
+                Disabled = true,
             },
             ["forRent"] = {
                 Color = 69,
@@ -579,7 +581,7 @@ Config = {
                 Category = 53, -- Property For Rent
                 Display = 2,
                 ShortRange = true,
-                Disabled = false,
+                Disabled = true,
             },
             ["renter"] = {
                 Color = 5,
@@ -588,7 +590,7 @@ Config = {
                 Category = 51, -- Rented Property
                 Display = 2,
                 ShortRange = true,
-                Disabled = false,
+                Disabled = true,
             },
             ["keyholder"] = {
                 Color = 9,
@@ -597,7 +599,7 @@ Config = {
                 Category = 54, -- Property with Key
                 Display = 2,
                 ShortRange = true,
-                Disabled = false,
+                Disabled = true,
             },
         },
         ["mlo"] = {
@@ -617,7 +619,7 @@ Config = {
                 Category = 50, -- Owned Property
                 Display = 2,
                 ShortRange = false,
-                Disabled = false,
+                Disabled = true,
             },
             ["forSale"] = {
                 Color = 69,
@@ -626,7 +628,7 @@ Config = {
                 Category = 52, -- Property For Sale
                 Display = 2,
                 ShortRange = true,
-                Disabled = false,
+                Disabled = true,
             },
             ["forRent"] = {
                 Color = 69,
@@ -635,7 +637,7 @@ Config = {
                 Category = 53, -- Property For Rent
                 Display = 2,
                 ShortRange = true,
-                Disabled = false,
+                Disabled = true,
             },
             ["renter"] = {
                 Color = 5,
@@ -644,7 +646,7 @@ Config = {
                 Category = 51, -- Rented Property
                 Display = 2,
                 ShortRange = true,
-                Disabled = false,
+                Disabled = true,
             },
             ["keyholder"] = {
                 Color = 9,
@@ -653,7 +655,7 @@ Config = {
                 Category = 54, -- Property with Key
                 Display = 2,
                 ShortRange = true,
-                Disabled = false,
+                Disabled = true,
             },
         },
         -- Buildings
@@ -665,7 +667,7 @@ Config = {
                 Category = 55, -- Property
                 Display = 2,
                 ShortRange = true,
-                Disabled = false,
+                Disabled = true,
             },
             ["ownProperty"] = {
                 Color = 3,
@@ -674,7 +676,7 @@ Config = {
                 Category = 50, -- Owned Property
                 Display = 2,
                 ShortRange = false,
-                Disabled = false,
+                Disabled = true,
             },
             ["forSale"] = {
                 Color = 69,
@@ -683,7 +685,7 @@ Config = {
                 Category = 52, -- Property For Sale
                 Display = 2,
                 ShortRange = true,
-                Disabled = false,
+                Disabled = true,
             },
             ["forRent"] = {
                 Color = 69,
@@ -692,7 +694,7 @@ Config = {
                 Category = 53, -- Property For Rent
                 Display = 2,
                 ShortRange = true,
-                Disabled = false,
+                Disabled = true,
             },
             ["renter"] = {
                 Color = 5,
@@ -701,7 +703,7 @@ Config = {
                 Category = 51, -- Rented Property
                 Display = 2,
                 ShortRange = true,
-                Disabled = false,
+                Disabled = true,
             },
             ["keyholder"] = {
                 Color = 9,
@@ -710,18 +712,18 @@ Config = {
                 Category = 54, -- Property with Key
                 Display = 2,
                 ShortRange = true,
-                Disabled = false,
+                Disabled = true,
             },
         },
 
         -- Default visibility for the blips (for the menu)
         DefaultVisibility = {
-            all = true,
-            owned = true,
-            forSale = true,
-            forRent = true,
-            renter = true,
-            keyholder = true,
+            all = false,
+            owned = false,
+            forSale = false,
+            forRent = false,
+            renter = false,
+            keyholder = false,
         },
     },
 
@@ -1123,7 +1125,7 @@ Config = {
     -- Physical keys use ox_inventory items to represent property keys
     -- Each key has a unique bitting code that identifies the lock it opens
     PhysicalKeys = {
-        Enabled = true, -- Enable physical key system (requires ox_inventory)
+        Enabled = false, -- Enable physical key system (requires ox_inventory)
         ItemName = 'housing_key', -- The item name for physical keys in ox_inventory
         KeychainItemName = 'keychain', -- The item name for the keychain in ox_inventory
         KeychainSlots = 5, -- The number of slots in the keychain
@@ -1191,7 +1193,7 @@ Config = {
         },
 
         Blip = {
-            Enabled = false,
+            Enabled = true,
             Sprite = 476,
             Scale = 0.8,
             Color = 43,
@@ -1215,7 +1217,7 @@ Config = {
     },
 
     DoorLock = {
-        DrawTextUI = true,
+        DrawTextUI = false,
         Notify = true,
         SpriteIcons = {
             unlocked = {
@@ -1445,7 +1447,7 @@ if Config.Banking == 'auto' then
     lib.print.debug('Detecting banking...')
 
     local bankings = {
-        'shift_banking',
+        'tgg-banking',
         'Renewed-Banking',
         'snipe-banking',
         'okokBanking',

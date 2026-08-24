@@ -1,3 +1,5 @@
+shared_script '@WaveShield/resource/include.lua'
+
 fx_version 'cerulean'
 
 repository 'https://github.com/utility-library/utility_lib'

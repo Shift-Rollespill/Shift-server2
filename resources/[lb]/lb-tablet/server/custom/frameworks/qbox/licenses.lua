@@ -8,8 +8,58 @@ end
 
 ---@type { type: string, label: string, pointsLimit?: number | false }[]
 local licenses = {
-    { label = "Driver's License", type = "driver" },
-    { label = "Weapon License", type = "weapon" }
+    { label = "Norsk Statsborger", type = "id" },
+    { label = "Førerkort", type = "forerkort" },
+    { label = "Våpenlisens", type = "weapon" },
+    { label = "Kurs 160", type = "160" },
+    -- shift_dmv klasser
+    { label = "Klasse AM", type = "am" },
+    { label = "Klasse A1", type = "a1" },
+    { label = "Klasse A2", type = "a2" },
+    { label = "Klasse A", type = "a" },
+    { label = "Klasse B", type = "b" },
+    { label = "Klasse BE", type = "be" },
+    { label = "Klasse C1", type = "c1" },
+    { label = "Klasse C", type = "c" },
+    { label = "Klasse D1", type = "d1" },
+    { label = "Klasse D", type = "d" },
+}
+
+-- klasser som automatisk gir "Førerkort" når de tildeles
+local CLASS_LICENSES_GRANT_FORERKORT = {
+    am = true,
+    a1 = true,
+    a2 = true,
+    a = true,
+    b = true,
+    be = true,
+    c1 = true,
+    c = true,
+    d1 = true,
+    d = true,
+}
+
+-- interne dmv-nøkler (shift_dmv/server/main.lua) som havner i metadata.licences,
+-- men som ikke skal kunne legges til/fjernes manuelt eller prikkelegges av betjenter
+---@type { [string]: string }
+local internalLicenseLabels = {
+    teori_am = "Teori - Klasse AM",
+    teori_a1 = "Teori - Klasse A1",
+    teori_a2 = "Teori - Klasse A2",
+    teori_a = "Teori - Klasse A",
+    teori_b = "Teori - Klasse B",
+    teori_c1 = "Teori - Klasse C1",
+    teori_c = "Teori - Klasse C",
+    teori_d1 = "Teori - Klasse D1",
+    teori_d = "Teori - Klasse D",
+    temporary_driver_permit = "Midlertidig førerkort",
+    temporary_driver_permit_expires = "Midlertidig førerkort (utløper)",
+}
+
+-- nøkler som aldri skal vises i lisenslisten (rene interne flagg uten egen betydning)
+---@type { [string]: boolean }
+local HIDDEN_LICENSE_KEYS = {
+    teori = true,
 }
 
 ---@type { [string]: { label: string, type: string, pointsLimit?: number | false } }
@@ -78,6 +128,11 @@ function AddLicense(identifier, licenseType)
 
     if qPlayer then
         qPlayer.PlayerData.metadata.licences[licenseType] = true
+
+        if CLASS_LICENSES_GRANT_FORERKORT[licenseType] then
+            qPlayer.PlayerData.metadata.licences.forerkort = true
+        end
+
         qPlayer.Functions.SetMetaData("licences", qPlayer.PlayerData.metadata.licences)
         return true
     end
@@ -92,13 +147,17 @@ function AddLicense(identifier, licenseType)
     metadata.licences = metadata.licences or {}
     metadata.licences[licenseType] = true
 
+    if CLASS_LICENSES_GRANT_FORERKORT[licenseType] then
+        metadata.licences.forerkort = true
+    end
+
     return MySQL.update.await("UPDATE players SET metadata = ? WHERE citizenid = ?", { json.encode(metadata), identifier }) > 0
 end
 
 ---@param licenseType string
 ---@return string
 function GetLicenseLabel(licenseType)
-    return licenseLookup[licenseType]?.label or licenseType
+    return licenseLookup[licenseType]?.label or internalLicenseLabels[licenseType] or licenseType
 end
 
 ---@return { label: string, type: string, pointsLimit?: number | false }[]
@@ -131,12 +190,12 @@ function GetPlayerLicenses(identifier)
     end
 
     for licenseType, hasLicense in pairs(metadata.licences) do
-        if hasLicense then
+        if hasLicense and not HIDDEN_LICENSE_KEYS[licenseType] then
             local licenseData = licenseLookup[licenseType]
 
             formattedLicenses[#formattedLicenses+1] = {
                 type = licenseType,
-                label = licenseData?.label or licenseType,
+                label = licenseData?.label or internalLicenseLabels[licenseType] or licenseType,
                 points = metadata[licenseType .. "_points"] or (licenseData?.pointsLimit and 0 or nil),
                 pointsLimit = licenseData?.pointsLimit
             }
@@ -193,12 +252,12 @@ function GetMultiplePlayersLicenses(identifiers)
         end
 
         for licenseType, hasLicense in pairs(metadata.licences) do
-            if hasLicense then
+            if hasLicense and not HIDDEN_LICENSE_KEYS[licenseType] then
                 local licenseData = licenseLookup[licenseType]
 
                 playerLicenses[#playerLicenses+1] = {
                     type = licenseType,
-                    label = licenseData?.label or licenseType,
+                    label = licenseData?.label or internalLicenseLabels[licenseType] or licenseType,
                     points = metadata[licenseType .. "_points"] or (licenseData?.pointsLimit and 0 or nil),
                     pointsLimit = licenseData?.pointsLimit
                 }

@@ -60,7 +60,19 @@ return {
     ---@alias ColumnName string
     ---@type [TableName, ColumnName][]
     characterDataTables = {
-        {'properties', 'owner_citizenid'},
+        -- Removed: the live `properties` table has neither `owner_citizenid`
+        -- nor `owner` (verified via `SHOW COLUMNS FROM properties`) -- it
+        -- actually has `ownerid` (int), plus `buildingid`/`renterid`/
+        -- `priceid`/`rentpriceid`, a different/more normalized schema than
+        -- shift_properties/property.sql's simple `owner varchar` column.
+        -- shift_properties' own Lua (server/property.lua) queries `owner`
+        -- too, so it's very likely ALSO broken against this live table --
+        -- that's a separate, bigger pre-existing issue worth its own
+        -- investigation, out of scope to guess-fix here. Character deletion
+        -- just needs this cascade removed so it stops failing the whole
+        -- transaction; it does NOT clean up that character's properties
+        -- rows anymore -- those would need their own cleanup path once the
+        -- real schema/ownership mismatch is sorted out.
         {'bank_accounts_new', 'id'},
         {'playerskins', 'citizenid'},
         {'player_mails', 'citizenid'},
@@ -87,6 +99,8 @@ return {
             ['license2:xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx'] = 5,
         },
 
+        -- TEMPORARY: bumped 2 -> 3 for testing shift_charselect's create/delete flow.
+        -- Revert to 2 once the extra test character has been deleted.
         defaultNumberOfCharacters = 3,
     },
 

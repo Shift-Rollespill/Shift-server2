@@ -209,6 +209,17 @@ AddEventHandler('ps-housing:setApartments', function(data)
 end)
 
 RegisterNetEvent('apartments:client:setupSpawnUI', function()
+    -- ApartmentOptions is only ever populated by 'ps-housing:setApartments',
+    -- and no ps-housing resource exists on this server (this whole file is
+    -- an unfinished port from it) -- ApartmentOptions is permanently nil, so
+    -- SetupScaleform()'s ApartmentOptions[i].label below would throw right
+    -- after ManagePlayer() has already teleported and frozen the player,
+    -- stranding them there with no way to unfreeze (InputHandler, which
+    -- would eventually call FreezeEntityPosition(cache.ped, false), never
+    -- gets reached). Bail out before freezing/teleporting if there's
+    -- nothing real to show.
+    if not ApartmentOptions or #ApartmentOptions == 0 then return end
+
     Wait(400)
     ManagePlayer()
     SetupCamera(true)

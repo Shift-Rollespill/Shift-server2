@@ -32,12 +32,13 @@ local settings = require 'resource.settings'
 ---@diagnostic disable-next-line: duplicate-set-field
 function lib.notify(data)
     local sound = settings.notification_audio and data.sound
-    data.sound = nil
-    data.position = data.position or settings.notification_position
+    local payload = table.clone(data)
+    payload.sound = nil
+    payload.position = payload.position or settings.notification_position
 
     SendNUIMessage({
         action = 'notify',
-        data = data
+        data = payload
     })
 
     if not sound then return end
@@ -69,3 +70,68 @@ end
 
 RegisterNetEvent('ox_lib:notify', lib.notify)
 RegisterNetEvent('ox_lib:defaultNotify', lib.defaultNotify)
+
+---@class StatusNotifyProps
+---@field id? string | number
+---@field text string
+---@field icon? string | { [1]: IconProp, [2]: string }
+---@field iconAnimation? IconAnimationType
+---@field duration? number
+
+-- A second, separate notify style — always slides up from the bottom with a
+-- fixed neutral look (status toggles like "Seatbelt ON/OFF"). Kept apart
+-- from lib.notify so the existing notify behaviour is untouched.
+---`client`
+---@param data StatusNotifyProps
+function lib.statusNotify(data)
+    SendNUIMessage({
+        action = 'statusNotify',
+        data = data
+    })
+end
+
+RegisterNetEvent('ox_lib:statusNotify', lib.statusNotify)
+
+---@class AchievementNotifyProps
+---@field id? string | number
+---@field text string
+---@field icon? string | { [1]: IconProp, [2]: string }
+---@field iconAnimation? IconAnimationType
+---@field duration? number
+
+-- A third, separate notify style — same diamond/box shape and phased reveal
+-- as lib.statusNotify (AchievementNotify.tsx is its own full copy, not a
+-- shared component), recolored gold with a checkmark, e.g. "You broke out of
+-- the cuffs". Kept apart from lib.notify and lib.statusNotify so neither is
+-- touched.
+---`client`
+---@param data AchievementNotifyProps
+function lib.achievementNotify(data)
+    SendNUIMessage({
+        action = 'achievementNotify',
+        data = data
+    })
+end
+
+RegisterNetEvent('ox_lib:achievementNotify', lib.achievementNotify)
+
+---@class CancelNotifyProps
+---@field id? string | number
+---@field text string
+---@field icon? string | { [1]: IconProp, [2]: string }
+---@field iconAnimation? IconAnimationType
+---@field duration? number
+
+-- A fourth, separate notify style — same diamond/box shape and phased reveal
+-- as lib.statusNotify (CancelNotify.tsx is its own full copy, not a shared
+-- component), recolored red with an X, e.g. "Seat is occupied".
+---`client`
+---@param data CancelNotifyProps
+function lib.cancelNotify(data)
+    SendNUIMessage({
+        action = 'cancelNotify',
+        data = data
+    })
+end
+
+RegisterNetEvent('ox_lib:cancelNotify', lib.cancelNotify)

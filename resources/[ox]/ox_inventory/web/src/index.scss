@@ -11,7 +11,10 @@ $gridCols: 5;
 $gridRows: 5;
 $gridSize: 10.2vh;
 $gridGap: 12px;
-$containerSize: calc(#{$gridRows} * #{$gridSize + 0.22vh} + #{$gridRows} * #{$gridGap});
+// Extra height added to each pocket-grid row (beyond $gridSize) so slots read taller than they are wide.
+// Hotbar slots stay square and are unaffected since they size off $gridSize directly.
+$gridRowExtra: 1.8vh;
+$containerSize: calc(#{$gridRows} * #{$gridSize + $gridRowExtra} + #{$gridRows} * #{$gridGap});
 
 body {
   margin: 0;
@@ -79,8 +82,9 @@ input[type='number']::-webkit-outer-spin-button {
   border: none;
   color: $textColor;
   display: flex;
-  justify-content: space-between;
+  justify-content: center;
   align-items: center;
+  text-align: center;
   &:active {
     transform: none;
   }
@@ -90,29 +94,29 @@ input[type='number']::-webkit-outer-spin-button {
   }
 }
 
-.context-menu-amount {
+.inventory-amount-wrapper {
+  // The inventory panels are top-anchored (align-items: flex-start) inside a full-height row,
+  // so align-self: flex-end would sit at the viewport bottom, not the panels' bottom edge.
+  // This offset is calibrated to land the box's bottom edge flush with the panels' bottom.
+  align-self: flex-start;
+  margin-top: calc(59.8vh + 91px);
   display: flex;
   justify-content: center;
-  padding: 4px;
 
   input {
-    width: 9vh;
+    width: $gridSize;
+    height: 5vh;
     box-sizing: border-box;
     padding: 6px 8px;
-    border-radius: 4px;
-    border: 1px solid #373a40;
+    border-radius: 0.28vh;
+    border: 1px solid rgba(55, 58, 64, 0.8);
     outline: none;
     color: #fff;
-    background-color: rgba(0, 0, 0, 0.88);
+    background-color: $secondaryColor;
     font-family: $mainFont;
     font-size: 13px;
     font-weight: 700;
     text-align: center;
-
-    &:focus {
-      border-color: #00B4C8;
-      background-color: rgba(0, 180, 200, 0.12);
-    }
   }
 }
 
@@ -138,7 +142,7 @@ button:active {
   left: 0;
   background-repeat: no-repeat;
   background-position: center;
-  background-size: 7vh;
+  background-size: 7vh 7vh;
   image-rendering: -webkit-optimize-contrast;
 }
 
@@ -152,7 +156,9 @@ button:active {
   box-sizing: border-box;
   gap: 6vw;
   padding: 17vh 5.5vw 0 5.5vw;
-  perspective: 1200px;
+  // vh-based rather than a fixed px value, so the 3D tilt's projection scales proportionally
+  // with the UI instead of distorting bounding boxes non-linearly at different viewport sizes.
+  perspective: 133vh;
 }
 
 .inventory-panel {
@@ -161,9 +167,9 @@ button:active {
   border: 1px solid #373a40;
   border-radius: 0.5vh;
   padding: 1vh;
-  animation-duration: 360ms;
+  animation-duration: 300ms;
   animation-fill-mode: both;
-  animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+  animation-timing-function: ease;
   box-shadow: 0 18px 42px rgba(0, 0, 0, 0.58), inset 0 0 34px rgba(35, 43, 51, 0.35);
   filter: drop-shadow(0 18px 28px rgba(0, 0, 0, 0.4));
   transform-style: preserve-3d;
@@ -177,6 +183,15 @@ button:active {
 .inventory-panel-right {
   animation-name: inventory-slide-right;
   transform-origin: left center;
+}
+
+.inventory-panel-left-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 2vh;
+  // Passes the perspective 3D context from .inventory-wrapper through to the
+  // stacked .inventory-panel cards below, which are no longer direct children of it.
+  transform-style: preserve-3d;
 }
 
 @keyframes inventory-slide-left {
@@ -364,12 +379,42 @@ button:active {
   }
 }
 
+.inventory-panel-section-header {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+  padding-bottom: 1.1vh;
+}
+
+.inventory-panel-section-title {
+  color: rgba(255, 255, 255, 0.96);
+  font-size: 15px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.95);
+}
+
+.hotbar-panel-grid {
+  display: flex;
+  gap: $gridGap;
+
+  .inventory-slot {
+    width: $gridSize;
+    height: $gridSize;
+  }
+}
+
 .inventory-grid-container {
   display: grid;
   position: relative;
   max-height: $containerSize;
   grid-template-columns: repeat($gridCols, $gridSize);
-  grid-auto-rows: $gridSize + 0.22vh;
+  grid-auto-rows: $gridSize + $gridRowExtra;
   gap: $gridGap;
   overflow-y: scroll;
   scrollbar-color: #00B4C8 rgba(8, 12, 18, 0.74);
@@ -397,26 +442,353 @@ button:active {
   background: #2cdef2;
 }
 
-.inventory-grid-container::before {
-  display: none;
-  content: '';
-  position: absolute;
-  top: calc(#{$gridSize} + 0.22vh + 6px);
-  left: 0;
-  right: 0.75vh;
-  height: 2px;
-  background: rgba(255, 255, 255, 0.18);
-  box-shadow: 0 -1px 0 rgba(0, 0, 0, 0.72), 0 1px 0 rgba(0, 0, 0, 0.72);
-  pointer-events: none;
-  z-index: 2;
-}
-
 .inventory-grid-container-player {
   padding-top: 0;
 }
 
-.inventory-grid-container-player::before {
-  display: block;
+// Owner's own pockets grid sits below the hotbar panel + gap, so it's shortened
+// by that extra height to keep the left column's total height equal to the right panel's.
+.inventory-grid-container-owner {
+  max-height: calc(44.5vh + 46px);
+}
+
+// shop cart view
+.shop-view {
+  display: flex;
+  flex-direction: column;
+  gap: 1vh;
+}
+
+.shop-grid-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9vh;
+}
+
+.shop-header {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 1.1vh;
+}
+
+.shop-search-input {
+  width: 14vh;
+  box-sizing: border-box;
+  padding: 6px 10px;
+  border-radius: 0.28vh;
+  border: 1px solid rgba(55, 58, 64, 0.8);
+  outline: none;
+  color: #fff;
+  background-color: $secondaryColor;
+  font-family: $mainFont;
+  font-size: 12px;
+
+  &:focus {
+    border-color: rgba(0, 180, 200, 0.6);
+  }
+
+  &::placeholder {
+    color: rgba(255, 255, 255, 0.4);
+  }
+}
+
+.shop-category-tabs {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding-bottom: 1.1vh;
+
+  button {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 0;
+    padding: 5px 12px;
+    border-radius: 0.28vh;
+    border: 1px solid rgba(55, 58, 64, 0.8);
+    outline: none;
+    background-color: $secondaryColor;
+    color: rgba(255, 255, 255, 0.6);
+    font-family: $mainFont;
+    font-weight: 700;
+    text-transform: uppercase;
+    font-size: 11px;
+    transition: border-color 150ms, background-color 150ms, color 150ms, gap 200ms ease;
+
+    svg {
+      opacity: 0.6;
+      flex-shrink: 0;
+      transition: opacity 150ms;
+    }
+
+    &:hover {
+      cursor: pointer;
+      border-color: rgba(0, 180, 200, 0.6);
+      color: #fff;
+      gap: 6px;
+
+      svg {
+        opacity: 1;
+      }
+
+      .shop-category-tab-label {
+        grid-template-columns: 1fr;
+      }
+    }
+  }
+
+  .shop-category-tab-label {
+    display: grid;
+    grid-template-columns: 0fr;
+    min-width: 0;
+    transition: grid-template-columns 200ms ease;
+
+    span {
+      overflow: hidden;
+      white-space: nowrap;
+    }
+  }
+
+  .shop-category-tab-active {
+    border-color: rgba(0, 180, 200, 0.9);
+    background-color: rgba(0, 180, 200, 0.16);
+    color: #fff;
+    gap: 6px;
+
+    svg {
+      opacity: 1;
+    }
+
+    .shop-category-tab-label {
+      grid-template-columns: 1fr;
+    }
+  }
+}
+
+.shop-grid {
+  display: grid;
+  grid-template-columns: repeat($gridCols, $gridSize);
+  grid-auto-rows: $gridSize + $gridRowExtra;
+  gap: $gridGap;
+  // Calibrated so the shop panel's total height (grid + cart) matches the left inventory's height,
+  // split evenly with .shop-cart-list below so grid and cart are equally sized.
+  max-height: calc(27.85vh - 7px);
+  overflow-y: scroll;
+  scrollbar-color: #00B4C8 rgba(8, 12, 18, 0.74);
+  scrollbar-width: thin;
+  padding-right: 0.45vh;
+
+  &::-webkit-scrollbar {
+    display: block;
+    width: 0.5vh;
+  }
+
+  &::-webkit-scrollbar-track {
+    background: rgba(8, 12, 18, 0.74);
+    border-radius: 999px;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: #00B4C8;
+    border-radius: 999px;
+  }
+
+  &::-webkit-scrollbar-thumb:hover {
+    background: #2cdef2;
+  }
+}
+
+.shop-cart {
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  padding-top: 1vh;
+  gap: 0.9vh;
+}
+
+.shop-cart-header p {
+  color: rgba(255, 255, 255, 0.96);
+  font-size: 14px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+
+.shop-cart-list {
+  // Fixed (not flex-grow) so the shop panel's total height stays constant regardless of
+  // how many lines are in the cart. Matches .shop-grid's height so grid and cart are equal.
+  height: calc(27.85vh - 7px);
+  overflow-y: scroll;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  scrollbar-color: #00B4C8 rgba(8, 12, 18, 0.74);
+  scrollbar-width: thin;
+}
+
+.shop-cart-empty {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  text-align: center;
+  padding: 2vh;
+
+  svg {
+    opacity: 0.5;
+  }
+
+  p {
+    color: rgba(255, 255, 255, 0.4);
+    font-size: 12px;
+    max-width: 24vh;
+  }
+}
+
+.shop-cart-line {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  padding: 6px;
+  flex-shrink: 0;
+  border-radius: 0.28vh;
+  background-color: $secondaryColor;
+  border: 1px solid rgba(55, 58, 64, 0.8);
+}
+
+.shop-cart-line-image {
+  width: 5vh;
+  height: 5vh;
+  flex-shrink: 0;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 4.5vh 4.5vh;
+  border-radius: 0.2vh;
+  background-color: rgba(0, 0, 0, 0.4);
+}
+
+.shop-cart-line-info {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.shop-cart-line-label {
+  color: $textColor;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.shop-cart-line-price {
+  color: rgba(255, 255, 255, 0.5);
+  font-size: 10px;
+}
+
+.shop-cart-line-qty {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+
+  button {
+    width: 2.2vh;
+    height: 2.2vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid rgba(55, 58, 64, 0.8);
+    border-radius: 0.2vh;
+    background-color: rgba(0, 0, 0, 0.4);
+    color: $textColor;
+    font-weight: 700;
+
+    &:hover {
+      background-color: $secondaryColorHighlight;
+      cursor: pointer;
+    }
+  }
+
+  p {
+    min-width: 2.4vh;
+    text-align: center;
+    font-size: 12px;
+    font-weight: 700;
+    color: $textColor;
+  }
+}
+
+.shop-cart-line-total {
+  flex-shrink: 0;
+  min-width: 6vh;
+  text-align: right;
+  font-size: 12px;
+  font-weight: 800;
+  color: #2ECC71;
+}
+
+.shop-cart-total {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 0.8vh;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+
+  p:first-child {
+    color: rgba(255, 255, 255, 0.8);
+    font-size: 13px;
+    font-weight: 700;
+    text-transform: uppercase;
+  }
+
+  p:last-child {
+    color: #2ECC71;
+    font-size: 16px;
+    font-weight: 800;
+  }
+}
+
+.shop-cart-pay-buttons {
+  display: flex;
+  flex-direction: row;
+  gap: 8px;
+
+  button {
+    flex: 1 1 auto;
+    padding: 10px;
+    border-radius: 0.28vh;
+    border: 1px solid rgba(51, 118, 160, 0.75);
+    background-color: rgba(0, 0, 0, 0.86);
+    color: $textColor;
+    font-family: $mainFont;
+    font-weight: 700;
+    text-transform: uppercase;
+    font-size: 12px;
+    transition: 150ms;
+
+    &:hover:not(:disabled) {
+      background-color: $secondaryColorHighlight;
+      cursor: pointer;
+    }
+
+    &:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+  }
 }
 
 // inventory slots
@@ -427,7 +799,7 @@ button:active {
   border-radius: 0.28vh;
   image-rendering: -webkit-optimize-contrast;
   position: relative;
-  background-size: 7vh;
+  background-size: 7vh 7vh;
   color: $textColor;
   border-color: rgba(55, 58, 64, 0.8);
   border-style: solid;
@@ -456,7 +828,7 @@ button:active {
 .inventory-slot-label-box {
   background-color: transparent;
   color: $textColor;
-  text-align: center;
+  text-align: left;
   border-bottom-left-radius: 0.25vh;
   border-bottom-right-radius: 0.25vh;
   border-top: none;
@@ -471,7 +843,7 @@ button:active {
   padding: 2px 3px;
   font-weight: 400;
   font-family: $mainFont;
-  font-size: 12px;
+  font-size: 11px;
 }
 
 .inventory-slot-number {
@@ -626,6 +998,20 @@ button:active {
   }
 }
 
+.tooltip-meta-row {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+  svg {
+    flex-shrink: 0;
+    opacity: 0.75;
+  }
+  p {
+    font-size: 12px;
+  }
+}
+
 .tooltip-ingredients {
   padding-top: 5px;
 }
@@ -704,14 +1090,20 @@ button:active {
 .durability-bar {
   background: rgba(0, 0, 0, 0.5);
   height: 3px;
+  margin: 0 3px 2px;
+  border-radius: 999px;
   overflow: hidden;
+
+  > div {
+    border-radius: 999px;
+  }
 }
 
 .weight-bar {
   background: rgba(0, 0, 0, 0.58);
   border: 1px inset rgba(0, 0, 0, 0.1);
   height: 0.8vh;
-  border-radius: 5%;
+  border-radius: 999px;
   overflow: hidden;
 
   > div {

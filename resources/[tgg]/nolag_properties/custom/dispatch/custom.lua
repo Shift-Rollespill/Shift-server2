@@ -1,53 +1,29 @@
 
 
 
-if Config.Dispatch ~= "ps-dispatch" then
+if Config.Dispatch ~= "dispatch_name" then
     return
 end
 
 if IsDuplicityVersion() then
     -- Server side functions
+    ---commented by noLag
     ---@param notifyData table { label: string, coords: vector3 }
     RegisterNetEvent('nolag_properties:server:property:breached', function(notifyData)
-        TriggerEvent('ps-dispatch:server:notify', {
-            message = locale('property_breached', notifyData.label),
-            codeName = 'propertybreached',
-            code = '10-90',
-            icon = 'fas fa-house-lock',
-            priority = 1,
-            coords = notifyData.coords,
-            alertTime = 120,
-            alert = {
-                radius = 0,
-                sprite = 40,
-                color = 1,
-                scale = 1.0,
-                length = 2,
-                sound = 'Lose_1st',
-                sound2 = 'GTAO_FM_Events_Soundset',
-                offset = false,
-                flash = true
-            },
-            jobs = { 'leo' }
-        })
+        -- Server side job check
+        if not Framework.isPlayerAuthorizedToRaid() then return end
+        -- Send the notification to the client
+        TriggerClientEvent('nolag_properties:client:property:breached', -1, notifyData)
     end)
 else
     -- Client side functions
     RegisterNetEvent('nolag_properties:client:property:breached', function(notifyData)
-        exports['ps-dispatch']:CustomAlert({
-            message = locale('property_breached', notifyData.label),
-            dispatchCode = 'propertybreached',
-            code = '10-90',
-            icon = 'fas fa-house-lock',
-            priority = 1,
-            coords = notifyData.coords,
-            alertTime = 120,
-            sprite = 40,
-            color = 1,
-            scale = 1.0,
-            length = 2,
-            flash = true,
-            jobs = { 'leo' }
+        -- Client side job check
+        if not Framework.isPlayerAuthorizedToRaid() then return end
+        -- Notify the player
+        Framework.Notify({
+            description = locale('property_breached', notifyData.label),
+            type = 'error'
         })
     end)
 end

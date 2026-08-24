@@ -65,28 +65,29 @@ Config.WeedGrowing = {
 }
 
 -- ---------------------------------------------------------------------------
--- Tørkestasjon: grener -> tørket marihuana.
+-- Pakkebenk: hasj-bud (weed_branch) + tomme poser (empty_bag) -> weed_bag.
+-- Ingen tørkesteg lenger - høstet bud brukes direkte på benken. Krever fysisk
+-- oppmøte ved et av bordene, og at spilleren allerede har nok bud OG poser i
+-- inventaret - ellers kan ikke benken i det hele tatt åpnes.
 -- ---------------------------------------------------------------------------
-Config.WeedDrying = {
+Config.WeedBench = {
     stations = {
-        vector3(0.0, 0.0, 0.0), -- SETT INN KOORDINATER
+        vector4(0.0, 0.0, 0.0, 0.0), -- SETT INN KOORDINATER
     },
     radius = 1.5,
-    inputItem = 'weed_branch',
-    inputCount = 5,
-    outputItem = 'weed',
-    outputCount = 1,
-    durationMs = 20000,
-}
+    propModel = `bkr_prop_weed_table_01a`,
+    propModelOptions = {
+        `bkr_prop_weed_table_01a`,
+        `bkr_prop_weed_table_01b`,
+    },
+    bagPropModel = `bkr_prop_weed_bag_01a`,
+    budPropModel = `bkr_prop_weed_bud_01b`,
+    carryBoneId = 28422, -- SKEL_R_HAND
 
--- ---------------------------------------------------------------------------
--- Pakking: tørket marihuana pakkes til salgsklare poser HVOR SOM HELST, via
--- en "Pakk"-knapp direkte på "weed"-itemet.
--- ---------------------------------------------------------------------------
-Config.WeedPacking = {
-    looseItem = 'weed',
-    looseCountPerBag = 10,
+    budItem = 'weed_branch',
+    budCountPerBag = 5,
+    bagItem = 'empty_bag',
+    bagCountPerBag = 1,
     outputItem = 'weed_bag',
     outputCount = 1,
-    durationMs = 4000,
 }

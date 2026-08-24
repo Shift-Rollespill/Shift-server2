@@ -61,37 +61,52 @@ end)
 
 ---@diagnostic disable: duplicate-set-field
 function WSB.serverCallback(name, cb, ...)
-    ESX.TriggerServerCallback(name, cb, ...)
+    lib.callback(name, false, cb, ...)
 end
 
 function WSB.awaitServerCallback(name, ...)
-    local args = { ... }
-    local promise = promise.new()
-    ESX.TriggerServerCallback(name, function(...)
-        promise:resolve(...)
-    end, table.unpack(args))
-    return table.unpack({ Citizen.Await(promise) })
+    return lib.callback.await(name, false, ...)
+end
+
+function WSB.registerCallback(name, fn)
+    lib.callback.register(name, function(...)
+        local results = nil
+        local cb = function(...)
+            results = {...}
+        end
+        local ok, ret = pcall(function(...)
+            return table.pack(fn(nil, cb, ...))
+        end, ...)
+        if not ok then
+            error(ret)
+        end
+        if results then
+            return table.unpack(results)
+        end
+        if ret and ret.n then
+            return table.unpack(ret, 1, ret.n)
+        end
+    end)
 end
 
 function WSB.hasGroup(filter)
+    if not WSB.playerData or not WSB.playerData.job then return end
     local type = type(filter)
 
     if type == 'string' then
-        if WSB.playerData and WSB.playerData.job and WSB.playerData.job.name == filter then
+        if WSB.playerData.job.name == filter then
             return WSB.playerData.job.name, WSB.playerData.job.grade
         end
-    else
+    elseif type == 'table' then
         local tabletype = table.type(filter)
-
         if tabletype == 'hash' then
-            local grade
-            if WSB.playerData and WSB.playerData.job then grade = filter[WSB.playerData.job.name] end
+            local grade = filter[WSB.playerData.job.name]
             if grade and grade <= WSB.playerData.job.grade then
                 return WSB.playerData.job.name, WSB.playerData.job.grade
             end
         elseif tabletype == 'array' then
             for i = 1, #filter do
-                if WSB.playerData and WSB.playerData.job and WSB.playerData.job.name == filter[i] then
+                if WSB.playerData.job.name == filter[i] then
                     return WSB.playerData.job.name, WSB.playerData.job.grade
                 end
             end

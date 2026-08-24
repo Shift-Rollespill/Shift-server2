@@ -1,4 +1,7 @@
 import Notifications from './features/notifications/NotificationWrapper';
+import StatusNotify from './features/notifications/StatusNotify';
+import AchievementNotify from './features/notifications/AchievementNotify';
+import CancelNotify from './features/notifications/CancelNotify';
 import CircleProgressbar from './features/progress/CircleProgressbar';
 import Progressbar from './features/progress/Progressbar';
 import TextUI from './features/textui/TextUI';
@@ -31,6 +34,9 @@ const App: React.FC = () => {
       <Progressbar />
       <CircleProgressbar />
       <Notifications />
+      <StatusNotify />
+      <AchievementNotify />
+      <CancelNotify />
       <TextUI />
       <InputDialog />
       <AlertDialog />

@@ -4,6 +4,9 @@ import { debugContext } from './debug/context';
 import { debugInput } from './debug/input';
 import { debugMenu } from './debug/menu';
 import { debugCustomNotification } from './debug/notification';
+import { debugStatusNotify } from './debug/statusNotify';
+import { debugAchievementNotify } from './debug/achievementNotify';
+import { debugCancelNotify } from './debug/cancelNotify';
 import { debugCircleProgressbar, debugProgressbar } from './debug/progress';
 import { debugTextUI, debugTextUIWorld } from './debug/textui';
 import { debugSkillCheck } from './debug/skillcheck';
@@ -53,6 +56,15 @@ const Dev: React.FC = () => {
           <Divider />
           <Button fullWidth onClick={() => debugCustomNotification()}>
             Send notification
+          </Button>
+          <Button fullWidth onClick={() => debugStatusNotify()}>
+            Send status notify
+          </Button>
+          <Button fullWidth onClick={() => debugAchievementNotify()}>
+            Send achievement notify
+          </Button>
+          <Button fullWidth onClick={() => debugCancelNotify()}>
+            Send cancel notify
           </Button>
           <Divider />
           <Button fullWidth onClick={() => debugProgressbar()}>

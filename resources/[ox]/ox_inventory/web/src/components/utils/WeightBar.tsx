@@ -18,13 +18,21 @@ const COLORS = {
   primaryColor: [231, 76, 60], // Red (Pomegranate)
   secondColor: [39, 174, 96], // Green (Nephritis)
   accentColor: [211, 84, 0], // Orange (Oragne)
+  blueColor: [0, 180, 200], // Blue (#00B4C8)
+  yellowColor: [241, 196, 15], // Yellow (Sun Flower)
+};
+
+const weightColor = (percent: number) => {
+  if (percent < 50) return colorMixer(COLORS.yellowColor, COLORS.blueColor, percent / 50);
+  if (percent < 75) return colorMixer(COLORS.accentColor, COLORS.yellowColor, (percent - 50) / 25);
+  return colorMixer(COLORS.primaryColor, COLORS.accentColor, Math.min((percent - 75) / 25, 1));
 };
 
 const WeightBar: React.FC<{ percent: number; durability?: boolean }> = ({ percent, durability }) => {
   const color = useMemo(
     () =>
       !durability
-        ? '#00B4C8'
+        ? weightColor(percent)
         : durability
         ? percent < 50
           ? colorMixer(COLORS.accentColor, COLORS.primaryColor, percent / 100)

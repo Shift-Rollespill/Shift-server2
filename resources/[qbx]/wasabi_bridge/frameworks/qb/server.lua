@@ -36,6 +36,13 @@ function WSB.getPlayerFromIdentifier(identifier)
     return player
 end
 
+function WSB.getPlayerIdFromIdentifier(identifier)
+    local player = qboxFound and exports.qbx_core:GetPlayerByCitizenId(identifier) or
+        QBCore.Functions.GetPlayerByCitizenId(identifier)
+    if not player then return false end
+    return player.PlayerData.source
+end
+
 function WSB.getPlayers()
     if qboxFound then
         return exports.qbx_core:GetQBPlayers()
@@ -47,7 +54,7 @@ end
 function WSB.getAllJobs()
     local jobs = qboxFound and exports.qbx_core:GetJobs() or QBCore and QBCore.Shared and QBCore.Shared.Jobs or nil
     local returnTb = {}
-    if not jobs or #jobs < 1 then return end
+    if not next(jobs) then return end
     for k, v in pairs(jobs) do
         returnTb[k] = { label = v.label }
         for a, b in pairs(v.grades) do
@@ -70,9 +77,49 @@ function WSB.getAllJobs()
     return returnTb
 end
 
-function WSB.registerCallback(name, cb)
-    QBCore.Functions.CreateCallback(name, cb)
+function WSB.awaitClientCallback(name, source, ...)
+    return lib.callback.await(name, source, ...)
 end
+
+function WSB.registerCallback(name, fn)
+    lib.callback.register(name, function(source, ...)
+        local results = nil
+        local cb = function(...)
+            results = {...}
+        end
+        local ok, ret = pcall(function(...)
+            return table.pack(fn(source, cb, ...))
+        end, ...)
+        if not ok then
+            error(ret)
+        end
+        if results then
+            return table.unpack(results)
+        end
+        if ret and ret.n then
+            return table.unpack(ret, 1, ret.n)
+        end
+    end)
+end
+
+-- function WSB.registerCallback(name, handler)
+--     QBCore.Functions.CreateCallback(name, function(source, cb, ...)
+--         local responded = false
+--         local function cbWrapper(...)
+--             responded = true
+--             cb(...)
+--         end
+--         local ok, ret = pcall(function(...)
+--             return table.pack(handler(source, cbWrapper, ...))
+--         end, ...)
+
+--         if ok then
+--             if not responded and ret ~= nil then
+--                 cb(table.unpack(ret, 1, ret.n))
+--             end
+--         end
+--     end)
+-- end
 
 function WSB.kickPlayer(source, reason)
     if qboxFound then
@@ -86,42 +133,39 @@ function WSB.hasPermission(source, group)
         return exports.qbx_core:HasPermission(source, group) or false
     end
 
-    return QBCore.Functions.HasPermission(source, group) or false
+    return QBCore.Functions.HasPermission(source, group) 
 end
 
 function WSB.hasGroup(source, filter)
-    local groups = { 'job', 'gang' }
     local player = WSB.getPlayer(source)
-    if not player then return end
+    if not player or not player.PlayerData then return end
+    local groups = { 'job', 'gang' }
     local type = type(filter)
 
     if type == 'string' then
         for i = 1, #groups do
             local data = player.PlayerData[groups[i]]
-
             if data and data.name == filter then
                 return data.name, data.grade.level
             end
         end
-    else
+    elseif type == 'table' then
         local tabletype = table.type(filter)
-
         if tabletype == 'hash' then
             for i = 1, #groups do
                 local data = player.PlayerData[groups[i]]
-                local grade = filter[data.name]
-
-                if data and grade and grade <= data.grade.level then
-                    return data.name, data.grade.level
+                if data then
+                    local grade = filter[data.name]
+                    if grade and grade <= data.grade.level then
+                        return data.name, data.grade.level
+                    end
                 end
             end
         elseif tabletype == 'array' then
             for i = 1, #filter do
                 local group = filter[i]
-
                 for j = 1, #groups do
                     local data = player.PlayerData[groups[j]]
-
                     if data and data.name == group then
                         return data.name, data.grade.level
                     end
@@ -180,7 +224,16 @@ function WSB.getName(source)
     return player.PlayerData.charinfo.firstname .. ' ' .. player.PlayerData.charinfo.lastname
 end
 
+function WSB.getNameFromPlayerObj(player)
+    if not player then return end
+    return player.PlayerData.charinfo.firstname .. ' ' .. player.PlayerData.charinfo.lastname
+end
+
 function WSB.registerUsableItem(item, cb)
+    if WSB.inventorySystem == 'jaksam_inventory' then
+        exports['jaksam_inventory']:registerUsableItem(item, cb)
+        return
+    end
     if qboxFound then
         exports.qbx_core:CreateUseableItem(item, cb)
     else
@@ -189,6 +242,23 @@ function WSB.registerUsableItem(item, cb)
 end
 
 function WSB.getPlayerInventory(source)
+    if WSB.inventorySystem == 'jaksam_inventory' then
+        local inv = exports['jaksam_inventory']:getInventory(source)
+        if not inv or not inv.items then return {} end
+        local cleanedItems, count = {}, 0
+        for _, item in pairs(inv.items) do
+            if item and item.name then
+                count = count + 1
+                cleanedItems[count] = {
+                    name = item.name,
+                    amount = item.amount or 0,
+                    count = item.amount or 0,
+                    metadata = item.metadata or {}
+                }
+            end
+        end
+        return cleanedItems
+    end
     local player = WSB.getPlayer(source)
     if not player then return end
     local cleanedItems, count = {}, 0
@@ -201,10 +271,12 @@ function WSB.getPlayerInventory(source)
         end
     end
     return cleanedItems or {}
-
 end
 
 function WSB.hasItem(source, _item)
+    if WSB.inventorySystem == 'jaksam_inventory' then
+        return exports['jaksam_inventory']:getTotalItemAmount(source, _item) or 0
+    end
     if qboxFound or oxFound then
         return exports.ox_inventory:GetItem(source, _item, nil, true) or 0
     end
@@ -214,7 +286,15 @@ function WSB.hasItem(source, _item)
     return item?.count or item?.amount or 0
 end
 
+local qsInventory = GetResourceState('qs-inventory')
+local qsFound = qsInventory == 'started' or qsInventory == 'starting' or false
+
+
 function WSB.addItem(source, item, count, slot, metadata)
+    if WSB.inventorySystem == 'jaksam_inventory' then
+        local ok = exports['jaksam_inventory']:addItem(source, item, count or 1, metadata, slot)
+        return ok
+    end
     if qboxFound or oxFound then
         return exports.ox_inventory:AddItem(source, item, count, metadata, slot)
     end
@@ -223,12 +303,17 @@ function WSB.addItem(source, item, count, slot, metadata)
     if not player then return end
     local giveItem = player.Functions.AddItem(item, count, slot, metadata)
     item = player.Functions.GetItemByName(item)
-    if item?.count then item.count = count elseif item?.amount then item.amount = count end
-    TriggerClientEvent('inventory:client:ItemBox', source, item, 'add')
+    if item and item.count then item.count = count elseif item and item.amount then item.amount = count end
+    if not qsFound then
+        TriggerClientEvent('inventory:client:ItemBox', source, item, 'add')
+    end
     return giveItem
 end
 
 function WSB.addWeapon(source, weapon, ammo)
+    if WSB.inventorySystem == 'jaksam_inventory' then
+        return exports['jaksam_inventory']:addItem(source, weapon, 1, nil, nil)
+    end
     if qboxFound or oxFound then
         return exports.ox_inventory:AddItem(source, weapon, 1)
     end
@@ -239,6 +324,10 @@ function WSB.addWeapon(source, weapon, ammo)
 end
 
 function WSB.removeItem(source, item, count, slot, metadata)
+    if WSB.inventorySystem == 'jaksam_inventory' then
+        local ok = exports['jaksam_inventory']:removeItem(source, item, count or 1, metadata, slot)
+        return ok
+    end
     if qboxFound or oxFound then
         return exports.ox_inventory:RemoveItem(source, item, count, metadata, slot)
     end
@@ -249,6 +338,10 @@ function WSB.removeItem(source, item, count, slot, metadata)
 end
 
 function WSB.addMoney(source, type, amount)
+    if type == 'black_money' then
+        WSB.addItem(source, 'black_money', amount)
+        return
+    end
     if type == 'money' then type = 'cash' end
     local player = WSB.getPlayer(source)
     if not player then return end
@@ -256,6 +349,10 @@ function WSB.addMoney(source, type, amount)
 end
 
 function WSB.removeMoney(source, type, amount)
+    if type == 'black_money' then
+        WSB.removeItem(source, 'black_money', amount)
+        return
+    end
     if type == 'money' then type = 'cash' end
     local player = WSB.getPlayer(source)
     if not player then return end

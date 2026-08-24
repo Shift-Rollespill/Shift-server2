@@ -8,11 +8,6 @@ import { useIntersection } from '../../hooks/useIntersection';
 
 const PAGE_SIZE = 30;
 
-const formatKg = (grams: number) =>
-  (grams / 1000).toLocaleString('en-us', {
-    maximumFractionDigits: 1,
-  });
-
 const getInventoryLabel = (inventory: Inventory) => {
   const haystack = `${inventory.type || ''} ${inventory.id || ''} ${inventory.label || ''}`.toLowerCase();
 
@@ -23,7 +18,7 @@ const getInventoryLabel = (inventory: Inventory) => {
   return inventory.label || 'Bakke';
 };
 
-const InventoryGrid: React.FC<{ inventory: Inventory }> = ({ inventory }) => {
+const InventoryGrid: React.FC<{ inventory: Inventory; isOwner?: boolean }> = ({ inventory, isOwner }) => {
   const weight = useMemo(
     () => (inventory.maxWeight !== undefined ? Math.floor(getTotalWeight(inventory.items) * 1000) / 1000 : 0),
     [inventory.maxWeight, inventory.items]
@@ -33,6 +28,12 @@ const InventoryGrid: React.FC<{ inventory: Inventory }> = ({ inventory }) => {
   const { ref, entry } = useIntersection({ threshold: 0.5 });
   const isBusy = useAppSelector((state) => state.inventory.isBusy);
   const inventoryLabel = useMemo(() => getInventoryLabel(inventory), [inventory.id, inventory.label, inventory.type]);
+  // The owner's own pockets are shown separately from their hotbar panel above, so slots 1-5
+  // (which back the hotbar) are excluded here to avoid showing the same items twice.
+  const displayItems = useMemo(
+    () => (isOwner ? inventory.items.filter((item) => item.slot > 5) : inventory.items),
+    [inventory.items, isOwner]
+  );
 
   useEffect(() => {
     if (entry && entry.isIntersecting) {
@@ -43,22 +44,25 @@ const InventoryGrid: React.FC<{ inventory: Inventory }> = ({ inventory }) => {
     <>
       <div className="inventory-grid-wrapper" style={{ pointerEvents: isBusy ? 'none' : 'auto' }}>
         <div>
-          <div className="inventory-grid-header-wrapper">
-            <p>{inventoryLabel}</p>
-            {inventory.maxWeight && (
-              <p>
-                {formatKg(weight)}/{formatKg(inventory.maxWeight)}kg
-              </p>
-            )}
-          </div>
+          {isOwner ? (
+            <div className="inventory-panel-section-header">
+              <p className="inventory-panel-section-title">{inventory.label || inventoryLabel}</p>
+            </div>
+          ) : (
+            <div className="inventory-grid-header-wrapper">
+              <p>{inventoryLabel}</p>
+            </div>
+          )}
           <WeightBar percent={inventory.maxWeight ? (weight / inventory.maxWeight) * 100 : 0} />
         </div>
         <div
-          className={`inventory-grid-container ${inventory.type === 'player' ? 'inventory-grid-container-player' : ''}`}
+          className={`inventory-grid-container ${inventory.type === 'player' ? 'inventory-grid-container-player' : ''} ${
+            isOwner ? 'inventory-grid-container-owner' : ''
+          }`}
           ref={containerRef}
         >
           <>
-            {inventory.items.slice(0, (page + 1) * PAGE_SIZE).map((item, index) => (
+            {displayItems.slice(0, (page + 1) * PAGE_SIZE).map((item, index) => (
               <InventorySlot
                 key={`${inventory.type}-${inventory.id}-${item.slot}`}
                 item={item}

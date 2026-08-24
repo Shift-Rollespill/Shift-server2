@@ -75,22 +75,6 @@ return {
     },
 },
 
-['noodles'] = {
-    label = 'Thainudler',
-    weight = 350,
-    stack = true,
-    close = true,
-    description = "", -- Oversatt: "Dette er nudler"
-    client = {
-        status = { hunger = 230000 },
-        anim = { dict = 'mp_player_intdrink', clip = 'loop_bottle' },
-        prop = { model = 'v_ret_fh_noodle',
-        pos = vec3(-0.03, 0.01, 0.05),
-        rot = vec3(0.0, 0.0, -40.0) },
-        usetime = 7500,
-    },
-},
-
 ['fr_fries'] = {
     label = 'Pommes frites',
     weight = 350,
@@ -477,23 +461,6 @@ return {
     stack = true,
     close = true,
     description = "Godt norsk vann",
-},
-
-['milk'] = { -- melk, melk, melk
-    label = 'Melkekartong',
-    weight = 350,
-    stack = true,
-    close = true,
-    description = "Du trenger sterke bein for kriminalitet",
-    client = {
-        status = { thirst = 330000 },
-        anim = { dict = 'mp_player_intdrink', clip = 'loop_bottle' },
-        prop = { model = 'v_res_tt_milk', 
-        bone = 18905,
-        pos = vec3(0.10, 0.008, 0.070), 
-        rot = vec3(240.0, -60.0, 0.0) },
-        usetime = 7500,
-    },
 },
 
 -- KAFFER
@@ -1607,6 +1574,11 @@ return {
     weight = 100,
 },
 
+['aluminum'] = {
+    label = 'Aluminium',
+    weight = 100,
+},
+
 ['plastic'] = {
     label = 'Plast',
     weight = 100,
@@ -1645,11 +1617,6 @@ return {
 ['diving_fill'] = {
     label = 'Dykketank',
     weight = 3000,
-},
-
-['lommelykt'] = {
-    label = 'Lommelykt',
-    weight = 200,
 },
 
 ['antipatharia_coral'] = {
@@ -2070,6 +2037,15 @@ return {
     }
 },
 
+-- lb-tablet MDT report export
+["document"] = {
+    label = "Dokument",
+    weight = 10,
+    stack = false,
+    close = true,
+    description = "Et eksportert dokument fra MDT-en",
+},
+
 -- Ambulanse
 	-- Helsetjenesten
 	['medikit'] = { 
@@ -2333,6 +2309,13 @@ return {
         description = "",
         client = {image = 'driver_license.png'}
     },
+    ['temporary_driver_permit'] = {
+        label = 'Midlertidig Førerbevis',
+        weight = 0,
+        stack = false,
+        close = true,
+        description = "",
+    },
     ['weaponlicense'] = {
         label = 'Våpen Lisens',
         weight = 0,
@@ -2487,27 +2470,12 @@ return {
     },
 
     ['weed_branch'] = {
-        label = 'Marihuanagren',
-        description = "Nyhøstet gren, må tørkes før den kan brukes",
+        label = 'Hasj-bud',
+        description = "Ferskt hasj-bud, klart for pakkebenken",
         weight = 15,
         stack = true,
     },
 
-    ['weed'] = {
-        label = 'Marihuana',
-        description = "Marihuana",
-        weight = 1,
-        stack = true,
-        buttons = {
-            {
-                label = 'Pakk',
-                action = function(slot)
-                    exports.shift_drugs:packWeed(slot)
-                end,
-            },
-        },
-    },
-    
     ['weed_joint'] = {
         label = 'Marihuanarøyk',
         weight = 1,
@@ -2722,13 +2690,7 @@ return {
     close = true,
     description = 'C4 Bombe',
 },
-['drill'] = {
-    label = 'Bor',
-    weight = 5,
-    stack = true,
-    close = true,
-    description = 'Fin drill',
-},
+
 ['diamond_watch'] = {
     label = 'Diamantklokke',
     weight = 20,
@@ -2767,7 +2729,6 @@ return {
 
 -- wasabi fleeca
 ['laptop'] = { label = 'Hacke', weight = 5, stack = true, close = true, description = 'Laptop', },
-['gold_bar'] = { label = 'Gold Bar', weight = 5, stack = true, close = true, description = 'Gold Bar', },
 
 -- TGG Banking
 ['debitcard_personal'] = {
@@ -2937,159 +2898,8 @@ return {
 ["milk"] = { label = "Melk", weight = 200, stack = true, close = true, description = "",
     client = { image = "burger-milk.png", event = "shift_catcafe:client:Consume", }
 },
-["onion"] = { label = "Løk", weight = 200, stack = true, close = true, description = "",
-    client = { image = "burger-onion.png", }
-},
 
--- shift_VANILLAUNICORN
-['cubasil'] = { label = "Agurk & Basilikum", weight = 200, stack = true, close = false, description = "Håndfull med agurk og basilikum",
-    client = { image = "cubasil.png", event = "shift_vanillaunicorn:client:Consume", }
-},
-['mintleaf'] = { label = "Mynte", weight = 200, stack = true, close = false, description = "Ferske mynteblader",
-    client = { image = "mint.png", event = "shift_vanillaunicorn:client:Consume", }
-},
-['peach'] = { label = "Fersken", weight = 200, stack = true, close = true, description = "En saftig fersken",
-    client = { image = "peach.png", event = "shift_vanillaunicorn:client:Consume", }
-},
-['strawberry'] = { label = "Jordbær", weight = 200, stack = true, close = true, description = "Ferske jordbær",
-    client = { image = "strawberry.png", event = "shift_vanillaunicorn:client:Consume", }
-},
-['orange'] = { label = "Appelsin", weight = 200, stack = true, close = true, description = "En moden appelsin",
-    client = { image = "orange.png", event = "shift_vanillaunicorn:client:Consume", }
-},
-['lime'] = { label = "Lime", weight = 200, stack = true, close = true, description = "En fersk lime",
-    client = { image = "lime.png", event = "shift_vanillaunicorn:client:Consume", }
-},
-['lemon'] = { label = "Sitron", weight = 200, stack = true, close = true, description = "En syrlig sitron",
-    client = { image = "lemon.png", event = "shift_vanillaunicorn:client:Consume", }
-},
-['chocolate'] = { label = "Sjokolade", weight = 200, stack = true, close = true, description = "En søt sjokoladebit",
-    client = { image = "chocolate.png", event = "shift_vanillaunicorn:client:Consume", }
-},
 
--- Juicer & Mixer
-['cranberry'] = { label = "Tranebærjuice", weight = 200, stack = true, close = true, description = "Syrlig tranebærjuice",
-    client = { image = "cranberry.png", event = "shift_vanillaunicorn:client:Consume", }
-},
-['pinejuice'] = { label = "Ananasjuice", weight = 200, stack = true, close = true, description = "Saftig ananasjuice",
-    client = { image = "pinejuice.png", event = "shift_vanillaunicorn:client:Consume", }
-},
-
--- Brennevin
-['gin'] = { label = "Gin", weight = 200, stack = true, close = true, description = "En flaske gin",
-    client = { image = "gin.png", event = "shift_vanillaunicorn:client:Consume", }
-},
-['rum'] = { label = "Rom", weight = 200, stack = true, close = true, description = "Lys eller mørk rom",
-    client = { image = "rum.png", event = "shift_vanillaunicorn:client:Consume", }
-},
-['tequila'] = { label = "Tequila", weight = 200, stack = true, close = true, description = "Et shot tequila",
-    client = { image = "tequila.png", event = "shift_vanillaunicorn:client:Consume", }
-},
-['triplsec'] = { label = "Triple Sec", weight = 200, stack = true, close = true, description = "Sitruslikør",
-    client = { image = "triplesec.png", event = "shift_vanillaunicorn:client:Consume", }
-},
-['midori'] = { label = "Midori", weight = 200, stack = true, close = true, description = "Melonlikør",
-    client = { image = "midori.png", event = "shift_vanillaunicorn:client:Consume", }
-},
-['prosecco'] = { label = "Prosecco", weight = 200, stack = true, close = true, description = "Musserende prosecco",
-    client = { image = "prosecco.png", event = "shift_vanillaunicorn:client:Consume", }
-},
-['amaretto'] = { label = "Amaretto", weight = 200, stack = true, close = true, description = "Søt mandellikør",
-    client = { image = "amaretto.png", event = "shift_vanillaunicorn:client:Consume", }
-},
-
--- Cocktails
-['amarettosour'] = { label = "Amaretto Sour", weight = 200, stack = true, close = true, description = "Søt og sur cocktail",
-    client = { image = "amarettosour.png", event = "shift_vanillaunicorn:client:Consume", }
-},
-['bellini'] = { label = "Bellini", weight = 200, stack = true, close = true, description = "Fersken & prosecco",
-    client = { image = "bellini.png", event = "shift_vanillaunicorn:client:Consume", }
-},
-['cosmopolitan'] = { label = "Cosmopolitan", weight = 200, stack = true, close = true, description = "Tranebær og vodka",
-    client = { image = "cosmopolitan.png", event = "shift_vanillaunicorn:client:Consume", }
-},
-['longisland'] = { label = "Long Island Ice Tea", weight = 200, stack = true, close = true, description = "Sterk cocktailblanding",
-    client = { image = "longisland.png", event = "shift_vanillaunicorn:client:Consume", }
-},
-['margarita'] = { label = "Margarita", weight = 200, stack = true, close = true, description = "Klassisk lime margarita",
-    client = { image = "margarita.png", event = "shift_vanillaunicorn:client:Consume", }
-},
-['pinacolada'] = { label = "Pina Colada", weight = 200, stack = true, close = true, description = "Ananas og kokosdrink",
-    client = { image = "pinacolada.png", event = "shift_vanillaunicorn:client:Consume", }
-},
-['sangria'] = { label = "Sangria", weight = 200, stack = true, close = true, description = "Fruktig vinpunsj",
-    client = { image = "sangria.png", event = "shift_vanillaunicorn:client:Consume", }
-},
-['strawdaquiri'] = { label = "Jordbær Daquiri", weight = 200, stack = true, close = true, description = "Frossen jordbær-cocktail",
-    client = { image = "strawdaquiri.png", event = "shift_vanillaunicorn:client:Consume", }
-},
-['strawmargarita'] = { label = "Jordbær Margarita", weight = 200, stack = true, close = true, description = "Margarita med jordbær",
-    client = { image = "strawmargarita.png", event = "shift_vanillaunicorn:client:Consume", }
-},
-
--- Øl
-['ambeer'] = { label = "AM Øl", weight = 100, stack = true, close = true, description = "En lett øl",
-    client = { image = "ambeer.png", event = "shift_vanillaunicorn:client:Consume", }
-},
-['dusche'] = { label = "Dusche Gold", weight = 100, stack = true, close = true, description = "Premium pils",
-    client = { image = "dusche.png", event = "shift_vanillaunicorn:client:Consume", }
-},
-['logger'] = { label = "Logger Øl", weight = 100, stack = true, close = true, description = "Fyldig øl",
-    client = { image = "logger.png", event = "shift_vanillaunicorn:client:Consume", }
-},
-['pisswasser'] = { label = "Pißwasser", weight = 100, stack = true, close = true, description = "Billig pils",
-    client = { image = "pisswaser1.png", event = "shift_vanillaunicorn:client:Consume", }
-},
-['pisswasser2'] = { label = "Pißwasser Stout", weight = 100, stack = true, close = true, description = "Mørk og rik",
-    client = { image = "pisswaser2.png", event = "shift_vanillaunicorn:client:Consume", }
-},
-['pisswasser3'] = { label = "Pißwasser Pale Ale", weight = 100, stack = true, close = true, description = "Frisk pale ale",
-    client = { image = "pisswaser3.png", event = "shift_vanillaunicorn:client:Consume", }
-},
-
--- Brus (ecola/sprunk handled by weave – no duplicate definitions)
-['sprunklight'] = { label = "Sprunk Light", weight = 100, stack = true, close = true, description = "Lettversjon av Sprunk",
-    client = { image = "sprunklight.png", event = "shift_vanillaunicorn:client:Consume", }
-},
-['ecolalight'] = { label = "eCola Light", weight = 100, stack = true, close = true, description = "Lett cola",
-    client = { image = "ecolalight.png", event = "shift_vanillaunicorn:client:Consume", }
-},
-
--- Snacks
-['crisps'] = { label = "Potetgull", weight = 100, stack = true, close = true, description = "En pose potetgull",
-    client = { image = "chips.png", event = "shift_vanillaunicorn:client:Consume", }
-},
-['tots'] = { label = "Tits or Tots", weight = 200, stack = true, close = true, description = "Gylne sprø småbiter",
-    client = { image = "tots.png", event = "shift_vanillaunicorn:client:Consume", }
-},
-
--- Retter
-['nplate'] = { label = "Nachos Talerken", weight = 200, stack = true, close = true, description = "Nachos med ost",
-    client = { image = "nplate.png", event = "shift_vanillaunicorn:client:Consume", }
-},
-['vusliders'] = { label = "Sliders", weight = 200, stack = true, close = true, description = "Mini-burgere",
-    client = { image = "sliders.png", event = "shift_vanillaunicorn:client:Consume", }
-},
-['vutacos'] = { label = "Tacos", weight = 200, stack = true, close = true, description = "Smakfulle tacos",
-    client = { image = "tacos.png", event = "shift_vanillaunicorn:client:Consume", }
-},
-['nachos'] = { label = "Nachos", weight = 200, stack = true, close = true, description = "Sprø nachochips",
-    client = { image = "nachos.png", event = "shift_vanillaunicorn:client:Consume", }
-},
-
--- Råvarer
-['meat'] = { label = "Kjøtt", weight = 200, stack = true, close = true, description = "Et kjøttstykke",
-    client = { image = "meat.png", event = "shift_vanillaunicorn:client:Consume", }
-},
-['lettuce'] = { label = "Salat", weight = 100, stack = true, close = false, description = "Frisk grønn salat",
-    client = { image = "lettuce.png", event = "shift_vanillaunicorn:client:Consume", }
-},
-['cheddar'] = { label = "Cheddarskive", weight = 500, stack = true, close = false, description = "Skive med cheddar",
-    client = { image = "cheddar.png", event = "shift_vanillaunicorn:client:Consume", }
-},
-['potato'] = { label = "Poteter", weight = 500, stack = true, close = false, description = "Rå poteter",
-    client = { image = "potatoes.png", event = "shift_vanillaunicorn:client:Consume", }
-},
 
 ['bt_c4'] = {
     label = 'Liten C4',
@@ -3242,7 +3052,7 @@ return {
 ['raw_meat'] = { label = 'Rått kjøtt', weight = 500, stack = true, close = true, description = 'Rå kjøtt' },
 ['meat_deig'] = { label = 'Kjøtt (stekt)', weight = 450, stack = true, close = true, description = 'Stekt kjøtt'},
 
-['lettuce'] = { label = 'Salat', weight = 200, stack = true, close = true, description = 'Salat' },
+
 ['chopped_lettuce'] = { label = 'Kuttet salat', weight = 150, stack = true, close = true, description = 'Kuttet salat' },
 
 ['cucumber'] = { label = 'Agurk', weight = 150, stack = true, close = true, description = 'Agurk' },
@@ -3260,1364 +3070,9 @@ return {
 ['chicken'] = { label = 'Kylling', weight = 500, stack = true, close = true, description = 'Kylling' },
 ['cooked_chicken'] = { label = 'Kylling (stekt)', weight = 450, stack = true, close = true, description = 'Stekt kylling' },
 
-['raw_meat_box'] = {
-    label = 'Boks med rått kjøtt',
-    weight = 5000,
-    description = "En kald boks med rått kjøtt.",
-    stack = false,
-    close = true,
-    client = {
-        anim = { dict = 'anim@heists@box_carry@', clip = 'idle', flag = 49 },
-        prop = { model = 'prop_cs_cardbox_01', pos = vec3(0.010,-0.100,-0.159), rot = vec3(20.0,0.0,0.0), bone = 28422 },
-        disable = { move = false, car = false, combat = false },
-        usetime = 4000,
-        server = {
-            remove = true,
-            give = {
-                { item = 'raw_meat', count = 10 },
-            }
-        }
-    }
-},
 
-
-['lettuce_box'] = {
-    label = 'Salatboks',
-    weight = 4000,
-    description = "En boks fylt med fersk salat.",
-    stack = false,
-    close = true,
-    client = {
-        anim = { dict = 'anim@heists@box_carry@', clip = 'idle', flag = 49 },
-        prop = { model = 'prop_cs_cardbox_01', pos = vec3(0.010,-0.100,-0.159), rot = vec3(20.0,0.0,0.0), bone = 28422 },
-        disable = { move = false, car = false, combat = false },
-        usetime = 3000,
-        server = {
-            remove = true,
-            give = {
-                { item = 'lettuce', count = 10 },
-            }
-        }
-    }
-},
-
-['cucumber_box'] = {
-    label = 'Agurk-boks',
-    weight = 4000,
-    description = "En boks med ferske agurker.",
-    stack = false,
-    close = true,
-    client = {
-        anim = { dict = 'anim@heists@box_carry@', clip = 'idle', flag = 49 },
-        prop = { model = 'prop_cs_cardbox_01', pos = vec3(0.010,-0.100,-0.159), rot = vec3(20.0,0.0,0.0), bone = 28422 },
-        disable = { move = false, car = false, combat = false },
-        usetime = 3000,
-        server = {
-            remove = true,
-            give = {
-                { item = 'cucumber', count = 10 },
-            }
-        }
-    }
-},
-
-['avocado_box'] = {
-    label = 'Avokado-boks',
-    weight = 4500,
-    description = "En boks fylt med modne avokadoer.",
-    stack = false,
-    close = true,
-    client = {
-        anim = { dict = 'anim@heists@box_carry@', clip = 'idle', flag = 49 },
-        prop = { model = 'prop_cs_cardbox_01', pos = vec3(0.010,-0.100,-0.159), rot = vec3(20.0,0.0,0.0), bone = 28422 },
-        disable = { move = false, car = false, combat = false },
-        usetime = 3500,
-        server = {
-            remove = true,
-            give = {
-                { item = 'avocado', count = 10 },
-            }
-        }
-    }
-},
-
-['dressing_box'] = {
-    label = 'Dressing-boks',
-    weight = 3000,
-    description = "En boks med dressingflasker.",
-    stack = false,
-    close = true,
-    client = {
-        anim = { dict = 'anim@heists@box_carry@', clip = 'idle', flag = 49 },
-        prop = { model = 'prop_cs_cardbox_01', pos = vec3(0.010,-0.100,-0.159), rot = vec3(20.0,0.0,0.0), bone = 28422 },
-        disable = { move = false, car = false, combat = false },
-        usetime = 2500,
-        server = {
-            remove = true,
-            give = {
-                { item = 'dressing', count = 10 },
-            }
-        }
-    }
-},
-
-['tortilla_box'] = {
-    label = 'Tortilla-boks',
-    weight = 3500,
-    description = "En boks med ferske tortillaer.",
-    stack = false,
-    close = true,
-    client = {
-        anim = { dict = 'anim@heists@box_carry@', clip = 'idle', flag = 49 },
-        prop = { model = 'prop_cs_cardbox_01', pos = vec3(0.010,-0.100,-0.159), rot = vec3(20.0,0.0,0.0), bone = 28422 },
-        disable = { move = false, car = false, combat = false },
-        usetime = 3000,
-        server = {
-            remove = true,
-            give = {
-                { item = 'tortilla', count = 10 },
-            }
-        }
-    }
-},
-
-['taco_shell_box'] = {
-    label = 'Taco-skjell boks',
-    weight = 3500,
-    description = "En eske med sprø tacoskjell.",
-    stack = false,
-    close = true,
-    client = {
-        anim = { dict = 'anim@heists@box_carry@', clip = 'idle', flag = 49 },
-        prop = { model = 'prop_cs_cardbox_01', pos = vec3(0.010,-0.100,-0.159), rot = vec3(20.0,0.0,0.0), bone = 28422 },
-        disable = { move = false, car = false, combat = false },
-        usetime = 3000,
-        server = {
-            remove = true,
-            give = {
-                { item = 'taco_shell', count = 10 },
-            }
-        }
-    }
-},
-
-['cheese_box'] = {
-    label = 'Osteboks',
-    weight = 4000,
-    description = "En boks fylt med ost.",
-    stack = false,
-    close = true,
-    client = {
-        anim = { dict = 'anim@heists@box_carry@', clip = 'idle', flag = 49 },
-        prop = { model = 'prop_cs_cardbox_01', pos = vec3(0.010,-0.100,-0.159), rot = vec3(20.0,0.0,0.0), bone = 28422 },
-        disable = { move = false, car = false, combat = false },
-        usetime = 3000,
-        server = {
-            remove = true,
-            give = {
-                { item = 'cheese', count = 10 },
-            }
-        }
-    }
-},
-
-['taco_chips_box'] = {
-    label = 'Taco chips boks',
-    weight = 3500,
-    description = "En boks med taco-chips.",
-    stack = false,
-    close = true,
-    client = {
-        anim = { dict = 'anim@heists@box_carry@', clip = 'idle', flag = 49 },
-        prop = { model = 'prop_cs_cardbox_01', pos = vec3(0.010,-0.100,-0.159), rot = vec3(20.0,0.0,0.0), bone = 28422 },
-        disable = { move = false, car = false, combat = false },
-        usetime = 2500,
-        server = {
-            remove = true,
-            give = {
-                { item = 'taco_chips', count = 10 },
-            }
-        }
-    }
-},
-
-['chicken_box'] = {
-    label = 'Kyllingboks',
-    weight = 5000,
-    description = "En boks med rå kylling.",
-    stack = false,
-    close = true,
-    client = {
-        anim = { dict = 'anim@heists@box_carry@', clip = 'idle', flag = 49 },
-        prop = { model = 'prop_cs_cardbox_01', pos = vec3(0.010,-0.100,-0.159), rot = vec3(20.0,0.0,0.0), bone = 28422 },
-        disable = { move = false, car = false, combat = false },
-        usetime = 3500,
-        server = {
-            remove = true,
-            give = {
-                { item = 'chicken', count = 10 },
-            }
-        }
-    }
-},
-
-
-['slush'] = {
-    label = 'Slush',
-    weight = 300,
-    stack = true,
-    close = true,
-    description = 'Kald slush',
-    client = {
-        status = { thirst = 300000 },
-        anim = { dict = 'mp_player_intdrink', clip = 'loop_bottle' },
-        prop = { model = 'prop_cs_bs_cup', pos = vec3(0.008, 0.0, -0.05), rot = vec3(0.0, 0.0, -40.0) },
-        usetime = 7000,
-    },
-},
-
-['milkshake'] = {
-    label = 'Milkshake',
-    weight = 350,
-    stack = true,
-    close = true,
-    description = 'Kremet milkshake',
-    client = {
-        status = { thirst = 320000 },
-        anim = { dict = 'mp_player_intdrink', clip = 'loop_bottle' },
-        prop = { model = 'prop_cs_milk_01', pos = vec3(0.008, 0.0, -0.05), rot = vec3(0.0, 0.0, -40.0) },
-        usetime = 7500,
-    },
-},
-
-['cola_15l'] = {
-    label = 'Cola 1.5L',
-    weight = 800,
-    stack = true,
-    close = true,
-    description = 'Iskald cola 1.5L',
-    client = {
-        status = { thirst = 450000 },
-        anim = { dict = 'mp_player_intdrink', clip = 'loop_bottle' },
-        prop = { model = 'prop_ecola_can', pos = vec3(0.008, 0.0, -0.05), rot = vec3(0.0, 0.0, -40.0) },
-        usetime = 9000,
-    },
-},
-
-['taco_lefse'] = {
-    label = 'Taco i lefse',
-    weight = 500,
-    stack = true,
-    close = true,
-    description = 'Taco servert i lefse',
-    client = {
-        status = { hunger = 400000 },
-        anim = { dict = 'mp_player_inteat@burger', clip = 'mp_player_int_eat_burger_fp' },
-        prop = { model = 'prop_taco_01', bone = 18905, pos = vec3(0.13, 0.03, 0.02), rot = vec3(85.0, 70.0, -203.0) },
-        usetime = 8000,
-    },
-},
-
-['taco_shell_2'] = {
-    label = 'Taco i skjell',
-    weight = 400,
-    stack = true,
-    close = true,
-    description = 'Klassisk tacoskjell med kjøtt',
-    client = {
-        status = { hunger = 380000 },
-        anim = { dict = 'mp_player_inteat@burger', clip = 'mp_player_int_eat_burger_fp' },
-        prop = { model = 'prop_taco_01', bone = 18905, pos = vec3(0.13, 0.03, 0.02), rot = vec3(85.0, 70.0, -203.0) },
-        usetime = 8000,
-    },
-},
-
-['nachos'] = {
-    label = 'Nachos',
-    weight = 400,
-    stack = true,
-    close = true,
-    description = 'Sprø nachos med ost og dressing',
-    client = {
-        status = { hunger = 350000 },
-        anim = { dict = 'mp_player_inteat@burger', clip = 'mp_player_int_eat_burger_fp' },
-        prop = { model = 'prop_food_bs_chips', bone = 18905, pos = vec3(0.13, 0.03, 0.02), rot = vec3(85.0, 70.0, -203.0) },
-        usetime = 8000,
-    },
-},
-
-['taco_salad'] = {
-    label = 'Taco salat',
-    weight = 400,
-    stack = true,
-    close = true,
-    description = 'Frisk salat med tacoingredienser',
-    client = {
-        status = { hunger = 350000 },
-        anim = { dict = 'mp_player_inteat@burger', clip = 'mp_player_int_eat_burger_fp' },
-        prop = { model = 'prop_food_bs_chips', bone = 18905, pos = vec3(0.13, 0.03, 0.02), rot = vec3(85.0, 70.0, -203.0) },
-        usetime = 8000,
-    },
-},
-
-['taco_chicken'] = {
-    label = 'Taco (kylling)',
-    weight = 450,
-    stack = true,
-    close = true,
-    description = 'Taco med kyllingkjøtt',
-    client = {
-        status = { hunger = 400000 },
-        anim = { dict = 'mp_player_inteat@burger', clip = 'mp_player_int_eat_burger_fp' },
-        prop = { model = 'prop_taco_01', bone = 18905, pos = vec3(0.13, 0.03, 0.02), rot = vec3(85.0, 70.0, -203.0) },
-        usetime = 8000,
-    },
-},
-
-['taco_shell_chicken'] = {
-    label = 'Taco skjell (kylling)',
-    weight = 450,
-    stack = true,
-    close = true,
-    description = 'Taco med kyllingkjøtt',
-    client = {
-        status = { hunger = 400000 },
-        anim = { dict = 'mp_player_inteat@burger', clip = 'mp_player_int_eat_burger_fp' },
-        prop = { model = 'prop_taco_01', bone = 18905, pos = vec3(0.13, 0.03, 0.02), rot = vec3(85.0, 70.0, -203.0) },
-        usetime = 8000,
-    },
-},
-
-    ['sunflower_oil_box'] = {
-        label = 'Solsolje-boks',
-        weight = 5000,
-        description = "En kasse med solsikkeolje.",
-        stack = false,
-        close = true,
-        client = {
-            anim = { dict = 'anim@heists@box_carry@', clip = 'idle', flag = 49 },
-            prop = { model = 'prop_cs_cardbox_01', pos = vec3(0.010,-0.100,-0.159), rot = vec3(20,0,0), bone = 28422 },
-            disable = { move = false, car = false, combat = false },
-            usetime = 5000,
-            server = { remove = true, give = { item = 'sunflower_oil', count = 10 } }
-        }
-    },
-
-    ['frozen_fries_box'] = {
-        label = 'Fryst pommes-boks',
-        weight = 5000,
-        description = "En kasse med fryste pommes frites.",
-        stack = false,
-        close = true,
-        client = {
-            anim = { dict = 'anim@heists@box_carry@', clip = 'idle', flag = 49 },
-            prop = { model = 'prop_cs_cardbox_01', pos = vec3(0.010,-0.100,-0.159), rot = vec3(20,0,0), bone = 28422 },
-            disable = { move = false, car = false, combat = false },
-            usetime = 5000,
-            server = { remove = true, give = { item = 'frozen_fries', count = 10 } }
-        }
-    },
-
-    ['ham_box'] = {
-        label = 'Skinke-boks',
-        weight = 5000,
-        description = "En kasse med skinke.",
-        stack = false,
-        close = true,
-        client = {
-            anim = { dict = 'anim@heists@box_carry@', clip = 'idle', flag = 49 },
-            prop = { model = 'prop_cs_cardbox_01', pos = vec3(0.010,-0.100,-0.159), rot = vec3(20,0,0), bone = 28422 },
-            disable = { move = false, car = false, combat = false },
-            usetime = 5000,
-            server = { remove = true, give = { item = 'ham', count = 10 } }
-        }
-    },
-
-    ['rucola_box'] = {
-        label = 'Ruccola-boks',
-        weight = 5000,
-        description = "En kasse med ruccola.",
-        stack = false,
-        close = true,
-        client = {
-            anim = { dict = 'anim@heists@box_carry@', clip = 'idle', flag = 49 },
-            prop = { model = 'prop_cs_cardbox_01', pos = vec3(0.010,-0.100,-0.159), rot = vec3(20,0,0), bone = 28422 },
-            disable = { move = false, car = false, combat = false },
-            usetime = 5000,
-            server = { remove = true, give = { item = 'rucola', count = 10 } }
-        }
-    },
-
-    ['sausage_box'] = {
-        label = 'Pølse-boks',
-        weight = 5000,
-        description = "En kasse med pølser.",
-        stack = false,
-        close = true,
-        client = {
-            anim = { dict = 'anim@heists@box_carry@', clip = 'idle', flag = 49 },
-            prop = { model = 'prop_cs_cardbox_01', pos = vec3(0.010,-0.100,-0.159), rot = vec3(20,0,0), bone = 28422 },
-            disable = { move = false, car = false, combat = false },
-            usetime = 5000,
-            server = { remove = true, give = { item = 'sausage', count = 10 } }
-        }
-    },
-
-    ['tomato_box'] = {
-        label = 'Tomat-boks',
-        weight = 5000,
-        description = "En kasse med tomater.",
-        stack = false,
-        close = true,
-        client = {
-            anim = { dict = 'anim@heists@box_carry@', clip = 'idle', flag = 49 },
-            prop = { model = 'prop_cs_cardbox_01', pos = vec3(0.010,-0.100,-0.159), rot = vec3(20,0,0), bone = 28422 },
-            disable = { move = false, car = false, combat = false },
-            usetime = 5000,
-            server = { remove = true, give = { item = 'tomato', count = 10 } }
-        }
-    },
-
-    ['tuna_box'] = {
-        label = 'Tunfisk-boks',
-        weight = 5000,
-        description = "En kasse med tunfisk.",
-        stack = false,
-        close = true,
-        client = {
-            anim = { dict = 'anim@heists@box_carry@', clip = 'idle', flag = 49 },
-            prop = { model = 'prop_cs_cardbox_01', pos = vec3(0.010,-0.100,-0.159), rot = vec3(20,0,0), bone = 28422 },
-            disable = { move = false, car = false, combat = false },
-            usetime = 5000,
-            server = { remove = true, give = { item = 'tuna', count = 10 } }
-        }
-    },
-
-    ['wurstel_box'] = {
-        label = 'Wurstel-boks',
-        weight = 5000,
-        description = "En kasse med wurstel.",
-        stack = false,
-        close = true,
-        client = {
-            anim = { dict = 'anim@heists@box_carry@', clip = 'idle', flag = 49 },
-            prop = { model = 'prop_cs_cardbox_01', pos = vec3(0.010,-0.100,-0.159), rot = vec3(20,0,0), bone = 28422 },
-            disable = { move = false, car = false, combat = false },
-            usetime = 5000,
-            server = { remove = true, give = { item = 'wurstel', count = 10 } }
-        }
-    },
-
-    ['artichoke_box'] = {
-        label = 'Artisjokk-boks',
-        weight = 5000,
-        description = "En kasse med artisjokker.",
-        stack = false,
-        close = true,
-        client = {
-            anim = { dict = 'anim@heists@box_carry@', clip = 'idle', flag = 49 },
-            prop = { model = 'prop_cs_cardbox_01', pos = vec3(0.010,-0.100,-0.159), rot = vec3(20,0,0), bone = 28422 },
-            disable = { move = false, car = false, combat = false },
-            usetime = 5000,
-            server = { remove = true, give = { item = 'artichoke', count = 10 } }
-        }
-    },
-
-    ['basil_box'] = {
-        label = 'Basilikum-boks',
-        weight = 5000,
-        description = "En kasse med basilikum.",
-        stack = false,
-        close = true,
-        client = {
-            anim = { dict = 'anim@heists@box_carry@', clip = 'idle', flag = 49 },
-            prop = { model = 'prop_cs_cardbox_01', pos = vec3(0.010,-0.100,-0.159), rot = vec3(20,0,0), bone = 28422 },
-            disable = { move = false, car = false, combat = false },
-            usetime = 5000,
-            server = { remove = true, give = { item = 'basil', count = 10 } }
-        }
-    },
-
-    ['cheddar_box'] = {
-        label = 'Cheddar-boks',
-        weight = 5000,
-        description = "En kasse med cheddar.",
-        stack = false,
-        close = true,
-        client = {
-            anim = { dict = 'anim@heists@box_carry@', clip = 'idle', flag = 49 },
-            prop = { model = 'prop_cs_cardbox_01', pos = vec3(0.010,-0.100,-0.159), rot = vec3(20,0,0), bone = 28422 },
-            disable = { move = false, car = false, combat = false },
-            usetime = 5000,
-            server = { remove = true, give = { item = 'cheddar', count = 10 } }
-        }
-    },
-
-    ['dough_box'] = {
-        label = 'Deig-boks',
-        weight = 5000,
-        description = "En kasse med pizzadeig.",
-        stack = false,
-        close = true,
-        client = {
-            anim = { dict = 'anim@heists@box_carry@', clip = 'idle', flag = 49 },
-            prop = { model = 'prop_cs_cardbox_01', pos = vec3(0.010,-0.100,-0.159), rot = vec3(20,0,0), bone = 28422 },
-            disable = { move = false, car = false, combat = false },
-            usetime = 5000,
-            server = { remove = true, give = { item = 'dough', count = 10 } }
-        }
-    },
-
-    ['fries_pizza_box'] = {
-        label = 'Pommes-pizza-boks',
-        weight = 5000,
-        description = "En kasse med fries-pizza topping.",
-        stack = false,
-        close = true,
-        client = {
-            anim = { dict = 'anim@heists@box_carry@', clip = 'idle', flag = 49 },
-            prop = { model = 'prop_cs_cardbox_01', pos = vec3(0.010,-0.100,-0.159), rot = vec3(20,0,0), bone = 28422 },
-            disable = { move = false, car = false, combat = false },
-            usetime = 5000,
-            server = { remove = true, give = { item = 'fries_pizza', count = 10 } }
-        }
-    },
-
-    ['lettuce_box'] = {
-        label = 'Salat-boks',
-        weight = 5000,
-        description = "En kasse med frisk salat.",
-        stack = false,
-        close = true,
-        client = {
-            anim = { dict = 'anim@heists@box_carry@', clip = 'idle', flag = 49 },
-            prop = { model = 'prop_cs_cardbox_01', pos = vec3(0.010,-0.100,-0.159), rot = vec3(20,0,0), bone = 28422 },
-            disable = { move = false, car = false, combat = false },
-            usetime = 5000,
-            server = { remove = true, give = { item = 'lettuce', count = 10 } }
-        }
-    },
-
-    ['mushroom_box'] = {
-        label = 'Sopp-boks',
-        weight = 5000,
-        description = "En kasse med sopp.",
-        stack = false,
-        close = true,
-        client = {
-            anim = { dict = 'anim@heists@box_carry@', clip = 'idle', flag = 49 },
-            prop = { model = 'prop_cs_cardbox_01', pos = vec3(0.010,-0.100,-0.159), rot = vec3(20,0,0), bone = 28422 },
-            disable = { move = false, car = false, combat = false },
-            usetime = 5000,
-            server = { remove = true, give = { item = 'mushroom', count = 10 } }
-        }
-    },
-
-    ['olive_box'] = {
-        label = 'Oliven-boks',
-        weight = 5000,
-        description = "En kasse med oliven.",
-        stack = false,
-        close = true,
-        client = {
-            anim = { dict = 'anim@heists@box_carry@', clip = 'idle', flag = 49 },
-            prop = { model = 'prop_cs_cardbox_01', pos = vec3(0.010,-0.100,-0.159), rot = vec3(20,0,0), bone = 28422 },
-            disable = { move = false, car = false, combat = false },
-            usetime = 5000,
-            server = { remove = true, give = { item = 'olive', count = 10 } }
-        }
-    },
-
-    ['onion_box'] = {
-        label = 'Løk-boks',
-        weight = 5000,
-        description = "En kasse med løk.",
-        stack = false,
-        close = true,
-        client = {
-            anim = { dict = 'anim@heists@box_carry@', clip = 'idle', flag = 49 },
-            prop = { model = 'prop_cs_cardbox_01', pos = vec3(0.010,-0.100,-0.159), rot = vec3(20,0,0), bone = 28422 },
-            disable = { move = false, car = false, combat = false },
-            usetime = 5000,
-            server = { remove = true, give = { item = 'onion', count = 10 } }
-        }
-    },
-
-    ['patty_box'] = {
-        label = 'Burgerpatty-boks',
-        weight = 5000,
-        description = "En kasse med burgerpattys.",
-        stack = false,
-        close = true,
-        client = {
-            anim = { dict = 'anim@heists@box_carry@', clip = 'idle', flag = 49 },
-            prop = { model = 'prop_cs_cardbox_01', pos = vec3(0.010,-0.100,-0.159), rot = vec3(20,0,0), bone = 28422 },
-            disable = { move = false, car = false, combat = false },
-            usetime = 5000,
-            server = { remove = true, give = { item = 'patty', count = 10 } }
-        }
-    },
-
-    ['pepper_box'] = {
-        label = 'Paprika-boks',
-        weight = 5000,
-        description = "En kasse med paprika.",
-        stack = false,
-        close = true,
-        client = {
-            anim = { dict = 'anim@heists@box_carry@', clip = 'idle', flag = 49 },
-            prop = { model = 'prop_cs_cardbox_01', pos = vec3(0.010,-0.100,-0.159), rot = vec3(20,0,0), bone = 28422 },
-            disable = { move = false, car = false, combat = false },
-            usetime = 5000,
-            server = { remove = true, give = { item = 'pepper', count = 10 } }
-        }
-    },
-
-    ['pepperoni_box'] = {
-        label = 'Pepperoni-boks',
-        weight = 5000,
-        description = "En kasse med pepperoni.",
-        stack = false,
-        close = true,
-        client = {
-            anim = { dict = 'anim@heists@box_carry@', clip = 'idle', flag = 49 },
-            prop = { model = 'prop_cs_cardbox_01', pos = vec3(0.010,-0.100,-0.159), rot = vec3(20,0,0), bone = 28422 },
-            disable = { move = false, car = false, combat = false },
-            usetime = 5000,
-            server = { remove = true, give = { item = 'pepperoni', count = 10 } }
-        }
-    },
-
-    ['bacon_box'] = {
-        label = 'Bacon-boks',
-        weight = 5000,
-        description = "En kasse med bacon.",
-        stack = false,
-        close = true,
-        client = {
-            anim = { dict = 'anim@heists@box_carry@', clip = 'idle', flag = 49 },
-            prop = { model = 'prop_cs_cardbox_01', pos = vec3(0.010,-0.100,-0.159), rot = vec3(20,0,0), bone = 28422 },
-            disable = { move = false, car = false, combat = false },
-            usetime = 5000,
-            server = { remove = true, give = { item = 'bacon', count = 10 } }
-        }
-    },
-
-    ['pickle_box'] = {
-        label = 'Pickles-boks',
-        weight = 5000,
-        description = "En kasse med pickles.",
-        stack = false,
-        close = true,
-        client = {
-            anim = { dict = 'anim@heists@box_carry@', clip = 'idle', flag = 49 },
-            prop = { model = 'prop_cs_cardbox_01', pos = vec3(0.010,-0.100,-0.159), rot = vec3(20,0,0), bone = 28422 },
-            disable = { move = false, car = false, combat = false },
-            usetime = 5000,
-            server = { remove = true, give = { item = 'pickle', count = 10 } }
-        }
-    },
-
-    ['cheddar_box'] = {
-    label = 'Cheddar-boks',
-    weight = 5000,
-    description = "En kasse med cheddar.",
-    stack = false,
-    close = true,
-    client = {
-        anim = { dict = 'anim@heists@box_carry@', clip = 'idle', flag = 49 },
-        prop = { model = 'prop_cs_cardbox_01', pos = vec3(0.010,-0.100,-0.159), rot = vec3(20.0,0.0,0.0), bone = 28422 },
-        disable = { move = false, car = false, combat = false },
-        usetime = 5000,
-        server = { remove = true, give = { item = 'cheddar', count = 10 } }
-    }
-},
-
-['chips_box'] = {
-    label = 'Chips-boks',
-    weight = 5000,
-    description = "En kasse med chips.",
-    stack = false,
-    close = true,
-    client = {
-        anim = { dict = 'anim@heists@box_carry@', clip = 'idle', flag = 49 },
-        prop = { model = 'prop_cs_cardbox_01', pos = vec3(0.010,-0.100,-0.159), rot = vec3(20.0,0.0,0.0), bone = 28422 },
-        disable = { move = false, car = false, combat = false },
-        usetime = 5000,
-        server = { remove = true, give = { item = 'chips', count = 10 } }
-    }
-},
-
-['chocolate_box'] = {
-    label = 'Sjokolade-boks',
-    weight = 5000,
-    description = "En kasse med sjokolade.",
-    stack = false,
-    close = true,
-    client = {
-        anim = { dict = 'anim@heists@box_carry@', clip = 'idle', flag = 49 },
-        prop = { model = 'prop_cs_cardbox_01', pos = vec3(0.010,-0.100,-0.159), rot = vec3(20.0,0.0,0.0), bone = 28422 },
-        disable = { move = false, car = false, combat = false },
-        usetime = 5000,
-        server = { remove = true, give = { item = 'chocolate', count = 10 } }
-    }
-},
-
-['cubasil_box'] = {
-    label = 'Cubasil-boks',
-    weight = 5000,
-    description = "En kasse med cubasil.",
-    stack = false,
-    close = true,
-    client = {
-        anim = { dict = 'anim@heists@box_carry@', clip = 'idle', flag = 49 },
-        prop = { model = 'prop_cs_cardbox_01', pos = vec3(0.010,-0.100,-0.159), rot = vec3(20.0,0.0,0.0), bone = 28422 },
-        disable = { move = false, car = false, combat = false },
-        usetime = 5000,
-        server = { remove = true, give = { item = 'cubasil', count = 10 } }
-    }
-},
-
-['lemon_box'] = {
-    label = 'Sitron-boks',
-    weight = 5000,
-    description = "En kasse med sitroner.",
-    stack = false,
-    close = true,
-    client = {
-        anim = { dict = 'anim@heists@box_carry@', clip = 'idle', flag = 49 },
-        prop = { model = 'prop_cs_cardbox_01', pos = vec3(0.010,-0.100,-0.159), rot = vec3(20.0,0.0,0.0), bone = 28422 },
-        disable = { move = false, car = false, combat = false },
-        usetime = 5000,
-        server = { remove = true, give = { item = 'lemon', count = 10 } }
-    }
-},
-
-['lettuce_box_2'] = {
-    label = 'Salat-boks 2',
-    weight = 5000,
-    description = "En kasse med salat (variant 2).",
-    stack = false,
-    close = true,
-    client = {
-        anim = { dict = 'anim@heists@box_carry@', clip = 'idle', flag = 49 },
-        prop = { model = 'prop_cs_cardbox_01', pos = vec3(0.010,-0.100,-0.159), rot = vec3(20.0,0.0,0.0), bone = 28422 },
-        disable = { move = false, car = false, combat = false },
-        usetime = 5000,
-        server = { remove = true, give = { item = 'lettuce_2', count = 10 } }
-    }
-},
-
-['lime_box'] = {
-    label = 'Lime-boks',
-    weight = 5000,
-    description = "En kasse med lime.",
-    stack = false,
-    close = true,
-    client = {
-        anim = { dict = 'anim@heists@box_carry@', clip = 'idle', flag = 49 },
-        prop = { model = 'prop_cs_cardbox_01', pos = vec3(0.010,-0.100,-0.159), rot = vec3(20.0,0.0,0.0), bone = 28422 },
-        disable = { move = false, car = false, combat = false },
-        usetime = 5000,
-        server = { remove = true, give = { item = 'lime', count = 10 } }
-    }
-},
-
-['meat_box'] = {
-    label = 'Kjøtt-boks',
-    weight = 5000,
-    description = "En kasse med kjøtt.",
-    stack = false,
-    close = true,
-    client = {
-        anim = { dict = 'anim@heists@box_carry@', clip = 'idle', flag = 49 },
-        prop = { model = 'prop_cs_cardbox_01', pos = vec3(0.010,-0.100,-0.159), rot = vec3(20.0,0.0,0.0), bone = 28422 },
-        disable = { move = false, car = false, combat = false },
-        usetime = 5000,
-        server = { remove = true, give = { item = 'meat', count = 10 } }
-    }
-},
-
-['mint_box'] = {
-    label = 'Mint-boks',
-    weight = 5000,
-    description = "En kasse med mint.",
-    stack = false,
-    close = true,
-    client = {
-        anim = { dict = 'anim@heists@box_carry@', clip = 'idle', flag = 49 },
-        prop = { model = 'prop_cs_cardbox_01', pos = vec3(0.010,-0.100,-0.159), rot = vec3(20.0,0.0,0.0), bone = 28422 },
-        disable = { move = false, car = false, combat = false },
-        usetime = 5000,
-        server = { remove = true, give = { item = 'mint', count = 10 } }
-    }
-},
-
-['nachos_box'] = {
-    label = 'Nachos-boks',
-    weight = 5000,
-    description = "En kasse med nachos.",
-    stack = false,
-    close = true,
-    client = {
-        anim = { dict = 'anim@heists@box_carry@', clip = 'idle', flag = 49 },
-        prop = { model = 'prop_cs_cardbox_01', pos = vec3(0.010,-0.100,-0.159), rot = vec3(20.0,0.0,0.0), bone = 28422 },
-        disable = { move = false, car = false, combat = false },
-        usetime = 5000,
-        server = { remove = true, give = { item = 'nachos', count = 10 } }
-    }
-},
-
-['orange_box'] = {
-    label = 'Appelsin-boks',
-    weight = 5000,
-    description = "En kasse med appelsiner.",
-    stack = false,
-    close = true,
-    client = {
-        anim = { dict = 'anim@heists@box_carry@', clip = 'idle', flag = 49 },
-        prop = { model = 'prop_cs_cardbox_01', pos = vec3(0.010,-0.100,-0.159), rot = vec3(20.0,0.0,0.0), bone = 28422 },
-        disable = { move = false, car = false, combat = false },
-        usetime = 5000,
-        server = { remove = true, give = { item = 'orange', count = 10 } }
-    }
-},
-
-['peach_box'] = {
-    label = 'Fersken-boks',
-    weight = 5000,
-    description = "En kasse med ferskener.",
-    stack = false,
-    close = true,
-    client = {
-        anim = { dict = 'anim@heists@box_carry@', clip = 'idle', flag = 49 },
-        prop = { model = 'prop_cs_cardbox_01', pos = vec3(0.010,-0.100,-0.159), rot = vec3(20.0,0.0,0.0), bone = 28422 },
-        disable = { move = false, car = false, combat = false },
-        usetime = 5000,
-        server = { remove = true, give = { item = 'peach', count = 10 } }
-    }
-},
-
-['potatoes_box'] = {
-    label = 'Potet-boks',
-    weight = 5000,
-    description = "En kasse med poteter.",
-    stack = false,
-    close = true,
-    client = {
-        anim = { dict = 'anim@heists@box_carry@', clip = 'idle', flag = 49 },
-        prop = { model = 'prop_cs_cardbox_01', pos = vec3(0.010,-0.100,-0.159), rot = vec3(20.0,0.0,0.0), bone = 28422 },
-        disable = { move = false, car = false, combat = false },
-        usetime = 5000,
-        server = { remove = true, give = { item = 'potatoes', count = 10 } }
-    }
-},
-
-['strawberry_box'] = {
-    label = 'Jordbær-boks',
-    weight = 5000,
-    description = "En kasse med jordbær.",
-    stack = false,
-    close = true,
-    client = {
-        anim = { dict = 'anim@heists@box_carry@', clip = 'idle', flag = 49 },
-        prop = { model = 'prop_cs_cardbox_01', pos = vec3(0.010,-0.100,-0.159), rot = vec3(20.0,0.0,0.0), bone = 28422 },
-        disable = { move = false, car = false, combat = false },
-        usetime = 5000,
-        server = { remove = true, give = { item = 'strawberry', count = 10 } }
-    }
-},
-
-['blueberry_box'] = {
-    label = 'Blåbær-boks',
-    weight = 5000,
-    description = "En kasse med blåbær.",
-    stack = false,
-    close = true,
-    client = {
-        anim = { dict = 'anim@heists@box_carry@', clip = 'idle', flag = 49 },
-        prop = { model = 'prop_cs_cardbox_01', pos = vec3(0.010,-0.100,-0.159), rot = vec3(20.0,0.0,0.0), bone = 28422 },
-        disable = { move = false, car = false, combat = false },
-        usetime = 5000,
-        server = { remove = true, give = { item = 'blueberry', count = 10 } }
-    }
-},
-
-['boba_box'] = {
-    label = 'Boba-boks',
-    weight = 5000,
-    description = "En kasse med boba.",
-    stack = false,
-    close = true,
-    client = {
-        anim = { dict = 'anim@heists@box_carry@', clip = 'idle', flag = 49 },
-        prop = { model = 'prop_cs_cardbox_01', pos = vec3(0.010,-0.100,-0.159), rot = vec3(20.0,0.0,0.0), bone = 28422 },
-        disable = { move = false, car = false, combat = false },
-        usetime = 5000,
-        server = { remove = true, give = { item = 'boba', count = 10 } }
-    }
-},
-
-['burger-milk_box'] = {
-    label = 'Burger-melk-boks',
-    weight = 5000,
-    description = "En kasse med burger-melk.",
-    stack = false,
-    close = true,
-    client = {
-        anim = { dict = 'anim@heists@box_carry@', clip = 'idle', flag = 49 },
-        prop = { model = 'prop_cs_cardbox_01', pos = vec3(0.010,-0.100,-0.159), rot = vec3(20.0,0.0,0.0), bone = 28422 },
-        disable = { move = false, car = false, combat = false },
-        usetime = 5000,
-        server = { remove = true, give = { item = 'milk', count = 10 } }
-    }
-},
-
-['burger-onion_box'] = {
-    label = 'Burger-løk-boks',
-    weight = 5000,
-    description = "En kasse med burger-løk.",
-    stack = false,
-    close = true,
-    client = {
-        anim = { dict = 'anim@heists@box_carry@', clip = 'idle', flag = 49 },
-        prop = { model = 'prop_cs_cardbox_01', pos = vec3(0.010,-0.100,-0.159), rot = vec3(20.0,0.0,0.0), bone = 28422 },
-        disable = { move = false, car = false, combat = false },
-        usetime = 5000,
-        server = { remove = true, give = { item = 'burger-onion', count = 10 } }
-    }
-},
-
-['flour_box'] = {
-    label = 'Mel-boks',
-    weight = 5000,
-    description = "En kasse med mel.",
-    stack = false,
-    close = true,
-    client = {
-        anim = { dict = 'anim@heists@box_carry@', clip = 'idle', flag = 49 },
-        prop = { model = 'prop_cs_cardbox_01', pos = vec3(0.010,-0.100,-0.159), rot = vec3(20.0,0.0,0.0), bone = 28422 },
-        disable = { move = false, car = false, combat = false },
-        usetime = 5000,
-        server = { remove = true, give = { item = 'flour', count = 10 } }
-    }
-},
-
-['matcha_box'] = {
-    label = 'Matcha-boks',
-    weight = 5000,
-    description = "En kasse med matcha.",
-    stack = false,
-    close = true,
-    client = {
-        anim = { dict = 'anim@heists@box_carry@', clip = 'idle', flag = 49 },
-        prop = { model = 'prop_cs_cardbox_01', pos = vec3(0.010,-0.100,-0.159), rot = vec3(20.0,0.0,0.0), bone = 28422 },
-        disable = { move = false, car = false, combat = false },
-        usetime = 5000,
-        server = { remove = true, give = { item = 'matcha', count = 10 } }
-    }
-},
-
-['noodles_box'] = {
-    label = 'Nudler-boks',
-    weight = 5000,
-    description = "En kasse med nudler.",
-    stack = false,
-    close = true,
-    client = {
-        anim = { dict = 'anim@heists@box_carry@', clip = 'idle', flag = 49 },
-        prop = { model = 'prop_cs_cardbox_01', pos = vec3(0.010,-0.100,-0.159), rot = vec3(20.0,0.0,0.0), bone = 28422 },
-        disable = { move = false, car = false, combat = false },
-        usetime = 5000,
-        server = { remove = true, give = { item = 'noodles', count = 10 } }
-    }
-},
-
-['nori_box'] = {
-    label = 'Nori-boks',
-    weight = 5000,
-    description = "En kasse med nori.",
-    stack = false,
-    close = true,
-    client = {
-        anim = { dict = 'anim@heists@box_carry@', clip = 'idle', flag = 49 },
-        prop = { model = 'prop_cs_cardbox_01', pos = vec3(0.010,-0.100,-0.159), rot = vec3(20.0,0.0,0.0), bone = 28422 },
-        disable = { move = false, car = false, combat = false },
-        usetime = 5000,
-        server = { remove = true, give = { item = 'nori', count = 10 } }
-    }
-},
-
-['orange_cat_box'] = {
-    label = 'Oransje katt-boks',
-    weight = 5000,
-    description = "En kasse med oransje katt.",
-    stack = false,
-    close = true,
-    client = {
-        anim = { dict = 'anim@heists@box_carry@', clip = 'idle', flag = 49 },
-        prop = { model = 'prop_cs_cardbox_01', pos = vec3(0.010,-0.100,-0.159), rot = vec3(20.0,0.0,0.0), bone = 28422 },
-        disable = { move = false, car = false, combat = false },
-        usetime = 5000,
-        server = { remove = true, give = { item = 'orange_cat', count = 10 } }
-    }
-},
-
-['rice_box'] = {
-    label = 'Ris-boks',
-    weight = 5000,
-    description = "En kasse med ris.",
-    stack = false,
-    close = true,
-    client = {
-        anim = { dict = 'anim@heists@box_carry@', clip = 'idle', flag = 49 },
-        prop = { model = 'prop_cs_cardbox_01', pos = vec3(0.010,-0.100,-0.159), rot = vec3(20.0,0.0,0.0), bone = 28422 },
-        disable = { move = false, car = false, combat = false },
-        usetime = 5000,
-        server = { remove = true, give = { item = 'rice', count = 10 } }
-    }
-},
-
-['sake_box'] = {
-    label = 'Sake-boks',
-    weight = 5000,
-    description = "En kasse med sake.",
-    stack = false,
-    close = true,
-    client = {
-        anim = { dict = 'anim@heists@box_carry@', clip = 'idle', flag = 49 },
-        prop = { model = 'prop_cs_cardbox_01', pos = vec3(0.010,-0.100,-0.159), rot = vec3(20.0,0.0,0.0), bone = 28422 },
-        disable = { move = false, car = false, combat = false },
-        usetime = 5000,
-        server = { remove = true, give = { item = 'sake', count = 10 } }
-    }
-},
-
-['strawberry_cat_box'] = {
-    label = 'Jordbær-katt-boks',
-    weight = 5000,
-    description = "En kasse med jordbær-katt.",
-    stack = false,
-    close = true,
-    client = {
-        anim = { dict = 'anim@heists@box_carry@', clip = 'idle', flag = 49 },
-        prop = { model = 'prop_cs_cardbox_01', pos = vec3(0.010,-0.100,-0.159), rot = vec3(20.0,0.0,0.0), bone = 28422 },
-        disable = { move = false, car = false, combat = false },
-        usetime = 5000,
-        server = { remove = true, give = { item = 'strawberry_cat', count = 10 } }
-    }
-},
-
-['sugar_box'] = {
-    label = 'Sukker-boks',
-    weight = 5000,
-    description = "En kasse med sukker.",
-    stack = false,
-    close = true,
-    client = {
-        anim = { dict = 'anim@heists@box_carry@', clip = 'idle', flag = 49 },
-        prop = { model = 'prop_cs_cardbox_01', pos = vec3(0.010,-0.100,-0.159), rot = vec3(20.0,0.0,0.0), bone = 28422 },
-        disable = { move = false, car = false, combat = false },
-        usetime = 5000,
-        server = { remove = true, give = { item = 'sugar', count = 10 } }
-    }
-},
-
-['tofu_box'] = {
-    label = 'Tofu-boks',
-    weight = 5000,
-    description = "En kasse med tofu.",
-    stack = false,
-    close = true,
-    client = {
-        anim = { dict = 'anim@heists@box_carry@', clip = 'idle', flag = 49 },
-        prop = { model = 'prop_cs_cardbox_01', pos = vec3(0.010,-0.100,-0.159), rot = vec3(20.0,0.0,0.0), bone = 28422 },
-        disable = { move = false, car = false, combat = false },
-        usetime = 5000,
-        server = { remove = true, give = { item = 'tofu', count = 10 } }
-    }
-},
-        ['mintleaf_box'] = {
-        label = 'Mint-boks',
-        weight = 5000,
-        description = "En kasse med mint blader.",
-        stack = false,
-        close = true,
-        client = {
-            anim = { dict = 'anim@heists@box_carry@', clip = 'idle', flag = 49 },
-            prop = { model = 'prop_cs_cardbox_01', pos = vec3(0.010,-0.100,-0.159), rot = vec3(20,0,0), bone = 28422 },
-            disable = { move = false, car = false, combat = false },
-            usetime = 5000,
-            server = { remove = true, give = { item = 'mintleaf', count = 10 } }
-        }
-    },
-
-['motor_box'] = {
-    label = 'Motorboks',
-    weight = 50000,
-    description = "Inneholder motorer og girkasser.",
-    stack = false,
-    close = true,
-    client = {
-        anim = { dict = 'anim@heists@box_carry@', clip = 'idle', flag = 49 },
-        prop = { model = 'prop_cs_cardbox_01', pos = vec3(0.010,-0.100,-0.159), rot = vec3(20.0,0.0,0.0), bone = 28422 },
-        disable = { move = false, car = false, combat = false },
-        usetime = 5000,
-        server = {
-            remove = true,
-            give = {
-                { item = 'i4_engine', count = 10 },
-                { item = 'v6_engine', count = 10 },
-                { item = 'v8_engine', count = 10 },
-                { item = 'v12_engine', count = 10 },
-                { item = 'manual_gearbox', count = 10 },
-            }
-        }
-    }
-},
-
-['motor_box'] = {
-    label = 'Motorboks',
-    weight = 50000,
-    description = "Inneholder motorer og girkasser.",
-    stack = false,
-    close = true,
-    client = {
-        anim = { dict = 'anim@heists@box_carry@', clip = 'idle', flag = 49 },
-        prop = { model = 'prop_cs_cardbox_01', pos = vec3(0.010,-0.100,-0.159), rot = vec3(20.0,0.0,0.0), bone = 28422 },
-        disable = { move = false, car = false, combat = false },
-        usetime = 5000,
-        server = {
-            remove = true,
-            give = {
-                { item = 'i4_engine', count = 10 },
-                { item = 'v6_engine', count = 10 },
-                { item = 'v8_engine', count = 10 },
-                { item = 'v12_engine', count = 10 },
-                { item = 'manual_gearbox', count = 10 },
-            }
-        }
-    }
-},
-
-['drivetrain_box'] = {
-    label = 'Drivlinje-boks',
-    weight = 50000,
-    description = "Inneholder AWD, RWD, FWD og hjul.",
-    stack = false,
-    close = true,
-    client = {
-        anim = { dict = 'anim@heists@box_carry@', clip = 'idle', flag = 49 },
-        prop = { model = 'prop_cs_cardbox_01', pos = vec3(0.010,-0.100,-0.159), rot = vec3(20.0,0.0,0.0), bone = 28422 },
-        disable = { move = false, car = false, combat = false },
-        usetime = 5000,
-        server = {
-            remove = true,
-            give = {
-                { item = 'awd_drivetrain', count = 10 },
-                { item = 'rwd_drivetrain', count = 10 },
-                { item = 'fwd_drivetrain', count = 10 },
-
-                { item = 'slick_tyres', count = 10 },
-                { item = 'semi_slick_tyres', count = 10 },
-                { item = 'offroad_tyres', count = 10 },
-                { item = 'bulletproof_tyres', count = 10 },
-
-                { item = 'vehicle_wheels', count = 10 },
-            }
-        }
-    }
-},
-
-['ev_box'] = {
-    label = 'Elbil-boks',
-    weight = 50000,
-    description = "Inneholder EV-motor, batteri og coolant.",
-    stack = false,
-    close = true,
-    client = {
-        anim = { dict = 'anim@heists@box_carry@', clip = 'idle', flag = 49 },
-        prop = { model = 'prop_cs_cardbox_01', pos = vec3(0.010,-0.100,-0.159), rot = vec3(20.0,0.0,0.0), bone = 28422 },
-        disable = { move = false, car = false, combat = false },
-        usetime = 5000,
-        server = {
-            remove = true,
-            give = {
-                { item = 'ev_motor', count = 10 },
-                { item = 'ev_battery', count = 10 },
-                { item = 'ev_coolant', count = 10 },
-            }
-        }
-    }
-},
-
-['tuning_box'] = {
-    label = 'Tuning-boks',
-    weight = 50000,
-    description = "Inneholder turbo, nitro og tuningdeler.",
-    stack = false,
-    close = true,
-    client = {
-        anim = { dict = 'anim@heists@box_carry@', clip = 'idle', flag = 49 },
-        prop = { model = 'prop_cs_cardbox_01', pos = vec3(0.010,-0.100,-0.159), rot = vec3(20.0,0.0,0.0), bone = 28422 },
-        disable = { move = false, car = false, combat = false },
-        usetime = 5000,
-        server = {
-            remove = true,
-            give = {
-                { item = 'turbocharger', count = 10 },
-                { item = 'drift_tuning_kit', count = 10 },
-                { item = 'performance_part', count = 10 },
-
-                { item = 'nitrous_bottle', count = 10 },
-                { item = 'empty_nitrous_bottle', count = 10 },
-                { item = 'nitrous_install_kit', count = 10 },
-            }
-        }
-    }
-},
-
-['service_box'] = {
-    label = 'Serviceboks',
-    weight = 50000,
-    description = "Inneholder service- og reparasjonsdeler.",
-    stack = false,
-    close = true,
-    client = {
-        anim = { dict = 'anim@heists@box_carry@', clip = 'idle', flag = 49 },
-        prop = { model = 'prop_cs_cardbox_01', pos = vec3(0.010,-0.100,-0.159), rot = vec3(20.0,0.0,0.0), bone = 28422 },
-        disable = { move = false, car = false, combat = false },
-        usetime = 5000,
-        server = {
-            remove = true,
-            give = {
-                { item = 'engine_oil', count = 10 },
-                { item = 'air_filter', count = 10 },
-                { item = 'spark_plug', count = 10 },
-                { item = 'brakepad_replacement', count = 10 },
-                { item = 'suspension_parts', count = 10 },
-                { item = 'clutch_replacement', count = 10 },
-                { item = 'tyre_replacement', count = 10 },
-                { item = 'ceramic_brakes', count = 10 },
-
-                { item = 'cleaning_kit', count = 10 },
-                { item = 'repair_kit', count = 10 },
-                { item = 'duct_tape', count = 10 },
-            }
-        }
-    }
-},
-
-['cosmetic_box'] = {
-    label = 'Kosmetikk-boks',
-    weight = 50000,
-    description = "Inneholder styling, lakkering og kosmetiske oppgraderinger.",
-    stack = false,
-    close = true,
-    client = {
-        anim = { dict = 'anim@heists@box_carry@', clip = 'idle', flag = 49 },
-        prop = { model = 'prop_cs_cardbox_01', pos = vec3(0.010,-0.100,-0.159), rot = vec3(20.0,0.0,0.0), bone = 28422 },
-        disable = { move = false, car = false, combat = false },
-        usetime = 5000,
-        server = {
-            remove = true,
-            give = {
-                { item = 'cosmetic_part', count = 10 },
-                { item = 'respray_kit', count = 10 },
-                { item = 'stancing_kit', count = 10 },
-                { item = 'lighting_controller', count = 10 },
-                { item = 'extras_kit', count = 10 },
-                { item = 'tyre_smoke_kit', count = 10 },
-            }
-        }
-    }
-},
-
-['kontroll_box'] = {
-    label = 'Kontroll-boks',
-    weight = 50000,
-    description = "Inneholder kontroller til mekanikere.",
-    stack = false,
-    close = true,
-    client = {
-        anim = { dict = 'anim@heists@box_carry@', clip = 'idle', flag = 49 },
-        prop = { model = 'prop_cs_cardbox_01', pos = vec3(0.010,-0.100,-0.159), rot = vec3(20.0,0.0,0.0), bone = 28422 },
-        disable = { move = false, car = false, combat = false },
-        usetime = 5000,
-        server = {
-            remove = true,
-            give = {
-                { item = 'mechanic_tablet', count = 10 },
-            }
-        }
-    }
-},
-
-['pizza_box_box'] = {
-    label = 'Pizza-boks',
-    weight = 50000,
-    description = "Inneholder pizza bokser.",
-    stack = false,
-    close = true,
-    client = {
-        anim = { dict = 'anim@heists@box_carry@', clip = 'idle', flag = 49 },
-        prop = { model = 'prop_cs_cardbox_01', pos = vec3(0.010,-0.100,-0.159), rot = vec3(20.0,0.0,0.0), bone = 28422 },
-        disable = { move = false, car = false, combat = false },
-        usetime = 5000,
-        server = {
-            remove = true,
-            give = {
-                { item = 'pizza_box_box', count = 10 },
-            }
-        }
-    }
-},
-
-['box_racing'] = {
-    label = 'Racing boks',
-    weight = 50000,
-    description = "Inneholder flere usb-er for racing.",
-    stack = false,
-    close = true,
-    client = {
-        anim = { dict = 'anim@heists@box_carry@', clip = 'idle', flag = 49 },
-        prop = { model = 'prop_cs_cardbox_01', pos = vec3(0.010,-0.100,-0.159), rot = vec3(20.0,0.0,0.0), bone = 28422 },
-        disable = { move = false, car = false, combat = false },
-        usetime = 5000,
-        server = {
-            remove = true,
-            give = {
-                { item = 'box_racing', count = 10 },
-            }
-        }
-    }
-},
 
 -- JIM-MINING --
-iron = { label = 'Jern', weight = 100, stack = true, description = "Et nyttig stykke metall du sikkert kan bruke til noe",
-    client = { image = 'iron.png', }
-},
-aluminum = { label = 'Aluminium', weight = 100, stack = true, description = "Et fint stykke metall du sikkert kan bruke til noe",
-    client = { image = 'aluminum.png', }
-},
-rubber = { label = 'Gummi', weight = 100, stack = true, description = "Gummi, du kan sikkert lage din egen badeand :D",
-    client = { image = 'rubber.png', }
-},
-glass = { label = 'Glass', weight = 100, stack = true, description = "Det er veldig skjørt, pass på",
-    client = { image = 'glass.png', }
-},
-copper = { label = 'Kobber', weight = 100, stack = true, description = "Et fint stykke metall du sikkert kan bruke til noe",
-    client = { image = 'copper.png', }
-},
-steel = { label = 'Stål', weight = 100, stack = true, description = "Et fint stykke metall du sikkert kan bruke til noe",
-    client = { image = 'steel.png', }
-},
-plastic = { label = 'Plast', weight = 100, stack = true, description = "RESIRKULER! - Greta Thunberg 2019",
-    client = { image = 'plastic.png', }
-},
-metalscrap = { label = 'Metallskrap', weight = 100, stack = true, description = "Du kan sikkert lage noe fint av dette",
-    client = { image = 'metalscrap.png', }
-},
 
 bottle = { name = "bottle", label = "Tom flaske", weight = 10, stack = true,  description = "En glassflaske",
     client = { image = "bottle.png", }
@@ -4644,15 +3099,9 @@ uncut_sapphire = { label = "Uslipt safir", weight = 100, stack = true, close = f
     client = { image = "uncut_sapphire.png", }
 },
 
-emerald = { label = "Smaragd", weight = 150, stack = true, close = false, description = "En skinnende smaragd!",
-    client = { image = "emerald.png", }
-},
-ruby = { label = "Rubin", weight = 150, stack = true, close = false, description = "En skinnende rubin!",
-    client = { image = "ruby.png", }
-},
-diamond = { label = "Diamant", weight = 150, stack = true, close = false, description = "En skinnende diamant!",
-    client = { image = "diamond.png", }
-},
+
+
+
 sapphire = { label = "Safir", weight = 150, stack = true, close = false, description = "En skinnende safir!",
     client = { image = "sapphire.png", }
 },
@@ -4660,9 +3109,7 @@ sapphire = { label = "Safir", weight = 150, stack = true, close = false, descrip
 gold_ring = { label = "Gullring", weight = 200, stack = true, close = false, description = "En diamantring høres ut som jackpot for meg!",
     client = { image = "gold_ring.png", }
 },
-diamond_ring = { label = "Diamantring", weight = 200, stack = true, close = true, description = "En diamantring høres ut som jackpot for meg!",
-    client = { image = "diamond_ring.png", }
-},
+
 ruby_ring = { label = "Rubinring", weight = 200, stack = true, close = false, description = "",
     client = { image = "ruby_ring.png", }
 },
@@ -4673,9 +3120,6 @@ emerald_ring = { label = "Smaragdring", weight = 200, stack = true, close = fals
     client = { image = "emerald_ring.png", }
 },
 
-silver_ring = { label = "Sølvring", weight = 200, stack = true, close = false, description = "",
-    client = { image = "silver_ring.png", }
-},
 diamond_ring_silver = { label = "Sølv diamantring", weight = 200, stack = true, close = false, description = "",
     client = { image = "diamond_ring_silver.png", }
 },
@@ -4691,9 +3135,6 @@ emerald_ring_silver = { label = "Sølv smaragdring", weight = 200, stack = true,
 
 goldchain = { label = "Gullkjede", weight = 200, stack = true, close = true, description = "Et gullkjede høres ut som jackpot for meg!",
     client = { image = "goldchain.png", }
-},
-diamond_necklace = { label = "Diamantkjede", weight = 200, stack = true, close = false, description = "",
-    client = { image = "diamond_necklace.png", }
 },
 ruby_necklace = { label = "Rubinkjede", weight = 200, stack = true, close = false, description = "",
     client = { image = "ruby_necklace.png", }
@@ -4982,13 +3423,7 @@ goldpan = { label = "Gullvaskepanne", weight = 10, stack = true, close = false, 
 		stack = true,
 		close = true
 	},
-['panther'] = {
-		label = 'Panther statue',
-		description = "Very expensive panther statue",
-		weight = 1000,
-		stack = true,
-		close = true
-	},
+
 ['pbottle'] = {
 		label = 'Bottle',
 		description = "Very expensive bottle, covered with small diamonds",
@@ -5359,6 +3794,796 @@ goldpan = { label = "Gullvaskepanne", weight = 10, stack = true, close = false, 
     close = true,
     description = 'Tyrkisk baklava med valnøtter og honning.',
 },
+
+-- =========================================================
+-- Vendingsmaskin – Eksklusive drikker og snacks
+-- =========================================================
+
+["coffee"] = {
+	label = "Kaffe",
+	weight = 1,
+	stack = true,
+	client = {
+		status = { thirst = 200000 },
+		anim = { dict = "mp_player_intdrink", clip = "loop_bottle" },
+		prop = {
+			model = 'v_res_mcofcup',
+			bone = 18905,
+			pos = vec3(0.14, 0.0, 0.07),
+			rot = vec3(-119.7, -54.56, 7.22)
+		},
+		usetime = 6500,
+	}
+},
+["chips_cheese"] = {
+	label = "Chips Big Cheese",
+	weight = 1,
+	stack = true,
+	client = {
+		status = { hunger = 200000 },
+		anim = { dict = "amb@world_human_drinking@coffee@male@idle_a", clip = "idle_a" },
+		prop = {
+			model = 'mxc_vend_prop_item_chips1',
+			bone = 57005,
+			pos = vec3(0.16, 0.01, -0.04),
+			rot = vec3(-64.96, 36.0, -3.0)
+		},
+		usetime = 6500,
+	}
+},
+["chips_paprika"] = {
+	label = "Chips Paprika",
+	weight = 1,
+	stack = true,
+	client = {
+		status = { hunger = 200000 },
+		anim = { dict = "amb@world_human_drinking@coffee@male@idle_a", clip = "idle_a" },
+		prop = {
+			model = 'mxc_vend_prop_item_chips2',
+			bone = 57005,
+			pos = vec3(0.16, 0.01, -0.04),
+			rot = vec3(-64.96, 36.0, -3.0)
+		},
+		usetime = 6500,
+	}
+},
+["chips_ribs"] = {
+	label = "Chips Sticky Ribs",
+	weight = 1,
+	stack = true,
+	client = {
+		status = { hunger = 200000 },
+		anim = { dict = "amb@world_human_drinking@coffee@male@idle_a", clip = "idle_a" },
+		prop = {
+			model = 'mxc_vend_prop_item_chips3',
+			bone = 57005,
+			pos = vec3(0.16, 0.01, -0.04),
+			rot = vec3(-64.96, 36.0, -3.0)
+		},
+		usetime = 6500,
+	}
+},
+["chips_salt"] = {
+	label = "Chips: Salt & Saus",
+	weight = 1,
+	stack = true,
+	client = {
+		status = { hunger = 200000 },
+		anim = { dict = "amb@world_human_drinking@coffee@male@idle_a", clip = "idle_a" },
+		prop = {
+			model = 'mxc_vend_prop_item_chips4',
+			bone = 57005,
+			pos = vec3(0.16, 0.01, -0.04),
+			rot = vec3(-64.96, 36.0, -3.0)
+		},
+		usetime = 6500,
+	}
+},
+["chips_supersalt"] = {
+	label = "Chips: Super Salt",
+	weight = 1,
+	stack = true,
+	client = {
+		status = { hunger = 200000 },
+		anim = { dict = "amb@world_human_drinking@coffee@male@idle_a", clip = "idle_a" },
+		prop = {
+			model = 'mxc_vend_prop_item_chips5',
+			bone = 57005,
+			pos = vec3(0.16, 0.01, -0.04),
+			rot = vec3(-64.96, 36.0, -3.0)
+		},
+		usetime = 6500,
+	}
+},
+["chips_habanero"] = {
+	label = "Chips: Habanero",
+	weight = 1,
+	stack = true,
+	client = {
+		status = { hunger = 200000 },
+		anim = { dict = "amb@world_human_drinking@coffee@male@idle_a", clip = "idle_a" },
+		prop = {
+			model = 'mxc_vend_prop_item_chips6',
+			bone = 57005,
+			pos = vec3(0.16, 0.01, -0.04),
+			rot = vec3(-64.96, 36.0, -3.0)
+		},
+		usetime = 6500,
+	}
+},
+["chocolate_meteorite"] = {
+	label = "Sjokolade: Meteoritt",
+	weight = 1,
+	stack = true,
+	client = {
+		status = { hunger = 200000 },
+		anim = { dict = "mp_player_inteat@burger", clip = "mp_player_int_eat_burger_fp" },
+		prop = { 
+			model = `mxc_vend_prop_item_chocolate1`, 
+			bone = 18905,
+			pos = vec3(0.12, 0.04, 0.01), 
+			rot = vec3(51.55, -47.5, -4.65)
+		},
+		usetime = 2500,
+	}
+},
+["chocolate_captain"] = {
+	label = "Sjokolade: Captain's Log",
+	weight = 1,
+	stack = true,
+	client = {
+		status = { hunger = 200000 },
+		anim = { dict = "mp_player_inteat@burger", clip = "mp_player_int_eat_burger_fp" },
+		prop = { 
+			model = `mxc_vend_prop_item_chocolate2`, 
+			bone = 18905,
+			pos = vec3(0.12, 0.04, 0.01), 
+			rot = vec3(51.55, -47.5, -4.65)
+		},
+		usetime = 2500,
+	}
+},
+["condom"] = {
+	label = "Kondom: Soth Lags",
+	weight = 1,
+	stack = true,
+},
+["candy_zebra"] = {
+	label = "Godteri: Zebrabar",
+	weight = 1,
+	stack = true,
+	client = {
+		status = { hunger = 200000 },
+		anim = { dict = "mp_player_inteat@burger", clip = "mp_player_int_eat_burger_fp" },
+		prop = { 
+			model = `mxc_vend_prop_item_candybar1`, 
+			bone = 18905,
+			pos = vec3(0.12, 0.04, 0.01), 
+			rot = vec3(51.55, -47.5, -4.65)
+		},
+		usetime = 2500,
+	}
+},
+["candy_psqs"] = {
+	label = "Godteri: P's & Q's",
+	weight = 1,
+	stack = true,
+	client = {
+		status = { hunger = 200000 },
+		anim = { dict = "mp_player_inteat@pnq", clip = "loop" },
+		prop = { 
+			model = `mxc_vend_prop_item_candybar2`, 
+			bone = 18905,
+			pos = vec3(0.14, -0.02, 0.06), 
+			rot = vec3(65.76, -57.6, 2.8)
+		},
+		usetime = 2500,
+	}
+},
+["medicine_laxmax"] = {
+	label = "Medisin: Lax to the Max",
+	weight = 1,
+	stack = true,
+	client = {
+		anim =  { dict = "amb@world_human_drinking@coffee@male@idle_a", clip = "idle_a" },
+		prop = {
+			model = 'mxc_vend_prop_item_medical1',
+			bone = 57005,
+			pos = vec3(0.16, 0.01, -0.07),
+			rot = vec3(-64.96, 36.0, -3.0)
+		},
+		usetime = 1500,
+	}
+},
+["medicine_alcopatch"] = {
+	label = "Medisin: AlcoPatch",
+	weight = 1,
+	stack = true,
+	client = {
+		anim =  { dict = "amb@world_human_drinking@coffee@male@idle_a", clip = "idle_a" },
+		prop = {
+			model = 'mxc_vend_prop_item_medical2',
+			bone = 57005,
+			pos = vec3(0.16, 0.01, -0.07),
+			rot = vec3(-64.96, 36.0, -3.0)
+		},
+		usetime = 1500,
+	}
+},
+["medicine_mollis"] = {
+	label = "Medisin: Mollis",
+	weight = 1,
+	stack = true,
+	client = {
+		anim =  { dict = "amb@world_human_drinking@coffee@male@idle_a", clip = "idle_a" },
+		prop = {
+			model = 'mxc_vend_prop_item_medical3',
+			bone = 57005,
+			pos = vec3(0.16, 0.01, -0.07),
+			rot = vec3(-64.96, 36.0, -3.0)
+		},
+		usetime = 1500,
+	}
+},
+["medicine_betta"] = {
+	label = "Medisin: Betta",
+	weight = 1,
+	stack = true,
+	client = {
+		anim =  { dict = "amb@world_human_drinking@coffee@male@idle_a", clip = "idle_a" },
+		prop = {
+			model = 'mxc_vend_prop_item_medical4',
+			bone = 57005,
+			pos = vec3(0.16, 0.01, -0.07),
+			rot = vec3(-64.96, 36.0, -3.0)
+		},
+		usetime = 1500,
+	}
+},
+["gum_peppermint"] = {
+	label = "Tyggegummi: Peppermynte",
+	weight = 1,
+	stack = true,
+	client = {
+		anim = { dict = "mp_player_inteat@pnq", clip = "loop" },
+		prop = { 
+			model = `mxc_vend_prop_item_gum1`, 
+			bone = 18905,
+			pos = vec3(0.14, -0.02, 0.06), 
+			rot = vec3(65.76, -57.6, 2.8)
+		},
+		usetime = 2500,
+	}
+},
+["gum_cinnamon"] = {
+	label = "Tyggegummi: Kanel",
+	weight = 1,
+	stack = true,
+	client = {
+		anim = { dict = "mp_player_inteat@pnq", clip = "loop" },
+		prop = { 
+			model = `mxc_vend_prop_item_gum2`, 
+			bone = 18905,
+			pos = vec3(0.14, -0.02, 0.06), 
+			rot = vec3(65.76, -57.6, 2.8)
+		},
+		usetime = 2500,
+	}
+},
+["gum_spearmint"] = {
+	label = "Tyggegummi: Grønnmynte",
+	weight = 1,
+	stack = true,
+	client = {
+		anim = { dict = "mp_player_inteat@pnq", clip = "loop" },
+		prop = { 
+			model = `mxc_vend_prop_item_gum3`, 
+			bone = 18905,
+			pos = vec3(0.14, -0.02, 0.06), 
+			rot = vec3(65.76, -57.6, 2.8)
+		},
+		usetime = 2500,
+	}
+},
+["bottle_cola"] = {
+	label = "Cola",
+	weight = 1,
+	stack = true,
+	client = {
+		status = { thirst = 300000 },
+		anim = { dict = "mp_player_intdrink", clip = "loop_bottle" },
+		prop = { 
+			model = `mxc_vend_prop_item_bottle1`, 
+			bone = 18905,
+			pos = vec3(0.12, -0.03, 0.03),
+			rot = vec3(-98.4, 0.0, -15.0),
+			bone = 18905
+		},
+		usetime = 2500,
+	}
+},
+["bottle_junk"] = {
+	label = "Junk",
+	weight = 1,
+	stack = true,
+	client = {
+		status = { thirst = 300000 },
+		anim = { dict = "mp_player_intdrink", clip = "loop_bottle" },
+		prop = { 
+			model = `mxc_vend_prop_item_bottle2`, 
+			bone = 18905,
+			pos = vec3(0.12, -0.03, 0.03),
+			rot = vec3(-98.4, 0.0, -15.0)
+		},
+		usetime = 2500,
+	}
+},
+["bottle_orang"] = {
+	label = "Orang Tang",
+	weight = 1,
+	stack = true,
+	client = {
+		status = { thirst = 300000 },
+		anim = { dict = "mp_player_intdrink", clip = "loop_bottle" },
+		prop = { 
+			model = `mxc_vend_prop_item_bottle3`, 
+			bone = 18905,
+			pos = vec3(0.12, -0.03, 0.03),
+			rot = vec3(-98.4, 0.0, -15.0)
+		},
+		usetime = 2500,
+	}
+},
+["bottle_tonic"] = {
+	label = "Tonic",
+	weight = 1,
+	stack = true,
+	client = {
+		status = { thirst = 300000 },
+		anim = { dict = "mp_player_intdrink", clip = "loop_bottle" },
+		prop = { 
+			model = `mxc_vend_prop_item_bottle4`, 
+			bone = 18905,
+			pos = vec3(0.12, -0.03, 0.03),
+			rot = vec3(-98.4, 0.0, -15.0)
+		},
+		usetime = 2500,
+	}
+},
+["bottle_water"] = {
+	label = "Vann",
+	weight = 1,
+	stack = true,
+	client = {
+		status = { thirst = 300000 },
+		anim = { dict = "mp_player_intdrink", clip = "loop_bottle" },
+		prop = { 
+			model = `mxc_vend_prop_item_bottle5`, 
+			bone = 18905,
+			pos = vec3(0.12, -0.03, 0.03),
+			rot = vec3(-98.4, 0.0, -15.0)
+		},
+		usetime = 2500,
+	}
+},
+["bottle_sprunk"] = {
+	label = "Sprunk",
+	weight = 1,
+	stack = true,
+	client = {
+		status = { thirst = 300000 },
+		anim = { dict = "mp_player_intdrink", clip = "loop_bottle" },
+		prop = { 
+			model = `mxc_vend_prop_item_bottle6`, 
+			bone = 18905,
+			pos = vec3(0.12, -0.03, 0.03),
+			rot = vec3(-98.4, 0.0, -15.0)
+		},
+		usetime = 2500,
+	}
+},
+["can_cola"] = {
+	label = "Cola Boks",
+	weight = 1,
+	stack = true,
+	client = {
+		status = { thirst = 300000 },
+		anim = { dict = 'amb@world_human_drinking@coffee@male@idle_a', clip = 'idle_a' },
+		prop = { 
+			model = `mxc_vend_prop_item_cansoda1`, 
+			bone = 57005,
+			pos = vec3(0.14, 0.01, -0.04),
+			rot = vec3(-64.96, 36.0, -3.0)
+		},
+		usetime = 2500,
+	}
+},
+["can_orang"] = {
+	label = "Orang Tang Boks",
+	weight = 1,
+	stack = true,
+	client = {
+		status = { thirst = 300000 },
+		anim = { dict = 'amb@world_human_drinking@coffee@male@idle_a', clip = 'idle_a' },
+		prop = { 
+			model = `mxc_vend_prop_item_cansoda2`, 
+			bone = 57005,
+			pos = vec3(0.14, 0.01, -0.04),
+			rot = vec3(-64.96, 36.0, -3.0)
+		},
+		usetime = 2500,
+	}
+},
+["can_junk"] = {
+	label = "Junk Boks",
+	weight = 1,
+	stack = true,
+	client = {
+		status = { thirst = 300000 },
+		anim = { dict = 'amb@world_human_drinking@coffee@male@idle_a', clip = 'idle_a' },
+		prop = { 
+			model = `mxc_vend_prop_item_cansoda3`, 
+			bone = 57005,
+			pos = vec3(0.14, 0.01, -0.04),
+			rot = vec3(-64.96, 36.0, -3.0)
+		},
+		usetime = 2500,
+	}
+},
+["can_sprunk"] = {
+	label = "Sprunk Boks",
+	weight = 1,
+	stack = true,
+	client = {
+		status = { thirst = 300000 },
+		anim = { dict = 'amb@world_human_drinking@coffee@male@idle_a', clip = 'idle_a' },
+		prop = { 
+			model = `mxc_vend_prop_item_cansoda4`, 
+			bone = 57005,
+			pos = vec3(0.14, 0.01, -0.04),
+			rot = vec3(-64.96, 36.0, -3.0)
+		},
+		usetime = 2500,
+	}
+},
+["can_logger"] = {
+	label = "Logger Boks",
+	weight = 1,
+	stack = true,
+	client = {
+		status = { thirst = 300000 },
+		anim = { dict = 'amb@world_human_drinking@coffee@male@idle_a', clip = 'idle_a' },
+		prop = { 
+			model = `mxc_vend_prop_item_canbeer1`, 
+			bone = 57005,
+			pos = vec3(0.14, 0.01, -0.04),
+			rot = vec3(-64.96, 36.0, -3.0)
+		},
+		usetime = 2500,
+	}
+},
+["can_blarneys"] = {
+	label = "Blarneys Boks",
+	weight = 1,
+	stack = true,
+	client = {
+		status = { thirst = 300000 },
+		anim = { dict = 'amb@world_human_drinking@coffee@male@idle_a', clip = 'idle_a' },
+		prop = { 
+			model = `mxc_vend_prop_item_canbeer2`, 
+			bone = 57005,
+			pos = vec3(0.14, 0.01, -0.04),
+			rot = vec3(-64.96, 36.0, -3.0)
+		},
+		usetime = 2500,
+	}
+},
+["can_hoplivion"] = {
+	label = "Hoplivion Boks",
+	weight = 1,
+	stack = true,
+	client = {
+		status = { thirst = 300000 },
+		anim = { dict = 'amb@world_human_drinking@coffee@male@idle_a', clip = 'idle_a' },
+		prop = { 
+			model = `mxc_vend_prop_item_canbeer3`, 
+			bone = 57005,
+			pos = vec3(0.14, 0.01, -0.04),
+			rot = vec3(-64.96, 36.0, -3.0)
+		},
+		usetime = 2500,
+	}
+},
+["can_cerbeza"] = {
+	label = "Cerbeza Boks",
+	weight = 1,
+	stack = true,
+	client = {
+		status = { thirst = 300000 },
+		anim = { dict = 'amb@world_human_drinking@coffee@male@idle_a', clip = 'idle_a' },
+		prop = { 
+			model = `mxc_vend_prop_item_canbeer4`, 
+			bone = 57005,
+			pos = vec3(0.14, 0.01, -0.04),
+			rot = vec3(-64.96, 36.0, -3.0)
+		},
+		usetime = 2500,
+	}
+},
+["svapo_vaporglow1a"] = {
+	label = "Vaporglow 2",
+	weight = 1,
+	stack = true
+},
+["svapo_vaporglow1b"] = {
+	label = "Vaporglow 1",
+	weight = 1,
+	stack = true
+},
+["svapo_vaporglow1c"] = {
+	label = "Vaporglow 1",
+	weight = 1,
+	stack = true
+},
+["svapo_vaporglow1d"] = {
+	label = "Vaporglow 1",
+	weight = 1,
+	stack = true
+},
+["svapo_vaporglow1e"] = {
+	label = "Vaporglow 1",
+	weight = 1,
+	stack = true
+},
+["svapo_vaporglow1f"] = {
+	label = "Vaporglow 1",
+	weight = 1,
+	stack = true
+},
+["svapo_evape1a"] = {
+	label = "E-Vape 1",
+	weight = 1,
+	stack = true
+},
+["svapo_evape1b"] = {
+	label = "E-Vape 1",
+	weight = 1,
+	stack = true
+},
+["svapo_evape1c"] = {
+	label = "E-Vape 1",
+	weight = 1,
+	stack = true
+},
+["svapo_evape1d"] = {
+	label = "E-Vape 1",
+	weight = 1,
+	stack = true
+},
+["svapo_evape1e"] = {
+	label = "E-Vape 1",
+	weight = 1,
+	stack = true
+},
+["svapo_evape1f"] = {
+	label = "E-Vape 1",
+	weight = 1,
+	stack = true
+},
+["svapo_evape2a"] = {
+	label = "E-Vape 2",
+	weight = 1,
+	stack = true
+},
+["svapo_evape2b"] = {
+	label = "E-Vape 2",
+	weight = 1,
+	stack = true
+},
+["svapo_evape2c"] = {
+	label = "E-Vape 2",
+	weight = 1,
+	stack = true
+},
+["svapo_evape2d"] = {
+	label = "E-Vape 2",
+	weight = 1,
+	stack = true
+},
+["svapo_evape2e"] = {
+	label = "E-Vape 2",
+	weight = 1,
+	stack = true
+},
+["svapo_evape2f"] = {
+	label = "E-Vape 2",
+	weight = 1,
+	stack = true
+},
+["svapo_smoke1a"] = {
+	label = "Smoke 1",
+	weight = 1,
+	stack = true
+},
+["svapo_smoke1b"] = {
+	label = "Smoke 1",
+	weight = 1,
+	stack = true
+},
+["svapo_smoke1c"] = {
+	label = "Smoke 1",
+	weight = 1,
+	stack = true
+},
+["svapo_smoke1d"] = {
+	label = "Smoke 1",
+	weight = 1,
+	stack = true
+},
+["svapo_smoke1e"] = {
+	label = "Smoke 1",
+	weight = 1,
+	stack = true
+},
+["svapo_smoke1f"] = {
+	label = "Smoke 1",
+	weight = 1,
+	stack = true
+},
+["svapo_evape_box"] = {
+	label = "E-Vape Eske",
+	weight = 1,
+	stack = true
+},
+["svapo_evape2_box"] = {
+	label = "E-Vape 2 Eske",
+	weight = 1,
+	stack = true
+},
+["svapo_smoke_box"] = {
+	label = "Smoke Eske",
+	weight = 1,
+	stack = true
+},
+["svapo_sumo_box"] = {
+	label = "Sumo Eske",
+	weight = 1,
+	stack = true
+},
+["svapo_vaporglow_box"] = {
+	label = "Vaporglow Eske",
+	weight = 1,
+	stack = true
+},
+["cigs_redwood"] = {
+	label = "Sigaretter: Redwood",
+	weight = 1,
+	stack = true,
+	client = {
+		--status = {},
+		anim = { dict = 'amb@world_human_aa_smoke@male@idle_a', clip = 'idle_c' },
+		prop = { 
+			model = 'prop_cs_ciggy_01b',
+			bone = 57005,
+			pos = vec3(0.18, 0.02, 0.02), 
+			rot = vec3(0, 103.42, 0)
+		},
+		usetime = 10000,
+	}
+},
+["cigs_redwood2"] = {
+	label = "Sigaretter: Redwood2",
+	weight = 1,
+	stack = true,
+	client = {
+		--status = {},
+		anim = { dict = 'amb@world_human_aa_smoke@male@idle_a', clip = 'idle_c' },
+		prop = { 
+			model = 'prop_cs_ciggy_01b',
+			bone = 57005,
+			pos = vec3(0.18, 0.02, 0.02), 
+			rot = vec3(0, 103.42, 0)
+		},
+		usetime = 10000,
+	}
+},
+["cigs_debonaireb"] = {
+	label = "Sigaretter: Debonaire Blå",
+	weight = 1,
+	stack = true,
+	client = {
+		--status = {},
+		anim = { dict = 'amb@world_human_aa_smoke@male@idle_a', clip = 'idle_c' },
+		prop = { 
+			model = 'prop_cs_ciggy_01b',
+			bone = 57005,
+			pos = vec3(0.18, 0.02, 0.02), 
+			rot = vec3(0, 103.42, 0)
+		},
+		usetime = 10000,
+	}
+},
+["cigs_debonaireg"] = {
+	label = "Sigaretter: Debonaire Grønn",
+	weight = 1,
+	stack = true,
+	client = {
+		--status = {},
+		anim = { dict = 'amb@world_human_aa_smoke@male@idle_a', clip = 'idle_c' },
+		prop = { 
+			model = 'prop_cs_ciggy_01b',
+			bone = 57005,
+			pos = vec3(0.18, 0.02, 0.02), 
+			rot = vec3(0, 103.42, 0)
+		},
+		usetime = 10000,
+	}
+},
+["cigs_cardiaque"] = {
+	label = "Sigaretter: Cardiaque",
+	weight = 1,
+	stack = true,
+	client = {
+		--status = {},
+		anim = { dict = 'amb@world_human_aa_smoke@male@idle_a', clip = 'idle_c' },
+		prop = { 
+			model = 'prop_cs_ciggy_01b',
+			bone = 57005,
+			pos = vec3(0.18, 0.02, 0.02), 
+			rot = vec3(0, 103.42, 0)
+		},
+		usetime = 10000,
+	}
+},
+["cigs_69brand"] = {
+	label = "Sigaretter: 69Brand",
+	weight = 1,
+	stack = true,
+	client = {
+		--status = {},
+		anim = { dict = 'amb@world_human_aa_smoke@male@idle_a', clip = 'idle_c' },
+		prop = { 
+			model = 'prop_cs_ciggy_01b',
+			bone = 57005,
+			pos = vec3(0.18, 0.02, 0.02), 
+			rot = vec3(0, 103.42, 0)
+		},
+		usetime = 10000,
+	}
+},
+["cigs_cok"] = {
+	label = "Sigaretter: CoK",
+	weight = 1,
+	stack = true,
+	client = {
+		--status = {},
+		anim = { dict = 'amb@world_human_aa_smoke@male@idle_a', clip = 'idle_c' },
+		prop = { 
+			model = 'prop_cs_ciggy_01b',
+			bone = 57005,
+			pos = vec3(0.18, 0.02, 0.02), 
+			rot = vec3(0, 103.42, 0)
+		},
+		usetime = 10000,
+	}
+},
+["cigs_estancia"] = {
+	label = "Sigarer: Estancia",
+	weight = 1,
+	stack = true,
+	client = {
+		--status = {},
+		anim = { dict = 'amb@world_human_aa_smoke@male@idle_a', clip = 'idle_c' },
+		prop = { 
+			model = 'prop_cs_ciggy_01b',
+			bone = 57005,
+			pos = vec3(0.18, 0.02, 0.02), 
+			rot = vec3(0, 103.42, 0)
+		},
+		usetime = 10000,
+	}
+},
+
 
 -- =========================================================
 -- Weapon crafting

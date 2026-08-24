@@ -72,9 +72,20 @@ local function normalizeTheory(Player)
     end
 end
 
+-- klasser som automatisk gir "Førerkort" når de tildeles (se lb-tablet/server/custom/frameworks/qbox/licenses.lua)
+local CLASS_LICENSES_GRANT_FORERKORT = {
+    am = true, a1 = true, a2 = true, a = true, b = true,
+    be = true, c1 = true, c = true, d1 = true, d = true,
+}
+
 local function setLicense(Player, key, value)
     local licences = getLicences(Player)
     licences[key] = value
+
+    if value and CLASS_LICENSES_GRANT_FORERKORT[key] then
+        licences.forerkort = true
+    end
+
     Player.Functions.SetMetaData('licences', licences)
 end
 
@@ -255,6 +266,10 @@ lib.callback.register('drivingschool:setTeoriPassed', function(source, class)
     theory[className] = true
     if classConfig.requiresDriveTest == false then
         licences[classConfig.license] = true
+
+        if CLASS_LICENSES_GRANT_FORERKORT[classConfig.license] then
+            licences.forerkort = true
+        end
     end
     Player.Functions.SetMetaData('licences', licences)
     Player.Functions.SetMetaData('dmv_theory', theory)

@@ -24,12 +24,6 @@ function WSB.showContextMenu(data)
     --
     -- (Basically follow the same as ox_lib menu system and transfer the options to your own menu system)]
 
-    -- Remove below this if you are using your own menu system / want to use ox_lib
-    if not data.color then data.color = Config.DefaultColor end
-
-    -- Remove above this if you are using your own menu system / want to use ox_lib
-
-    
     local oxLib = GetResourceState('ox_lib')
     if oxLib ~= 'started' and oxLib ~= 'starting' then
         print(
@@ -45,12 +39,6 @@ end
 function WSB.showMenu(data)
     -- data: the same as data is for wsb.showContextMenu
 
-    -- Remove below this if you are using your own menu system / want to use ox_lib
-    if not data.color then data.color = Config.DefaultColor end
-
-    -- Remove above this if you are using your own menu system / want to use ox_lib
-
-    
     local oxLib = GetResourceState('ox_lib')
     if oxLib ~= 'started' and oxLib ~= 'starting' then
         print(

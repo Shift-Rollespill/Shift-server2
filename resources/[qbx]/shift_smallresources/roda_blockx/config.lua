@@ -1,0 +1,4 @@
+return {
+    displaytext = true,
+    text = '❌'
+}

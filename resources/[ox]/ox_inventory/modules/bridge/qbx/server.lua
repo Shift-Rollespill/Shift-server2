@@ -1,5 +1,5 @@
 assert(lib.checkDependency('qbx_core', '1.18.1'), 'qbx_core v1.18.1 or higher is required')
-assert(lib.checkDependency('shift_vehicles', '1.2.0'), 'shift_vehicles v1.2.0 or higher is required')
+assert(lib.checkDependency('shift_vehicles', '1.2.0'), 'qbx_vehicles v1.2.0 or higher is required')
 local Inventory = require 'modules.inventory.server'
 local QBX = exports.qbx_core
 
@@ -68,6 +68,22 @@ function server.syncInventory(inv)
             player.Functions.SetMoney(account, amount, ('Sync %s with inventory'):format(account))
         end
     end
+end
+
+-- Native QBX bank balance (distinct from the 'money'/cash item sync above), used for
+-- shop purchases paid via bank rather than the item-based currency system.
+---@param inv inventory
+function server.getBankBalance(inv)
+    local player = QBX:GetPlayer(inv.id)
+    return player and player.Functions.GetMoney('bank') or 0
+end
+
+---@param inv inventory
+---@param amount number
+---@param reason string
+function server.removeBankMoney(inv, amount, reason)
+    local player = QBX:GetPlayer(inv.id)
+    return player and player.Functions.RemoveMoney('bank', amount, reason) or false
 end
 
 ---@diagnostic disable-next-line: duplicate-set-field

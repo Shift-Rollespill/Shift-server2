@@ -12,21 +12,21 @@ return {
 			description = ''
 		},
 
-		['WEAPON_ADVANCEDRIFLE'] = {
-			label = 'Avansert Rifle',
-			weight = 3180,
-			durability = 0.03,
-			ammoname = 'ammo-rifle',
-			caliber = '9x19mm Parabellum',
-		},
+		-- ['WEAPON_ADVANCEDRIFLE'] = {
+		-- 	label = 'Avansert Rifle',
+		-- 	weight = 3180,
+		-- 	durability = 0.03,
+		-- 	ammoname = 'ammo-rifle',
+		-- 	caliber = '9x19mm Parabellum',
+		-- },
 		
-		['WEAPON_APPISTOL'] = {
-			label = 'AP Pistol',
-			weight = 1220,
-			durability = 0.1,
-			ammoname = 'ammo-9',
-			caliber = '9x19mm Parabellum',
-		},
+		-- ['WEAPON_APPISTOL'] = {
+		-- 	label = 'AP Pistol',
+		-- 	weight = 1220,
+		-- 	durability = 0.1,
+		-- 	ammoname = 'ammo-9',
+		-- 	caliber = '9x19mm Parabellum',
+		-- },
 		
 		['WEAPON_ASSAULTRIFLE'] = {
 			label = 'Angrepsrifle',
@@ -36,35 +36,35 @@ return {
 			caliber = '7.62x39mm',
 		},
 		
-		['WEAPON_ASSAULTRIFLE_MK2'] = {
-			label = 'Angrepsrifle MK2',
-			weight = 3300,
-			durability = 0.03,
-			ammoname = 'ammo-rifle2',
-			caliber = '5.56x45mm NATO',
-		},
+		-- ['WEAPON_ASSAULTRIFLE_MK2'] = {
+		-- 	label = 'Angrepsrifle MK2',
+		-- 	weight = 3300,
+		-- 	durability = 0.03,
+		-- 	ammoname = 'ammo-rifle2',
+		-- 	caliber = '5.56x45mm NATO',
+		-- },
 		
-		['WEAPON_ASSAULTSHOTGUN'] = {
-			label = 'Angrepshaglegevær',
-			weight = 3100,
-			durability = 0.05,
-			ammoname = 'ammo-shotgun',
-			caliber = '12 Kaliber',
-		},
+		-- ['WEAPON_ASSAULTSHOTGUN'] = {
+		-- 	label = 'Angrepshaglegevær',
+		-- 	weight = 3100,
+		-- 	durability = 0.05,
+		-- 	ammoname = 'ammo-shotgun',
+		-- 	caliber = '12 Kaliber',
+		-- },
 		
-		['WEAPON_ASSAULTSMG'] = {
-			label = 'Angreps-SMG',
-			weight = 2850,
-			durability = 0.05,
-			ammoname = 'ammo-rifle',
-			caliber = '9x19mm Parabellum',
-		},
+		-- ['WEAPON_ASSAULTSMG'] = {
+		-- 	label = 'Angreps-SMG',
+		-- 	weight = 2850,
+		-- 	durability = 0.05,
+		-- 	ammoname = 'ammo-rifle',
+		-- 	caliber = '9x19mm Parabellum',
+		-- },
 		
-		['WEAPON_BALL'] = {
-			label = 'Ball',
-			weight = 149,
-			throwable = true,
-		},
+		-- ['WEAPON_BALL'] = {
+		-- 	label = 'Ball',
+		-- 	weight = 149,
+		-- 	throwable = true,
+		-- },
 		
 		['WEAPON_BAT'] = {
 			label = 'Balltre',
@@ -78,7 +78,7 @@ return {
 			durability = 0.1,
 		},
 		
-		['WEAPON_BOTTLE'] = {
+		['WEAPON_BOTTLE'] = { -- søppelbøtter
 			label = 'Flaske',
 			weight = 350,
 			durability = 0.1,
@@ -92,28 +92,28 @@ return {
 			caliber = '5.8x42mm DBP87',
 		},
 		
-		['WEAPON_BULLPUPRIFLE_MK2'] = {
-			label = 'Bullpup Rifle MK2',
-			weight = 2900,
-			durability = 0.03,
-			ammoname = 'ammo-rifle',
-			caliber = '5.8x42mm DBP87',
-		},
+		-- ['WEAPON_BULLPUPRIFLE_MK2'] = {
+		-- 	label = 'Bullpup Rifle MK2',
+		-- 	weight = 2900,
+		-- 	durability = 0.03,
+		-- 	ammoname = 'ammo-rifle',
+		-- 	caliber = '5.8x42mm DBP87',
+		-- },
 		
-		['WEAPON_BULLPUPSHOTGUN'] = {
-			label = 'Bullpup Haglegevær',
-			weight = 3100,
-			durability = 0.2,
-			ammoname = 'ammo-shotgun',
-			caliber = '12 Kaliber'
-		},
+		-- ['WEAPON_BULLPUPSHOTGUN'] = {
+		-- 	label = 'Bullpup Haglegevær',
+		-- 	weight = 3100,
+		-- 	durability = 0.2,
+		-- 	ammoname = 'ammo-shotgun',
+		-- 	caliber = '12 Kaliber'
+		-- },
 		
-		['WEAPON_BZGAS'] = {
-			label = 'BZ Gass',
-			weight = 600,
-			throwable = true,
-			caliber = 'Granatpinne'
-		},
+		-- ['WEAPON_BZGAS'] = {
+		-- 	label = 'Tåregass',
+		-- 	weight = 600,
+		-- 	throwable = true,
+		-- 	caliber = 'Granatpinne'
+		-- },
 		
 		['WEAPON_CARBINERIFLE'] = {
 			label = 'H&L Tactical Carbine',
@@ -131,7 +131,7 @@ return {
 			caliber = '5.56x45mm NATO'
 		},
 		
-		['WEAPON_CERAMICPISTOL'] = {
+		['WEAPON_CERAMICPISTOL'] = { -- endre recoil
 			label = 'Keramisk Pistol',
 			weight = 700,
 			durability = 0.2,
@@ -139,32 +139,32 @@ return {
 			caliber = '9x19mm Parabellum',
 		},
 		
-		['WEAPON_COMBATMG'] = {
-			label = 'Kamp-MG',
-			weight = 10000,
-			durability = 0.02,
-			ammoname = 'ammo-rifle',
-			caliber = '5.56x45mm NATO'
-		},
+		-- ['WEAPON_COMBATMG'] = {
+		-- 	label = 'Kamp-MG',
+		-- 	weight = 10000,
+		-- 	durability = 0.02,
+		-- 	ammoname = 'ammo-rifle',
+		-- 	caliber = '5.56x45mm NATO'
+		-- },
 		
-		['WEAPON_COMBATMG_MK2'] = {
-			label = 'Kamp-MG MK2',
-			weight = 10500,
-			durability = 0.02,
-			ammoname = 'ammo-rifle2',
-			caliber = '7.62x51mm NATO',
-		},
+		-- ['WEAPON_COMBATMG_MK2'] = {
+		-- 	label = 'Kamp-MG MK2',
+		-- 	weight = 10500,
+		-- 	durability = 0.02,
+		-- 	ammoname = 'ammo-rifle2',
+		-- 	caliber = '7.62x51mm NATO',
+		-- },
 		
-		['WEAPON_COMBATPDW'] = {
-			label = 'Combat PDW',
-			weight = 2300,
-			durability = 0.05,
-			ammoname = 'ammo-rifle',
-			caliber = '5.56x45mm NATO',
-		},
+		-- ['WEAPON_COMBATPDW'] = {
+		-- 	label = 'Combat PDW',
+		-- 	weight = 2300,
+		-- 	durability = 0.05,
+		-- 	ammoname = 'ammo-rifle',
+		-- 	caliber = '5.56x45mm NATO',
+		-- },
 		
 		['WEAPON_COMBATPISTOL'] = {
-			label = 'Kamp-Pistol',
+			label = 'Combat Pistol',
 			weight = 970,
 			durability = 0.2,
 			ammoname = 'ammo-9',
@@ -172,7 +172,7 @@ return {
 		},
 		
 		['WEAPON_COMBATSHOTGUN'] = {
-			label = 'Kamp-Hagle',
+			label = 'Hagle',
 			weight = 4400,
 			durability = 0.2,
 			ammoname = 'ammo-shotgun',
@@ -180,7 +180,7 @@ return {
 		},
 		
 		['WEAPON_COMPACTRIFLE'] = {
-			label = 'AK-74u Compact Rifle',
+			label = 'AK-74u',
 			weight = 2700,
 			durability = 0.05,
 			ammoname = 'ammo-rifle2',
@@ -207,48 +207,48 @@ return {
 			caliber = '12 Gauge',
 		},
 
-		['WEAPON_DOUBLEACTION'] = {
-			label = 'Double Action Revolver',
-			weight = 940,
-			durability = 0.2,
-			ammoname = 'ammo-38',
-			caliber = '.38 Long Colt',
-		},
+		-- ['WEAPON_DOUBLEACTION'] = {
+		-- 	label = 'Double Action Revolver',
+		-- 	weight = 940,
+		-- 	durability = 0.2,
+		-- 	ammoname = 'ammo-38',
+		-- 	caliber = '.38 Long Colt',
+		-- },
 
-		['WEAPON_EMPLAUNCHER'] = {
-			label = 'Compact EMP Launcher',
-			weight = 2750,
-			durability = 0.2,
-			ammoname = 'ammo-emp',
-			caliber = '40mm Grenade',
-		},
+		-- ['WEAPON_EMPLAUNCHER'] = {
+		-- 	label = 'Compact EMP Launcher',
+		-- 	weight = 2750,
+		-- 	durability = 0.2,
+		-- 	ammoname = 'ammo-emp',
+		-- 	caliber = '40mm Grenade',
+		-- },
 
 		['WEAPON_FIREEXTINGUISHER'] = {
-			label = 'Fire Extinguisher',
+			label = 'Brannslukningsapparat',
 			weight = 8616,
 		},
 
-		['WEAPON_FIREWORK'] = {
-			label = 'Firework Launcher',
-			weight = 1000,
-			durability = 0.5,
-			caliber = 'Firework Packaging',
-		},
+		-- ['WEAPON_FIREWORK'] = {
+		-- 	label = 'Firework Launcher',
+		-- 	weight = 1000,
+		-- 	durability = 0.5,
+		-- 	caliber = 'Firework Packaging',
+		-- },
 
-		['WEAPON_FLARE'] = {
-			label = 'Flare',
-			weight = 235,
-			throwable = true,
-			caliber = 'Flare Cap',
-		},
+		-- ['WEAPON_FLARE'] = {
+		-- 	label = 'Bluss',
+		-- 	weight = 235,
+		-- 	throwable = true,
+		-- 	caliber = 'Flare Cap',
+		-- },
 
-		['WEAPON_FLAREGUN'] = {
-			label = 'Flare Gun',
-			weight = 1000,
-			durability = 0.5,
-			ammoname = 'ammo-flare',
-			caliber = '25mm Flare',
-		},
+		-- ['WEAPON_FLAREGUN'] = {
+		-- 	label = 'Signalpistol',
+		-- 	weight = 1000,
+		-- 	durability = 0.5,
+		-- 	ammoname = 'ammo-flare',
+		-- 	caliber = '25mm Flare',
+		-- },
 
 		['WEAPON_FLASHLIGHT'] = {
 			label = 'Lommelykt',
@@ -257,13 +257,13 @@ return {
 		},
 
 		['WEAPON_GOLFCLUB'] = {
-			label = 'Golf Club',
+			label = 'Golfkølle',
 			weight = 330,
 			durability = 0.1,
 		},
 
 		['WEAPON_GRENADE'] = {
-			label = 'Grenade',
+			label = 'Granat',
 			weight = 600,
 			throwable = true,
 			caliber = 'Grenade Pin',
@@ -284,49 +284,49 @@ return {
 		},
 
 		['WEAPON_HATCHET'] = {
-			label = 'Hatchet',
+			label = 'Øks',
 			weight = 1000,
 			durability = 0.1,
 		},
 
-		['WEAPON_HEAVYRIFLE'] = {
-			label = 'Heavy Rifle',
-			weight = 2750,
-			durability = 0.2,
-			ammoname = 'ammo-rifle',
-			caliber = '7.62x51mm NATO',
-		},
+		-- ['WEAPON_HEAVYRIFLE'] = {
+		-- 	label = 'Heavy Rifle',
+		-- 	weight = 2750,
+		-- 	durability = 0.2,
+		-- 	ammoname = 'ammo-rifle',
+		-- 	caliber = '7.62x51mm NATO',
+		-- },
 
-		['WEAPON_HAZARDCAN'] = {
-			label = 'Hazard Can',
-			weight = 12000,
-		},
+		-- ['WEAPON_HAZARDCAN'] = {
+		-- 	label = 'Hazard Can',
+		-- 	weight = 12000,
+		-- },
 
-		['WEAPON_METALDETECTOR'] = {
-			label = 'Metal Detector',
-			weight = 1200,
-		},
+		-- ['WEAPON_METALDETECTOR'] = {
+		-- 	label = 'Metal Detector',
+		-- 	weight = 1200,
+		-- },
 
-		['WEAPON_FERTILIZERCAN'] = {
-			label = 'Fertilizer Can',
-			weight = 12000,
-		},
+		-- ['WEAPON_FERTILIZERCAN'] = {
+		-- 	label = 'Fertilizer Can',
+		-- 	weight = 12000,
+		-- },
 
 		['WEAPON_HEAVYPISTOL'] = {
-			label = 'Heavy Pistol',
+			label = 'Tung Pistol',
 			weight = 1100,
 			durability = 0.2,
 			ammoname = 'ammo-45',
 			caliber = '.45 ACP',
 		},
 
-		['WEAPON_HEAVYSHOTGUN'] = {
-			label = 'Heavy Shotgun',
-			weight = 3600,
-			durability = 0.1,
-			ammoname = 'ammo-shotgun',
-			caliber = '12 Gauge',
-		},
+		-- ['WEAPON_HEAVYSHOTGUN'] = {
+		-- 	label = 'Heavy Shotgun',
+		-- 	weight = 3600,
+		-- 	durability = 0.1,
+		-- 	ammoname = 'ammo-shotgun',
+		-- 	caliber = '12 Gauge',
+		-- },
 
 		['WEAPON_HEAVYSNIPER'] = {
 			label = 'Heavy Sniper',
@@ -336,71 +336,71 @@ return {
 			caliber = '.50 BMG',
 		},
 
-		['WEAPON_HEAVYSNIPER_MK2'] = {
-			label = 'Heavy Sniper MK2',
-			weight = 10432,
-			durability = 0.5,
-			ammoname = 'ammo-heavysniper',
-			caliber = '.50 BMG',
-		},
+		-- ['WEAPON_HEAVYSNIPER_MK2'] = {
+		-- 	label = 'Heavy Sniper MK2',
+		-- 	weight = 10432,
+		-- 	durability = 0.5,
+		-- 	ammoname = 'ammo-heavysniper',
+		-- 	caliber = '.50 BMG',
+		-- },
 
 		['WEAPON_KNIFE'] = {
-			label = 'Knife',
+			label = 'Kniv',
 			weight = 300,
 			durability = 0.1,
 		},
 
-		['WEAPON_KNUCKLE'] = {
-			label = 'Knuckle Dusters',
+		['WEAPON_KNUCKLE'] = { -- Finne i søppelkasser
+			label = 'Knokejern',
 			weight = 300,
 			durability = 0.1,
 		},
 
-		['WEAPON_MACHETE'] = {
+		['WEAPON_MACHETE'] = { 
 			label = 'Machete',
 			weight = 1000,
 			durability = 0.1,
 		},
 
 		['WEAPON_MACHINEPISTOL'] = {
-			label = 'Machine Pistol',
+			label = 'Tec-9',
 			weight = 1400,
 			durability = 0.05,
 			ammoname = 'ammo-9',
 			caliber = '9x19mm Parabellum',
 		},
 
-		['WEAPON_MARKSMANPISTOL'] = {
-			label = 'Marksman Pistol',
-			weight = 1588,
-			durability = 0.5,
-			ammoname = 'ammo-22',
-			caliber = '.45-70 Government',
-		},
+		-- ['WEAPON_MARKSMANPISTOL'] = {
+		-- 	label = 'Marksman Pistol',
+		-- 	weight = 1588,
+		-- 	durability = 0.5,
+		-- 	ammoname = 'ammo-22',
+		-- 	caliber = '.45-70 Government',
+		-- },
 
-		['WEAPON_MARKSMANRIFLE'] = {
-			label = 'Marksman Rifle',
-			weight = 7500,
-			durability = 0.4,
-			ammoname = 'ammo-sniper',
-			caliber = '7.76x51mm NATO',
-		},
+		-- ['WEAPON_MARKSMANRIFLE'] = {
+		-- 	label = 'Marksman Rifle',
+		-- 	weight = 7500,
+		-- 	durability = 0.4,
+		-- 	ammoname = 'ammo-sniper',
+		-- 	caliber = '7.76x51mm NATO',
+		-- },
 
-		['WEAPON_MARKSMANRIFLE_MK2'] = {
-			label = 'Marksman Rifle',
-			weight = 4000,
-			durability = 0.4,
-			ammoname = 'ammo-sniper',
-			caliber = '7.76x51mm NATO',
-		},
+		-- ['WEAPON_MARKSMANRIFLE_MK2'] = {
+		-- 	label = 'Marksman Rifle',
+		-- 	weight = 4000,
+		-- 	durability = 0.4,
+		-- 	ammoname = 'ammo-sniper',
+		-- 	caliber = '7.76x51mm NATO',
+		-- },
 
-		['WEAPON_MG'] = {
-			label = 'Machine Gun',
-			weight = 9000,
-			durability = 0.02,
-			ammoname = 'ammo-rifle2',
-			caliber = '7.76x51mm NATO',
-		},
+		-- ['WEAPON_MG'] = {
+		-- 	label = 'Machine Gun',
+		-- 	weight = 9000,
+		-- 	durability = 0.02,
+		-- 	ammoname = 'ammo-rifle2',
+		-- 	caliber = '7.76x51mm NATO',
+		-- },
 
 		['WEAPON_MICROSMG'] = {
 			label = 'Micro-SMG',
@@ -411,21 +411,21 @@ return {
 			caliber = '9x19mm Parabellum',
 		},
 
-		['WEAPON_MILITARYRIFLE'] = {
-			label = 'Military Rifle',
-			weight = 3600,
-			durability = 0.03,
-			ammoname = 'ammo-rifle',
-			caliber = '5.56x45mm NATO',
-		},
+		-- ['WEAPON_MILITARYRIFLE'] = {
+		-- 	label = 'Military Rifle',
+		-- 	weight = 3600,
+		-- 	durability = 0.03,
+		-- 	ammoname = 'ammo-rifle',
+		-- 	caliber = '5.56x45mm NATO',
+		-- },
 
-		['WEAPON_MINISMG'] = {
-			label = 'Mini SMG',
-			weight = 2770,
-			durability = 0.05,
-			ammoname = 'ammo-9',
-			caliber = '9x19mm Parabellum',
-		},
+		-- ['WEAPON_MINISMG'] = {
+		-- 	label = 'Mini SMG',
+		-- 	weight = 2770,
+		-- 	durability = 0.05,
+		-- 	ammoname = 'ammo-9',
+		-- 	caliber = '9x19mm Parabellum',
+		-- },
 
 		['WEAPON_MOLOTOV'] = {
 			label = 'Molotov',
@@ -433,46 +433,46 @@ return {
 			throwable = true,
 		},
 
-		['WEAPON_MUSKET'] = {
-			label = 'Musket',
-			weight = 4500,
-			durability = 0.5,
-			ammoname = 'ammo-musket',
-			caliber = 'A Percussion Cap?',
-		},
+		-- ['WEAPON_MUSKET'] = {
+		-- 	label = 'Musket',
+		-- 	weight = 4500,
+		-- 	durability = 0.5,
+		-- 	ammoname = 'ammo-musket',
+		-- 	caliber = 'A Percussion Cap?',
+		-- },
 
-		['WEAPON_NAVYREVOLVER'] = {
-			label = 'Navy Revolver',
-			weight = 2000,
-			durability = 0.2,
-			ammoname = 'ammo-44',
-			caliber = '.38 Centerfire',
-		},
+		-- ['WEAPON_NAVYREVOLVER'] = {
+		-- 	label = 'Navy Revolver',
+		-- 	weight = 2000,
+		-- 	durability = 0.2,
+		-- 	ammoname = 'ammo-44',
+		-- 	caliber = '.38 Centerfire',
+		-- },
 
 		['WEAPON_NIGHTSTICK'] = {
-			label = 'Batong',
+			label = 'Teleskopbatong',
 			weight = 1000,
 			durability = 0.1,
 		},
 
 		['WEAPON_PETROLCAN'] = {
-			label = 'Gas Can',
+			label = 'Bensinkanne',
 			weight = 12000,
 		},
 
-		['WEAPON_GADGETPISTOL'] = {
-			label = 'Perico Pistol',
-			weight = 1750,
-			durability = 0.1,
-			ammoname = 'ammo-9',
-			caliber = '9x19mm Parabellum',
-		},
+		-- ['WEAPON_GADGETPISTOL'] = {
+		-- 	label = 'Perico Pistol',
+		-- 	weight = 1750,
+		-- 	durability = 0.1,
+		-- 	ammoname = 'ammo-9',
+		-- 	caliber = '9x19mm Parabellum',
+		-- },
 
-		['WEAPON_PIPEBOMB'] = {
-			label = 'Pipe Bomb',
-			weight = 1800,
-			throwable = true,
-		},
+		-- ['WEAPON_PIPEBOMB'] = {
+		-- 	label = 'Pipe Bomb',
+		-- 	weight = 1800,
+		-- 	throwable = true,
+		-- },
 
 		['WEAPON_PISTOL'] = {
 			label = 'Pistol',
@@ -499,7 +499,7 @@ return {
 		},
 
 		['WEAPON_POOLCUE'] = {
-			label = 'Pool Cue',
+			label = 'Biljardkø',
 			weight = 146,
 			durability = 0.1,
 		},
@@ -518,13 +518,13 @@ return {
 			caliber = '12 Gauge',
 		},
 
-		['WEAPON_PUMPSHOTGUN_MK2'] = {
-			label = 'Pump Shotgun MK2',
-			weight = 3200,
-			durability = 0.1,
-			ammoname = 'ammo-shotgun',
-			caliber = '12 Gauge',
-		},
+		-- ['WEAPON_PUMPSHOTGUN_MK2'] = {
+		-- 	label = 'Pump Shotgun MK2',
+		-- 	weight = 3200,
+		-- 	durability = 0.1,
+		-- 	ammoname = 'ammo-shotgun',
+		-- 	caliber = '12 Gauge',
+		-- },
 
 		['WEAPON_REVOLVER'] = {
 			label = 'Revolver',
@@ -534,13 +534,13 @@ return {
 			caliber = '.357 Magnum',
 		},
 
-		['WEAPON_REVOLVER_MK2'] = {
-			label = 'Revolver MK2',
-			weight = 1500,
-			durability = 0.1,
-			ammoname = 'ammo-44',
-			caliber = '.44 Magnum',
-		},
+		-- ['WEAPON_REVOLVER_MK2'] = {
+		-- 	label = 'Revolver MK2',
+		-- 	weight = 1500,
+		-- 	durability = 0.1,
+		-- 	ammoname = 'ammo-44',
+		-- 	caliber = '.44 Magnum',
+		-- },
 
 		['WEAPON_SAWNOFFSHOTGUN'] = {
 			label = 'Avsaget hagle',
@@ -551,23 +551,23 @@ return {
 		},
 
 		['WEAPON_SMG'] = {
-			label = 'SMG [PD]',
+			label = 'MP5 ',
 			weight = 3084,
 			durability = 0.8,
 			ammoname = 'ammo-9',
 			caliber = '9x19mm Parabellum',
 		},
 
-		['WEAPON_SMG_MK2'] = {
-			label = 'SMG Mk2',
-			weight = 2700,
-			durability = 0.05,
-			ammoname = 'ammo-9',
-			caliber = '9x19mm Parabellum',
-		},
+		-- ['WEAPON_SMG_MK2'] = {
+		-- 	label = 'SMG Mk2',
+		-- 	weight = 2700,
+		-- 	durability = 0.05,
+		-- 	ammoname = 'ammo-9',
+		-- 	caliber = '9x19mm Parabellum',
+		-- },
 
 		['WEAPON_SMOKEGRENADE'] = {
-			label = 'Smoke Grenade',
+			label = 'Røykgranat',
 			weight = 600,
 			throwable = true,
 			caliber = 'Grenade Pin',
@@ -581,22 +581,14 @@ return {
 			caliber = '.310 Win Mag',
 		},
 
-		['WEAPON_SNOWBALL'] = {
-			label = 'Snow Ball',
-			weight = 5,
-			throwable = true,
-		},
+		-- ['WEAPON_SNOWBALL'] = {
+		-- 	label = 'Snow Ball',
+		-- 	weight = 5,
+		-- 	throwable = true,
+		-- },
 
 		['WEAPON_SNSPISTOL'] = {
 			label = 'SNS Pistol',
-			weight = 465,
-			durability = 0.1,
-			ammoname = 'ammo-45',
-			caliber = '.40 S&W',
-		},
-
-		['WEAPON_SNSPISTOL_MK2'] = {
-			label = 'Paintball våpen',
 			weight = 465,
 			durability = 0.1,
 			ammoname = 'ammo-45',
@@ -611,25 +603,25 @@ return {
 			caliber = '.40 S&W',
 		},
 
-		['WEAPON_SPECIALCARBINE_MK2'] = {
-			label = 'Special Carbine MK2',
-			weight = 3370,
-			durability = 0.03,
-			ammoname = 'ammo-rifle',
-			caliber = '5.56x45mm NATO',
-		},
+		-- ['WEAPON_SPECIALCARBINE_MK2'] = {
+		-- 	label = 'Special Carbine MK2',
+		-- 	weight = 3370,
+		-- 	durability = 0.03,
+		-- 	ammoname = 'ammo-rifle',
+		-- 	caliber = '5.56x45mm NATO',
+		-- },
 
-		['WEAPON_STICKYBOMB'] = {
-			label = 'Sticky Bomb',
-			weight = 1000,
-			throwable = true,
-		},
+		-- ['WEAPON_STICKYBOMB'] = {
+		-- 	label = 'Sticky Bomb',
+		-- 	weight = 1000,
+		-- 	throwable = true,
+		-- },
 
-		['WEAPON_STONE_HATCHET'] = {
-			label = 'Stone Hatchet',
-			weight = 800,
-			durability = 0.1,
-		},
+		-- ['WEAPON_STONE_HATCHET'] = {
+		-- 	label = 'Stone Hatchet',
+		-- 	weight = 800,
+		-- 	durability = 0.1,
+		-- },
 
 		['WEAPON_STUNGUN'] = {
 			label = 'Coil C9',
@@ -641,16 +633,16 @@ return {
             }
 		},
 
-		['WEAPON_AUTOSHOTGUN'] = {
-			label = 'Sweeper Shotgun',
-			weight = 4400,
-			durability = 0.05,
-			ammoname = 'ammo-shotgun',
-			caliber = '12 Gauge',
-		},
+		-- ['WEAPON_AUTOSHOTGUN'] = {
+		-- 	label = 'Sweeper Shotgun',
+		-- 	weight = 4400,
+		-- 	durability = 0.05,
+		-- 	ammoname = 'ammo-shotgun',
+		-- 	caliber = '12 Gauge',
+		-- },
 
 		['WEAPON_SWITCHBLADE'] = {
-			label = 'Switch Blade',
+			label = 'Springkniv',
 			weight = 300,
 			durability = 0.1,
 			anim = { 'anim@melee@switchblade@holster', 'unholster', 200, 'anim@melee@switchblade@holster', 'holster', 600 },
@@ -665,29 +657,29 @@ return {
 		},
 
 		['WEAPON_WRENCH'] = {
-			label = 'Wrench',
+			label = 'Skiftenøkkel',
 			weight = 2500,
 			durability = 0.1,
 		},
 
-		['WEAPON_PRECISIONRIFLE'] = {
-			label = 'Precision Rifle',
-			weight = 4800,
-			durability = 0.4,
-			ammoname = 'ammo-sniper',
-			caliber = '.223 Remington'
-		},
+		-- ['WEAPON_PRECISIONRIFLE'] = {
+		-- 	label = 'Precision Rifle',
+		-- 	weight = 4800,
+		-- 	durability = 0.4,
+		-- 	ammoname = 'ammo-sniper',
+		-- 	caliber = '.223 Remington'
+		-- },
 
-		['WEAPON_TACTICALRIFLE'] = {
-			label = 'Tactical Rifle',
-			weight = 3400,
-			durability = 0.03,
-			ammoname = 'ammo-rifle',
-			caliber = '5.56x45mm NATO'
-		},
+		-- ['WEAPON_TACTICALRIFLE'] = {
+		-- 	label = 'Tactical Rifle',
+		-- 	weight = 3400,
+		-- 	durability = 0.03,
+		-- 	ammoname = 'ammo-rifle',
+		-- 	caliber = '5.56x45mm NATO'
+		-- },
 
 		['WEAPON_TEARGAS'] = {
-			label = 'Tear Gas',
+			label = 'Tåre gass',
 			weight = 600,
 			throwable = true,
 		},
@@ -696,7 +688,7 @@ return {
 
 	Components = {
 		['at_flashlight'] = {
-			label = 'Våpenlykt',
+			label = 'Taktisk lommelykt',
 			weight = 120,
 			type = 'flashlight',
 			client = {
@@ -728,7 +720,7 @@ return {
 		},
 
 		['at_suppressor_heavy'] = {
-			label = 'Lyddemper',
+			label = 'Stor Lyddemper',
 			weight = 280,
 			type = 'muzzle',
 			client = {
@@ -744,7 +736,7 @@ return {
 		},
 
 		['at_grip'] = {
-			label = 'Grip',
+			label = 'Grep',
 			type = 'grip',
 			weight = 280,
 			client = {
@@ -756,27 +748,27 @@ return {
 			}
 		},
 
-		['at_barrel'] = {
-			label = 'Heavy Barrel',
-			type = 'barrel',
-			weight = 280,
-			client = {
-				component = {
-					`COMPONENT_AT_AR_BARREL_02`,
-					`COMPONENT_AT_BP_BARREL_02`,
-					`COMPONENT_AT_CR_BARREL_02`,
-					`COMPONENT_AT_MG_BARREL_02`,
-					`COMPONENT_AT_MRFL_BARREL_02`,
-					`COMPONENT_AT_SB_BARREL_02`,
-					`COMPONENT_AT_SC_BARREL_02`,
-					`COMPONENT_AT_SR_BARREL_02`,
-				},
-				usetime = 2500
-			}
-		},
+		-- ['at_barrel'] = {
+		-- 	label = 'Tungt løp',
+		-- 	type = 'barrel',
+		-- 	weight = 280,
+		-- 	client = {
+		-- 		component = {
+		-- 			`COMPONENT_AT_AR_BARREL_02`,
+		-- 			`COMPONENT_AT_BP_BARREL_02`,
+		-- 			`COMPONENT_AT_CR_BARREL_02`,
+		-- 			`COMPONENT_AT_MG_BARREL_02`,
+		-- 			`COMPONENT_AT_MRFL_BARREL_02`,
+		-- 			`COMPONENT_AT_SB_BARREL_02`,
+		-- 			`COMPONENT_AT_SC_BARREL_02`,
+		-- 			`COMPONENT_AT_SR_BARREL_02`,
+		-- 		},
+		-- 		usetime = 2500
+		-- 	}
+		-- },
 
 		['at_clip_extended_pistol'] = {
-			label = 'Extended Pistol Clip',
+			label = 'Utvidet Magasin',
 			type = 'magazine',
 			weight = 280,
 			client = {
@@ -799,7 +791,7 @@ return {
 		},
 
 		['at_clip_extended_smg'] = {
-			label = 'Extended SMG Clip',
+			label = 'Utvidet SMG Magasin',
 			type = 'magazine',
 			weight = 280,
 			client = {
@@ -818,7 +810,7 @@ return {
 		},
 
 		['at_clip_extended_shotgun'] = {
-			label = 'Extended Shotgun Clip',
+			label = 'Utvidet Shotgun Magasin',
 			type = 'magazine',
 			weight = 280,
 			client = {
@@ -832,7 +824,7 @@ return {
 		},
 
 		['at_clip_extended_rifle'] = {
-			label = 'Extended Rifle Clip',
+			label = 'Utvidet Rifle Magasin',
 			type = 'magazine',
 			weight = 280,
 			client = {
@@ -858,7 +850,7 @@ return {
 		},
 
 		['at_clip_extended_mg'] = {
-			label = 'Extended MG Clip',
+			label = 'Utvidet MG Magasin',
 			type = 'magazine',
 			weight = 280,
 			client = {
@@ -874,7 +866,7 @@ return {
 		},
 
 		['at_clip_extended_sniper'] = {
-			label = 'Extended Sniper Clip',
+			label = 'Utvidet Sniper Magasin',
 			type = 'magazine',
 			weight = 280,
 			client = {

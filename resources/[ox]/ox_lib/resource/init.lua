@@ -1,5 +1,3 @@
-local debug_getinfo = debug.getinfo
-
 function noop() end
 
 lib = setmetatable({
@@ -8,10 +6,7 @@ lib = setmetatable({
 }, {
     __newindex = function(self, key, fn)
         rawset(self, key, fn)
-
-        if debug_getinfo(2, 'S').short_src:find('@ox_lib/resource') then
-            exports(key, fn)
-        end
+        exports(key, fn)
     end,
 
     __index = function(self, key)

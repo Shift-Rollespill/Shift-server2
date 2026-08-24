@@ -8,8 +8,6 @@ import { isSlotWithItem } from '../../helpers';
 import { setClipboard } from '../../utils/setClipboard';
 import { useAppSelector } from '../../store';
 import React from 'react';
-import { selectItemAmount, setItemAmount } from '../../store/inventory';
-import { useAppDispatch } from '../../store';
 import { Menu, MenuItem } from '../utils/menu/Menu';
 
 interface DataProps {
@@ -39,17 +37,9 @@ interface GroupedButtons extends Array<Group> {}
 
 const InventoryContext: React.FC = () => {
   const contextMenu = useAppSelector((state) => state.contextMenu);
-  const itemAmount = useAppSelector(selectItemAmount);
-  const dispatch = useAppDispatch();
   const item = contextMenu.item;
   const inventory = contextMenu.inventory;
   const isPlayerItem = inventory === 'player';
-
-  const handleAmountChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const amount = parseInt(event.target.value, 10);
-
-    dispatch(setItemAmount(Number.isNaN(amount) ? 0 : Math.max(0, amount)));
-  };
 
   const handleClick = (data: DataProps) => {
     if (!item) return;
@@ -104,17 +94,6 @@ const InventoryContext: React.FC = () => {
   return (
     <>
       <Menu>
-        <div className="context-menu-amount">
-          <input
-            type="number"
-            min={0}
-            value={itemAmount}
-            placeholder="Amount"
-            onChange={handleAmountChange}
-            onClick={(event) => event.stopPropagation()}
-            onKeyDown={(event) => event.stopPropagation()}
-          />
-        </div>
         {isPlayerItem && <MenuItem onClick={() => handleClick({ action: 'use' })} label={Locale.ui_use || 'Use'} />}
         {isPlayerItem && <MenuItem onClick={() => handleClick({ action: 'give' })} label={Locale.ui_give || 'Give'} />}
         <MenuItem onClick={() => handleClick({ action: 'drop' })} label={Locale.ui_drop || 'Drop'} />

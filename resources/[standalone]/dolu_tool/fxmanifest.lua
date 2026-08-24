@@ -1,5 +1,4 @@
 shared_script '@WaveShield/resource/include.lua'
-shared_script '@WaveShield/resource/waveshield.js'
 
 fx_version 'cerulean'
 use_experimental_fxv2_oal 'yes'

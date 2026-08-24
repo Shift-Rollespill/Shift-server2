@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import useNuiEvent from '../../hooks/useNuiEvent';
 import InventoryHotbar from './InventoryHotbar';
+import InventoryAmount from './InventoryAmount';
 import { useAppDispatch } from '../../store';
 import { refreshSlots, setAdditionalMetadata, setupInventory } from '../../store/inventory';
 import { useExitListener } from '../../hooks/useExitListener';
@@ -44,6 +45,7 @@ const Inventory: React.FC = () => {
       <Fade in={inventoryVisible}>
         <div className="inventory-wrapper">
           <LeftInventory />
+          <InventoryAmount visible={inventoryVisible} />
           <RightInventory />
           <Tooltip />
           <InventoryContext />

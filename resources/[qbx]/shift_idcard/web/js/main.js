@@ -124,7 +124,7 @@ const renderDriverLicense = (data) => `
 
 const renderTemporaryPermit = (data) => `
   <div class="temporary-paper">
-    <div class="paper-logo">SVV</div>
+    <img class="paper-logo-img" src="vegvesen-logo.svg" alt="Statens vegvesen">
     <h1>Midlertidig f&oslash;rerbevis</h1>
     <div class="paper-grid">
       <section>

@@ -19,24 +19,23 @@ if not OldInventory or OldInventory >= 200 then OldInventory = false end
 if not OldInventory then
     local registeredShops = {}
     RegisterNetEvent('wasabi_bridge:registerShop', function(data)
-        local src = source
-        if registeredShops[data.identifier] then
-            exports['qb-inventory']:OpenShop(src, data.identifier)
-            return
-        end
-
-        for _, itemsData in pairs(data.inventory) do
-            itemsData.amount = itemsData.amount or 999
-        end
+        if source ~= '' or not GetInvokingResource() then return end
 
         exports['qb-inventory']:CreateShop({
             name = data.identifier,
             label = data.name,
             slots = #data.inventory,
-            items = data.inventory -- { name = 'sandwich', price = 5 }
+            items = data.inventory, -- { name = 'sandwich', price = 5 }
+            requiredJob = data.groups,
         })
-        registeredShops[data.identifier] = data
-        exports['qb-inventory']:OpenShop(src, data.identifier)
+        registeredShops[data.identifier] = true
+    end)
+
+    RegisterNetEvent('wasabi_bridge:openShop', function(data)
+        if not data or not data.identifier or not registeredShops[data.identifier] then return end
+
+        if data.groups and not WSB.hasGroup(source, data.groups) then return end
+        exports['qb-inventory']:OpenShop(source, data.identifier)
     end)
 
     RegisterNetEvent('wasabi_bridge:openStash', function(data)
@@ -48,6 +47,27 @@ if not OldInventory then
     RegisterNetEvent('wasabi_bridge:openPlayerInventory', function(targetId)
         local src = source
         exports['qb-inventory']:OpenInventoryById(src, targetId)
+    end)
+else
+    local registeredShops = {}
+    AddEventHandler('wasabi_bridge:registerShop', function(data)
+    --[[
+        data = {
+            identifier = 'shop_identifier',
+            name = 'Shop Name',
+            inventory = {
+                { name = 'item_name', price = 100 },
+            }
+        }
+    ]]
+    local invokingResource = GetInvokingResource()
+    if not invokingResource then return end
+    if invokingResource:sub(1, 7) ~= 'wasabi_' then return end
+        registeredShops[data.identifier] = ConvertShopData(data)
+    end)
+
+    WSB.registerCallback('wasabi_bridge:getShopDetails', function(_source, cb, data)
+        return registeredShops[data.identifier] or false
     end)
 end
 

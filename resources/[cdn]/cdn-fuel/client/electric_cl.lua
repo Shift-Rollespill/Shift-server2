@@ -726,27 +726,20 @@ if Config.ElectricVehicleCharging then
         end
     end)
 
---[[    -- Target
-    local TargetResource = Config.TargetResource
-    if Config.TargetResource == 'ox_target' then
-        TargetResource = 'qb-target'
-    end]]
-
-    exports.ox_target:AddTargetModel('electric_charger', {
-        options = {
-            {
-                num = 2,
-                type = "client",
-                event = "cdn-fuel:client:returnnozzle",
-                icon = "fas fa-hand",
-                label = Lang:t("return_nozzle"),
-                canInteract = function()
-                    if IsHoldingElectricNozzle() and not refueling then
-                        return true
-                    end
+    exports.ox_target:addModel('electric_charger', {
+        {
+            name = "cdn-fuel:electric_charger:returnnozzle",
+            num = 2,
+            type = "client",
+            event = "cdn-fuel:client:returnnozzle",
+            icon = "fas fa-hand",
+            label = Lang:t("return_nozzle"),
+            distance = 2.0,
+            canInteract = function()
+                if IsHoldingElectricNozzle() and not refueling then
+                    return true
                 end
-            },
+            end
         },
-        distance = 2.0
     })
 end

@@ -1,6 +1,5 @@
 shared_script '@WaveShield/resource/include.lua'
 
-
 -----------------For support, scripts, and more----------------
 --------------- https://discord.gg/wasabiscripts  -------------
 ---------------------------------------------------------------
@@ -10,12 +9,12 @@ lua54 'yes'
 
 description 'A library of functions used to ease the bridge between Wasabi Scripts'
 author 'wasabirobby'
-version '1.4.7'
+version '1.6.9'
 
 ui_page 'ui/index.html'
 files { 'ui/*', 'ui/**/*' }
 
-shared_script 'config.lua'
+shared_script {'config.lua', '@ox_lib/init.lua'  }
 
 client_scripts {
     'frameworks/**/client.lua',
@@ -34,7 +33,7 @@ server_scripts {
 
 files { 'import.lua' }
 
-dependencies { 'oxmysql' }
+dependencies { 'oxmysql', 'ox_lib' }
 
 escrow_ignore {
     'config.lua',
@@ -43,5 +42,10 @@ escrow_ignore {
     'inventories/**/*.lua',
     'customize/client/*.lua'
 }
+
+
+
+
+
 
 dependency '/assetpacks'

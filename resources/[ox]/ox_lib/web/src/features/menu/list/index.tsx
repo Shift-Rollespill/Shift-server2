@@ -199,7 +199,7 @@ const ListMenu: React.FC = () => {
   return (
     <>
       {visible && (
-        <ScaleFade visible={visible}>
+        <ScaleFade visible={visible} hinge={{ side: menu.position?.includes('right') ? 'right' : 'left' }}>
           <Tooltip
             label={
               isValuesObject(menu.items[selected].values)

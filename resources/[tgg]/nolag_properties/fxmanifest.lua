@@ -7,7 +7,7 @@ lua54 'yes'
 
 description 'Properties system for FiveM.'
 author 'NoLag Development'
-version '2.4.11'
+version '2.4.12'
 
 shared_scripts {
   '@ox_lib/init.lua',

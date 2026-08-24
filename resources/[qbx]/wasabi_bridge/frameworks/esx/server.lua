@@ -24,14 +24,20 @@ function WSB.getPlayerFromIdentifier(identifier)
     return player
 end
 
+function WSB.getPlayerIdFromIdentifier(identifier)
+    local player = ESX.GetPlayerFromIdentifier(identifier)
+    if not player then return false end
+    return player.source
+end
+
 function WSB.getPlayers()
     return ESX.GetExtendedPlayers()
 end
 
 function WSB.getAllJobs()
-    local jobs = ESX and ESX.Jobs or nil
+    local jobs = ESX.GetJobs()
     local returnTb = {}
-    if not jobs or #jobs < 1 then return end
+    if not jobs or not next(jobs) then return end
     for k, v in pairs(jobs) do
         returnTb[k] = { label = v.label }
         for a, b in pairs(v.grades) do
@@ -47,8 +53,29 @@ function WSB.getAllJobs()
     return returnTb
 end
 
-function WSB.registerCallback(name, cb)
-    ESX.RegisterServerCallback(name, cb)
+function WSB.awaitClientCallback(name, source, ...)
+    return lib.callback.await(name, source, ...)
+end
+
+function WSB.registerCallback(name, fn)
+    lib.callback.register(name, function(source, ...)
+        local results = nil
+        local cb = function(...)
+            results = {...}
+        end
+        local ok, ret = pcall(function(...)
+            return table.pack(fn(source, cb, ...))
+        end, ...)
+        if not ok then
+            error(ret)
+        end
+        if results then
+            return table.unpack(results)
+        end
+        if ret and ret.n then
+            return table.unpack(ret, 1, ret.n)
+        end
+    end)
 end
 
 function WSB.kickPlayer(source, reason)
@@ -65,19 +92,17 @@ end
 
 function WSB.hasGroup(source, filter)
     local player = WSB.getPlayer(source)
-    if not player then return end
+    if not player or not player.job then return end
     local type = type(filter)
 
     if type == 'string' then
         if player.job.name == filter then
             return player.job.name, player.job.grade
         end
-    else
+    elseif type == 'table' then
         local tabletype = table.type(filter)
-
         if tabletype == 'hash' then
             local grade = filter[player.job.name]
-
             if grade and grade <= player.job.grade then
                 return player.job.name, player.job.grade
             end
@@ -150,11 +175,38 @@ function WSB.getName(source)
     return player.getName()
 end
 
+function WSB.getNameFromPlayerObj(player)
+    if not player then return end
+    return
+        player.getName()
+end
+
 function WSB.registerUsableItem(item, cb)
+    if WSB.inventorySystem == 'jaksam_inventory' then
+        exports['jaksam_inventory']:registerUsableItem(item, cb)
+        return
+    end
     ESX.RegisterUsableItem(item, cb)
 end
 
 function WSB.getPlayerInventory(source)
+    if WSB.inventorySystem == 'jaksam_inventory' then
+        local inv = exports['jaksam_inventory']:getInventory(source)
+        if not inv or not inv.items then return {} end
+        local cleanedItems, count = {}, 0
+        for _, item in pairs(inv.items) do
+            if item and item.name then
+                count = count + 1
+                cleanedItems[count] = {
+                    name = item.name,
+                    amount = item.amount or 0,
+                    count = item.amount or 0,
+                    metadata = item.metadata or {}
+                }
+            end
+        end
+        return cleanedItems
+    end
     local player = WSB.getPlayer(source)
     if not player then return end
     local inventory = player.getInventory()
@@ -171,13 +223,31 @@ function WSB.getPlayerInventory(source)
 end
 
 function WSB.hasItem(source, _item)
+    if WSB.inventorySystem == 'jaksam_inventory' then
+        return exports['jaksam_inventory']:getTotalItemAmount(source, _item) or 0
+    end
     local player = WSB.getPlayer(source)
     if not player then return end
+
+    -- Default ESX inventory/Cheeza inventory support
+    -- Uncomment  under this if you want to use the default ESX inventory/Cheeza inventory
+
+    -- local itemName = string.upper(_item)
+    -- if itemName:sub(1, 7) == 'WEAPON_' then
+    --     return player.hasWeapon(itemName) or false
+    -- end
+
+    -- Uncomment above this if you want to use the default ESX inventory/Cheeza inventory
+
     local item = player.getInventoryItem(_item)
     return item?.amount or item?.count or 0
 end
 
 function WSB.addItem(source, item, count, slot, metadata)
+    if WSB.inventorySystem == 'jaksam_inventory' then
+        local ok = exports['jaksam_inventory']:addItem(source, item, count or 1, metadata, slot)
+        return ok
+    end
     local player = WSB.getPlayer(source)
     if not player then return end
     if metadata and not WSB.inventory then
@@ -188,12 +258,19 @@ function WSB.addItem(source, item, count, slot, metadata)
 end
 
 function WSB.addWeapon(source, weapon, ammo)
+    if WSB.inventorySystem == 'jaksam_inventory' then
+        return exports['jaksam_inventory']:addItem(source, weapon, 1, nil, nil)
+    end
     local player = WSB.getPlayer(source)
     if not player then return end
     player.addWeapon(weapon, ammo)
 end
 
 function WSB.removeItem(source, item, count, slot, metadata)
+    if WSB.inventorySystem == 'jaksam_inventory' then
+        local ok = exports['jaksam_inventory']:removeItem(source, item, count or 1, metadata, slot)
+        return ok
+    end
     local player = WSB.getPlayer(source)
     if not player then return end
     player.removeInventoryItem(item, count, metadata, slot)

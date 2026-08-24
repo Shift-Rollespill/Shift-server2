@@ -96,7 +96,7 @@ const ContextMenu: React.FC = () => {
 
   return (
     <Box className={classes.container}>
-      <ScaleFade visible={visible}>
+      <ScaleFade visible={visible} hinge={{ side: 'right' }}>
         <Box className={classes.panel}>
           <Flex className={classes.header}>
             {contextMenu.menu && (

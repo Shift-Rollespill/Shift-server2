@@ -34,7 +34,8 @@ local function setupShopItems(id, shopType, shopName, groups)
 				metadata = slot.metadata,
 				license = slot.license,
 				currency = slot.currency,
-				grade = slot.grade
+				grade = slot.grade,
+				category = slot.kategori
 			}
 
 			if slot.metadata then
@@ -61,6 +62,7 @@ local function registerShopType(shopType, properties)
 			items = properties.inventory,
 			slots = #properties.inventory,
 			type = 'shop',
+			categories = properties.categories,
 		}
 
 		setupShopItems(nil, shopType, properties.name, properties.groups or properties.jobs)
@@ -96,12 +98,12 @@ local function createShop(shopType, id)
 		label = shop.name,
 		id = shopType..' '..id,
 		groups = groups,
-		society = shop.society,
 		items = table.clone(shop.inventory),
 		slots = #shop.inventory,
 		type = 'shop',
 		coords = coords,
 		distance = shared.target and shop.targets?[id]?.distance,
+		categories = shop.categories,
 	}
 
 	setupShopItems(id, shopType, shop.name, groups)
@@ -146,12 +148,12 @@ lib.callback.register('ox_inventory:openShop', function(source, data)
 			return
 		end
 
-		local shopType, shopId = shop.id:match('^(.-) (%d-)$')
+		local shopType, shopId = shop.id:match('^(.-) (%d+)$')
 
         local hookPayload = {
             source = source,
-            shopId = shopId,
-			shopType = shopType,
+            shopId = shopId or shop.id,
+			shopType = shopType or shop.id,
             label = shop.label,
             slots = shop.slots,
             items = shop.items,
@@ -160,7 +162,9 @@ lib.callback.register('ox_inventory:openShop', function(source, data)
             distance = shop.distance
         }
 
-        if not TriggerEventHooks('openShop', hookPayload) then return end
+        local hooks <close> = TriggerEventHooks('openShop', hookPayload)
+
+		if not hooks.success then return end
 
 		---@diagnostic disable-next-line: assign-type-mismatch
 		playerInv:openInventory(playerInv)
@@ -183,44 +187,6 @@ local function removeCurrency(inv, currency, price)
 	Inventory.RemoveItem(inv, currency, price)
 end
 
-local function getSocietyName(society)
-	if type(society) == 'table' then
-		return society.name or society.account or society.job
-	end
-
-	return society
-end
-
-local function canAffordSociety(shop, currency, price)
-	local society = getSocietyName(shop.society)
-
-	if not society or currency ~= 'money' then
-		return false
-	end
-
-	local balance = exports['qb-management']:GetAccount(society) or 0
-
-	if balance >= price then
-		return true
-	end
-
-	return {
-		type = 'error',
-		description = ('Bedriften har ikke nok penger. Mangler %s kr.'):format(math.groupdigits(price - balance))
-	}
-end
-
-local function removeSocietyCurrency(shop, currency, price)
-	local society = getSocietyName(shop.society)
-
-	if not society or currency ~= 'money' then
-		return false
-	end
-
-	exports['qb-management']:RemoveMoney(society, price)
-	return true
-end
-
 local function isRequiredGrade(grade, rank)
 	if type(grade) == "table" then
 		for i=1, #grade do
@@ -236,7 +202,7 @@ end
 
 lib.callback.register('ox_inventory:buyItem', function(source, data)
 	if data.toType == 'player' then
-		if data.count == nil then data.count = 1 end
+		data.count = math.max(1, math.floor(data.count or 1))
 
 		local playerInv = Inventory(source)
 
@@ -254,7 +220,7 @@ lib.callback.register('ox_inventory:buyItem', function(source, data)
 
 		if fromData then
 			if fromData.count then
-				if fromData.count == 0 then
+				if fromData.count < 1 then
 					return false, false, { type = 'error', description = locale('shop_nostock') }
 				elseif data.count > fromData.count then
 					data.count = fromData.count
@@ -282,7 +248,6 @@ lib.callback.register('ox_inventory:buyItem', function(source, data)
 
 			local metadata, count = Items.Metadata(playerInv, fromItem, fromData.metadata and table.clone(fromData.metadata) or {}, data.count)
 			local price = count * fromData.price
-			local isLienLinkShop = type(shopType) == 'string' and shopType:find('^shift_lienlink_company_') ~= nil
 
 			if toData == nil or (fromItem.name == toItem?.name and fromItem.stack and table.matches(toData.metadata, metadata)) then
 				local newWeight = playerInv.weight + (fromItem.weight + (metadata?.weight or 0)) * count
@@ -291,14 +256,17 @@ lib.callback.register('ox_inventory:buyItem', function(source, data)
 					return false, false, { type = 'error', description = locale('cannot_carry') }
 				end
 
-				local usesSocietyFund = not isLienLinkShop and shop.society and currency == 'money'
-				local canAfford = isLienLinkShop or (usesSocietyFund and canAffordSociety(shop, currency, price)) or canAffordItem(playerInv, currency, price)
+				local canAfford = canAffordItem(playerInv, currency, price)
 
 				if canAfford ~= true then
 					return false, false, canAfford
 				end
 
-				if not TriggerEventHooks('buyItem', {
+				if fromData.count then
+					fromData.count -= count
+				end
+
+				local hooks <close> = TriggerEventHooks('buyItem', {
 					source = source,
 					shopType = shopType,
 					shopId = shopId,
@@ -311,20 +279,18 @@ lib.callback.register('ox_inventory:buyItem', function(source, data)
 					price = fromData.price,
 					totalPrice = price,
 					currency = currency,
-				}) then return false end
+				})
 
-				Inventory.SetSlot(playerInv, fromItem, count, metadata, data.toSlot)
+				if not hooks.success or not Inventory.SetSlot(playerInv, fromItem, count, metadata, data.toSlot) then
+					if fromData.count then
+						fromData.count += count
+					end
+
+					return false
+				end
+
 				playerInv.weight = newWeight
-
-				if usesSocietyFund then
-					removeSocietyCurrency(shop, currency, price)
-				elseif not isLienLinkShop then
-					removeCurrency(playerInv, currency, price)
-				end
-
-				if fromData.count then
-					shop.items[data.fromSlot].count = fromData.count - count
-				end
+				removeCurrency(playerInv, currency, price)
 
 				if server.syncInventory then server.syncInventory(playerInv) end
 
@@ -342,6 +308,219 @@ lib.callback.register('ox_inventory:buyItem', function(source, data)
 			return false, false, { type = 'error', description = locale('unable_stack_items') }
 		end
 	end
+end)
+
+---Buys a whole cart of shop items in a single atomic transaction: every line is validated
+---(stock, license, grade, weight, affordability) before anything is charged or given, so a
+---player can never end up partially charged if a later line in the cart fails.
+---@param source number
+---@param data { items: { fromSlot: number, count: number }[], payment?: 'money' | 'bank' }
+lib.callback.register('ox_inventory:buyItems', function(source, data)
+	local cartItems = data?.items
+
+	if not cartItems or #cartItems == 0 then return false end
+
+	local playerInv = Inventory(source)
+
+	if not playerInv or not playerInv.currentShop then return false end
+
+	local shopType, shopId = playerInv.currentShop:match('^(.-) (%d-)$')
+
+	if not shopType then shopType = playerInv.currentShop end
+
+	if shopId then shopId = tonumber(shopId) end
+
+	local shop = shopId and Shops[shopType][shopId] or Shops[shopType]
+
+	if not shop then return false end
+
+	local payment = (data.payment == 'bank') and 'bank' or 'money'
+
+	---@type { fromSlot: number, fromData: OxShopItem, fromItem: table, metadata: table, count: number, price: number, currency: string, useBank: boolean }[]
+	local resolved = {}
+	local currencyTotals = {}
+	-- Bank payments go through the framework's native bank balance (server.getBankBalance /
+	-- server.removeBankMoney) rather than ox_inventory's item-based currency system, so they're
+	-- tracked separately from currencyTotals.
+	local bankTotal = 0
+	local totalWeight = 0
+
+	-- Validation pass -- nothing is mutated here, so any early return leaves the
+	-- player and shop state completely untouched.
+	for i = 1, #cartItems do
+		local line = cartItems[i]
+		local fromData = shop.items[line.fromSlot]
+
+		if not fromData then
+			return false, false, { type = 'error', description = locale('cannot_perform') }
+		end
+
+		local count = math.max(1, math.floor(line.count or 1))
+
+		if fromData.count then
+			if fromData.count < 1 then
+				return false, false, { type = 'error', description = locale('shop_nostock') }
+			elseif count > fromData.count then
+				count = fromData.count
+			end
+		end
+
+		if fromData.license and server.hasLicense and not server.hasLicense(playerInv, fromData.license) then
+			return false, false, { type = 'error', description = locale('item_unlicensed') }
+		end
+
+		if fromData.grade then
+			local _, rank = server.hasGroup(playerInv, shop.groups)
+
+			if not isRequiredGrade(fromData.grade, rank) then
+				return false, false, { type = 'error', description = locale('stash_lowgrade') }
+			end
+		end
+
+		local fromItem = Items(fromData.name)
+
+		if not fromItem then
+			return false, false, { type = 'error', description = locale('cannot_perform') }
+		end
+
+		local result = fromItem.cb and fromItem.cb('buying', fromItem, playerInv, line.fromSlot, shop)
+
+		if result == false then return false end
+
+		local metadata, resolvedCount = Items.Metadata(playerInv, fromItem, fromData.metadata and table.clone(fromData.metadata) or {}, count)
+		local currency = fromData.currency or 'money'
+		local useBank = currency == 'money' and payment == 'bank'
+
+		local price = resolvedCount * fromData.price
+
+		if useBank then
+			bankTotal += price
+		else
+			currencyTotals[currency] = (currencyTotals[currency] or 0) + price
+		end
+
+		totalWeight += (fromItem.weight + (metadata?.weight or 0)) * resolvedCount
+
+		resolved[i] = {
+			fromSlot = line.fromSlot,
+			fromData = fromData,
+			fromItem = fromItem,
+			metadata = metadata,
+			count = resolvedCount,
+			price = price,
+			currency = currency,
+			useBank = useBank,
+		}
+	end
+
+	local canCarry = Inventory.CanCarryWeight(playerInv, totalWeight)
+
+	if not canCarry then
+		return false, false, { type = 'error', description = locale('cannot_carry') }
+	end
+
+	if bankTotal > 0 then
+		local bankBalance = server.getBankBalance and server.getBankBalance(playerInv) or 0
+
+		if bankBalance < bankTotal then
+			return false, false, { type = 'error', description = locale('cannot_afford', math.groupdigits(bankTotal) .. ' Kr') }
+		end
+	end
+
+	for currency, total in pairs(currencyTotals) do
+		local canAfford = canAffordItem(playerInv, currency, total)
+
+		if canAfford ~= true then
+			return false, false, canAfford
+		end
+	end
+
+	-- All checks passed, so this cart is guaranteed to succeed -- proceed to commit.
+	local hooks <close> = TriggerEventHooks('buyItems', {
+		source = source,
+		shopType = shopType,
+		shopId = shopId,
+		toInventory = playerInv.id,
+		items = resolved,
+	})
+
+	if not hooks.success then return false end
+
+	local playerItems, shopItems = {}, {}
+	local totalItemCount = 0
+	local actualBankCharge = 0
+
+	for i = 1, #resolved do
+		local line = resolved[i]
+
+		if line.fromData.count then
+			line.fromData.count -= line.count
+		end
+
+		local success, response = Inventory.AddItem(playerInv, line.fromItem, line.count, line.metadata)
+
+		if not success then
+			if line.fromData.count then
+				line.fromData.count += line.count
+			end
+		else
+			if line.useBank then
+				actualBankCharge += line.price
+			else
+				removeCurrency(playerInv, line.currency, line.price)
+			end
+
+			totalItemCount += line.count
+
+			-- Stackable items resolve to a single slot; non-stackable items (e.g. weapons) resolve
+			-- to one slot per unit when count > 1, so the response needs flattening in that case.
+			if line.fromItem.stack then
+				playerItems[#playerItems + 1] = response
+			else
+				for j = 1, #response do
+					playerItems[#playerItems + 1] = response[j]
+				end
+			end
+
+			if line.fromData.count then
+				shopItems[#shopItems + 1] = line.fromData
+			end
+		end
+	end
+
+	if actualBankCharge > 0 then
+		server.removeBankMoney(playerInv, actualBankCharge, ('shop:%s'):format(shop.label))
+
+		if GetResourceState('lb-phone') == 'started' then
+			exports['lb-phone']:SendNotification(source, {
+				title = 'Bank',
+				content = ('Betalt %s kr %s'):format(math.groupdigits(actualBankCharge), shop.label),
+				icon = 'https://cfx-nui-shift-faktura/ui/bank.jpg',
+				sound = true,
+			})
+		end
+	end
+
+	if server.syncInventory then server.syncInventory(playerInv) end
+
+	local amountParts = {}
+
+	for currency, total in pairs(currencyTotals) do
+		amountParts[#amountParts + 1] = currency == 'money' and (math.groupdigits(total) .. ' Kr')
+			or (math.groupdigits(total) .. ' ' .. Items(currency).label)
+	end
+
+	if actualBankCharge > 0 then
+		amountParts[#amountParts + 1] = math.groupdigits(actualBankCharge) .. ' Kr (bank)'
+	end
+
+	local message = locale('cart_purchased', totalItemCount, table.concat(amountParts, ', '))
+
+	if server.loglevel > 0 then
+		lib.logger(playerInv.owner, 'buyItems', ('"%s" %s'):format(playerInv.label, message:lower()), ('shop:%s'):format(shop.label))
+	end
+
+	return true, { items = playerItems, shopItems = shopItems, weight = playerInv.weight }, { type = 'success', description = message }
 end)
 
 server.shops = Shops

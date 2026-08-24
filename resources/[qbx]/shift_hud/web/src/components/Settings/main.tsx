@@ -34,8 +34,11 @@ type SettingsPage = "player" | "vehicle" | "compass" | "cinematic";
 type VehicleHudStyle = "bars" | "speedometer" | "speedometer-column";
 type CompassHudStyle = "default" | "compact";
 
-const SETTINGS_FONT = "Arial, sans-serif";
-const SPEEDOMETER_FONT = "'Eurostile', 'Arial Narrow', Arial, sans-serif";
+// Both now just point at the theme's own Inter stack — kept as named
+// constants (rather than removed) so call sites don't need touching if a
+// dedicated speedometer/settings font is ever wanted again later.
+const SETTINGS_FONT = "Inter Variable, Inter, -apple-system, sans-serif";
+const SPEEDOMETER_FONT = "Inter Variable, Inter, -apple-system, sans-serif";
 
 const navItems: {
   value: SettingsPage;
@@ -245,7 +248,7 @@ const Settings = () => {
           width: "100%",
           borderRadius: theme.radius.xs,
           backgroundColor: active ? alpha(theme.colors.blue[4], 0.1) : theme.colors.dark[7],
-              padding: '0.7vh',
+          padding: '0.7vh',
           transition: "background-color 160ms ease, transform 160ms ease",
         }}
       >
@@ -982,7 +985,7 @@ const PreviewBarStatus = ({
             <path
               d={createArc(0, 0, 40, -120, 120)}
               fill="none"
-              stroke="#141517"
+              stroke={theme.other.border}
               strokeWidth="4"
             />
             <path
@@ -1000,7 +1003,7 @@ const PreviewBarStatus = ({
                 <g key={`preview-gear-${index}`}>
                   <path
                     d={createGearLine(0, 0, 38, 42, angle)}
-                    stroke="#dee2e6"
+                    stroke={theme.other.textMuted}
                     strokeWidth="2.1"
                     opacity="1"
                     strokeLinecap="round"

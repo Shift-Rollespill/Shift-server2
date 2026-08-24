@@ -1,3 +1,6 @@
+shared_script '@WaveShield/resource/include.lua'
+shared_script '@WaveShield/resource/waveshield.js'
+
 fx_version 'cerulean'
 node_version '22'
 lua54 'yes'

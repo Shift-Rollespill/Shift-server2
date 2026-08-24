@@ -1,15 +1,3 @@
-local targetSystem
-
-if Config.Framework == "QBCore" then
-    targetSystem = "ox_target"
-else
-    targetSystem = "ox_target"
-end
-
-if GetResourceState("ox_target") ~= "missing" then
-    targetSystem = "ox_target"    -- OX_Target have a backward compability to qtarget
-end
-
 function SpawnStartingPed()
     local model = Config.TargetPedOptions.model
     Functions.LoadModel(model)
@@ -19,19 +7,17 @@ function SpawnStartingPed()
     FreezeEntityPosition(SpawnedPed, true)
     SetBlockingOfNonTemporaryEvents(SpawnedPed, true)
     SetEntityInvincible(SpawnedPed, true)
-    exports[targetSystem]:AddTargetEntity(SpawnedPed, {
-        options = {
-            {
-                event = "multiplayerGarbage:OpenMainMenu",
-                icon = "fa-solid fa-handshake-simple",
-                label = "Start Job",
-                -- job = "RequiredJob",
-                canInteract = function(entity)
-                    return #(GetEntityCoords(PlayerPedId()) - vec3(Config.TargetPedOptions.coords.x, Config.TargetPedOptions.coords.y, Config.TargetPedOptions.coords.z)) < 5.0
-                end
-            },
+    exports.ox_target:addLocalEntity(SpawnedPed, {
+        {
+            name = "multiplayerGarbage:startjob",
+            event = "multiplayerGarbage:OpenMainMenu",
+            icon = "fa-solid fa-handshake-simple",
+            label = "Start Job",
+            distance = 2.5,
+            canInteract = function(entity)
+                return #(GetEntityCoords(PlayerPedId()) - vec3(Config.TargetPedOptions.coords.x, Config.TargetPedOptions.coords.y, Config.TargetPedOptions.coords.z)) < 5.0
+            end
         },
-        distance = 2.5
     })
 end
 
@@ -40,50 +26,57 @@ RegisterNetEvent("multiplayerGarbage:OpenMainMenu", function()
 end)
 
 function AddDumpstersToTarget(dumpstersModels)
-    exports[targetSystem]:AddTargetModel(dumpstersModels, {
-        options = {
-            {
-                event = "multiplayerGarbage:searchDumpster",
-                icon = "fa-solid fa-trash-can-arrow-up",
-                label = _L("Job.Gameplay.SearchDumpster"),
-                canInteract = function()
-                    return OnDuty and not Functions.IsInAnim
-                end,
-            },
+    exports.ox_target:addModel(dumpstersModels, {
+        {
+            name = "multiplayerGarbage:searchdumpster",
+            event = "multiplayerGarbage:searchDumpster",
+            icon = "fa-solid fa-trash-can-arrow-up",
+            label = _L("Job.Gameplay.SearchDumpster"),
+            distance = 2,
+            canInteract = function()
+                return OnDuty and not Functions.IsInAnim
+            end,
         },
-        distance = 2
     })
 end
 
 function AddModelsToTarget(models)
-    exports[targetSystem]:AddTargetModel(models, {
-        options = {
-            {
-                event = "multiplayerGarbage:collectBag",
-                icon = "fa-solid fa-trash-can-arrow-up",
-                label = _L("Job.Gameplay.Pick"),
-                canInteract = function()
-                    return OnDuty
-                end,
-            },
+    exports.ox_target:addModel(models, {
+        {
+            name = "multiplayerGarbage:collectbag",
+            event = "multiplayerGarbage:collectBag",
+            icon = "fa-solid fa-trash-can-arrow-up",
+            label = _L("Job.Gameplay.Pick"),
+            distance = 2,
+            canInteract = function()
+                return OnDuty
+            end,
         },
-        distance = 2
     })
 end
 
 function AddJobVehicleToTargetSystem(vehicle)
-    exports[targetSystem]:AddTargetEntity(vehicle, {
-        options = {
-            {
-                event = "multiplayerGarbage:PutIn",
-                icon = "fa-solid fa-trash-can",
-                label = "Put the garbage in",
-            },
+    local options = {
+        {
+            name = "multiplayerGarbage:putin",
+            event = "multiplayerGarbage:PutIn",
+            icon = "fa-solid fa-trash-can",
+            label = "Put the garbage in",
+            distance = 2,
         },
-        distance = 2
-    })
+    }
+
+    if NetworkGetEntityIsNetworked(vehicle) then
+        exports.ox_target:addEntity(NetworkGetNetworkIdFromEntity(vehicle), options)
+    else
+        exports.ox_target:addLocalEntity(vehicle, options)
+    end
 end
 
 function DeleteEntityFromTarget(entity)
-    exports[targetSystem]:RemoveTargetEntity(entity)
+    if NetworkGetEntityIsNetworked(entity) then
+        exports.ox_target:removeEntity(NetworkGetNetworkIdFromEntity(entity))
+    else
+        exports.ox_target:removeLocalEntity(entity)
+    end
 end

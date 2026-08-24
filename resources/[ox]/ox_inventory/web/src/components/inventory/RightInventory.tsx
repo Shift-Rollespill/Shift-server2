@@ -1,4 +1,5 @@
 import InventoryGrid from './InventoryGrid';
+import ShopView from './ShopView';
 import { useAppSelector } from '../../store';
 import { selectRightInventory } from '../../store/inventory';
 
@@ -7,7 +8,7 @@ const RightInventory: React.FC = () => {
 
   return (
     <div className="inventory-panel inventory-panel-right">
-      <InventoryGrid inventory={rightInventory} />
+      {rightInventory.type === 'shop' ? <ShopView /> : <InventoryGrid inventory={rightInventory} />}
     </div>
   );
 };

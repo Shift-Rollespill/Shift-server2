@@ -31,8 +31,7 @@ server_scripts {
     'server/packing_coke.lua',
     'server/pressing_coke.lua',
     'server/growing_weed.lua',
-    'server/drying_weed.lua',
-    'server/packing_weed.lua',
+    'server/bench_weed.lua',
 }
 
 client_scripts {
@@ -41,6 +40,5 @@ client_scripts {
     'client/packing_coke.lua',
     'client/pressing_coke.lua',
     'client/growing_weed.lua',
-    'client/drying_weed.lua',
-    'client/packing_weed.lua',
+    'client/bench_weed.lua',
 }

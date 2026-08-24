@@ -14,5 +14,13 @@ AddEventHandler('playerSpawned', function()
         eventName = 'loadProgress',
         loadFraction = 1.0
     })
-    ShutdownLoadingScreenNui()
+    -- Retried, not called once -- a single ShutdownLoadingScreenNui() call can race this
+    -- page's own NUI frame still being set up (seen in F8: "SEND_NUI_MESSAGE: resource
+    -- shift_loading has no UI frame"), silently failing to dismiss and leaving this
+    -- resource's full-screen loading art stuck on top of everything indefinitely. Costs
+    -- nothing once it's actually dismissed.
+    for _ = 1, 6 do
+        ShutdownLoadingScreenNui()
+        Wait(250)
+    end
 end)

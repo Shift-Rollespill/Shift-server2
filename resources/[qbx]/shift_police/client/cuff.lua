@@ -369,6 +369,14 @@ local function IsPedCuffed(ped)
     return targetState.isCuffed
 end
 
+local function targetHasCuffType(ped, cuffType)
+    local targetPlayer = getPlayerFromPed(ped)
+    if not targetPlayer then return false end
+
+    local targetState = Player(targetPlayer).state
+    return targetState.isCuffed and targetState.cuffType == cuffType
+end
+
 local function canCuffPed(ped, cuffType)
     if cuffType == "cuffs" or cuffType == "zipties" then
         return true, false
@@ -451,31 +459,40 @@ local function getClosestTarget(showNotify)
     end
 end
 
+local function notifyCuffEscapeResult(escaped)
+    if escaped then
+        lib.achievementNotify({ text = "Du rev deg løs fra håndjernene!" })
+    else
+        lib.cancelNotify({ text = "Du klarte ikke å komme deg løs" })
+    end
+end
+
 lib.callback.register("ND_Police:syncAgressiveCuff", function(angle, cuffType, heading)
     local ped = cache.ped
     local coords = GetEntityCoords(ped)
     local dict = "mp_arrest_paired"
-    local escaped = false
+    local duration = 3125
 
     SetEntityHeading(ped, heading)
     Wait(10)
-    
+
     local state = Player(cache.serverId).state
     state:set("gettingCuffed", true, true)
 
     lib.requestAnimDict(dict)
-	TaskPlayAnim(ped, dict, "crook_p2_back_left", 8.0, -8.0, 4500, 33, 0, false, false, false)
-    
-    SetTimeout(4500, function()
-        if escaped then return end
-        state:set("gettingCuffed", false, true)
-        setCuffed(true, angle, cuffType)
-    end)
+	TaskPlayAnim(ped, dict, "crook_p2_back_left", 8.0, -8.0, duration, 33, 0, false, false, false)
 
-    escaped = lib.skillCheck("hard")
+    -- CuffEscape.start blocks for exactly `duration` ms, matching the anim
+    -- above 1:1, so whichever finishes decides the outcome at the same
+    -- instant — no separate timeout racing against it.
+    local escaped = CuffEscape.start({ duration = duration })
+    state:set("gettingCuffed", false, true)
+    notifyCuffEscapeResult(escaped)
+
     if escaped then
-        state:set("gettingCuffed", false, true)
         StopAnimTask(ped, dict, "crook_p2_back_left", 2.0)
+    else
+        setCuffed(true, angle, cuffType)
     end
 
     return escaped
@@ -484,20 +501,26 @@ end)
 lib.callback.register("ND_Police:attemptCuffEscape", function(cuffType)
     if cuffType ~= "cuffs" then return false end
 
+    local ped = cache.ped
+    local duration = 3950
+
     local state = Player(cache.serverId).state
     state:set("gettingCuffed", true, true)
 
-    local escaped = false
-    if GetResourceState("tgg-minigames") == "started" then
-        escaped = exports['tgg-minigames']:SkillBar({
-            segmentSpeed = 90,
-            targetZoneSize = 5,
-            hitsRequired = 10,
-            minimalMode = true
-        }) and true or false
+    -- Play the restrained pose immediately so the struggle is visible for the
+    -- whole attempt, not just after it's already lost.
+    lib.requestAnimDict("mp_arresting")
+    playAnimation(ped, "mp_arresting", "idle")
+
+    local escaped = CuffEscape.start({ duration = duration })
+    state:set("gettingCuffed", false, true)
+    notifyCuffEscapeResult(escaped)
+
+    if escaped then
+        ClearPedTasks(ped)
+        RemoveAnimDict("mp_arresting")
     end
 
-    state:set("gettingCuffed", false, true)
     return escaped
 end)
 
@@ -528,6 +551,12 @@ end)
 AddEventHandler("ND_Police:unziptie", function()
     if cache.vehicle then return end
     local _, targetPed = getClosestTarget(true)
+    if not targetHasCuffType(targetPed, "zipties") then
+        return lib.notify({
+            type = "error",
+            description = "Denne personen har ikke strips på seg"
+        })
+    end
     uncuffPed(targetPed, "zipties")
 end)
 
@@ -540,6 +569,12 @@ end)
 exports("uncuff", function(data, slot)
     if cache.vehicle then return end
     local _, targetPed = getClosestTarget(true)
+    if not targetHasCuffType(targetPed, "cuffs") then
+        return lib.notify({
+            type = "error",
+            description = "Denne personen har ikke håndjern på seg"
+        })
+    end
     uncuffPed(targetPed, "cuffs")
 end)
 

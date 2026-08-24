@@ -24,18 +24,6 @@ function WSB.skillCheck(data)
     --
     -- (Basically follow the same as ox_lib skill check and transfer the options to your skill check system)]
 
-    -- Remove under this to use your own skill check/ox_lib --
-    if not data.difficulty then
-        data = {
-            difficulty = data
-        }
-    end
-    if not data.color then data.color = Config.DefaultColor end
-    if not data.keys then data.keys = 'e' end
-    -- Remove above this to use your own skill check / ox_lib --
-
-
-    
     local oxLib = GetResourceState('ox_lib')
     if oxLib ~= 'started' and oxLib ~= 'starting' then
         print(
@@ -46,7 +34,7 @@ function WSB.skillCheck(data)
         data = data.difficulty
     end
     return exports.ox_lib:skillCheck(data)
-
+    
 end
 
 exports('skillCheck', WSB.skillCheck) -- Export for use in other scripts
