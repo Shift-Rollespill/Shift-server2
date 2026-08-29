@@ -494,7 +494,9 @@ else
     function qbx.entityStateHandler(keyFilter, cb)
         return AddStateBagChangeHandler(keyFilter, '', function(bagName, _, value)
             local entity, netId = qbx.getEntityAndNetIdFromBagName(bagName)
-            if entity then
+            -- getEntityAndNetIdFromBagName returns 0, not nil, when it times out waiting
+            -- for the entity to stream in; 0 is truthy in Lua so this must be checked explicitly.
+            if entity ~= 0 then
                 cb(entity, netId, value, bagName)
             end
         end)

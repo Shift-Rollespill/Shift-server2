@@ -82,6 +82,8 @@ local function getPlayerCam()
 end
 
 local function isWeaponFPP(weapon)
+    if not weapon then return false, false end -- unarmed (cache.weapon is false) should never force FPP
+
     local weaponIsFPP = false
     local weaponIsVehicleFPP = false
 

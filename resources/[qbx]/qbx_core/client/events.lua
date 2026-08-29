@@ -26,6 +26,15 @@
 --     end
 -- end)
 
+-- The AddStateBagChangeHandler below only fires when GlobalState.PVPEnabled *changes*.
+-- It's registered before the player's ped exists (during connection), so its one-time
+-- initial fire applies to an invalid ped and never actually takes effect. Re-apply the
+-- current value here once the ped is real, on every (re)spawn.
+RegisterNetEvent('QBCore:Client:OnPlayerLoaded', function()
+    SetCanAttackFriendly(cache.ped, GlobalState.PVPEnabled, false)
+    NetworkSetFriendlyFireOption(GlobalState.PVPEnabled)
+end)
+
 ---@param val PlayerData
 RegisterNetEvent('QBCore:Player:SetPlayerData', function(val)
     local invokingResource = GetInvokingResource()
