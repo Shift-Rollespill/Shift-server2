@@ -335,39 +335,41 @@ if isServer then
                     end
                 end, 'client never set as owner', 5000)
             end) then
+                -- retry instead of hard-erroring: ownership transfer occasionally takes
+                -- longer than 5s under network stress, same as the plate-mismatch case below
                 DeleteEntity(veh)
-                error('Deleting vehicle which timed out finding an owner')
-            end
-
-            local state = Entity(veh).state
-            local owner = NetworkGetEntityOwner(veh)
-            state:set('initVehicle', true, true)
-            netId = NetworkGetNetworkIdFromEntity(veh)
-            if props and type(props) == 'table' and props.plate then
-                TriggerClientEvent('qbx_core:client:setVehicleProperties', owner, netId, props)
-                local success = pcall(function()
-                    local plateMatched = false
-                    lib.waitFor(function()
-                        if qbx.string.trim(GetVehicleNumberPlateText(veh)) == qbx.string.trim(props.plate) then
-                            local currentOwner = NetworkGetEntityOwner(veh)
-                            assert(currentOwner == owner, ('Owner changed during vehicle init. expected=%s, actual=%s'):format(owner, currentOwner))
-                            --- check that the plate matches twice, 100ms apart as a bug has been observed in which server side matches but plate is not observed by clients to match
-                            if plateMatched then
-                                return true
-                            end
-                            plateMatched = true
-                            Wait(100)
-                        end
-                    end, 'Failed to set vehicle properties within 1 second', 1000)
-                end)
-                if success then
-                    break
-                else
-                    DeleteEntity(veh)
-                    attempts += 1
-                end
+                attempts += 1
             else
-                break
+                local state = Entity(veh).state
+                local owner = NetworkGetEntityOwner(veh)
+                state:set('initVehicle', true, true)
+                netId = NetworkGetNetworkIdFromEntity(veh)
+                if props and type(props) == 'table' and props.plate then
+                    TriggerClientEvent('qbx_core:client:setVehicleProperties', owner, netId, props)
+                    local success = pcall(function()
+                        local plateMatched = false
+                        lib.waitFor(function()
+                            if qbx.string.trim(GetVehicleNumberPlateText(veh)) == qbx.string.trim(props.plate) then
+                                local currentOwner = NetworkGetEntityOwner(veh)
+                                assert(currentOwner == owner, ('Owner changed during vehicle init. expected=%s, actual=%s'):format(owner, currentOwner))
+                                --- check that the plate matches twice, 100ms apart as a bug has been observed in which server side matches but plate is not observed by clients to match
+                                if plateMatched then
+                                    return true
+                                end
+                                plateMatched = true
+                                Wait(100)
+                            end
+                        end, 'Failed to set vehicle properties within 1 second', 1000)
+                    end)
+                    if success then
+                        break
+                    else
+                        DeleteEntity(veh)
+                        attempts += 1
+                    end
+                else
+                    break
+                end
             end
         end
 
