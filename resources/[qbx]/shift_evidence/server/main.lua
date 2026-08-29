@@ -192,6 +192,13 @@ local function GetPlayerIdentifiers(source)
     local retval = false
     local PlayerData = Config.Functions.PlayerDataServer(source)
 
+    if not PlayerData or not PlayerData.identifier then
+        -- PlayerDataServer() falls back to {job = {}} (no identifier) when the player
+        -- object can't be found server-side, e.g. the source already disconnected.
+        print(('GetPlayerIdentifiers: fant ingen spillerdata for source %s (spilleren har sannsynligvis disconnecta), avbryter'):format(source))
+        return nil
+    end
+
     while ActiveFetch[PlayerData.identifier] do Wait(50) end
 
     if PlayerIdentifiers[PlayerData.identifier] then
@@ -604,7 +611,7 @@ RegisterNetEvent('evidence:server:updatelatentevidence', function(data) -- this 
                 end
             end
 
-            if data.nogloves then
+            if data.nogloves and Player then
                 if PlayerItems[data.slot][inventoryMetadata].latentprints then
                     PlayerItems[data.slot][inventoryMetadata].latentprints[Player.fingerprint] = {integrity = 100, evidenceId = CreateLatentId(PlayerItems[data.slot])}
                 else
@@ -616,7 +623,9 @@ RegisterNetEvent('evidence:server:updatelatentevidence', function(data) -- this 
         if data.blood then
             local Victim = GetPlayerIdentifiers(data.victim)
 
-            if PlayerItems[data.slot][inventoryMetadata].latentblood then
+            if not Victim then
+                -- victim disconnected between the client event firing and this being processed
+            elseif PlayerItems[data.slot][inventoryMetadata].latentblood then
                 PlayerItems[data.slot][inventoryMetadata].latentblood[DnaHash(Victim.citizenid)] = {bloodtype = Victim.bloodtype, evidenceId = CreateLatentId(PlayerItems[data.slot])}
             else
                 PlayerItems[data.slot][inventoryMetadata].latentblood = {[DnaHash(Victim.citizenid)] = {bloodtype = Victim.bloodtype, evidenceId = CreateLatentId(PlayerItems[data.slot])}}
@@ -722,14 +731,19 @@ end)
 
 RegisterNetEvent('evidence:server:UpdateStatus', function(data)
     local src = source
-    local cid = GetPlayerIdentifiers(src).citizenid 
+    local cid = GetPlayerIdentifiers(src)?.citizenid
+
+    if not cid then return end
+
     PlayerStatus[cid] = data
 end)
 
 RegisterNetEvent('evidence:server:IncreaseBAC', function(data)
     local src = source
-    local cid = GetPlayerIdentifiers(src).citizenid 
-    
+    local cid = GetPlayerIdentifiers(src)?.citizenid
+
+    if not cid then return end
+
     if not PlayerBAC[cid] then
         PlayerBAC[cid] = data
     else
@@ -739,7 +753,9 @@ end)
 
 RegisterNetEvent('evidence:server:DecreaseBAC', function(data)
     local src = source
-    local cid = GetPlayerIdentifiers(src).citizenid
+    local cid = GetPlayerIdentifiers(src)?.citizenid
+
+    if not cid then return end
 
     if PlayerBAC[cid] then
         PlayerBAC[cid] = PlayerBAC[cid] - data
@@ -750,8 +766,11 @@ end)
 
 RegisterNetEvent('evidence:server:SetGSR', function(bool, citizenid)
     local src = source
-    local cid = citizenid or GetPlayerIdentifiers(src).citizenid 
-    
+    local cid = citizenid or GetPlayerIdentifiers(src)?.citizenid
+
+    if not cid then return end
+
+
     if bool then
         PlayerGSR[cid] = os.time() + 15 --(60 * Config.GSR.FadeTime)
     else
@@ -818,33 +837,38 @@ end)
 if Config.DrugTesting.Enabled then
     if Config.DrugTesting.UsingQBSR then
         RegisterNetEvent('consumables:server:useMeth', function()
-            local cid = GetPlayerIdentifiers(source).citizenid
+            local cid = GetPlayerIdentifiers(source)?.citizenid
+            if not cid then return end
             if not PlayerDrugs[cid] then PlayerDrugs[cid] = {} end
-            PlayerDrugs[cid]['meth'] = os.time() + (60 * 60 * Config.DrugTesting.DefaultPositiveTime)   
+            PlayerDrugs[cid]['meth'] = os.time() + (60 * 60 * Config.DrugTesting.DefaultPositiveTime)
         end)
 
         RegisterNetEvent('consumables:server:useOxy', function()
-            local cid = GetPlayerIdentifiers(source).citizenid
+            local cid = GetPlayerIdentifiers(source)?.citizenid
+            if not cid then return end
             if not PlayerDrugs[cid] then PlayerDrugs[cid] = {} end
-            PlayerDrugs[cid]['oxycodone'] = os.time() + (60 * 60 * Config.DrugTesting.DefaultPositiveTime)   
+            PlayerDrugs[cid]['oxycodone'] = os.time() + (60 * 60 * Config.DrugTesting.DefaultPositiveTime)
         end)
 
         RegisterNetEvent('consumables:server:useXTCBaggy', function()
-            local cid = GetPlayerIdentifiers(source).citizenid
+            local cid = GetPlayerIdentifiers(source)?.citizenid
+            if not cid then return end
             if not PlayerDrugs[cid] then PlayerDrugs[cid] = {} end
-            PlayerDrugs[cid]['ecstacy'] = os.time() + (60 * 60 * Config.DrugTesting.DefaultPositiveTime)   
+            PlayerDrugs[cid]['ecstacy'] = os.time() + (60 * 60 * Config.DrugTesting.DefaultPositiveTime)
         end)
 
         RegisterNetEvent('consumables:server:useCrackBaggy', function()
-            local cid = GetPlayerIdentifiers(source).citizenid
+            local cid = GetPlayerIdentifiers(source)?.citizenid
+            if not cid then return end
             if not PlayerDrugs[cid] then PlayerDrugs[cid] = {} end
-            PlayerDrugs[cid]['cocaine'] = os.time() + (60 * 60 * Config.DrugTesting.DefaultPositiveTime)   
+            PlayerDrugs[cid]['cocaine'] = os.time() + (60 * 60 * Config.DrugTesting.DefaultPositiveTime)
         end)
 
         RegisterNetEvent('consumables:server:useCokeBaggy', function()
-            local cid = GetPlayerIdentifiers(source).citizenid
+            local cid = GetPlayerIdentifiers(source)?.citizenid
+            if not cid then return end
             if not PlayerDrugs[cid] then PlayerDrugs[cid] = {} end
-            PlayerDrugs[cid]['cocaine'] = os.time() + (60 * 60 * Config.DrugTesting.DefaultPositiveTime)   
+            PlayerDrugs[cid]['cocaine'] = os.time() + (60 * 60 * Config.DrugTesting.DefaultPositiveTime)
         end)
     end
 
@@ -1101,7 +1125,7 @@ RegisterNetEvent('evidence:server:CreateNetworkedPedBulletImpact', function(data
     local model = GetEntityModel(NetworkGetEntityFromNetworkId(data.netid))
     local time = os.time() + (Config.EvidenceFadeTime.NetPedImpact* 60)
     local cid = nil
-    if data.isplayer then cid = GetPlayerIdentifiers(src).citizenid end
+    if data.isplayer then cid = GetPlayerIdentifiers(src)?.citizenid end
 
     Evidence[evidenceId] = {
         evtype = 'netpedimpact',
@@ -1117,17 +1141,21 @@ RegisterNetEvent('evidence:server:CreateNetworkedPedBulletImpact', function(data
     AddEvidence(evidenceId, Evidence[evidenceId].evtype)
 
     if data.isplayer then
-        if not PlayerPedImpacts[cid] then PlayerPedImpacts[cid] = {} end
+        if cid then
+            if not PlayerPedImpacts[cid] then PlayerPedImpacts[cid] = {} end
 
-        PlayerPedImpacts[cid][evidenceId] = true
-        Evidence[evidenceId].cid = cid
+            PlayerPedImpacts[cid][evidenceId] = true
+            Evidence[evidenceId].cid = cid
+        end
+        -- cid is nil when the player already disconnected; the impact evidence itself
+        -- was still created above, we just skip the per-player bookkeeping for it.
     else
         if not NetPedImpacts[data.netid] then NetPedImpacts[data.netid] = {} end
 
         NetPedImpacts[data.netid][evidenceId] = model
         Models[data.netid] = model
     end
-end)  
+end)
 
 RegisterNetEvent('evidence:server:CreateBloodDrop', function()
     local src = source
@@ -1140,8 +1168,8 @@ RegisterNetEvent('evidence:server:CreateBlood', function(data)
     local bucket = GetBucket(src)
     local time = os.time() + (Config.EvidenceFadeTime.Blood * 60)
     local PlayerData = GetPlayerIdentifiers(src)
-    local citizenid = data.citizenid or PlayerData.citizenid
-    local bloodtype = data.bloodtype or PlayerData.bloodtype
+    local citizenid = data.citizenid or PlayerData?.citizenid
+    local bloodtype = data.bloodtype or PlayerData?.bloodtype
 
     Evidence[evidenceId] = {
         bucket = bucket, 
@@ -1167,7 +1195,7 @@ RegisterNetEvent('evidence:server:CreateFingerprint', function(coords)
     Evidence[evidenceId] = {
         bucket = bucket,
         evtype = 'fingerprint',
-        fingerprint = GetPlayerIdentifiers(src).fingerprint,
+        fingerprint = GetPlayerIdentifiers(src)?.fingerprint,
         coords = coords,
         time = time,
     }
@@ -1238,9 +1266,12 @@ RegisterNetEvent('evidence:server:CreateCarFingerprint', function(plate, locatio
 
     local src = source
     local evidenceId = CreateEvidenceId()
-    local fingerprint = GetPlayerIdentifiers(src).fingerprint
+    local fingerprint = GetPlayerIdentifiers(src)?.fingerprint
     local time = os.time() + (Config.EvidenceFadeTime.VehFingerprints * 60 * 60 * 24)
-    
+
+    if not fingerprint then return end -- player disconnected before this could be processed, fingerprint is used as a table key below
+
+
     if not location and seat ~= 'exterior' then location = ('Seat %s'):format(seat) end
 
     if CarFingerprints[plate]?[location]?[fingerprint] and os.time() < CarFingerprints[plate]?[location]?[fingerprint] then return end
@@ -1432,8 +1463,15 @@ end)
 
 RegisterNetEvent('evidence:server:AddDrugTestToInventory', function(drugInfo)
     local src = source
-    local otherPlayerDNA = DnaHash(GetPlayerIdentifiers(drugInfo.player).citizenid)
-    
+    local otherPlayer = GetPlayerIdentifiers(drugInfo.player)
+
+    if not otherPlayer then
+        Config.Functions.ServerNotify(src, 'Something went wrong!', "error")
+        return
+    end
+
+    local otherPlayerDNA = DnaHash(otherPlayer.citizenid)
+
     drugInfo.date = os.date("%m/%d/%y @ %I:%M")
     drugInfo.dnalabel = otherPlayerDNA
     drugInfo.tracking = CreateEvidenceId()
@@ -1461,6 +1499,11 @@ RegisterNetEvent('evidence:server:AddDNAToInventory', function(playerId, street)
     local src = source
 
     local otherPlayer = GetPlayerIdentifiers(playerId)
+
+    if not otherPlayer then
+        Config.Functions.ServerNotify(src, 'Something went wrong!', "error")
+        return
+    end
 
     if Config.Consume.DNA then
         Config.Functions.RemoveItem(source, 'dnatestkit', 1)
@@ -1528,10 +1571,10 @@ end)
 
 RegisterNetEvent('evidence:server:ChangePlayerNetID', function(netid)
     local src = source
-    local cid = GetPlayerIdentifiers(src).citizenid 
+    local cid = GetPlayerIdentifiers(src)?.citizenid
     local evtable = {}
 
-    if PlayerPedImpacts[cid] and next(PlayerPedImpacts[cid]) then
+    if cid and PlayerPedImpacts[cid] and next(PlayerPedImpacts[cid]) then
         for k, v in pairs(PlayerPedImpacts[cid]) do
             Evidence[k].netid = netid
             evtable[k] = v
@@ -1655,9 +1698,9 @@ end)
 
 RegisterNetEvent('evidence:server:RemoveNetPedImpacts', function()
     local src = source
-    local cid = GetPlayerIdentifiers(src).citizenid 
+    local cid = GetPlayerIdentifiers(src)?.citizenid
 
-    if PlayerPedImpacts[cid] and next(PlayerPedImpacts[cid]) then
+    if cid and PlayerPedImpacts[cid] and next(PlayerPedImpacts[cid]) then
         for k, v in pairs(PlayerPedImpacts[cid]) do
             RemoveEvidence(k, 'removing network ped impacts')
         end
@@ -1686,7 +1729,7 @@ RegisterNetEvent('evidence:server:fingerprint', function(data)
         tracking = CreateEvidenceId(),
         type = 'fingerprint',
         street = data.street,
-        fingerprint = GetPlayerIdentifiers(data.player).fingerprint,
+        fingerprint = GetPlayerIdentifiers(data.player)?.fingerprint,
         date = os.date("%m/%d/%y @ %I:%M"),
     }
 
@@ -1795,7 +1838,7 @@ Config.Functions.RegisterCallback('evidence:GetCamDate', function(source, cb)
 end)
 
 Config.Functions.RegisterCallback('police:GetPlayerStatus', function(source, cb, playerId)
-    local cid = GetPlayerIdentifiers(playerId).citizenid
+    local cid = GetPlayerIdentifiers(playerId)?.citizenid
     local statList = {}
     if cid then
         if PlayerStatus[cid] and next(PlayerStatus[cid]) then
@@ -1811,7 +1854,7 @@ Config.Functions.RegisterCallback('police:GetPlayerStatus', function(source, cb,
 end)
 
 Config.Functions.RegisterCallback('police:GetPlayerGSR', function(source, cb, playerId, citizenId)
-    local cid = citizenId or GetPlayerIdentifiers(playerId).citizenid
+    local cid = citizenId or GetPlayerIdentifiers(playerId)?.citizenid
     local gsrpos = false
 
     if cid then
@@ -1855,7 +1898,7 @@ end)
 
 if Config.Breathalyzer then
     Config.Functions.RegisterCallback('police:GetPlayerBAC', function(source, cb, playerId)
-        local cid = GetPlayerIdentifiers(playerId).citizenid
+        local cid = GetPlayerIdentifiers(playerId)?.citizenid
         local BAC = "0.0"
 
         if cid then
@@ -1874,7 +1917,7 @@ end
 if Config.DrugTesting.Enabled then
     Config.Functions.RegisterCallback('police:GetDrugTestResults', function(source, cb, playerId)
         local src = source
-        local cid = GetPlayerIdentifiers(playerId).citizenid
+        local cid = GetPlayerIdentifiers(playerId)?.citizenid
         local TestResults = {}
 
         if not Config.Functions.RemoveItem(source, 'drugtestkit', 1) then

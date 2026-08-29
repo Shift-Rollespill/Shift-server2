@@ -23,7 +23,16 @@ end
 function GetVehicleConfig(vehicle)
     assert(vehicle and vehicle ~= 0, 'cannot get the vehicle config for a vehicle that doesn\'t exist')
     local model = GetEntityModel(vehicle)
-    local class = IsDuplicityVersion() and exports.qbx_core:GetVehicleClass(model) or GetVehicleClass(vehicle)
+    local class
+
+    if IsDuplicityVersion() then
+        -- qbx_core caches classes from a random client's GetAllVehicleModels() and can return nil
+        -- for models that weren't streamed on that client (e.g. addon vehicles). GetVehicleClass()
+        -- is a client-only native, so it must never be called here as a fallback.
+        class = exports.qbx_core:GetVehicleClass(model)
+    else
+        class = GetVehicleClass(vehicle)
+    end
     local filteredConfig = {
         modelConfig = config.vehicles.models[model],
         categoryConfig = config.vehicles.categories[VEHICLES[model]?.category],
