@@ -122,28 +122,33 @@ function InitializeCharacter(gender, onSubmit, onCancel)
         end
         Framework.CachePed()
         TriggerServerEvent("illenium-appearance:server:ResetRoutingBucket")
-        TriggerEvent("ms-itemclothes:illeniumCharCreated")
     end, config)
 end
 
+local openingReactShop = false
 function OpenShop(config, isPedMenu, shopType)
-    lib.callback("illenium-appearance:server:hasMoney", false, function(hasMoney, money)
-        if not hasMoney and not isPedMenu then
+    if client.getConfig() or openingReactShop then return end
+    openingReactShop = true
+    lib.callback("illenium-appearance:server:beginReactShop", false, function(result)
+        openingReactShop = false
+        if not result or not result.ok then
             lib.notify({
                 title = "Cannot Enter Shop",
-                description = "Not enough cash. Need $" .. money,
+                description = result and result.error == 'funds' and ('Not enough cash. Need $' .. result.cost) or 'The appearance shop is unavailable. Please try again.',
                 type = "error",
                 position = Config.NotifyOptions.position
             })
             return
         end
 
+        config.shopCost = result.cost
+        config.reactCheckout = true
         client.startPlayerCustomization(function(appearance)
             if appearance then
-                if not isPedMenu then
+                if not isPedMenu and not config.reactCheckoutPersisted then
                     TriggerServerEvent("illenium-appearance:server:chargeCustomer", shopType)
                 end
-                TriggerServerEvent("illenium-appearance:server:saveAppearance", appearance)
+                if not config.reactCheckoutPersisted then TriggerServerEvent("illenium-appearance:server:saveAppearance", appearance) end
             else
                 lib.notify({
                     title = _L("cancelled.title"),
@@ -154,7 +159,7 @@ function OpenShop(config, isPedMenu, shopType)
             end
             Framework.CachePed()
         end, config)
-    end, shopType)
+    end, shopType, isPedMenu == true)
 end
 
 local function OpenClothingShop(isPedMenu)
@@ -629,7 +634,11 @@ RegisterNetEvent("illenium-appearance:client:openClothingShopMenu", function(isP
     if type(isPedMenu) == "table" then
         isPedMenu = false
     end
-    OpenMenu(isPedMenu, "default")
+    if Config.ReactDirectEntry then
+        OpenClothingShop(isPedMenu == true)
+    else
+        OpenMenu(isPedMenu, "default")
+    end
 end)
 
 RegisterNetEvent("illenium-appearance:client:OpenBarberShop", OpenBarberShop)

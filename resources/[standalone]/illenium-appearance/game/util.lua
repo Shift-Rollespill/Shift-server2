@@ -154,7 +154,7 @@ local function getPedHair(ped)
 end
 
 local function getPedDecorationType()
-    local pedModel = GetEntityModel(cache.ped)
+    local pedModel = GetEntityModel(PlayerPedId())
     local decorationType
 
     if pedModel == `mp_m_freemode_01` then
@@ -162,7 +162,7 @@ local function getPedDecorationType()
     elseif pedModel == `mp_f_freemode_01` then
         decorationType = "female"
     else
-        decorationType = IsPedMale(cache.ped) and "male" or "female"
+        decorationType = IsPedMale(PlayerPedId()) and "male" or "female"
     end
 
     return decorationType
@@ -191,25 +191,35 @@ local function setPlayerModel(model)
         RequestModel(model)
         while not HasModelLoaded(model) do Wait(0) end
 
-        SetPlayerModel(cache.playerId, model)
-        Wait(150)
+        local previous = PlayerPedId()
+        local coords, heading = GetEntityCoords(previous), GetEntityHeading(previous)
+        local visible, alpha = IsEntityVisible(previous), GetEntityAlpha(previous)
+        SetPlayerModel(PlayerId(), model)
+        local deadline = GetGameTimer() + 5000
+        repeat Wait(0) until (PlayerPedId() ~= 0 and DoesEntityExist(PlayerPedId()) and GetEntityModel(PlayerPedId()) == model) or GetGameTimer() > deadline
+        local ped = PlayerPedId()
+        if ped == 0 or not DoesEntityExist(ped) then error('Player model did not create a valid ped') end
+        SetEntityCoordsNoOffset(ped,coords.x,coords.y,coords.z,false,false,false)
+        SetEntityHeading(ped,heading)
+        SetEntityVisible(ped,visible,false)
+        SetEntityAlpha(ped,alpha,false)
         SetModelAsNoLongerNeeded(model)
 
-        if isPedFreemodeModel(cache.ped) then
-            SetPedDefaultComponentVariation(cache.ped)
+        if isPedFreemodeModel(PlayerPedId()) then
+            SetPedDefaultComponentVariation(PlayerPedId())
              -- Check if the model is male or female, then change the face mix based on this.
              if model == `mp_m_freemode_01` then
-                SetPedHeadBlendData(cache.ped, 0, 0, 0, 0, 0, 0, 0, 0, 0, false)
+                SetPedHeadBlendData(PlayerPedId(), 0, 0, 0, 0, 0, 0, 0, 0, 0, false)
             elseif model == `mp_f_freemode_01` then
-                SetPedHeadBlendData(cache.ped, 45, 21, 0, 20, 15, 0, 0.3, 0.1, 0, false)
+                SetPedHeadBlendData(PlayerPedId(), 45, 21, 0, 20, 15, 0, 0.3, 0.1, 0, false)
             end
         end
 
         PED_TATTOOS = {}
-        return cache.ped
+        return PlayerPedId()
     end
 
-    return cache.playerId
+    return PlayerPedId()
 end
 
 local function setPedHeadBlend(ped, headBlend)
@@ -384,8 +394,10 @@ end
 
 local function setPlayerAppearance(appearance)
     if appearance then
-        setPlayerModel(appearance.model)
-        setPedAppearance(cache.ped, appearance)
+        local model = type(appearance.model) == 'string' and joaat(appearance.model) or appearance.model
+        -- Cancelling a clothing edit must not replace the live player entity.
+        if GetEntityModel(PlayerPedId()) ~= model then setPlayerModel(model) end
+        setPedAppearance(PlayerPedId(), appearance)
     end
 end
 

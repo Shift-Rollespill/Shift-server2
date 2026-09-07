@@ -19,7 +19,9 @@ const useStyles = createStyles((theme, params: { accent: string; duration: numbe
   container: {
     position: 'relative',
     overflow: 'hidden',
-    width: 300,
+    // 300/1920 = 15.6vw reproduces the original fixed 300px at a reference
+    // 1920x1080 instead of growing past it on a normal/large monitor.
+    width: 'clamp(240px, 15.6vw, 300px)',
     height: 'fit-content',
     backgroundColor: theme.other.bg,
     color: theme.other.text,
@@ -78,25 +80,6 @@ const getExitOffset = (position: string) => {
   if (position === 'top-center') return { y: '-100%' };
   if (position === 'bottom-center') return { y: '100%' };
   return { x: '100%' };
-};
-
-// Same ox_inventory-style edge hinge as ScaleFade's `hinge` prop (persistent
-// tilt, not settling flat) — mirrored here since toasts drive their own
-// motion.div for the directional slide. Left/right toasts hinge like
-// ox_inventory's left/right panels; center toasts have no natural left/right
-// edge so they tip forward/back around their top/bottom edge instead.
-//
-// Tried compensating for the notification card's short height (a rotateY
-// hinge's visible skew scales with vertical extent, and this card is ~70-100px
-// vs. the context menu's 580px) with a larger angle — first 34/16, then 18/8 —
-// but both read as too strong. Landed on just matching the context menu's own
-// angle exactly (12deg/5deg) for visual consistency, even though it's less
-// perceptible on a card this small.
-const getHingeConfig = (position: string) => {
-  if (position.includes('right')) return { transformOrigin: 'left center', axis: 'rotateY', start: 12, rest: -5 };
-  if (position.includes('left')) return { transformOrigin: 'right center', axis: 'rotateY', start: -12, rest: 5 };
-  if (position === 'top-center') return { transformOrigin: 'center top', axis: 'rotateX', start: -12, rest: 5 };
-  return { transformOrigin: 'center bottom', axis: 'rotateX', start: 12, rest: -5 };
 };
 
 const getNotificationColorKey = (type?: string): NotificationColorKey => {
@@ -193,20 +176,14 @@ const NotificationCard: React.FC<{
   style?: NotificationProps['style'];
 }> = ({ visible, enterOffset, exitOffset, position, accentColor, data, duration, style }) => {
   const { classes } = useStyles({ accent: accentColor, duration });
-  const hinge = getHingeConfig(position);
-
-  const rotateProp = hinge.axis === 'rotateY' ? 'rotateY' : 'rotateX';
-  const initialRotate = { [rotateProp]: hinge.start } as { rotateX?: number; rotateY?: number };
-  const restRotate = { [rotateProp]: hinge.rest } as { rotateX?: number; rotateY?: number };
 
   return (
     <motion.div
-      style={{ transformPerspective: 1200, transformOrigin: hinge.transformOrigin }}
-      initial={{ opacity: 0, ...initialRotate, ...enterOffset }}
+      initial={{ opacity: 0, ...enterOffset }}
       animate={
         visible
-          ? { opacity: 1, x: 0, y: 0, ...restRotate, transition: enterTransition }
-          : { opacity: 0, ...initialRotate, ...exitOffset, transition: exitTransition }
+          ? { opacity: 1, x: 0, y: 0, transition: enterTransition }
+          : { opacity: 0, ...exitOffset, transition: exitTransition }
       }
     >
       <Box className={classes.container} sx={style}>

@@ -23,7 +23,9 @@ const useStyles = createStyles((theme, params: { accent: string }) => ({
     position: 'absolute',
   },
   container: {
-    width: 420,
+    // 420/1920 = 21.9vw reproduces the original fixed 420px at a reference
+    // 1920x1080 instead of growing past it on a normal/large monitor.
+    width: 'clamp(300px, 21.9vw, 420px)',
   },
   header: {
     marginBottom: 8,

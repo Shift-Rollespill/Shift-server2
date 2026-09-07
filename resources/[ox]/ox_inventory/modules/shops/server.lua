@@ -200,116 +200,6 @@ local function isRequiredGrade(grade, rank)
 	end
 end
 
-lib.callback.register('ox_inventory:buyItem', function(source, data)
-	if data.toType == 'player' then
-		data.count = math.max(1, math.floor(data.count or 1))
-
-		local playerInv = Inventory(source)
-
-		if not playerInv or not playerInv.currentShop then return end
-
-		local shopType, shopId = playerInv.currentShop:match('^(.-) (%d-)$')
-
-		if not shopType then shopType = playerInv.currentShop end
-
-		if shopId then shopId = tonumber(shopId) end
-
-		local shop = shopId and Shops[shopType][shopId] or Shops[shopType]
-		local fromData = shop.items[data.fromSlot]
-		local toData = playerInv.items[data.toSlot]
-
-		if fromData then
-			if fromData.count then
-				if fromData.count < 1 then
-					return false, false, { type = 'error', description = locale('shop_nostock') }
-				elseif data.count > fromData.count then
-					data.count = fromData.count
-				end
-			end
-
-			if fromData.license and server.hasLicense and not server.hasLicense(playerInv, fromData.license) then
-				return false, false, { type = 'error', description = locale('item_unlicensed') }
-			end
-
-			if fromData.grade then
-				local _, rank = server.hasGroup(playerInv, shop.groups)
-				if not isRequiredGrade(fromData.grade, rank) then
-					return false, false, { type = 'error', description = locale('stash_lowgrade') }
-				end
-			end
-
-			local currency = fromData.currency or 'money'
-			local fromItem = Items(fromData.name)
-
-			local result = fromItem.cb and fromItem.cb('buying', fromItem, playerInv, data.fromSlot, shop)
-			if result == false then return false end
-
-			local toItem = toData and Items(toData.name)
-
-			local metadata, count = Items.Metadata(playerInv, fromItem, fromData.metadata and table.clone(fromData.metadata) or {}, data.count)
-			local price = count * fromData.price
-
-			if toData == nil or (fromItem.name == toItem?.name and fromItem.stack and table.matches(toData.metadata, metadata)) then
-				local newWeight = playerInv.weight + (fromItem.weight + (metadata?.weight or 0)) * count
-
-				if newWeight > playerInv.maxWeight then
-					return false, false, { type = 'error', description = locale('cannot_carry') }
-				end
-
-				local canAfford = canAffordItem(playerInv, currency, price)
-
-				if canAfford ~= true then
-					return false, false, canAfford
-				end
-
-				if fromData.count then
-					fromData.count -= count
-				end
-
-				local hooks <close> = TriggerEventHooks('buyItem', {
-					source = source,
-					shopType = shopType,
-					shopId = shopId,
-					toInventory = playerInv.id,
-					toSlot = data.toSlot,
-					fromSlot = fromData,
-					itemName = fromData.name,
-					metadata = metadata,
-					count = count,
-					price = fromData.price,
-					totalPrice = price,
-					currency = currency,
-				})
-
-				if not hooks.success or not Inventory.SetSlot(playerInv, fromItem, count, metadata, data.toSlot) then
-					if fromData.count then
-						fromData.count += count
-					end
-
-					return false
-				end
-
-				playerInv.weight = newWeight
-				removeCurrency(playerInv, currency, price)
-
-				if server.syncInventory then server.syncInventory(playerInv) end
-
-				local message = locale('purchased_for', count, metadata?.label or fromItem.label, (currency == 'money' and locale('$') or math.groupdigits(price)), (currency == 'money' and math.groupdigits(price) or ' '..Items(currency).label))
-
-				if server.loglevel > 0 then
-					if server.loglevel > 1 or fromData.price >= 500 then
-						lib.logger(playerInv.owner, 'buyItem', ('"%s" %s'):format(playerInv.label, message:lower()), ('shop:%s'):format(shop.label))
-					end
-				end
-
-				return true, {data.toSlot, playerInv.items[data.toSlot], shop.items[data.fromSlot].count and shop.items[data.fromSlot], playerInv.weight}, { type = 'success', description = message }
-			end
-
-			return false, false, { type = 'error', description = locale('unable_stack_items') }
-		end
-	end
-end)
-
 ---Buys a whole cart of shop items in a single atomic transaction: every line is validated
 ---(stock, license, grade, weight, affordability) before anything is charged or given, so a
 ---player can never end up partially charged if a later line in the cart fails.
@@ -387,11 +277,19 @@ lib.callback.register('ox_inventory:buyItems', function(source, data)
 
 		if result == false then return false end
 
-		local metadata, resolvedCount = Items.Metadata(playerInv, fromItem, fromData.metadata and table.clone(fromData.metadata) or {}, count)
+		-- Items.Metadata's 2nd return value clamps to 1 for anything that can't share a single
+		-- slot with identical metadata (non-stackable items, containers, identification) --
+		-- that's the correct behaviour for Inventory.AddItem, which calls Items.Metadata once
+		-- per slot in its own splitting loop, but it means that value can NEVER be used as "how
+		-- many did the player actually buy": doing so silently charged for 1 and gave 1 no
+		-- matter how many of a non-stackable item (e.g. snus) were requested. `count` (the real,
+		-- stock-clamped quantity) is what must drive price, weight, and Inventory.AddItem below --
+		-- AddItem's own loop is what actually splits a non-stackable count into separate slots.
+		local metadata = Items.Metadata(playerInv, fromItem, fromData.metadata and table.clone(fromData.metadata) or {}, count)
 		local currency = fromData.currency or 'money'
 		local useBank = currency == 'money' and payment == 'bank'
 
-		local price = resolvedCount * fromData.price
+		local price = count * fromData.price
 
 		if useBank then
 			bankTotal += price
@@ -399,14 +297,14 @@ lib.callback.register('ox_inventory:buyItems', function(source, data)
 			currencyTotals[currency] = (currencyTotals[currency] or 0) + price
 		end
 
-		totalWeight += (fromItem.weight + (metadata?.weight or 0)) * resolvedCount
+		totalWeight += (fromItem.weight + (metadata?.weight or 0)) * count
 
 		resolved[i] = {
 			fromSlot = line.fromSlot,
 			fromData = fromData,
 			fromItem = fromItem,
 			metadata = metadata,
-			count = resolvedCount,
+			count = count,
 			price = price,
 			currency = currency,
 			useBank = useBank,

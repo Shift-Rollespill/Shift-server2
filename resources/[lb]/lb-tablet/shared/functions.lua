@@ -484,7 +484,13 @@ function GetPhoneConfig()
     if lbPhoneConfig then
         return lbPhoneConfig
     elseif Config.LBPhone then
-        lbPhoneConfig = exports["lb-phone"]:GetConfig()
+        local ok, result = pcall(function()
+            return exports["lb-phone"]:GetConfig()
+        end)
+
+        if ok then
+            lbPhoneConfig = result
+        end
     end
 
     return lbPhoneConfig or {}
@@ -497,7 +503,13 @@ function GetCellTowers()
     if cellTowers then
         return cellTowers
     elseif Config.LBPhone then
-        cellTowers = exports["lb-phone"]:GetCellTowers()
+        local ok, result = pcall(function()
+            return exports["lb-phone"]:GetCellTowers()
+        end)
+
+        if ok then
+            cellTowers = result
+        end
     end
 
     return cellTowers or {}

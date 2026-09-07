@@ -4,12 +4,11 @@ import { useDrag, useDragDropManager, useDrop } from 'react-dnd';
 import { useAppDispatch, useAppSelector } from '../../store';
 import WeightBar from '../utils/WeightBar';
 import { onDrop } from '../../dnd/onDrop';
-import { onBuy } from '../../dnd/onBuy';
 import { Items } from '../../store/items';
 import { canCraftItem, canPurchaseItem, getItemUrl, isSlotWithItem } from '../../helpers';
 import { onUse } from '../../dnd/onUse';
 import { addToCart } from '../../store/cart';
-import { selectItemAmount } from '../../store/inventory';
+import { selectItemAmount, selectRightInventory } from '../../store/inventory';
 import { onCraft } from '../../dnd/onCraft';
 import useNuiEvent from '../../hooks/useNuiEvent';
 import { ItemsPayload } from '../../reducers/refreshSlots';
@@ -32,6 +31,7 @@ const InventorySlot: React.ForwardRefRenderFunction<HTMLDivElement, SlotProps> =
   const manager = useDragDropManager();
   const dispatch = useAppDispatch();
   const itemAmount = useAppSelector(selectItemAmount);
+  const rightInventory = useAppSelector(selectRightInventory);
   const timerRef = useRef<number | null>(null);
 
   const canDrag = useCallback(() => {
@@ -69,9 +69,14 @@ const InventorySlot: React.ForwardRefRenderFunction<HTMLDivElement, SlotProps> =
       drop: (source) => {
         dispatch(closeTooltip());
         switch (source.inventory) {
-          case InventoryType.SHOP:
-            onBuy(source, { inventory: inventoryType, item: { slot: item.slot } });
+          case InventoryType.SHOP: {
+            // Shop items can't be dropped directly into an inventory slot — buying always
+            // goes through the cart, which also holds the correct non-stackable-item logic
+            // (the old direct-buy path charged for the full count but only granted one item).
+            const shopItem = rightInventory.items[source.item.slot - 1];
+            dispatch(addToCart({ slot: source.item.slot, max: isSlotWithItem(shopItem) ? shopItem.count : undefined }));
             break;
+          }
           case InventoryType.CRAFTING:
             onCraft(source, { inventory: inventoryType, item: { slot: item.slot } });
             break;

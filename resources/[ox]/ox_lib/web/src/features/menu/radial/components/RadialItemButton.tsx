@@ -48,13 +48,12 @@ const useStyles = createStyles((theme) => ({
 // x/y stay pinned at -50% in every variant so the wrapper is always centered
 // on its (left, top) anchor point while scale/opacity animate independently.
 export const radialItemVariants: Variants = {
-  hidden: { opacity: 0, scale: 0.3, x: '-50%', y: '-50%', rotateX: 40 },
+  hidden: { opacity: 0, scale: 0.3, x: '-50%', y: '-50%' },
   visible: {
     opacity: 1,
     scale: 1,
     x: '-50%',
     y: '-50%',
-    rotateX: 0,
     transition: { type: 'spring', stiffness: 380, damping: 22 },
   },
 };
@@ -72,7 +71,7 @@ const RadialItemButton: React.FC<Props> = ({ item, left, top, onClick }) => {
   return (
     <motion.div
       className={classes.wrapper}
-      style={{ left, top, transformPerspective: 900 }}
+      style={{ left, top }}
       variants={radialItemVariants}
       onClick={onClick}
     >

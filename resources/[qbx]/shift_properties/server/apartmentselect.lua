@@ -55,7 +55,7 @@ end)
 
 -- The 'apartments:client:setupSpawnUI' scaleform picker below this used to
 -- fire here for any property-less character on every single spawn (this
--- resource is unconditionally started, and shift_multichar_simple's own
+-- resource is unconditionally started, and shift-multikarakter's own
 -- doSpawn() fires QBCore:Server:OnPlayerLoaded on every spawn, not just new
 -- characters). That picker is dead code -- it only ever populates
 -- ApartmentOptions via 'ps-housing:setApartments', and no ps-housing
@@ -63,7 +63,7 @@ end)
 -- client handler still teleported+froze the player first (ManagePlayer())
 -- before erroring out trying to read the nil ApartmentOptions, permanently
 -- stranding any property-less character. Characters should never be forced
--- to spawn inside a property selection anyway -- shift_multichar_simple
--- already places every character (property or not) at a real
--- Config.Locations spot on its own -- so this handler is intentionally a
+-- to spawn inside a property selection anyway -- shift-multikarakter
+-- already places existing characters at last saved position (and new
+-- characters at Config.NewCharacterSpawnCoords) -- so this handler is intentionally a
 -- no-op now instead of trying to fix the ps-housing integration.

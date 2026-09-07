@@ -51,6 +51,17 @@ Config.BossMenus = {
     },
 }
 
+Config.Dashboard = {
+    chartDays = 7, -- antall dager vist i innskudd/uttak-grafen på dashboardet
+    transactionsPageSize = 10,
+}
+
+Config.DutyTracking = {
+    enabled = true,
+}
+
+Config.SocietyPayment = 'bank' -- hvilken personlig konto Society Actions trekker fra / betaler til
+
 Config.GangMenus = {
 
     -- Politi gjenger

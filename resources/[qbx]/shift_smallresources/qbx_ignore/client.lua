@@ -16,6 +16,19 @@ CreateThread(function()
     end
 end)
 
+exports('ListVehicleModels', function()
+    local models = GetAllVehicleModels()
+    table.sort(models)
+    for i = 1, #models do
+        print(models[i])
+    end
+    return models
+end)
+
+RegisterCommand('listvehiclemodels', function()
+    exports.shift_smallresources:ListVehicleModels()
+end, false)
+
 AddEventHandler('populationPedCreating', function(x, y, z)
     Wait(500)    -- Give the entity some time to be created
     local _, handle = GetClosestPed(x, y, z, 1.0) -- Get the entity handle

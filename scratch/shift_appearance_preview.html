@@ -1,0 +1,387 @@
+<title>Shift Appearance UI</title>
+<style>
+	:root {
+		--bg: #0b0c0d;
+		--bg-vignette: #201f1d;
+		--cyan: #35e0e0;
+		--cyan-ink: #04181a;
+		--green: #2fe08a;
+		--green-ink: #04160f;
+		--panel-black: rgba(0, 0, 0, 0.88);
+		--row-black: rgba(255, 255, 255, 0.06);
+		--row-black-border: rgba(255, 255, 255, 0.08);
+		--text: #ffffff;
+		--text-dim: #b7bcbf;
+		--text-faint: rgba(255, 255, 255, 0.5);
+		--tab-border: rgba(255, 255, 255, 0.08);
+	}
+
+	* { box-sizing: border-box; }
+
+	html, body {
+		margin: 0;
+		width: 100%;
+		min-height: 100%;
+		background: var(--bg);
+		font-family: 'Oswald', 'Arial Narrow', Arial, sans-serif;
+		color: var(--text);
+	}
+
+	body {
+		background:
+			radial-gradient(circle at 22% 15%, rgba(53, 224, 224, 0.05), transparent 45%),
+			radial-gradient(circle at 78% 85%, rgba(47, 224, 138, 0.04), transparent 45%),
+			var(--bg);
+		padding: 28px;
+	}
+
+	.stage-label {
+		font-family: 'Oswald', Arial, sans-serif;
+		font-size: 11px;
+		font-weight: 600;
+		letter-spacing: 0.12em;
+		text-transform: uppercase;
+		color: var(--text-faint);
+		margin: 0 0 12px 4px;
+	}
+
+	.frame-scroll {
+		width: 100%;
+		max-width: 1240px;
+		margin: 0 auto;
+		overflow-x: auto;
+	}
+
+	.frame {
+		position: relative;
+		width: 100%;
+		min-width: 960px;
+		aspect-ratio: 16 / 9;
+		background: linear-gradient(160deg, #232120 0%, #131211 55%, #0a0a0a 100%);
+		border: 1px solid rgba(255, 255, 255, 0.06);
+		border-radius: 6px;
+		overflow: hidden;
+		display: flex;
+		flex-direction: column;
+		box-shadow: 0 30px 60px -20px rgba(0, 0, 0, 0.7);
+	}
+
+	button { font: inherit; color: inherit; cursor: pointer; }
+
+	/* ---------- top bar ---------- */
+
+	.topbar {
+		display: flex;
+		align-items: stretch;
+		height: 11.5%;
+		background: #000;
+		flex-shrink: 0;
+	}
+
+	.sq-btn {
+		width: 56px;
+		background: #141414;
+		border: none;
+		border-right: 1px solid var(--tab-border);
+		font-weight: 700;
+		font-size: 15px;
+	}
+
+	.tabs { display: flex; }
+
+	.tab {
+		background: #000;
+		border: none;
+		padding: 0 26px;
+		font-weight: 600;
+		font-size: 14px;
+		text-transform: uppercase;
+		letter-spacing: 0.05em;
+		border-right: 1px solid var(--tab-border);
+		transition: background 0.15s ease, color 0.15s ease;
+	}
+
+	.tab:hover { background: #161616; }
+
+	.tab.active { background: #fff; color: #000; }
+	.tab.active:hover { background: #fff; }
+
+	/* ---------- money pills ---------- */
+
+	.money {
+		position: absolute;
+		top: 2.6%;
+		right: 2.2%;
+		display: flex;
+		gap: 10px;
+		z-index: 5;
+	}
+
+	.pill {
+		display: flex;
+		align-items: center;
+		gap: 6px;
+		padding: 8px 16px;
+		border-radius: 4px;
+		font-weight: 700;
+		font-size: 15px;
+	}
+
+	.pill svg { width: 16px; height: 16px; }
+	.pill.cash { background: var(--green); color: var(--green-ink); }
+	.pill.bank { background: var(--cyan); color: var(--cyan-ink); }
+
+	/* ---------- content ---------- */
+
+	.content {
+		position: relative;
+		flex: 1;
+		padding: 5.5% 0 0 4.2%;
+	}
+
+	.section-title {
+		margin: 0 0 18px;
+		font-size: clamp(22px, 3vw, 34px);
+		font-weight: 600;
+		text-transform: uppercase;
+		letter-spacing: 0.03em;
+		color: var(--text-faint);
+		text-wrap: balance;
+	}
+
+	.side-list {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		width: min(38%, 380px);
+	}
+
+	.side-item {
+		display: flex;
+		align-items: center;
+		gap: 12px;
+		height: 52px;
+		padding: 0 18px;
+		background: var(--row-black);
+		border-bottom: 1px solid var(--row-black-border);
+		font-weight: 600;
+		font-size: 14px;
+		text-transform: uppercase;
+		letter-spacing: 0.02em;
+		transition: background 0.15s ease, color 0.15s ease;
+	}
+
+	.side-item:hover { background: rgba(255, 255, 255, 0.12); }
+	.side-item svg { width: 20px; height: 20px; flex-shrink: 0; }
+	.side-item.active { background: #fff; color: #000; }
+	.side-item.active:hover { background: #fff; }
+
+	.ped-slot {
+		position: absolute;
+		inset: 0;
+		pointer-events: none;
+		display: flex;
+		align-items: flex-end;
+		justify-content: center;
+		padding-bottom: 4%;
+	}
+
+	.ped-caption {
+		font-size: 11px;
+		font-weight: 600;
+		letter-spacing: 0.1em;
+		text-transform: uppercase;
+		color: rgba(255, 255, 255, 0.22);
+	}
+
+	/* ---------- bottom-right checkout ---------- */
+
+	.checkout {
+		position: absolute;
+		right: 2.2%;
+		bottom: 4%;
+		width: min(34%, 420px);
+	}
+
+	.total-cost {
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		background: var(--cyan);
+		color: var(--cyan-ink);
+		padding: 14px 20px;
+		font-weight: 700;
+		font-size: 15px;
+		text-transform: uppercase;
+		letter-spacing: 0.02em;
+		border-radius: 3px 3px 0 0;
+		font-variant-numeric: tabular-nums;
+	}
+
+	.confirm {
+		display: block;
+		width: 100%;
+		background: var(--panel-black);
+		border: none;
+		padding: 14px 20px;
+		text-align: center;
+		font-weight: 700;
+		font-size: 15px;
+		text-transform: uppercase;
+		letter-spacing: 0.02em;
+		color: #fff;
+		border-radius: 0 0 3px 3px;
+		transition: background 0.15s ease;
+	}
+
+	.confirm:hover { background: #000; }
+
+	.hints {
+		margin-top: 18px;
+		display: flex;
+		flex-direction: column;
+		gap: 10px;
+	}
+
+	.hint-row { display: flex; justify-content: space-between; }
+
+	.hint {
+		display: flex;
+		align-items: center;
+		gap: 6px;
+		color: var(--text-dim);
+		font-weight: 600;
+		font-size: 11px;
+		text-transform: uppercase;
+		letter-spacing: 0.04em;
+	}
+
+	.hint svg { width: 16px; height: 16px; flex-shrink: 0; }
+
+	.hint.key .key-box {
+		background: rgba(255, 255, 255, 0.12);
+		border: 1px solid rgba(255, 255, 255, 0.25);
+		border-radius: 3px;
+		padding: 2px 7px;
+		font-size: 10px;
+		color: #fff;
+	}
+
+	.note {
+		max-width: 1240px;
+		margin: 16px auto 0;
+		font-size: 12px;
+		line-height: 1.6;
+		color: var(--text-faint);
+	}
+
+	.note b { color: var(--text-dim); }
+
+	@media (max-width: 720px) {
+		.tab { padding: 0 14px; font-size: 11px; }
+		.side-list { width: 60%; }
+		.checkout { width: 60%; }
+	}
+</style>
+
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&display=swap">
+
+<p class="stage-label">Preview — klikk faner / kategorier for å teste, kommenter det du vil endre</p>
+
+<div class="frame-scroll"><div class="frame">
+
+	<header class="topbar">
+		<button class="sq-btn">0</button>
+		<nav class="tabs">
+			<button class="tab" data-tab>Face &amp; Body</button>
+			<button class="tab" data-tab>Face Adjustments</button>
+			<button class="tab" data-tab>Overlays</button>
+			<button class="tab" data-tab>Hair</button>
+			<button class="tab active" data-tab>Apparel</button>
+			<button class="tab" data-tab>Tattoos</button>
+		</nav>
+		<button class="sq-btn">E</button>
+	</header>
+
+	<div class="money">
+		<div class="pill cash">
+			<svg viewBox="0 0 24 24"><path d="M4 7h16v10H4z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="2.6" fill="currentColor"/></svg>
+			<span>$100</span>
+		</div>
+		<div class="pill bank">
+			<svg viewBox="0 0 24 24"><path d="M3 10l9-5 9 5M5 10v8M9 10v8M15 10v8M19 10v8M3 20h18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+			<span>$250</span>
+		</div>
+	</div>
+
+	<main class="content">
+		<h1 class="section-title">Apparel</h1>
+
+		<ul class="side-list">
+			<li class="side-item active" data-cat>
+				<svg viewBox="0 0 24 24"><path d="M8 3l4 2 4-2 4 4-3 3v11H7V10L4 7z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+				<span>Outfits</span>
+			</li>
+			<li class="side-item" data-cat>
+				<svg viewBox="0 0 24 24"><path d="M7 4h10M9 4v3a3 3 0 006 0V4M4 9l3-2 2 2-1 2H5zM20 9l-3-2-2 2 1 2h3zM8 9l1 11h6l1-11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></svg>
+				<span>Clothing</span>
+			</li>
+			<li class="side-item" data-cat>
+				<svg viewBox="0 0 24 24"><path d="M6 10V7a3 3 0 016 0M6 10l-3 1 1 4 2-1v8h6v-8M12 7a3 3 0 016 0v3l3 1-1 4-2-1v8h-6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></svg>
+				<span>Upper Body Accessories</span>
+			</li>
+			<li class="side-item" data-cat>
+				<svg viewBox="0 0 24 24"><rect x="7" y="9" width="10" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M9 9V7a3 3 0 016 0v2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+				<span>Hand &amp; Wrist Accessories</span>
+			</li>
+			<li class="side-item" data-cat>
+				<svg viewBox="0 0 24 24"><path d="M4 13a8 8 0 0116 0v2H4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M2 15h20" stroke="currentColor" stroke-width="1.8"/></svg>
+				<span>Head Accessories</span>
+			</li>
+		</ul>
+
+		<div class="ped-slot"><span class="ped-caption">Ped vises her i spill</span></div>
+	</main>
+
+	<div class="checkout">
+		<div class="total-cost">
+			<span>Total Cost</span>
+			<span>$0 + Tax</span>
+		</div>
+		<button class="confirm">Confirm</button>
+
+		<div class="hints">
+			<div class="hint-row">
+				<div class="hint"><svg viewBox="0 0 24 24"><path d="M4 7l8-4 8 4-8 4-8-4zM4 7v10l8 4 8-4V7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg><span>Move Camera</span></div>
+				<div class="hint"><svg viewBox="0 0 24 24"><path d="M12 3a5 5 0 015 5v8a5 5 0 01-10 0V8a5 5 0 015-5z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 3v6" stroke="currentColor" stroke-width="1.6"/></svg><span>Rotate</span></div>
+				<div class="hint"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M20 20l-4.3-4.3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M11 8v6M8 11h6" stroke="currentColor" stroke-width="1.4"/></svg><span>Zoom</span></div>
+				<div class="hint"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span>Focus</span></div>
+			</div>
+			<div class="hint-row">
+				<div class="hint"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 10v4M16 10v4M12 9v6" stroke="currentColor" stroke-width="1.4"/></svg><span>Move</span></div>
+				<div class="hint"><svg viewBox="0 0 24 24"><path d="M6 3v12l3.2-3H14z" fill="currentColor"/></svg><span>Select</span></div>
+				<div class="hint key"><span class="key-box">Esc</span><span>Exit</span></div>
+				<div class="hint key"><span class="key-box">Tab</span><span>Checkout</span></div>
+			</div>
+		</div>
+	</div>
+
+</div></div>
+
+<p class="note"><b>Dette er en visuell prototype</b> av shift_appearance-NUI-en (matcher skjermbildet ditt). Fanene og sidebar-radene er klikkbare demo-toggles &mdash; ingen ekte klesdata er koblet på ennå. Kildekoden ligger i <code>resources/[qbx]/shift_appearance/html/</code>. Skriv i en kommentar hva du vil endre (farger, plassering, tekst, ikoner, flere kategorier osv.), så oppdaterer jeg koden i repoet deretter.</p>
+
+<script>
+	document.querySelectorAll('.tab').forEach((tab) => {
+		tab.addEventListener('click', () => {
+			document.querySelectorAll('.tab').forEach((t) => t.classList.remove('active'));
+			tab.classList.add('active');
+		});
+	});
+
+	document.querySelectorAll('.side-item').forEach((item) => {
+		item.addEventListener('click', () => {
+			document.querySelectorAll('.side-item').forEach((i) => i.classList.remove('active'));
+			item.classList.add('active');
+		});
+	});
+</script>

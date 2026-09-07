@@ -1,11 +1,9 @@
 import type { MantineTheme, MantineTransition } from '@mantine/core';
 
-// ox_inventory-style 3D entrance for the two blocking Modals — perspective()
-// is baked directly into the transform (no ancestor `perspective` needed), so
-// the modal tips in from a slight forward tilt to flat instead of a plain fade.
-export const modalTiltTransition: MantineTransition = {
-  in: { opacity: 1, transform: 'perspective(1200px) rotateX(0deg) scale(1)' },
-  out: { opacity: 0, transform: 'perspective(1200px) rotateX(10deg) scale(0.96)' },
+// Plain fade+scale entrance for the two blocking Modals — no 3D tilt.
+export const modalEntranceTransition: MantineTransition = {
+  in: { opacity: 1, transform: 'scale(1)' },
+  out: { opacity: 0, transform: 'scale(0.96)' },
   common: { transformOrigin: 'top center' },
   transitionProperty: 'transform, opacity',
 };

@@ -22,6 +22,7 @@ shared_scripts {
     '@ox_lib/init.lua',
     'config/config_coke.lua',
     'config/config_weed.lua',
+    'config/config_nicotine.lua',
 }
 
 server_scripts {
@@ -32,6 +33,8 @@ server_scripts {
     'server/pressing_coke.lua',
     'server/growing_weed.lua',
     'server/bench_weed.lua',
+    'server/nicotine.lua',
+    'server/nicotine_debug.lua', -- TEST-KOMMANDO /avhengighet, fjern denne linjen (+ filen) når den ikke trengs lenger
 }
 
 client_scripts {
@@ -41,4 +44,5 @@ client_scripts {
     'client/pressing_coke.lua',
     'client/growing_weed.lua',
     'client/bench_weed.lua',
+    'client/nicotine.lua',
 }

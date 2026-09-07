@@ -8,7 +8,7 @@ import remarkGfm from 'remark-gfm';
 import type { AlertProps } from '../../typings';
 import MarkdownComponents from '../../config/MarkdownComponents';
 import LibIcon from '../../components/LibIcon';
-import { modalShellStyles, modalTiltTransition } from './dialogTheme';
+import { modalShellStyles, modalEntranceTransition } from './dialogTheme';
 
 const useStyles = createStyles((theme) => ({
   contentStack: {
@@ -94,7 +94,7 @@ const AlertDialog: React.FC = () => {
         withCloseButton={false}
         overlayOpacity={0.5}
         exitTransitionDuration={150}
-        transition={modalTiltTransition}
+        transition={modalEntranceTransition}
         styles={(theme) => {
           const shell = modalShellStyles(theme);
           return { ...shell, title: { ...shell.title, textAlign: 'left', color: theme.other.accent } };

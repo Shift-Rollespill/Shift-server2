@@ -26,6 +26,7 @@ function BillPlayer(billerIdentifier, billedIdentifier, amount, reason)
             senderJob = playerJob.name,
             senderJobLabel = playerJob.label,
             receiverCitizenId = billedIdentifier,
+            receiverName = GetCharacterNameFromIdentifier(billedIdentifier) or "Ukjent",
             amount = amount,
             description = reason or playerJob.label,
         })

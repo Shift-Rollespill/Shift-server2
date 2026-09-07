@@ -59,17 +59,17 @@ local function distToPolygon(px, py, points)
     return minDist
 end
 
-local function getShootingChance()
+local function getZoneChance(zones, defaultChance)
     local coords = GetEntityCoords(cache.ped)
     local px, py = coords.x, coords.y
-    for _, zone in ipairs(Config.ShootingZones) do
+    for _, zone in ipairs(zones) do
         if pointInPolygon(px, py, zone.points) then
             return zone.chance
         end
     end
-    local nearestChance = Config.ShootingDefaultChance
+    local nearestChance = defaultChance
     local nearestDist = math.huge
-    for _, zone in ipairs(Config.ShootingZones) do
+    for _, zone in ipairs(zones) do
         local d = distToPolygon(px, py, zone.points)
         if d < nearestDist then
             nearestDist = d
@@ -77,6 +77,14 @@ local function getShootingChance()
         end
     end
     return nearestChance
+end
+
+local function getShootingChance()
+    return getZoneChance(Config.ShootingZones, Config.ShootingDefaultChance)
+end
+
+local function getFightChance()
+    return getZoneChance(Config.FightZones, Config.FightDefaultChance)
 end
 
 ---@param ped number | Ped ID to check
@@ -124,13 +132,21 @@ AddEventHandler('CEventGunShot', function(witnesses, ped)
     end)
 end)
 
+local FightTrigger = 0
+
 AddEventHandler('CEventShockingSeenMeleeAction', function(witnesses, ped)
     if cache.ped ~= ped then return end
     WaitTimer('Melee', function()
         if witnesses and not isPedAWitness(witnesses, ped) then return end
         if not IsPedInMeleeCombat(ped) then return end
 
+        local currentTime = GetGameTimer()
+        if currentTime - FightTrigger < (Config.FightCooldown * 1000) then return end
+
+        if math.random() > getFightChance() then return end
+
         exports['ps-dispatch']:Fight()
+        FightTrigger = currentTime
     end)
 end)
 

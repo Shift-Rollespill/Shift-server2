@@ -43,11 +43,8 @@ Config.EnableHuntingBlip = false
 Config.ShootingSilencedChance = 0.15  -- 5% sjanse med lyddemper (gjelder overalt)
 Config.ShootingDefaultChance  = 0.35  -- Gul sone (Blaine County / forsteder)
 
-Config.ShootingZones = {
-    {
-        label  = 'Rød sone – 70% sjanse',
-        chance = 0.70,
-        points = {
+-- Sonepunkter deles mellom Skyting- og Slagsmål-soner slik at grensene er identiske
+local RedZonePoints = {
             vector2(-1412.81, -1874.91),
             vector2(-2062.86,  -998.78),
             vector2(-2457.54,  -482.38),
@@ -63,12 +60,9 @@ Config.ShootingZones = {
             vector2( 1355.73, -3348.67),
             vector2(-1012.33, -3754.83),
             vector2(-2231.18, -3151.40),
-        },
-    },
-    {
-        label  = 'Gul sone – 40% sjanse',
-        chance = 0.40,
-        points = {
+}
+
+local YellowZonePoints = {
             vector2(-2017.89,  4438.30),
             vector2(-2429.45,  5358.62),
             vector2(-1595.49,  5629.30),
@@ -131,12 +125,9 @@ Config.ShootingZones = {
             vector2( 2931.76,  1807.26),
             vector2( 2661.00,  -141.65),
             vector2( 1632.07, -2686.06),
-        },
-    },
-    {
-        label  = 'Grønn sone – 10% sjanse',
-        chance = 0.20,
-        points = {
+}
+
+local GreenZonePoints = {
             vector2(  484.02,  6278.94),
             vector2(  -41.28,  6013.67),
             vector2( -225.40,  5742.99),
@@ -196,8 +187,28 @@ Config.ShootingZones = {
             vector2(   67.03,  2900.82),
             vector2(  884.75,  2045.47),
             vector2(  960.57,  1650.27),
-        },
-    },
+}
+
+Config.ShootingZones = {
+    { label = 'Rød sone – 70% sjanse',  chance = 0.70, points = RedZonePoints },
+    { label = 'Gul sone – 40% sjanse',  chance = 0.40, points = YellowZonePoints },
+    { label = 'Grønn sone – 20% sjanse', chance = 0.20, points = GreenZonePoints },
+}
+
+-- ============================================================
+-- Slagsmål soner – sjanse for at dispatch sendes (samme prinsipp som skyting)
+-- Bruker samme sonegrenser som skyting, men lavere sjanser siden
+-- slåssing trigges mye oftere enn skudd og ellers ville spammet dispatch.
+-- Egen cooldown (FightCooldown) hindrer i tillegg gjentatte varsler
+-- fra samme slagsmål.
+-- ============================================================
+Config.FightDefaultChance = 0.15  -- Utenfor definerte soner
+Config.FightCooldown = 45         -- Sekunder mellom hvert slagsmål-varsel fra samme spiller
+
+Config.FightZones = {
+    { label = 'Rød sone – 35% sjanse',  chance = 0.35, points = RedZonePoints },
+    { label = 'Gul sone – 15% sjanse',  chance = 0.15, points = YellowZonePoints },
+    { label = 'Grønn sone – 6% sjanse', chance = 0.06, points = GreenZonePoints },
 }
 
 Config.Locations = {

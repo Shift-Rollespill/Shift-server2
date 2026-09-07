@@ -30,6 +30,10 @@ local function getOutfitsForPlayer(citizenid)
     end
 end
 
+function RefreshAppearanceOutfitCache(citizenid)
+    getOutfitsForPlayer(citizenid)
+end
+
 local function GenerateUniqueCode()
     local code, exists
     repeat
@@ -174,7 +178,6 @@ RegisterServerEvent("illenium-appearance:server:chargeCustomer", function(shopTy
     local src = source
     local money = getMoneyForShop(shopType)
     if Framework.RemoveMoney(src, "cash", money) then
-        TriggerClientEvent("ms-itemclothes:illeniumOnShopExit", src, shopType)
         lib.notify(src, {
             title = _L("purchase.store.success.title"),
             description = string.format(_L("purchase.store.success.description"), money, shopType),
@@ -330,6 +333,7 @@ if Config.EnablePedMenu then
                 return
             end
         end
+        GrantReactPedMenu(target)
         TriggerClientEvent("illenium-appearance:client:openClothingShopMenu", target, true)
     end)
 end

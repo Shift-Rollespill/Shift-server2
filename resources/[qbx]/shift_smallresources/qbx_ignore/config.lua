@@ -22,6 +22,8 @@ return {
             'WORLD_VEHICLE_MILITARY_PLANES_SMALL',
         },
 
+        -- Any vanilla GTA vehicle model listed here is removed from the ambient traffic pool.
+        -- Not just emergency vehicles — add any standard model name you want gone.
         suppressedModels = {
             'SHAMAL',
             'LUXOR',
@@ -34,6 +36,31 @@ return {
             'AIRTUG',
             'RIPLEY',
             'BLIMP',
+
+            -- Standard GTA emergency service vehicles (we use our own addon cars for police/ambulance/fire jobs)
+            'POLICE',
+            'POLICE2',
+            'POLICE3',
+            'POLICE4',
+            'POLICEOLD1',
+            'POLICEOLD2',
+            'POLICEB',
+            'POLICET',
+            'SHERIFF',
+            'SHERIFF2',
+            'FBI',
+            'FBI2',
+            'RIOT',
+            'RIOT2',
+            'PBUS',
+            'AMBULANCE',
+            'FIRETRUK',
+            'PRANGER',
+            'LGUARD',
+            'PREDATOR',
+            'POLMAV',
+
+            'RUMPO3',
         },
 
         scenarioGroups = {

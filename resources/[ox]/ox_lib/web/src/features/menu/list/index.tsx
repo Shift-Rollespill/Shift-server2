@@ -29,14 +29,21 @@ const useStyles = createStyles((theme, params: { position?: MenuPosition }) => (
     left: params.position === 'bottom-left' ? 1 : undefined,
     bottom: params.position === 'bottom-left' || params.position === 'bottom-right' ? 1 : undefined,
     fontFamily: theme.other.fontFamily,
-    width: 384,
+    // Same reasoning as ContextMenu: tuned to reproduce the original fixed
+    // 384px at a reference 1920x1080 (384/1920 = 20vw) instead of a fixed
+    // px value, so a small window can shrink it but a normal/large monitor
+    // renders the same size as before.
+    width: 'clamp(280px, 20vw, 384px)',
     borderRadius: theme.other.radius.lg,
     boxShadow: '0 12px 32px rgba(0, 0, 0, 0.55)',
     overflow: 'hidden',
   },
   buttonsWrapper: {
     height: 'fit-content',
-    maxHeight: 415,
+    // Same reasoning: 415/1080 ≈ 38.4vh reproduces the original fixed 415px
+    // cap at 1080p, with an absolute ceiling so a very tall/wide monitor
+    // doesn't get a dramatically taller list than before.
+    maxHeight: 'min(38.4vh, 460px)',
     overflow: 'hidden',
     backgroundColor: theme.other.bg,
   },
@@ -199,7 +206,7 @@ const ListMenu: React.FC = () => {
   return (
     <>
       {visible && (
-        <ScaleFade visible={visible} hinge={{ side: menu.position?.includes('right') ? 'right' : 'left' }}>
+        <ScaleFade visible={visible}>
           <Tooltip
             label={
               isValuesObject(menu.items[selected].values)

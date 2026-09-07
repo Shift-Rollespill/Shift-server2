@@ -1,9 +1,9 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useDrop } from 'react-dnd';
 import { DragSource, SlotWithItem } from '../../typings';
 import { useAppDispatch, useAppSelector } from '../../store';
 import { selectRightInventory } from '../../store/inventory';
-import { addToCart, removeFromCart, clearCart, selectCart } from '../../store/cart';
+import { addToCart, removeFromCart, setCartCount, clearCart, selectCart } from '../../store/cart';
 import { Items } from '../../store/items';
 import { getItemUrl, isSlotWithItem } from '../../helpers';
 import { buyCart } from '../../thunks/buyCart';
@@ -15,6 +15,42 @@ const formatPrice = (currency: string | undefined, amount: number) => {
   }
 
   return `${amount.toLocaleString('en-us')} ${Items[currency]?.label || currency}`;
+};
+
+// Double-click the quantity to type an exact amount instead of clicking +/- repeatedly.
+const CartQuantity: React.FC<{ slot: number; count: number; max?: number }> = ({ slot, count, max }) => {
+  const dispatch = useAppDispatch();
+  const [draft, setDraft] = useState<string | null>(null);
+
+  const commit = () => {
+    const parsed = draft !== null ? parseInt(draft, 10) : NaN;
+
+    if (!Number.isNaN(parsed)) dispatch(setCartCount({ slot, count: parsed, max }));
+
+    setDraft(null);
+  };
+
+  if (draft !== null) {
+    return (
+      <input
+        type="number"
+        className="shop-cart-line-qty-input"
+        min={1}
+        max={max}
+        autoFocus
+        value={draft}
+        onChange={(event) => setDraft(event.target.value)}
+        onBlur={commit}
+        onKeyDown={(event) => {
+          if (event.key === 'Enter') commit();
+          if (event.key === 'Escape') setDraft(null);
+        }}
+        onFocus={(event) => event.target.select()}
+      />
+    );
+  }
+
+  return <p onDoubleClick={() => setDraft(String(count))}>{count}</p>;
 };
 
 const ShoppingCart: React.FC = () => {
@@ -91,7 +127,7 @@ const ShoppingCart: React.FC = () => {
               </div>
               <div className="shop-cart-line-qty">
                 <button onClick={() => dispatch(removeFromCart({ slot: line.slot }))}>-</button>
-                <p>{line.count}</p>
+                <CartQuantity slot={line.slot} count={line.count} max={line.item.count} />
                 <button onClick={() => dispatch(addToCart({ slot: line.slot, max: line.item.count }))}>+</button>
               </div>
               <p className="shop-cart-line-total">

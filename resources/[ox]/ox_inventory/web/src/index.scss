@@ -727,6 +727,28 @@ button:active {
     font-size: 12px;
     font-weight: 700;
     color: $textColor;
+    cursor: text;
+  }
+
+  &-input {
+    width: 4vh;
+    min-width: 4vh;
+    text-align: center;
+    font-size: 12px;
+    font-weight: 700;
+    color: $textColor;
+    background-color: rgba(0, 0, 0, 0.4);
+    border: 1px solid $secondaryColorHighlight;
+    border-radius: 0.2vh;
+    padding: 0.1vh 0;
+
+    // Hide the native number-input spin buttons -- +/- already exist as their own buttons.
+    &::-webkit-outer-spin-button,
+    &::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    -moz-appearance: textfield;
   }
 }
 

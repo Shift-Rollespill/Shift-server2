@@ -6,7 +6,7 @@ const useStyles = createStyles((theme) => ({
     textAlign: 'center',
     backgroundColor: theme.other.bg,
     height: 60,
-    width: 384,
+    width: '100%',
     display: 'flex',
     justifyContent: 'center',
     alignItems: 'center',

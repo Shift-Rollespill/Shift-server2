@@ -12,3 +12,4 @@ files {
 }
 
 client_script 'loadscreen.lua'
+server_script 'server.lua'

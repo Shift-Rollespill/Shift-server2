@@ -5,9 +5,9 @@ Config.DatabaseChecker = {}
 Config.DatabaseChecker.Enabled = true -- if true, the tablet will check the database for any issues and fix them if possible
 Config.DatabaseChecker.AutoFix = true -- if true, the tablet will automatically fix any issues & add new tables if needed
 
-Config.LBPhone = "auto" -- Set to false if you don't want to link lb-phone to lb-tablet
+Config.LBPhone = true -- Set to false if you don't want to link lb-phone to lb-tablet
 
-Config.OpenCommand = false -- the command to open the tablet. can be set to false to disable
+Config.OpenCommand =  false -- the command to open the tablet. can be set to false to disable
 
 Config.Logs = {}
 Config.Logs.Enabled = true
@@ -44,7 +44,7 @@ Config.RegistrationApp = false -- add an app that lets players create their own 
 Config.Item = {}
 Config.Item.Require = true -- require a tablet item to use the tablet
 Config.Item.Name = "tablet" -- name of the tablet item
-Config.Item.Inventory = "auto"
+Config.Item.Inventory = "ox_inventory" -- inventory system to use for the tablet item. options: "ox_inventory", "qb-inventory", "esx_inventoryhud", "standalone"
 Config.HousingScript = "nolag_properties"
 Config.JailScript = "xt"
 --[[

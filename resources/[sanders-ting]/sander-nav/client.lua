@@ -5,8 +5,35 @@ local QBCore = exports['qb-core']:GetCoreObject()
 --- @param job string
 --- @param header string
 --- @param questions table
+--- Henter spillerens LB-Phone-nummer fra serveren (synkront, via promise)
+--- @return string|nil
+local function getPhoneNumber()
+    local p = promise.new()
+    QBCore.Functions.TriggerCallback('jobApp:server:getPhoneNumber', function(number)
+        p:resolve(number)
+    end)
+    return Citizen.Await(p)
+end
+
 local function DoApplication(job, header, questions)
-    local input = lib.inputDialog(header, questions)
+    -- Telefonnummer skal alltid være spillerens eget LB-Phone-nummer og ikke redigerbart i
+    -- søknadsskjemaet.
+    local phoneNumber = getPhoneNumber()
+    local rows = {}
+    for i, question in ipairs(questions) do
+        rows[i] = question
+        if question.label == 'Telefonnummer' then
+            rows[i] = {
+                type = question.type,
+                label = question.label,
+                required = question.required,
+                default = phoneNumber or '',
+                disabled = true,
+            }
+        end
+    end
+
+    local input = lib.inputDialog(header, rows)
     if not input then
         lib.notify({
             title = 'Jobbsøknad',
@@ -16,13 +43,22 @@ local function DoApplication(job, header, questions)
         return
     end
 
+    -- Kobler hvert svar til spørsmålsteksten det hørte til, i stedet for en løs liste
+    local answers = {}
+    for i, question in ipairs(questions) do
+        answers[#answers + 1] = {
+            question = question.label,
+            answer = input[i]
+        }
+    end
+
     lib.notify({
         title = 'Jobbsøknad',
         description = 'Søknaden ble sendt!',
         type = 'success'
     })
 
-    TriggerServerEvent("jobApp:apply", job, json.encode(input))
+    TriggerServerEvent("jobApp:apply", job, json.encode(answers))
 end
 
 --- Åpner NAV-meny for søknader
@@ -49,71 +85,8 @@ RegisterNetEvent('jobApp:openJobs', function()
     lib.showContext('nav_jobs')
 end)
 
---- Viser søknader i sjefsmeny
-RegisterNetEvent('jobApp:client:viewApplications', function(job)
-    QBCore.Functions.TriggerCallback('jobApp:getApplications', function(apps)
-        local opts = {}
-
-        for _, v in pairs(apps or {}) do
-            if v.job == job then
-                table.insert(opts, {
-                    title = v.name,
-                    description = 'Trykk for detaljer',
-                    icon = 'file',
-                    onSelect = function()
-                        TriggerEvent('jobApp:client:applicationInfo', v)
-                    end
-                })
-            end
-        end
-
-        if #opts == 0 then
-            table.insert(opts, {
-                title = 'Ingen søknader',
-                icon = 'circle-xmark',
-                description = 'Det er ingen søknader enda.'
-            })
-        end
-
-        lib.registerContext({
-            id = 'view_apps',
-            title = 'Søknader - ' .. job,
-            options = opts
-        })
-
-        lib.showContext('view_apps')
-    end)
-end)
-
---- Viser detaljer for én søknad
-RegisterNetEvent('jobApp:client:applicationInfo', function(apply)
-    local decoded = type(apply.info) == "table" and apply.info or json.decode(apply.info or '{}')
-
-    lib.registerContext({
-        id = 'app_info',
-        title = apply.name,
-        options = {
-            {
-                title = 'Se søknad',
-                description = 'Klikk for å lese',
-                icon = 'eye',
-                onSelect = function()
-                    lib.inputDialog('Søknad fra ' .. apply.name, decoded)
-                end
-            },
-            {
-                title = 'Slett søknad',
-                description = 'Fjern denne søknaden',
-                icon = 'trash',
-                onSelect = function()
-                    TriggerServerEvent('jobApp:deleteApplication', apply.id)
-                end
-            }
-        }
-    })
-
-    lib.showContext('app_info')
-end)
+-- Søknader vises og behandles nå i shift_management sitt NUI (se jobApp:server:getApplicationsForJob
+-- / jobApp:server:setStatus / jobApp:server:setNotes i server.lua) i stedet for her.
 
 --- Setter opp NAV-ped og blip
 function StartUpPed()

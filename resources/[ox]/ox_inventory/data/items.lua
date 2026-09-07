@@ -2301,6 +2301,14 @@ return {
         description = "",
         client = {image = 'id_card.png'}
     },
+    ['access_card'] = {
+        label = 'Adgangskort',
+        weight = 20,
+        stack = false,
+        close = true,
+        description = "Tjeneste-ID og adgangskort. Gjelder kun sammen med et gyldig register i shift_accesscard.",
+        client = {image = 'id_card.png'} -- placeholder-ikon, bytt ut med et eget access_card.png nar dere har et
+    },
     ['driver_license'] = {
         label = 'Førerkort',
         weight = 0,
@@ -2481,7 +2489,61 @@ return {
         weight = 1,
         stack = true
     },
-    
+
+    ['cigarette_pack'] = {
+        label = 'Sigarettpakke',
+        weight = 60,
+        stack = true,
+        close = true,
+        description = '20 sigaretter',
+        image = 'cigs_redwood.png',
+        client = {
+            export = 'shift_drugs.openCigarettePack'
+        }
+    },
+
+    ['cigarette'] = {
+        label = 'Sigarett',
+        weight = 5,
+        stack = true,
+        close = true,
+        image = 'cig_redwood.png',
+        client = {
+            export = 'shift_drugs.useNicotine'
+        }
+    },
+
+    ['cigar'] = {
+        label = 'Sigar',
+        weight = 15,
+        stack = true,
+        close = true,
+        client = {
+            export = 'shift_drugs.useNicotine'
+        }
+    },
+
+    ['snus'] = {
+        label = 'Snus',
+        weight = 5,
+        stack = false,
+        close = true,
+        client = {
+            export = 'shift_drugs.useSnus'
+        }
+    },
+
+    ['tyggis'] = {
+        label = 'Tyggis',
+        weight = 3,
+        stack = true,
+        close = true,
+        image = 'gum_spearmint.png',
+        client = {
+            export = 'shift_drugs.useGum'
+        }
+    },
+
     ['weed_papers'] = {
         label = 'Rullepapir',
         weight = 1,
@@ -4452,6 +4514,12 @@ goldpan = { label = "Gullvaskepanne", weight = 10, stack = true, close = false, 
 },
 ["svapo_vaporglow_box"] = {
 	label = "Vaporglow Eske",
+	weight = 1,
+	stack = true
+},
+
+["w_cigarette"] = {
+	label = "Cigarette",
 	weight = 1,
 	stack = true
 },

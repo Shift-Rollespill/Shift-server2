@@ -1872,40 +1872,6 @@ RegisterNUICallback('swapItems', function(data, cb)
 	end
 end)
 
-RegisterNUICallback('buyItem', function(data, cb)
-	---@type boolean, false | { [1]: number, [2]: SlotWithItem, [3]: SlotWithItem | false, [4]: number}, NotifyProps
-	local response, data, message = lib.callback.await('ox_inventory:buyItem', 100, data)
-
-	if data then
-		updateInventory({
-			{
-				item = data[2],
-				inventory = cache.serverId
-			}
-		}, data[4])
-
-		if data[3] then
-			SendNUIMessage({
-				action = 'refreshSlots',
-				data = {
-					items = {
-						{
-							item = data[3],
-							inventory = 'shop'
-						}
-					}
-				}
-			})
-		end
-	end
-
-	if message then
-		lib.notify(message)
-	end
-
-	cb(response)
-end)
-
 RegisterNUICallback('buyItems', function(data, cb)
 	---@type boolean, false | { items: SlotWithItem[], shopItems: OxShopItem[], weight: number }, NotifyProps
 	local response, result, message = lib.callback.await('ox_inventory:buyItems', 200, data)

@@ -1,6 +1,12 @@
 ---@return boolean canOpen
 function CanOpenTablet()
-    if Config.LBPhone and exports["lb-phone"]:IsOpen() then
+    local phoneOk, phoneIsOpen = false, false
+
+    if Config.LBPhone then
+        phoneOk, phoneIsOpen = pcall(function() return exports["lb-phone"]:IsOpen() end)
+    end
+
+    if phoneOk and phoneIsOpen then
         debugprint("CanOpenTablet: lb-phone is open")
         return false
     elseif IsPauseMenuActive() then

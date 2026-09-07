@@ -1,13 +1,32 @@
 local QBCore = exports['qb-core']:GetCoreObject()
 local PlayerJob = QBCore.Functions.GetPlayerData().job
+local menuOpen = false
 local shownBossMenu = false
 local DynamicMenuItems = {}
 
 -- UTIL
+
 local function CloseMenuFull()
-    exports['qb-menu']:closeMenu()
+    if not menuOpen then return end
+    menuOpen = false
+    SetNuiFocus(false, false)
+    SendNUIMessage({ action = 'close' })
     exports['qb-core']:HideText()
     shownBossMenu = false
+end
+
+--- Normaliserer et dynamisk meny-element (qb-menu-format ELLER ox_lib-context-format)
+--- til det flate formatet NUI-en forstår.
+local function normalizeMenuItem(item)
+    local params = item.params or {}
+    return {
+        label = item.header or item.title or '',
+        description = item.txt or item.description or '',
+        icon = item.icon,
+        event = params.event or item.event,
+        args = params.args or item.args,
+        isServer = params.isServer == true,
+    }
 end
 
 local function AddBossMenuItem(data, id)
@@ -36,202 +55,233 @@ end)
 
 RegisterNetEvent('QBCore:Client:OnJobUpdate', function(JobInfo)
     PlayerJob = JobInfo
+    if menuOpen then
+        SendNUIMessage({ action = 'job', job = PlayerJob })
+    end
 end)
+
+-- Toast fra shift_bilkjop (kjøretøy-tilgang lagret/feilet) videresendes til vårt NUI
+RegisterNetEvent('shift_bilkjop:notify', function(message, notifyType)
+    if not menuOpen then return end
+    SendNUIMessage({ action = 'toast', message = message, toastType = notifyType })
+end)
+
+-- ÅPNE/LUKK
 
 RegisterNetEvent('qb-bossmenu:client:OpenMenu', function()
+    -- Frisk lokal PlayerData i stedet for den bufrede PlayerJob-variabelen, i tilfelle den
+    -- ikke har rukket å oppdateres ennå (f.eks. rett etter en gradsendring).
+    PlayerJob = QBCore.Functions.GetPlayerData().job
     if not PlayerJob.name or not PlayerJob.isboss then return end
 
-    local bossMenu = {
-        {
-            header = Lang:t('headers.bsm') .. string.upper(PlayerJob.label),
-            icon = 'fa-solid fa-circle-info',
-            isMenuHeader = true,
-        },
-        {
-            header = Lang:t('body.manage'),
-            txt = Lang:t('body.managed'),
-            icon = 'fa-solid fa-list',
-            params = {
-                event = 'qb-bossmenu:client:employeelist',
-            }
-        },
-        {
-            header = Lang:t('body.hire'),
-            txt = Lang:t('body.hired'),
-            icon = 'fa-solid fa-hand-holding',
-            params = {
-                event = 'qb-bossmenu:client:HireMenu',
-            }
-        },
-        {
-            header = Lang:t('body.storage'),
-            txt = Lang:t('body.storaged'),
-            icon = 'fa-solid fa-box-open',
-            params = {
-                event = 'qb-bossmenu:client:Stash',
-            }
-        },
-        {
-            header = 'Søknader',
-            txt = 'Se jobbsøknader sendt inn',
-            icon = 'fa-solid fa-file-lines',
-            params = {
-                event = 'jobApp:client:viewApplications',
-                args = PlayerJob.name -- f.eks. "police", "ambulance"
-            }
-        },                     
-        {
-            header = Lang:t('body.outfits'),
-            txt = Lang:t('body.outfitsd'),
-            icon = 'fa-solid fa-shirt',
-            params = {
-                event = 'qb-bossmenu:client:Wardrobe',
-            }
-        }
-    }
-
-    for _, v in pairs(DynamicMenuItems) do
-        bossMenu[#bossMenu + 1] = v
-    end
-
-    bossMenu[#bossMenu + 1] = {
-        header = Lang:t('body.exit'),
-        icon = 'fa-solid fa-angle-left',
-        params = {
-            event = 'qb-menu:closeMenu',
-        }
-    }
-
-    exports['qb-menu']:openMenu(bossMenu)
-end)
-
-RegisterNetEvent('qb-bossmenu:client:employeelist', function()
-    local EmployeesMenu = {
-        {
-            header = Lang:t('body.mempl') .. string.upper(PlayerJob.label),
-            isMenuHeader = true,
-            icon = 'fa-solid fa-circle-info',
-        },
-    }
-    QBCore.Functions.TriggerCallback('qb-bossmenu:server:GetEmployees', function(cb)
-        for _, v in pairs(cb) do
-            EmployeesMenu[#EmployeesMenu + 1] = {
-                header = v.name,
-                txt = v.grade.name,
-                icon = 'fa-solid fa-circle-user',
-                params = {
-                    event = 'qb-bossmenu:client:ManageEmployee',
-                    args = {
-                        player = v,
-                        work = PlayerJob
-                    }
-                }
-            }
-        end
-        EmployeesMenu[#EmployeesMenu + 1] = {
-            header = Lang:t('body.return'),
-            icon = 'fa-solid fa-angle-left',
-            params = {
-                event = 'qb-bossmenu:client:OpenMenu',
-            }
-        }
-        exports['qb-menu']:openMenu(EmployeesMenu)
-    end, PlayerJob.name)
-end)
-
-RegisterNetEvent('qb-bossmenu:client:ManageEmployee', function(data)
-    local EmployeeMenu = {
-        {
-            header = Lang:t('body.mngpl') .. data.player.name .. ' - ' .. string.upper(PlayerJob.label),
-            isMenuHeader = true,
-            icon = 'fa-solid fa-circle-info'
-        },
-    }
-    for k, v in pairs(QBCore.Shared.Jobs[data.work.name].grades) do
-        EmployeeMenu[#EmployeeMenu + 1] = {
-            header = v.name,
-            txt = Lang:t('body.grade') .. k,
-            params = {
-                isServer = true,
-                event = 'qb-bossmenu:server:GradeUpdate',
-                icon = 'fa-solid fa-file-pen',
-                args = {
-                    cid = data.player.empSource,
-                    grade = tonumber(k),
-                    gradename = v.name
-                }
-            }
-        }
-    end
-    EmployeeMenu[#EmployeeMenu + 1] = {
-        header = Lang:t('body.fireemp'),
-        icon = 'fa-solid fa-user-large-slash',
-        params = {
-            isServer = true,
-            event = 'qb-bossmenu:server:FireEmployee',
-            args = data.player.empSource
-        }
-    }
-    EmployeeMenu[#EmployeeMenu + 1] = {
-        header = Lang:t('body.return'),
-        icon = 'fa-solid fa-angle-left',
-        params = {
-            event = 'qb-bossmenu:client:OpenMenu',
-        }
-    }
-    exports['qb-menu']:openMenu(EmployeeMenu)
-end)
-
-RegisterNetEvent('qb-bossmenu:client:Stash', function(menuIndex)
-    local id = menuIndex == 1 and string.format('boss_%s', PlayerJob.name) or string.format('boss_%s_%s', PlayerJob.name, menuIndex)
-    
-    -- Request the server to register the stash
-    TriggerServerEvent('qb-bossmenu:server:RegisterStash', id)
-
-    -- Open the stash after registering
-    exports.ox_inventory:openInventory('stash', id)
-end)
-
-
-RegisterNetEvent('qb-bossmenu:client:Wardrobe', function()
-    TriggerEvent('qb-clothing:client:openOutfitMenu')
-end)
-
-RegisterNetEvent('qb-bossmenu:client:HireMenu', function()
-    local HireMenu = {
-        {
-            header = Lang:t('body.hireemp') .. string.upper(PlayerJob.label),
-            isMenuHeader = true,
-            icon = 'fa-solid fa-circle-info',
-        },
-    }
-    QBCore.Functions.TriggerCallback('qb-bossmenu:getplayers', function(players)
-        for _, v in pairs(players) do
-            if v and v ~= PlayerId() then
-                HireMenu[#HireMenu + 1] = {
-                    header = v.name,
-                    txt = Lang:t('body.cid') .. v.citizenid .. ' - ID: ' .. v.sourceplayer,
-                    icon = 'fa-solid fa-user-check',
-                    params = {
-                        isServer = true,
-                        event = 'qb-bossmenu:server:HireEmployee',
-                        args = v.sourceplayer
-                    }
-                }
-            end
-        end
-        HireMenu[#HireMenu + 1] = {
-            header = Lang:t('body.return'),
-            icon = 'fa-solid fa-angle-left',
-            params = {
-                event = 'qb-bossmenu:client:OpenMenu',
-            }
-        }
-        exports['qb-menu']:openMenu(HireMenu)
+    -- Autoritativ server-sjekk før menyen faktisk åpnes — klienten skal aldri kunne
+    -- tvinge menyen opp basert på lokal (ev. utdatert) state alene.
+    QBCore.Functions.TriggerCallback('shift_management:server:canOpenBossMenu', function(allowed)
+        if not allowed then return end
+        OpenBossMenuNUI()
     end)
 end)
 
--- MAIN THREAD
+function OpenBossMenuNUI()
+    menuOpen = true
+    SetNuiFocus(true, true)
+
+    local dynamicItems = {}
+    for _, item in pairs(DynamicMenuItems) do
+        dynamicItems[#dynamicItems + 1] = normalizeMenuItem(item)
+    end
+
+    local PlayerData = QBCore.Functions.GetPlayerData()
+    local charinfo = PlayerData.charinfo
+    SendNUIMessage({
+        action = 'open',
+        job = PlayerJob,
+        name = charinfo and (charinfo.firstname .. ' ' .. charinfo.lastname) or '',
+        citizenid = PlayerData.citizenid,
+        isPolice = PlayerJob.name == 'police',
+        dynamicItems = dynamicItems,
+    })
+end
+
+RegisterNUICallback('close', function(_, cb)
+    CloseMenuFull()
+    cb('ok')
+end)
+
+RegisterNUICallback('openStash', function(_, cb)
+    TriggerServerEvent('qb-bossmenu:server:RegisterStash', string.format('boss_%s', PlayerJob.name))
+    exports.ox_inventory:openInventory('stash', string.format('boss_%s', PlayerJob.name))
+    cb('ok')
+end)
+
+RegisterNUICallback('openWardrobe', function(_, cb)
+    TriggerEvent('qb-clothing:client:openOutfitMenu')
+    cb('ok')
+end)
+
+RegisterNUICallback('triggerDynamicItem', function(data, cb)
+    if not data.event then
+        cb('error')
+        return
+    end
+
+    if data.isServer then
+        TriggerServerEvent(data.event, data.args)
+    else
+        TriggerEvent(data.event, data.args)
+    end
+
+    cb('ok')
+end)
+
+-- ANSATTE
+
+RegisterNUICallback('getEmployees', function(_, cb)
+    QBCore.Functions.TriggerCallback('qb-bossmenu:server:GetEmployees', function(employees)
+        cb(employees or {})
+    end, PlayerJob.name)
+end)
+
+RegisterNUICallback('getNearbyPlayers', function(_, cb)
+    QBCore.Functions.TriggerCallback('qb-bossmenu:getplayers', function(players)
+        cb(players or {})
+    end)
+end)
+
+RegisterNUICallback('getGrades', function(_, cb)
+    QBCore.Functions.TriggerCallback('qb-bossmenu:server:GetGrades', function(grades)
+        cb(grades or {})
+    end)
+end)
+
+RegisterNUICallback('hireEmployee', function(data, cb)
+    TriggerServerEvent('qb-bossmenu:server:HireEmployee', tonumber(data.source), tonumber(data.grade))
+    cb('ok')
+end)
+
+RegisterNUICallback('fireEmployee', function(data, cb)
+    TriggerServerEvent('qb-bossmenu:server:FireEmployee', data.citizenid)
+    cb('ok')
+end)
+
+RegisterNUICallback('promoteEmployee', function(data, cb)
+    TriggerServerEvent('qb-bossmenu:server:GradeUpdate', {
+        cid = data.citizenid,
+        grade = tonumber(data.grade),
+        gradename = data.gradename,
+    })
+    cb('ok')
+end)
+
+RegisterNUICallback('giveBonus', function(data, cb)
+    QBCore.Functions.TriggerCallback('shift_management:server:giveBonus', function(result)
+        cb(result)
+    end, data.citizenid, tonumber(data.amount))
+end)
+
+RegisterNUICallback('getDutyStats', function(data, cb)
+    QBCore.Functions.TriggerCallback('shift_management:server:getDutyStats', function(result)
+        cb(result)
+    end, data.citizenid)
+end)
+
+RegisterNUICallback('getDutyAverage', function(data, cb)
+    QBCore.Functions.TriggerCallback('shift_management:server:getDutyAverage', function(result)
+        cb(result)
+    end, data.citizenids)
+end)
+
+-- DASHBOARD / ØKONOMI
+
+RegisterNUICallback('getDashboard', function(_, cb)
+    QBCore.Functions.TriggerCallback('shift_management:server:getDashboard', function(result)
+        cb(result)
+    end)
+end)
+
+RegisterNUICallback('getTransactions', function(data, cb)
+    QBCore.Functions.TriggerCallback('shift_management:server:getTransactions', function(result)
+        cb(result)
+    end, tonumber(data.page) or 1)
+end)
+
+RegisterNUICallback('depositSociety', function(data, cb)
+    QBCore.Functions.TriggerCallback('shift_management:server:depositSociety', function(result)
+        cb(result)
+    end, tonumber(data.amount))
+end)
+
+RegisterNUICallback('withdrawSociety', function(data, cb)
+    QBCore.Functions.TriggerCallback('shift_management:server:withdrawSociety', function(result)
+        cb(result)
+    end, tonumber(data.amount))
+end)
+
+RegisterNUICallback('announcement', function(data, cb)
+    TriggerServerEvent('shift_management:server:announcement', tostring(data.message or ''))
+    cb('ok')
+end)
+
+-- JOBBSØKNADER (eies av sander-nav)
+
+RegisterNUICallback('getApplications', function(_, cb)
+    QBCore.Functions.TriggerCallback('jobApp:server:getApplicationsForJob', function(result)
+        cb(result or {})
+    end, PlayerJob.name)
+end)
+
+RegisterNUICallback('setApplicationStatus', function(data, cb)
+    TriggerServerEvent('jobApp:server:setStatus', tonumber(data.id), data.status, data.reason)
+    cb('ok')
+end)
+
+RegisterNUICallback('setApplicationNotes', function(data, cb)
+    TriggerServerEvent('jobApp:server:setNotes', tonumber(data.id), tostring(data.notes or ''))
+    cb('ok')
+end)
+
+-- KJØRETØY (kun politi — snakker direkte med shift_bilkjop sin egen backend)
+
+RegisterNUICallback('vehicleGetCategories', function(_, cb)
+    QBCore.Functions.TriggerCallback('shift_bilkjop:getAssignableCategories', function(result)
+        cb(result or {})
+    end)
+end)
+
+RegisterNUICallback('vehicleGetAccessContext', function(_, cb)
+    QBCore.Functions.TriggerCallback('shift_bilkjop:getAccessContext', function(result)
+        cb(result)
+    end)
+end)
+
+RegisterNUICallback('vehicleSearchPlayers', function(data, cb)
+    QBCore.Functions.TriggerCallback('shift_bilkjop:searchPlayers', function(result)
+        cb(result or {})
+    end, tostring(data.query or ''))
+end)
+
+RegisterNUICallback('vehicleSavePlayerAccess', function(data, cb)
+    TriggerServerEvent('shift_bilkjop:savePlayerAccess', data.target, data.categories)
+    cb('ok')
+end)
+
+RegisterNUICallback('vehicleSaveVehicleAccess', function(data, cb)
+    TriggerServerEvent('shift_bilkjop:saveVehicleAccess', data.target, data.vehicles)
+    cb('ok')
+end)
+
+RegisterNUICallback('vehicleSaveDepartmentAdmins', function(data, cb)
+    TriggerServerEvent('shift_bilkjop:saveDepartmentAdmins', data.target, data.departments)
+    cb('ok')
+end)
+
+RegisterNUICallback('vehicleSaveDepartmentAccess', function(data, cb)
+    TriggerServerEvent('shift_bilkjop:saveDepartmentAccess', data.target, data.departments)
+    cb('ok')
+end)
+
+-- MAIN THREAD (uendret trigger-logikk, bare NUI i stedet for qb-menu)
+
 CreateThread(function()
     if Config.UseTarget then
         for job, zones in pairs(Config.BossMenus) do
@@ -239,7 +289,7 @@ CreateThread(function()
                 local zoneName = job .. '_bossmenu_' .. index
                 exports.ox_target:addBoxZone({
                     coords = coords,
-                    size = vec3(0.5, 0.5, 2.0), -- Adjust size if needed
+                    size = vec3(0.5, 0.5, 2.0),
                     rotation = 0.0,
                     debug = false,
                     options = {
@@ -250,7 +300,8 @@ CreateThread(function()
                             label = Lang:t('target.label'),
                             type = 'client',
                             canInteract = function(entity, distance, coords)
-                                return job == PlayerJob.name and PlayerJob.isboss
+                                local currentJob = QBCore.Functions.GetPlayerData().job
+                                return currentJob and job == currentJob.name and currentJob.isboss == true
                             end,
                         }
                     }
@@ -282,7 +333,7 @@ CreateThread(function()
                         end
 
                         if not nearBossmenu and shownBossMenu then
-                            CloseMenuFull()
+                            exports['qb-core']:HideText()
                             shownBossMenu = false
                         end
                     end
@@ -290,26 +341,12 @@ CreateThread(function()
                 if not inRangeBoss then
                     wait = 1500
                     if shownBossMenu then
-                        CloseMenuFull()
+                        exports['qb-core']:HideText()
                         shownBossMenu = false
                     end
                 end
-            elseif shownBossMenu then
-                CloseMenuFull()
             end
             Wait(wait)
         end
     end
-end)
-
-RegisterNetEvent('jobcenter:client:CheckApply', function()
-    QBCore.Functions.TriggerCallback('jobcenter:server:GetApplications', function(applications)
-        if applications and #applications > 0 then
-            for _, app in pairs(applications) do
-                print('Søknad: ', app.name, app.job, app.info)
-            end
-        else
-            print('Ingen søknader funnet.')
-        end
-    end)
 end)

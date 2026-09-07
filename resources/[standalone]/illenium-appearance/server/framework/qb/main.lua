@@ -11,12 +11,12 @@ end
 
 function Framework.HasMoney(src, type, money)
     local Player = QBCore.Functions.GetPlayer(src)
-    return Player.PlayerData.money[type] >= money
+    return Player and (Player.PlayerData.money[type] or 0) >= money or false
 end
 
 function Framework.RemoveMoney(src, type, money)
     local Player = QBCore.Functions.GetPlayer(src)
-    return Player.Functions.RemoveMoney(type, money)
+    return Player and Player.Functions.RemoveMoney(type, money) or false
 end
 
 function Framework.GetJob(src)

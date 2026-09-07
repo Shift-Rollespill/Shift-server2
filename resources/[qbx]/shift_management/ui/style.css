@@ -1,0 +1,779 @@
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('fonts/inter-400.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('fonts/inter-500.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('fonts/inter-600.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('fonts/inter-700.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 800;
+  font-display: swap;
+  src: url('fonts/inter-800.woff2') format('woff2');
+}
+
+/* Samme palett som ox_lib (web/src/theme/tokens.ts), ox_inventory (web/src/index.scss)
+   og shift-multikarakter — IKKE en egen oppfunnet farge. */
+:root {
+  --bg: #080c12;
+  --laptop-body: #1b2029;
+  --laptop-body-light: #2b323d;
+  --laptop-body-dark: #0e1115;
+  --screen-bg: #080c12;
+  --panel: rgba(8, 12, 18, 0.94);
+  --surface: #0c1119;
+  --surface-alt: rgba(8, 12, 18, 0.9);
+  --surface-hover: rgba(255, 255, 255, 0.04);
+  --border: rgba(55, 58, 64, 0.8);
+  --border-soft: rgba(55, 58, 64, 0.5);
+
+  --text: #ffffff;
+  --text-dim: rgba(255, 255, 255, 0.6);
+  --text-faint: rgba(255, 255, 255, 0.4);
+
+  --accent: #00b4c8;
+  --accent-deep: #00818f;
+  --accent-soft: rgba(0, 180, 200, 0.14);
+
+  --success: #00a379;
+  --success-soft: rgba(0, 163, 121, 0.14);
+  --danger: #ff004e;
+  --danger-soft: rgba(255, 0, 78, 0.14);
+  --warning: #e8a93d;
+  --warning-soft: rgba(232, 169, 61, 0.14);
+
+  --radius-sm: 4px;
+  --radius: 6px;
+  --radius-lg: 8px;
+
+  --shadow-panel: 0 18px 42px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(55, 58, 64, 0.8);
+  --shadow-toast: 0 10px 30px rgba(0, 0, 0, 0.4);
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  background: transparent;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  color: var(--text);
+  overflow: hidden;
+  user-select: none;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.hidden { display: none !important; }
+
+/* Skjuler nettleserens opp/ned-piler på tallfelt (samme som ox_inventory sin index.scss) */
+input[type='number']::-webkit-inner-spin-button,
+input[type='number']::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  appearance: none;
+  margin: 0;
+}
+input[type='number'] { -moz-appearance: textfield; }
+
+svg.icon { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+/* ---------- App shell / laptop frame ---------- */
+
+#app {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.6);
+  z-index: 1000;
+}
+
+.laptop {
+  /* Bredden er den minste av: 92% av skjermbredden, en makshøyde på 1360px, ELLER
+     bredden som gir en total laptop-høyde på maks 88% av skjermhøyden. Slik holder
+     hele laptop-rammen seg innenfor skjermen uansett oppløsning/sideforhold. */
+  width: min(92vw, 1360px, calc((88vh - 60px) * 1.702 + 32px));
+  min-width: 320px;
+  /* Stor verdi = "kameraet" står langt unna, som gir et mye mer naturlig,
+     nesten flatt perspektiv på det lukkede lokket (matcher bredden på
+     tastaturdelen i stedet for å smalne kraftig inn mot baksiden). */
+  perspective: 6000px;
+  animation: laptop-rise 220ms cubic-bezier(0.22, 0.75, 0.32, 1) both;
+}
+
+/* "closing"-klassen settes på #app (av app.js), ikke på .laptop selv,
+   derfor må disse matche den som etterkommer-selektor, ikke som forbundet klasse. */
+#app.closing .laptop {
+  /* Speilvendt av åpne-sekvensen: lokket lukker seg først, så synker hele PC-en ned. */
+  animation: laptop-sink 260ms cubic-bezier(0.4, 0, 1, 1) 380ms both;
+}
+
+@keyframes laptop-rise {
+  from { opacity: 0; transform: translateY(34px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes laptop-sink {
+  from { opacity: 1; transform: translateY(0); }
+  to { opacity: 0; transform: translateY(34px); }
+}
+
+.laptop__lid {
+  position: relative;
+  background: linear-gradient(160deg, var(--laptop-body-light), var(--laptop-body) 55%);
+  border-radius: 16px 16px 6px 6px;
+  padding: 16px 16px 8px;
+  box-shadow: 0 30px 60px rgba(0, 0, 0, 0.55);
+  /* Skjermlokket henger fra bunnkanten (der det møter tastaturdelen). Lukket
+     posisjon er rotateX(90deg) — lokket ligger da helt flatt og peker rett
+     fram, i samme retning som tastaturdelen (bekreftet visuelt: dette er
+     riktig side å rotere mot — den andre veien "bretter" en CSS 3D-rotasjon
+     seg om til feil side av hengselen forbi ~80deg og gir en synlig glitch).
+     Fra den flate posisjonen svinger lokket opp til stående/åpen posisjon. */
+  transform-origin: 50% 100%;
+  /* Rolig, jevn "ease-out-cubic" — bevegelsen skal være tydelig sporbar med
+     øyet gjennom hele svingen, ikke smelle nesten ferdig i løpet av de første
+     brøkdelene av et sekund (det gjorde det vanskelig å se at hengselen
+     faktisk sitter nederst og at det er toppen som svinger). */
+  animation: lid-open 620ms cubic-bezier(0.33, 1, 0.68, 1) 220ms both;
+}
+
+#app.closing .laptop__lid {
+  animation: lid-close 460ms cubic-bezier(0.32, 0, 0.67, 0) both;
+}
+
+@keyframes lid-open {
+  0% { transform: rotateX(90deg); }
+  85% { transform: rotateX(-3deg); }
+  100% { transform: rotateX(0deg); }
+}
+
+@keyframes lid-close {
+  0% { transform: rotateX(0deg); }
+  100% { transform: rotateX(90deg); }
+}
+
+/* Selve skjerminnholdet toner inn først når lokket har svingt godt over
+   halvveis opp — sammen med at lokket er tettpakket sammen (foreshortened)
+   nær lukket vinkel, sikrer dette at man aldri ser dashbordet "gjennom" et
+   lokk som skal se lukket ut; man ser bare den rene metall-baksiden av lokket. */
+.laptop__lid-content {
+  animation: lid-content-reveal 620ms linear 220ms both;
+}
+
+#app.closing .laptop__lid-content {
+  animation: lid-content-hide 460ms linear both;
+}
+
+@keyframes lid-content-reveal {
+  0% { opacity: 0; }
+  55% { opacity: 0; }
+  100% { opacity: 1; }
+}
+
+@keyframes lid-content-hide {
+  0% { opacity: 1; }
+  30% { opacity: 0; }
+  100% { opacity: 0; }
+}
+
+.laptop__bezel-top {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding-bottom: 8px;
+  position: relative;
+}
+
+.laptop__cam {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #05070a;
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.05);
+}
+
+.laptop__brand {
+  position: absolute;
+  right: 4px;
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  color: rgba(255, 255, 255, 0.12);
+  text-transform: uppercase;
+}
+
+.laptop__screen {
+  position: relative;
+  background: var(--screen-bg);
+  border-radius: 6px;
+  overflow: hidden;
+  aspect-ratio: 16 / 9.4;
+  box-shadow: inset 0 0 0 2px #000;
+}
+
+.laptop__base {
+  height: 18px;
+  background: linear-gradient(180deg, var(--laptop-body-light), var(--laptop-body));
+  border-radius: 0 0 12px 12px;
+  margin: 0 6px;
+  box-shadow: 0 10px 18px rgba(0, 0, 0, 0.4);
+  position: relative;
+}
+
+.laptop__notch {
+  width: 120px;
+  height: 8px;
+  background: var(--screen-bg);
+  border-radius: 0 0 8px 8px;
+  margin: 0 auto;
+}
+
+/* ---------- Dashboard app ---------- */
+
+.dash {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  height: 100%;
+  width: 100%;
+}
+
+.sidebar {
+  width: 62px;
+  flex-shrink: 0;
+  min-height: 0;
+  background: var(--surface);
+  border-right: 1px solid var(--border-soft);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 16px 0;
+}
+
+.sidebar__brand { color: var(--accent); margin-bottom: 18px; flex-shrink: 0; }
+
+.sidebar__nav {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1;
+  /* Sikkerhetsnett: dersom skjermen er så kort at ikonene uansett ikke får
+     plass (selv med de mindre målene under), skal denne rulle i stedet for
+     at av-knappen/de nederste ikonene blir usynlig kuttet av. */
+  overflow-y: auto;
+  overflow-x: hidden;
+  min-height: 0;
+  scrollbar-width: none;
+}
+.sidebar__nav::-webkit-scrollbar { display: none; }
+
+.nav-btn {
+  width: 38px;
+  height: 38px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius);
+  color: var(--text-dim);
+  cursor: pointer;
+  transition: background 120ms, color 120ms;
+  background: transparent;
+  border: none;
+  padding: 0;
+  font: inherit;
+}
+
+.nav-btn:hover { background: var(--surface-hover); color: var(--text); }
+.nav-btn.active { background: var(--accent); color: #fff; }
+
+.sidebar__exit {
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius);
+  color: var(--text-dim);
+  cursor: pointer;
+  background: transparent;
+  border: none;
+  transition: background 120ms, color 120ms;
+}
+.sidebar__exit:hover { background: var(--danger-soft); color: var(--danger); }
+
+.main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+
+.main__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: 20px 26px 14px;
+  border-bottom: 1px solid var(--border-soft);
+  flex-shrink: 0;
+}
+
+.main__header h1 { font-size: 20px; margin: 0 0 4px; font-weight: 800; }
+.main__header p { margin: 0; color: var(--text-dim); font-size: 12px; }
+
+.main__user { text-align: right; display: flex; flex-direction: column; gap: 2px; }
+.main__user span:first-child { font-weight: 600; font-size: 13px; }
+.main__user span:last-child { color: var(--accent); font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.06em; font-weight: 700; }
+
+.main__content { flex: 1; overflow-y: auto; padding: 18px 26px 26px; }
+
+.main__content::-webkit-scrollbar,
+.dd__menu::-webkit-scrollbar,
+.modal::-webkit-scrollbar,
+.heatmap-wrap::-webkit-scrollbar,
+.table-wrap::-webkit-scrollbar { width: 6px; height: 6px; }
+.main__content::-webkit-scrollbar-track,
+.dd__menu::-webkit-scrollbar-track,
+.modal::-webkit-scrollbar-track,
+.heatmap-wrap::-webkit-scrollbar-track,
+.table-wrap::-webkit-scrollbar-track { background: transparent; }
+.main__content::-webkit-scrollbar-thumb,
+.dd__menu::-webkit-scrollbar-thumb,
+.modal::-webkit-scrollbar-thumb,
+.heatmap-wrap::-webkit-scrollbar-thumb,
+.table-wrap::-webkit-scrollbar-thumb { background: var(--accent); border-radius: 999px; }
+
+/* ---------- Shared building blocks ---------- */
+
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.stat-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 13px 15px;
+  transition: border-color 120ms;
+}
+.stat-card:hover { border-color: rgba(0, 180, 200, 0.6); }
+
+.stat-card .label { font-size: 10px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-dim); font-weight: 600; }
+.stat-card .value { font-size: 23px; font-weight: 800; margin: 6px 0 2px; font-variant-numeric: tabular-nums; }
+.stat-card .sub { font-size: 10.5px; color: var(--text-faint); }
+
+.grid-2 { display: grid; grid-template-columns: 2fr 1fr; gap: 12px; align-items: start; }
+.grid-2 > .stack { display: flex; flex-direction: column; gap: 12px; }
+
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+  margin-bottom: 12px;
+}
+
+.panel__head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 10px; }
+.panel__head h3 { margin: 0; font-size: 13px; font-weight: 700; }
+.panel__head p { margin: 2px 0 0; font-size: 11px; color: var(--text-dim); }
+
+.btn {
+  padding: 8px 14px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  background: var(--surface-alt);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 120ms, border-color 120ms, color 120ms;
+  white-space: nowrap;
+}
+.btn:hover { border-color: rgba(0, 180, 200, 0.6); }
+.btn:active { transform: translateY(1px); }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+
+.btn-primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+.btn-primary:hover { background: var(--accent-deep); border-color: var(--accent-deep); }
+
+.btn-success { background: var(--success-soft); color: var(--success); border-color: rgba(0, 163, 121, 0.4); }
+.btn-success:hover { background: var(--success); color: #fff; }
+.btn-danger { background: var(--danger-soft); color: var(--danger); border-color: rgba(255, 0, 78, 0.4); }
+.btn-danger:hover { background: var(--danger); color: #fff; }
+.btn-warning { background: var(--warning-soft); color: var(--warning); border-color: rgba(232, 169, 61, 0.4); }
+.btn-warning:hover { background: var(--warning); color: #08110a; }
+.btn-block { width: 100%; }
+.btn-sm { padding: 5px 10px; font-size: 11px; }
+.btn-icon { width: 32px; height: 32px; padding: 0; display: inline-flex; align-items: center; justify-content: center; }
+
+.btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
+
+.table-wrap { overflow-x: auto; }
+.table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.table th {
+  text-align: left;
+  color: var(--text-dim);
+  font-weight: 600;
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--border-soft);
+  white-space: nowrap;
+}
+.table td { padding: 10px; border-bottom: 1px solid var(--border-soft); vertical-align: middle; }
+.table tr:last-child td { border-bottom: none; }
+.table tr.clickable { cursor: pointer; }
+.table tr.clickable:hover td { background: var(--surface-hover); }
+.table .empty-row td { text-align: center; color: var(--text-dim); padding: 22px; }
+
+.badge {
+  display: inline-block;
+  padding: 3px 9px;
+  border-radius: var(--radius-sm);
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+.badge-green { background: var(--success-soft); color: var(--success); }
+.badge-red { background: var(--danger-soft); color: var(--danger); }
+.badge-yellow { background: var(--warning-soft); color: var(--warning); }
+.badge-cyan { background: var(--accent-soft); color: var(--accent); }
+.badge-gray { background: rgba(255, 255, 255, 0.08); color: var(--text-dim); }
+
+.pill-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 6px; }
+.pill-dot.online { background: var(--success); }
+.pill-dot.offline { background: var(--text-faint); }
+
+.search { position: relative; flex: 1; max-width: 260px; }
+.search svg { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); width: 14px; height: 14px; color: var(--text-dim); pointer-events: none; }
+
+.field { margin-bottom: 12px; }
+.field label { display: block; font-size: 10.5px; color: var(--text-dim); margin-bottom: 5px; text-transform: uppercase; letter-spacing: 0.04em; font-weight: 600; }
+.field input, .field select, .field textarea, .search input {
+  width: 100%;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 9px 10px;
+  color: var(--text);
+  font-size: 12.5px;
+  font-family: inherit;
+  transition: border-color 120ms;
+}
+.field input:focus, .field select:focus, .field textarea:focus, .search input:focus { outline: none; border-color: rgba(0, 180, 200, 0.7); }
+.field input::placeholder, .field textarea::placeholder, .search input::placeholder { color: var(--text-faint); }
+.field textarea { resize: vertical; min-height: 70px; }
+.field-row { display: flex; gap: 10px; }
+.field-row .field { flex: 1; }
+
+.search input { padding-left: 30px; }
+
+/* ---------- Custom dropdown ----------
+   Menyen (.dd__menu) rendres IKKE inni .dd, men flyttes til #dd-portal (se app.js)
+   når den åpnes, slik at den aldri klippes av en scrollbar modal/panel og alltid
+   vises i sin helhet. */
+
+.dd { position: relative; }
+.dd__trigger {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 9px 10px;
+  color: var(--text);
+  font-size: 12.5px;
+  font-family: inherit;
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 120ms;
+}
+.dd__trigger:hover { border-color: rgba(0, 180, 200, 0.6); }
+.dd.open .dd__trigger { border-color: var(--accent); }
+.dd__label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dd__chevron { width: 14px; height: 14px; flex-shrink: 0; color: var(--text-dim); transition: transform 120ms; }
+.dd.open .dd__chevron { transform: rotate(180deg); color: var(--accent); }
+
+#dd-portal { position: absolute; inset: 0; pointer-events: none; z-index: 4000; }
+
+.dd__menu {
+  position: absolute;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-panel);
+  max-height: 240px;
+  overflow-y: auto;
+  padding: 4px;
+  pointer-events: auto;
+}
+
+.dd__option {
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  font-size: 12.5px;
+  cursor: pointer;
+  color: var(--text);
+}
+.dd__option:hover { background: var(--accent); color: #fff; }
+.dd__option.active { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+.dd__option.active:hover { background: var(--accent); color: #fff; }
+.dd__empty { padding: 10px; font-size: 12px; color: var(--text-dim); text-align: center; }
+
+.amount-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+.amount-row .btn { flex: 1; min-width: 68px; }
+
+.pagination { display: flex; justify-content: flex-end; align-items: center; gap: 10px; margin-top: 12px; font-size: 11.5px; color: var(--text-dim); }
+
+.empty-state { text-align: center; padding: 34px 10px; color: var(--text-dim); font-size: 12.5px; }
+
+.spinner-wrap { display: flex; align-items: center; justify-content: center; padding: 60px 10px; }
+.spinner {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 3px solid var(--border);
+  border-top-color: var(--accent);
+  animation: spin 700ms linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ---------- Chart ---------- */
+
+.chart { display: flex; align-items: flex-end; gap: 12px; height: 170px; padding: 6px 2px 0; }
+.chart__col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; height: 100%; justify-content: flex-end; }
+.chart__bars { display: flex; gap: 3px; align-items: flex-end; height: 132px; }
+.chart__bar { width: 13px; border-radius: 2px 2px 0 0; min-height: 2px; }
+.chart__bar--dep { background: var(--success); }
+.chart__bar--wit { background: var(--danger); }
+.chart__label { font-size: 10px; color: var(--text-dim); }
+.chart__legend { display: flex; gap: 16px; font-size: 11px; color: var(--text-dim); }
+.chart__legend span { display: inline-flex; align-items: center; gap: 6px; }
+.chart__legend i { width: 9px; height: 9px; border-radius: 2px; display: inline-block; }
+
+/* ---------- Heatmap (aktivitet/vaktdager) ---------- */
+
+.heatmap-wrap { overflow-x: auto; padding: 4px 0; }
+.heatmap { display: grid; grid-auto-flow: column; grid-template-rows: repeat(7, 10px); gap: 3px; }
+.heatmap__cell { width: 10px; height: 10px; border-radius: 2px; background: var(--surface-alt); border: 1px solid var(--border-soft); }
+.heatmap__legend { display: flex; align-items: center; gap: 6px; margin-top: 8px; font-size: 10.5px; color: var(--text-dim); }
+.heatmap__legend .heatmap__cell { width: 10px; height: 10px; }
+
+/* ---------- Modal ---------- */
+
+.modal-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.65);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2000;
+  padding: 16px;
+}
+.modal {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  width: min(540px, 100%);
+  max-height: 88%;
+  overflow-y: auto;
+  padding: 18px 20px;
+  box-shadow: var(--shadow-panel);
+}
+.modal--wide { width: min(680px, 100%); }
+.modal__head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1px solid var(--border-soft); }
+.modal__head h3 { margin: 0; font-size: 14px; font-weight: 700; }
+.modal__close { color: var(--text-dim); cursor: pointer; background: none; border: none; padding: 4px; border-radius: var(--radius-sm); font-size: 16px; }
+.modal__close:hover { color: var(--danger); background: var(--danger-soft); }
+.modal__foot { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+
+.qa-item { border: 1px solid var(--border-soft); border-radius: var(--radius-sm); padding: 9px 11px; margin-bottom: 8px; }
+.qa-item .q { font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-dim); margin-bottom: 3px; font-weight: 600; }
+.qa-item .a { font-size: 13px; }
+
+/* ---------- Toast ---------- */
+
+#toast-container {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  z-index: 3000;
+  pointer-events: none;
+  max-width: 70%;
+}
+.toast {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  border-radius: var(--radius-sm);
+  padding: 10px 14px;
+  font-size: 12px;
+  font-weight: 500;
+  max-width: 280px;
+  box-shadow: var(--shadow-toast);
+  animation: toast-in 150ms ease-out;
+  pointer-events: auto;
+}
+.toast.success { border-left-color: var(--success); }
+.toast.error { border-left-color: var(--danger); }
+@keyframes toast-in { from { opacity: 0; transform: translateX(10px); } to { opacity: 1; transform: translateX(0); } }
+
+/* ---------- Access grid (vehicle management) ---------- */
+
+.access-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+.access-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: 12px;
+  background: var(--surface-alt);
+  transition: border-color 120ms, background 120ms;
+}
+.access-toggle:hover { border-color: rgba(0, 180, 200, 0.4); }
+.switch { position: relative; width: 38px; height: 22px; flex-shrink: 0; }
+.switch input { position: absolute; opacity: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+.switch .track {
+  position: absolute;
+  inset: 0;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 160ms ease, border-color 160ms ease;
+}
+.switch .track::before {
+  content: "";
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  left: 2px;
+  top: 2px;
+  background: var(--text-dim);
+  border-radius: 50%;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+  transition: transform 160ms cubic-bezier(0.34, 1.56, 0.64, 1), background 160ms ease;
+}
+.switch input:checked + .track { background: var(--accent); border-color: var(--accent); }
+.switch input:checked + .track::before { transform: translateX(16px); background: #fff; }
+.switch input:focus-visible + .track { box-shadow: 0 0 0 2px var(--accent-soft); }
+.switch input:checked + .track::before { transform: translateX(15px); background: var(--accent); }
+
+@media (max-width: 900px) {
+  .grid-2 { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 620px) {
+  .sidebar { width: 52px; }
+  .nav-btn, .sidebar__exit { width: 34px; height: 34px; }
+  .main__header { padding: 14px 16px 10px; }
+  .main__header h1 { font-size: 17px; }
+  .main__content { padding: 12px 16px 18px; }
+  .main__user span:first-child { font-size: 11.5px; }
+  .stat-grid { grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); }
+  .field-row { flex-direction: column; }
+}
+
+/* Kort skjermhøyde (liten spillopløsning/vindu): sidebaren har opptil 6 faner
+   + av-knapp, og ved for lite plass ble de nederste ikonene presset sammen
+   eller kuttet av mot bunnen av laptop-skjermen. Krymp ikonene og luftrommet
+   først — .sidebar__nav sin overflow-y:auto tar over som siste utvei om det
+   fortsatt ikke er nok plass. */
+@media (max-height: 650px) {
+  .sidebar { padding: 10px 0; }
+  .sidebar__brand { margin-bottom: 8px; }
+  .sidebar__brand svg.icon { width: 16px; height: 16px; }
+  .sidebar__nav { gap: 2px; }
+  .nav-btn, .sidebar__exit { width: 30px; height: 30px; }
+  .nav-btn svg.icon, .sidebar__exit svg.icon { width: 16px; height: 16px; }
+}
+
+/* ---------- Adgangskort (shift_accesscard) ---------- */
+
+.ac-tabs { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+.ac-tab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+.ac-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 10px;
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-sm);
+  font-size: 12.5px;
+  margin-top: 6px;
+  background: var(--surface-alt);
+}
+.ac-row.clickable { cursor: pointer; transition: background 120ms; }
+.ac-row.clickable:hover { background: var(--surface-hover); }
+
+.ac-cert-panel { max-width: 420px; }
+.ac-cert {
+  display: grid;
+  grid-template-columns: 96px 1fr;
+  gap: 4px 16px;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+}
+.ac-cert__photo {
+  grid-row: span 4;
+  width: 96px;
+  height: 120px;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.06);
+}
+.ac-cert__photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.ac-cert__field { display: flex; flex-direction: column; justify-content: center; }
+.ac-cert__field span { font-size: 9.5px; letter-spacing: 0.05em; text-transform: uppercase; color: var(--text-faint); }
+.ac-cert__field b { font-size: 13.5px; font-weight: 700; }
+.ac-cert__serial {
+  grid-column: 1 / -1;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--border-soft);
+  font-family: 'Consolas', monospace;
+  font-size: 11px;
+  color: var(--text-dim);
+}

@@ -296,110 +296,6 @@
       text-align: center;
     }
 
-    .info-trailer {
-      position: relative;
-      display: block;
-      width: 100%;
-      aspect-ratio: 16 / 9;
-      border-radius: 12px;
-      overflow: hidden;
-      background: #0a0d13 center / cover no-repeat;
-      cursor: pointer;
-      border: 1px solid rgba(44,159,231,.35);
-      box-shadow: 0 0 24px rgba(44,159,231,.15), -8px 0 18px -12px rgba(44,159,231,.8);
-    }
-
-    .info-trailer::before {
-      content: '';
-      position: absolute;
-      top: 0; left: 0; right: 0;
-      height: 58%;
-      background: linear-gradient(180deg, rgba(0,0,0,.8) 0%, transparent 100%);
-      z-index: 1;
-    }
-
-    .info-trailer::after {
-      content: '';
-      position: absolute;
-      bottom: 0; left: 0; right: 0;
-      height: 42%;
-      background: linear-gradient(0deg, rgba(0,0,0,.75) 0%, transparent 100%);
-      z-index: 1;
-    }
-
-    .info-trailer-top {
-      position: absolute;
-      top: 9px;
-      left: 9px;
-      right: 9px;
-      z-index: 2;
-      display: flex;
-      align-items: center;
-      gap: 7px;
-    }
-
-    .info-trailer-avatar {
-      width: 22px;
-      height: 22px;
-      border-radius: 50%;
-      object-fit: cover;
-      background: #0a0d13;
-      border: 1px solid rgba(255,255,255,.25);
-      flex-shrink: 0;
-    }
-
-    .info-trailer-meta {
-      min-width: 0;
-    }
-
-    .info-trailer-title {
-      font-size: 11px;
-      font-weight: 700;
-      color: #fff;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      text-shadow: 0 1px 4px rgba(0,0,0,.9);
-    }
-
-    .info-trailer-channel {
-      font-size: 9px;
-      color: rgba(255,255,255,.55);
-      margin-top: 1px;
-    }
-
-    .info-trailer-play {
-      position: absolute;
-      inset: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      z-index: 2;
-    }
-
-    .info-trailer-play span {
-      width: 38px;
-      height: 38px;
-      border-radius: 50%;
-      background: rgba(44,159,231,.92);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 0 0 24px rgba(44,159,231,.8);
-      transition: transform .18s ease;
-    }
-
-    .info-trailer:hover .info-trailer-play span {
-      transform: scale(1.1);
-    }
-
-    .info-trailer-play svg {
-      width: 14px;
-      height: 14px;
-      fill: #fff;
-      margin-left: 2px;
-    }
-
     .np-bar {
       display: flex;
       align-items: center;
@@ -881,23 +777,12 @@
   ];
 
   const PLAYLIST = [
-    { src: 'track1.mp3', title: 'Smørblomst', artist: 'Golf', genre: 'Pop', cover: 'cover1.jpg' },
-    { src: 'track2.mp3', title: 'Spørsmålstegn', artist: '3D', genre: 'Hip-Hop', cover: 'cover2.jpg' },
-    { src: 'track3.mp3', title: 'Played', artist: 'Problembarn', genre: 'Hip-Hop', cover: 'cover3.jpg' },
+    { src: 'track1.mp3', title: 'Fallout 4 Main Theme', artist: 'Inon Zur', genre: 'Cinematic', cover: 'cover1.jpg' },
+    { src: 'track2.mp3', title: 'Cornfield Chase', artist: 'Hans Zimmer', genre: 'Cinematic', cover: 'cover2.jpg' },
+    { src: 'track3.mp3', title: 'Heart of Courage', artist: 'Thomas Bergersen', genre: 'Cinematic', cover: 'cover3.jpg' },
     { src: 'track4.mp3', title: 'Africa', artist: 'TOTO', genre: 'Rock', cover: 'cover4.jpg' },
     { src: 'track5.mp3', title: 'I Gotta Feeling', artist: 'Black Eyed Peas', genre: 'Pop', cover: 'cover5.jpg' },
   ];
-
-  // ── Husk siste sang/volum (localStorage, lagres lokalt hos spilleren) ──
-  const LS_VOLUME     = 'shift_loading_volume';
-  const LS_LAST_TRACK = 'shift_loading_last_track';
-
-  function lsGet(key) {
-    try { return localStorage.getItem(key); } catch (e) { return null; }
-  }
-  function lsSet(key, value) {
-    try { localStorage.setItem(key, value); } catch (e) { /* privat modus e.l. */ }
-  }
 
   const TIPS = [
     'Les gjennom reglene før du starter.',
@@ -910,7 +795,6 @@
   const INFO_ICONS = {
     news: '<path stroke-linecap="round" stroke-linejoin="round" d="M12 7.5h1.5m-1.5 3h1.5m-7.5 3h7.5m-7.5 3h7.5m3-9h3.375c.621 0 1.125.504 1.125 1.125V18a2.25 2.25 0 01-2.25 2.25M16.5 7.5V18a2.25 2.25 0 002.25 2.25M16.5 7.5V4.875c0-.621-.504-1.125-1.125-1.125H4.125C3.504 3.75 3 4.254 3 4.875V18a2.25 2.25 0 002.25 2.25h13.5M6 7.5h3v3H6v-3z"/>',
     planned: '<path stroke-linecap="round" stroke-linejoin="round" d="M9 6.75V15m6-6v8.25m.503 3.498l4.875-2.437c.381-.19.622-.58.622-1.006V4.82c0-.836-.88-1.38-1.628-1.006l-3.869 1.934c-.317.159-.69.159-1.006 0L9.503 3.752a1.125 1.125 0 00-1.006 0L3.622 6.19C3.24 6.38 3 6.77 3 7.197v10.486c0 .836.88 1.38 1.628 1.006l3.869-1.934c.317-.159.69-.159 1.006 0l4.994 2.497c.317.158.69.158 1.006 0z"/>',
-    trailer: '<path stroke-linecap="round" stroke-linejoin="round" d="M15.75 10.5l4.72-4.72a.75.75 0 011.28.53v11.38a.75.75 0 01-1.28.53l-4.72-4.72M4.5 18.75h9a2.25 2.25 0 002.25-2.25v-9a2.25 2.25 0 00-2.25-2.25h-9A2.25 2.25 0 002.25 7.5v9a2.25 2.25 0 002.25 2.25z"/>',
   };
 
   // Hver seksjon under er en fane. "entries" er boksene som vises inni —
@@ -931,12 +815,6 @@
       entries: [
         // { title: 'Eksempel', tag: 'Kommer snart', text: 'Legg til oppføringer her når dere har noe å vise.' },
       ],
-    },
-    {
-      label: 'Trailer',
-      icon: 'trailer',
-      video: 'trailer.mp4', // legg videofilen i html/-mappen med dette navnet
-      poster: 'trailer-poster.jpg', // valgfritt: forhåndsbilde før avspilling (kan fjernes/la stå tomt)
     },
   ];
   // ─────────────────────────────────────────
@@ -966,6 +844,77 @@
   let errorCount   = 0;
   let targetVolume = 0.5;
   let trackLoading = false;
+
+  // ── Husk valgt spor og volum mellom lastinger ──
+  // Source of truth is the server (via window.nuiHandoverData, sent through
+  // deferrals.handover in server.lua -- keyed to the player's license, so it
+  // survives full reconnects). localStorage is kept only as an instant
+  // same-load fallback/cache -- FiveM's loading-screen browser context does
+  // not reliably keep localStorage between separate connects, which is why
+  // this didn't actually remember anything before.
+  const resourceName = typeof GetParentResourceName === 'function' ? GetParentResourceName() : 'shift_loading';
+  const STORAGE_KEY_VOLUME = 'shiftLoading.volume';
+  const STORAGE_KEY_TRACK  = 'shiftLoading.trackIdx';
+
+  function loadSavedVolume() {
+    try {
+      const handed = window.nuiHandoverData && window.nuiHandoverData.shiftLoadingAudio;
+      if (handed && typeof handed.volume === 'number' && handed.volume >= 0 && handed.volume <= 1) {
+        targetVolume = handed.volume;
+        return;
+      }
+    } catch (e) {}
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY_VOLUME);
+      if (raw === null) return;
+      const v = parseFloat(raw);
+      if (!isNaN(v) && v >= 0 && v <= 1) targetVolume = v;
+    } catch (e) {}
+  }
+
+  function loadSavedTrackIdx() {
+    try {
+      const handed = window.nuiHandoverData && window.nuiHandoverData.shiftLoadingAudio;
+      if (handed && typeof handed.trackIdx === 'number' && handed.trackIdx >= 0 && handed.trackIdx < PLAYLIST.length) {
+        trackIdx = handed.trackIdx;
+        return;
+      }
+    } catch (e) {}
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY_TRACK);
+      if (raw === null) return;
+      const idx = parseInt(raw, 10);
+      if (!isNaN(idx) && idx >= 0 && idx < PLAYLIST.length) trackIdx = idx;
+    } catch (e) {}
+  }
+
+  let persistAudioTimer = null;
+  function persistAudioState() {
+    // Debounced -- the volume slider fires an 'input' event on every pixel
+    // of drag; only worth a round trip to the server once the value has
+    // settled for a moment, not on every intermediate tick.
+    clearTimeout(persistAudioTimer);
+    persistAudioTimer = setTimeout(() => {
+      fetch(`https://${resourceName}/shift_loading:saveAudioState`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json; charset=UTF-8' },
+        body: JSON.stringify({ volume: targetVolume, trackIdx })
+      }).catch(() => {});
+    }, 400);
+  }
+
+  function saveVolume(v) {
+    try { localStorage.setItem(STORAGE_KEY_VOLUME, String(v)); } catch (e) {}
+    persistAudioState();
+  }
+
+  function saveTrackIdx(idx) {
+    try { localStorage.setItem(STORAGE_KEY_TRACK, String(idx)); } catch (e) {}
+    persistAudioState();
+  }
+
+  loadSavedVolume();
+  loadSavedTrackIdx();
 
   function fadeInAudio(durationMs) {
     bgMusic.volume = 0;
@@ -1045,42 +994,6 @@
     }, 7000);
   }
 
-  let musicPausedForTrailer = false;
-
-  // Spiller traileren INNI loadingscreenen fra en lokal videofil i html/-mappen
-  // (samme prinsipp som bakgrunnsmusikken) — ingen YouTube-avhengighet i det hele tatt.
-  function playTrailerInline(videoFile) {
-    const box = document.getElementById('trailerBox');
-    if (!box) return;
-
-    if (isPlaying) {
-      bgMusic.pause();
-      isPlaying = false;
-      setPlayingVisual(false);
-      musicPausedForTrailer = true;
-    }
-
-    box.innerHTML = `
-      <video
-        autoplay controls playsinline
-        src="${videoFile}"
-        style="position:absolute; inset:0; width:100%; height:100%; object-fit:cover; background:#000;">
-      </video>`;
-
-    const videoEl = box.querySelector('video');
-    if (videoEl) {
-      videoEl.addEventListener('error', () => {
-        box.innerHTML = '<div class="info-entry info-entry-empty" style="position:absolute; inset:0; display:flex; align-items:center; justify-content:center; margin:0;">Kunne ikke laste videoen. Sjekk at filen finnes i html/-mappen.</div>';
-      });
-    }
-  }
-
-  function resumeMusicIfPausedForTrailer() {
-    if (!musicPausedForTrailer) return;
-    musicPausedForTrailer = false;
-    bgMusic.play().then(() => { isPlaying = true; setPlayingVisual(true); }).catch(() => {});
-  }
-
   // ── Info-seksjon (faner + kort) ──
   const infoTabs   = document.getElementById('infoTabs');
   const infoPanel  = document.getElementById('infoPanel');
@@ -1096,24 +1009,7 @@
 
   function renderInfoPanel(idx) {
     const s = INFO_SECTIONS[idx];
-    if (s.video) {
-      const posterAttr = s.poster ? `style="background-image:url('${s.poster}')"` : '';
-      infoPanel.innerHTML = `
-        <div class="info-trailer" id="trailerBox" ${posterAttr}>
-          <div class="info-trailer-top">
-            <img class="info-trailer-avatar" src="logo.png" alt="">
-            <div class="info-trailer-meta">
-              <div class="info-trailer-title">Se traileren vår</div>
-              <div class="info-trailer-channel">Shift Rollespill</div>
-            </div>
-          </div>
-          <div class="info-trailer-play"><span>
-            <svg viewBox="0 0 24 24"><path d="M4.5 5.653c0-1.426 1.529-2.33 2.779-1.643l11.54 6.348c1.295.712 1.295 2.573 0 3.285L7.28 19.991c-1.25.687-2.779-.217-2.779-1.643V5.653z"/></svg>
-          </span></div>
-        </div>`;
-
-      document.getElementById('trailerBox').addEventListener('click', () => playTrailerInline(s.video));
-    } else if (s.entries && s.entries.length) {
+    if (s.entries && s.entries.length) {
       infoPanel.innerHTML = s.entries.map(en => `
         <div class="info-entry">
           <div class="info-entry-title">${en.title}</div>
@@ -1130,7 +1026,6 @@
   infoTabs.querySelectorAll('.info-tab').forEach(tab => {
     tab.addEventListener('click', (e) => {
       e.stopPropagation();
-      resumeMusicIfPausedForTrailer();
       const idx = parseInt(tab.dataset.idx, 10);
       infoTabs.querySelectorAll('.info-tab').forEach(t => t.classList.remove('active'));
 
@@ -1178,6 +1073,7 @@
   async function loadTrack(idx, autoplay) {
     const gen = ++loadGen;
     const t = PLAYLIST[idx];
+    saveTrackIdx(idx);
     document.getElementById('musicTitle').textContent  = t.title  || t.src;
     document.getElementById('musicArtist').textContent = t.artist || '';
     const img  = document.getElementById('albumCover');
@@ -1193,14 +1089,11 @@
     trackLoading = true;
     bgMusic.pause();
     bgMusic.volume = 0;
-    bgMusic.onerror = null;
     totalTimeEl.textContent = '0:00';
     setSeek(0);
     seekInput.value = 0;
 
     if (blobUrl) { URL.revokeObjectURL(blobUrl); blobUrl = null; }
-
-    lsSet(LS_LAST_TRACK, t.src);
 
     try {
       const res  = await fetch(t.src);
@@ -1266,35 +1159,12 @@
     ctx.resume();
   })();
 
-  // Gjenopprett lagret volum og siste sang (husket lokalt for spilleren)
-  const savedVolume = parseFloat(lsGet(LS_VOLUME));
-  if (!isNaN(savedVolume) && savedVolume >= 0 && savedVolume <= 1) {
-    targetVolume = savedVolume;
-  }
-  const savedTrackSrc = lsGet(LS_LAST_TRACK);
-  if (savedTrackSrc) {
-    const savedIdx = PLAYLIST.findIndex(tr => tr.src === savedTrackSrc);
-    if (savedIdx !== -1) trackIdx = savedIdx;
-  }
-
   // Synk volum-slideren visuelt med faktisk startvolum (targetVolume)
   setVolVisual(targetVolume * 100);
   updateVolIcon(targetVolume);
   volumeRange.value = targetVolume * 100;
 
   loadTrack(trackIdx, true);
-
-  // fallback: start musikk på første klikk om autoplay ble blokkert
-  document.addEventListener('click', () => {
-    if (!isPlaying) bgMusic.play().then(() => { isPlaying = true; setPlayingVisual(true); }).catch(() => {});
-  }, { once: true });
-
-  // Poll hvert 500ms — sikring mot CEF sin audio-suspensjon
-  setInterval(() => {
-    if (isPlaying && !trackLoading && bgMusic.paused && !bgMusic.ended) {
-      bgMusic.play().catch(() => {});
-    }
-  }, 500);
 
   function togglePlayPause(e) {
     e.stopPropagation();
@@ -1333,7 +1203,7 @@
     bgMusic.muted  = false;
     setVolVisual(parseInt(e.target.value));
     updateVolIcon(v);
-    lsSet(LS_VOLUME, String(v));
+    saveVolume(v);
   });
 
   seekInput.addEventListener('mousedown', (e) => e.stopPropagation());

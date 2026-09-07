@@ -14,81 +14,57 @@ function ExploitBan(id, reason)
     DropPlayer(id, 'You were permanently banned by the server for: Exploiting')
 end
 
--- Get all applications for a job
-QBCore.Functions.CreateCallback('jobcenter:server:GetAllApply', function(source, cb)
-    MySQL.Async.fetchAll('SELECT * FROM job_applications', {}, function(applications)
-        if applications then
-            cb(applications)
-        else
-            cb(nil)
-        end
-    end)
-end)
+--- Henter alle ansatte (online og offline) for en gitt jobb
+--- @param jobname string
+--- @param cb fun(employees: table[])
+local function getEmployeesForJob(jobname, cb)
+    local employees = {}
+    local players = MySQL.query.await("SELECT citizenid FROM `players` WHERE `job` LIKE ?", { '%' .. jobname .. '%' })
 
--- Delete an application
-RegisterServerEvent('jobcenter:server:deleteapply')
-AddEventHandler('jobcenter:server:deleteapply', function(applicationId)
-    local src = source
-    MySQL.Async.execute('DELETE FROM job_applications WHERE id = @id', {
-        ['@id'] = applicationId
-    }, function(rowsChanged)
-        if rowsChanged > 0 then
-            TriggerClientEvent('QBCore:Notify', src, 'Søknaden ble slettet.', 'success')
-        else
-            TriggerClientEvent('QBCore:Notify', src, 'Feil ved sletting av søknad.', 'error')
-        end
-    end)
-end)
+    if players and players[1] then
+        for _, value in pairs(players) do
+            local Target = QBCore.Functions.GetPlayerByCitizenId(value.citizenid) or QBCore.Functions.GetOfflinePlayerByCitizenId(value.citizenid)
 
--- Fetch specific job application details by ID
-QBCore.Functions.CreateCallback('jobcenter:server:GetApplyInfo', function(source, cb, applicationId)
-    MySQL.Async.fetchAll('SELECT * FROM job_applications WHERE id = @id', {
-        ['@id'] = applicationId
-    }, function(application)
-        if application[1] then
-            cb(application[1])  -- Return the application data to the client
-        else
-            cb(nil)
+            if Target and Target.PlayerData.job.name == jobname then
+                local isOnline = Target.PlayerData.source ~= nil
+                employees[#employees + 1] = {
+                    citizenid = Target.PlayerData.citizenid,
+                    empSource = Target.PlayerData.citizenid,
+                    name = Target.PlayerData.charinfo.firstname .. ' ' .. Target.PlayerData.charinfo.lastname,
+                    gender = Target.PlayerData.charinfo.gender,
+                    grade = Target.PlayerData.job.grade,
+                    payment = Target.PlayerData.job.payment or 0,
+                    isboss = Target.PlayerData.job.isboss,
+                    online = isOnline,
+                }
+            end
         end
-    end)
+        table.sort(employees, function(a, b)
+            return a.grade.level > b.grade.level
+        end)
+    end
+
+    cb(employees)
+end
+
+-- Autoritativ tilgangssjekk før NUI-en i det hele tatt åpnes på klienten (se cl_boss.lua)
+QBCore.Functions.CreateCallback('shift_management:server:canOpenBossMenu', function(source, cb)
+    local Player = QBCore.Functions.GetPlayer(source)
+    cb(Player ~= nil and Player.PlayerData.job.isboss == true)
 end)
 
 -- Get Employees
 QBCore.Functions.CreateCallback('qb-bossmenu:server:GetEmployees', function(source, cb, jobname)
-	local src = source
-	local Player = QBCore.Functions.GetPlayer(src)
+    local src = source
+    local Player = QBCore.Functions.GetPlayer(src)
 
-	if not Player or not Player.PlayerData.job.isboss then
-		ExploitBan(src, 'GetEmployees Exploiting')
-		return
-	end
+    if not Player or not Player.PlayerData.job.isboss then
+        ExploitBan(src, 'GetEmployees Exploiting')
+        return
+    end
 
-	-- Bossen kan kun hente ansatte i egen jobb; hindrer også SQL-injeksjon via jobname
-	jobname = Player.PlayerData.job.name
-
-	local employees = {}
-
-	local players = MySQL.query.await("SELECT citizenid FROM `players` WHERE `job` LIKE ?", { '%' .. jobname .. '%' })
-
-	if players[1] ~= nil then
-		for _, value in pairs(players) do
-			local Target = QBCore.Functions.GetPlayerByCitizenId(value.citizenid) or QBCore.Functions.GetOfflinePlayerByCitizenId(value.citizenid)
-
-			if Target and Target.PlayerData.job.name == jobname then
-				local isOnline = Target.PlayerData.source
-				employees[#employees + 1] = {
-					empSource = Target.PlayerData.citizenid,
-					grade = Target.PlayerData.job.grade,
-					isboss = Target.PlayerData.job.isboss,
-					name = (isOnline and '🟢 ' or '❌ ') .. Target.PlayerData.charinfo.firstname .. ' ' .. Target.PlayerData.charinfo.lastname
-				}
-			end
-		end
-		table.sort(employees, function(a, b)
-			return a.grade.level > b.grade.level
-		end)
-	end
-	cb(employees)
+    -- Bossen kan kun hente ansatte i egen jobb; hindrer også SQL-injeksjon via jobname
+    getEmployeesForJob(Player.PlayerData.job.name, cb)
 end)
 
 RegisterNetEvent('qb-bossmenu:server:RegisterStash', function(stashId)
@@ -112,15 +88,27 @@ RegisterNetEvent('qb-bossmenu:server:GradeUpdate', function(data)
 		ExploitBan(src, 'GradeUpdate Exploiting')
 		return
 	end
+
+	if data.cid == Player.PlayerData.citizenid then
+		TriggerClientEvent('QBCore:Notify', src, 'Du kan ikke endre din egen grad!', 'error')
+		return
+	end
+
 	data.grade = tonumber(data.grade)
 	if not data.grade then return end
-	if data.grade > Player.PlayerData.job.grade.level then
+	-- >= (ikke bare >): en boss skal aldri kunne dele ut sin EGEN grad eller hoyere til noen andre.
+	if data.grade >= Player.PlayerData.job.grade.level then
 		TriggerClientEvent('QBCore:Notify', src, 'You cannot promote to this rank!', 'error')
 		return
 	end
 
 	if Employee then
-		if Employee.Functions.SetJob(Player.PlayerData.job.name, data.grade) then
+		-- Employee.Functions.SetJob (qbx_core sin utdaterte qb-core-kompatibilitetsmetode) bruker
+		-- alltid Employee.PlayerData.source internt - som er nil for en OFFLINE ansatt, og krasjer
+		-- da i qbx_core/server/player.lua. exports.qbx_core:SetJob godtar citizenid (en streng)
+		-- direkte og handterer bade online og offline ansatte korrekt - det er ogsa den moderne,
+		-- anbefalte erstatningen ifolge qbx_core sin egen kildekode.
+		if exports.qbx_core:SetJob(Employee.PlayerData.citizenid, Player.PlayerData.job.name, data.grade) then
 			TriggerClientEvent('QBCore:Notify', src, 'Sucessfully promoted!', 'success')
 			Employee.Functions.Save()
 
@@ -131,7 +119,6 @@ RegisterNetEvent('qb-bossmenu:server:GradeUpdate', function(data)
 			TriggerClientEvent('QBCore:Notify', src, 'Promotion grade does not exist.', 'error')
 		end
 	end
-	TriggerClientEvent('qb-bossmenu:client:OpenMenu', src)
 end)
 
 -- Fire Employee
@@ -178,13 +165,38 @@ RegisterNetEvent('qb-bossmenu:server:FireEmployee', function(target)
             false
         )
     end
-
-    TriggerClientEvent('qb-bossmenu:client:OpenMenu', src)
 end)
 
 
+--- Henter grader direkte fra qbx_core (IKKE via qb-core-broens Shared.Jobs, som kun er et
+--- øyeblikksbilde tatt idet qbx_core startet og ikke oppdateres om jobber endres i etterkant).
+--- @param jobname string
+--- @return table[] grades { level, name, isboss, payment }
+local function getJobGrades(jobname)
+    local job = exports.qbx_core:GetJob(jobname)
+    local grades = {}
+    if not job or not job.grades then return grades end
+
+    for level, grade in pairs(job.grades) do
+        grades[#grades + 1] = { level = tonumber(level), name = grade.name, isboss = grade.isboss == true, payment = grade.payment or 0 }
+    end
+    table.sort(grades, function(a, b) return a.level < b.level end)
+    return grades
+end
+
+-- List grades for own job (brukes til grad-nedtrekk i UI)
+QBCore.Functions.CreateCallback('qb-bossmenu:server:GetGrades', function(source, cb)
+    local Player = QBCore.Functions.GetPlayer(source)
+    if not Player or not Player.PlayerData.job.isboss then
+        cb({})
+        return
+    end
+
+    cb(getJobGrades(Player.PlayerData.job.name))
+end)
+
 -- Recruit Player
-RegisterNetEvent('qb-bossmenu:server:HireEmployee', function(recruit)
+RegisterNetEvent('qb-bossmenu:server:HireEmployee', function(recruit, grade)
 	local src = source
 	local Player = QBCore.Functions.GetPlayer(src)
 	local Target = QBCore.Functions.GetPlayer(recruit)
@@ -194,12 +206,16 @@ RegisterNetEvent('qb-bossmenu:server:HireEmployee', function(recruit)
 		return
 	end
 
-	if Target and Target.Functions.SetJob(Player.PlayerData.job.name, 0) then
+	grade = tonumber(grade) or 0
+	if grade > Player.PlayerData.job.grade.level then
+		grade = 0
+	end
+
+	if Target and Target.Functions.SetJob(Player.PlayerData.job.name, grade) then
 		TriggerClientEvent('QBCore:Notify', src, 'You hired ' .. (Target.PlayerData.charinfo.firstname .. ' ' .. Target.PlayerData.charinfo.lastname) .. ' come ' .. Player.PlayerData.job.label .. '', 'success')
 		TriggerClientEvent('QBCore:Notify', Target.PlayerData.source, 'You were hired as ' .. Player.PlayerData.job.label .. '', 'success')
 		TriggerEvent('qb-log:server:CreateLog', 'bossmenu', 'Recruit', 'lightgreen', (Player.PlayerData.charinfo.firstname .. ' ' .. Player.PlayerData.charinfo.lastname) .. ' successfully recruited ' .. (Target.PlayerData.charinfo.firstname .. ' ' .. Target.PlayerData.charinfo.lastname) .. ' (' .. Player.PlayerData.job.name .. ')', false)
 	end
-	TriggerClientEvent('qb-bossmenu:client:OpenMenu', src)
 end)
 
 -- Get closest player sv
@@ -230,4 +246,283 @@ QBCore.Functions.CreateCallback('qb-bossmenu:getplayers', function(source, cb)
 	cb(players)
 end)
 
+-- ØKONOMI / DASHBOARD ---------------------------------------------------
 
+--- Finner IBAN til en bedriftskonto (samme oppslagsmønster som shift_nav bruker for skattefordeling)
+--- @param jobname string
+--- @return string|nil
+local function resolveSocietyIban(jobname)
+    local row = MySQL.single.await([[
+        SELECT iban FROM tgg_banking_accounts
+        WHERE type = 'business' AND closed = 0
+          AND (ownerId IN (?, ?, ?) OR name = ?)
+        ORDER BY balance DESC, createdAt ASC
+        LIMIT 1
+    ]], { jobname, 'society_' .. jobname, 'society:' .. jobname, jobname })
+
+    return row and row.iban or nil
+end
+
+local function getSocietyBalance(jobname)
+    local ok, balance = pcall(function()
+        return exports['Renewed-Banking']:getAccountMoney(jobname)
+    end)
+    return ok and tonumber(balance) or 0
+end
+
+local function getPendingApplicationCount(jobname)
+    local ok, row = pcall(function()
+        return MySQL.scalar.await('SELECT COUNT(*) FROM job_applications WHERE job = ? AND status = ?', { jobname, 'pending' })
+    end)
+    return ok and tonumber(row) or 0
+end
+
+QBCore.Functions.CreateCallback('shift_management:server:getDashboard', function(source, cb)
+    local Player = QBCore.Functions.GetPlayer(source)
+    if not Player or not Player.PlayerData.job.isboss then
+        cb(nil)
+        return
+    end
+
+    local jobname = Player.PlayerData.job.name
+    local totalRanks = #getJobGrades(jobname)
+
+    getEmployeesForJob(jobname, function(employees)
+        local iban = resolveSocietyIban(jobname)
+        local chart = {}
+        local recent = {}
+
+        if iban then
+            local rows = MySQL.query.await([[
+                SELECT DATE(createdAt) AS day,
+                    SUM(CASE WHEN toIban = ? THEN amount ELSE 0 END) AS deposits,
+                    SUM(CASE WHEN fromIban = ? THEN amount ELSE 0 END) AS withdrawals
+                FROM tgg_banking_transactions
+                WHERE (toIban = ? OR fromIban = ?) AND createdAt >= DATE_SUB(NOW(), INTERVAL ? DAY)
+                GROUP BY DATE(createdAt)
+                ORDER BY day ASC
+            ]], { iban, iban, iban, iban, (Config.Dashboard and Config.Dashboard.chartDays or 7) - 1 }) or {}
+
+            for _, row in ipairs(rows) do
+                chart[#chart + 1] = { day = row.day, deposits = tonumber(row.deposits) or 0, withdrawals = tonumber(row.withdrawals) or 0 }
+            end
+
+            local recentRows = MySQL.query.await([[
+                SELECT transactionId, toIban, fromIban, amount, description, createdAt
+                FROM tgg_banking_transactions
+                WHERE toIban = ? OR fromIban = ?
+                ORDER BY createdAt DESC
+                LIMIT 5
+            ]], { iban, iban }) or {}
+
+            for _, row in ipairs(recentRows) do
+                recent[#recent + 1] = {
+                    id = row.transactionId,
+                    type = row.toIban == iban and 'deposit' or 'withdraw',
+                    amount = tonumber(row.amount) or 0,
+                    note = row.description,
+                    date = row.createdAt,
+                }
+            end
+        end
+
+        local online = 0
+        for _, emp in ipairs(employees) do
+            if emp.online then online = online + 1 end
+        end
+
+        cb({
+            job = jobname,
+            jobLabel = Player.PlayerData.job.label,
+            totalEmployees = #employees,
+            totalRanks = totalRanks,
+            pendingApplications = getPendingApplicationCount(jobname),
+            balance = getSocietyBalance(jobname),
+            employeesOnline = online,
+            employees = employees,
+            chart = chart,
+            recentTransactions = recent,
+        })
+    end)
+end)
+
+QBCore.Functions.CreateCallback('shift_management:server:getTransactions', function(source, cb, page)
+    local Player = QBCore.Functions.GetPlayer(source)
+    if not Player or not Player.PlayerData.job.isboss then
+        cb(nil)
+        return
+    end
+
+    local jobname = Player.PlayerData.job.name
+    local iban = resolveSocietyIban(jobname)
+    if not iban then
+        cb({ transactions = {}, total = 0, page = 1 })
+        return
+    end
+
+    local pageSize = (Config.Dashboard and Config.Dashboard.transactionsPageSize) or 10
+    page = math.max(1, tonumber(page) or 1)
+    local offset = (page - 1) * pageSize
+
+    local total = MySQL.scalar.await('SELECT COUNT(*) FROM tgg_banking_transactions WHERE toIban = ? OR fromIban = ?', { iban, iban }) or 0
+
+    local rows = MySQL.query.await([[
+        SELECT transactionId, toIban, fromIban, amount, description, createdAt
+        FROM tgg_banking_transactions
+        WHERE toIban = ? OR fromIban = ?
+        ORDER BY createdAt DESC
+        LIMIT ? OFFSET ?
+    ]], { iban, iban, pageSize, offset }) or {}
+
+    local transactions = {}
+    for _, row in ipairs(rows) do
+        transactions[#transactions + 1] = {
+            id = row.transactionId,
+            type = row.toIban == iban and 'deposit' or 'withdraw',
+            amount = tonumber(row.amount) or 0,
+            note = row.description,
+            date = row.createdAt,
+        }
+    end
+
+    cb({ transactions = transactions, total = tonumber(total) or 0, page = page, pageSize = pageSize })
+end)
+
+QBCore.Functions.CreateCallback('shift_management:server:depositSociety', function(source, cb, amount)
+    local Player = QBCore.Functions.GetPlayer(source)
+    amount = math.floor(tonumber(amount) or 0)
+
+    if not Player or not Player.PlayerData.job.isboss then
+        cb({ ok = false, message = 'Ingen tilgang.' })
+        return
+    end
+
+    if amount <= 0 then
+        cb({ ok = false, message = 'Ugyldig beløp.' })
+        return
+    end
+
+    local account = Config.SocietyPayment or 'bank'
+    if (Player.PlayerData.money[account] or 0) < amount then
+        cb({ ok = false, message = 'Du har ikke nok penger.' })
+        return
+    end
+
+    if not Player.Functions.RemoveMoney(account, amount, 'shift_management-deposit') then
+        cb({ ok = false, message = 'Betalingen feilet.' })
+        return
+    end
+
+    local jobname = Player.PlayerData.job.name
+    local ok = pcall(function()
+        exports['Renewed-Banking']:addAccountMoney(jobname, amount)
+    end)
+
+    if not ok then
+        Player.Functions.AddMoney(account, amount, 'shift_management-deposit-refund')
+        cb({ ok = false, message = 'Kunne ikke sette inn penger.' })
+        return
+    end
+
+    cb({ ok = true, message = ('Satte inn %s kr.'):format(amount), balance = getSocietyBalance(jobname) })
+end)
+
+QBCore.Functions.CreateCallback('shift_management:server:withdrawSociety', function(source, cb, amount)
+    local Player = QBCore.Functions.GetPlayer(source)
+    amount = math.floor(tonumber(amount) or 0)
+
+    if not Player or not Player.PlayerData.job.isboss then
+        cb({ ok = false, message = 'Ingen tilgang.' })
+        return
+    end
+
+    if amount <= 0 then
+        cb({ ok = false, message = 'Ugyldig beløp.' })
+        return
+    end
+
+    local jobname = Player.PlayerData.job.name
+    if getSocietyBalance(jobname) < amount then
+        cb({ ok = false, message = 'Bedriften har ikke nok penger.' })
+        return
+    end
+
+    local ok = pcall(function()
+        exports['Renewed-Banking']:removeAccountMoney(jobname, amount)
+    end)
+
+    if not ok then
+        cb({ ok = false, message = 'Kunne ikke ta ut penger.' })
+        return
+    end
+
+    local account = Config.SocietyPayment or 'bank'
+    Player.Functions.AddMoney(account, amount, 'shift_management-withdraw')
+
+    cb({ ok = true, message = ('Tok ut %s kr.'):format(amount), balance = getSocietyBalance(jobname) })
+end)
+
+QBCore.Functions.CreateCallback('shift_management:server:giveBonus', function(source, cb, citizenid, amount)
+    local Player = QBCore.Functions.GetPlayer(source)
+    amount = math.floor(tonumber(amount) or 0)
+
+    if not Player or not Player.PlayerData.job.isboss then
+        cb({ ok = false, message = 'Ingen tilgang.' })
+        return
+    end
+
+    if amount <= 0 then
+        cb({ ok = false, message = 'Ugyldig beløp.' })
+        return
+    end
+
+    if citizenid == Player.PlayerData.citizenid then
+        cb({ ok = false, message = 'Du kan ikke gi deg selv bonus.' })
+        return
+    end
+
+    local jobname = Player.PlayerData.job.name
+    local Employee = QBCore.Functions.GetPlayerByCitizenId(citizenid) or QBCore.Functions.GetOfflinePlayerByCitizenId(citizenid)
+    if not Employee or Employee.PlayerData.job.name ~= jobname then
+        cb({ ok = false, message = 'Fant ikke ansatt.' })
+        return
+    end
+
+    if getSocietyBalance(jobname) < amount then
+        cb({ ok = false, message = 'Bedriften har ikke nok penger.' })
+        return
+    end
+
+    local ok = pcall(function()
+        exports['Renewed-Banking']:removeAccountMoney(jobname, amount)
+    end)
+
+    if not ok then
+        cb({ ok = false, message = 'Kunne ikke gi bonus.' })
+        return
+    end
+
+    Employee.Functions.AddMoney('bank', amount, 'shift_management-bonus')
+    if Employee.PlayerData.source then
+        TriggerClientEvent('QBCore:Notify', Employee.PlayerData.source, ('Du fikk %s kr i bonus!'):format(amount), 'success')
+    end
+
+    cb({ ok = true, message = ('Ga %s kr i bonus.'):format(amount), balance = getSocietyBalance(jobname) })
+end)
+
+RegisterServerEvent('shift_management:server:announcement', function(message)
+    local src = source
+    local Player = QBCore.Functions.GetPlayer(src)
+    if not Player or not Player.PlayerData.job.isboss then return end
+
+    message = tostring(message or ''):sub(1, 250)
+    if message == '' then return end
+
+    local jobname = Player.PlayerData.job.name
+    for _, playerId in ipairs(QBCore.Functions.GetPlayers()) do
+        local Target = QBCore.Functions.GetPlayer(playerId)
+        if Target and Target.PlayerData.job.name == jobname then
+            TriggerClientEvent('QBCore:Notify', playerId, ('[%s] %s'):format(Player.PlayerData.job.label, message), 'primary', 8000)
+        end
+    end
+end)

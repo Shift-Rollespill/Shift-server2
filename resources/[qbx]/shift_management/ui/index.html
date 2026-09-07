@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>shift_management</title>
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<div id="app" class="hidden">
+  <div class="laptop">
+    <div class="laptop__lid">
+      <div class="laptop__lid-content">
+        <div class="laptop__bezel-top">
+          <div class="laptop__cam"></div>
+          <span class="laptop__brand">SHIFT</span>
+        </div>
+        <div class="laptop__screen">
+          <div class="dash">
+            <aside class="sidebar">
+              <div class="sidebar__brand">
+                <svg viewBox="0 0 24 24" class="icon"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+              </div>
+              <nav class="sidebar__nav" id="nav"></nav>
+              <button class="sidebar__exit" id="btn-close" title="Lukk">
+                <svg viewBox="0 0 24 24" class="icon"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>
+              </button>
+            </aside>
+
+            <main class="main">
+              <header class="main__header">
+                <div>
+                  <h1 id="page-title">Dashboard</h1>
+                  <p id="page-subtitle">Administrer bedriften og de ansatte, alt på ett sted.</p>
+                </div>
+                <div class="main__user">
+                  <span id="user-name">-</span>
+                  <span id="user-role">-</span>
+                </div>
+              </header>
+
+              <div class="main__content" id="content"></div>
+            </main>
+          </div>
+
+          <div id="toast-container"></div>
+          <div id="modal-root"></div>
+          <div id="dd-portal"></div>
+        </div>
+      </div>
+    </div>
+    <div class="laptop__base">
+      <div class="laptop__notch"></div>
+    </div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>

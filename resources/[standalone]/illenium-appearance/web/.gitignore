@@ -1,0 +1,5 @@
+node_modules/
+appearance-*.png
+test-results/
+playwright-report/
+resources/

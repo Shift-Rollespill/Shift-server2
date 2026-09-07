@@ -1,5 +1,5 @@
 Config.Theme = {
-    currentTheme = "default",
+    currentTheme = "qb-core",
     themes = {
         {
             id = "default",
@@ -8,11 +8,11 @@ Config.Theme = {
             fontColorHover = "255, 255, 255",
             fontColorSelected = "0, 0, 0",
             fontFamily = "Inter",
-            primaryBackground = "66, 135, 245",
+            primaryBackground = "0, 0, 0",
             primaryBackgroundSelected = "255, 255, 255",
             secondaryBackground = "0, 0, 0",
             scaleOnHover = false,
-            sectionFontWeight = "bold",
+            sectionFontWeight = "normal",
             smoothBackgroundTransition = false
         },
         {
@@ -47,13 +47,13 @@ Config.Theme = {
             id = "not-heavily-inspired",
             borderRadius = "10vh",
             fontColor = "255, 255, 255",
-            fontColorHover = "49, 168, 237",
-            fontColorSelected = "49, 168, 237",
+            fontColorHover = "255, 255, 255",
+            fontColorSelected = "255, 255, 255",
             fontFamily = "Inter",
             primaryBackground = "149, 239, 119",
-            primaryBackgroundSelected = "49, 168, 237",
-            secondaryBackground = "49, 168, 237",
-            scaleOnHover = false,
+            primaryBackgroundSelected = "242, 163, 101",
+            secondaryBackground = "25, 46, 70",
+            scaleOnHover = true,
             sectionFontWeight = "bold",
             smoothBackgroundTransition = false
         }

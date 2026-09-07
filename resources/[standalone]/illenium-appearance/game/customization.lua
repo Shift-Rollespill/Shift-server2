@@ -21,7 +21,7 @@ local playerAppearance
 
 local function getAppearance()
     if not playerAppearance then
-        playerAppearance = client.getPedAppearance(cache.ped)
+        playerAppearance = client.getPedAppearance(PlayerPedId())
     end
 
     return playerAppearance
@@ -265,12 +265,12 @@ local function getAppearanceSettings()
 
     local components = {}
     for i = 1, #constants.PED_COMPONENTS_IDS do
-        components[i] = getComponentSettings(cache.ped, constants.PED_COMPONENTS_IDS[i])
+        components[i] = getComponentSettings(PlayerPedId(), constants.PED_COMPONENTS_IDS[i])
     end
 
     local props = {}
     for i = 1, #constants.PED_PROPS_IDS do
-        props[i] = getPropSettings(cache.ped, constants.PED_PROPS_IDS[i])
+        props[i] = getPropSettings(PlayerPedId(), constants.PED_PROPS_IDS[i])
     end
 
     local headBlend = {
@@ -371,7 +371,7 @@ local function getAppearanceSettings()
         headBlend = headBlend,
         faceFeatures = faceFeatures,
         headOverlays = headOverlays,
-        hair = getHairSettings(cache.ped),
+        hair = getHairSettings(PlayerPedId()),
         eyeColor = eyeColor,
         tattoos = tattoos
     }
@@ -381,91 +381,88 @@ client.getAppearanceSettings = getAppearanceSettings
 local config
 function client.getConfig() return config end
 
-local isCameraInterpolating
-local currentCamera
-local cameraHandle
+-- One camera belongs to one editor session. No delayed interpolation can
+-- take ownership of the next session's camera after closing/reopening.
+local currentCamera, cameraHandle
+local playerCoords, playerHeading
+local cameraPan, cameraFov = 0.0, 49.0
+local cameraSide = 0.0
+local editorGeneration = 0
+local originalVisibility, originalAlpha, originalInvincible
+
+local function livePed()
+    local ped = PlayerPedId()
+    if ped == 0 or not DoesEntityExist(ped) then return nil end
+    return ped
+end
+
+local function updateCamera()
+    local ped = livePed()
+    if not config or not ped or not cameraHandle or not DoesCamExist(cameraHandle) then return false end
+    local preset = constants.CAMERAS[currentCamera]
+    if not preset then return false end
+    local coords, point = table.unpack(preset)
+    local origin = GetEntityCoords(ped)
+    -- Keep the camera in front of the initial heading while the player rotates.
+    local heading = math.rad(playerHeading or GetEntityHeading(ped))
+    local function offset(x, y, z)
+        return origin.x + x * math.cos(heading) - y * math.sin(heading),
+            origin.y + x * math.sin(heading) + y * math.cos(heading), origin.z + z
+    end
+    local x,y,z = offset(coords.x + cameraSide, coords.y, coords.z + cameraPan)
+    local tx,ty,tz = offset(point.x, point.y, point.z + cameraPan)
+    SetCamCoord(cameraHandle,x,y,z)
+    PointCamAtCoord(cameraHandle,tx,ty,tz)
+    SetCamFov(cameraHandle,cameraFov)
+    SetFocusEntity(ped)
+    return true
+end
+
 local function setCamera(key)
-    if not isCameraInterpolating then
-        if key ~= "current" then
-            currentCamera = key
-        end
-
-        local coords, point = table.unpack(constants.CAMERAS[currentCamera])
-        local reverseFactor = reverseCamera and -1 or 1
-
-        if cameraHandle then
-            local camCoords = GetOffsetFromEntityInWorldCoords(cache.ped, coords.x * reverseFactor, coords.y * reverseFactor, coords.z * reverseFactor)
-            local camPoint = GetOffsetFromEntityInWorldCoords(cache.ped, point.x, point.y, point.z)
-            local tmpCamera = CreateCameraWithParams("DEFAULT_SCRIPTED_CAMERA", camCoords.x, camCoords.y, camCoords.z, 0.0, 0.0, 0.0, 49.0, false, 0)
-
-            PointCamAtCoord(tmpCamera, camPoint.x, camPoint.y, camPoint.z)
-            SetCamActiveWithInterp(tmpCamera, cameraHandle, 1000, 1, 1)
-
-            isCameraInterpolating = true
-
-            CreateThread(function()
-                repeat Wait(500)
-                until not IsCamInterpolating(cameraHandle) and IsCamActive(tmpCamera)
-                DestroyCam(cameraHandle, false)
-                cameraHandle = tmpCamera
-                isCameraInterpolating = false
-            end)
-        else
-            local camCoords = GetOffsetFromEntityInWorldCoords(cache.ped, coords.x, coords.y, coords.z)
-            local camPoint = GetOffsetFromEntityInWorldCoords(cache.ped, point.x, point.y, point.z)
-            cameraHandle = CreateCameraWithParams("DEFAULT_SCRIPTED_CAMERA", camCoords.x, camCoords.y, camCoords.z, 0.0, 0.0, 0.0, 49.0, false, 0)
-
-            PointCamAtCoord(cameraHandle, camPoint.x, camPoint.y, camPoint.z)
-            SetCamActive(cameraHandle, true)
+    if key == 'legs' then key = 'bottom' end
+    if not config or not livePed() then return false end
+    if key == 'current' then key = currentCamera or 'default' end
+    if not constants.CAMERAS[key] then return false end
+    currentCamera = key
+    cameraPan, cameraFov, cameraSide = 0.0, 49.0, 0.0
+    if not cameraHandle or not DoesCamExist(cameraHandle) then
+        -- Position is set before activation; never render a camera at the origin.
+        cameraHandle = CreateCam('DEFAULT_SCRIPTED_CAMERA',false)
+        if not cameraHandle or cameraHandle == 0 or not DoesCamExist(cameraHandle) then
+            cameraHandle = nil
+            return false
         end
     end
+    if not updateCamera() then return false end
+    SetCamActive(cameraHandle,true)
+    return true
 end
 client.setCamera = setCamera
 
-function client.rotateCamera(direction)
-    if not isCameraInterpolating then
-        local coords, point = table.unpack(constants.CAMERAS[currentCamera])
-        local offset = constants.OFFSETS[currentCamera]
-        local sideFactor = direction == "left" and 1 or -1
-        local reverseFactor = reverseCamera and -1 or 1
-
-        local camCoords = GetOffsetFromEntityInWorldCoords(
-            cache.ped,
-            (coords.x + offset.x) * sideFactor * reverseFactor,
-            (coords.y + offset.y) * reverseFactor,
-            coords.z
-        )
-
-        local camPoint = GetOffsetFromEntityInWorldCoords(cache.ped, point.x, point.y, point.z)
-        local tmpCamera = CreateCameraWithParams("DEFAULT_SCRIPTED_CAMERA", camCoords.x, camCoords.y, camCoords.z, 0.0, 0.0, 0.0, 49.0, false, 0)
-
-        PointCamAtCoord(tmpCamera, camPoint.x, camPoint.y, camPoint.z)
-        SetCamActiveWithInterp(tmpCamera, cameraHandle, 1000, 1, 1)
-
-        isCameraInterpolating = true
-
-        CreateThread(function()
-            repeat Wait(500)
-            until not IsCamInterpolating(cameraHandle) and IsCamActive(tmpCamera)
-            DestroyCam(cameraHandle, false)
-            cameraHandle = tmpCamera
-            isCameraInterpolating = false
-        end)
+function client.adjustAppearanceCamera(input)
+    if type(input) ~= 'table' or not config or not livePed() then return end
+    local x,y = tonumber(input.x) or 0, tonumber(input.y) or 0
+    if x ~= x or y ~= y then return end
+    x,y = math.max(-100,math.min(100,x)), math.max(-200,math.min(200,y))
+    if input.mode == 'zoom' then
+        cameraFov = math.max(15.0,math.min(75.0,cameraFov+y*0.035))
+    elseif input.mode == 'rotate' then
+        local ped = livePed()
+        SetEntityHeading(ped,GetEntityHeading(ped)-x*0.5)
+    elseif input.mode == 'pan' then
+        cameraPan = math.max(-0.8,math.min(0.8,cameraPan+y*0.004))
     end
+    updateCamera()
 end
 
-local playerCoords
-local function pedTurn(ped, angle)
-    reverseCamera = not reverseCamera
-    local sequenceTaskId = OpenSequenceTask()
-    if sequenceTaskId then
-        TaskGoStraightToCoord(0, playerCoords.x, playerCoords.y, playerCoords.z, 8.0, -1, GetEntityHeading(ped) - angle, 0.1)
-        TaskStandStill(0, -1)
-        CloseSequenceTask(sequenceTaskId)
-        ClearPedTasks(ped)
-        TaskPerformSequence(ped, sequenceTaskId)
-        ClearSequenceTask(sequenceTaskId)
-    end
+function client.rotateCamera(direction)
+    if not currentCamera or not config then return end
+    cameraSide = (direction == 'left' and 1 or -1) * constants.OFFSETS[currentCamera].x
+    updateCamera()
+end
+
+local function pedTurn(ped,angle)
+    if config and DoesEntityExist(ped) then SetEntityHeading(ped,GetEntityHeading(ped)-angle) end
 end
 client.pedTurn = pedTurn
 
@@ -487,7 +484,7 @@ local function wearClothes(data, typeClothes)
         for j = 1, #appliedComponents do
             local applied = appliedComponents[j]
             if applied.component_id == componentId then
-                SetPedComponentVariation(cache.ped, componentId, applied.drawable, applied.texture, 2)
+                SetPedComponentVariation(PlayerPedId(), componentId, applied.drawable, applied.texture, 2)
             end
         end
     end
@@ -497,12 +494,12 @@ local function wearClothes(data, typeClothes)
         for j = 1, #appliedProps do
             local applied = appliedProps[j]
             if applied.prop_id == propId then
-                SetPedPropIndex(cache.ped, propId, applied.drawable, applied.texture, true)
+                SetPedPropIndex(PlayerPedId(), propId, applied.drawable, applied.texture, true)
             end
         end
     end
 
-    TaskPlayAnim(cache.ped, animationsOn.dict, animationsOn.anim, 3.0, 3.0, animationsOn.duration, animationsOn.move, 0, false, false, false)
+    TaskPlayAnim(PlayerPedId(), animationsOn.dict, animationsOn.anim, 3.0, 3.0, animationsOn.duration, animationsOn.move, 0, false, false, false)
 end
 client.wearClothes = wearClothes
 
@@ -519,41 +516,59 @@ local function removeClothes(typeClothes)
 
     for i = 1, #components do
         local component = components[i]
-        SetPedComponentVariation(cache.ped, component[1], component[2], 0, 2)
+        SetPedComponentVariation(PlayerPedId(), component[1], component[2], 0, 2)
     end
 
     for i = 1, #props do
-        ClearPedProp(cache.ped, props[i][1])
+        ClearPedProp(PlayerPedId(), props[i][1])
     end
 
-    TaskPlayAnim(cache.ped, animationsOff.dict, animationsOff.anim, 3.0, 3.0, animationsOff.duration, animationsOff.move, 0, false, false, false)
+    TaskPlayAnim(PlayerPedId(), animationsOff.dict, animationsOff.anim, 3.0, 3.0, animationsOff.duration, animationsOff.move, 0, false, false, false)
 end
 client.removeClothes = removeClothes
 
-local playerHeading
 function client.getHeading() return playerHeading end
 
 local callback
 function client.startPlayerCustomization(cb, conf)
+    if config then return false end
     repeat Wait(0) until IsScreenFadedIn() and not IsPlayerTeleportActive() and not IsPlayerSwitchInProgress()
 
-    playerAppearance = client.getPedAppearance(cache.ped)
-    playerCoords = GetEntityCoords(cache.ped, true)
-    playerHeading = GetEntityHeading(cache.ped)
+    playerAppearance = client.getPedAppearance(PlayerPedId())
+    playerCoords = GetEntityCoords(PlayerPedId(), true)
+    playerHeading = GetEntityHeading(PlayerPedId())
 
     BackupPlayerStats()
 
     callback = cb
     config = conf
-    reverseCamera = false
-    isCameraInterpolating = false
-
-    setCamera("default")
+    editorGeneration = editorGeneration + 1
+    local generation = editorGeneration
+    local ped = livePed()
+    originalVisibility, originalAlpha = IsEntityVisible(ped), GetEntityAlpha(ped)
+    originalInvincible = GetPlayerInvincible(PlayerId())
+    ClearFocus()
+    SetFocusEntity(ped)
+    if not setCamera("default") then
+        config, callback = nil, nil
+        ClearFocus()
+        error('Unable to create appearance camera')
+    end
+    CreateThread(function()
+        while config and generation == editorGeneration do
+            local current = livePed()
+            if current then
+                SetFocusEntity(current)
+                SetPedLodMultiplier(current,2.0)
+            end
+            Wait(0)
+        end
+    end)
     SetNuiFocus(true, true)
     SetNuiFocusKeepInput(false)
     RenderScriptCams(true, false, 0, true, true)
-    SetEntityInvincible(cache.ped, Config.InvincibleDuringCustomization)
-    TaskStandStill(cache.ped, -1)
+    SetEntityInvincible(PlayerPedId(), Config.InvincibleDuringCustomization)
+    TaskStandStill(PlayerPedId(), -1)
 
     if Config.HideRadar then DisplayRadar(false) end
 
@@ -566,14 +581,18 @@ function client.startPlayerCustomization(cb, conf)
 end
 
 function client.exitPlayerCustomization(appearance)
+    if not config then return end
+    editorGeneration = editorGeneration + 1
     RenderScriptCams(false, false, 0, true, true)
-    DestroyCam(cameraHandle, false)
+    if cameraHandle and DoesCamExist(cameraHandle) then DestroyCam(cameraHandle, false) end
+    cameraHandle = nil
+    ClearFocus()
     SetNuiFocus(false, false)
 
     if Config.HideRadar then DisplayRadar(true) end
 
-    ClearPedTasksImmediately(cache.ped)
-    SetEntityInvincible(cache.ped, false)
+    ClearPedTasksImmediately(PlayerPedId())
+    SetEntityInvincible(PlayerPedId(), originalInvincible or false)
 
     SendNuiMessage(json.encode({
         type = "appearance_hide",
@@ -583,9 +602,17 @@ function client.exitPlayerCustomization(appearance)
     if not appearance then
         client.setPlayerAppearance(getAppearance())
     else
-        client.setPedTattoos(cache.ped, appearance.tattoos)
+        client.setPedTattoos(PlayerPedId(), appearance.tattoos)
     end
 
+    local ped = livePed()
+    if ped then
+        SetPedLodMultiplier(ped,1.0)
+        SetEntityVisible(ped,originalVisibility ~= false,false)
+        SetEntityAlpha(ped,originalAlpha or 255,false)
+        SetEntityInvincible(ped,originalInvincible or false)
+    end
+    ClearFocus()
     RestorePlayerStats()
 
     if callback then
@@ -599,12 +626,26 @@ function client.exitPlayerCustomization(appearance)
     cameraHandle = nil
     currentCamera = nil
     reverseCamera = nil
-    isCameraInterpolating = nil
 
 end
 
 AddEventHandler("onResourceStop", function(resource)
     if resource == GetCurrentResourceName() then
+        if config then
+            editorGeneration = editorGeneration + 1
+            RenderScriptCams(false,false,0,true,true)
+            if cameraHandle and DoesCamExist(cameraHandle) then DestroyCam(cameraHandle,false) end
+            ClearFocus()
+            local ped = livePed()
+            if ped then
+                SetPedLodMultiplier(ped,1.0)
+                SetEntityVisible(ped,originalVisibility ~= false,false)
+                SetEntityAlpha(ped,originalAlpha or 255,false)
+                SetEntityInvincible(ped,originalInvincible or false)
+                ClearPedTasksImmediately(ped)
+            end
+            if Config.HideRadar then DisplayRadar(true) end
+        end
         SetNuiFocus(false, false)
         SetNuiFocusKeepInput(false)
     end

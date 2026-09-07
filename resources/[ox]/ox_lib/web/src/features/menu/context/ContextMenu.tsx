@@ -18,13 +18,21 @@ const useStyles = createStyles((theme) => ({
     position: 'absolute',
     top: '15%',
     right: '25%',
-    width: 320,
-    height: 580,
   },
   panel: {
     display: 'flex',
     flexDirection: 'column',
-    height: '100%',
+    // Shrink-wraps to content (so a short menu isn't stretched to a fixed
+    // size) up to a hard cap, past which the scrollable button list below
+    // takes over instead of the panel just growing off-screen.
+    // Both bounds are tuned to land on the original fixed 320x580 size at a
+    // reference 1920x1080 (320/1920 = 16.67vw, 580/1080 ≈ 54vh) — so on a
+    // normal/large monitor this renders identically to before, and only
+    // shrinks below that on a smaller window/resolution instead of growing
+    // past it.
+    maxHeight: 'min(54vh, 620px)',
+    width: 'clamp(280px, 16.67vw, 320px)',
+    overflow: 'hidden',
     boxSizing: 'border-box',
     backgroundColor: theme.other.bg,
     borderRadius: theme.other.radius.lg,
@@ -48,7 +56,8 @@ const useStyles = createStyles((theme) => ({
   },
   buttonsContainer: {
     flex: 1,
-    overflowY: 'scroll',
+    minHeight: 0,
+    overflowY: 'auto',
     paddingRight: 2,
   },
   buttonsFlexWrapper: {
@@ -96,7 +105,7 @@ const ContextMenu: React.FC = () => {
 
   return (
     <Box className={classes.container}>
-      <ScaleFade visible={visible} hinge={{ side: 'right' }}>
+      <ScaleFade visible={visible}>
         <Box className={classes.panel}>
           <Flex className={classes.header}>
             {contextMenu.menu && (

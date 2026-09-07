@@ -30,13 +30,25 @@ export const cartSlice = createSlice({
         state.items[slot] = next;
       }
     },
+    // Sets the cart quantity to an exact value (rather than incrementing/decrementing) --
+    // used by the quantity field's double-click-to-edit input.
+    setCartCount: (state, action: PayloadAction<{ slot: number; count: number; max?: number }>) => {
+      const { slot, count, max } = action.payload;
+      const next = max !== undefined ? Math.min(count, max) : count;
+
+      if (next <= 0) {
+        delete state.items[slot];
+      } else {
+        state.items[slot] = next;
+      }
+    },
     clearCart: (state) => {
       state.items = {};
     },
   },
 });
 
-export const { addToCart, removeFromCart, clearCart } = cartSlice.actions;
+export const { addToCart, removeFromCart, setCartCount, clearCart } = cartSlice.actions;
 export const selectCart = (state: RootState) => state.cart.items;
 
 export default cartSlice.reducer;

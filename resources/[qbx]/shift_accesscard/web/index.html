@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+    <meta charset="UTF-8" />
+    <title>Adgangskort</title>
+    <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+    <div id="overlay" class="hidden">
+        <div id="card" data-department="police" data-status="active">
+            <div id="card-sheen"></div>
+
+            <header id="card-top">
+                <img id="agency-logo" src="img/politiet-logo.svg" alt="" />
+                <span id="force-name">POLITIET</span>
+            </header>
+
+            <div id="unit-band">
+                <span id="unit-label">KRIPOS</span>
+                <span id="holo-strip"></span>
+            </div>
+
+            <div id="card-main">
+                <div id="photo-wrap">
+                    <img id="card-photo" src="" alt="" />
+                    <div id="holo-seal"></div>
+                </div>
+                <div id="side-label">ID/Adgangskort</div>
+            </div>
+
+            <div id="card-identity">
+                <span class="field-label">Etternavn</span>
+                <span id="card-lastname">-</span>
+                <span class="field-label">Fornavn</span>
+                <span id="card-firstname">-</span>
+                <span id="card-level">-</span>
+            </div>
+
+            <footer id="card-bottom">
+                <span id="card-issued">Utstedt: -</span>
+                <span id="card-serial">-</span>
+            </footer>
+
+            <div id="void-stamp"><span></span></div>
+        </div>
+
+        <div id="cert" data-department="police">
+            <div id="cert-flip">
+                <div id="cert-front" class="cert-face">
+                    <img id="cert-emblem" src="img/riksvapen.svg" alt="" />
+                    <div id="cert-photo-wrap">
+                        <img id="cert-photo" src="" alt="" />
+                    </div>
+                    <div id="cert-badge"><span id="cert-badge-number">-</span></div>
+                    <span id="cert-force">POLITI</span>
+                </div>
+
+                <div id="cert-back" class="cert-face">
+                    <div id="cert-watermark"></div>
+
+                    <span id="cert-back-title">TJENESTEBEVIS</span>
+                    <span id="cert-back-serial">-</span>
+
+                    <div class="cert-field">
+                        <span class="cert-field-label">Etternavn</span>
+                        <span id="cert-lastname">-</span>
+                    </div>
+                    <div class="cert-field">
+                        <span class="cert-field-label">Fornavn</span>
+                        <span id="cert-firstname">-</span>
+                    </div>
+                    <div class="cert-field">
+                        <span class="cert-field-label">Født</span>
+                        <span id="cert-birthdate">-</span>
+                    </div>
+                    <div class="cert-field">
+                        <span class="cert-field-label">Gyldig til</span>
+                        <span id="cert-expires">-</span>
+                    </div>
+
+                    <span id="cert-back-force">POLITI</span>
+                    <span id="cert-back-legal">Ovennevnte tjenestegjør i politiet og har<br />politimyndighet i henhold til politiloven § 20</span>
+                </div>
+            </div>
+        </div>
+
+        <div id="hint">
+            <span id="flip-hint">Klikk kortet for å snu │</span>
+            Trykk <span id="hint-key">Backspace</span> for å lukke
+        </div>
+    </div>
+
+    <script src="js/app.js"></script>
+</body>
+</html>

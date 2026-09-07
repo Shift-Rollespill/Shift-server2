@@ -1,5 +1,3 @@
-shared_script '@WaveShield/resource/include.lua'
-
 fx_version "cerulean"
 game "gta5"
 
@@ -15,6 +13,7 @@ client_scripts {
   "game/util.lua",
   "game/customization.lua",
   "game/nui.lua",
+  "game/react_bridge.lua",
   "client/outfits.lua",
   "client/common.lua",
   "client/zones.lua",
@@ -41,6 +40,7 @@ client_scripts {
   "client/blips.lua",
   "client/props.lua",
   "client/client.lua",
+  "client/photo_studio.lua",
 }
 
 server_scripts {
@@ -62,7 +62,9 @@ server_scripts {
   "server/framework/ox/main.lua",
   "server/util.lua",
   "server/server.lua",
-  "server/permissions.lua"
+  "server/react_checkout.lua",
+  "server/permissions.lua",
+  "server/photo_studio.lua",
 }
 
 shared_scripts {
@@ -87,12 +89,16 @@ shared_scripts {
   "locales/pt-BR.lua",
   "locales/ro-RO.lua",
   "locales/id.lua",
-  "@ox_lib/init.lua"
+  "@ox_lib/init.lua",
 }
 
 files {
   "web/dist/index.html",
-  "web/dist/assets/*.js"
+  "web/dist/assets/*.js",
+  "web/react-dist/index.html",
+  "web/react-dist/**/*",
 }
 
-ui_page "web/dist/index.html"
+-- React source: web/src. Build with npm run build from web/.
+-- The original web/dist bundle is retained for rollback.
+ui_page "web/react-dist/index.html"

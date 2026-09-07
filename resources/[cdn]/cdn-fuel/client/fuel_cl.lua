@@ -115,7 +115,8 @@ local function HandleFuelConsumption(vehicle)
 	end
 
 	if IsVehicleEngineOn(vehicle) then
-		SetFuel(vehicle, GetVehicleFuelLevel(vehicle) - Config.FuelUsage[Round(GetVehicleCurrentRpm(vehicle), 1)] * (Config.Classes[GetVehicleClass(vehicle)] or 1.0) / 10)
+		local rpmKey = math.max(0.0, math.min(1.0, Round(GetVehicleCurrentRpm(vehicle), 1)))
+		SetFuel(vehicle, GetVehicleFuelLevel(vehicle) - Config.FuelUsage[rpmKey] * (Config.Classes[GetVehicleClass(vehicle)] or 1.0) / 10)
 	end
 end
 

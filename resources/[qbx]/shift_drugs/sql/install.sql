@@ -25,3 +25,13 @@ CREATE TABLE IF NOT EXISTS `shift_drugs_weed_plants` (
     PRIMARY KEY (`id`),
     KEY `idx_owner` (`owner_citizenid`)
 );
+
+CREATE TABLE IF NOT EXISTS `shift_drugs_nicotine` (
+    `citizenid` VARCHAR(50) NOT NULL,
+    `level` FLOAT NOT NULL DEFAULT 0,
+    `dependency` FLOAT NOT NULL DEFAULT 0,
+    `is_addicted` TINYINT(1) NOT NULL DEFAULT 0,
+    `last_use` INT UNSIGNED NOT NULL DEFAULT 0,
+    `last_decay` INT UNSIGNED NOT NULL DEFAULT 0,
+    PRIMARY KEY (`citizenid`)
+);

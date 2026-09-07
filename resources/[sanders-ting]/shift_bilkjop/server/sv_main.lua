@@ -544,6 +544,25 @@ RegisterNetEvent("custom:attemptPurchase", function(dealerKey, vehicleModel, spa
     end)
 end)
 
+-- Read-only liste over kategorier en admin kan dele ut (brukes av shift_management sitt kjøretøy-adminpanel)
+QBCore.Functions.CreateCallback("shift_bilkjop:getAssignableCategories", function(source, cb)
+    local Player = exports.qbx_core:GetPlayer(source)
+    if not Player or (not isAccessAdmin(Player.PlayerData) and not isDepartmentAdmin(Player.PlayerData)) then
+        cb({})
+        return
+    end
+
+    local categories = {}
+    for key, permission in pairs(Config.Permissions or {}) do
+        if permission.assignable == true then
+            categories[#categories + 1] = { key = key, label = permission.label, order = permission.order or 999 }
+        end
+    end
+
+    table.sort(categories, function(left, right) return left.order < right.order end)
+    cb(categories)
+end)
+
 QBCore.Functions.CreateCallback("shift_bilkjop:getAccessContext", function(source, cb)
     local Player = exports.qbx_core:GetPlayer(source)
     if not Player then
