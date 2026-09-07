@@ -184,4 +184,13 @@ AddTextEntry('COMS1T_LIV33', 'Turbo Graphics Light')
 AddTextEntry('COMS1T_LIV34', 'Turbo Graphics Dark')
 AddTextEntry('COMS1T_LIV35', '69th Anniversary')
 AddTextEntry('COMS1T_LIV36', '69th Anniversary (Alt)')
+
+AddTextEntry('COMS1T_LIV37', 'Shape of a Pony')
+AddTextEntry('COMS1T_LIV38', 'Jakeys Lager #17')
+AddTextEntry('COMS1T_LIV39', 'Dusche Racing #189')
+AddTextEntry('COMS1T_LIV40', 'Coverup Paints')
+AddTextEntry('COMS1T_LIV41', 'Coverup Paints (Alt)')
+
+AddTextEntry('COMS1T_GUTTER1', 'Painted Gutter')
+AddTextEntry('CS1T_MIRROR_3', 'Facelift Mirrors')
 end)

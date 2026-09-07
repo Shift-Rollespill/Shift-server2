@@ -1,0 +1,510 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<CVehicleModelInfoVariation>
+  <variationData>
+   <Item>
+      <modelName>hela</modelName>
+      <colors>
+        <Item>
+          <indices content="char_array">
+            63
+            63 
+            9
+            0
+            93
+            134		
+          </indices>
+          <liveries>
+            <Item value="false" />
+          </liveries>
+        </Item>		
+		<Item>
+          <indices content="char_array">
+            15
+            15
+            15
+            0
+            93
+            134		
+          </indices>
+          <liveries>
+            <Item value="false" />
+          </liveries>
+        </Item>	  
+		<Item>
+          <indices content="char_array">
+            111
+            111 
+            0 
+            0
+            93
+            134		
+          </indices>
+          <liveries>
+            <Item value="false" />
+          </liveries>
+        </Item>		  
+		<Item>
+          <indices content="char_array">
+            18
+            18
+            18
+            0
+            93
+            134		
+          </indices>
+          <liveries>
+            <Item value="false" />
+          </liveries>
+        </Item>	
+		<Item>
+          <indices content="char_array">
+            103
+            103
+            9
+            0
+            93
+            134		
+          </indices>
+          <liveries>
+            <Item value="false" />
+          </liveries>
+        </Item>	
+      </colors>
+      <kits>
+        <Item>1001_hela_modkit</Item>
+      </kits>
+      <windowsWithExposedEdges />
+      <plateProbabilities>
+        <Probabilities>
+          <Item>
+            <Name>Standard White</Name>
+            <Value value="100" />
+          </Item>
+        </Probabilities>
+      </plateProbabilities>
+      <lightSettings value="173" />
+      <sirenSettings value="0" />
+    </Item>
+	<Item>
+      <modelName>hela2</modelName>
+            <colors>
+        <Item>
+          <indices content="char_array">
+            63
+            63 
+            9
+            0
+            93
+            134		
+          </indices>
+          <liveries>
+            <Item value="false" />
+          </liveries>
+        </Item>		
+		<Item>
+          <indices content="char_array">
+            15
+            15
+            15
+            0
+            93
+            134		
+          </indices>
+          <liveries>
+            <Item value="false" />
+          </liveries>
+        </Item>	  
+		<Item>
+          <indices content="char_array">
+            111
+            111 
+            0 
+            0
+            93
+            134		
+          </indices>
+          <liveries>
+            <Item value="false" />
+          </liveries>
+        </Item>		  
+		<Item>
+          <indices content="char_array">
+            18
+            18
+            18
+            0
+            93
+            134		
+          </indices>
+          <liveries>
+            <Item value="false" />
+          </liveries>
+        </Item>	
+		<Item>
+          <indices content="char_array">
+            103
+            103
+            9
+            0
+            93
+            134		
+          </indices>
+          <liveries>
+            <Item value="false" />
+          </liveries>
+        </Item>	
+      </colors>
+      <kits>
+        <Item>1001_hela_modkit</Item>
+      </kits>
+      <windowsWithExposedEdges />
+      <plateProbabilities>
+        <Probabilities>
+          <Item>
+            <Name>Standard White</Name>
+            <Value value="100" />
+          </Item>
+        </Probabilities>
+      </plateProbabilities>
+      <lightSettings value="173" />
+      <sirenSettings value="0" />
+    </Item>         
+	<Item>
+      <modelName>ukhela</modelName>
+            <colors>
+        <Item>
+          <indices content="char_array">
+            63
+            63 
+            9
+            0
+            93
+            134		
+          </indices>
+          <liveries>
+            <Item value="false" />
+          </liveries>
+        </Item>		
+		<Item>
+          <indices content="char_array">
+            15
+            15
+            15
+            0
+            93
+            134		
+          </indices>
+          <liveries>
+            <Item value="false" />
+          </liveries>
+        </Item>	  
+		<Item>
+          <indices content="char_array">
+            111
+            111 
+            0 
+            0
+            93
+            134		
+          </indices>
+          <liveries>
+            <Item value="false" />
+          </liveries>
+        </Item>		  
+		<Item>
+          <indices content="char_array">
+            18
+            18
+            18
+            0
+            93
+            134		
+          </indices>
+          <liveries>
+            <Item value="false" />
+          </liveries>
+        </Item>	
+		<Item>
+          <indices content="char_array">
+            103
+            103
+            9
+            0
+            93
+            134		
+          </indices>
+          <liveries>
+            <Item value="false" />
+          </liveries>
+        </Item>	
+      </colors>
+      <kits>
+        <Item>1001_hela_modkit</Item>
+      </kits>
+      <windowsWithExposedEdges />
+      <plateProbabilities>
+        <Probabilities>
+          <Item>
+            <Name>Standard White</Name>
+            <Value value="100" />
+          </Item>
+        </Probabilities>
+      </plateProbabilities>
+      <lightSettings value="173" />
+      <sirenSettings value="0" />
+    </Item>
+	<Item>
+      <modelName>ukhela2</modelName>
+            <colors>
+        <Item>
+          <indices content="char_array">
+            63
+            63 
+            9
+            0
+            93
+            134		
+          </indices>
+          <liveries>
+            <Item value="false" />
+          </liveries>
+        </Item>		
+		<Item>
+          <indices content="char_array">
+            15
+            15
+            15
+            0
+            93
+            134		
+          </indices>
+          <liveries>
+            <Item value="false" />
+          </liveries>
+        </Item>	  
+		<Item>
+          <indices content="char_array">
+            111
+            111 
+            0 
+            0
+            93
+            134		
+          </indices>
+          <liveries>
+            <Item value="false" />
+          </liveries>
+        </Item>		  
+		<Item>
+          <indices content="char_array">
+            18
+            18
+            18
+            0
+            93
+            134		
+          </indices>
+          <liveries>
+            <Item value="false" />
+          </liveries>
+        </Item>	
+		<Item>
+          <indices content="char_array">
+            103
+            103
+            9
+            0
+            93
+            134		
+          </indices>
+          <liveries>
+            <Item value="false" />
+          </liveries>
+        </Item>	
+      </colors>
+      <kits>
+        <Item>1001_hela_modkit</Item>
+      </kits>
+      <windowsWithExposedEdges />
+      <plateProbabilities>
+        <Probabilities>
+          <Item>
+            <Name>Standard White</Name>
+            <Value value="100" />
+          </Item>
+        </Probabilities>
+      </plateProbabilities>
+      <lightSettings value="173" />
+      <sirenSettings value="0" />
+    </Item>        
+	<Item>
+      <modelName>euhela</modelName>
+            <colors>
+        <Item>
+          <indices content="char_array">
+            63
+            63 
+            9
+            0
+            93
+            134		
+          </indices>
+          <liveries>
+            <Item value="false" />
+          </liveries>
+        </Item>		
+		<Item>
+          <indices content="char_array">
+            15
+            15
+            15
+            0
+            93
+            134		
+          </indices>
+          <liveries>
+            <Item value="false" />
+          </liveries>
+        </Item>	  
+		<Item>
+          <indices content="char_array">
+            111
+            111 
+            0 
+            0
+            93
+            134		
+          </indices>
+          <liveries>
+            <Item value="false" />
+          </liveries>
+        </Item>		  
+		<Item>
+          <indices content="char_array">
+            18
+            18
+            18
+            0
+            93
+            134		
+          </indices>
+          <liveries>
+            <Item value="false" />
+          </liveries>
+        </Item>	
+		<Item>
+          <indices content="char_array">
+            103
+            103
+            9
+            0
+            93
+            134		
+          </indices>
+          <liveries>
+            <Item value="false" />
+          </liveries>
+        </Item>	
+      </colors>
+      <kits>
+        <Item>1001_hela_modkit</Item>
+      </kits>
+      <windowsWithExposedEdges />
+      <plateProbabilities>
+        <Probabilities>
+          <Item>
+            <Name>Standard White</Name>
+            <Value value="100" />
+          </Item>
+        </Probabilities>
+      </plateProbabilities>
+      <lightSettings value="173" />
+      <sirenSettings value="0" />
+    </Item>
+	<Item>
+      <modelName>euhela2</modelName>
+            <colors>
+        <Item>
+          <indices content="char_array">
+            63
+            63 
+            9
+            0
+            93
+            134		
+          </indices>
+          <liveries>
+            <Item value="false" />
+          </liveries>
+        </Item>		
+		<Item>
+          <indices content="char_array">
+            15
+            15
+            15
+            0
+            93
+            134		
+          </indices>
+          <liveries>
+            <Item value="false" />
+          </liveries>
+        </Item>	  
+		<Item>
+          <indices content="char_array">
+            111
+            111 
+            0 
+            0
+            93
+            134		
+          </indices>
+          <liveries>
+            <Item value="false" />
+          </liveries>
+        </Item>		  
+		<Item>
+          <indices content="char_array">
+            18
+            18
+            18
+            0
+            93
+            134		
+          </indices>
+          <liveries>
+            <Item value="false" />
+          </liveries>
+        </Item>	
+		<Item>
+          <indices content="char_array">
+            103
+            103
+            9
+            0
+            93
+            134		
+          </indices>
+          <liveries>
+            <Item value="false" />
+          </liveries>
+        </Item>	
+      </colors>
+      <kits>
+        <Item>1001_hela_modkit</Item>
+      </kits>
+      <windowsWithExposedEdges />
+      <plateProbabilities>
+        <Probabilities>
+          <Item>
+            <Name>Standard White</Name>
+            <Value value="100" />
+          </Item>
+        </Probabilities>
+      </plateProbabilities>
+      <lightSettings value="173" />
+      <sirenSettings value="0" />
+    </Item>        
+  </variationData>
+</CVehicleModelInfoVariation>

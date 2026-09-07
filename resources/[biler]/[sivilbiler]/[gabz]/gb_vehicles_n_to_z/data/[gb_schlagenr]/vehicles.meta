@@ -18,7 +18,7 @@
         <Item>VEH_EXT_WINDOW_RF</Item>
       </animConvRoofWindowsAffected>
       <ptfxAssetName>null</ptfxAssetName>
-      <audioNameHash />
+      <audioNameHash>sultan2</audioNameHash>
       <layout>LAYOUT_LOW_RESTRICTED_SCHLAGEN</layout>
       <coverBoundOffsets>SCHLAGEN_COVER_OFFSET_INFO</coverBoundOffsets>
       <explosionInfo>EXPLOSION_INFO_DEFAULT</explosionInfo>

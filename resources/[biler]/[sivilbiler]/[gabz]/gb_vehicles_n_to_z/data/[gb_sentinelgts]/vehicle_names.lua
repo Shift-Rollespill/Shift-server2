@@ -1,5 +1,5 @@
 Citizen.CreateThread(function()
-AddTextEntry("GBSENTINEL", "Sentinel GTS")
+AddTextEntry("GBSENTINEL", "Sentinel GTS-R")
 AddTextEntry("TOP_GFRAME", "Grill Frame")
 AddTextEntry("SENTGTS_BUMF1", "GTS Front Bumper")
 AddTextEntry("SENTGTS_BUMF1A", "Carbon GTS Front Bumper")

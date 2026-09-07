@@ -11,6 +11,7 @@ Citizen.CreateThread(function()
     AddTextEntry("ADM_LIV9", "Purple Elaborate Pinstripes")
     AddTextEntry("ADM_LIV10", "Grey Elaborate Pinstripes")
     AddTextEntry("ADM_LIV11", "Cardiaque Brandy")
+    AddTextEntry("ADM_LIV12", "Liberty City Swingers")
 
         AddTextEntry("ADM_BUMF1A", "Painted Bumper")
         AddTextEntry("ADM_BUMF1B", "Painted & Extra Chrome Bumper")

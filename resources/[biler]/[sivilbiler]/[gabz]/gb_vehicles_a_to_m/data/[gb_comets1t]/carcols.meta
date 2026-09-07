@@ -532,6 +532,81 @@
           <allowBonnetSlide value="true" />
         </Item>
         <Item>
+          <modelName>coms1t_liv37</modelName>
+          <modShopLabel>COMS1T_LIV37</modShopLabel>
+          <linkedModels />
+          <turnOffBones />
+          <type>VMT_LIVERY_MOD</type>
+          <bone>chassis</bone>
+          <collisionBone>chassis</collisionBone>
+          <cameraPos>VMCP_DEFAULT</cameraPos>
+          <audioApply value="1.000000" />
+          <weight value="20" />
+          <turnOffExtra value="false" />
+          <disableBonnetCamera value="false" />
+          <allowBonnetSlide value="true" />
+        </Item>
+        <Item>
+          <modelName>coms1t_liv38</modelName>
+          <modShopLabel>COMS1T_LIV38</modShopLabel>
+          <linkedModels />
+          <turnOffBones />
+          <type>VMT_LIVERY_MOD</type>
+          <bone>chassis</bone>
+          <collisionBone>chassis</collisionBone>
+          <cameraPos>VMCP_DEFAULT</cameraPos>
+          <audioApply value="1.000000" />
+          <weight value="20" />
+          <turnOffExtra value="false" />
+          <disableBonnetCamera value="false" />
+          <allowBonnetSlide value="true" />
+        </Item>
+        <Item>
+          <modelName>coms1t_liv39</modelName>
+          <modShopLabel>COMS1T_LIV39</modShopLabel>
+          <linkedModels />
+          <turnOffBones />
+          <type>VMT_LIVERY_MOD</type>
+          <bone>chassis</bone>
+          <collisionBone>chassis</collisionBone>
+          <cameraPos>VMCP_DEFAULT</cameraPos>
+          <audioApply value="1.000000" />
+          <weight value="20" />
+          <turnOffExtra value="false" />
+          <disableBonnetCamera value="false" />
+          <allowBonnetSlide value="true" />
+        </Item>
+        <Item>
+          <modelName>coms1t_liv40</modelName>
+          <modShopLabel>COMS1T_LIV40</modShopLabel>
+          <linkedModels />
+          <turnOffBones />
+          <type>VMT_LIVERY_MOD</type>
+          <bone>chassis</bone>
+          <collisionBone>chassis</collisionBone>
+          <cameraPos>VMCP_DEFAULT</cameraPos>
+          <audioApply value="1.000000" />
+          <weight value="20" />
+          <turnOffExtra value="false" />
+          <disableBonnetCamera value="false" />
+          <allowBonnetSlide value="true" />
+        </Item>
+        <Item>
+          <modelName>coms1t_liv41</modelName>
+          <modShopLabel>COMS1T_LIV41</modShopLabel>
+          <linkedModels />
+          <turnOffBones />
+          <type>VMT_LIVERY_MOD</type>
+          <bone>chassis</bone>
+          <collisionBone>chassis</collisionBone>
+          <cameraPos>VMCP_DEFAULT</cameraPos>
+          <audioApply value="1.000000" />
+          <weight value="20" />
+          <turnOffExtra value="false" />
+          <disableBonnetCamera value="false" />
+          <allowBonnetSlide value="true" />
+        </Item>
+        <Item>
           <modelName>coms1t_spl</modelName>
           <modShopLabel>COMS1T_SPL0</modShopLabel>
           <linkedModels />
@@ -1912,6 +1987,26 @@
           <allowBonnetSlide value="true" />
         </Item>
 		<Item>
+          <modelName>gbcomets1tf_mirror_pside_1</modelName>
+          <modShopLabel>CS1T_MIRROR_3</modShopLabel>
+          <linkedModels>
+            <Item>gbcomets1tf_mirror_dside_1</Item>
+		  </linkedModels>
+          <turnOffBones>
+            <Item>misc_e</Item>
+          </turnOffBones>
+          <type>VMT_DOOR_L</type>
+          <bone>door_pside_f</bone>
+          <collisionBone>chassis</collisionBone>
+          <cameraPos>VMCP_DEFAULT</cameraPos>
+          <audioApply value="1.000000" />
+          <weight value="20" />
+          <turnOffExtra value="false" />
+          <disableBonnetCamera value="false" />
+          <allowBonnetSlide value="true" />
+        </Item>
+		
+		<Item>
           <modelName>coms1t_exh3</modelName>
           <modShopLabel>COMS1T_BUMR0C</modShopLabel>
           <linkedModels />
@@ -3099,6 +3194,26 @@
           <disableBonnetCamera value="false" />
           <allowBonnetSlide value="true" />
         </Item>
+		
+		<Item>
+          <modelName>gbcomets1t_misc_l_gutter_1</modelName>
+          <modShopLabel>COMS1T_GUTTER1</modShopLabel>
+          <linkedModels>
+		    <Item></Item>
+		  </linkedModels>
+          <turnOffBones>
+			<Item>misc_l</Item>
+          </turnOffBones>
+          <type>VMT_ROOF</type>
+          <bone>chassis</bone>
+          <collisionBone />
+          <cameraPos>VMCP_DEFAULT</cameraPos>
+          <audioApply value="1.000000" />
+          <weight value="0" />
+          <turnOffExtra value="false" />
+          <disableBonnetCamera value="false" />
+          <allowBonnetSlide value="true" />
+        </Item>
       </visibleMods>
       <linkMods>
 		<Item>
@@ -3193,6 +3308,11 @@
 		</Item>
 		<Item>
 			<modelName>coms1t_mirl2</modelName>
+			<bone>door_dside_f</bone>
+			<turnOffExtra value ="false" />
+		</Item>
+		<Item>
+			<modelName>gbcomets1tf_mirror_dside_1</modelName>
 			<bone>door_dside_f</bone>
 			<turnOffExtra value ="false" />
 		</Item>
