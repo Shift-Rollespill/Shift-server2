@@ -94,8 +94,25 @@ AddEventHandler("ox_inventory:usedItem", function(itemName, slotId, metadata)
     OnUseItem(itemName, slotId, metadata)
 end)
 
+---ox_inventory calls this directly for the "phone" item's client.export (see data/items.lua).
+---useExport passes (nil, data, item) - data is the static item definition, item is
+---{name, slot, metadata}. Uses an export instead of TriggerEvent/RegisterNetEvent because
+---WaveShield (injected into ox_inventory's fxmanifest, not ours) hooks the local event bus
+---and silently drops cross-resource TriggerEvent calls - see the ox_target/ox_lib incident
+---from 2026-08-03 for the same pattern, and the lb-tablet "tablet" item fix for the tablet
+---equivalent of this bug.
+---WaveShield's export wrapper strips the leading `nil` self-placeholder that ox_inventory's
+---useExport normally passes, so only (data, item) arrive here instead of (_, data, item).
+---@param data table
 ---@param item { name: string, slot: number, metadata?: table }
-exports("UsePhoneItem", function(_, item)
+exports("UsePhoneItem", function(data, item)
+    OnUseItem(item.name, item.slot, item.metadata)
+end)
+
+---Kept for the qb/esx/qbox CreateUsableItem fallback in server/custom/functions/misc.lua,
+---which reaches the client over the network (TriggerClientEvent), not the local event bus.
+---@param item { name: string, slot: number, metadata?: table }
+RegisterNetEvent("phone:toggleOpen", function(_, item)
     OnUseItem(item.name, item.slot, item.metadata)
 end)
 

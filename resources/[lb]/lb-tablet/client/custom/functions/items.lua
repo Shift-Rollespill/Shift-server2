@@ -38,6 +38,21 @@ function ItemCountChanged()
     HasItemChanged(hasItem)
 end
 
+---ox_inventory calls this directly for the "tablet" item's client.export (see data/items.lua).
+---Uses an export instead of TriggerEvent/RegisterNetEvent because WaveShield (injected into
+---ox_inventory's fxmanifest, not ours) hooks the local event bus and silently drops cross-resource
+---TriggerEvent calls - see the ox_target/ox_lib incident from 2026-08-03 for the same pattern.
+exports("toggleOpen", function()
+    ToggleOpen(true)
+end)
+
+---Kept for the qb/esx/qbox CreateUsableItem fallback in server/custom/functions/misc.lua,
+---which reaches the client over the network (TriggerClientEvent), not the local event bus.
+RegisterNetEvent("tablet:toggleOpen")
+AddEventHandler("tablet:toggleOpen", function()
+    ToggleOpen(true)
+end)
+
 if Config.MDT.ExportReports.Enabled then
     SetTimeout(1000, function()
         local oxState = GetResourceState("ox_inventory")

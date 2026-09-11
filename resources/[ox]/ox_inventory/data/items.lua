@@ -2023,7 +2023,7 @@ return {
     stack = false,
     consume = 0,
     client = {
-        event = "tablet:toggleOpen"
+        export = "lb-tablet.toggleOpen"
     }
 },
 
@@ -2033,7 +2033,7 @@ return {
     stack = false,
     consume = 0,
     client = {
-        event = "phone:toggleOpen"
+        export = "lb-phone.UsePhoneItem"
     }
 },
 
