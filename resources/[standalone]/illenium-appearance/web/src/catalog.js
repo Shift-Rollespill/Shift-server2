@@ -101,6 +101,7 @@ export function cycleTab(current, direction, available) {
 }
 export function photoCandidates(base, gender, kind, id, drawable, texture = 0) {
   if (drawable < 0) return [];
+  if (kind === "tattoo") return [`${base}/${gender}/tattoo_art_${id}/${drawable}.png`];
   const folder = `${base}/${gender}/${kind === "component" ? id : `${kind}_${id}`}`;
   if (kind === "overlay" || kind === "tattoo")
     return [`${folder}/${drawable}.png`];

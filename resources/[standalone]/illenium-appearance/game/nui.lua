@@ -82,11 +82,16 @@ RegisterNUICallback("appearance_change_eye_color", function(eyeColor, cb)
 end)
 
 RegisterNUICallback("appearance_apply_tattoo", function(data, cb)
-    local paid = not data.tattoo or not Config.ChargePerTattoo or lib.callback.await("illenium-appearance:server:payForTattoo", false, data.tattoo)
-    if paid then
-        client.addPedTattoo(PlayerPedId(), data.updatedTattoos or data)
+    local config=client.getConfig()
+    if not config or type(data)~='table' or type(data.updatedTattoos)~='table' then cb({ok=false,error='session'}) return end
+    local free=config.enableExit==false or config.freeCustomization or not Config.ChargePerTattoo
+    if not free then
+        local success,paid,reason=pcall(lib.callback.await,"illenium-appearance:server:payForTattoo",false,data.tattoo)
+        if not success then cb({ok=false,error='paymentUnavailable'}) return end
+        if not paid then cb({ok=false,error=reason or 'funds'}) return end
     end
-    cb(paid)
+    client.addPedTattoo(PlayerPedId(),data.updatedTattoos)
+    cb({ok=true})
 end)
 
 RegisterNUICallback("appearance_preview_tattoo", function(previewTattoo, cb)

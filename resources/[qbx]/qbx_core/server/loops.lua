@@ -3,6 +3,7 @@ local config = require 'config.server'
 local function removeHungerAndThirst(src, player)
     local playerState = Player(src).state
     if not playerState.isLoggedIn then return end
+    if GetResourceState('uz_AutoShot')=='started' and playerState.uzPhotoStudio then return end
     local newHunger = playerState.hunger - config.player.hungerRate
     local newThirst = playerState.thirst - config.player.thirstRate
 

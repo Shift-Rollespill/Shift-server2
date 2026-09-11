@@ -1,1 +1,22 @@
-{}
+{
+  "male/component/2/1": {
+    "label": "Buzz Cut",
+    "labelNb": "Maskinklipp"
+  },
+  "male/component/2/2": {
+    "label": "Short Spikes",
+    "labelNb": "Kort piggsveis"
+  },
+  "male/component/2/3": {
+    "label": "Swept Fringe",
+    "labelNb": "Sidesveis"
+  },
+  "male/component/2/4": {
+    "label": "Short Swept Back",
+    "labelNb": "Kort bakovergredd"
+  },
+  "male/component/2/5": {
+    "label": "Long Swept Back",
+    "labelNb": "Langt bakovergredd"
+  }
+}

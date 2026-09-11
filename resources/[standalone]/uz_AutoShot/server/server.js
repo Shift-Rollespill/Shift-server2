@@ -5,7 +5,7 @@ const tattooScores = new Map();
 
 const RESOURCE   = GetCurrentResourceName();
 const RES_PATH   = GetResourcePath(RESOURCE);
-const { removeSkin, isolateOverlay } = require(path.join(RES_PATH, 'server', 'skin_matte.js'));
+const { removeSkin, isolateOverlay, cleanHairMask, finalizeImage, mannequin, graySkin, recoverSprite } = require(path.join(RES_PATH, 'server', 'skin_matte.js'));
 const { tattooScore } = require(path.join(RES_PATH, 'server', 'tattoo_score.js'));
 const OUTPUT_DIR = path.resolve(path.join(RES_PATH, 'shots'));
 
@@ -243,10 +243,13 @@ function resizePNG(pngBuffer, targetW, targetH) {
 
 const MAX_PAYLOAD_BYTES = 20 * 1024 * 1024;
 
-onNet('uz_autoshot:server:processCapture', (payload) => {
-    const src = source;
+function processCapture(src,payload) {
+    const reject = reason => {
+        if (typeof payload?.requestId === 'string') emitNet('uz_autoshot:client:captureSaved',src,payload.requestId,false,reason);
+        console.log('[uz_AutoShot] Capture rejected: '+reason);
+    };
     if (!checkAce(src)) {
-        console.log('^1[uz_AutoShot]^0 Refused capture: player ' + src + ' lacks ' + ACE_NAME);
+        reject('Missing '+ACE_NAME+' permission');
         return;
     }
     if (!payload || typeof payload !== 'object') return;
@@ -260,43 +263,57 @@ onNet('uz_autoshot:server:processCapture', (payload) => {
     const imageData  = payload.imageData;
 
     if (!xFilename || /[\\/]\.\.(?:[\\/]|$)/.test(xFilename) || path.isAbsolute(xFilename)) {
-        console.log('^1[uz_AutoShot]^0 Refused capture: invalid filename: ' + xFilename);
+        reject('Invalid capture filename');
         return;
     }
     if (typeof imageData !== 'string' || imageData.length === 0) {
-        console.log('^1[uz_AutoShot]^0 Refused capture: empty image data for ' + xFilename);
+        reject('Empty image data');
         return;
     }
     if (imageData.length > Math.ceil(MAX_PAYLOAD_BYTES * 4 / 3) + 64) {
-        console.log('^1[uz_AutoShot]^0 Refused capture: payload too large for ' + xFilename);
+        reject('Image exceeds 20 MB limit');
         return;
     }
 
     try {
         let outputData = Buffer.from(stripDataUri(imageData), 'base64');
         if (!outputData || outputData.length === 0) {
-            console.log('^1[uz_AutoShot]^0 Refused capture: invalid base64 for ' + xFilename);
+            reject('Invalid base64 image');
             return;
         }
 
         let ext = wantFormat;
 
+        let tattooCandidate;
         if (payload.tattooBaseline) {
             if (typeof payload.tattooBaseline !== 'string' || payload.tattooBaseline.length > Math.ceil(MAX_PAYLOAD_BYTES * 4 / 3) + 64) throw new Error('Invalid tattoo baseline');
             const scoreKey = src + ':' + xFilename;
             const score = tattooScore(outputData, Buffer.from(stripDataUri(payload.tattooBaseline), 'base64'));
             if (payload.firstView) tattooScores.delete(scoreKey);
-            if (tattooScores.has(scoreKey) && tattooScores.get(scoreKey) >= score) {
+            if (score === 0 || (tattooScores.has(scoreKey) && tattooScores.get(scoreKey) >= score)) {
+                if (payload.lastView && !tattooScores.has(scoreKey)) throw new Error('No visible tattoo in any camera view: ' + xFilename);
                 if (payload.requestId) emitNet('uz_autoshot:client:captureSaved',src,payload.requestId,true);
                 return;
             }
-            tattooScores.set(scoreKey,score);
-            if(tattooScores.size>10000)tattooScores.delete(tattooScores.keys().next().value);
+            tattooCandidate = {scoreKey, score};
         }
 
+        if (payload.flatWhiteReference) {
+            if (!/^(male|female)\/tattoo_art_ZONE_[A-Z_]+\//.test(xFilename)) throw Error('Unexpected flat artwork path');
+            if (typeof payload.flatWhiteReference !== 'string' || payload.flatWhiteReference.length > Math.ceil(MAX_PAYLOAD_BYTES*4/3)+64) throw Error('Invalid flat artwork reference');
+            outputData=recoverSprite(outputData,Buffer.from(stripDataUri(payload.flatWhiteReference),'base64'));
+        }
+        if (payload.mannequinBaseline) {
+            if (typeof payload.mannequinBaseline !== "string" || payload.mannequinBaseline.length > Math.ceil(MAX_PAYLOAD_BYTES * 4 / 3) + 64) throw new Error("Invalid mannequin reference");
+            outputData = mannequin(outputData, Buffer.from(stripDataUri(payload.mannequinBaseline), "base64"));
+        }
+        if (payload.hairBaseline) {
+            if (typeof payload.hairBaseline !== 'string' || payload.hairBaseline.length > Math.ceil(MAX_PAYLOAD_BYTES * 4 / 3) + 64) throw new Error('Invalid bald reference');
+            outputData = isolateOverlay(outputData, Buffer.from(stripDataUri(payload.hairBaseline),'base64'),18);
+        }
         if (payload.skinMaskData) {
             if (typeof payload.skinMaskData !== 'string' || payload.skinMaskData.length > Math.ceil(MAX_PAYLOAD_BYTES * 4 / 3) + 64) throw new Error('Invalid skin matte');
-            outputData = removeSkin(outputData, Buffer.from(stripDataUri(payload.skinMaskData), 'base64'), Math.min(100, Math.max(10, Number(payload.skinThreshold) || 30)));
+            outputData = (payload.graySkin ? graySkin : removeSkin)(outputData, Buffer.from(stripDataUri(payload.skinMaskData), 'base64'), Math.min(100, Math.max(10, Number(payload.skinThreshold) || 30)));
         }
         if (payload.overlayBaseline) {
             if (typeof payload.overlayBaseline !== 'string' || payload.overlayBaseline.length > Math.ceil(MAX_PAYLOAD_BYTES * 4 / 3) + 64) throw new Error('Invalid overlay baseline');
@@ -325,25 +342,53 @@ onNet('uz_autoshot:server:processCapture', (payload) => {
             console.log('^3[uz_AutoShot]^0 Resize requires PNG format; skipping for ' + ext);
         }
 
+        if (ext === 'png' && payload.hairBaseline && /^(male|female)\/2\//.test(xFilename)) {
+            outputData = cleanHairMask(outputData);
+        }
+
+        if (tattooCandidate) {
+            const image = PNG.sync.read(outputData);
+            let visible = 0;
+            for (let i = 3; i < image.data.length; i += 4) if (image.data[i] > 20) visible++;
+            if (visible < 16) {
+                if (payload.lastView && !tattooScores.has(tattooCandidate.scoreKey)) throw new Error('Tattoo capture is empty after processing: ' + xFilename);
+                if (payload.requestId) emitNet('uz_autoshot:client:captureSaved',src,payload.requestId,true);
+                return;
+            }
+        }
         const outputPath = path.resolve(path.join(OUTPUT_DIR, xFilename + '.' + ext));
         if (!outputPath.startsWith(OUTPUT_DIR + path.sep)) {
-            console.log('^1[uz_AutoShot]^0 Refused capture: path traversal blocked for ' + xFilename);
+            reject('Image path is outside shots directory');
             return;
         }
 
         const dir = path.dirname(outputPath);
         if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
-        fs.writeFileSync(outputPath, outputData);
+        if (ext === 'png') {
+            outputData = finalizeImage(outputData, !payload.mannequinBaseline && /^(male|female)\/2\/0(?:_\d+)?$/.test(xFilename), /^(male|female)\/(?:\d+|prop_\d+|overlay_\d+|eyes)\//.test(xFilename));
+        }
+        // A completed filename is the automatic job checkpoint. Never expose a partial write.
+        const temporaryPath=outputPath+'.'+src+'.pending';
+        fs.writeFileSync(temporaryPath, outputData);
+        fs.renameSync(temporaryPath, outputPath);
+        emit('uz_autoshot:server:hostImage',xFilename+'.'+ext);
+        if (tattooCandidate) {
+            tattooScores.set(tattooCandidate.scoreKey,tattooCandidate.score);
+            if(tattooScores.size>10000)tattooScores.delete(tattooScores.keys().next().value);
+        }
         if (payload.requestId) emitNet('uz_autoshot:client:captureSaved', src, payload.requestId, true);
 
         const sizeKB = Math.round(outputData.length / 1024);
         const label = wantTransp ? 'bg removed' : ext;
         console.log('^2[uz_AutoShot]^0 Saved: ' + xFilename + '.' + ext + ' (' + sizeKB + ' KB, ' + label + ')');
     } catch (err) {
-        if (payload.requestId) emitNet('uz_autoshot:client:captureSaved', src, payload.requestId, false);
+        reject(err && err.message ? err.message : 'Image processing failed');
         console.log('^1[uz_AutoShot]^0 Process error: ' + (err && err.message ? err.message : err));
     }
-});
+}
+onNet('uz_autoshot:server:processCapture',payload=>processCapture(source,payload));
+on('uz_autoshot:server:processCaptureLocal',(src,payload)=>processCapture(src,payload));
+console.log('[uz_AutoShot] Image processor ready (acknowledged upload v2)');
 
 const previousBuckets = new Map();
 onNet('uz_autoshot:server:setBucket', (bucket) => {
@@ -354,8 +399,10 @@ onNet('uz_autoshot:server:setBucket', (bucket) => {
     }
     if (!Number.isInteger(bucket) || bucket < 0) return;
     if (!previousBuckets.has(src)) previousBuckets.set(src, GetPlayerRoutingBucket(src.toString()));
-    SetPlayerRoutingBucket(src.toString(), bucket);
-    console.log('^2[uz_AutoShot]^0 Player ' + src + ' -> bucket ' + bucket);
+    const base = Number(GetConvar('uz_autoshot_bucket_base','700000'));
+    const studioBucket = (Number.isSafeInteger(base) && base > 0 && base < 2000000000 ? base : 700000) + Number(src);
+    SetPlayerRoutingBucket(src.toString(), studioBucket);
+    console.log('^2[uz_AutoShot]^0 Player ' + src + ' -> studio bucket ' + studioBucket);
 });
 
 onNet('uz_autoshot:server:resetBucket', () => {
@@ -364,7 +411,8 @@ onNet('uz_autoshot:server:resetBucket', () => {
         console.log('^1[uz_AutoShot]^0 Refused resetBucket: player ' + src + ' lacks ' + ACE_NAME);
         return;
     }
-    SetPlayerRoutingBucket(src.toString(), previousBuckets.get(src) ?? 0);
+    if (!previousBuckets.has(src)) return;
+    SetPlayerRoutingBucket(src.toString(), previousBuckets.get(src));
     previousBuckets.delete(src);
     console.log('^2[uz_AutoShot]^0 Player ' + src + ' -> bucket 0');
 });

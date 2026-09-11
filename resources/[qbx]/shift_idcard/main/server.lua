@@ -213,10 +213,12 @@ local function buildMetadata(src, itemName, overrides)
 
     if stored.mugShot then
         metadata.mugShot = stored.mugShot
+        metadata.portraitVersion = stored.portraitVersion
     end
 
     if overrides.mugShot then
         metadata.mugShot = overrides.mugShot
+        metadata.portraitVersion = overrides.portraitVersion
     end
 
     upsertDocument(data.citizenid, itemName, documentNumber, issuedAt, expiresAt, metadata)
@@ -322,17 +324,25 @@ local function removeTemporaryPermit(src)
     return removed
 end
 
-function NewMetaDataLicense(src, itemName)
-    local newMetaDataItem = ox_inventory:Search(src, 1, itemName)
-    for _, v in pairs(newMetaDataItem) do
-        newMetaDataItem = v
-        break
-    end
-
-    if not newMetaDataItem then return end
+function NewMetaDataLicense(src, itemName, slot)
+    local item = slot and ox_inventory:GetSlot(src, slot)
+    if not item or item.name ~= itemName then return end
+    local _, owner = getCharData(src)
+    if not owner or (item.metadata and item.metadata.citizenid and item.metadata.citizenid ~= owner.citizenid) then return end
+    local newMetaDataItem = item
 
     local metadata = buildMetadata(src, itemName, newMetaDataItem.metadata) or newMetaDataItem.metadata or {}
-    metadata.mugShot = lib.callback.await('um-idcard:client:callBack:getMugShot', src)
+    local photo = lib.callback.await('um-idcard:client:callBack:getMugShot', src)
+    if type(photo) ~= 'string' or not photo:match('^data:image/png;base64,') then
+        TriggerClientEvent('um-idcard:client:notifyOx', src, {title='Kortbilde', desc='Kunne ikke ta et transparent bilde. Prøv igjen om litt.', icon='id-card', iconColor='red'})
+        return
+    end
+    metadata.mugShot = photo
+    metadata.portraitVersion = 2
+    local current = ox_inventory:GetSlot(src, slot)
+    local _, currentOwner = getCharData(src)
+    if not currentOwner or currentOwner.citizenid ~= owner.citizenid or not current or current.name ~= itemName
+        or (current.metadata and current.metadata.citizenid and current.metadata.citizenid ~= owner.citizenid) then return end
 
     local _, charData = getCharData(src)
     if charData then
@@ -341,6 +351,7 @@ function NewMetaDataLicense(src, itemName)
 
     ox_inventory:SetMetadata(src, newMetaDataItem.slot, metadata)
     TriggerEvent('um-idcard:server:sendData', src, itemName, metadata, newMetaDataItem.slot)
+    return true
 end
 
 RegisterNetEvent('shift_idcard:server:ensureDocuments', function()
@@ -375,6 +386,11 @@ AddEventHandler('um-idcard:server:sendData', function(src, item, metadata, slot)
             iconColor = 'red'
         })
         return
+    end
+
+    local _, holder = getCharData(src)
+    if metadata.mugShot and metadata.portraitVersion ~= 2 and holder and metadata.citizenid == holder.citizenid then
+        if NewMetaDataLicense(src, item, slot) then return end
     end
 
     if metadata.mugShot then
@@ -417,7 +433,7 @@ AddEventHandler('um-idcard:server:sendData', function(src, item, metadata, slot)
 
         TriggerClientEvent('um-idcard:client:startAnim', src, item)
     else
-        NewMetaDataLicense(src, item)
+        NewMetaDataLicense(src, item, slot)
     end
 end)
 

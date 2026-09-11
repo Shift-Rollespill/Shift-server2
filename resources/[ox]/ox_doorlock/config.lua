@@ -35,4 +35,4 @@ Config.LockpickItems = {
 }
 
 ---Play sounds using game audio (sound natives) instead of through NUI.
-Config.NativeAudio = true
+Config.NativeAudio = false

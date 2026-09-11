@@ -36,6 +36,7 @@ local function getEmployeesForJob(jobname, cb)
                     payment = Target.PlayerData.job.payment or 0,
                     isboss = Target.PlayerData.job.isboss,
                     online = isOnline,
+                    onduty = isOnline and Target.PlayerData.job.onduty == true,
                 }
             end
         end
@@ -50,7 +51,7 @@ end
 -- Autoritativ tilgangssjekk før NUI-en i det hele tatt åpnes på klienten (se cl_boss.lua)
 QBCore.Functions.CreateCallback('shift_management:server:canOpenBossMenu', function(source, cb)
     local Player = QBCore.Functions.GetPlayer(source)
-    cb(Player ~= nil and Player.PlayerData.job.isboss == true)
+    cb(HasBossPermission(Player))
 end)
 
 -- Get Employees
@@ -58,8 +59,8 @@ QBCore.Functions.CreateCallback('qb-bossmenu:server:GetEmployees', function(sour
     local src = source
     local Player = QBCore.Functions.GetPlayer(src)
 
-    if not Player or not Player.PlayerData.job.isboss then
-        ExploitBan(src, 'GetEmployees Exploiting')
+    if not HasBossPermission(Player, 'employees') then
+        cb({})
         return
     end
 
@@ -73,100 +74,64 @@ RegisterNetEvent('qb-bossmenu:server:RegisterStash', function(stashId)
 
     -- Kun boss kan registrere bedriftslager, og kun for egen jobb
     local Player = QBCore.Functions.GetPlayer(src)
-    if not Player or not Player.PlayerData.job.isboss then return end
+    if not HasBossPermission(Player, 'settings') then return end
 
-    exports.ox_inventory:RegisterStash(stashId, "Lager", 50, 200000)
+    if stashId ~= 'boss_' .. Player.PlayerData.job.name then return end
+    exports.ox_inventory:RegisterStash(stashId, 'Bedriftslager', 50, 200000, false, {[Player.PlayerData.job.name] = 0})
 end)
 
--- Grade Change
-RegisterNetEvent('qb-bossmenu:server:GradeUpdate', function(data)
-	local src = source
-	local Player = QBCore.Functions.GetPlayer(src)
-	local Employee = QBCore.Functions.GetPlayerByCitizenId(data.cid) or QBCore.Functions.GetOfflinePlayerByCitizenId(data.cid)
-
-	if not Player or not Player.PlayerData.job.isboss then
-		ExploitBan(src, 'GradeUpdate Exploiting')
-		return
-	end
-
-	if data.cid == Player.PlayerData.citizenid then
-		TriggerClientEvent('QBCore:Notify', src, 'Du kan ikke endre din egen grad!', 'error')
-		return
-	end
-
-	data.grade = tonumber(data.grade)
-	if not data.grade then return end
-	-- >= (ikke bare >): en boss skal aldri kunne dele ut sin EGEN grad eller hoyere til noen andre.
-	if data.grade >= Player.PlayerData.job.grade.level then
-		TriggerClientEvent('QBCore:Notify', src, 'You cannot promote to this rank!', 'error')
-		return
-	end
-
-	if Employee then
-		-- Employee.Functions.SetJob (qbx_core sin utdaterte qb-core-kompatibilitetsmetode) bruker
-		-- alltid Employee.PlayerData.source internt - som er nil for en OFFLINE ansatt, og krasjer
-		-- da i qbx_core/server/player.lua. exports.qbx_core:SetJob godtar citizenid (en streng)
-		-- direkte og handterer bade online og offline ansatte korrekt - det er ogsa den moderne,
-		-- anbefalte erstatningen ifolge qbx_core sin egen kildekode.
-		if exports.qbx_core:SetJob(Employee.PlayerData.citizenid, Player.PlayerData.job.name, data.grade) then
-			TriggerClientEvent('QBCore:Notify', src, 'Sucessfully promoted!', 'success')
-			Employee.Functions.Save()
-
-			if Employee.PlayerData.source then -- Player is online
-				TriggerClientEvent('QBCore:Notify', Employee.PlayerData.source, 'You have been promoted to ' .. data.gradename .. '.', 'success')
-			end
-		else
-			TriggerClientEvent('QBCore:Notify', src, 'Promotion grade does not exist.', 'error')
-		end
-	end
-end)
-
--- Fire Employee
-RegisterNetEvent('qb-bossmenu:server:FireEmployee', function(target)
-    local src = source
-    local Player = QBCore.Functions.GetPlayer(src)
-    local Employee = QBCore.Functions.GetPlayerByCitizenId(target) or QBCore.Functions.GetOfflinePlayerByCitizenId(target)
-
-    if not Player or not Player.PlayerData.job.isboss then
-        ExploitBan(src, 'FireEmployee Exploiting')
-        return
+-- Alle personalhandlinger returnerer serverens faktiske resultat til menyen.
+local function employee(cid)
+    if type(cid) ~= 'string' or #cid > 50 then return end
+    return QBCore.Functions.GetPlayerByCitizenId(cid) or QBCore.Functions.GetOfflinePlayerByCitizenId(cid)
+end
+local function gradeAllowed(actor, grade)
+    local job = exports.qbx_core:GetJob(actor.PlayerData.job.name)
+    return grade and grade >= 0 and grade % 1 == 0 and grade < actor.PlayerData.job.grade.level
+        and job and job.grades[grade]
+end
+local function gradeUpdate(src, data)
+    local actor = QBCore.Functions.GetPlayer(src)
+    if type(data) ~= 'table' or not HasBossPermission(actor, 'employees') then return {ok=false, message='Ingen tilgang.'} end
+    local target = employee(data.cid)
+    local grade = tonumber(data.grade)
+    if not CanManageEmployee(actor, target) or not gradeAllowed(actor, grade) then
+        return {ok=false, message='Du kan bare endre lavere rangerte ansatte i egen jobb og tildele grader under din egen.'}
     end
-
-    if Employee then
-        if target == Player.PlayerData.citizenid then
-            TriggerClientEvent('QBCore:Notify', src, 'You can\'t fire yourself', 'error')
-            return
-        elseif Employee.PlayerData.job.grade.level > Player.PlayerData.job.grade.level then
-            TriggerClientEvent('QBCore:Notify', src, 'You cannot fire this citizen!', 'error')
-            return
-        end
-
-        -- Offline players have no source
-        local isOnline = Employee.PlayerData.source ~= nil
-
-        if isOnline then
-            if Employee.Functions.SetJob('unemployed', '0') then
-                Employee.Functions.Save()
-                TriggerClientEvent('QBCore:Notify', Employee.PlayerData.source, 'You have been fired! Good luck.', 'error')
-            end
-        else
-            -- Update job manually in DB
-            MySQL.update('UPDATE players SET job = ?, job_grade = ? WHERE citizenid = ?', {
-                'unemployed',
-                0,
-                Employee.PlayerData.citizenid
-            })
-        end
-
-        TriggerClientEvent('QBCore:Notify', src, 'Employee fired!', 'success')
-        TriggerEvent('qb-log:server:CreateLog', 'bossmenu', 'Job Fire', 'red',
-            string.format('%s %s fired %s %s (%s)', Player.PlayerData.charinfo.firstname, Player.PlayerData.charinfo.lastname,
-                Employee.PlayerData.charinfo.firstname, Employee.PlayerData.charinfo.lastname, Player.PlayerData.job.name),
-            false
-        )
+    local previousSections = GetAllowedBossSections(data.cid, actor.PlayerData.job.name)
+    local wasOnDuty = target.PlayerData.job.onduty
+    if not exports.qbx_core:SetJob(data.cid, actor.PlayerData.job.name, grade) then
+        return {ok=false, message='Graden kunne ikke oppdateres.'}
     end
-end)
-
+    SetAllowedBossSections(data.cid, actor.PlayerData.job.name, previousSections)
+    if target.PlayerData.source then TriggerClientEvent('shift_management:client:accessChanged', target.PlayerData.source) end
+    if target.PlayerData.source then exports.qbx_core:SetJobDuty(target.PlayerData.source, wasOnDuty) end
+    return {ok=true, message='Grad oppdatert.'}
+end
+local function fireEmployee(src, cid)
+    local actor = QBCore.Functions.GetPlayer(src)
+    local target = employee(cid)
+    if not HasBossPermission(actor, 'employees') or not CanManageEmployee(actor, target) then
+        return {ok=false, message='Du kan bare si opp lavere rangerte ansatte i egen jobb.'}
+    end
+    -- Fjern også jobbmedlemskapet i Qbox, ellers kan den oppsagte bytte tilbake til jobben.
+    if not exports.qbx_core:RemovePlayerFromJob(cid, actor.PlayerData.job.name) then
+        return {ok=false, message='Oppsigelsen kunne ikke lagres.'}
+    end
+    exports.qbx_core:SetPlayerPrimaryJob(cid, 'unemployed')
+    SetAllowedBossSections(cid, actor.PlayerData.job.name, {})
+    TriggerEvent('shift_management:server:employmentEnded', cid, actor.PlayerData.job.name)
+    return {ok=true, message='Ansatt sagt opp.'}
+end
+local function registerAction(name, handler)
+    QBCore.Functions.CreateCallback(name, function(src, cb, ...) cb(handler(src, ...)) end)
+    RegisterNetEvent(name, function(...)
+        local result = handler(source, ...)
+        TriggerClientEvent('QBCore:Notify', source, result.message, result.ok and 'success' or 'error')
+    end)
+end
+registerAction('qb-bossmenu:server:GradeUpdate', gradeUpdate)
+registerAction('qb-bossmenu:server:FireEmployee', fireEmployee)
 
 --- Henter grader direkte fra qbx_core (IKKE via qb-core-broens Shared.Jobs, som kun er et
 --- øyeblikksbilde tatt idet qbx_core startet og ikke oppdateres om jobber endres i etterkant).
@@ -187,41 +152,51 @@ end
 -- List grades for own job (brukes til grad-nedtrekk i UI)
 QBCore.Functions.CreateCallback('qb-bossmenu:server:GetGrades', function(source, cb)
     local Player = QBCore.Functions.GetPlayer(source)
-    if not Player or not Player.PlayerData.job.isboss then
+    if not HasBossPermission(Player, 'employees') then
         cb({})
         return
     end
 
-    cb(getJobGrades(Player.PlayerData.job.name))
+    local grades = {}
+    for _, grade in ipairs(getJobGrades(Player.PlayerData.job.name)) do
+        if grade.level < Player.PlayerData.job.grade.level then grades[#grades+1] = grade end
+    end
+    cb(grades)
 end)
 
--- Recruit Player
-RegisterNetEvent('qb-bossmenu:server:HireEmployee', function(recruit, grade)
-	local src = source
-	local Player = QBCore.Functions.GetPlayer(src)
-	local Target = QBCore.Functions.GetPlayer(recruit)
-
-	if not Player or not Player.PlayerData.job.isboss then
-		ExploitBan(src, 'HireEmployee Exploiting')
-		return
-	end
-
-	grade = tonumber(grade) or 0
-	if grade > Player.PlayerData.job.grade.level then
-		grade = 0
-	end
-
-	if Target and Target.Functions.SetJob(Player.PlayerData.job.name, grade) then
-		TriggerClientEvent('QBCore:Notify', src, 'You hired ' .. (Target.PlayerData.charinfo.firstname .. ' ' .. Target.PlayerData.charinfo.lastname) .. ' come ' .. Player.PlayerData.job.label .. '', 'success')
-		TriggerClientEvent('QBCore:Notify', Target.PlayerData.source, 'You were hired as ' .. Player.PlayerData.job.label .. '', 'success')
-		TriggerEvent('qb-log:server:CreateLog', 'bossmenu', 'Recruit', 'lightgreen', (Player.PlayerData.charinfo.firstname .. ' ' .. Player.PlayerData.charinfo.lastname) .. ' successfully recruited ' .. (Target.PlayerData.charinfo.firstname .. ' ' .. Target.PlayerData.charinfo.lastname) .. ' (' .. Player.PlayerData.job.name .. ')', false)
-	end
-end)
+local function hireEmployee(src, recruit, grade)
+    local actor = QBCore.Functions.GetPlayer(src)
+    local target = QBCore.Functions.GetPlayer(tonumber(recruit))
+    grade = tonumber(grade)
+    if not HasBossPermission(actor, 'employees') or not gradeAllowed(actor, grade) then
+        return {ok=false, message='Velg en gyldig grad under din egen.'}
+    end
+    if not target or target.PlayerData.citizenid == actor.PlayerData.citizenid
+        or (target.PlayerData.job.name == actor.PlayerData.job.name and not CanManageEmployee(actor, target)) then
+        return {ok=false, message='Denne personen kan ikke ansettes av deg.'}
+    end
+    local ped, targetPed = GetPlayerPed(src), GetPlayerPed(target.PlayerData.source)
+    if ped == 0 or targetPed == 0 or GetPlayerRoutingBucket(src) ~= GetPlayerRoutingBucket(target.PlayerData.source)
+        or #(GetEntityCoords(ped)-GetEntityCoords(targetPed)) > 10.0 then
+        return {ok=false, message='Personen må være i nærheten (maks 10 meter).'}
+    end
+    local newEmployment = target.PlayerData.job.name ~= actor.PlayerData.job.name
+    local previousSections = target.PlayerData.job.name == actor.PlayerData.job.name and GetAllowedBossSections(target.PlayerData.citizenid, actor.PlayerData.job.name) or {}
+    if not exports.qbx_core:SetJob(target.PlayerData.citizenid, actor.PlayerData.job.name, grade) then
+        return {ok=false, message='Ansettelsen kunne ikke lagres.'}
+    end
+    if newEmployment and RecordDutyEmploymentStart then RecordDutyEmploymentStart(target.PlayerData.citizenid, actor.PlayerData.job.name) end
+    SetAllowedBossSections(target.PlayerData.citizenid, actor.PlayerData.job.name, previousSections)
+    TriggerClientEvent('shift_management:client:accessChanged', target.PlayerData.source)
+    return {ok=true, message='Ansatt lagt til.'}
+end
+registerAction('qb-bossmenu:server:HireEmployee', hireEmployee)
 
 -- Get closest player sv
 QBCore.Functions.CreateCallback('qb-bossmenu:getplayers', function(source, cb)
 	local src = source
 	local players = {}
+    if not HasBossPermission(QBCore.Functions.GetPlayer(src), 'employees') then cb({}) return end
 	local PlayerPed = GetPlayerPed(src)
 	local pCoords = GetEntityCoords(PlayerPed)
 	for _, v in pairs(QBCore.Functions.GetPlayers()) do
@@ -279,7 +254,7 @@ end
 
 QBCore.Functions.CreateCallback('shift_management:server:getDashboard', function(source, cb)
     local Player = QBCore.Functions.GetPlayer(source)
-    if not Player or not Player.PlayerData.job.isboss then
+    if not HasBossPermission(Player, 'dashboard') then
         cb(nil)
         return
     end
@@ -348,7 +323,7 @@ end)
 
 QBCore.Functions.CreateCallback('shift_management:server:getTransactions', function(source, cb, page)
     local Player = QBCore.Functions.GetPlayer(source)
-    if not Player or not Player.PlayerData.job.isboss then
+    if not HasBossPermission(Player, 'transactions') then
         cb(nil)
         return
     end
@@ -392,12 +367,12 @@ QBCore.Functions.CreateCallback('shift_management:server:depositSociety', functi
     local Player = QBCore.Functions.GetPlayer(source)
     amount = math.floor(tonumber(amount) or 0)
 
-    if not Player or not Player.PlayerData.job.isboss then
+    if not HasBossPermission(Player, 'transactions') then
         cb({ ok = false, message = 'Ingen tilgang.' })
         return
     end
 
-    if amount <= 0 then
+    if amount <= 0 or amount ~= amount or amount > 100000000 then
         cb({ ok = false, message = 'Ugyldig beløp.' })
         return
     end
@@ -414,11 +389,11 @@ QBCore.Functions.CreateCallback('shift_management:server:depositSociety', functi
     end
 
     local jobname = Player.PlayerData.job.name
-    local ok = pcall(function()
-        exports['Renewed-Banking']:addAccountMoney(jobname, amount)
+    local ok, changed = pcall(function()
+        return exports['Renewed-Banking']:addAccountMoney(jobname, amount)
     end)
 
-    if not ok then
+    if not ok or changed ~= true then
         Player.Functions.AddMoney(account, amount, 'shift_management-deposit-refund')
         cb({ ok = false, message = 'Kunne ikke sette inn penger.' })
         return
@@ -431,12 +406,12 @@ QBCore.Functions.CreateCallback('shift_management:server:withdrawSociety', funct
     local Player = QBCore.Functions.GetPlayer(source)
     amount = math.floor(tonumber(amount) or 0)
 
-    if not Player or not Player.PlayerData.job.isboss then
+    if not HasBossPermission(Player, 'transactions') then
         cb({ ok = false, message = 'Ingen tilgang.' })
         return
     end
 
-    if amount <= 0 then
+    if amount <= 0 or amount ~= amount or amount > 100000000 then
         cb({ ok = false, message = 'Ugyldig beløp.' })
         return
     end
@@ -447,17 +422,21 @@ QBCore.Functions.CreateCallback('shift_management:server:withdrawSociety', funct
         return
     end
 
-    local ok = pcall(function()
-        exports['Renewed-Banking']:removeAccountMoney(jobname, amount)
+    local ok, changed = pcall(function()
+        return exports['Renewed-Banking']:removeAccountMoney(jobname, amount)
     end)
 
-    if not ok then
+    if not ok or changed ~= true then
         cb({ ok = false, message = 'Kunne ikke ta ut penger.' })
         return
     end
 
     local account = Config.SocietyPayment or 'bank'
-    Player.Functions.AddMoney(account, amount, 'shift_management-withdraw')
+    if not Player.Functions.AddMoney(account, amount, 'shift_management-withdraw') then
+        exports['Renewed-Banking']:addAccountMoney(jobname, amount)
+        cb({ok=false, message='Utbetalingen feilet.'})
+        return
+    end
 
     cb({ ok = true, message = ('Tok ut %s kr.'):format(amount), balance = getSocietyBalance(jobname) })
 end)
@@ -466,12 +445,12 @@ QBCore.Functions.CreateCallback('shift_management:server:giveBonus', function(so
     local Player = QBCore.Functions.GetPlayer(source)
     amount = math.floor(tonumber(amount) or 0)
 
-    if not Player or not Player.PlayerData.job.isboss then
+    if not HasBossPermission(Player, 'transactions') then
         cb({ ok = false, message = 'Ingen tilgang.' })
         return
     end
 
-    if amount <= 0 then
+    if amount <= 0 or amount ~= amount or amount > 100000000 then
         cb({ ok = false, message = 'Ugyldig beløp.' })
         return
     end
@@ -483,7 +462,7 @@ QBCore.Functions.CreateCallback('shift_management:server:giveBonus', function(so
 
     local jobname = Player.PlayerData.job.name
     local Employee = QBCore.Functions.GetPlayerByCitizenId(citizenid) or QBCore.Functions.GetOfflinePlayerByCitizenId(citizenid)
-    if not Employee or Employee.PlayerData.job.name ~= jobname then
+    if not CanManageEmployee(Player, Employee) then
         cb({ ok = false, message = 'Fant ikke ansatt.' })
         return
     end
@@ -493,16 +472,21 @@ QBCore.Functions.CreateCallback('shift_management:server:giveBonus', function(so
         return
     end
 
-    local ok = pcall(function()
-        exports['Renewed-Banking']:removeAccountMoney(jobname, amount)
+    local ok, changed = pcall(function()
+        return exports['Renewed-Banking']:removeAccountMoney(jobname, amount)
     end)
 
-    if not ok then
+    if not ok or changed ~= true then
         cb({ ok = false, message = 'Kunne ikke gi bonus.' })
         return
     end
 
-    Employee.Functions.AddMoney('bank', amount, 'shift_management-bonus')
+    if not Employee.Functions.AddMoney('bank', amount, 'shift_management-bonus') then
+        exports['Renewed-Banking']:addAccountMoney(jobname, amount)
+        cb({ok=false, message='Bonus kunne ikke utbetales.'})
+        return
+    end
+    if not Employee.PlayerData.source then Employee.Functions.Save() end
     if Employee.PlayerData.source then
         TriggerClientEvent('QBCore:Notify', Employee.PlayerData.source, ('Du fikk %s kr i bonus!'):format(amount), 'success')
     end
@@ -513,7 +497,7 @@ end)
 RegisterServerEvent('shift_management:server:announcement', function(message)
     local src = source
     local Player = QBCore.Functions.GetPlayer(src)
-    if not Player or not Player.PlayerData.job.isboss then return end
+    if not HasBossPermission(Player, 'settings') then return end
 
     message = tostring(message or ''):sub(1, 250)
     if message == '' then return end
@@ -525,4 +509,16 @@ RegisterServerEvent('shift_management:server:announcement', function(message)
             TriggerClientEvent('QBCore:Notify', playerId, ('[%s] %s'):format(Player.PlayerData.job.label, message), 'primary', 8000)
         end
     end
+end)
+
+-- Lageret må også sjekke delegerte rettigheter ved selve åpningen, inkludert etter tilbakekalling.
+CreateThread(function()
+    exports.ox_inventory:registerHook('openInventory', function(payload)
+        local id = tostring(payload.inventoryId or '')
+        if id:sub(1, 5) ~= 'boss_' then return end
+        local actor = QBCore.Functions.GetPlayer(payload.source)
+        if not actor or id ~= 'boss_' .. actor.PlayerData.job.name then return false end
+        local ok, allowed = pcall(HasBossPermission, actor, 'settings')
+        return ok and allowed == true
+    end, {inventoryFilter={'^boss_'}})
 end)

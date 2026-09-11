@@ -233,3 +233,14 @@ for laptopKey, laptop in pairs(Config.Laptops) do
         vehicle.rank = permission and permission.order or 999
     end
 end
+
+-- Fyller den faktiske settet av administrerbare bedrifter fra Dealers/Laptops over. Denne stod
+-- tidligere som en tom tabell som ALDRI ble fylt ut - det gjorde at getAdminDepartments (sv_main.lua)
+-- alltid returnerte en tom liste for en full adgangsadministrator, som igjen gjorde at
+-- shift_bilkjop:searchPlayers alltid fikk null tillatte jobbfiltre og dermed ALDRI viste noen
+-- spillere i søket, uansett hvem som søkte eller hvilken bedrift de tilhørte.
+for _, dealer in ipairs(Config.Dealers) do
+    if dealer.groupType == "job" and dealer.group and dealer.group ~= "" then
+        Config.DepartmentAdminGroups[dealer.group] = true
+    end
+end

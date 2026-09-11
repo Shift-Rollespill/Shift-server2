@@ -381,90 +381,119 @@ client.getAppearanceSettings = getAppearanceSettings
 local config
 function client.getConfig() return config end
 
--- One camera belongs to one editor session. No delayed interpolation can
--- take ownership of the next session's camera after closing/reopening.
 local currentCamera, cameraHandle
 local playerCoords, playerHeading
-local cameraPan, cameraFov = 0.0, 49.0
-local cameraSide = 0.0
 local editorGeneration = 0
-local originalVisibility, originalAlpha, originalInvincible
-
+local originalVisibility, originalAlpha, originalInvincible, originalFrozen
+local orbit, orbitTarget, collisionProbe, collisionGoal
+local focusRevision = 0
+local presets = {
+    default={z=-0.05,distance=2.6,pitch=0.04},
+    head={z=0.62,distance=0.85,pitch=0.0},
+    body={z=0.18,distance=1.55,pitch=0.0},
+    bottom={z=-0.48,distance=1.5,pitch=0.0},
+    feet={z=-0.88,distance=1.0,pitch=0.15},
+    hands={z=-0.08,distance=1.4,pitch=0.0},
+}
 local function livePed()
-    local ped = PlayerPedId()
-    if ped == 0 or not DoesEntityExist(ped) then return nil end
-    return ped
+    local ped=PlayerPedId()
+    if ped~=0 and DoesEntityExist(ped) then return ped end
 end
-
-local function updateCamera()
-    local ped = livePed()
-    if not config or not ped or not cameraHandle or not DoesCamExist(cameraHandle) then return false end
-    local preset = constants.CAMERAS[currentCamera]
-    if not preset then return false end
-    local coords, point = table.unpack(preset)
-    local origin = GetEntityCoords(ped)
-    -- Keep the camera in front of the initial heading while the player rotates.
-    local heading = math.rad(playerHeading or GetEntityHeading(ped))
-    local function offset(x, y, z)
-        return origin.x + x * math.cos(heading) - y * math.sin(heading),
-            origin.y + x * math.sin(heading) + y * math.cos(heading), origin.z + z
+local function updateCamera(immediate)
+    local ped=livePed()
+    if not config or not ped or not cameraHandle or not DoesCamExist(cameraHandle) or not orbitTarget then return false end
+    if immediate or not orbit then
+        orbit={} for key,value in pairs(orbitTarget) do orbit[key]=value end
+    else AppearanceCameraMath.step(orbit,orbitTarget,1-math.exp(-math.min(GetFrameTime(),0.1)*12)) end
+    local origin=GetEntityCoords(ped)
+    local x,y,z=AppearanceCameraMath.position(orbit,origin)
+    local tx,ty,tz=origin.x+orbit.x,origin.y+orbit.y,origin.z+orbit.z
+    local planned={x=x,y=y,z=z,tx=tx,ty=ty,tz=tz}
+    -- World collision is tested asynchronously. Never move through an obstacle
+    -- when the collision result cannot leave safe clearance around the body.
+    if collisionProbe then
+        local status,hit,point=GetShapeTestResult(collisionProbe)
+        if status~=1 then
+            collisionProbe=nil
+            x,y,z=collisionGoal.x,collisionGoal.y,collisionGoal.z
+            tx,ty,tz=collisionGoal.tx,collisionGoal.ty,collisionGoal.tz
+            if hit==1 or hit==true then
+                local dx,dy,dz=collisionGoal.x-tx,collisionGoal.y-ty,collisionGoal.z-tz
+                local length=math.sqrt(dx*dx+dy*dy+dz*dz)
+                local cx,cy,cz=point.x-dx/length*0.18,point.y-dy/length*0.18,point.z-dz/length*0.18
+                if (cx-origin.x)^2+(cy-origin.y)^2>=0.62^2 then x,y,z=cx,cy,cz
+                else local old=GetCamCoord(cameraHandle) x,y,z=old.x,old.y,old.z end
+            end
+        else return true end
     end
-    local x,y,z = offset(coords.x + cameraSide, coords.y, coords.z + cameraPan)
-    local tx,ty,tz = offset(point.x, point.y, point.z + cameraPan)
+    if not collisionProbe then
+        collisionGoal=planned
+        collisionProbe=StartShapeTestLosProbe(planned.tx,planned.ty,planned.tz,planned.x,planned.y,planned.z,19,ped,7)
+    end
     SetCamCoord(cameraHandle,x,y,z)
     PointCamAtCoord(cameraHandle,tx,ty,tz)
-    SetCamFov(cameraHandle,cameraFov)
-    SetFocusEntity(ped)
+    SetCamFov(cameraHandle,42.0)
     return true
 end
-
 local function setCamera(key)
-    if key == 'legs' then key = 'bottom' end
-    if not config or not livePed() then return false end
-    if key == 'current' then key = currentCamera or 'default' end
-    if not constants.CAMERAS[key] then return false end
-    currentCamera = key
-    cameraPan, cameraFov, cameraSide = 0.0, 49.0, 0.0
-    if not cameraHandle or not DoesCamExist(cameraHandle) then
-        -- Position is set before activation; never render a camera at the origin.
-        cameraHandle = CreateCam('DEFAULT_SCRIPTED_CAMERA',false)
-        if not cameraHandle or cameraHandle == 0 or not DoesCamExist(cameraHandle) then
-            cameraHandle = nil
-            return false
-        end
+    if key=='legs' then key='bottom' end
+    if key=='current' then key=currentCamera or 'default' end
+    if not config or not livePed() or not presets[key] then return false end
+    focusRevision=focusRevision+1
+    currentCamera=key
+    local preset=presets[key]
+    orbitTarget={x=0,y=0,z=preset.z,distance=preset.distance,pitch=preset.pitch,yaw=math.rad(playerHeading or GetEntityHeading(livePed()))}
+    local fresh=not cameraHandle or not DoesCamExist(cameraHandle)
+    if fresh then
+        cameraHandle=CreateCam('DEFAULT_SCRIPTED_CAMERA',false)
+        if not cameraHandle or cameraHandle==0 or not DoesCamExist(cameraHandle) then cameraHandle=nil return false end
     end
-    if not updateCamera() then return false end
+    updateCamera(fresh)
     SetCamActive(cameraHandle,true)
     return true
 end
-client.setCamera = setCamera
-
+client.setCamera=setCamera
 function client.adjustAppearanceCamera(input)
-    if type(input) ~= 'table' or not config or not livePed() then return end
-    local x,y = tonumber(input.x) or 0, tonumber(input.y) or 0
-    if x ~= x or y ~= y then return end
-    x,y = math.max(-100,math.min(100,x)), math.max(-200,math.min(200,y))
-    if input.mode == 'zoom' then
-        cameraFov = math.max(15.0,math.min(75.0,cameraFov+y*0.035))
-    elseif input.mode == 'rotate' then
-        local ped = livePed()
-        SetEntityHeading(ped,GetEntityHeading(ped)-x*0.5)
-    elseif input.mode == 'pan' then
-        cameraPan = math.max(-0.8,math.min(0.8,cameraPan+y*0.004))
+    local ped=livePed()
+    if type(input)~='table' or not config or not ped or not orbitTarget then return end
+    local x,y=tonumber(input.x) or 0,tonumber(input.y) or 0
+    if x~=x or y~=y then return end
+    focusRevision=focusRevision+1
+    local revision=focusRevision
+    if input.mode=='focus' then
+        if x<0 or x>1 or y<0 or y>1 then return end
+        local generation=editorGeneration
+        local world,normal=GetWorldCoordFromScreenCoord(x,y)
+        local probe=StartShapeTestLosProbe(world.x,world.y,world.z,world.x+normal.x*12,world.y+normal.y*12,world.z+normal.z*12,511,0,7)
+        local deadline=GetGameTimer()+250
+        local status,hit,point,_,entity
+        repeat Wait(0) status,hit,point,_,entity=GetShapeTestResult(probe) until status~=1 or GetGameTimer()>deadline
+        if revision~=focusRevision or generation~=editorGeneration or not config or entity~=ped or not (hit==1 or hit==true) then return end
+        local origin=GetEntityCoords(ped)
+        orbitTarget.x=math.max(-0.45,math.min(0.45,point.x-origin.x))
+        orbitTarget.y=math.max(-0.45,math.min(0.45,point.y-origin.y))
+        orbitTarget.z=math.max(-1.0,math.min(0.85,point.z-origin.z))
+        orbitTarget.distance=0.85
+    else
+        x,y=math.max(-100,math.min(100,x)),math.max(-200,math.min(200,y))
+        if input.mode=='zoom' then orbitTarget.distance=math.max(0.7,math.min(4.0,orbitTarget.distance+y*0.003))
+        elseif input.mode=='rotate' then
+            orbitTarget.yaw=orbitTarget.yaw-x*0.007
+            orbitTarget.pitch=math.max(-0.65,math.min(0.65,orbitTarget.pitch+y*0.005))
+        elseif input.mode=='pan' then
+            orbitTarget.x=math.max(-0.65,math.min(0.65,orbitTarget.x-x*0.003*math.cos(orbitTarget.yaw)))
+            orbitTarget.y=math.max(-0.65,math.min(0.65,orbitTarget.y-x*0.003*math.sin(orbitTarget.yaw)))
+            orbitTarget.z=math.max(-1.0,math.min(0.9,orbitTarget.z+y*0.003))
+        end
     end
-    updateCamera()
 end
-
 function client.rotateCamera(direction)
-    if not currentCamera or not config then return end
-    cameraSide = (direction == 'left' and 1 or -1) * constants.OFFSETS[currentCamera].x
-    updateCamera()
+    if config and orbitTarget then orbitTarget.yaw=orbitTarget.yaw+(direction=='left' and 0.4 or -0.4) end
 end
-
-local function pedTurn(ped,angle)
-    if config and DoesEntityExist(ped) then SetEntityHeading(ped,GetEntityHeading(ped)-angle) end
+local function pedTurn(_,angle)
+    if config and orbitTarget then orbitTarget.yaw=orbitTarget.yaw+math.rad(angle) end
 end
-client.pedTurn = pedTurn
+client.pedTurn=pedTurn
 
 local function wearClothes(data, typeClothes)
     local dataClothes = constants.DATA_CLOTHES[typeClothes]
@@ -547,10 +576,14 @@ function client.startPlayerCustomization(cb, conf)
     local ped = livePed()
     originalVisibility, originalAlpha = IsEntityVisible(ped), GetEntityAlpha(ped)
     originalInvincible = GetPlayerInvincible(PlayerId())
+    originalFrozen = IsEntityPositionFrozen(ped)
+    FreezeEntityPosition(ped,true)
+    orbit, orbitTarget, collisionProbe = nil, nil, nil
     ClearFocus()
     SetFocusEntity(ped)
     if not setCamera("default") then
         config, callback = nil, nil
+        FreezeEntityPosition(ped,originalFrozen or false)
         ClearFocus()
         error('Unable to create appearance camera')
     end
@@ -560,13 +593,15 @@ function client.startPlayerCustomization(cb, conf)
             if current then
                 SetFocusEntity(current)
                 SetPedLodMultiplier(current,2.0)
+                FreezeEntityPosition(current,true)
+                updateCamera()
             end
             Wait(0)
         end
     end)
     SetNuiFocus(true, true)
     SetNuiFocusKeepInput(false)
-    RenderScriptCams(true, false, 0, true, true)
+    RenderScriptCams(true, true, 650, true, true)
     SetEntityInvincible(PlayerPedId(), Config.InvincibleDuringCustomization)
     TaskStandStill(PlayerPedId(), -1)
 
@@ -582,8 +617,12 @@ end
 
 function client.exitPlayerCustomization(appearance)
     if not config then return end
+    if config.closing then return end
+    config.closing = true
+    SendNuiMessage(json.encode({type='appearance_closing'}))
+    RenderScriptCams(false, true, 600, true, true)
+    Wait(600)
     editorGeneration = editorGeneration + 1
-    RenderScriptCams(false, false, 0, true, true)
     if cameraHandle and DoesCamExist(cameraHandle) then DestroyCam(cameraHandle, false) end
     cameraHandle = nil
     ClearFocus()
@@ -608,6 +647,7 @@ function client.exitPlayerCustomization(appearance)
     local ped = livePed()
     if ped then
         SetPedLodMultiplier(ped,1.0)
+        FreezeEntityPosition(ped,originalFrozen or false)
         SetEntityVisible(ped,originalVisibility ~= false,false)
         SetEntityAlpha(ped,originalAlpha or 255,false)
         SetEntityInvincible(ped,originalInvincible or false)
@@ -639,6 +679,7 @@ AddEventHandler("onResourceStop", function(resource)
             local ped = livePed()
             if ped then
                 SetPedLodMultiplier(ped,1.0)
+        FreezeEntityPosition(ped,originalFrozen or false)
                 SetEntityVisible(ped,originalVisibility ~= false,false)
                 SetEntityAlpha(ped,originalAlpha or 255,false)
                 SetEntityInvincible(ped,originalInvincible or false)

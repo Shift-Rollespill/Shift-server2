@@ -1,7 +1,9 @@
+const embedded = new URLSearchParams(location.search).get('embedded') === '1';
+if (embedded) document.body.classList.add('embedded');
 const overlay = document.getElementById('overlay');
 const cardEl = document.getElementById('card');
 const certEl = document.getElementById('cert');
-const voidLabel = { inactive: 'DEAKTIVERT', expired: 'UTLOPT' };
+const voidLabel = { inactive: 'DEAKTIVERT', expired: 'UTLØPT' };
 
 let currentCloseKey = 'Backspace';
 
@@ -13,6 +15,7 @@ function closeOverlay() {
     overlay.classList.add('hidden');
     certEl.classList.remove('flipped');
 
+    if (embedded) { window.parent.postMessage({type:'externalClose'}, 'https://cfx-nui-shift_idcard'); return; }
     fetch(`https://${resourceName()}/closeCard`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json; charset=UTF-8' },
@@ -42,7 +45,7 @@ function showCard(card, closeKey) {
 
     document.getElementById('card-lastname').textContent = card.lastName || '-';
     document.getElementById('card-firstname').textContent = card.firstName || '-';
-    document.getElementById('card-level').textContent = card.accessLevel != null ? `Tilgangsniva ${card.accessLevel}` : '';
+    document.getElementById('card-level').textContent = card.accessLevel != null ? `Tilgangsnivå ${card.accessLevel}` : '';
 
     document.getElementById('card-issued').textContent = `Utstedt: ${card.issuedAt || '-'}${card.expiresAt ? ` | Gyldig til: ${card.expiresAt}` : ''}`;
     document.getElementById('card-serial').textContent = card.serial || '-';
@@ -105,6 +108,9 @@ window.addEventListener('message', (event) => {
 
 window.addEventListener('keydown', (event) => {
     if (overlay.classList.contains('hidden')) return;
+    if (event.key === ' ' && overlay.dataset.mode === 'certificate') {
+        event.preventDefault(); certEl.classList.toggle('flipped'); return;
+    }
     if (event.key === currentCloseKey || event.key === 'Escape') {
         closeOverlay();
     }

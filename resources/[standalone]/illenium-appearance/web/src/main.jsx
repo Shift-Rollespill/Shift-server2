@@ -1,3 +1,7 @@
+import {allowedItem, itemPrice, totalPrice} from "./commerce.js";
+import { NativeMouseIcon, useNativeHints } from "./NativeHints.jsx";
+import Heritage from "./Heritage.jsx";
+import { eyeColors } from "./heritage.js";
 import React, { useState, useEffect, useRef } from "react";
 import { createRoot } from "react-dom/client";
 import {
@@ -24,6 +28,9 @@ import {
   ZoomIn,
   Focus,
   CircleSlash,
+  Eye,
+  UsersRound,
+  Dna,
   Backpack,
 } from "lucide-react";
 import {
@@ -48,6 +55,7 @@ if (preview) await import("./preview");
 
 const clone = (v) => structuredClone(v);
 const iconMap = {
+  bodyType: UserRound, presets: UsersRound, heritage: ScanFace, eyeColor: Eye, skin: ScanFace, variation: Dna,
   outfits: Shirt,
   clothing: Shirt,
   upperAccessories: Gem,
@@ -153,6 +161,7 @@ function Slider({
   value = 0,
   settings = { min: 0, max: 1, factor: 0.01 },
   onChange,
+  percentage = false,
 }) {
   const min = settings.min ?? 0,
     max = settings.max ?? 1,
@@ -161,7 +170,7 @@ function Slider({
     <label className="slider-row">
       <span>
         {label}
-        <output>{Number(value).toFixed(step < 1 ? 2 : 0)}</output>
+        <output>{percentage ? `${Math.round(value * 100)}%` : Number(value).toFixed(step < 1 ? 2 : 0)}</output>
       </span>
       <div>
         <button
@@ -211,6 +220,9 @@ function Swatches({ label, items = [], value, onChange }) {
 }
 
 function App() {
+  const [entering, setEntering] = useState(true);
+  const [closing, setClosing] = useState(false);
+  const entranceTimer = useRef(null);
   const [visible, setVisible] = useState(preview),
     [loading, setLoading] = useState(true),
     [error, setError] = useState("");
@@ -249,18 +261,26 @@ function App() {
   const gender = data?.model === "mp_f_freemode_01" ? "female" : "male";
   const base = context.photoBase || "https://cfx-nui-uz_AutoShot/shots";
   const photo = (kind, id, draw, texture = 0) =>
-    photoCandidates(base, gender, kind, id, draw, texture);
+    context.photoIndex
+      ? photoCandidates('', gender, kind, id, draw, texture).map(key => context.photoIndex[key.slice(1)]).filter(Boolean)
+      : photoCandidates(base, gender, kind, id, draw, texture);
   const name = (kind, id, d, texture) =>
     metadata[
       `${gender}/${kind}/${id}/${d}${texture == null ? "" : `/${texture}`}`
-    ]?.label ??
+    ]?.[context.locale === "nb" ? "labelNb" : "label"] ??
     (d === -1
       ? t("none")
-      : `${t(texture == null ? "item" : "texture")} ${texture ?? d}`);
+      : `${t(texture != null ? "texture" : kind === "component" ? ({2:"hairItem",4:"bottomItem",6:"shoeItem",8:"topItem",11:"topItem"}[id] || "accessoryItem") : "accessoryItem")} #${texture ?? d}`);
   useEffect(() => {
     latest.current = data;
   }, [data]);
+  useNativeHints(visible, entering, loading, closing, leaf || group);
+  useEffect(() => () => clearTimeout(entranceTimer.current), []);
   async function load() {
+    setClosing(false);
+    setEntering(true);
+    clearTimeout(entranceTimer.current);
+    entranceTimer.current = setTimeout(() => setEntering(false), 650);
     const generation = ++session.current;
     lock.current = false;
     setBusy(false);
@@ -309,10 +329,12 @@ function App() {
       .then(setMetadata)
       .catch(() => {});
     const message = (e) => {
+      if (e.data?.type === "appearance_native_hints") document.documentElement.classList.toggle("native-hints-ready",!!e.data.ready);
       if (e.data?.type === "appearance_display") {
         setVisible(true);
         load();
       }
+      if (e.data?.type === "appearance_closing") { setEntering(false); setClosing(true); setModal(null); }
       if (e.data?.type === "appearance_hide") {
         ++session.current;
         setVisible(false);
@@ -428,11 +450,15 @@ function App() {
     setSelectedOnly(false);
     setRightTab("styles");
     camera(
-      ["lowerBody", "shoes", "ZONE_LEFT_LEG", "ZONE_RIGHT_LEG"].includes(key)
-        ? "bottom"
-        : tab === "apparel" || key === "ZONE_TORSO" || key?.includes("_ARM")
-          ? "body"
-          : "head",
+      ["hats","glasses","ear","masks"].includes(key) ? "head" : key === "shoes"
+        ? "feet"
+        : ["watches", "bracelets", "upperBody"].includes(key)
+          ? "hands"
+          : ["lowerBody", "ZONE_LEFT_LEG", "ZONE_RIGHT_LEG"].includes(key)
+            ? "bottom"
+            : tab === "apparel" || key === "ZONE_TORSO" || key?.includes("_ARM")
+              ? "body"
+              : "head",
     );
   }
   function back() {
@@ -449,7 +475,7 @@ function App() {
     else if (config.enableExit !== false) setModal("exit");
   }
   useEffect(() => {
-    if (modal) document.querySelector(".modal-actions button")?.focus();
+    if (modal) document.querySelector(".modal-actions [data-modal-confirm]")?.focus();
   }, [modal]);
   useEffect(() => {
     if (!visible) return;
@@ -527,7 +553,9 @@ function App() {
     config.enableExit,
   ]);
   function cameraInput(value) {
-    if (performance.now() - cameraTick.current < 30) return;
+    if (closing) return;
+    if (value.mode !== "focus" && performance.now() - cameraTick.current < 16)
+      return;
     cameraTick.current = performance.now();
     nui("appearance_camera_input", value).catch(console.error);
   }
@@ -537,7 +565,7 @@ function App() {
     const values = range(
       textureMode ? s.settings.texture : s.settings.drawable,
       s.settings.blacklist?.[textureMode ? "textures" : "drawables"] || [],
-    );
+    ).filter(d => textureMode || d === s.value.drawable || allowedItem(context,s.field,s.id,d));
     return (
       <div className="tile-grid" data-empty={t("noResults")}>
         {values
@@ -558,7 +586,7 @@ function App() {
               label={
                 textureMode
                   ? name(s.kind, s.id, s.value.drawable, d)
-                  : name(s.kind, s.id, d)
+                  : name(s.kind, s.id, d)+(context.pricing ? ` · ${itemPrice(context,s.field,s.id,d)}` : "")
               }
               sources={photo(
                 s.kind,
@@ -620,46 +648,13 @@ function App() {
     );
   }
   function overlayGrid(key) {
-    const v = data.headOverlays?.[key],
-      s = settings.headOverlays?.[key];
-    return (
-      s &&
-      v && (
-        <div className="tile-grid" data-empty={t("noResults")}>
-          {[-1, ...range(s.style)]
-            .filter(
-              (i) =>
-                (!selectedOnly ||
-                  (i < 0 ? v.opacity === 0 : v.style === i && v.opacity > 0)) &&
-                `${i < 0 ? t("none") : t(key)} ${i}`
-                  .toLowerCase()
-                  .includes(search.toLowerCase()),
-            )
-            .map((i) => (
-              <Tile
-                key={i}
-                t={t}
-                label={i < 0 ? t("none") : `${t(key)} ${i}`}
-                none={i < 0}
-                sources={photo("overlay", overlayKeys.indexOf(key), i)}
-                selected={
-                  i < 0 ? v.opacity === 0 : v.style === i && v.opacity > 0
-                }
-                disabled={busy}
-                onClick={() =>
-                  field(
-                    "headOverlays",
-                    key,
-                    { ...v, style: i < 0 ? 0 : i, opacity: i < 0 ? 0 : 1 },
-                    "appearance_change_head_overlay",
-                  )
-                }
-              />
-            ))}
-        </div>
-      )
-    );
+    const value = data.headOverlays?.[key], setting = settings.headOverlays?.[key];
+    if (!value || !setting) return null;
+    return <div className="tile-grid" data-empty={t("noResults")}>
+      {[-1,...range(setting.style)].filter(id=>(!selectedOnly||id===(value.opacity===0?-1:value.style))&&(t(key)+" "+id).toLowerCase().includes(search.toLowerCase())).map(id=><Tile key={id} t={t} disabled={busy} none={id<0} label={id<0?t("none"):t(key)+" #"+id} sources={photo("overlay",overlayKeys.indexOf(key),id)} selected={id===(value.opacity===0?-1:value.style)} onClick={()=>field("headOverlays",key,{...latest.current.headOverlays[key],style:Math.max(0,id),opacity:id<0?0:(value.opacity||1)},"appearance_change_head_overlay")}/>)}
+    </div>;
   }
+
   function hairGrid() {
     return (
       <div className="tile-grid" data-empty={t("noResults")}>
@@ -667,13 +662,13 @@ function App() {
           .filter(
             (i) =>
               (!selectedOnly || i === data.hair.style) &&
-              `${t("style")} ${i}`.toLowerCase().includes(search.toLowerCase()),
+              `${name("component",2,i)} ${i}`.toLowerCase().includes(search.toLowerCase()),
           )
           .map((i) => (
             <Tile
               key={i}
               t={t}
-              label={`${t("style")} ${i}`}
+              label={name("component",2,i)}
               sources={photo("component", 2, i)}
               selected={data.hair.style === i}
               disabled={busy}
@@ -716,8 +711,8 @@ function App() {
       );
     if (tab === "faceBody")
       return [
-        ...(config.ped ? ["model"] : []),
-        ...(config.headBlend && freemode ? ["heritage", "skin"] : []),
+        ...(config.ped ? ["bodyType", "presets"] : []),
+        ...(config.headBlend && freemode ? ["heritage", "eyeColor", "skin", "variation"] : []),
       ];
     if (tab === "faceAdjustments") return Object.keys(faceGroups);
     if (tab === "overlays")
@@ -727,8 +722,6 @@ function App() {
     if (tab === "hair")
       return [
         "hairstyle",
-        "hairColor",
-        "highlight",
         "beard",
         "eyebrows",
         "chestHair",
@@ -770,7 +763,10 @@ function App() {
         remove ? "appearance_delete_tattoo" : "appearance_apply_tattoo",
         remove ? next.tattoos : { tattoo, updatedTattoos: next.tattoos },
       );
-      if (!ok) throw new Error("Tattoo payment failed");
+      if (ok !== true && ok !== 1 && ok?.ok !== true) {
+        setError(t(ok?.error === 'funds' || ok === false ? 'tattooFunds' : 'tattooPaymentUnavailable'));
+        return;
+      }
       commit(next);
       setModal(null);
       setContext(await nui("appearance_get_context"));
@@ -802,51 +798,11 @@ function App() {
       ) : (
         slotGrid(leaf, false, true)
       );
-    if (tab === "faceBody")
-      return leaf === "model" ? (
-        <div className="model-list">
-          {(settings.ped?.model?.items || []).map((model) => (
-            <button
-              data-nav
-              key={model}
-              className={model === data.model ? "active" : ""}
-              disabled={busy}
-              onClick={() =>
-                action(async () => {
-                  const result = await nui("appearance_change_model", model);
-                  commit(result.appearanceData);
-                  setSettings(result.appearanceSettings);
-                })
-              }
-            >
-              {model}
-            </button>
-          ))}
-        </div>
-      ) : (
-        <div className="controls">
-          {(leaf === "heritage"
-            ? [
-                "shapeFirst",
-                "shapeSecond",
-                "shapeThird",
-                "shapeMix",
-                "thirdMix",
-              ]
-            : ["skinFirst", "skinSecond", "skinThird", "skinMix"]
-          ).map((k) => (
-            <Slider
-              key={k}
-              label={t(k)}
-              value={data.headBlend?.[k]}
-              settings={settings.headBlend?.[k]}
-              onChange={(v) =>
-                field("headBlend", k, v, "appearance_change_head_blend")
-              }
-            />
-          ))}
-        </div>
-      );
+    if (tab === "faceBody") {
+      if (leaf === "eyeColor") return <div className="tile-grid">{range(settings.eyeColor).map(id=><Tile key={id} t={t} disabled={busy} label={t("eyeItem")+" #"+id} sources={[base+"/"+gender+"/eyes/"+id+".png"]} selected={data.eyeColor===id} onClick={()=>field("eyeColor",null,id,"appearance_change_eye_color")}/>)}</div>;
+      if (leaf === "bodyType" || leaf === "presets") return <div className="model-list tile-grid">{(settings.ped?.model?.items||[]).filter(model=>leaf!=="bodyType"||["mp_m_freemode_01","mp_f_freemode_01"].includes(model)).map(model=><button data-tile key={model} className={"model-card "+(model===data.model?"selected":"")} disabled={busy} aria-pressed={model===data.model} onClick={()=>action(async()=>{const result=await nui("appearance_change_model",model);commit(result.appearanceData);setSettings(result.appearanceSettings);})}><strong>{model==="mp_m_freemode_01"?t("male"):model==="mp_f_freemode_01"?t("female"):model}</strong><span>{model===data.model&&<Check/>}</span></button>)}</div>;
+      return <Heritage key={leaf} mode={leaf} value={data.headBlend} settings={settings.headBlend} t={t} Slider={Slider} busy={busy} onChange={(key,value)=>field("headBlend",key,value,"appearance_change_head_blend")}/>;
+    }
     if (tab === "faceAdjustments")
       return (
         <div className="controls">
@@ -862,39 +818,38 @@ function App() {
             />
           ))}
           {leaf === "eyes" && (
-            <Slider
-              label={t("eyeColor")}
-              value={data.eyeColor}
-              settings={settings.eyeColor}
-              onChange={(v) =>
-                field("eyeColor", null, v, "appearance_change_eye_color")
-              }
-            />
+            <div>
+              <h2>{t("eyeColor")}</h2>
+              <div className="swatches eye-swatches">
+                {eyeColors
+                  .slice(0, (settings.eyeColor?.max ?? 30) + 1)
+                  .map((color, id) => (
+                    <button
+                      key={id}
+                      style={{ backgroundColor: color }}
+                      className={data.eyeColor === id ? "selected" : ""}
+                      aria-label={t("eyeColor") + " " + id}
+                      aria-pressed={data.eyeColor === id}
+                      onClick={() =>
+                        field(
+                          "eyeColor",
+                          null,
+                          id,
+                          "appearance_change_eye_color",
+                        )
+                      }
+                    >
+                      {data.eyeColor === id && <Check />}
+                    </button>
+                  ))}
+              </div>
+            </div>
           )}
         </div>
       );
     if (tab === "overlays" || overlayKeys.includes(leaf))
       return overlayGrid(leaf);
-    if (tab === "hair")
-      return leaf === "hairstyle" ? (
-        hairGrid()
-      ) : (
-        <Swatches
-          label={t(leaf)}
-          items={
-            settings.hair?.[leaf === "hairColor" ? "color" : "highlight"]?.items
-          }
-          value={data.hair?.[leaf === "hairColor" ? "color" : "highlight"]}
-          onChange={(v) =>
-            field(
-              "hair",
-              leaf === "hairColor" ? "color" : "highlight",
-              v,
-              "appearance_change_hair",
-            )
-          }
-        />
-      );
+    if (tab === "hair") return hairGrid();
     if (tab === "tattoos")
       return (
         <div className="tile-grid" data-empty={t("noResults")}>
@@ -962,7 +917,7 @@ function App() {
                     range(
                       s.settings.drawable,
                       s.settings.blacklist?.drawables,
-                    ).includes(d),
+                    ).includes(d) && allowedItem(context,s.field,s.id,d),
                   )
                   .map((d) => (
                     <Tile
@@ -1043,44 +998,62 @@ function App() {
     !!leaf &&
     ((tab === "apparel" && leaf !== "savedOutfits") ||
       tab === "tattoos" ||
-      tab === "overlays" ||
-      (tab === "hair" && leaf === "hairstyle") ||
-      overlayKeys.includes(leaf));
+      (tab === "hair" && leaf === "hairstyle") || overlayKeys.includes(leaf) || (tab === "faceBody" && leaf === "eyeColor"));
   const right = data && leaf ? rightContents() : null;
   const money = (n) =>
-    n == null ? "—" : `$${Number(n).toLocaleString("en-US")}`;
+    n === 0 ? t("free") : n == null ? "—" : `$${Number(n).toLocaleString("en-US")}`;
   return (
-    <main className="appearance" aria-busy={busy || loading}>
+    <main
+      className={`appearance ${entering ? "opening" : ""} ${closing ? "closing" : ""}`}
+      aria-busy={busy || loading}
+    >
       <div
         className="camera-surface"
         onContextMenu={(e) => e.preventDefault()}
         onPointerDown={(e) => {
+          if (![0, 1, 2].includes(e.button)) return;
+          e.preventDefault();
           e.currentTarget.setPointerCapture(e.pointerId);
-          drag.current = { x: e.clientX, y: e.clientY, button: e.button };
+          drag.current = {
+            x: e.clientX,
+            y: e.clientY,
+            startX: e.clientX,
+            startY: e.clientY,
+            button: e.button,
+          };
         }}
         onPointerMove={(e) => {
           if (!drag.current) return;
           const dx = e.clientX - drag.current.x,
             dy = e.clientY - drag.current.y;
-          cameraInput({
-            mode: drag.current.button === 2 ? "pan" : "rotate",
-            x: dx,
-            y: dy,
-          });
+          if (drag.current.button !== 0)
+            cameraInput({
+              mode: drag.current.button === 1 ? "pan" : "rotate",
+              x: dx,
+              y: dy,
+            });
           drag.current = { ...drag.current, x: e.clientX, y: e.clientY };
         }}
-        onPointerUp={() => (drag.current = null)}
-        onPointerCancel={() => (drag.current = null)}
-        onWheel={(e) => cameraInput({ mode: "zoom", y: e.deltaY })}
-        onDoubleClick={() =>
-          camera(
-            leaf && ["lowerBody", "shoes"].includes(leaf)
-              ? "legs"
-              : tab === "apparel"
-                ? "body"
-                : "head",
+        onPointerUp={(e) => {
+          if (
+            drag.current?.button === 0 &&
+            Math.hypot(
+              e.clientX - drag.current.startX,
+              e.clientY - drag.current.startY,
+            ) < 5
           )
-        }
+            cameraInput({
+              mode: "focus",
+              x: e.clientX / window.innerWidth,
+              y: e.clientY / window.innerHeight,
+            });
+          drag.current = null;
+          if (e.currentTarget.hasPointerCapture(e.pointerId))
+            e.currentTarget.releasePointerCapture(e.pointerId);
+        }}
+        onPointerCancel={() => (drag.current = null)}
+        onLostPointerCapture={() => (drag.current = null)}
+        onWheel={(e) => cameraInput({ mode: "zoom", y: e.deltaY })}
       />
       <nav className="top-nav" aria-label="Appearance categories">
         <span className="key-hint" title={t("previousCategory")}>
@@ -1100,13 +1073,6 @@ function App() {
           <kbd>E</kbd>
         </span>
       </nav>
-      <div className="balances">
-        <span title={t("cash")}>{money(context.cash)}</span>
-        <span title={t("bank")}>
-          <Landmark />
-          {money(context.bank)}
-        </span>
-      </div>
       <div className="breadcrumb">
         {(group || leaf) && (
           <button aria-label={t("back")} onClick={back}>
@@ -1202,7 +1168,7 @@ function App() {
       <section className="checkout">
         <div className="cost">
           <span>{t("totalCost")}</span>
-          <strong>{money(context.shopCost || 0)}</strong>
+          <strong>{money(totalPrice(context,data))}</strong>
         </div>
         <button
           disabled={busy || loading || !data}
@@ -1211,22 +1177,24 @@ function App() {
           {t("confirm")}
         </button>
       </section>
-      <footer className="help">
+      <footer
+        className={`help ${window.GetParentResourceName ? "native-help" : ""}`}
+      >
         <div>
           <span>
-            <Mouse />
+            <NativeMouseIcon control={348} label={t("moveCamera")} />
             {t("moveCamera")}
           </span>
           <span>
-            <RotateCw />
+            <NativeMouseIcon control={238} label={t("rotate")} />
             {t("rotate")}
           </span>
           <span>
-            <ZoomIn />
+            <NativeMouseIcon control={241} label={t("zoom")} />
             {t("zoom")}
           </span>
           <span>
-            <Focus />
+            <NativeMouseIcon control={237} label={t("focus")} />
             {t("focus")}
           </span>
         </div>
@@ -1249,6 +1217,7 @@ function App() {
           </span>
         </div>
       </footer>
+      {busy && modal && <div className="processing-screen" role="status"><span className="processing-spinner"/><strong>{t("processing")}</strong></div>}
       {error && (
         <div role="alert" className="error">
           {error}
@@ -1284,7 +1253,7 @@ function App() {
             {modal === "save" && (
               <div className="cost">
                 <span>{t("shopFee")}</span>
-                <strong>{money(context.shopCost || 0)}</strong>
+                <strong>{money(totalPrice(context,data))}</strong>
               </div>
             )}
             {modal === "save" && config.reactCheckout && config.components && (
@@ -1335,7 +1304,7 @@ function App() {
                           return;
                         }
                         setModal(null);
-                        setVisible(false);
+                        if (preview) { setEntering(false); setClosing(true); await new Promise(resolve=>setTimeout(resolve,600)); setVisible(false); }
                       })
                 }
               >

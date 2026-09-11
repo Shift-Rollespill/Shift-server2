@@ -1,6 +1,7 @@
 local cardOpen = false
 local cardProp
 local closeTimer
+local sharedViewer = false
 
 local function nuiFocus(state)
     SetNuiFocusKeepInput(state)
@@ -44,8 +45,20 @@ end
 ---@param payload table fra server/cards.lua sin GetCardViewPayload
 function ShowAccessCard(payload)
     if not payload then return end
+    if sharedViewer then return end
     if cardOpen then closeCard() end
 
+    if GetResourceState('shift_idcard') == 'started' then
+        local message = {action = 'show', card = payload, closeKey = Config.CardView.closeKey, autoCloseMs = Config.CardView.autoCloseMs}
+        if not exports['shift_idcard']:ShowAccessDocument(message) then
+            lib.notify({description = 'Lukk kortet du allerede viser, og prøv igjen.', type = 'inform'})
+            return
+        end
+        sharedViewer = true
+        cardOpen = true
+        spawnCardProp()
+        return
+    end
     nuiFocus(true)
     spawnCardProp()
 
@@ -69,8 +82,20 @@ end
 ---@param payload table fra server/callbacks.lua sin shift_accesscard:getServiceCertificate
 function ShowServiceCertificate(payload)
     if not payload then return end
+    if sharedViewer then return end
     if cardOpen then closeCard() end
 
+    if GetResourceState('shift_idcard') == 'started' then
+        local message = {action = 'showCertificate', certificate = payload, closeKey = Config.CardView.closeKey}
+        if not exports['shift_idcard']:ShowAccessDocument(message) then
+            lib.notify({description = 'Lukk kortet du allerede viser, og prøv igjen.', type = 'inform'})
+            return
+        end
+        sharedViewer = true
+        cardOpen = true
+        spawnCardProp()
+        return
+    end
     nuiFocus(true)
     spawnCardProp()
 
@@ -83,7 +108,15 @@ RegisterNUICallback('closeCard', function(_, cb)
     cb(1)
 end)
 
-AddEventHandler('onResourceStop', function(resource)
+AddEventHandler('onClientResourceStop', function(resource)
     if resource ~= GetCurrentResourceName() then return end
+    if cardOpen and not sharedViewer then nuiFocus(false) end
+    removeCardProp()
+end)
+
+AddEventHandler('shift_idcard:client:externalClosed', function()
+    if not sharedViewer then return end
+    sharedViewer = false
+    cardOpen = false
     removeCardProp()
 end)

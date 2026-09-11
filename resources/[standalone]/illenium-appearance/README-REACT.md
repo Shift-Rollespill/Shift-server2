@@ -7,17 +7,15 @@ Engelsk er standard. React-kilden ligger i `web/src`, og den ferdigbygde NUI-en 
 Bygget er allerede laget. Når serveren kan laste inn endringene, kjør disse kommandoene i serverkonsollen:
 
 ```text
-add_ace group.admin command.shotmaker allow
-add_ace group.admin command.wardrobe allow
 restart uz_AutoShot
 restart illenium-appearance
 ```
 
-Rettighetene er også lagt inn i `server.cfg` for neste serverstart. Utvikleren må tilhøre `group.admin`, eller få `command.shotmaker` og `command.wardrobe` på sin eksisterende ACE-gruppe.
+`/wardrobe`, `/shotmaker` og `/appearancephotos` er åpne for alle spillere med `Customize.AceRestricted = false`. Appearance følger samme innstilling. Sett den til `true` for å kreve `command.shotmaker` igjen. Studioet bruker en egen instans per spiller, basert på `Customize.RoutingBucket` + spillerens server-ID.
 
 Åpne appearance som før. UI-en respekterer hvilke deler butikken eller karakterskaperen tillater. Q/E hopper over utilgjengelige faner. Tastehintene Q/E er ikke knapper og kan ikke klikkes. Hovedfanene kan også velges direkte. Piltastene flytter fokus, Enter velger, Escape går tilbake og Tab åpner bekreftelse. Ny karakter med `enableExit = false` kan ikke forkastes.
 
-Venstre musedrag roterer figuren, høyre musedrag flytter kameraet vertikalt, rullehjulet zoomer og dobbeltklikk fokuserer.
+Hold midtknappen (rullehjulet) og dra for å flytte kameraet. Hold høyre museknapp og dra for å rotere kameraet rundt karakteren. Rull for å zoome. Venstreklikk på karakteren for å fokusere på treffpunktet; klikk på bakgrunnen ignoreres. Karakteren står stille. Valg av kategori flytter kameraet mykt til ansikt, overkropp, ben, hender eller føtter. Kameraavstanden begrenses rundt kroppen, og vegger/gulv kontrolleres med kollisjonstester.
 
 Klesbutikken og `/pedmenu` åpner React-editoren direkte med `Config.ReactDirectEntry = true`. Sett dette til `false` dersom den gamle mellomliggende menyen for blant annet import og sletting av antrekk skal vises først. Eksisterende garderober og antrekkshendelser er beholdt. `/pedmenu` følger serverens eksisterende kommandorettigheter, også når en administrator åpner menyen for en annen spiller.
 
@@ -50,7 +48,7 @@ Fotoverktøyet venter på bekreftet lagring fra serveren for hvert bilde. Feil s
 
 ### Viktig kvalitetsgrense
 
-Klær, tilbehør og hår bruker to identiske kamerabilder med forskjellig hudtone for å fjerne synlig hud. Ansiktsoverlays sammenlignes med et bilde uten det aktuelle laget for å fjerne ansiktet rundt detaljen. Bare tatoveringer beholder kroppsdelen. Dette er implementert, men **ikke validert med denne serverens modeller i FiveM**. Hud som er malt direkte inn i en modifisert klestekstur, sterke skygger og gjennomsiktige materialer kan kreve justering eller et manuelt etterbehandlet bilde.
+Klær og tilbehør bruker to identiske kamerabilder med forskjellig hudtone for å fjerne synlig hud. Verktøyet venter på fullført head blend før bildet tas. Hår bruker i stedet et referansebilde av samme hode uten hår, slik at uendret ansikt og hals fjernes. Ansiktsoverlays sammenlignes med et bilde uten det aktuelle laget for å fjerne ansiktet rundt detaljen. Bare tatoveringer beholder kroppsdelen. Dette er implementert, men **ikke validert med denne serverens modeller i FiveM**. Hud som er malt direkte inn i en modifisert klestekstur, sterke skygger og gjennomsiktige materialer kan kreve justering eller et manuelt etterbehandlet bilde.
 
 Innstillingene ligger i `uz_AutoShot/Customize.lua`: `SkinMatte`, kameravinkler, lys og bakgrunnsfarge. Magentafargede klær kan kreve grønn bakgrunn. Ikke regn et helt bildebibliotek som godkjent før representative klær, ringer, briller, sko, hår og tatoveringer er kontrollert i spillet. Det gis ingen garanti for helt kroppsløse bilder av alle modifiserte modeller uten denne kontrollen.
 
@@ -110,3 +108,54 @@ Kameraet eies nå av én menyøkt og oppdateres direkte uten forsinkede kameraov
 Midlertidig deaktiverte knapper beholder normal synlighet. Manglende produktbilder skal ikke fjerne klesvalg. Åpne `APPAREL → CLOTHING → TOPS` for overdeler. Et manglende komponentfelt i utseendedataene skjuler heller ikke hele kategorien når spillet har tilgjengelige varianter.
 
 Rettelsene er kontrollert med Lua-tester og nettlesertester, men må fortsatt bekreftes i FiveM. Last inn med `restart illenium-appearance` i serverkonsollen.
+
+
+## Foreldre, øyefarger og fotooverføring
+
+Heritage viser to portrettkort med 24 far- og 22 morvalg fra GTA. Portrettene lastes fra spillets `char_creator_portraits` og vises derfor i FiveM, ikke i vanlig nettleserforhåndsvisning. Ansiktsblanding og hudblanding har egne kontroller; tredje forelder ligger under Advanced blend. Eyes har en fargepalett, inkludert spillets spesielle kontaktlinsefarger.
+
+Fotoverktøyet sender nå bildedata i bekreftede deler på 8 KB via latent events, begrenset til 64 KB/s. Bare små kontrollmeldinger bruker vanlige reliable events. Det kontrollerer rettigheter før overføringen og gir den konkrete serverfeilen ved avvist lagring. Etter restart skal serverkonsollen vise `Image processor ready (acknowledged upload v2)`. Ved tidsavbrudd på del 0: kontroller ressursstart og om serverens eventfiltrering blokkerer `uz_autoshot:server:beginUpload` eller `uz_autoshot:client:uploadAck`. Anticheat og ACE-kontroll er beholdt.
+
+Last inn begge ressursene etter oppdateringen: `restart uz_AutoShot`, deretter `restart illenium-appearance`. Den faktiske bildeoverføringen og kameraets rendering må fortsatt kontrolleres med FiveM-klienten.
+
+
+## Åpningsanimasjoner og museikoner
+
+Venstre panel og topplinjen glir inn fra venstre ved åpning; høyre paneler glir inn fra høyre. Animasjonen kjører ikke ved fanebytte. Redusert bevegelse respekteres. Kamerahintene tegnes med GTA sine native instruksjonsikoner ingame, synkronisert med UI-ens plassering. Nettleserforhåndsvisningen bruker et enkelt museikon.
+
+Gamle hårbilder må tas på nytt med den nye referansemetoden. Kontroller ett nytt bilde via `/wardrobe` før hele hårkatalogen fotograferes. Eventuelle skygger som endres når håret fjernes må kontrolleres i FiveM; automatiske pikseltester validerer ikke spillmotorens rendering.
+
+## Masker og tatoveringsopptak
+
+Maskenes standardkamera er 25 grader skrått forfra ved standard studio-heading. Manuelt lagrede kameravinkler gjelder fortsatt i den aktive økten.
+
+Tatoveringskameraet sikter på kroppens faktiske beinposisjoner og prøver fire vinkler per tatovering. Kroppsdelen beholdes; hud- og hårfiltrene brukes ikke på tatoveringer. Tomme opptak eller opptak uten synlig forskjell fra referansebildet skal ikke overskrive eksisterende bilder. Dersom ingen vinkel fungerer, stoppes opptaket med en forklaring. Detaljene må kontrolleres i FiveM; syntetiske tester bekrefter lagring og bildekontroll, ikke selve spillgjengivelsen.
+
+Et helt usynlig ped-oppsett som likevel viser alle kleskomponentene er ikke implementert. Klærne isoleres fortsatt fra skjermbildet. Tidligere bilder endres ikke automatisk; ta dem på nytt etter restart.
+
+## Butikker, priser og vareutvalg
+
+Alle 15 standard klesbutikker, 7 frisører og 6 tatoveringsstudioer er beholdt. Plastikkirurgen er fjernet fra butikklisten. Kartmarkører opprettes også etter omstart av ressursen. Med gjeldende `Config.UseTarget = false` åpnes butikkene med E i butikksonen.
+
+Priser og vareutvalg styres i `shared/commerce.lua`. Standardprisen er grunnprisen for kategorien pluss 0–20 dollar ut fra plagg-ID. Eksempelvis koster overdeler 85–105, bukser 65–85 og sko 55–75. Det finnes ingen ekstra inngangsavgift i klesbutikkene. Bare endrede plagg-ID-er betales ved bekreftelse; teksturbytter er gratis. Et plagg du allerede hadde på ved åpning kan velges tilbake uten kostnad. Ny karakter fra multikarakteren betaler ingenting, heller ikke for tatoveringer.
+
+Alle butikker har fullt utvalg som standard. Eksempel som kan settes nederst i `shared/commerce.lua`:
+
+```lua
+Config.StoreCatalogs[2] = {
+    allowed = {
+        components = { [11] = {0, 1, 2, 5}, [4] = {0, 1, 3} },
+        props = { [0] = {-1, 0, 1} }
+    },
+    items = {
+        components = { [11] = { [5] = 120 } },
+        props = { [0] = { [1] = 25 } }
+    }
+}
+```
+
+`2` er butikkens indeks i `Config.Stores` (butikken ved -705.5, -149.22). Komponenten `11` betyr overdeler, `4` bukser og prop `0` hatter. Bare oppførte kategorier begrenses. En tom liste stenger for nye plagg i kategorien; andre kategorier beholder fullt utvalg. Prisoverstyringer gjelder plagg-ID-er, uavhengig av tekstur. Global overstyring kan settes i `Config.ClothingPrices.items`. Serveren beregner betalingen og kontrollerer butikkens utvalg på nytt ved lagring.
+
+UI-en har nå én Heritage-seksjon med hudblanding, og hårfarger ligger kun under Hairstyles. Overlays, skjegg, øyenbryn og brysthår bruker stilvelger og styrkekontroll. Saldo-boksene er fjernet. Lukking spiller panelanimasjonen motsatt vei, og spillkameraet bruker en 600–650 ms overgang.
+
+Musehintene gjengis med GTAs `INSTRUCTIONAL_BUTTONS` Scaleform. Nettleserikonene skjules først når spillet melder at Scaleform er lastet, slik at hintene ikke blir tomme ved innlasting. Den faktiske spillgjengivelsen må fortsatt kontrolleres i FiveM.

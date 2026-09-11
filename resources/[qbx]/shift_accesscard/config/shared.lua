@@ -8,8 +8,12 @@ Config = {}
 -- `shortLabel` er etatsordet slik det faktisk star trykt pa et fysisk tjenestebevis
 -- (kun "POLITI", ikke "POLITIET") - brukes utelukkende av tjenestebevis-visningen.
 -- `units` er en valgfri, utvidbar "under-avdeling" per etat (vises i enhets-baandet pa selve
--- kortet, f.eks. "KRIPOS") - fungerer pa samme mate/niva som Config.AccessLevels: en fast liste
--- her, valgt per kort i administrasjons-UI-en. Legg til flere ved bare a utvide listen.
+-- kortet, f.eks. "KRIPOS") - en fast liste her, valgt per kort i administrasjons-UI-en. Legg til
+-- flere ved bare a utvide listen. REKKEFOLGEN HER ER OGSA ET HIERARKI (brukt av dor-krav sin
+-- `minUnit`, se Config.Doors under og server/doorhook.lua sin unitRank()): forste enhet er
+-- LAVEST rangert (patrulje for politiet - alle andre enheter har derfor automatisk tilgang til
+-- alt patruljen har tilgang til), siste er HOYEST (direktoratet - se ogsa Config.MasterUnits,
+-- som gir direktoratet ubetinget tilgang til ALLE dorer uansett etat/enhets-krav).
 Config.Departments = {
     police = {
         label = 'Politiet',
@@ -22,6 +26,7 @@ Config.Departments = {
             { key = 'patale', label = 'Påtale' },
             { key = 'utrykningspolitiet', label = 'Utrykningspolitiet' },
             { key = 'politihogskolen', label = 'Politihøgskolen' },
+            { key = 'direktoratet', label = 'Direktoratet' },
         },
     },
     ambulance = {
@@ -53,6 +58,16 @@ Config.SerialPrefix = {
     ambulance = 'EMS',
 }
 
+-- Kort med en av disse enhetene ("avdeling" i UI-en, se `units` over) far MESTERTILGANG: apner
+-- ALLE konfigurerte dorer i systemet uansett hvilken etat/avdeling doren selv krever, og uansett
+-- eventuell krevd spesialtilgang (kun StrictCardOwner respekteres fortsatt, se FindUsableCardForDoor
+-- i server/doorhook.lua). Tenkt for en overordnet direktorat-rolle som skal kunne bevege seg fritt
+-- pa tvers av alle avdelinger/etater - IKKE det samme som CardManagers (som handler om a
+-- ADMINISTRERE kort, ikke a bruke dem pa dorer).
+Config.MasterUnits = {
+    police = { 'direktoratet' },
+}
+
 -- Skal et nytt kort automatisk deaktivere personens eldre AKTIVE kort i samme avdeling?
 Config.NewCardInvalidatesOldCards = false
 
@@ -70,6 +85,19 @@ Config.CardExpiry = {
     durationDays = 45, -- ~1,5 maned
 }
 
+-- Kort som har vaert DEAKTIVERT (status='inactive' - altsa aktivt deaktivert av en admin eller
+-- automatisk ved jobbtap, IKKE 'expired' som er en egen tilstand kortet kan fornyes fra) i mer enn
+-- `afterDays` dager blir permanent slettet fra databasen (server/cleanup.lua). Historikken i
+-- shift_accesscard_log beholdes uendret - dette rydder kun bort selve kort-raden.
+Config.DeactivatedCardWipe = {
+    enabled = true,
+    afterDays = 14,
+    checkIntervalMinutes = 60,
+}
+
+-- NB: ikke lenger håndhevet noe sted (dørene sjekker ikke lenger nivå, se server/doorhook.lua) -
+-- stående ubrukt/dormant siden UI-en for å faktisk SETTE et nivå på et kort også er fjernet.
+-- Beholdt urørt (kolonnen finnes fortsatt i databasen) i tilfelle det trengs igjen senere.
 Config.AccessLevels = {
     { level = 1, label = 'Standard' },
     { level = 2, label = 'Supervisor' },
@@ -97,9 +125,7 @@ Config.Logging = {
 -- Gjenbruker samme Fivemanage-konto/nokkel som shift_mugshot_sync (samme prosjekt/kvote).
 -- Vurder a sentralisere denne (f.eks. et felles config-eksport) fremfor a duplisere hemmeligheten
 -- pa tvers av ressurser hvis den roteres.
-Config.FivemanageApiKey = 'K3Ak8tmsKSFuvQhIk53c4iKdCRQfaBLF'
--- 5MB sanity-cap. Hoyere enn shift_mugshot_sync sin 3MB fordi client/photo.lua sin
--- screenshot-basic-fangst (full skjermopplosning) gir storre bilder enn en ren pedheadshot-tekstur.
+-- Sanity-cap mot en korrupt/uventet stor data-URI.
 Config.MaxPhotoBytes = 5 * 1024 * 1024
 
 -- Hvor langt unna en ansatt kan sta for a kunne velges som mal for "Ta bilde av ansatt i naerheten".
@@ -120,9 +146,13 @@ Config.ShowToOthersRange = 2.0
 
 -- Statiske dor-krav som lastes inn (upsertes) i databasen ved oppstart. Etter at en admin har
 -- opprettet en dor i ox_doorlock (kommandoen /doorlock), noter dor-id-en og legg den inn her,
--- ELLER bruk kommandoen /accesscard adddoor <doorlockId> <department> <minLevel> [permission]
+-- ELLER bruk kommandoen /accesscard adddoor <doorlockId> <department> [minUnit] [permission]
 -- in-game (krever CardManagers-rettighet) - den skriver direkte til databasen uten restart.
----@type { doorlockId: number, department: string, minAccessLevel: number, requiredPermission: string?, label: string? }[]
+-- `minUnit` er valgfri (nil = apen for alle enheter i etaten) - MA vaere en av nokkel-verdiene i
+-- Config.Departments[department].units. REKKEFOLGEN pa den listen ER hierarkiet (forste = lavest,
+-- f.eks. "patrulje" for politiet - siste = hoyest, f.eks. "direktoratet") - en dor krevd til den
+-- laveste enheten er derfor i praksis apen for absolutt alle enheter.
+---@type { doorlockId: number, department: string, minUnit: string?, requiredPermission: string?, label: string? }[]
 Config.Doors = {
-    -- { doorlockId = 1, department = 'police', minAccessLevel = 1, label = 'Politistasjon - bakinngang' },
+    -- { doorlockId = 1, department = 'police', minUnit = 'patrulje', label = 'Politistasjon - bakinngang' },
 }

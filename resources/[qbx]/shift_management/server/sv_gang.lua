@@ -6,7 +6,8 @@ QBCore.Functions.CreateCallback('qb-gangmenu:server:GetEmployees', function(sour
 	local Player = QBCore.Functions.GetPlayer(src)
 
 	if not Player or not Player.PlayerData.gang.isboss then
-		ExploitBan(src, 'GetEmployees Exploiting')
+		TriggerClientEvent('QBCore:Notify', src, 'Du har ikke tilgang til denne handlingen.', 'error')
+		cb({})
 		return
 	end
 
@@ -19,7 +20,7 @@ QBCore.Functions.CreateCallback('qb-gangmenu:server:GetEmployees', function(sour
 		for _, value in pairs(players) do
 			local Target = QBCore.Functions.GetPlayerByCitizenId(value.citizenid) or QBCore.Functions.GetOfflinePlayerByCitizenId(value.citizenid)
 
-			if Target then
+			if Target and Target.PlayerData.gang.name == gangname then
 				local isOnline = Target.PlayerData.source
 				employees[#employees + 1] = {
 					empSource = Target.PlayerData.citizenid,
@@ -67,26 +68,28 @@ end)
 RegisterNetEvent('qb-gangmenu:server:GradeUpdate', function(data)
 	local src = source
 	local Player = QBCore.Functions.GetPlayer(src)
+    if type(data) ~= 'table' or type(data.cid) ~= 'string' then return end
 	local Employee = QBCore.Functions.GetPlayerByCitizenId(data.cid) or QBCore.Functions.GetOfflinePlayerByCitizenId(data.cid)
 
 	if not Player or not Player.PlayerData.gang.isboss then
-		ExploitBan(src, 'GradeUpdate Exploiting')
+		TriggerClientEvent('QBCore:Notify', src, 'Du har ikke tilgang til denne handlingen.', 'error')
 		return
 	end
 	data.grade = tonumber(data.grade)
 	if not data.grade then return end
-	if data.grade > Player.PlayerData.gang.grade.level then
+	if data.grade < 0 or data.grade % 1 ~= 0 or data.grade >= Player.PlayerData.gang.grade.level then
 		TriggerClientEvent('QBCore:Notify', src, 'You cannot promote to this rank!', 'error')
 		return
 	end
 
+    if Employee and (Employee.PlayerData.citizenid == Player.PlayerData.citizenid or Employee.PlayerData.gang.name ~= Player.PlayerData.gang.name or Employee.PlayerData.gang.grade.level >= Player.PlayerData.gang.grade.level) then return end
 	if Employee then
-		if Employee.Functions.SetGang(Player.PlayerData.gang.name, data.grade) then
+		if exports.qbx_core:SetGang(Employee.PlayerData.citizenid, Player.PlayerData.gang.name, data.grade) then
 			TriggerClientEvent('QBCore:Notify', src, 'Successfully promoted!', 'success')
-			Employee.Functions.Save()
+
 
 			if Employee.PlayerData.source then
-				TriggerClientEvent('QBCore:Notify', Employee.PlayerData.source, 'You have been promoted to ' .. data.gradename .. '.', 'success')
+				TriggerClientEvent('QBCore:Notify', Employee.PlayerData.source, 'Graden din er oppdatert.', 'success')
 			end
 		else
 			TriggerClientEvent('QBCore:Notify', src, 'Grade does not exist.', 'error')
@@ -99,13 +102,15 @@ end)
 RegisterNetEvent('qb-gangmenu:server:FireMember', function(target)
 	local src = source
 	local Player = QBCore.Functions.GetPlayer(src)
+    if type(target) ~= 'string' then return end
 	local Employee = QBCore.Functions.GetPlayerByCitizenId(target) or QBCore.Functions.GetOfflinePlayerByCitizenId(target)
 
 	if not Player or not Player.PlayerData.gang.isboss then
-		ExploitBan(src, 'FireEmployee Exploiting')
+		TriggerClientEvent('QBCore:Notify', src, 'Du har ikke tilgang til denne handlingen.', 'error')
 		return
 	end
 
+    if Employee and (Employee.PlayerData.citizenid == Player.PlayerData.citizenid or Employee.PlayerData.gang.name ~= Player.PlayerData.gang.name or Employee.PlayerData.gang.grade.level >= Player.PlayerData.gang.grade.level) then return end
 	if Employee then
 		if target == Player.PlayerData.citizenid then
 			TriggerClientEvent('QBCore:Notify', src, 'You can\'t kick yourself out of the gang!', 'error')
@@ -114,8 +119,8 @@ RegisterNetEvent('qb-gangmenu:server:FireMember', function(target)
 			TriggerClientEvent('QBCore:Notify', src, 'You cannot fire this citizen!', 'error')
 			return
 		end
-		if Employee.Functions.SetGang('none', '0') then
-			Employee.Functions.Save()
+		if exports.qbx_core:RemovePlayerFromGang(Employee.PlayerData.citizenid, Player.PlayerData.gang.name) then
+
 			TriggerEvent('qb-log:server:CreateLog', 'gangmenu', 'Gang Fire', 'orange', Player.PlayerData.charinfo.firstname .. ' ' .. Player.PlayerData.charinfo.lastname .. ' successfully fired ' .. Employee.PlayerData.charinfo.firstname .. ' ' .. Employee.PlayerData.charinfo.lastname .. ' (' .. Player.PlayerData.gang.name .. ')', false)
 			TriggerClientEvent('QBCore:Notify', src, 'Gang Member fired!', 'success')
 
@@ -136,10 +141,13 @@ RegisterNetEvent('qb-gangmenu:server:HireMember', function(recruit)
 	local Target = QBCore.Functions.GetPlayer(recruit)
 
 	if not Player or not Player.PlayerData.gang.isboss then
-		ExploitBan(src, 'HireEmployee Exploiting')
+		TriggerClientEvent('QBCore:Notify', src, 'Du har ikke tilgang til denne handlingen.', 'error')
 		return
 	end
 
+    if not Target or Target.PlayerData.citizenid == Player.PlayerData.citizenid or Player.PlayerData.gang.grade.level <= 0 then return end
+    if Target.PlayerData.gang.name == Player.PlayerData.gang.name and Target.PlayerData.gang.grade.level >= Player.PlayerData.gang.grade.level then return end
+    if GetPlayerRoutingBucket(src) ~= GetPlayerRoutingBucket(recruit) or #(GetEntityCoords(GetPlayerPed(src))-GetEntityCoords(GetPlayerPed(recruit))) > 10 then return end
 	if Target and Target.Functions.SetGang(Player.PlayerData.gang.name, 0) then
 		TriggerClientEvent('QBCore:Notify', src, 'You hired ' .. (Target.PlayerData.charinfo.firstname .. ' ' .. Target.PlayerData.charinfo.lastname) .. ' come ' .. Player.PlayerData.gang.label .. '', 'success')
 		TriggerClientEvent('QBCore:Notify', Target.PlayerData.source, 'You have been hired as ' .. Player.PlayerData.gang.label .. '', 'success')
@@ -152,6 +160,8 @@ end)
 QBCore.Functions.CreateCallback('qb-gangmenu:getplayers', function(source, cb)
 	local src = source
 	local players = {}
+    local actor = QBCore.Functions.GetPlayer(src)
+    if not actor or not actor.PlayerData.gang.isboss then cb({}) return end
 	local PlayerPed = GetPlayerPed(src)
 	local pCoords = GetEntityCoords(PlayerPed)
 	for _, v in pairs(QBCore.Functions.GetPlayers()) do

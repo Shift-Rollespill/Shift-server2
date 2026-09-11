@@ -1,5 +1,8 @@
 /node_modules
 /shots
+/server/fivemanage.key
+/server/image-upload-state.json
+*.pending
 .yarn*
 yarn*
 

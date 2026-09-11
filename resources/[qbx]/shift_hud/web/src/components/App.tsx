@@ -9,6 +9,7 @@ import SettingsModal from './Settings/main';
 import { Compass } from './Vehicle/compass';
 import { WeaponHud } from './Weapon/main';
 import CombinedHud from './Vehicle/main';
+import { ControlHints } from './ControlHints/main';
 
 const App: React.FC = () => {
   return (
@@ -18,6 +19,7 @@ const App: React.FC = () => {
         <WeaponHud/>
         <CombinedHud />
         <Compass/>
+        <ControlHints/>
       </Wrapper>
     </MantineProvider>
   );

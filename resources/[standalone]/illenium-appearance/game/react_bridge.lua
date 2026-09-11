@@ -18,15 +18,25 @@ local function moneyBalances()
 end
 
 RegisterNUICallback('appearance_get_context', function(_, cb)
+    RequestStreamedTextureDict('char_creator_portraits',false)
+    local deadline=GetGameTimer()+5000
+    while not HasStreamedTextureDictLoaded('char_creator_portraits') and GetGameTimer()<deadline do Wait(0) end
     local ok, balances = pcall(moneyBalances)
     if not ok then balances = {} end
     local config = client.getConfig() or {}
+    local photoIndex={}
+    if GetResourceState('uz_AutoShot')=='started' then
+        local loaded,value=pcall(function() return exports.uz_AutoShot:getHostedPhotoIndex() end)
+        if loaded then photoIndex=value end
+    end
     cb({
+        photoIndex=photoIndex,
         locale = GetConvar('illenium-appearance:uiLocale', 'en'),
         cash = balances.cash, bank = balances.bank,
         shopCost = config.shopCost or 0,
+        pricing = config.shopPricing, rules = config.shopRules, baseline = config.shopBaseline,
         tattooCost = Config.TattooCost,
-        chargePerTattoo = Config.ChargePerTattoo,
+        chargePerTattoo = config.enableExit ~= false and not config.freeCustomization and Config.ChargePerTattoo,
         photoBase = GetConvar('illenium-appearance:photoBase', 'https://cfx-nui-uz_AutoShot/shots')
     })
 end)

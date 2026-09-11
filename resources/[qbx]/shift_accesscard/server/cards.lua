@@ -36,9 +36,8 @@ end
 function GetCardBySerial(serial)
     if not serial or serial == '' then return nil end
 
-    if cardCache[serial] ~= nil then
-        return cardCache[serial] or nil
-    end
+    if type(serial) ~= 'string' or #serial > 32 then return nil end
+    if cardCache[serial] and not rowIsExpired(cardCache[serial]) then return cardCache[serial] end
 
     local row = MySQL.single.await('SELECT * FROM shift_accesscard_cards WHERE serial_number = ?', { serial })
 
@@ -68,10 +67,29 @@ end
 
 ---@param player table qbx_core player object
 ---@return boolean
+function CanAdminDoors(source)
+    return source and source > 0 and (IsPlayerAceAllowed(source, 'admin') or IsPlayerAceAllowed(source, 'shift_accesscard.doors')) or false
+end
+
 function CanManageCards(player)
+    if not player then return false end
+    if CanAdminDoors(player.PlayerData.source) then return true end
+    if GetResourceState('shift_management') == 'started' then
+        return exports.shift_management:HasBossPermission(player.PlayerData.source, 'accesscard')
+    end
     local job = player.PlayerData.job
     local rule = job and Config.CardManagers[job.name]
     return rule ~= nil and job.grade.level >= rule.minGrade
+end
+
+function CanManageCardOwner(actor, row)
+    if not CanManageCards(actor) or not row then return false end
+    if CanAdminDoors(actor.PlayerData.source) then return true end
+    local data = actor.PlayerData
+    if row.department ~= data.job.name or row.owner_citizenid == data.citizenid then return false end
+    local target = exports.qbx_core:GetPlayerByCitizenId(row.owner_citizenid) or exports.qbx_core:GetOfflinePlayer(row.owner_citizenid)
+    return target and target.PlayerData.job.name == data.job.name
+        and target.PlayerData.job.grade.level < data.job.grade.level or false
 end
 
 --- Bygger det pene, lesbare serienummeret fra radens EGEN auto_increment-id (garantert unikt av
@@ -99,8 +117,8 @@ local function buildItemMetadata(row)
     }
 end
 
-local function deactivateOldCards(citizenid, department, reason, actorCitizenid)
-    local rows = MySQL.query.await("SELECT serial_number FROM shift_accesscard_cards WHERE owner_citizenid = ? AND department = ? AND status = 'active'", { citizenid, department }) or {}
+local function deactivateOldCards(citizenid, department, reason, actorCitizenid, newSerial)
+    local rows = MySQL.query.await("SELECT serial_number FROM shift_accesscard_cards WHERE owner_citizenid = ? AND department = ? AND status = 'active' AND serial_number <> ?", { citizenid, department, newSerial }) or {}
 
     for _, row in ipairs(rows) do
         MySQL.update.await("UPDATE shift_accesscard_cards SET status = 'inactive', deactivation_reason = ?, deactivated_at = CURRENT_TIMESTAMP, deactivated_by = ? WHERE serial_number = ?", { reason, actorCitizenid, row.serial_number })
@@ -124,7 +142,7 @@ end)
 ---@param actorSrc number
 ---@param targetCitizenid string?
 ---@return { ok: boolean, message: string, card: table? }
-function IssueCard(actorSrc, targetCitizenid)
+local function issueCardInternal(actorSrc, targetCitizenid)
     local now = GetGameTimer()
     local availableAt = issueCooldown[actorSrc] or 0
 
@@ -162,6 +180,10 @@ function IssueCard(actorSrc, targetCitizenid)
 
     local job = target.PlayerData.job
     local department = job and job.name
+
+    if not isSelf and not CanManageCardOwner(actor, {department=department, owner_citizenid=target.PlayerData.citizenid}) then
+        return {ok=false, message='Du kan bare utstede kort til lavere rangerte ansatte i egen etat.'}
+    end
 
     if not department or not Config.Departments[department] then
         return { ok = false, message = 'Personen har ikke en jobb som kan fa adgangskort.' }
@@ -226,7 +248,9 @@ function IssueCard(actorSrc, targetCitizenid)
 
     local row = GetCardBySerial(serial)
     local metadata = buildItemMetadata(row)
-    local added = exports.ox_inventory:AddItem(targetSrc, 'access_card', 1, metadata)
+    local current = exports.qbx_core:GetPlayer(targetSrc)
+    local sameOwner = current and current.PlayerData.citizenid == target.PlayerData.citizenid and current.PlayerData.job.name == department
+    local added = sameOwner and exports.ox_inventory:AddItem(targetSrc, 'access_card', 1, metadata)
 
     if not added then
         MySQL.update.await('DELETE FROM shift_accesscard_cards WHERE id = ?', { insertId })
@@ -236,13 +260,30 @@ function IssueCard(actorSrc, targetCitizenid)
     end
 
     if Config.NewCardInvalidatesOldCards then
-        deactivateOldCards(target.PlayerData.citizenid, department, 'REPLACED', actor.PlayerData.citizenid)
+        deactivateOldCards(target.PlayerData.citizenid, department, 'REPLACED', actor.PlayerData.citizenid, serial)
         InvalidateCardCache(serial)
     end
 
     LogEvent('card_issued', { actorCitizenid = actor.PlayerData.citizenid, targetCitizenid = target.PlayerData.citizenid, serial = serial })
 
     return { ok = true, message = ('Adgangskort %s er skrevet ut.'):format(serial), card = GetCardBySerial(serial) }
+end
+
+local issuing = {}
+function IssueCard(actorSrc, targetCitizenid)
+    local actor = exports.qbx_core:GetPlayer(actorSrc)
+    if not actor then return {ok=false, message='Fant ikke spilleren.'} end
+    local cid = targetCitizenid or actor.PlayerData.citizenid
+    if type(cid) ~= 'string' or #cid > 50 then return {ok=false, message='Ugyldig ansatt.'} end
+    if issuing[cid] then return {ok=false, message='Et kort til denne personen skrives allerede ut. Vent litt.'} end
+    issuing[cid] = true
+    local ok, result = pcall(issueCardInternal, actorSrc, targetCitizenid)
+    issuing[cid] = nil
+    if not ok then
+        print(('^1[shift_accesscard]^7 Kortutstedelse feilet: %s'):format(result))
+        return {ok=false, message='Kortutstedelsen feilet. Prøv igjen om litt.'}
+    end
+    return result
 end
 
 ---@param actorSrc number
@@ -264,6 +305,8 @@ function DeactivateCard(actorSrc, serial, reason)
     if not row then
         return { ok = false, message = 'Fant ikke kortet.' }
     end
+
+    if not CanManageCardOwner(actor, row) then return {ok=false, message='Du kan bare endre kort for lavere rangerte ansatte i egen etat.'} end
 
     if row.status ~= 'active' then
         return { ok = false, message = 'Kortet er ikke aktivt.' }
@@ -290,6 +333,10 @@ function ReactivateCard(actorSrc, serial)
         return { ok = false, message = 'Fant ikke kortet.' }
     end
 
+    if not CanManageCardOwner(actor, row) then return {ok=false, message='Ingen tilgang til dette kortet.'} end
+    if rowIsExpired(row) or row.deactivation_reason == 'EMPLOYMENT_TERMINATED' or row.deactivation_reason == 'REPLACED' then
+        return {ok=false, message='Dette kortet må erstattes med et nytt kort.'}
+    end
     if row.status == 'active' then
         return { ok = false, message = 'Kortet er allerede aktivt.' }
     end
@@ -317,9 +364,9 @@ function SearchCards(actorSrc, query)
 
     return MySQL.query.await([[
         SELECT * FROM shift_accesscard_cards
-        WHERE serial_number LIKE ? OR first_name LIKE ? OR last_name LIKE ? OR owner_citizenid = ?
+        WHERE (serial_number LIKE ? OR first_name LIKE ? OR last_name LIKE ? OR owner_citizenid = ?) AND (? = 1 OR department = ?)
         ORDER BY issued_at DESC LIMIT 25
-    ]], { '%' .. query .. '%', '%' .. query .. '%', '%' .. query .. '%', query }) or {}
+    ]], { '%' .. query .. '%', '%' .. query .. '%', '%' .. query .. '%', query, CanAdminDoors(actorSrc) and 1 or 0, actor.PlayerData.job.name }) or {}
 end
 
 ---@param actorSrc number
@@ -334,7 +381,12 @@ function SetCardAccessLevel(actorSrc, serial, accessLevel)
 
     local row = GetCardBySerial(serial)
     if not row then return { ok = false, message = 'Fant ikke kortet.' } end
+    if not CanManageCardOwner(actor, row) then return {ok=false, message='Du kan bare endre kort for lavere rangerte ansatte i egen etat.'} end
 
+
+    local valid = false
+    for _, level in ipairs(Config.AccessLevels) do if level.level == accessLevel then valid = true end end
+    if not valid then return {ok=false, message='Ugyldig tilgangsnivå.'} end
     MySQL.update.await('UPDATE shift_accesscard_cards SET access_level = ? WHERE serial_number = ?', { accessLevel, serial })
     InvalidateCardCache(serial)
     LogEvent('card_access_level_changed', { actorCitizenid = actor.PlayerData.citizenid, targetCitizenid = row.owner_citizenid, serial = serial, reason = tostring(accessLevel) })
@@ -354,7 +406,15 @@ function SetCardPermissions(actorSrc, serial, permissions)
 
     local row = GetCardBySerial(serial)
     if not row then return { ok = false, message = 'Fant ikke kortet.' } end
+    if not CanManageCardOwner(actor, row) then return {ok=false, message='Du kan bare endre kort for lavere rangerte ansatte i egen etat.'} end
 
+
+    if type(permissions) ~= 'table' or #permissions > #Config.KnownPermissions then return {ok=false, message='Ugyldige tilganger.'} end
+    for _, permission in ipairs(permissions) do
+        local valid = false
+        for _, known in ipairs(Config.KnownPermissions) do if permission == known then valid = true end end
+        if not valid then return {ok=false, message='Ukjent tilgang.'} end
+    end
     MySQL.update.await('UPDATE shift_accesscard_cards SET permissions = ? WHERE serial_number = ?', { json.encode(permissions or {}) , serial })
     InvalidateCardCache(serial)
     LogEvent('card_permissions_changed', { actorCitizenid = actor.PlayerData.citizenid, targetCitizenid = row.owner_citizenid, serial = serial, details = permissions })
@@ -376,6 +436,8 @@ function SetCardUnit(actorSrc, serial, unitKey)
 
     local row = GetCardBySerial(serial)
     if not row then return { ok = false, message = 'Fant ikke kortet.' } end
+    if not CanManageCardOwner(actor, row) then return {ok=false, message='Du kan bare endre kort for lavere rangerte ansatte i egen etat.'} end
+
 
     unitKey = unitKey ~= '' and unitKey or nil
     local dept = Config.Departments[row.department]

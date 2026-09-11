@@ -35,6 +35,7 @@ ui_page 'web/index.html'
 files {
 	'web/index.html',
 	'web/css/style.css',
+    'web/fonts/*',
 	'web/id-emblem.svg',
 	'web/*.svg',
 	'web/flags/*.png',

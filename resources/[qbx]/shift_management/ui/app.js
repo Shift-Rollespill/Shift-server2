@@ -8,6 +8,7 @@
     page: 'dashboard',
     dynamicItems: [],
     citizenid: null,
+    allowedSections: [],
   };
 
   function nui(name, data) {
@@ -118,11 +119,13 @@
     state.isPolice = !!data.isPolice;
     state.dynamicItems = data.dynamicItems || [];
     state.citizenid = data.citizenid || null;
+    // Manglende rettigheter gir ingen sider før serveren har bekreftet tilgang.
+    state.allowedSections = Array.isArray(data.allowedSections) ? data.allowedSections : [];
     el.userName.textContent = data.name || '-';
     updateHeader(state.job);
     el.app.classList.remove('hidden');
     renderNav();
-    goTo('dashboard');
+    goTo(firstAllowedPage());
   }
 
   function updateHeader(job) {
@@ -140,6 +143,11 @@
     const d = new Date(typeof v === 'number' && v < 1e12 ? v * 1000 : v);
     if (isNaN(d.getTime())) return String(v);
     return d.toLocaleDateString('nb-NO') + ' ' + d.toLocaleTimeString('nb-NO', { hour: '2-digit', minute: '2-digit' });
+  }
+
+  function calendarDate(value) {
+    const date = new Date(`${value}T12:00:00`);
+    return Number.isNaN(date.getTime()) ? String(value) : date.toLocaleDateString('nb-NO');
   }
 
   function fmtHours(seconds) {
@@ -322,42 +330,93 @@
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   }
 
-  function renderHeatmap(container, daily, legendEl) {
-    const map = {};
-    (daily || []).forEach((d) => { map[d.date] = d.seconds; });
-
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-    const start = new Date(today);
-    start.setDate(start.getDate() - 370);
-    start.setDate(start.getDate() - ((start.getDay() + 6) % 7));
-
-    const cells = [];
-    const cursor = new Date(start);
-    while (cursor <= today) {
-      const key = toDateKey(cursor);
-      cells.push({ date: key, seconds: map[key] || 0 });
-      cursor.setDate(cursor.getDate() + 1);
-    }
-
+  function renderHeatmap(container, duty) {
+    if (!container) return;
+    const daily = duty?.daily || [];
+    const map = new Map(daily.map(d => [d.date, Number(d.seconds) || 0]));
+    const parse = key => new Date(`${key}T12:00:00`);
+    const todayKey = duty?.currentDate || toDateKey(new Date());
+    const today = parse(todayKey);
+    const firstKey = duty?.employmentStart || daily.map(d => d.date).sort()[0] || todayKey;
+    const first = parse(firstKey > todayKey ? todayKey : firstKey);
+    const monday = date => { const d = new Date(date); d.setDate(d.getDate() - (d.getDay() + 6) % 7); return d; };
+    const firstWeek = monday(first);
+    const currentWeek = monday(today);
+    const weekCount = Math.round((Date.UTC(currentWeek.getFullYear(), currentWeek.getMonth(), currentWeek.getDate()) - Date.UTC(firstWeek.getFullYear(), firstWeek.getMonth(), firstWeek.getDate())) / 604800000) + 1;
+    const pageSize = 12;
+    let lastWeek = weekCount - 1;
     const colors = ['var(--surface-alt)', 'rgba(0,180,200,.28)', 'rgba(0,180,200,.52)', 'rgba(0,180,200,.76)', 'var(--accent)'];
-    container.innerHTML = cells.map((c) => {
-      const level = c.seconds <= 0 ? 0 : c.seconds < 3600 ? 1 : c.seconds < 3 * 3600 ? 2 : c.seconds < 6 * 3600 ? 3 : 4;
-      return `<div class="heatmap__cell" style="background:${colors[level]}" title="${c.date}: ${fmtHours(c.seconds)}"></div>`;
-    }).join('');
-
-    if (legendEl) {
-      legendEl.innerHTML = `<span>Mindre aktivitet</span>${colors.map((c) => `<div class="heatmap__cell" style="background:${c}"></div>`).join('')}<span>Mer aktivitet</span>`;
+    function draw() {
+      const startWeek = Math.max(0, lastWeek - pageSize + 1);
+      const start = new Date(firstWeek); start.setDate(start.getDate() + startWeek * 7);
+      const end = new Date(firstWeek); end.setDate(end.getDate() + lastWeek * 7 + 6);
+      if (end > today) end.setTime(today.getTime());
+      const visibleStart = start < first ? first : start;
+      const columns = [];
+      for (let week = startWeek; week <= lastWeek; week++) {
+        const cells = [];
+        for (let day = 0; day < 7; day++) {
+          const date = new Date(firstWeek); date.setDate(date.getDate() + week * 7 + day);
+          const key = toDateKey(date);
+          if (date < first || date > today) { cells.push('<span class="heatmap__blank" aria-hidden="true"></span>'); continue; }
+          const seconds = map.get(key) || 0;
+          const level = seconds <= 0 ? 0 : seconds < 3600 ? 1 : seconds < 10800 ? 2 : seconds < 21600 ? 3 : 4;
+          const label = `${date.toLocaleDateString('nb-NO', {weekday:'long', day:'numeric', month:'long', year:'numeric'})} · ${fmtHours(seconds)}${key === todayKey ? ' · I dag' : ''}`;
+          cells.push(`<button type="button" class="heatmap__cell${key === todayKey ? ' heatmap__cell--today' : ''}" data-date="${key}" data-tooltip="${esc(label)}" aria-label="${esc(label)}" ${key === todayKey ? 'aria-current="date"' : ''} style="--cell-color:${colors[level]}"></button>`);
+        }
+        columns.push(`<div class="heatmap__week">${cells.join('')}</div>`);
+      }
+      container.innerHTML = `
+        <div class="duty-calendar__head"><span>${esc(calendarDate(toDateKey(visibleStart)))} – ${esc(calendarDate(toDateKey(end)))}</span>
+          <div class="btn-row"><button type="button" class="btn duty-calendar__nav" data-calendar="older" aria-label="Vis eldre uker" ${startWeek === 0 ? 'disabled' : ''}>‹</button><button type="button" class="btn duty-calendar__nav" data-calendar="today" ${lastWeek === weekCount-1 ? 'disabled' : ''}>I dag</button><button type="button" class="btn duty-calendar__nav" data-calendar="newer" aria-label="Vis nyere uker" ${lastWeek === weekCount-1 ? 'disabled' : ''}>›</button></div>
+        </div>
+        <div class="duty-calendar__body"><div class="heatmap__days" aria-hidden="true">${['Man','Tir','Ons','Tor','Fre','Lør','Søn'].map(d => `<span>${d}</span>`).join('')}</div><div class="heatmap">${columns.join('')}</div></div>
+        <div class="heatmap__legend"><span>Mindre</span>${colors.map(c => `<span class="heatmap__key" style="background:${c}"></span>`).join('')}<span>Mer</span><span class="heatmap__today-key">I dag</span></div>
+        <div class="heatmap-tooltip" role="tooltip" id="duty-day-tooltip" hidden></div>`;
+      container.querySelector('[data-calendar="older"]').onclick = () => { lastWeek = Math.max(0, startWeek - 1); draw(); };
+      container.querySelector('[data-calendar="newer"]').onclick = () => { lastWeek = Math.min(weekCount - 1, lastWeek + pageSize); draw(); };
+      container.querySelector('[data-calendar="today"]').onclick = () => { lastWeek = weekCount - 1; draw(); };
+      const tooltip = container.querySelector('.heatmap-tooltip');
+      container.querySelectorAll('[data-tooltip]').forEach(cell => {
+        const show = () => {
+          tooltip.textContent = cell.dataset.tooltip;
+          tooltip.hidden = false;
+          cell.setAttribute('aria-describedby', 'duty-day-tooltip');
+        };
+        const hide = () => { tooltip.hidden = true; cell.removeAttribute('aria-describedby'); };
+        cell.addEventListener('mouseenter', show);
+        cell.addEventListener('mouseleave', hide);
+        cell.addEventListener('focus', show);
+        cell.addEventListener('blur', hide);
+      });
     }
+    draw();
+    requestAnimationFrame(() => { if (container.isConnected) container.scrollIntoView({block:'nearest', inline:'nearest'}); });
   }
 
   // ---------------------------------------------------------------- nav
 
+  // isBoss kan se en fane (jobb/politi-krav), MEN sjefen som apnet menyen for akkurat denne
+  // ansatte kan i tillegg ha innskrenket hvilke faner de far bruke (state.allowedSections,
+  // satt via Ansattdetaljer -> "Sjefsmeny-tilganger") - se server/sv_permissions.lua.
+  function isSectionAllowed(pageId) {
+    const meta = PAGES.find((p) => p.id === pageId);
+    if (!meta) return state.allowedSections.includes(pageId);
+    if (meta.policeOnly && !state.isPolice) return false;
+    if (meta.jobs && !meta.jobs.includes(state.job && state.job.name)) return false;
+    if (state.allowedSections && !state.allowedSections.includes(pageId)) return false;
+    return true;
+  }
+
+  function firstAllowedPage() {
+    const found = PAGES.find((p) => isSectionAllowed(p.id));
+    return found ? found.id : null;
+  }
+
   function renderNav() {
     el.nav.innerHTML = '';
     PAGES.forEach((p) => {
-      if (p.policeOnly && !state.isPolice) return;
-      if (p.jobs && !p.jobs.includes(state.job && state.job.name)) return;
+      if (!isSectionAllowed(p.id)) return;
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'nav-btn' + (state.page === p.id ? ' active' : '');
@@ -369,6 +428,8 @@
   }
 
   function goTo(page) {
+    if (!isSectionAllowed(page)) page = firstAllowedPage();
+    if (!page) { el.content.innerHTML = '<div class="empty-state">Ingen tilgjengelige sider. Be ledelsen om tilgang.</div>'; return; }
     if (page !== 'accesscard') stopAcRefresh();
     state.page = page;
     renderNav();
@@ -444,6 +505,8 @@
     el.content.querySelectorAll('.amount-btn').forEach((b) => b.addEventListener('click', () => {
       document.getElementById('custom-amount').value = b.dataset.amount;
     }));
+    document.getElementById('btn-deposit').disabled = !state.allowedSections.includes('transactions');
+    document.getElementById('btn-withdraw').disabled = !state.allowedSections.includes('transactions');
     document.getElementById('btn-deposit').addEventListener('click', () => handleSocietyAction('depositSociety'));
     document.getElementById('btn-withdraw').addEventListener('click', () => handleSocietyAction('withdrawSociety'));
   }
@@ -496,7 +559,7 @@
       <div class="panel">
         <div class="panel__head">
           <div class="search"><svg viewBox="0 0 24 24" class="icon" style="width:14px;height:14px;">${ICONS.search}</svg><input id="emp-search" placeholder="Søk etter ansatt..." /></div>
-          <button type="button" class="btn btn-primary" id="btn-add-employee">+ Legg til ansatt</button>
+          <button type="button" class="btn btn-primary" id="btn-add-employee">+ Ansett spiller</button>
         </div>
         <div class="table-wrap">
           <table class="table">
@@ -523,7 +586,7 @@
         <td>${esc(e.name)}</td>
         <td><span class="badge badge-cyan">${esc((e.grade && e.grade.name) || '-')}</span></td>
         <td>${e.gender === 1 ? 'Kvinne' : 'Mann'}</td>
-        <td>${e.online ? '<span class="badge badge-green">På vakt</span>' : '<span class="badge badge-red">Av vakt</span>'}</td>
+        <td>${e.onduty ? '<span class="badge badge-green">På vakt</span>' : e.online ? '<span class="badge badge-gray">Pålogget · av vakt</span>' : '<span class="badge badge-red">Frakoblet</span>'}</td>
       </tr>`).join('');
     tbody.querySelectorAll('tr[data-cid]').forEach((row) => row.addEventListener('click', () => openEmployeeModal(row.dataset.cid)));
   }
@@ -545,7 +608,7 @@
       </div>
     `;
     const footHtml = '<button type="button" class="btn btn-primary" id="hire-confirm">Ansett</button>';
-    openModal('Legg til ansatt', bodyHtml, footHtml);
+    openModal('Ansett spiller', bodyHtml, footHtml);
     wireDropdown('hire-target', targetItems);
     wireDropdown('hire-grade', gradeItems);
 
@@ -553,7 +616,8 @@
       const source = ddValue('hire-target');
       const grade = ddValue('hire-grade');
       if (!source) { toast('Ingen spiller valgt.', 'error'); return; }
-      await nui('hireEmployee', { source, grade });
+      const result = await nui('hireEmployee', { source, grade });
+      if (!result?.ok) { toast(result?.message || 'Endringen kunne ikke lagres.', 'error'); return; }
       toast('Ansatt lagt til.', 'success');
       closeModal();
       renderEmployees();
@@ -565,9 +629,26 @@
     if (!emp) return;
 
     const isSelf = !!state.citizenid && citizenid === state.citizenid;
-    const [grades, duty] = await Promise.all([nui('getGrades'), nui('getDutyStats', { citizenid })]);
+    const canEdit = !isSelf && Number(emp.grade?.level) < Number(state.job?.grade?.level);
+    const canDelegate = canEdit && state.allowedSections.includes('manage_access');
+    const [grades, duty, allowedSections] = await Promise.all([
+      nui('getGrades'),
+      nui('getDutyStats', { citizenid }),
+      nui('getBossSections', { citizenid }),
+    ]);
     const gradeItems = (grades || []).map((g) => ({ value: g.level, label: `${g.name} (grad ${g.level})` }));
     const currentGrade = emp.grade ? emp.grade.level : null;
+    const empSections = Array.isArray(allowedSections) ? allowedSections : [];
+
+    // Samme faner som PAGES (minus policeOnly/jobs-begrensede som uansett aldri vises for denne
+    // personen sin etat) - navngitt etter samme id-er som server/sv_permissions.lua forventer.
+    const sectionToggles = [...PAGES, {id:'manage_access', label:'Delegere sjefsmenytilganger'}]
+      .filter((p) => state.allowedSections.includes(p.id))
+      .filter((p) => (!p.policeOnly || state.isPolice) && (!p.jobs || p.jobs.includes(state.job && state.job.name)))
+      .map((p) => `
+        <label class="access-toggle">${esc(p.label)}
+          <span class="switch"><input type="checkbox" data-section="${esc(p.id)}" ${empSections.includes(p.id) ? 'checked' : ''}><span class="track"></span></span>
+        </label>`).join('');
 
     const bodyHtml = `
       <div class="field-row">
@@ -575,9 +656,9 @@
         <div class="field"><label>Nåværende grad</label><div>${esc((emp.grade && emp.grade.name) || '-')}</div></div>
       </div>
 
-      ${isSelf ? '<div class="empty-state" style="margin:0 0 12px;">Du kan ikke forfremme deg selv, gi deg selv bonus eller si opp deg selv.</div>' : `
+      ${!canEdit ? '<div class="empty-state" style="margin:0 0 12px;">Du kan bare endre ansatte med lavere grad enn din egen.</div>' : `
       <div class="panel" style="margin:0 0 12px;">
-        <div class="panel__head"><h3>Forfremme</h3></div>
+        <div class="panel__head"><h3>Endre grad</h3></div>
         <div class="field-row">
           <div class="field" style="flex:1;margin-bottom:0;">
             ${buildDropdown('grade-select', gradeItems, currentGrade, 'Velg grad')}
@@ -592,6 +673,12 @@
           <div class="field" style="flex:1;margin-bottom:0;"><input type="number" id="bonus-amount" placeholder="Beløp" min="1" /></div>
           <button type="button" class="btn btn-warning" id="btn-bonus">Gi bonus</button>
         </div>
+      </div>
+
+      <div class="panel" style="margin:0 0 12px;${canDelegate ? '' : 'display:none;'}">
+        <div class="panel__head"><div><h3>Sjefsmeny-tilganger</h3><p>Gi menytilgang uten å endre stillingsgrad. Ingen valg betyr ingen tilgang. Du kan bare delegere egne rettigheter.</p></div></div>
+        <div class="access-grid">${sectionToggles}</div>
+        <div class="btn-row" style="margin-top:10px;"><button type="button" class="btn btn-primary" id="btn-save-sections">Lagre tilganger</button></div>
       </div>`}
 
       <div class="panel" style="margin:0;">
@@ -601,16 +688,15 @@
           <div class="stat-card"><div class="label">30 dager</div><div class="value">${fmtHours(duty && duty.last30Days)}</div></div>
           <div class="stat-card"><div class="label">Totalt</div><div class="value">${fmtHours(duty && duty.totalAllTime)}</div></div>
         </div>
-        <div class="heatmap-wrap"><div class="heatmap" id="duty-heatmap"></div></div>
-        <div class="heatmap__legend"></div>
+        ${!duty ? '<div class="empty-state">Arbeidstid kunne ikke hentes. Prøv igjen.</div>' : '<div id="duty-heatmap" class="duty-calendar"></div>'}
       </div>
     `;
 
-    const footHtml = isSelf ? '' : '<button type="button" class="btn btn-danger" id="btn-fire">Si opp ansatt</button>';
+    const footHtml = !canEdit ? '' : '<button type="button" class="btn btn-danger" id="btn-fire">Si opp ansatt</button>';
     openModal(`Ansattdetaljer — ${esc(emp.name)}`, bodyHtml, footHtml, true);
-    renderHeatmap(document.getElementById('duty-heatmap'), (duty && duty.daily) || [], document.querySelector('.heatmap__legend'));
+    renderHeatmap(document.getElementById('duty-heatmap'), duty);
 
-    if (isSelf) return;
+    if (!canEdit) return;
 
     wireDropdown('grade-select', gradeItems);
 
@@ -618,12 +704,14 @@
       const level = ddValue('grade-select');
       const match = gradeItems.find((g) => String(g.value) === String(level));
       const gradeName = match ? match.label.replace(/\s*\(grad \d+\)$/, '') : '';
-      await nui('promoteEmployee', { citizenid, grade: level, gradename: gradeName });
+      const result = await nui('promoteEmployee', { citizenid, grade: level, gradename: gradeName });
+      if (!result?.ok) { toast(result?.message || 'Endringen kunne ikke lagres.', 'error'); return; }
       toast('Grad oppdatert.', 'success');
       closeModal();
       renderEmployees();
     });
 
+    document.getElementById('btn-bonus').disabled = !state.allowedSections.includes('transactions');
     document.getElementById('btn-bonus').addEventListener('click', async () => {
       const amount = Number(document.getElementById('bonus-amount').value);
       if (!amount || amount <= 0) { toast('Skriv inn et gyldig beløp.', 'error'); return; }
@@ -633,10 +721,23 @@
     });
 
     document.getElementById('btn-fire').addEventListener('click', async () => {
-      await nui('fireEmployee', { citizenid });
+      const confirmed = await confirmDialog({title: 'Si opp ansatt', message: `Vil du si opp ${emp.name}? Jobb og sjefsmenytilganger fjernes.`, confirmClass: 'btn-danger'});
+      if (!confirmed) return;
+      const result = await nui('fireEmployee', { citizenid });
+      if (!result?.ok) { toast(result?.message || 'Endringen kunne ikke lagres.', 'error'); return; }
       toast('Ansatt sagt opp.', 'success');
       closeModal();
       renderEmployees();
+    });
+
+    document.querySelector('[data-section="manage_access"]')?.addEventListener('change', (event) => {
+      if (event.target.checked) document.querySelector('[data-section="employees"]').checked = true;
+    });
+    document.getElementById('btn-save-sections').addEventListener('click', async () => {
+      const sections = Array.from(document.querySelectorAll('#modal-root input[data-section]:checked')).map((c) => c.dataset.section);
+      const result = await nui('setBossSections', { citizenid, sections });
+      if (!result?.ok) { toast(result?.message || 'Endringen kunne ikke lagres.', 'error'); return; }
+      toast('Sjefsmeny-tilganger lagret.', 'success');
     });
   }
 
@@ -1063,7 +1164,7 @@
       return;
     }
 
-    if (!acContext.canIssue && !acContext.canManage) {
+    if (!acContext.canIssue && !acContext.canManage && !acContext.canAdminDoors) {
       stopAcRefresh();
       el.content.innerHTML = '<div class="empty-state">Du har ikke tilstrekkelig grad til å bruke adgangskortsystemet ennå.</div>';
       return;
@@ -1075,6 +1176,8 @@
     ];
     if (acContext.canManage) {
       tabs.push({ id: 'manage', label: 'Administrer' });
+    }
+    if (acContext.canAdminDoors) {
       tabs.push({ id: 'doors', label: 'Dører' });
     }
     if (!tabs.find((t) => t.id === acTab)) acTab = 'profile';
@@ -1282,6 +1385,9 @@
     });
   }
 
+  const AC_PERMISSION_LABELS = {evidence_room:'Bevisrom', armory:'Våpenlager', holding_cells:'Arrestceller', server_room:'Serverrom'};
+  const AC_EVENT_LABELS = {access_granted:'Adgang godkjent', access_denied:'Adgang avvist', card_issued:'Kort utstedt', card_deactivated:'Kort deaktivert', card_reactivated:'Kort reaktivert', card_expired:'Kort utløpt', card_unit_changed:'Avdeling endret', card_permissions_changed:'Spesialtilganger endret', card_access_level_changed:'Tilgangsnivå endret', photo_taken:'Bilde oppdatert'};
+
   function openAcCardModal(serial) {
     const card = acSearchResults.find((c) => c.serial === serial);
     if (!card) return;
@@ -1289,10 +1395,11 @@
     const departments = acContext.departments || [];
     const currentDept = departments.find((d) => d.key === card.department);
 
-    const levelItems = (acContext.accessLevels || []).map((l) => ({ value: l.level, label: `${l.level} - ${l.label}` }));
-
     // "Avdeling" her er Kripos/Patrulje/osv. (kolonnen heter fortsatt "unit" internt) - IKKE
     // etaten (politi/ambulanse), som er fast og ikke lenger kan endres fra denne modalen.
+    // Tilgangsnivaet er bevisst fjernet fra denne visningen (ba om a bli fjernet) - kortet
+    // beholder sitt eksisterende niva i databasen (settes til 1 ved utstedelse), det er bare
+    // ikke lenger noe man endrer herfra.
     const unitItems = [{ value: '', label: 'Ingen' }]
       .concat(((currentDept && currentDept.units) || []).map((u) => ({ value: u.key, label: u.label })));
 
@@ -1303,7 +1410,7 @@
     // checkbox-inputen (opacity/0-storrelse) og tegner det synlige "true/false"-toggle-uttrykket
     // med rene CSS-pseudo-elementer, som ikke har dette problemet.
     const permToggles = (acContext.knownPermissions || []).map((p) => `
-      <label class="access-toggle">${esc(p)}
+      <label class="access-toggle"><span class="access-toggle__label">${esc(AC_PERMISSION_LABELS[p] || p)}</span>
         <span class="switch"><input type="checkbox" value="${esc(p)}" ${card.permissions && card.permissions.includes(p) ? 'checked' : ''}><span class="track"></span></span>
       </label>`).join('');
 
@@ -1313,12 +1420,9 @@
         <div class="field"><label>Status</label><div><span class="badge ${AC_STATUS_BADGE[card.status] || 'badge-gray'}">${AC_STATUS_LABEL[card.status] || card.status}</span></div></div>
         <div class="field"><label>Etat</label><div>${esc(card.departmentLabel)}</div></div>
       </div>
-      <div class="field-row">
-        <div class="field"><label>Tilgangsnivå</label>${buildDropdown('ac-modal-level', levelItems, card.accessLevel)}</div>
-        <div class="field"><label>Avdeling</label>${buildDropdown('ac-modal-unit', unitItems, card.unit || '')}</div>
-      </div>
-      <div class="field"><label>Spesialtilganger</label><div class="access-grid">${permToggles || '<div class="empty-state">Ingen definert.</div>'}</div></div>
-      <div class="field"><label>Historikk</label><div id="ac-modal-history" style="max-height:120px;overflow-y:auto;font-size:11px;color:var(--text-dim);">Laster...</div></div>
+      <div class="field"><label>Avdeling</label>${buildDropdown('ac-modal-unit', unitItems, card.unit || '')}</div>
+      <div class="field"><label>Spesialtilganger</label><div class="access-grid card-permissions">${permToggles || '<div class="empty-state">Ingen definert.</div>'}</div></div>
+      <div class="field"><label>Historikk</label><div id="ac-modal-history" class="card-history">Laster...</div></div>
     `;
 
     const foot = `
@@ -1329,29 +1433,25 @@
     `;
 
     const overlay = openModal(card.serial, body, foot, true);
-    wireDropdown('ac-modal-level', levelItems);
     wireDropdown('ac-modal-unit', unitItems);
 
-    // Én samlet lagreknapp i stedet for én per felt - nivå, avdeling og tilganger lagres sammen.
+    // Én samlet lagreknapp i stedet for én per felt - avdeling og tilganger lagres sammen.
     overlay.querySelector('#ac-modal-save').addEventListener('click', async () => {
-      const level = Number(ddValue('ac-modal-level'));
       const unit = ddValue('ac-modal-unit') || '';
       const selectedPerms = Array.from(overlay.querySelectorAll('input[type=checkbox]:checked')).map((c) => c.value);
 
-      const [levelResult, unitResult, permsResult] = await Promise.all([
-        ac('setCardAccessLevel', [card.serial, level]),
+      const [unitResult, permsResult] = await Promise.all([
         ac('setCardUnit', [card.serial, unit]),
         ac('setCardPermissions', [card.serial, selectedPerms]),
       ]);
 
-      const allOk = levelResult && levelResult.ok && unitResult && unitResult.ok && permsResult && permsResult.ok;
+      const allOk = unitResult && unitResult.ok && permsResult && permsResult.ok;
       if (allOk) {
         toast('Kortet er oppdatert.', 'success');
-        card.accessLevel = level;
         card.unit = unit;
         card.permissions = selectedPerms;
       } else {
-        const failMsg = [levelResult, unitResult, permsResult].find((r) => r && !r.ok);
+        const failMsg = [unitResult, permsResult].find((r) => r && !r.ok);
         toast((failMsg && failMsg.message) || 'Noe feilet under lagring.', 'error');
       }
     });
@@ -1386,12 +1486,13 @@
       const histEl = document.getElementById('ac-modal-history');
       if (!histEl) return;
       histEl.innerHTML = (history && history.length)
-        ? history.map((h) => `<div>${esc(h.createdAt)} - ${esc(h.eventType)}${h.reason ? ' (' + esc(h.reason) + ')' : ''}</div>`).join('')
+        ? history.map((h) => `<div class="card-history__row"><time>${esc(h.createdAt)}</time><span>${esc(AC_EVENT_LABELS[h.eventType] || h.eventType)}${h.reason ? ' · ' + esc((AC_REASONS.find(([key]) => key === h.reason) || [null,h.reason])[1]) : ''}</span></div>`).join('')
         : 'Ingen hendelser.';
     });
   }
 
   async function renderAcDoors(panel) {
+    if (!acContext.canAdminDoors) { panel.innerHTML = '<div class="empty-state">Bare administratorer kan endre dører.</div>'; return; }
     panel.innerHTML = '<div class="empty-state">Laster dører...</div>';
     const doors = (await ac('listAllDoors')) || [];
 
@@ -1408,7 +1509,7 @@
               ${doors.length ? doors.map((d) => `
                 <tr class="clickable" data-door-id="${d.id}">
                   <td>${esc(d.name)}</td>
-                  <td>${d.existing.length ? d.existing.map((r) => `<span class="badge badge-cyan">${esc(r.department)} · ${r.min_access_level}</span>`).join(' ') : '<span class="badge badge-gray">Ingen</span>'}</td>
+                  <td>${d.existing.length ? d.existing.map((r) => `<span class="badge badge-cyan">${esc(r.department)}${r.min_unit ? ' · min. ' + esc(r.min_unit) : ''}${r.required_permission ? ' · ' + esc(r.required_permission) : ''}</span>`).join(' ') : '<span class="badge badge-gray">Ingen</span>'}</td>
                   <td>${d.hasConflict ? '<span class="badge badge-red" title="Døren har characters/groups/items satt i ox_doorlock - ALLE som matcher det (f.eks. hele politiet) kommer inn uten kort, uansett hva som står over">⚠ Omgår kortsjekk</span>' : ''}</td>
                 </tr>`).join('') : '<tr class="empty-row"><td colspan="3">Ingen dører funnet i ox_doorlock.</td></tr>'}
             </tbody>
@@ -1433,31 +1534,43 @@
 
   function openAcDoorModal(door) {
     const deptItems = (acContext.departments || []).map((d) => ({ value: d.key, label: d.label }));
-    const levelItems = (acContext.accessLevels || []).map((l) => ({ value: l.level, label: `${l.level} - ${l.label}` }));
-    const permItems = [{ value: '', label: 'Ingen (kun nivå)' }]
+    const permItems = [{ value: '', label: 'Ingen spesialtilgang' }]
       .concat((acContext.knownPermissions || []).map((p) => ({ value: p, label: p })));
+
+    // Rekkefolgen i units ER hierarkiet (forste = lavest, f.eks. "Patrulje") - et krav satt til
+    // den forste enheten er derfor apent for ALLE enheter i etaten, se server/doorhook.lua.
+    function unitItemsFor(deptKey) {
+      const dept = (acContext.departments || []).find((d) => d.key === deptKey);
+      const units = (dept && dept.units) || [];
+      return [{ value: '', label: 'Ingen (alle avdelinger)' }].concat(units.map((u) => ({ value: u.key, label: u.label })));
+    }
 
     const existingHtml = (door.existing || []).length ? door.existing.map((r) => `
       <div class="ac-row">
-        <span>${esc(r.department)} · nivå ${r.min_access_level}${r.required_permission ? ' · ' + esc(r.required_permission) : ''}</span>
+        <span>${esc(r.department)}${r.min_unit ? ' · min. ' + esc(r.min_unit) : ''}${r.required_permission ? ' · ' + esc(r.required_permission) : ''}</span>
         <button type="button" class="btn btn-danger" data-remove-btn="${esc(r.department)}">Fjern</button>
       </div>`).join('') : '<div class="empty-state">Ingen krav satt.</div>';
+
+    const initialDept = deptItems[0] && deptItems[0].value;
 
     const body = `
       ${door.hasConflict ? '<div style="background:var(--danger-soft);border:1px solid rgba(255,0,78,0.4);border-radius:8px;padding:10px 12px;margin-bottom:12px;color:var(--danger);font-size:12px;line-height:1.5;"><b>⚠ Denne døren har characters/groups/items satt i selve ox_doorlock.</b><br>Det betyr at ALLE som matcher den regelen (f.eks. hele politiet, uansett kort) kommer rett inn - kravene under blir da virkningsløse. Åpne /doorlock på denne døren og tøm feltene Characters/Groups/Items (og Passcode om satt) for at kortsjekken skal bety noe.</div>' : ''}
       <div class="field"><label>Eksisterende krav</label>${existingHtml}</div>
-      <div class="field-row">
-        <div class="field"><label>Etat</label>${buildDropdown('ac-door-dept', deptItems, deptItems[0] && deptItems[0].value)}</div>
-        <div class="field"><label>Minimum nivå</label>${buildDropdown('ac-door-level', levelItems, levelItems[0] && levelItems[0].value)}</div>
-      </div>
+      <div class="field"><label>Etat</label>${buildDropdown('ac-door-dept', deptItems, initialDept)}</div>
+      <div class="field"><label>Minimum avdeling</label>${buildDropdown('ac-door-unit', unitItemsFor(initialDept), '')}</div>
       <div class="field"><label>Krevd spesialtilgang</label>${buildDropdown('ac-door-perm', permItems, '')}</div>
     `;
 
     const foot = '<button type="button" class="btn btn-primary" id="ac-door-save">Legg til/oppdater</button>';
 
     const overlay = openModal(door.name || ('Dør #' + door.id), body, foot, true);
-    wireDropdown('ac-door-dept', deptItems);
-    wireDropdown('ac-door-level', levelItems);
+    wireDropdown('ac-door-dept', deptItems, (newDept) => {
+      const unitField = overlay.querySelector('#ac-door-unit');
+      if (!unitField) return;
+      unitField.outerHTML = buildDropdown('ac-door-unit', unitItemsFor(newDept), '');
+      wireDropdown('ac-door-unit', unitItemsFor(newDept));
+    });
+    wireDropdown('ac-door-unit', unitItemsFor(initialDept));
     wireDropdown('ac-door-perm', permItems);
 
     overlay.querySelectorAll('[data-remove-btn]').forEach((btn) => {
@@ -1471,9 +1584,9 @@
 
     overlay.querySelector('#ac-door-save').addEventListener('click', async () => {
       const department = ddValue('ac-door-dept');
-      const level = Number(ddValue('ac-door-level'));
+      const minUnit = ddValue('ac-door-unit') || '';
       const permission = ddValue('ac-door-perm');
-      const result = await ac('setDoorRequirement', [door.id, department, level, permission]);
+      const result = await ac('setDoorRequirement', [door.id, department, minUnit, permission]);
       toast(result && result.message, result && result.ok ? 'success' : 'error');
       closeModal();
       renderAccessCard();
@@ -1515,6 +1628,8 @@
       ]),
       getDutyAverage: () => 3600 * 2.4,
       getGrades: () => ([{ level: 0, name: 'Con' }, { level: 1, name: 'Officer' }, { level: 2, name: 'Sergeant' }]),
+      getBossSections: () => (['dashboard', 'employees', 'applications', 'transactions', 'vehicles', 'accesscard', 'settings']),
+      setBossSections: () => 'ok',
       getDutyStats: () => {
         const daily = [];
         const today = new Date();
@@ -1539,25 +1654,25 @@
       accesscard_call: (body) => {
         const fn = body.fn;
         if (fn === 'getMenuContext') return {
-          department: 'police', canIssue: true, canManage: true,
-          accessLevels: [{ level: 1, label: 'Standard' }, { level: 2, label: 'Supervisor' }, { level: 3, label: 'Ledelse' }],
+          department: 'police', canIssue: true, canManage: true, canAdminDoors: true,
           knownPermissions: ['evidence_room', 'armory', 'holding_cells', 'server_room'],
           departments: [
-            { key: 'police', label: 'Politiet', units: [{ key: 'patrulje', label: 'Patrulje' }, { key: 'kripos', label: 'Kripos' }, { key: 'patale', label: 'Påtale' }, { key: 'utrykningspolitiet', label: 'Utrykningspolitiet' }, { key: 'politihogskolen', label: 'Politihøgskolen' }] },
+            { key: 'police', label: 'Politiet', units: [{ key: 'patrulje', label: 'Patrulje' }, { key: 'kripos', label: 'Kripos' }, { key: 'patale', label: 'Påtale' }, { key: 'utrykningspolitiet', label: 'Utrykningspolitiet' }, { key: 'politihogskolen', label: 'Politihøgskolen' }, { key: 'direktoratet', label: 'Direktoratet' }] },
             { key: 'ambulance', label: 'Ambulansetjenesten', units: [{ key: 'ambulanse', label: 'Ambulanse' }] },
           ],
         };
         if (fn === 'getMyCards') return [{ serial: 'POL-2026-048213', departmentLabel: 'Politiet', status: 'active', issuedAt: '13.11.2015', expiresAt: '28.12.2026' }];
         if (fn === 'issueCard') return { ok: true, message: 'Adgangskort POL-2026-991122 er skrevet ut.' };
         if (fn === 'getServiceCertificate') return { ok: true, certificate: { serial: 'POL-2026-048213', firstName: 'Ola', lastName: 'Nordmann', birthdate: '12.04.1990', departmentLabel: 'Politiet', issuedAt: '13.11.2015', expiresAt: '28.12.2026', photoUrl: '' } };
-        if (fn === 'searchCards') return [{ serial: 'POL-2026-048213', fullName: 'Ola Nordmann', ownerCitizenid: 'ABC123', department: 'police', departmentLabel: 'Politiet', unit: 'kripos', status: 'active', accessLevel: 2, permissions: ['evidence_room'] }];
+        if (fn === 'searchCards') return [{ serial: 'POL-2026-048213', fullName: 'Ola Nordmann', ownerCitizenid: 'ABC123', department: 'police', departmentLabel: 'Politiet', unit: 'kripos', status: 'active', permissions: ['evidence_room'] }];
         if (fn === 'getCardHistory') return [{ createdAt: '01.09.2026 12:00', eventType: 'card_issued' }, { createdAt: '02.09.2026 08:15', eventType: 'access_granted' }];
         if (fn === 'getOnlineDepartmentEmployees') return [{ citizenid: 'DEF456', name: 'Kari Berg', rankLabel: 'Betjent' }];
         if (fn === 'listAllDoors') return [
-          { id: 1, name: 'MRPD - Bevisrom', existing: [{ department: 'police', min_access_level: 2 }], hasConflict: false },
+          { id: 1, name: 'MRPD - Bevisrom', existing: [{ department: 'police', min_unit: 'kripos', required_permission: 'evidence_room' }], hasConflict: false },
           { id: 2, name: 'MRPD - Baklager', existing: [], hasConflict: true },
+          { id: 3, name: 'MRPD - Inngangsdør', existing: [{ department: 'police', min_unit: 'patrulje' }], hasConflict: false },
         ];
-        if (fn === 'findNearestDoor') return { ok: true, id: 1, name: 'MRPD - Bevisrom', distance: 2.4, existing: [{ department: 'police', min_access_level: 2 }], hasConflict: false };
+        if (fn === 'findNearestDoor') return { ok: true, id: 1, name: 'MRPD - Bevisrom', distance: 2.4, existing: [{ department: 'police', min_unit: 'kripos', required_permission: 'evidence_room' }], hasConflict: false };
         return { ok: true, message: 'OK (mock)' };
       },
       accesscard_takePhotoSelf: () => ({ ok: true, message: 'Bildet er lagret (mock).' }),
@@ -1575,7 +1690,8 @@
 
     window.addEventListener('DOMContentLoaded', () => {
       openApp({
-        job: { name: 'police', label: 'Politiet', isboss: true },
+        job: { name: 'police', label: 'Politiet', isboss: true, grade: {level: 20} },
+        allowedSections: [...PAGES.map(p => p.id), 'manage_access'],
         name: 'Mrr Groot',
         citizenid: 'ABC123',
         isPolice: true,

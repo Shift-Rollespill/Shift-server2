@@ -14,11 +14,12 @@ RegisterNUICallback('shift_loading:saveAudioState', function(data, cb)
 end)
 
 AddEventHandler('loadProgress', function(percent)
-    progress = math.min(percent, MAX_STREAM_PROGRESS)
-    SendNUIMessage({
+    if not loadscreenActive then return end
+    progress = math.max(progress, math.min(percent, MAX_STREAM_PROGRESS))
+    SendLoadingScreenMessage(json.encode({
         eventName = 'loadProgress',
         loadFraction = progress
-    })
+    }))
 end)
 
 -- Fired by shift-multikarakter while it builds the character-select scene
@@ -30,10 +31,10 @@ end)
 AddEventHandler('shift_loading:charSelectProgress', function(fraction)
     if not loadscreenActive then return end
     progress = math.max(progress, math.min(fraction, 0.99))
-    SendNUIMessage({
+    SendLoadingScreenMessage(json.encode({
         eventName = 'loadProgress',
         loadFraction = progress
-    })
+    }))
 end)
 
 -- The real "done" signal on this server: character-select has been built
@@ -44,19 +45,20 @@ end)
 -- ShutdownLoadingScreenNui() itself right around this point.
 AddEventHandler('shift_loading:charSelectReady', function()
     if not loadscreenActive then return end
-    SendNUIMessage({
+    SendLoadingScreenMessage(json.encode({
         eventName = 'loadProgress',
         loadFraction = 1.0
-    })
+    }))
     loadscreenActive = false
 end)
 
 AddEventHandler('playerSpawned', function()
     if not loadscreenActive then return end
-    SendNUIMessage({
+    SendLoadingScreenMessage(json.encode({
         eventName = 'loadProgress',
         loadFraction = 1.0
-    })
+    }))
     loadscreenActive = false
+    ShutdownLoadingScreen()
     ShutdownLoadingScreenNui()
 end)

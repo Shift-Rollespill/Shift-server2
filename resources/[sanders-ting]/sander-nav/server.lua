@@ -52,7 +52,11 @@ end)
 local function isJobBoss(source, job)
     local Player = QBCore.Functions.GetPlayer(source)
     if not Player then return false end
-    return Player.PlayerData.job.name == job and Player.PlayerData.job.isboss == true
+    if Player.PlayerData.job.name ~= job then return false end
+    if GetResourceState('shift_management') == 'started' then
+        return exports.shift_management:HasBossPermission(source, 'applications')
+    end
+    return Player.PlayerData.job.isboss == true
 end
 
 --- Henter spillerens faktiske LB-Phone-nummer (telefonen er item-basert her, IKKE det samme

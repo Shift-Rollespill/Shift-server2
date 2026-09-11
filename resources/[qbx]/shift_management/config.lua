@@ -60,6 +60,24 @@ Config.DutyTracking = {
     enabled = true,
 }
 
+-- Delegerbare rettigheter. Ansatte uten sjefsgrad får ingen automatisk tilgang.
+-- Sjefsgrader beholder vanlige faner hvis ingen individuell regel finnes.
+-- Øverste sjefsgrad har alle rettigheter og kan delegere manage_access til lavere grader.
+-- Politimesteren og assisterende politidirektør får delegering som standard.
+-- En individuell tilgangsregel kan begrense dem. Øverste sjef beholder alltid tilgang.
+Config.DefaultAccessDelegators = { police = { [12] = true, [13] = true } }
+
+Config.BossSections = {
+    'dashboard',
+    'employees',
+    'applications',
+    'transactions',
+    'vehicles',
+    'accesscard',
+    'settings',
+    'manage_access', -- Egen rettighet til å delegere sjefsmenytilganger.
+}
+
 Config.SocietyPayment = 'bank' -- hvilken personlig konto Society Actions trekker fra / betaler til
 
 Config.GangMenus = {

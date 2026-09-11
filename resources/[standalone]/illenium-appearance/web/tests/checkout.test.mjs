@@ -83,3 +83,31 @@ test("cancelled sessions and malformed appearance cannot be saved", () =>
  source=1 events['illenium-appearance:server:cancelReactShop']()
  assert(save().error=='session')
 `));
+
+const commerce = readFileSync(new URL('../../shared/commerce.lua', import.meta.url),'utf8');
+test('item checkout charges drawables, gives free textures and enforces store catalog',()=>run(commerce+`
+ local baseline={model=appearance.model,components={{component_id=11,drawable=5,texture=0}},props={}}
+ Framework.GetAppearance=function() return baseline end
+ assert(begin(false).ok)
+ appearance.components[1].texture=2
+ assert(save().ok and balance==1000)
+ assert(begin(false).ok)
+ appearance.components[1].drawable=7
+ assert(save().ok and balance==905)
+ assert(begin(false).ok)
+ appearance.components[1].drawable=8
+ balance=0
+ assert(save().error=='funds')
+ balance=1000
+ assert(save().ok and balance==900)
+`));
+test('catalog and exact price overrides apply while current clothes stay free',()=>run(commerce+`
+ local baseline={model=appearance.model,components={{component_id=11,drawable=5,texture=0}},props={}}
+ local rules={allowed={components={[11]={7}}},items={components={[11]={[7]=40}}}}
+ assert(AppearanceCommerce.total(baseline,appearance,rules)==0)
+ appearance.components[1].drawable=6
+ local cost,err=AppearanceCommerce.total(baseline,appearance,rules)
+ assert(cost==nil and err=='unavailable')
+ appearance.components[1].drawable=7
+ assert(AppearanceCommerce.total(baseline,appearance,rules)==40)
+`));

@@ -17,12 +17,14 @@ import {
 } from "@mantine/core";
 import { IoSettingsSharp } from "react-icons/io5";
 import { FaClapperboard, FaFireFlameCurved, FaGamepad, FaGasPump, FaOilCan, FaUser, FaX  } from "react-icons/fa6";
-import { FaCompass, FaHeartbeat, FaShieldAlt } from "react-icons/fa";
+import { FaCompass, FaHeartbeat, FaKeyboard, FaShieldAlt } from "react-icons/fa";
 import { PiHamburgerFill, PiSeatbeltFill } from "react-icons/pi";
 import { RiDrinks2Fill } from "react-icons/ri";
 import { fetchNui } from "../../utils/fetchNui";
 import { useTransitionedValue } from "../../utils/useTransitionedValue";
 import { useNuiEvent } from "../../hooks/useNuiEvent";
+import { nativeTokens } from "../../theme/nativeTokens";
+import { KeybindsSettings } from "./KeybindsSettings";
 import {
   settingsStore,
   type CompassPosition,
@@ -30,14 +32,14 @@ import {
   type PlayerStatusIndicator,
 } from "../../stores/settings";
 
-type SettingsPage = "player" | "vehicle" | "compass" | "cinematic";
+type SettingsPage = "player" | "vehicle" | "compass" | "cinematic" | "controls";
 type VehicleHudStyle = "bars" | "speedometer" | "speedometer-column";
 type CompassHudStyle = "default" | "compact";
 
-// Both now just point at the theme's own Inter stack — kept as named
-// constants (rather than removed) so call sites don't need touching if a
-// dedicated speedometer/settings font is ever wanted again later.
-const SETTINGS_FONT = "Inter Variable, Inter, -apple-system, sans-serif";
+// Native-GTA/FiveM pause-menu font (see theme/nativeTokens.ts) — this modal
+// is deliberately restyled to that separate visual language, not the app's
+// general Inter-based theme.
+const SETTINGS_FONT = nativeTokens.fontFamily;
 const SPEEDOMETER_FONT = "Inter Variable, Inter, -apple-system, sans-serif";
 
 const navItems: {
@@ -69,6 +71,12 @@ const navItems: {
     label: "Kino",
     description: "Innstillinger",
     icon: FaClapperboard,
+  },
+  {
+    value: "controls",
+    label: "Kontroller",
+    description: "Tastebindinger",
+    icon: FaKeyboard,
   },
 ];
 
@@ -118,21 +126,23 @@ const Settings = () => {
     input: {
       height: 42,
       minHeight: 42,
-      backgroundColor: theme.colors.dark[6],
-      color: theme.colors.gray[0],
-      border: "none",
-      borderRadius: theme.radius.xs,
+      backgroundColor: nativeTokens.bgRow,
+      color: nativeTokens.text,
+      border: `1px solid ${nativeTokens.divider}`,
+      borderRadius: 3,
+      fontFamily: nativeTokens.fontFamily,
     },
     dropdown: {
-      backgroundColor: theme.colors.dark[6],
-      border: "none",
-      borderRadius: theme.radius.xs,
+      backgroundColor: nativeTokens.bgPanelSolid,
+      border: `1px solid ${nativeTokens.divider}`,
+      borderRadius: 3,
       padding: '0.6vh',
     },
     option: {
-      borderRadius: theme.radius.xs,
-      color: theme.colors.gray[1],
+      borderRadius: 3,
+      color: nativeTokens.text,
       fontSize: 13,
+      fontFamily: nativeTokens.fontFamily,
     },
   };
 
@@ -214,63 +224,54 @@ const Settings = () => {
   const HeaderIcon = () => (
     <Box
       style={{
-        borderRadius: theme.radius.xs,
-        border: `0.2vh solid ${alpha(theme.colors.dark[8], 1)}`,
-        backgroundColor: theme.colors.dark[8],
+        borderRadius: 3,
+        border: `1px solid ${nativeTokens.glyphBorder}`,
+        backgroundColor: nativeTokens.glyphBg,
       }}
     >
       <ThemeIcon
-        size={'5vh'}
-        radius="xs"
-        variant="light"
-        color="blue"
-        style={{
-          border: `0.2vh solid ${alpha(theme.colors.dark[8], 0.5)}`,
-        }}
+        size={'3.4vh'}
+        radius={3}
+        variant="transparent"
+        style={{ color: nativeTokens.text }}
       >
-        <IoSettingsSharp size={'4vh'} />
+        <IoSettingsSharp size={'2.2vh'} />
       </ThemeIcon>
     </Box>
   );
 
-  const NavButton = ({
+  // Top pill-style tab, matching the native GTA/FiveM pause-menu tab bar
+  // (image 1/2 of the reference set): solid-white pill + black text when
+  // active, plain uppercase text otherwise.
+  const TabButton = ({
     item,
   }: {
     item: (typeof navItems)[number];
   }) => {
-    const Icon = item.icon;
     const active = activePage === item.value;
 
     return (
       <UnstyledButton
         onClick={() => setActivePage(item.value)}
         style={{
-          width: "100%",
-          borderRadius: theme.radius.xs,
-          backgroundColor: active ? alpha(theme.colors.blue[4], 0.1) : theme.colors.dark[7],
-          padding: '0.7vh',
-          transition: "background-color 160ms ease, transform 160ms ease",
+          padding: '0.65vh 1.6vh',
+          borderRadius: 3,
+          backgroundColor: active ? nativeTokens.text : "transparent",
+          transition: "background-color 120ms ease",
         }}
       >
-        <Group gap={'1vh'} wrap="nowrap">
-          <ThemeIcon
-            size={'3.4vh'}
-            radius="xs"
-            variant="light"
-            color={active ? "blue.4" : "gray.4"}
-          >
-            <Icon size={'2.2vh'} />
-          </ThemeIcon>
-
-          <Box style={{ minWidth: 0 }}>
-            <Text fz={'1.45vh'} fw={700} c={active ? "blue.4" : "gray.1"} truncate>
-              {item.label}
-            </Text>
-            <Text fz={'1.1vh'} fw={500} c="dimmed" truncate>
-              {item.description}
-            </Text>
-          </Box>
-        </Group>
+        <Text
+          fz={'1.3vh'}
+          fw={700}
+          tt="uppercase"
+          style={{
+            fontFamily: nativeTokens.fontFamily,
+            letterSpacing: '0.04em',
+            color: active ? nativeTokens.bgPanelSolid : nativeTokens.text,
+          }}
+        >
+          {item.label}
+        </Text>
       </UnstyledButton>
     );
   };
@@ -291,15 +292,21 @@ const Settings = () => {
       style={{
         width: "100%",
         padding: '1.15vh',
-        borderRadius: theme.radius.xs,
-        backgroundColor: theme.colors.dark[7],
+        borderRadius: 3,
+        backgroundColor: nativeTokens.bgRow,
+        border: `1px solid ${nativeTokens.divider}`,
       }}
     >
       <Stack gap={1} style={{ minWidth: 0 }}>
-        <Text fz={'1.45vh'} fw={800} c="gray.0">
+        <Text
+          fz={'1.35vh'}
+          fw={700}
+          tt="uppercase"
+          style={{ fontFamily: nativeTokens.fontFamily, letterSpacing: '0.02em', color: nativeTokens.text }}
+        >
           {title}
         </Text>
-        <Text fz={'1.15vh'} fw={500} c="dimmed">
+        <Text fz={'1.05vh'} fw={500} style={{ color: nativeTokens.textMuted }}>
           {description}
         </Text>
       </Stack>
@@ -705,7 +712,7 @@ const PreviewBarStatus = ({
           minWidth: 0,
           padding: "1.15vh",
           borderRadius: theme.radius.xs,
-          backgroundColor: active ? alpha(theme.colors.blue[4], 0.1) : theme.colors.dark[7],
+          backgroundColor: active ? nativeTokens.accentDim : theme.colors.dark[7],
           transition: "background-color 160ms ease",
         }}
       >
@@ -735,7 +742,7 @@ const PreviewBarStatus = ({
           </Flex>
 
           <Stack gap={0}>
-            <Text fz="1.4vh" fw={800} c={active ? "blue.4" : "gray.0"}>
+            <Text fz="1.4vh" fw={800} style={{ color: active ? nativeTokens.accent : "#FFFFFF" }}>
               {title}
             </Text>
             <Text fz="1.1vh" fw={500} c="dimmed">
@@ -767,7 +774,7 @@ const PreviewBarStatus = ({
         value={playerSettingsTab}
         onChange={setPlayerSettingsTab}
         keepMounted={false}
-        color="blue"
+        color={nativeTokens.accent}
         variant="pills"
       >
         <Tabs.List
@@ -900,9 +907,9 @@ const PreviewBarStatus = ({
               fz="3.2vh"
               fw={500}
               ff="digital-7"
-              c={index < 1 ? "gray.4" : "blue.4"}
               lh={0.85}
               style={{
+                color: index < 1 ? theme.colors.gray[4] : nativeTokens.accent,
                 display: "inline-block",
                 fontVariantNumeric: "tabular-nums",
               }}
@@ -916,7 +923,7 @@ const PreviewBarStatus = ({
       <Flex gap="0.18vh" w="100%" h="1.25vh">
         {Array.from({ length: 18 }).map((_, index) => {
           const active = index < 12;
-          const color = index >= 15 ? theme.colors.blue[4] : theme.colors.gray[2];
+          const color = index >= 15 ? nativeTokens.accent : theme.colors.gray[2];
 
           return (
             <Box
@@ -991,7 +998,7 @@ const PreviewBarStatus = ({
             <path
               d={createArc(0, 0, 40, -120, endAngle)}
               fill="none"
-              stroke={theme.colors.blue[4]}
+              stroke={nativeTokens.accent}
               strokeWidth="4"
             />
 
@@ -1069,7 +1076,7 @@ const PreviewBarStatus = ({
           minWidth: 0,
           padding: "1.15vh",
           borderRadius: theme.radius.xs,
-          backgroundColor: active ? alpha(theme.colors.blue[4], 0.1) : theme.colors.dark[7],
+          backgroundColor: active ? nativeTokens.accentDim : theme.colors.dark[7],
           transition: "background-color 160ms ease",
         }}
       >
@@ -1088,7 +1095,7 @@ const PreviewBarStatus = ({
           </Flex>
 
           <Stack gap={0}>
-            <Text fz="1.4vh" fw={800} c={active ? "blue.4" : "gray.0"}>
+            <Text fz="1.4vh" fw={800} style={{ color: active ? nativeTokens.accent : "#FFFFFF" }}>
               {title}
             </Text>
             <Text fz="1.1vh" fw={500} c="dimmed">
@@ -1136,7 +1143,7 @@ const PreviewBarStatus = ({
       <Text
         fz="1.65vh"
         fw={900}
-        c="blue.4"
+        style={{ color: nativeTokens.accent }}
         tt="uppercase"
         lh={1}
       >
@@ -1207,7 +1214,7 @@ const PreviewBarStatus = ({
           minWidth: 0,
           padding: "1.15vh",
           borderRadius: theme.radius.xs,
-          backgroundColor: active ? alpha(theme.colors.blue[4], 0.1) : theme.colors.dark[7],
+          backgroundColor: active ? nativeTokens.accentDim : theme.colors.dark[7],
           transition: "background-color 160ms ease",
         }}
       >
@@ -1226,7 +1233,7 @@ const PreviewBarStatus = ({
           </Flex>
 
           <Stack gap={0}>
-            <Text fz="1.4vh" fw={800} c={active ? "blue.4" : "gray.0"}>
+            <Text fz="1.4vh" fw={800} style={{ color: active ? nativeTokens.accent : "#FFFFFF" }}>
               {title}
             </Text>
             <Text fz="1.1vh" fw={500} c="dimmed">
@@ -1291,6 +1298,7 @@ const PreviewBarStatus = ({
     if (activePage === "player") return <PlayerSettings />;
     if (activePage === "vehicle") return <VehicleSettings />;
     if (activePage === "compass") return <CompassSettings />;
+    if (activePage === "controls") return <KeybindsSettings />;
     return <CinematicSettings />;
   };
 
@@ -1343,65 +1351,55 @@ const PreviewBarStatus = ({
               style={{
                 width: '58vw',
                 height: '58vh',
-                borderRadius: theme.radius.sm,
+                borderRadius: 4,
                 pointerEvents: "auto",
                 fontFamily: SETTINGS_FONT,
+                border: `1px solid ${nativeTokens.divider}`,
+                overflow: "hidden",
                 ...transitionStyles,
               }}
             >
               <Flex
                 align="center"
-                justify="space-between"
-                p={'0.8vh'}
+                gap={'1.4vh'}
+                px={'1.2vh'}
+                py={'0.7vh'}
                 style={{
-                  backgroundColor: theme.colors.dark[7],
+                  backgroundColor: nativeTokens.bgPanelSolid,
+                  borderBottom: `1px solid ${nativeTokens.divider}`,
                 }}
               >
-                <Group gap={12}>
+                <Group gap={8} wrap="nowrap">
                   <HeaderIcon />
-
-                  <Stack gap={'0.1vh'}>
-                    <Text fz={'2.2vh'} fw={900} c="gray.0" lh={1.1}>
-                      HUD
-                    </Text>
-                    <Text fz={'1.75vh'} fw={700} c="dimmed" lh={1.1}>
-                      INNSTILLINGER
-                    </Text>
-                  </Stack>
+                  <Text
+                    fz={'1.4vh'}
+                    fw={800}
+                    tt="uppercase"
+                    style={{ fontFamily: nativeTokens.fontFamily, letterSpacing: '0.03em', color: nativeTokens.text }}
+                  >
+                    HUD
+                  </Text>
                 </Group>
+
+                <Box style={{ width: 1, height: '2.4vh', backgroundColor: nativeTokens.divider }} />
+
+                <Flex align="center" gap={'0.3vh'} wrap="nowrap">
+                  {navItems.map((item) => (
+                    <TabButton key={item.value} item={item} />
+                  ))}
+                </Flex>
               </Flex>
 
-              <Flex
-                gap={'1.2vh'}
+              <Box
                 p={'1.2vh'}
-                h="calc(100% - 6.8vh)"
+                h="calc(100% - 5.4vh)"
                 style={{
-                  backgroundColor: theme.colors.dark[8],
+                  backgroundColor: nativeTokens.bgPanel,
+                  overflowY: "auto",
                 }}
               >
-                <Stack
-                  gap={'1vh'}
-                  style={{
-                    width: '12vw',
-                    flexShrink: 0,
-                  }}
-                >
-                  {navItems.map((item) => (
-                    <NavButton key={item.value} item={item} />
-                  ))}
-                </Stack>
-
-                <Box
-                  style={{
-                    flex: 1,
-                    minHeight: '36vh',
-                    borderRadius: theme.radius.xs,
-                    backgroundColor: theme.colors.dark[8],
-                  }}
-                >
-                  <ActivePage />
-                </Box>
-              </Flex>
+                <ActivePage />
+              </Box>
             </Box>
           </Flex>
         )}

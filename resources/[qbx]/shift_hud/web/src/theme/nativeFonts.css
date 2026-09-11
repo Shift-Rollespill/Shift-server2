@@ -1,0 +1,18 @@
+/*
+ * Font for the native-GTA/FiveM pause-menu visual language (see nativeTokens.ts).
+ * Barlow Condensed is free/OFL-licensed (see ../fonts/OFL.txt) and already
+ * vendored elsewhere in this pack (illenium-appearance) as the closest legal
+ * substitute for Rockstar's own proprietary condensed UI font.
+ *
+ * Only the SemiBold weight is registered for now — it's the only non-italic
+ * weight already on disk. A true Bold (700, non-italic) weight would need to
+ * be fetched from Google Fonts' OFL repo; that's an external download and is
+ * intentionally deferred rather than fetched without confirmation.
+ */
+@font-face {
+  font-family: 'Barlow Condensed Native';
+  src: url('../fonts/BarlowCondensed-SemiBold.ttf') format('truetype');
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}

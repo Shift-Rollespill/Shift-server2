@@ -10,8 +10,7 @@ exports('CallForManagementUI', function(fn, args)
     return lib.callback.await('shift_accesscard:' .. fn, false, table.unpack(args))
 end)
 
---- Tar bilde av deg selv fra laptopen - samme hoykvalitets fangst (screenshot-basic) som
---- boss-menyen tidligere brukte.
+--- Tar bilde av deg selv fra laptopen (MugShotBase64, transparent bakgrunn - se photo.lua).
 exports('CaptureSelfPhoto', function()
     local photo = CapturePortraitPhoto(cache.ped)
     if not photo then return { ok = false, message = 'Klarte ikke a ta bilde. Prov igjen.' } end
@@ -36,7 +35,9 @@ end)
 
 exports('CaptureNearbyPhoto', function(targetServerId)
     targetServerId = tonumber(targetServerId)
-    local targetPed = targetServerId and GetPlayerPed(GetPlayerFromServerId(targetServerId))
+    local playerIndex = targetServerId and GetPlayerFromServerId(targetServerId)
+    if not playerIndex or playerIndex == -1 then return {ok=false, message='Personen er ikke lenger i nærheten.'} end
+    local targetPed = GetPlayerPed(playerIndex)
 
     if not targetPed or not DoesEntityExist(targetPed) then
         return { ok = false, message = 'Fant ikke personen lenger.' }

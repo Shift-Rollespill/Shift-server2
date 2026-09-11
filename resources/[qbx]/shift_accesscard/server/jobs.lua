@@ -20,3 +20,13 @@ AddEventHandler('QBCore:Server:OnJobUpdate', function(source, job)
         end
     end
 end)
+
+AddEventHandler('shift_management:server:employmentEnded', function(citizenid, jobName)
+    if not Config.DisableCardsOnJobLoss then return end
+    local rows = MySQL.query.await("SELECT serial_number FROM shift_accesscard_cards WHERE owner_citizenid = ? AND department = ? AND status = 'active'", {citizenid, jobName}) or {}
+    for _, row in ipairs(rows) do
+        MySQL.update.await("UPDATE shift_accesscard_cards SET status = 'inactive', deactivation_reason = 'EMPLOYMENT_TERMINATED', deactivated_at = CURRENT_TIMESTAMP, deactivated_by = 'system' WHERE serial_number = ?", {row.serial_number})
+        InvalidateCardCache(row.serial_number)
+        LogEvent('card_deactivated', {actorCitizenid='system', targetCitizenid=citizenid, serial=row.serial_number, reason='EMPLOYMENT_TERMINATED'})
+    end
+end)

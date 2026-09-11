@@ -141,7 +141,11 @@ function OpenShop(config, isPedMenu, shopType)
             return
         end
 
+        config.freeCustomization = isPedMenu == true
         config.shopCost = result.cost
+        config.shopPricing = result.pricing
+        config.shopRules = result.rules
+        config.shopBaseline = result.baseline
         config.reactCheckout = true
         client.startPlayerCustomization(function(appearance)
             if appearance then

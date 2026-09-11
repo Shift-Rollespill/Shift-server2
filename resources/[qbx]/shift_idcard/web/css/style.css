@@ -1,5 +1,5 @@
 @import url("https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&display=swap");
-@import url("https://fonts.googleapis.com/css2?family=Alex+Brush&display=swap");
+
 
 * {
     box-sizing: border-box;
@@ -106,7 +106,6 @@ body {
 
 .license-layout {
     background:
-        linear-gradient(90deg, rgba(181, 176, 184, 0.3) 0 25.2%, transparent 25.2%),
         radial-gradient(ellipse at 48% 46%, rgba(239, 222, 81, 0.22), transparent 14.5vh),
         radial-gradient(ellipse at 69% 41%, rgba(207, 69, 112, 0.18), transparent 25vh),
         radial-gradient(ellipse at 33% 70%, rgba(217, 92, 117, 0.13), transparent 22vh),
@@ -132,7 +131,7 @@ body {
 }
 
 .id-layout .security-lines {
-    opacity: 0.72;
+    opacity: 1;
     background:
         radial-gradient(circle at 3% 78%, rgba(184, 72, 90, 0.15) 0 0.09vh, transparent 0.1vh 0.34vh),
         repeating-linear-gradient(176deg, rgba(67, 143, 153, 0.15) 0 0.07vh, transparent 0.07vh 0.29vh),
@@ -327,26 +326,27 @@ body {
 }
 
 .portrait {
-    object-fit: cover;
+    object-fit: contain;
+    object-position: center bottom;
     filter: grayscale(1);
-    background: rgba(255, 255, 255, 0.55);
+    background: transparent;
 }
 
 .portrait.large {
     width: 17.05vh;
     height: 27.8vh;
     align-self: end;
-    opacity: 0.72;
-    mix-blend-mode: multiply;
+    opacity: 1;
+    mix-blend-mode: normal;
 }
 
 .license-photo {
     width: 14.85vh;
     height: 18.95vh;
     align-self: start;
-    opacity: 0.72;
+    opacity: 1;
     margin-top: 0;
-    mix-blend-mode: multiply;
+    mix-blend-mode: normal;
 }
 
 .portrait.small,
@@ -711,3 +711,19 @@ body {
     min-height: auto;
     line-height: 1.35;
 }
+
+@font-face { font-family: 'Caveat'; src: url('../fonts/Caveat.ttf') format('truetype'); font-weight: 400 700; font-display: swap; }
+.signature { font-family: 'Caveat', cursive; font-weight: 500; }
+.id-layout main { grid-template-columns: 22vh minmax(0, 1fr) 10vh; }
+.id-photo-wrap, .license-photo-wrap { align-self: stretch; transform: none; min-height: 0; }
+.portrait.large, .portrait.license-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: center; }
+.license-layout main { grid-template-columns: 18.6vh 1fr 13.8vh; }
+#um-idcard.document-external { width: 330px; height: min(650px, 94vh); background: transparent !important; box-shadow: none; }
+.document-external #document-content { width: 100%; height: 100%; transform: none; }
+.document-external iframe { width: 100%; height: 100%; border: 0; background: transparent; }
+
+.id-fields { gap: .38vh; }
+.id-fields .field span { font-size: 1vh; }
+.id-fields .field strong { font-size: 2vh; }
+.id-side .field span { font-size: .95vh; }
+.license-photo-wrap { height: 23vh; align-self: start; }

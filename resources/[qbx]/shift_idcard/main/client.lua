@@ -1,4 +1,5 @@
 local openID,dataReady = false,false
+local externalDocument = false
 local animDict,anim = 'paper_1_rcm_alt1-9','player_one_dual-9'
 local sharedConfig = require 'config.shared'
 
@@ -36,7 +37,7 @@ end)
 
 RegisterNetEvent('um-idcard:client:startAnim', function(cardType)
     if not cardType or cardType == nil then return print('No Card Type') end
-    if not sharedConfig.licenses[cardType].prop or sharedConfig.licenses[cardType].prop == '' then return end
+    if not sharedConfig.licenses[cardType] or not sharedConfig.licenses[cardType].prop or sharedConfig.licenses[cardType].prop == '' then return end
     local prop = sharedConfig.licenses[cardType].prop
     if prop then
         local playerCoords = GetEntityCoords(cache.ped)
@@ -65,13 +66,18 @@ lib.callback.register('um-idcard:client:callBack:getClosestPlayer', function()
 end)
 
 lib.callback.register('um-idcard:client:callBack:getMugShot', function()
-    return exports['MugShotBase64']:GetMugShotBase64(cache.ped, false)
+    -- Felles transparent portrettfangst for ID-kort, førerkort og våpenlisens.
+    return exports['MugShotBase64']:GetMugShotBase64(cache.ped, true)
 end)
 
 --- Nui Callback
 RegisterNUICallback('closeIdCard', function(_,cb)
     cb(1)
     nuiFocus(false)
+    if externalDocument then
+        externalDocument = false
+        TriggerEvent('shift_idcard:client:externalClosed')
+    end
 end)
 
 -- Loaded
@@ -80,7 +86,7 @@ RegisterNetEvent('QBCore:Client:OnPlayerLoaded', function()
     TriggerServerEvent('shift_idcard:server:ensureDocuments')
 end)
 
-AddEventHandler('onResourceStart', function(resourceName)
+AddEventHandler('onClientResourceStart', function(resourceName)
     if GetCurrentResourceName() ~= resourceName then return end
     dataReady = true
     SetTimeout(2000, function()
@@ -94,9 +100,29 @@ exports.ox_inventory:displayMetadata({
     firstname = 'Navn',
     lastname = 'Etternavn',
     nationality = 'Nasjonalitet',
-    birthdate = 'Fodselsdato',
+    birthdate = 'Fødselsdato',
     citizenid = 'eID',
     documentNumber = 'Dokumentnr.',
     classes = 'Klasser',
     expires = 'Gyldig til'
 })
+
+-- One viewer owns focus for all identity documents.
+exports('ShowAccessDocument', function(message)
+    if GetInvokingResource() ~= 'shift_accesscard' or openID or dataReady then return false end
+    if type(message) ~= 'table' or (message.action ~= 'show' and message.action ~= 'showCertificate') then return false end
+    externalDocument = true
+    nuiFocus(true)
+    SetNuiFocus(true, message.action == 'showCertificate')
+    SendNUIMessage({ type = 'externalDocument', document = message })
+    return true
+end)
+
+AddEventHandler('onClientResourceStop', function(resource)
+    if resource == GetCurrentResourceName() or (resource == 'shift_accesscard' and externalDocument) then
+        if openID then nuiFocus(false) end
+        externalDocument = false
+        SendNUIMessage({type = 'forceClose'})
+        TriggerEvent('shift_idcard:client:externalClosed')
+    end
+end)

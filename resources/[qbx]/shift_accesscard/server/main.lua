@@ -9,7 +9,7 @@ SchemaReady = false
 -- Kjort STATEMENT-FOR-STATEMENT (ikke som en samlet blob): oxmysql sin multipleStatements-flagg
 -- er ikke skrudd pa for denne serveren (se ox.cfg / oxmysql-config), sa a sende hele filen som
 -- ett MySQL.query-kall ville kun kjort den forste CREATE TABLE-en og stille droppet resten.
-CreateThread(function()
+MySQL.ready(function()
     local sql = LoadResourceFile(cache.resource, 'sql/install.sql')
 
     if not sql then

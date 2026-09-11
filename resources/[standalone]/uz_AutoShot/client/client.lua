@@ -1,11 +1,88 @@
+-- BEGIN LOCAL FLAT ART
+-- Draw original game textures in screen space. Never project them onto a ped.
+local StudioFlatArt = { active = nil }
+function StudioFlatArt.open(dict, texture)
+    StudioFlatArt.close()
+    RequestStreamedTextureDict(dict, false)
+    local deadline = GetGameTimer() + 5000
+    while not HasStreamedTextureDictLoaded(dict) and GetGameTimer() < deadline do Wait(0) end
+    if not HasStreamedTextureDictLoaded(dict) then return false, 'Texture dictionary could not be loaded: '..dict end
+    local size = GetTextureResolution(dict, texture)
+    if not size or size.x <= 4 or size.y <= 4 then
+        SetStreamedTextureDictAsNoLongerNeeded(dict)
+        return false, 'Texture is missing: '..dict..'/'..texture
+    end
+    StudioFlatArt.active = {dict=dict,texture=texture,aspect=size.x/size.y,background=0}
+    return true
+end
+function StudioFlatArt.close()
+    local previous=StudioFlatArt.active
+    StudioFlatArt.active=nil
+    if previous then SetStreamedTextureDictAsNoLongerNeeded(previous.dict) end
+end
+CreateThread(function()
+    while true do
+        local item=StudioFlatArt.active
+        if item then
+            local screenW,screenH=GetActiveScreenResolution()
+            local side=math.min(screenW,screenH)*0.84
+            local width,height=side,side
+            if item.aspect>1 then height=side/item.aspect else width=side*item.aspect end
+            SetScriptGfxDrawOrder(7)
+            DrawRect(0.5,0.5,1.0,1.0,item.background,item.background,item.background,255)
+            DrawSprite(item.dict,item.texture,0.5,0.5,width/screenW,height/screenH,0,255,255,255,255)
+            Wait(0)
+        else Wait(100) end
+    end
+end)
+AddEventHandler('onResourceStop',function(resource)
+    if resource==GetCurrentResourceName() then StudioFlatArt.close() end
+end)
+
+-- END LOCAL FLAT ART
+local CleanupCapture
+local ghostActive = false
 local isCapturing       = false
 local hideHeadActive    = false
 local captureReceipts   = {}
 local captureSequence   = 0
 local appearanceBackup  = nil
-RegisterNetEvent('uz_autoshot:client:captureSaved', function(id, success)
-    if captureReceipts[id] ~= nil then captureReceipts[id] = success and 'saved' or 'failed' end
+RegisterNetEvent('uz_autoshot:client:captureSaved', function(id, success, reason)
+    if captureReceipts[id] ~= nil then captureReceipts[id] = success and 'saved' or (reason or 'Image processing failed') end
 end)
+local uploadAcks = {}
+local uploadChunkBytes = 65536
+local uploadBytesPerSecond = math.max(64000,math.min(2000000,tonumber(Customize.UploadBytesPerSecond) or 512000))
+local automaticPhotos = false
+local photoClaims = {}
+RegisterNetEvent('uz_autoshot:client:photoClaim',function(id,status)
+    if photoClaims[id] then photoClaims[id]=status end
+end)
+RegisterNetEvent('uz_autoshot:client:uploadAck',function(id,index,ok,reason)
+    if uploadAcks[id] then uploadAcks[id][index]=ok and true or (reason or 'Upload rejected') end
+end)
+local function uploadCapture(payload)
+    local encoded=json.encode(payload)
+    local id=payload.requestId
+    local count=math.ceil(#encoded/uploadChunkBytes)
+    uploadAcks[id]={}
+    TriggerServerEvent('uz_autoshot:server:beginUpload',id,count,#encoded)
+    local function waitAck(index)
+        local deadline=GetGameTimer()+15000
+        while uploadAcks[id][index]==nil and GetGameTimer()<deadline do Wait(10) end
+        local result=uploadAcks[id][index]
+        if result~=true then
+            uploadAcks[id]=nil captureReceipts[id]=nil
+            error(type(result)=='string' and result or ('Photo upload timed out at chunk '..index..'. Check uz_AutoShot startup and server event filtering.'))
+        end
+    end
+    waitAck(0)
+    for index=1,count do
+        TriggerLatentServerEvent('uz_autoshot:server:uploadChunk',uploadBytesPerSecond,id,index,encoded:sub((index-1)*uploadChunkBytes+1,index*uploadChunkBytes))
+        waitAck(index)
+    end
+    uploadAcks[id]=nil
+end
 local isBrowsing        = false
 local isPaused          = false
 local isCancelled       = false
@@ -441,7 +518,18 @@ end
 -- CAPTURE & UPLOAD
 -- ════════════════════════════════════════════════════════
 
-local function CaptureAndUpload(filename, tattooBaseline, firstView)
+local function CaptureAndUpload(filename, tattooBaseline, firstView, lastView)
+    if automaticPhotos then
+        local id=tostring(GetGameTimer())..':'..filename
+        photoClaims[id]='waiting'
+        TriggerServerEvent('uz_autoshot:server:claimPhoto',id,filename)
+        local deadline=GetGameTimer()+15000
+        while photoClaims[id]=='waiting' and GetGameTimer()<deadline do Wait(10) end
+        local status=photoClaims[id] photoClaims[id]=nil
+        if status=='complete' or status=='busy' then return end
+        if status=='waiting' then error('Photo server did not respond within 15 seconds. Check uz_AutoShot server startup errors and restart the resource.') end
+        if status~='capture' then error('Photo reservation failed: '..tostring(status)) end
+    end
     SendNUIMessage({type='setOverlayVisible',visible=false})
     Wait(100)
     ForceHighQuality()
@@ -464,9 +552,14 @@ local function CaptureAndUpload(filename, tattooBaseline, firstView)
     local skin = Customize.SkinMatte
     local garment = filename:match('^%a+/%d+/') or filename:match('^%a+/prop_%d+/')
     -- Clothing, props and hair are isolated. Tattoos keep their body region.
-    local matte = skin and skin.enabled and garment
+    local isHair = filename:match("^%a+/2/") ~= nil
+    local componentId=tonumber(filename:match('^%a+/(%d+)/'))
+    local propId=tonumber(filename:match('^%a+/prop_(%d+)/'))
+    local isHead=isHair or componentId==1 or propId==0 or propId==1 or propId==2
+    local grayHand=componentId==3 or propId==6 or propId==7
+    local matte = skin and skin.enabled and garment and (not isHead or componentId==1) and not ghostActive
     local previousHeadMask = hideHeadActive
-    if matte then hideHeadActive = false end
+    if isHead then hideHeadActive = false end
     local ped = PlayerPedId()
     local overlayIndex = filename:match('^%a+/overlay_(%d+)/')
     local overlayBaseline
@@ -485,15 +578,58 @@ local function CaptureAndUpload(filename, tattooBaseline, firstView)
         end
         Wait(Customize.WaitAfterApply)
     end
-    if matte then
-        SetPedHeadBlendData(ped,0,0,0,skin.firstTone,skin.firstTone,0,0.0,0.0,0.0,false)
+    local function waitForBlend()
+        local deadline=GetGameTimer()+5000
+        while not HasPedHeadBlendFinished(ped) and GetGameTimer()<deadline do Wait(0) end
+        if not HasPedHeadBlendFinished(ped) then error('Head blend did not finish: '..filename) end
         Wait(Customize.TextureLoadWait)
     end
+    if matte then
+        SetPedHeadBlendData(ped,0,0,0,skin.firstTone,skin.firstTone,0,0.0,0.0,0.0,false)
+        waitForBlend()
+    end
+    if StudioFlatArt.active then StudioFlatArt.active.background=0 Wait(150) end
     local base64 = screenshot()
+    local flatWhiteReference
+    if StudioFlatArt.active then
+        StudioFlatArt.active.background=255 Wait(150)
+        flatWhiteReference=screenshot()
+        StudioFlatArt.active.background=0
+        if not flatWhiteReference then error("White texture reference capture timed out") end
+    end
+    local mannequinBaseline=overlayBaseline
+    overlayBaseline=nil
+    local hairBaseline
+    if isHair and not ghostActive then
+        local style,texture=GetPedDrawableVariation(ped,2),GetPedTextureVariation(ped,2)
+        SetPedComponentVariation(ped,2,0,0,0)
+        Wait(Customize.TextureLoadWait)
+        mannequinBaseline=screenshot()
+        SetPedComponentVariation(ped,2,style,texture,0)
+        Wait(Customize.TextureLoadWait)
+        if not mannequinBaseline then error('Bald reference capture failed: '..filename) end
+    end
+    if isHead and not isHair and componentId~=1 then
+        if propId then
+            local draw,tex=GetPedPropIndex(ped,propId),GetPedPropTextureIndex(ped,propId)
+            ClearPedProp(ped,propId)
+            Wait(Customize.TextureLoadWait)
+            mannequinBaseline=screenshot()
+            if draw>=0 then SetPedPropIndex(ped,propId,draw,tex,true) end
+        else
+            local draw,tex=GetPedDrawableVariation(ped,1),GetPedTextureVariation(ped,1)
+            SetPedComponentVariation(ped,1,0,0,0)
+            Wait(Customize.TextureLoadWait)
+            mannequinBaseline=screenshot()
+            SetPedComponentVariation(ped,1,draw,tex,0)
+        end
+        Wait(Customize.TextureLoadWait)
+        if not mannequinBaseline then error('Mannequin reference capture failed: '..filename) end
+    end
     local skinMask
     if matte then
         SetPedHeadBlendData(ped,0,0,0,skin.secondTone,skin.secondTone,0,0.0,0.0,0.0,false)
-        Wait(Customize.TextureLoadWait)
+        waitForBlend()
         skinMask = screenshot()
         SetPedHeadBlendData(ped,0,0,0,skin.firstTone,skin.firstTone,0,0.0,0.0,0.0,false)
         if not skinMask then error('Skin matte capture failed: ' .. filename) end
@@ -507,26 +643,32 @@ local function CaptureAndUpload(filename, tattooBaseline, firstView)
     captureSequence = captureSequence + 1
     local receipt = tostring(GetGameTimer()) .. '-' .. captureSequence
     captureReceipts[receipt] = 'pending'
-    TriggerLatentServerEvent('uz_autoshot:server:processCapture', Customize.LatentRate or 8000000, {
+    uploadCapture({
         requestId   = receipt,
         skinMaskData = skinMask,
+        hairBaseline = hairBaseline,
+        mannequinBaseline = mannequinBaseline,
+        graySkin = grayHand or componentId==1,
         skinThreshold = skin and skin.threshold or 30,
         tattooBaseline = tattooBaseline,
         overlayBaseline = overlayBaseline,
         firstView = firstView,
+        lastView = lastView,
         filename    = filename,
         format      = Customize.ScreenshotFormat or 'png',
-        transparent = Customize.TransparentBg and true or false,
+        transparent = not StudioFlatArt.active and Customize.TransparentBg and true or false,
         chromaKey   = Customize.ChromaKeyColor or 'green',
         width       = Customize.ScreenshotWidth or 0,
         height      = Customize.ScreenshotHeight or 0,
         imageData   = base64,
+        flatWhiteReference = flatWhiteReference,
     })
     local deadline = GetGameTimer() + 45000
     while captureReceipts[receipt] == 'pending' and GetGameTimer() < deadline do Wait(50) end
     local success = captureReceipts[receipt] == 'saved'
+    local reason=captureReceipts[receipt]
     captureReceipts[receipt] = nil
-    if not success then error('Server did not save image: ' .. filename .. ' (check command.shotmaker ACE and server console)') end
+    if not success then error('Server did not save '..filename..': '..(reason=='pending' and 'Image processor did not respond; check server console' or tostring(reason))) end
     hideHeadActive = previousHeadMask
     SendNUIMessage({type='setOverlayVisible',visible=true})
 end
@@ -547,6 +689,11 @@ end
 -- ════════════════════════════════════════════════════════
 
 local function SaveFullAppearance(ped)
+    local ok,reason=pcall(StudioProtection.start)
+    if not ok then
+        isCapturing,isPreview,isBrowsing=false,false,false
+        error(reason)
+    end
     if GetResourceState('illenium-appearance') == 'started' then
         appearanceBackup = exports['illenium-appearance']:getPedAppearance(ped)
     end
@@ -670,13 +817,14 @@ local function RestoreFullAppearance()
         exports['illenium-appearance']:setPlayerAppearance(appearanceBackup)
         appearanceBackup = nil
     end
+    StudioProtection.finish()
 end
 
 -- ════════════════════════════════════════════════════════
 -- CAPTURE PED SETUP
 -- ════════════════════════════════════════════════════════
 
-local function SetupCapturePed(modelHash)
+local function SetupCapturePed(modelHash, keepBody)
     if not LoadModel(modelHash) then return PlayerPedId() end
 
     SetPlayerModel(PlayerId(), modelHash)
@@ -685,16 +833,29 @@ local function SetupCapturePed(modelHash)
     Wait(150)
 
     local ped = PlayerPedId()
-    SetPedHeadBlendData(ped, 0, 0, 0, 0, 0, 0, 0.0, 0.0, 0.0, false)
+    if not StudioProtection.ghostEnabled() or keepBody then SetPedHeadBlendData(ped, 0, 0, 0, 0, 0, 0, 0.0, 0.0, 0.0, false) end
     SetEntityCoordsNoOffset(ped, Customize.StudioCoords.x, Customize.StudioCoords.y, Customize.StudioCoords.z, false, false, false)
     SetEntityHeading(ped, Customize.StudioHeading)
+    StudioProtection.tick()
+    SetEntityVisible(ped, true, false)
+    ResetEntityAlpha(ped)
+    ClearPedTasksImmediately(ped)
     FreezeEntityPosition(ped, true)
-    Wait(50)
+    local deadline = GetGameTimer() + 5000
+    while (not StudioProtection.ghostEnabled() or keepBody) and not HasPedHeadBlendFinished(ped) and GetGameTimer() < deadline do Wait(0) end
+    Wait(Customize.TextureLoadWait)
     SetPlayerControl(PlayerId(), false, 0)
+    if StudioProtection.ghostEnabled() and not keepBody then
+        for component=0,11 do SetPedComponentVariation(ped,component,-1,0,0) end
+        for prop=0,7 do ClearPedProp(ped,prop) end
+    end
     return ped
 end
 
-local function ResetPedForCategory(ped, visibleComponents, componentOverrides)
+local function ResetPedForCategory(ped, visibleComponents, componentOverrides, keepBody)
+    ped = PlayerPedId()
+    ghostActive = StudioProtection.ghostEnabled() and not keepBody
+    if StudioProtection.ghostEnabled() then ped = SetupCapturePed(GetEntityModel(ped),keepBody) end
     SetPedDefaultComponentVariation(ped)
     Wait(150)
 
@@ -711,8 +872,10 @@ local function ResetPedForCategory(ped, visibleComponents, componentOverrides)
     local overrides = componentOverrides or {}
 
     for i = 0, 11 do
-        if i == 0 then
-            -- Empty head drawables are rejected by current FiveM artifacts.
+        if ghostActive then
+            SetPedComponentVariation(ped, i, -1, 0, 0)
+        elseif i == 0 then
+            -- Visible head for body/overlay photography.
             SetPedComponentVariation(ped, 0, 0, 0, 0)
         elseif overrides[i] then
             SetPedComponentVariation(ped, i, overrides[i], 0, 0)
@@ -722,6 +885,11 @@ local function ResetPedForCategory(ped, visibleComponents, componentOverrides)
             SetPedComponentVariation(ped, i, -1, 0, 0)
         end
     end
+    if ghostActive and GetPedDrawableVariation(ped,0)~=-1 then
+        CleanupCapture()
+        error('FiveM rejected the empty head. Enable allowEmptyHeadDrawable true on a supported FiveM client before taking garment photos.')
+    end
+    return ped
 end
 
 -- ════════════════════════════════════════════════════════
@@ -818,7 +986,7 @@ local function LoadAnimDict(dict)
 end
 
 local function PlayCategoryAnim(ped, animConfig)
-    if not animConfig then return end
+    if not animConfig or Customize.ReferenceFraming then return end
     if LoadAnimDict(animConfig.dict) then
         TaskPlayAnim(ped, animConfig.dict, animConfig.name, 8.0, -8.0, -1, animConfig.flag or 49, 0, false, false, false)
         Wait(500)
@@ -834,8 +1002,56 @@ end
 -- CAPTURE LOOPS
 -- ════════════════════════════════════════════════════════
 
+-- Ped skeletons use numeric bone IDs; name lookup can fail on freemode peds.
+local function PhotoBoneTarget(ped, boneId, fallback)
+    local origin=GetEntityCoords(ped)
+    local index=GetPedBoneIndex(ped,boneId)
+    if index and index>0 then
+        local point=GetWorldPositionOfEntityBone(ped,index)
+        if point and point.x==point.x and point.y==point.y and point.z==point.z then
+            local dx,dy,dz=point.x-origin.x,point.y-origin.y,point.z-origin.z
+            if dx*dx+dy*dy+dz*dz<9 then return point end
+        end
+    end
+    return GetOffsetFromEntityInWorldCoords(ped,fallback.x,fallback.y,fallback.z)
+end
+
+-- Turn the studio portrait view around by 180 degrees; retain its oblique angle.
+local function PhotoFrontPosition(ped, target, distance, angleDegrees)
+    local angle=math.rad(angleDegrees+180)
+    local origin=GetEntityCoords(ped)
+    local offset=GetOffsetFromEntityInWorldCoords(ped,math.sin(angle)*distance,math.cos(angle)*distance,0.02)
+    return target+(offset-origin)
+end
+
 local function SetupCategoryCamera(ped, cameraName)
+    ped=PlayerPedId()
     local preset   = Customize.CameraPresets[cameraName]
+    if Customize.ReferenceFraming then
+        local head={hair=true,face_overlay=true,mask=true,hats=true,glasses=true,ears=true}
+        local hand={arms_gloves=true,watches=true,bracelets=true}
+        if preset then
+            DestroyCamera()
+            local target=GetEntityCoords(ped)+vector3(0,0,preset.zPos or 0)
+            local distance=preset.dist or 1.2
+            local fov=preset.fov
+            if head[cameraName] or hand[cameraName] then
+            local right=cameraName=='bracelets'
+            local boneId=hand[cameraName] and (right and 0xDEAD or 0x49D9) or 0x796E
+            local fallback=hand[cameraName] and vector3(right and 0.3 or -0.3,0,-0.15) or vector3(0,0,0.7)
+            target=PhotoBoneTarget(ped,boneId,fallback)
+            if head[cameraName] then target=target+vector3(0,0,-0.06) end
+            distance=hand[cameraName] and 1.0 or 1.2
+            fov=hand[cameraName] and 28.0 or 30.0
+            end
+            local position=PhotoFrontPosition(ped,target,distance,Customize.ReferenceFraming.angle or 25)
+            captureCamera=CreateCamWithParams('DEFAULT_SCRIPTED_CAMERA',position.x,position.y,position.z,0,0,0,fov,false,0)
+            PointCamAtCoord(captureCamera,target.x,target.y,target.z)
+            SetCamActive(captureCamera,true)
+            RenderScriptCams(true,false,0,true,true)
+            return preset,true
+        end
+    end
     local hasSaved = savedCameraAngles[cameraName] ~= nil
     DestroyCamera()
     captureCamera = CreateCaptureCamera(ped, preset, cameraName)
@@ -853,6 +1069,7 @@ local function ReapplyRotation(ped, preset, hasSaved)
 end
 
 local function CaptureComponents(ped, gender, selectedSet)
+    ped = PlayerPedId()
     local totalItems, captured = 0, 0
 
     for _, cat in ipairs(Customize.Categories) do
@@ -870,7 +1087,7 @@ local function CaptureComponents(ped, gender, selectedSet)
         if isCancelled then return end
         if selectedSet and not selectedSet[cat.componentId] then goto nextComp end
 
-        ResetPedForCategory(ped, cat.visibleComponents, cat.componentOverrides)
+        ped = ResetPedForCategory(ped, cat.visibleComponents, cat.componentOverrides)
         hideHeadActive = cat.hideHead or false
         local preset, hasSaved = SetupCategoryCamera(ped, cat.camera)
 
@@ -904,6 +1121,7 @@ local function CaptureComponents(ped, gender, selectedSet)
 end
 
 local function CaptureProps(ped, gender, selectedSet)
+    ped = PlayerPedId()
     local totalItems, captured = 0, 0
 
     for _, cat in ipairs(Customize.PropCategories) do
@@ -921,7 +1139,7 @@ local function CaptureProps(ped, gender, selectedSet)
         if isCancelled then return end
         if selectedSet and not selectedSet[cat.propId] then goto nextProp end
 
-        ResetPedForCategory(ped, cat.visibleComponents, cat.componentOverrides)
+        ped = ResetPedForCategory(ped, cat.visibleComponents, cat.componentOverrides)
         hideHeadActive = cat.hideHead or false
         local preset, hasSaved = SetupCategoryCamera(ped, cat.camera)
         PlayCategoryAnim(ped, cat.anim)
@@ -973,6 +1191,7 @@ end
 -- ════════════════════════════════════════════════════════
 
 local function CaptureOverlays(ped, gender, selectedSet)
+    ped = PlayerPedId()
     local cats = Customize.OverlayCategories or {}
     local totalItems, captured = 0, 0
 
@@ -986,7 +1205,7 @@ local function CaptureOverlays(ped, gender, selectedSet)
         if isCancelled then return end
         if selectedSet and not selectedSet[cat.overlayIndex] then goto nextOverlay end
 
-        ResetPedForCategory(ped, cat.visibleComponents, cat.componentOverrides)
+        ped = ResetPedForCategory(ped, cat.visibleComponents, cat.componentOverrides, true)
         hideHeadActive = false
 
         -- Clear all overlays first so only the target overlay is visible
@@ -1111,7 +1330,9 @@ end
 -- CLEANUP
 -- ════════════════════════════════════════════════════════
 
-local function CleanupCapture()
+CleanupCapture = function()
+    local closed, closeError = pcall(StudioFlatArt.close)
+    if not closed then print("[uz_AutoShot] Texture cleanup failed: "..tostring(closeError)) end
     SendNUIMessage({type='setOverlayVisible',visible=true})
     DestroyCamera()
     DeleteStudioEntity()
@@ -1119,9 +1340,12 @@ local function CleanupCapture()
     hideHeadActive = false
     isCapturing = false
     isPreview   = false
+    isBrowsing  = false
     isPaused    = false
     isCancelled = false
     captureMode = 'clothing'
+    automaticPhotos=false
+    TriggerServerEvent('uz_autoshot:server:releasePhotos')
     local ped = PlayerPedId()
     if not IsEntityVisible(ped) then SetEntityVisible(ped, true, false) end
     RestoreFullAppearance()
@@ -1200,7 +1424,7 @@ local function RecaptureSpecificItems(items)
         local visParts    = visibilityMap[itemKey]
         local animConfig  = animMap[itemKey]
 
-        ResetPedForCategory(ped, visParts, overridesMap[itemKey])
+        ped = ResetPedForCategory(ped, visParts, overridesMap[itemKey], item.type == 'overlay')
         hideHeadActive = hideHeadMap[itemKey] or false
 
         local cameraKey = cameraMap[itemKey] or 'torso'
@@ -1445,7 +1669,7 @@ end
 -- ════════════════════════════════════════════════════════
 
 local function DrawHeadChromaMask(ped)
-    if not hideHeadActive then return end
+    if ghostActive or not hideHeadActive then return end
     local gs = Customize.GreenScreen
     local r, g, b = gs.color.r, gs.color.g, gs.color.b
     local hm = Customize.HeadMask or {}
@@ -1767,7 +1991,7 @@ RegisterNUICallback('setCameraPreset', function(data, cb)
             end
 
             hideHeadActive = shouldHideHead
-            ResetPedForCategory(ped, visComps, compOverrides)
+            ped = ResetPedForCategory(ped, visComps, compOverrides, data.categoryType == 'overlay')
             -- Always clear overlays when switching categories
             for i = 0, 12 do SetPedHeadOverlay(ped, i, 255, 1.0) end
 
@@ -2143,32 +2367,20 @@ end)
 -- EXPORTS
 -- ════════════════════════════════════════════════════════
 
-exports('getPhotoURL', function(gender, itemType, id, drawable, texture)
-    local prefix = itemType == 'overlay' and 'overlay_' or (itemType == 'prop' and 'prop_' or '')
-    if itemType == 'overlay' then
-        return ('https://cfx-nui-uz_AutoShot/shots/%s/%s%d/%d.%s'):format(
-            gender, prefix, id, drawable, Customize.ScreenshotFormat
-        )
-    end
-    return ('https://cfx-nui-uz_AutoShot/shots/%s/%s%d/%d_%d.%s'):format(
-        gender, prefix, id, drawable, texture, Customize.ScreenshotFormat
-    )
+exports('getPhotoURL', function(gender,itemType,id,drawable,texture)
+    local index=exports.uz_AutoShot:getHostedPhotoIndex()
+    local prefix=itemType=='overlay' and 'overlay_' or (itemType=='prop' and 'prop_' or '')
+    local base=('%s/%s%d/%d'):format(gender,prefix,id,drawable)
+    local suffix=itemType~='overlay' and texture and texture>0 and ('_'..texture) or ''
+    return index[base..suffix..'.'..Customize.ScreenshotFormat] or index[base..'_0.'..Customize.ScreenshotFormat]
 end)
-
-exports('getShotsBaseURL', function()
-    return 'https://cfx-nui-uz_AutoShot/shots'
+exports('getShotsBaseURL',function() return nil end) -- CDN paths are resolved through the index.
+exports('getPhotoFormat',function() return Customize.ScreenshotFormat end)
+exports('getVehiclePhotoURL',function(modelName)
+    return exports.uz_AutoShot:getHostedPhotoIndex()['vehicles/'..modelName..'.'..Customize.ScreenshotFormat]
 end)
-
-exports('getPhotoFormat', function()
-    return Customize.ScreenshotFormat
-end)
-
-exports('getVehiclePhotoURL', function(modelName)
-    return ('https://cfx-nui-uz_AutoShot/shots/vehicles/%s.%s'):format(modelName, Customize.ScreenshotFormat)
-end)
-
-exports('getObjectPhotoURL', function(modelName)
-    return ('https://cfx-nui-uz_AutoShot/shots/objects/%s.%s'):format(modelName, Customize.ScreenshotFormat)
+exports('getObjectPhotoURL',function(modelName)
+    return exports.uz_AutoShot:getHostedPhotoIndex()['objects/'..modelName..'.'..Customize.ScreenshotFormat]
 end)
 
 -- Appearance integration: exact output paths consumed by the React catalog.
@@ -2196,8 +2408,7 @@ local function BeginAppearanceBatch(run)
     return true
 end
 
-exports('captureAppearanceLibrary', function()
-    return BeginAppearanceBatch(function()
+local function RunPhotoLibrary(group)
         for _, gender in ipairs({'male','female'}) do
             if isCancelled then return end
             local model=gender=='male' and 'mp_m_freemode_01' or 'mp_f_freemode_01'
@@ -2209,21 +2420,158 @@ exports('captureAppearanceLibrary', function()
                     savedCameraAngles[name]={zPos=preset.zPos,camZ=preset.defaultCamZ or 0,dist=preset.dist or 1.2,angleH=math.rad(preset.defaultAngleH or 180),fov=preset.fov,roll=preset.defaultRoll or 0}
                 end
             end
-            CaptureComponents(ped,gender)
-            if not isCancelled then CaptureProps(ped,gender) end
-            if not isCancelled then CaptureOverlays(ped,gender) end
+            if not group or group=='all' or group=='clothes' then CaptureComponents(ped,gender) end
+            if not isCancelled and (not group or group=='all' or group=='props') then CaptureProps(ped,gender) end
+            if not isCancelled and (not group or group=='all' or group=='overlays') then CaptureOverlays(ped,gender) end
+        end
+end
+exports('captureAppearanceLibrary',function()
+    return BeginAppearanceBatch(function() RunPhotoLibrary() end)
+end)
+
+-- Review a small real in-game sample before spending hours on the full library.
+exports('captureAppearanceSamples', function()
+    return BeginAppearanceBatch(function()
+        for _,gender in ipairs({'male','female'}) do
+            if isCancelled then return end
+            local ped=SetupCapturePed(joaat(gender=='male' and 'mp_m_freemode_01' or 'mp_f_freemode_01'),true)
+            for _,spec in ipairs({{kind='component',id=2,draw=1},{kind='component',id=1,draw=1},{kind='component',id=11,draw=0},{kind='component',id=6,draw=1},{kind='component',id=3,draw=16},{kind='prop',id=1,draw=0},{kind='overlay',id=2,draw=1}}) do
+                if isCancelled then return end
+                WaitForResume()
+                if isCancelled then return end
+                local categories=spec.kind=='prop' and Customize.PropCategories or spec.kind=='overlay' and Customize.OverlayCategories or Customize.Categories
+                for _,cat in ipairs(categories) do
+                    if (cat.componentId or cat.propId or cat.overlayIndex)==spec.id then
+                        ped=ResetPedForCategory(ped,cat.visibleComponents,cat.componentOverrides,true)
+                        for overlay=0,12 do SetPedHeadOverlay(ped,overlay,255,0.0) end
+                        hideHeadActive=cat.hideHead or false
+                        SetupCategoryCamera(ped,cat.camera)
+                        local folder
+                        if spec.kind=='prop' then
+                            WaitForPropLoaded(ped,spec.id,spec.draw,0)
+                            folder='prop_'..spec.id
+                        elseif spec.kind=='overlay' then
+                            ApplyOverlayWithColor(ped,spec.id,spec.draw)
+                            folder='overlay_'..spec.id
+                        else
+                            local count=GetNumberOfPedDrawableVariations(ped,spec.id)
+                            spec.draw=math.min(spec.draw,count-1)
+                            WaitForClothingLoaded(ped,spec.id,spec.draw,0)
+                            folder=tostring(spec.id)
+                        end
+                        Wait(Customize.WaitAfterApply)
+                        CaptureAndUpload(('%s/%s/%d'):format(gender,folder,spec.draw))
+                        SendProgress(1,1,gender..' / sample / '..cat.label)
+                        break
+                    end
+                end
+            end
         end
     end)
 end)
 
+-- Frame the face from the front so both eyes remain visible without clipping.
+local function RunPhotoEyes()
+        for _,gender in ipairs({'male','female'}) do
+            if isCancelled then return end
+            local ped=SetupCapturePed(joaat(gender=='male' and 'mp_m_freemode_01' or 'mp_f_freemode_01'),true)
+            SetPedDefaultComponentVariation(ped)
+            for id=0,12 do SetPedHeadOverlay(ped,id,255,0.0) end
+            hideHeadActive=false
+            for _,prop in ipairs({0,1,2,6,7}) do ClearPedProp(ped,prop) end
+            SetPedComponentVariation(ped,1,0,0,0)
+            SetPedComponentVariation(ped,2,0,0,0)
+            Wait(Customize.TextureLoadWait)
+            local target=PhotoBoneTarget(ped,0x796E,vector3(0,0,0.7))+vector3(0,0,-0.02)
+            local position=PhotoFrontPosition(ped,target,1.0,(Customize.ReferenceFraming and Customize.ReferenceFraming.angle) or 25)
+            DestroyCamera()
+            captureCamera=CreateCamWithParams('DEFAULT_SCRIPTED_CAMERA',position.x,position.y,position.z,0,0,0,24.0,false,0)
+            PointCamAtCoord(captureCamera,target.x,target.y,target.z)
+            SetCamActive(captureCamera,true)
+            RenderScriptCams(true,false,0,true,true)
+            for id=0,31 do
+                if isCancelled then return end
+                WaitForResume()
+                if isCancelled then return end
+                SetPedEyeColor(ped,id)
+                Wait(Customize.WaitAfterApply)
+                CaptureAndUpload(('%s/eyes/%d'):format(gender,id))
+                SendProgress(id+1,32,gender..' / eyes')
+            end
+        end
+end
+exports('captureAppearanceEyes',function()
+    return BeginAppearanceBatch(function() RunPhotoEyes() end)
+end)
+
+-- Target actual bones instead of offsets that vary with pose and model.
+local function RunPhotoTattoos(tattoos)
+        local captured,missing,unavailable=0,0,0
+        for _,gender in ipairs({'male','female'}) do
+            for zone,items in pairs(tattoos) do
+                for _,item in ipairs(items) do
+                    if isCancelled then return end
+                    WaitForResume()
+                    if isCancelled then return end
+                    local hash=gender=='male' and item.hashMale or item.hashFemale
+                    if hash and hash~='' then
+                        local texture=Customize.TattooTextures and Customize.TattooTextures[hash]
+                        if texture then
+                            local ok,reason=StudioFlatArt.open(texture.dict,texture.texture)
+                            if ok then
+                                Wait(200)
+                                CaptureAndUpload(('%s/tattoo_art_%s/%s'):format(gender,zone,item.name))
+                                StudioFlatArt.close()
+                                captured=captured+1
+                                SendProgress(captured,captured,item.label)
+                            else
+                                unavailable=unavailable+1
+                                print(('[uz_AutoShot] Tattoo texture unavailable (%s): %s'):format(hash,tostring(reason)))
+                            end
+                        else missing=missing+1 end
+                    end
+                end
+            end
+        end
+        print(('[uz_AutoShot] Original tattoo artwork: %d saved; %d unmapped; %d textures unavailable.'):format(captured,missing,unavailable))
+        if missing>0 then print('[uz_AutoShot] Base mapping gaps are listed in tattoo-textures-missing.json; add verified overrides in Customize.TattooTextures.') end
+        if captured==0 and not automaticPhotos then error('No original tattoo artwork was saved. Check the unmapped/unavailable counts above.') end
+end
+exports('captureAppearanceTattooArt',function(tattoos)
+    return BeginAppearanceBatch(function() RunPhotoTattoos(tattoos) end)
+end)
+
+-- One protected session covers every selected phase and restores on cancel/error.
+exports('captureAppearanceAutomatic',function(group,tattoos)
+    if group~='all' and group~='clothes' and group~='props' and group~='overlays' and group~='eyes' and group~='tattoos' then return false end
+    return BeginAppearanceBatch(function()
+        automaticPhotos=true
+        if group=='all' or group=='clothes' or group=='props' or group=='overlays' then RunPhotoLibrary(group) end
+        if not isCancelled and (group=='all' or group=='eyes') then RunPhotoEyes() end
+        if not isCancelled and (group=='all' or group=='tattoos') then RunPhotoTattoos(tattoos or {}) end
+    end)
+end)
+
+-- Legacy body photos remain available to external callers, but the appearance
+-- catalog reads tattoo_art_* only and never substitutes these photographs.
 local tattooCameras={
-    ZONE_HEAD={x=0.0,z=0.68,dist=1.15,fov=28},
-    ZONE_TORSO={x=0.0,z=0.23,dist=1.45,fov=42},
-    ZONE_LEFT_ARM={x=-0.28,z=0.18,dist=1.25,fov=38},
-    ZONE_RIGHT_ARM={x=0.28,z=0.18,dist=1.25,fov=38},
-    ZONE_LEFT_LEG={x=-0.14,z=-0.55,dist=1.3,fov=38},
-    ZONE_RIGHT_LEG={x=0.14,z=-0.55,dist=1.3,fov=38}
+    ZONE_HEAD={bones={'SKEL_Head'},dist=1.05,fov=30,angles={0,90,180,270}},
+    ZONE_TORSO={bones={'SKEL_Spine2'},dist=1.3,fov=44,angles={0,180,45,315}},
+    ZONE_LEFT_ARM={bones={'SKEL_L_UpperArm','SKEL_L_Hand'},dist=1.1,fov=44,angles={270,225,315,90}},
+    ZONE_RIGHT_ARM={bones={'SKEL_R_UpperArm','SKEL_R_Hand'},dist=1.1,fov=44,angles={90,45,135,270}},
+    ZONE_LEFT_LEG={bones={'SKEL_L_Thigh','SKEL_L_Foot'},dist=1.35,fov=46,angles={315,225,0,180}},
+    ZONE_RIGHT_LEG={bones={'SKEL_R_Thigh','SKEL_R_Foot'},dist=1.35,fov=46,angles={45,135,0,180}}
 }
+local function TattooTarget(ped,preset)
+    local target=vector3(0.0,0.0,0.0)
+    local ids={SKEL_Head=0x796E,SKEL_Spine2=0x60F1,SKEL_L_UpperArm=0xB1C5,SKEL_L_Hand=0x49D9,SKEL_R_UpperArm=0x9D4D,SKEL_R_Hand=0xDEAD,SKEL_L_Thigh=0xE39F,SKEL_L_Foot=0x3779,SKEL_R_Thigh=0xCA72,SKEL_R_Foot=0xCC4D}
+    for _,name in ipairs(preset.bones) do
+        local index=GetPedBoneIndex(ped,ids[name])
+        if index<0 then error('Missing tattoo body bone: '..name) end
+        target=target+GetWorldPositionOfEntityBone(ped,index)
+    end
+    return target/#preset.bones
+end
 exports('captureAppearanceTattoos',function(tattoos,requestedZone)
     return BeginAppearanceBatch(function()
         local total,done=0,0
@@ -2240,7 +2588,8 @@ exports('captureAppearanceTattoos',function(tattoos,requestedZone)
         for _,gender in ipairs({'male','female'}) do
             if isCancelled then return end
             local male=gender=='male'
-            local ped=SetupCapturePed(joaat(male and 'mp_m_freemode_01' or 'mp_f_freemode_01'))
+            ghostActive=false
+            local ped=SetupCapturePed(joaat(male and 'mp_m_freemode_01' or 'mp_f_freemode_01'),true)
             SetPedDefaultComponentVariation(ped)
             for _,prop in ipairs({0,1,2,6,7}) do ClearPedProp(ped,prop) end
             for component=0,12 do SetPedHeadOverlay(ped,component,255,0.0) end
@@ -2260,12 +2609,17 @@ exports('captureAppearanceTattoos',function(tattoos,requestedZone)
                         if isCancelled then return end
                         local hash=male and item.hashMale or item.hashFemale
                         if hash and hash~='' then
-                            for view=0,3 do
+                            for view,viewAngle in ipairs(preset.angles) do
                                 if isCancelled then return end
                                 DestroyCamera()
-                                local target=GetOffsetFromEntityInWorldCoords(ped,preset.x,0.0,preset.z)
-                                local angle=math.rad(Customize.StudioHeading+view*90)
-                                captureCamera=CreateCamWithParams('DEFAULT_SCRIPTED_CAMERA',target.x+math.sin(angle)*preset.dist,target.y+math.cos(angle)*preset.dist,target.z,0.0,0.0,0.0,preset.fov,false,0)
+                                SetEntityVisible(ped,true,false)
+                                ResetEntityAlpha(ped)
+                                local target=TattooTarget(ped,preset)
+                                local angle=math.rad(viewAngle)
+                                local origin=GetEntityCoords(ped)
+                                local offset=GetOffsetFromEntityInWorldCoords(ped,math.sin(angle)*preset.dist,math.cos(angle)*preset.dist,0.0)-origin
+                                local position=target+offset
+                                captureCamera=CreateCamWithParams('DEFAULT_SCRIPTED_CAMERA',position.x,position.y,position.z,0.0,0.0,0.0,preset.fov,false,0)
                                 PointCamAtCoord(captureCamera,target.x,target.y,target.z)
                                 SetCamActive(captureCamera,true)
                                 RenderScriptCams(true,false,0,true,true)
@@ -2277,9 +2631,9 @@ exports('captureAppearanceTattoos',function(tattoos,requestedZone)
                                 local deadline=GetGameTimer()+10000
                                 while not finished and GetGameTimer()<deadline do Wait(25) end
                                 if not baseline then error('Tattoo baseline capture timed out') end
-                                for _=1,10 do AddPedDecorationFromHashes(ped,joaat(item.collection),joaat(hash)) end
+                                AddPedDecorationFromHashes(ped,joaat(item.collection),joaat(hash))
                                 Wait(Customize.WaitAfterApply)
-                                CaptureAndUpload(('%s/tattoo_%s/%s'):format(gender,zone,item.name),baseline,view==0)
+                                CaptureAndUpload(('%s/tattoo_%s/%s'):format(gender,zone,item.name),baseline,view==1,view==#preset.angles)
                             end
                             done=done+1
                             SendProgress(done,total,gender .. ' / ' .. zone .. ' / ' .. item.label)
@@ -2299,7 +2653,7 @@ RegisterCommand('appearancephotospause',function()
 end,false)
 
 AddEventHandler('onResourceStop',function(resource)
-    if resource~=GetCurrentResourceName() or not (isCapturing or isPreview or isBrowsing) then return end
+    if resource~=GetCurrentResourceName() or not (isCapturing or isPreview or isBrowsing or StudioProtection.active()) then return end
     local ped=PlayerPedId()
     RenderScriptCams(false,false,0,true,true)
     if captureCamera then DestroyCam(captureCamera,false) end
@@ -2312,6 +2666,7 @@ AddEventHandler('onResourceStop',function(resource)
     if pedAppearance.coords then SetEntityCoordsNoOffset(ped,pedAppearance.coords.x,pedAppearance.coords.y,pedAppearance.coords.z,false,false,false) end
     if appearanceBackup and GetResourceState('illenium-appearance')=='started' then exports['illenium-appearance']:setPlayerAppearance(appearanceBackup) end
     TriggerServerEvent('uz_autoshot:server:resetBucket')
+    StudioProtection.finish()
 end)
 
 -- ════════════════════════════════════════════════════════

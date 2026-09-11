@@ -2,9 +2,9 @@ local Blips = {}
 local client = client
 
 local function ShowBlip(blipConfig, blip)
-    if blip.job and blip.job ~= client.job.name then
+    if blip.job and blip.job ~= (client.job or {}).name then
         return false
-    elseif blip.gang and blip.gang ~= client.gang.name then
+    elseif blip.gang and blip.gang ~= (client.gang or {}).name then
         return false
     end
 
@@ -83,3 +83,6 @@ end
 if Config.ShowNearestShopOnly then
     CreateThread(ShowNearestShopBlip)
 end
+
+-- Blips must also exist after a resource restart before the player-load event.
+CreateThread(function() Wait(1500) ResetBlips() end)

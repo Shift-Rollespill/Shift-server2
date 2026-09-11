@@ -1,10 +1,15 @@
 Customize = {}
 
+-- Supporting heads stay intact and become neutral gray in the image processor.
+Customize.GhostCapture = false
+Customize.ReferenceFraming = { angle = 25 }
+
 -- General
 Customize.Command           = 'shotmaker'
 Customize.MenuCommand       = 'wardrobe'
-Customize.AceRestricted     = true           -- Developer-only capture and image writes.
-Customize.RoutingBucket     = 999
+Customize.AceRestricted     = false          -- Public wardrobe, studio and photo uploads.
+Customize.RoutingBucket     = 700000         -- Reserved base; each player uses base + server ID.
+Customize.UploadBytesPerSecond = 512000      -- Latent transfer per photographer; lower on slow connections.
 
 Customize.ScreenshotQuality = 0.92          -- 0.0–1.0 (webp/jpg only)
 Customize.ScreenshotFormat  = 'png'         -- 'png' | 'webp' | 'jpg'
@@ -21,7 +26,7 @@ Customize.TextureLoadWait   = 600           -- ms
 Customize.CaptureAllTextures = true         -- Required for the appearance texture grid.
 -- Compare two skin tones with the same garment/camera to remove exposed skin.
 -- Custom meshes with painted-in skin require a reviewed image override.
-Customize.SkinMatte = { enabled = true, firstTone = 0, secondTone = 21, threshold = 30 }
+Customize.SkinMatte = { enabled = true, firstTone = 0, secondTone = 12, threshold = 30 }
 
 -- Batch / Performance
 Customize.BatchSize         = 10
@@ -78,7 +83,7 @@ Customize.CameraPresets = {
     hair            = { fov = 25.0, zPos = 0.72,  rotation = vector3(0.0, 0.0, 0.0),   dist = 1.2, defaultAngleH = 180.0,  defaultCamZ = 0.0,  defaultRoll = 0.0 },
     face_overlay    = { fov = 18.0, zPos = 0.68,  rotation = vector3(0.0, 0.0, 0.0),   dist = 1.2, defaultAngleH = 180.0,  defaultCamZ = 0.0,  defaultRoll = 0.0 },
     chest_overlay   = { fov = 28.1, zPos = 0.28,  rotation = vector3(0.0, 0.0, 0.0),   dist = 1.2, defaultAngleH = 178.9,  defaultCamZ = 0.06, defaultRoll = 0.0 },
-    mask            = { fov = 25.1, zPos = 0.66,  rotation = vector3(0.0, 0.0, 0.0),   dist = 1.2, defaultAngleH = 180.6,  defaultCamZ = 0.0,  defaultRoll = 0.0 },
+    mask            = { fov = 25.1, zPos = 0.66,  rotation = vector3(0.0, 0.0, 0.0),   dist = 1.2, defaultAngleH = 25.0,  defaultCamZ = 0.0,  defaultRoll = 0.0 },
     arms_gloves     = { fov = 89.4, zPos = 0.07,  rotation = vector3(0.0, 0.0, 0.0),   dist = 0.6, defaultAngleH = 180.6,  defaultCamZ = 0.09, defaultRoll = 0.0 },
     legs            = { fov = 60.0, zPos = -0.46, rotation = vector3(0.0, 0.0, 0.0),   dist = 1.2, defaultAngleH = 179.9,  defaultCamZ = 0.1,  defaultRoll = 0.0 },
     shoes           = { fov = 19.0, zPos = -0.96, rotation = vector3(0.0, 0.0, 0.0),   dist = 1.3, defaultAngleH = 180.3,  defaultCamZ = 0.77, defaultRoll = 0.0 },
@@ -225,4 +230,9 @@ Customize.VehicleStudioLights = {
     { offset = vector3(8.0, 0.0, 3.0),   range = 15.0, intensity = 3.0 },
     { offset = vector3(0.0, -5.0, 3.0),  range = 12.0, intensity = 2.5 },
     { offset = vector3(0.0, 0.0, 8.0),   range = 18.0, intensity = 3.5 },
+}
+
+-- Verified YTD path from the public Forge entry for Makin' Paper. The client validates texture loading.
+Customize.TattooTextures = {
+    MP_Buis_M_Back_000 = {dict="mp_bus_tat_m_003",texture="mp_bus_tat_m_003"},
 }

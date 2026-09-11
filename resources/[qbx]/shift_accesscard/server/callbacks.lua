@@ -47,7 +47,7 @@ lib.callback.register('shift_accesscard:getMenuContext', function(source)
         department = job and Config.Departments[job.name] and job.name or nil,
         canIssue = CanIssueCards(player),
         canManage = CanManageCards(player),
-        accessLevels = Config.AccessLevels,
+        canAdminDoors = CanAdminDoors(source),
         knownPermissions = Config.KnownPermissions,
         departments = departments,
     }
@@ -96,6 +96,8 @@ lib.callback.register('shift_accesscard:getCardHistory', function(source, serial
     local player = exports.qbx_core:GetPlayer(source)
     if not player or not CanManageCards(player) then return {} end
 
+    local card = GetCardBySerial(serial)
+    if not card or (not CanAdminDoors(source) and card.department ~= player.PlayerData.job.name) then return {} end
     local rows = GetCardHistory(serial)
     local history = {}
 
@@ -132,7 +134,8 @@ lib.callback.register('shift_accesscard:getServiceCertificate', function(source)
 
     local activeRow
     for _, row in ipairs(GetPlayerCards(player.PlayerData.citizenid)) do
-        if row.status == 'active' then
+        row = GetCardBySerial(row.serial_number)
+        if row and row.status == 'active' then
             activeRow = row
             break
         end
@@ -170,11 +173,12 @@ lib.callback.register('shift_accesscard:getOnlineDepartmentEmployees', function(
     local actor = exports.qbx_core:GetPlayer(source)
     if not actor or not CanManageCards(actor) or not Config.Departments[department] then return {} end
 
+    if not CanAdminDoors(source) and department ~= actor.PlayerData.job.name then return {} end
     local employees = {}
 
     for _, player in pairs(exports.qbx_core:GetQBPlayers()) do
         local job = player.PlayerData.job
-        if job and job.name == department then
+        if job and job.name == department and CanManageCardOwner(actor, {department=job.name, owner_citizenid=player.PlayerData.citizenid}) then
             local charinfo = player.PlayerData.charinfo or {}
             employees[#employees + 1] = {
                 citizenid = player.PlayerData.citizenid,
@@ -197,11 +201,14 @@ lib.callback.register('shift_accesscard:resolveNearbyEmployees', function(source
 
     local employees = {}
 
+    if #serverIds > 128 then return {} end
     for _, serverId in ipairs(serverIds) do
         local player = exports.qbx_core:GetPlayer(tonumber(serverId))
         local job = player and player.PlayerData.job
 
-        if job and Config.Departments[job.name] then
+        local a, b = GetPlayerPed(source), player and GetPlayerPed(player.PlayerData.source) or 0
+        local near = a ~= 0 and b ~= 0 and GetPlayerRoutingBucket(source) == GetPlayerRoutingBucket(player.PlayerData.source) and #(GetEntityCoords(a)-GetEntityCoords(b)) <= Config.NearbyPhotoRange
+        if job and Config.Departments[job.name] and near and CanManageCardOwner(actor, {department=job.name, owner_citizenid=player.PlayerData.citizenid}) then
             local charinfo = player.PlayerData.charinfo or {}
             employees[#employees + 1] = {
                 serverId = player.PlayerData.source,

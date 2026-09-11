@@ -171,6 +171,29 @@ local function toggleSettings(show)
     hudState.settingsOpen = show
 end
 
+local function toggleControlHints(show, segments)
+    if hudState.hudDisabled then show = false end
+    if show then
+        sendNUIMessage('UPDATE_CONTROL_HINTS', { open = true, segments = segments })
+    else
+        sendNUIMessage('UPDATE_CONTROL_HINTS', { open = false })
+    end
+end
+
+-- Resolves a segment's key label from either a hardcoded string or a live
+-- control hash, using the same native+trim idiom ox_lib's own addKeybind
+-- (resources/[ox]/ox_lib/imports/addKeybind/client.lua) and
+-- illenium-appearance's game/instructional.lua already use, so a rebound
+-- key still shows correctly instead of a stale hardcoded letter.
+local function resolveHintKey(segment)
+    if segment.key then return segment.key end
+    if segment.control then
+        local hash = type(segment.control) == 'string' and joaat(segment.control) or segment.control
+        return GetControlInstructionalButton(0, hash, true):sub(3)
+    end
+    return '?'
+end
+
 local function toggleHud(show)
     hudState.isOpen = show and not hudState.hudDisabled
     updatePlayerHud({ open = hudState.isOpen })
@@ -565,6 +588,7 @@ local function disableHud(data)
         updateVehicleHud({ open = false })
         updateCompass({ open = false })
         toggleMinimap(false)
+        toggleControlHints(false)
     else
         updatePlayerStats()
 
@@ -714,7 +738,7 @@ lib.addKeybind({
     name = 'settings',
     description = 'Open Settings',
     defaultMapper = 'keyboard',
-    default = 'I',
+    defaultKey = 'I',
     onPressed = function()
         toggleSettings(true)
     end
@@ -741,3 +765,18 @@ exports('getHudState', function()
 end)
 exports('hudOn', hudOn)
 exports('hudOff', hudOff)
+
+exports('ShowControlHints', function(segments)
+    if type(segments) ~= 'table' then return end
+
+    local resolved = {}
+    for i = 1, #segments do
+        resolved[i] = { key = resolveHintKey(segments[i]), label = segments[i].label }
+    end
+
+    toggleControlHints(true, resolved)
+end)
+
+exports('HideControlHints', function()
+    toggleControlHints(false)
+end)

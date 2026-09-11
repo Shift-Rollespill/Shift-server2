@@ -29,8 +29,7 @@ ALTER TABLE `shift_accesscard_profiles`
 -- konfigurerbar under-avdeling pa samme niva som Config.AccessLevels - se Config.Departments i
 -- config/shared.lua. Kolonnen finnes allerede i CREATE TABLE-en over for nye installasjoner -
 -- ALTER under er kun for eksisterende servere.
-ALTER TABLE `shift_accesscard_cards`
-    ADD COLUMN IF NOT EXISTS `unit` VARCHAR(50) NULL;
+
 
 -- Kortene. Databasen er alltid fasit - item-metadata er kun kosmetisk visning.
 CREATE TABLE IF NOT EXISTS `shift_accesscard_cards` (
@@ -66,17 +65,30 @@ CREATE TABLE IF NOT EXISTS `shift_accesscard_cards` (
     KEY `idx_accesscard_department` (`department`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- Dor-krav: kobler en ox_doorlock-dor (id) til hvilken avdeling/niva/permission som kreves.
+ALTER TABLE `shift_accesscard_cards`
+    ADD COLUMN IF NOT EXISTS `unit` VARCHAR(50) NULL;
+
+-- Dor-krav: kobler en ox_doorlock-dor (id) til hvilken avdeling/enhet/permission som kreves.
 -- Holdes bevisst UTENFOR ox_doorlock sin egen JSON-blob (den strippes ved neste dor-redigering).
 -- En dor kan ha flere rader (f.eks. bade politi OG ambulanse har tilgang til samme dor).
+-- `min_unit` (nullable) er en valgfri MINSTE enhet ("avdeling" i UI-en, f.eks. "patrulje") -
+-- REKKEFOLGEN pa Config.Departments[dept].units ER hierarkiet (forste = lavest), sa en dor krevd
+-- til laveste enhet er i praksis apen for ALLE enheter i etaten. Se server/doorhook.lua sin
+-- unitRank(). NULL = ingen enhets-krav (kun etat + evt. permission avgjor, som for).
 CREATE TABLE IF NOT EXISTS `shift_accesscard_doors` (
     `doorlock_id` INT UNSIGNED NOT NULL,
     `department` VARCHAR(50) NOT NULL,
     `min_access_level` TINYINT UNSIGNED NOT NULL DEFAULT 1,
+    `min_unit` VARCHAR(50) NULL,
     `required_permission` VARCHAR(50) NULL,
     `label` VARCHAR(100) NULL,
     PRIMARY KEY (`doorlock_id`, `department`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Kolonnen finnes allerede i CREATE TABLE-en over for nye installasjoner - ALTER under er kun
+-- for eksisterende servere som satte opp shift_accesscard for dette feltet fantes.
+ALTER TABLE `shift_accesscard_doors`
+    ADD COLUMN IF NOT EXISTS `min_unit` VARCHAR(50) NULL;
 
 -- Handlingslogg: bilde tatt, kort utstedt/deaktivert/reaktivert/utlopt, tilgang godkjent/avslatt.
 CREATE TABLE IF NOT EXISTS `shift_accesscard_log` (

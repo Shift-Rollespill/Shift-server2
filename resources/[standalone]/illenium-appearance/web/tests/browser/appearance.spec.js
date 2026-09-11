@@ -33,14 +33,14 @@ test("all apparel submenus open, item/texture callbacks preserve selected state"
   await expect(page.locator(".left-panel [data-tile]")).toHaveCount(45);
   await page
     .locator(".left-panel [data-tile]")
-    .filter({ hasText: "ITEM 5" })
+    .filter({ hasText: "Top #5" })
     .click();
   await expect(page.locator(".left-panel [data-tile].selected")).toContainText(
-    "ITEM 5",
+    "Top #5",
   );
   await page
     .locator(".right-panel [data-tile]")
-    .filter({ hasText: /TEXTURE 3$/ })
+    .filter({ hasText: /TEXTURE #3$/ })
     .click();
   await expect
     .poll(() =>
@@ -269,4 +269,162 @@ test("changing a component does not fade the controls or hide items without phot
   await expect(page.locator(".left-panel [data-tile]")).toHaveCount(45);
   await page.evaluate(() => window.finishComponent());
   await expect(tile).toBeEnabled();
+});
+
+test("heritage uses native portraits and eye cards select the actual eye color", async ({
+  page,
+}) => {
+  await page.getByRole("button", { name: "FACE & BODY", exact: true }).click();
+  await page.getByRole("button", { name: "FACE", exact: true }).click();
+  await expect(
+    page.getByRole("button", { name: "PARENT A", exact: true }).locator("img"),
+  ).toHaveAttribute("src", /nui-img\/char_creator_portraits\//);
+  await page.getByRole("button", { name: "PARENT A", exact: true }).click();
+  await expect(page.locator(".parent-grid button")).toHaveCount(46);
+  await page.getByRole("button", { name: "PARENT 3", exact: true }).click();
+  await expect
+    .poll(() =>
+      page.evaluate(
+        () =>
+          window.appearanceCalls.find(
+            (c) => c.event === "appearance_change_head_blend",
+          )?.data.shapeFirst,
+      ),
+    )
+    .toBe(3);
+  await page.getByRole("button", { name: "PARENT B", exact: true }).click();
+  await expect(page.locator(".parent-grid button")).toHaveCount(46);
+  await page.getByRole("button", { name: "PARENT 22", exact: true }).click();
+  await page.locator(".icon-rail").getByRole("button",{name:"EYE COLOR",exact:true}).click();
+  await page.locator(".left-panel [data-tile]").nth(4).click();
+  await expect
+    .poll(() =>
+      page.evaluate(
+        () =>
+          window.appearanceCalls.find(
+            (c) => c.event === "appearance_change_eye_color",
+          )?.data,
+      ),
+    )
+    .toBe(4);
+});
+test("camera uses middle pan, right orbit, wheel zoom, left focus and feet preset", async ({
+  page,
+}) => {
+  await page.mouse.move(1000, 500);
+  await page.mouse.down({ button: "middle" });
+  await page.mouse.move(1030, 520, { steps: 3 });
+  await page.mouse.up({ button: "middle" });
+  await page.mouse.down({ button: "right" });
+  await page.mouse.move(1090, 540, { steps: 3 });
+  await page.mouse.up({ button: "right" });
+  await page.mouse.wheel(0, 100);
+  await page.mouse.click(1050, 500);
+  await expect
+    .poll(() =>
+      page.evaluate(() => [
+        ...new Set(
+          window.appearanceCalls
+            .filter((c) => c.event === "appearance_camera_input")
+            .map((c) => c.data.mode),
+        ),
+      ]),
+    )
+    .toEqual(expect.arrayContaining(["pan", "rotate", "zoom", "focus"]));
+  await page.getByRole("button", { name: "CLOTHING", exact: true }).click();
+  await page.getByRole("button", { name: "SHOES", exact: true }).click();
+  await expect
+    .poll(() =>
+      page.evaluate(
+        () =>
+          window.appearanceCalls
+            .filter((c) => c.event === "appearance_set_camera")
+            .at(-1)?.data,
+      ),
+    )
+    .toBe("feet");
+});
+
+test("entrance slides run on opening only and camera hints identify native mouse controls", async ({
+  page,
+}) => {
+  await expect(page.locator(".appearance")).not.toHaveClass(/opening/, {
+    timeout: 3000,
+  });
+  await page.getByRole("button", { name: "FACE & BODY", exact: true }).click();
+  await page.getByRole("button", { name: "FACE", exact: true }).click();
+  await expect(page.locator(".top-nav")).toHaveCSS("animation-name", "none");
+  expect(
+    await page
+      .locator("[data-native-control]")
+      .evaluateAll((els) => els.map((el) => Number(el.dataset.nativeControl))),
+  ).toEqual([348, 238, 241, 237]);
+  await page.evaluate(() =>
+    window.postMessage({ type: "appearance_hide" }, "*"),
+  );
+  await expect(page.locator(".appearance")).toHaveCount(0);
+  await page.evaluate(() =>
+    window.postMessage({ type: "appearance_display" }, "*"),
+  );
+  await expect(page.locator(".top-nav")).toHaveCSS(
+    "animation-name",
+    "appearance-enter-left",
+  );
+  await expect(page.locator(".checkout")).toHaveCSS(
+    "animation-name",
+    "appearance-enter-right",
+  );
+  await expect(page.locator(".appearance")).not.toHaveClass(/opening/, {
+    timeout: 3000,
+  });
+});
+
+test('reference menus use cards, omit balances and animate on close', async ({page})=>{
+ await expect(page.locator('.balances')).toHaveCount(0);
+ await page.getByRole('button',{name:'FACE & BODY',exact:true}).click();
+ await expect(page.getByRole('button',{name:'SKIN',exact:true})).toHaveCount(1);
+ await page.getByRole('button',{name:'HAIR',exact:true}).click();
+ await expect(page.getByRole('button',{name:'HAIR COLOR',exact:true})).toHaveCount(0);
+ await expect(page.getByRole('button',{name:'HIGHLIGHTS',exact:true})).toHaveCount(0);
+ await page.getByRole('button',{name:'OVERLAYS',exact:true}).click();
+ await page.getByRole('button',{name:'BLEMISHES',exact:true}).click();
+ await expect(page.locator('.left-panel [data-tile]')).toHaveCount(12);
+ await page.locator('.left-panel [data-tile]').filter({hasText:'BLEMISHES #3'}).click();
+ await expect.poll(()=>page.evaluate(()=>window.appearanceCalls.filter(c=>c.event==='appearance_change_head_overlay').at(-1)?.data.blemishes.style)).toBe(3);
+ await page.evaluate(()=>window.postMessage({type:'appearance_closing'},'*'));
+ await expect(page.locator('.appearance')).toHaveClass(/closing/);
+ await expect(page.locator('.left-panel')).toHaveCSS('animation-direction','reverse');
+ await expect(page.locator('.checkout')).toHaveCSS('animation-direction','reverse');
+});
+
+test('shop prices vary by drawable and changing only texture is free',async({page})=>{
+ await page.evaluate(()=>{
+  const old=window.appearanceMock;
+  window.appearanceMock=(event,data)=>{
+   if(event==='appearance_get_context')return {...old(event,data),shopCost:0,pricing:{components:{11:85},props:{},variationStep:5,items:{}},baseline:old('appearance_get_data').appearanceData,rules:{allowed:{components:{11:[1,2]}},items:{components:{11:{2:40}}}}};
+   return old(event,data);
+  };
+  window.postMessage({type:'appearance_display'},'*');
+ });
+ await page.getByRole('button',{name:'CLOTHING',exact:true}).click();
+ await page.getByRole('button',{name:'TOPS',exact:true}).click();
+ await expect(page.locator('.left-panel [data-tile]')).toHaveCount(3);
+ await page.locator('.left-panel [data-tile]').filter({hasText:'Top #2'}).click();
+ await expect(page.locator('.checkout .cost strong')).toHaveText('$40');
+ await page.locator('.right-panel [data-tile]').nth(1).click();
+ await expect(page.locator('.checkout .cost strong')).toHaveText('$40');
+});
+
+test('tattoo payment rejection shows a clear message and permits retry',async({page})=>{
+ await page.evaluate(()=>{const old=window.appearanceMock;window.rejectTattoo=true;window.appearanceMock=(event,data)=>event==='appearance_apply_tattoo'?{ok:!window.rejectTattoo,error:'funds'}:old(event,data);});
+ await page.getByRole('button',{name:'TATTOOS',exact:true}).click();
+ await page.getByRole('button',{name:'TORSO',exact:true}).click();
+ await page.locator('.left-panel [data-tile]').first().click();
+ await page.getByRole('button',{name:'APPLY · $100'}).click();
+ await page.locator('[data-modal-confirm]').click();
+ await expect(page.getByRole('alert')).toContainText('Not enough money for this tattoo');
+ await expect(page.getByRole('dialog')).toBeVisible();
+ await page.evaluate(()=>window.rejectTattoo=false);
+ await page.locator('[data-modal-confirm]').click();
+ await expect(page.getByRole('dialog')).toHaveCount(0);
 });

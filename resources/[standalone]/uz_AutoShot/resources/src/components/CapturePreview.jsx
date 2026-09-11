@@ -1,3 +1,4 @@
+import { hostedPhoto } from '../hostedPhotos'
 /**
  * CapturePreview — Tabbed capture panel
  *   Ped tab: clothing/prop category toggles (original behavior)
@@ -102,8 +103,7 @@ const BrowseThumb = React.memo(({ item, isSelected, onClick, ext, recaptureMode,
 
   useEffect(() => {
     let c = false; setSrc(null); setError(false)
-    fetch(THUMB_BASE + thumbName).then(r => { if (!r.ok) throw 0; return r.blob() })
-      .then(b => { if (!c) setSrc(URL.createObjectURL(b)) }).catch(() => { if (!c) setError(true) })
+    hostedPhoto(thumbName).then(url => { if (!c) setSrc(url) }).catch(() => { if (!c) setError(true) })
     return () => { c = true }
   }, [thumbName])
 

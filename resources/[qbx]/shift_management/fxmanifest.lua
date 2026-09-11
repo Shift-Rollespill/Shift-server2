@@ -20,7 +20,10 @@ client_scripts {
 
 server_scripts {
     '@oxmysql/lib/MySQL.lua',
-    'server/*.lua'
+    'server/sv_permissions.lua',
+    'server/sv_boss.lua',
+    'server/sv_duty.lua',
+    'server/sv_gang.lua'
 }
 
 ui_page 'ui/index.html'

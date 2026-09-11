@@ -181,14 +181,22 @@ local function getPlayerRank(playerData, groupType)
 end
 
 local function isAccessAdmin(playerData)
-    return playerData
-        and playerData.job
-        and playerData.job.name == "police"
-        and getGradeLevel(playerData.job) >= (Config.AdminMinGrade or 4)
+    if not playerData or not playerData.job or playerData.job.name ~= 'police' then return false end
+    if GetResourceState('shift_management') == 'started' then
+        return exports.shift_management:HasBossPermission(playerData.source, 'vehicles')
+    end
+    return getGradeLevel(playerData.job) >= (Config.AdminMinGrade or 4)
+end
+
+local function canEditAccessTarget(actor, cid)
+    local target = exports.qbx_core:GetPlayerByCitizenId(cid) or exports.qbx_core:GetOfflinePlayer(cid)
+    return target and cid ~= actor.citizenid and target.PlayerData.job.name == actor.job.name
+        and getGradeLevel(target.PlayerData.job) < getGradeLevel(actor.job)
 end
 
 local function isDepartmentAdmin(playerData)
     if not playerData or not playerData.citizenid then return false end
+    if GetResourceState('shift_management') == 'started' and not exports.shift_management:HasBossPermission(playerData.source, 'vehicles') then return false end
     local stored = accessStore[playerData.citizenid]
     return stored and stored.departmentAdmins and next(stored.departmentAdmins) ~= nil
 end
@@ -605,11 +613,37 @@ QBCore.Functions.CreateCallback("shift_bilkjop:searchPlayers", function(source, 
         return
     end
 
+    -- Bare ansatte i etaten(e) admin faktisk administrerer skal kunne velges her - IKKE hvilken
+    -- som helst sivil borger. qbx_core lagrer job som en JSON-blob i players.job (bekreftet mot
+    -- faktisk data: {"name":"police",...}), så vi matcher på den eksakte JSON-frasen
+    -- "name":"<etat>" istedenfor en enkel kolonneverdi.
+    local allowedDepartments = getAdminDepartments(Player.PlayerData)
+    local jobFilters = {}
+    for key in pairs(allowedDepartments) do
+        jobFilters[#jobFilters + 1] = key
+    end
+
+    if #jobFilters == 0 then
+        cb({})
+        return
+    end
+
+    local jobConditions = {}
+    local params = {}
+
+    for _, jobKey in ipairs(jobFilters) do
+        jobConditions[#jobConditions + 1] = "job LIKE ?"
+        params[#params + 1] = '%"name":"' .. jobKey .. '"%'
+    end
+
     local search = "%" .. query .. "%"
-    exports.oxmysql:query("SELECT citizenid, charinfo FROM players WHERE citizenid LIKE ? OR charinfo LIKE ? LIMIT 8", {
-        search,
-        search
-    }, function(rows)
+    params[#params + 1] = search
+    params[#params + 1] = search
+
+    local sql = ("SELECT citizenid, charinfo FROM players WHERE (%s) AND (citizenid LIKE ? OR charinfo LIKE ?) LIMIT 8")
+        :format(table.concat(jobConditions, " OR "))
+
+    exports.oxmysql:query(sql, params, function(rows)
         local results = {}
 
         for _, row in ipairs(rows or {}) do
@@ -681,6 +715,7 @@ RegisterNetEvent("shift_bilkjop:savePlayerAccess", function(target, categories)
         return
     end
 
+    if type(categories) ~= "table" then return end
     local citizenid = tostring(target or ""):match("%(([^%)]+)%)") or tostring(target or "")
     citizenid = citizenid:gsub("%s+", "")
     local targetSource = tonumber(citizenid)
@@ -704,6 +739,11 @@ RegisterNetEvent("shift_bilkjop:savePlayerAccess", function(target, categories)
         end
     end
 
+    if not canEditAccessTarget(Player.PlayerData, citizenid) then
+        notify(src, 'Du kan bare endre lavere rangerte ansatte i egen jobb.', 'error')
+        return
+    end
+
     accessStore[citizenid] = accessStore[citizenid] or {}
     accessStore[citizenid].categories = categories
     accessStore[citizenid].updatedBy = Player.PlayerData.citizenid
@@ -720,6 +760,7 @@ RegisterNetEvent("shift_bilkjop:saveVehicleAccess", function(target, vehicles)
         return
     end
 
+    if type(vehicles) ~= "table" then return end
     local citizenid = tostring(target or ""):match("%(([^%)]+)%)") or tostring(target or "")
     citizenid = citizenid:gsub("%s+", "")
 
@@ -731,6 +772,11 @@ RegisterNetEvent("shift_bilkjop:saveVehicleAccess", function(target, vehicles)
     local allowed = {}
     for _, vehicle in ipairs(getAdminVehicles()) do
         allowed[vehicle.vehicle] = true
+    end
+
+    if not canEditAccessTarget(Player.PlayerData, citizenid) then
+        notify(src, 'Du kan bare endre lavere rangerte ansatte i egen jobb.', 'error')
+        return
     end
 
     accessStore[citizenid] = accessStore[citizenid] or {}
@@ -756,11 +802,17 @@ RegisterNetEvent("shift_bilkjop:saveDepartmentAdmins", function(target, departme
         return
     end
 
+    if type(departments) ~= "table" then return end
     local citizenid = tostring(target or ""):match("%(([^%)]+)%)") or tostring(target or "")
     citizenid = citizenid:gsub("%s+", "")
 
     if citizenid == "" then
         notify(src, "Ugyldig spiller.", "error")
+        return
+    end
+
+    if not canEditAccessTarget(Player.PlayerData, citizenid) then
+        notify(src, 'Du kan bare endre lavere rangerte ansatte i egen jobb.', 'error')
         return
     end
 
@@ -788,11 +840,17 @@ RegisterNetEvent("shift_bilkjop:saveDepartmentAccess", function(target, departme
     end
 
     local allowed = getAdminDepartments(Player.PlayerData)
+    if type(departments) ~= "table" then return end
     local citizenid = tostring(target or ""):match("%(([^%)]+)%)") or tostring(target or "")
     citizenid = citizenid:gsub("%s+", "")
 
     if citizenid == "" then
         notify(src, "Ugyldig spiller.", "error")
+        return
+    end
+
+    if not canEditAccessTarget(Player.PlayerData, citizenid) then
+        notify(src, 'Du kan bare endre lavere rangerte ansatte i egen jobb.', 'error')
         return
     end
 

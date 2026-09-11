@@ -1,3 +1,4 @@
+import { hostedPhoto } from '../hostedPhotos'
 /**
  * ClothingMenu — Two-panel wardrobe layout
  *   Left:  CapturePreview in browse mode (categories + tabs)
@@ -34,8 +35,7 @@ const Thumbnail = React.memo(({ item, isSelected, onClick, ext, recaptureMode, r
 
   useEffect(() => {
     let c = false; setSrc(null); setError(false)
-    fetch(THUMB_BASE + thumbName).then(r => { if (!r.ok) throw 0; return r.blob() })
-      .then(b => { if (!c) setSrc(URL.createObjectURL(b)) }).catch(() => { if (!c) setError(true) })
+    hostedPhoto(thumbName).then(url => { if (!c) setSrc(url) }).catch(() => { if (!c) setError(true) })
     return () => { c = true }
   }, [thumbName])
 

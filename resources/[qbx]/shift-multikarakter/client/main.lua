@@ -13,6 +13,8 @@ local previewDataCache = {}
 local previewSwitchToken = 0
 local appearanceStreamWarmed = false
 local characterSelectOpen = false
+local characterSelectFocusGeneration = 0
+local loadingScreenDismissed = false
 
 -- Closing a loadscreen NUI can clear the focus granted to the next NUI a few
 -- frames later. Reclaim it while the character selector is still active.
@@ -613,6 +615,8 @@ local function openCharacterSelect()
 
     setPreviewBucket()
     characterSelectOpen = true
+    characterSelectFocusGeneration = characterSelectFocusGeneration + 1
+    local focusGeneration = characterSelectFocusGeneration
     TriggerEvent('shift_loading:charSelectProgress', 0.93)
     DisplayRadar(false)
     SetPlayerControl(cache.playerId, false, 0)
@@ -650,57 +654,31 @@ local function openCharacterSelect()
     setupPreviewCam()
     refreshPreview()
 
-    -- Populate and reveal the character-select UI (#app in html/index.html
-    -- is display:none until the 'setCharacters' NUI message arrives) BEFORE
-    -- tearing down the loading screen or fading the world back in. Doing
-    -- this after the fade-in (the old order) left a real gap: loading
-    -- screen gone, world visible, but no UI yet -- the player briefly saw
-    -- their bare preview ped standing there with nothing to click. Sending
-    -- it now means the panels are already rendered (over the still
-    -- black-faded-out screen) by the time anything becomes visible, so
-    -- there's no frame where the player is off the loading screen without
-    -- also already being on the character-select screen.
-    -- SetNuiFocusKeepInput is a game-engine flag, not Lua state -- it
-    -- survives a resource restart. If ox_target's radial menu (or any other
-    -- SetNuiFocusKeepInput(true) user, e.g. mm_radio) was left mid-interaction
-    -- when this resource restarted, that flag can stay stuck true and the
-    -- cursor stops rendering even though SetNuiFocus(true, true) looks
-    -- correct. Force it back to false explicitly instead of assuming nobody
-    -- left it dirty.
-    claimCharacterSelectFocus()
+    -- Render underneath the loading screen without stealing its mouse input.
     sendCharacters(characters, allowed)
 
-    -- Everything above (character fetch, model/appearance streaming,
-    -- teleport, camera setup, character-select UI) happens BEFORE the
-    -- loading screen is dismissed, not after -- previously the loading
-    -- screen was torn down first and all of this ran live in front of the
-    -- player, which is what made it look slow. Retried a few times --
-    -- cheap, safe, no-op once already dismissed. A single unretried call
-    -- can silently race shift_loading's own NUI frame init. Interval
-    -- trimmed from 250ms to 100ms (600ms total instead of 1500ms) -- the
-    -- race window this guards against is a couple of frames, not hundreds
-    -- of ms, and a wasted second here was a real chunk of why the whole
-    -- loading screen felt slow.
-    for _ = 1, 6 do
+    if not loadingScreenDismissed then
+        -- Mark shift_loading finished BEFORE shutdown so playerSpawned cannot
+        -- trigger a second teardown after the selector has acquired focus.
+        TriggerEvent('shift_loading:charSelectReady')
         ShutdownLoadingScreen()
         ShutdownLoadingScreenNui()
+        loadingScreenDismissed = true
         Wait(100)
     end
-    TriggerEvent('shift_loading:charSelectReady')
 
-    -- Re-assert NUI focus AFTER the loading screen is actually gone --
-    -- defensive re-sync in case ShutdownLoadingScreenNui() disturbs focus.
-    -- Just the plain NUI/CEF cursor -- no native SetMouseCursor* calls
-    -- needed (that was tried and only produced a second, redundant
-    -- game-native cursor on top of this one, not a fix for anything).
+    -- Release any stale focus entry before giving this UI keyboard and mouse.
+    SetNuiFocus(false, false)
     claimCharacterSelectFocus()
     SetCursorLocation(0.5, 0.5)
 
-    -- ShutdownLoadingScreenNui() completes asynchronously. Reclaim focus over
-    -- its short teardown window so the CEF mouse cursor remains visible after
-    -- a full server/client restart as well as after character switching.
-    for _, delay in ipairs({ 0, 100, 250, 500, 1000 }) do
-        SetTimeout(delay, claimCharacterSelectFocus)
+    -- Allow for asynchronous CEF teardown, but never reclaim focus for a
+    -- closed selector or an earlier opening of the menu.
+    for _, delay in ipairs({ 100, 250, 500, 1000 }) do
+        SetTimeout(delay, function()
+            if focusGeneration ~= characterSelectFocusGeneration then return end
+            claimCharacterSelectFocus()
+        end)
     end
 
     -- Fade back to visible now that the scene is actually ready -- if
@@ -1315,6 +1293,7 @@ RegisterNUICallback('createCharacter', function(data, cb)
     -- customization instead, matching qbx_core's own reference flow.
     destroyPreviewCam()
     stopStandLoop()
+    characterSelectOpen = false
     SendNUIMessage({ action = 'close' })
     SetNuiFocus(false, false)
     SetNuiFocusKeepInput(false)

@@ -2,11 +2,21 @@ local QBCore = exports['qb-core']:GetCoreObject()
 local PlayerJob = QBCore.Functions.GetPlayerData().job
 local menuOpen = false
 local shownBossMenu = false
+local bossAccess = false
+local function refreshBossAccess()
+    QBCore.Functions.TriggerCallback('shift_management:server:canOpenBossMenu', function(allowed)
+        bossAccess = allowed == true
+    end)
+end
 local DynamicMenuItems = {}
 
 -- UTIL
 
 local function CloseMenuFull()
+    if shownBossMenu then
+        exports['qb-core']:HideText()
+        shownBossMenu = false
+    end
     if not menuOpen then return end
     menuOpen = false
     SetNuiFocus(false, false)
@@ -43,21 +53,36 @@ end
 
 exports('RemoveBossMenuItem', RemoveBossMenuItem)
 
-AddEventHandler('onResourceStart', function(resource)
+AddEventHandler('onClientResourceStart', function(resource)
     if resource == GetCurrentResourceName() then
         PlayerJob = QBCore.Functions.GetPlayerData().job
+        refreshBossAccess()
     end
 end)
 
 RegisterNetEvent('QBCore:Client:OnPlayerLoaded', function()
     PlayerJob = QBCore.Functions.GetPlayerData().job
+    refreshBossAccess()
 end)
 
 RegisterNetEvent('QBCore:Client:OnJobUpdate', function(JobInfo)
     PlayerJob = JobInfo
+    bossAccess = false
+    refreshBossAccess()
     if menuOpen then
-        SendNUIMessage({ action = 'job', job = PlayerJob })
+        CloseMenuFull()
     end
+end)
+
+RegisterNetEvent('shift_management:client:accessChanged', function()
+    CloseMenuFull()
+    bossAccess = false
+    refreshBossAccess()
+end)
+RegisterNetEvent('QBCore:Client:OnPlayerUnload', function()
+    bossAccess = false
+    PlayerJob = nil
+    CloseMenuFull()
 end)
 
 -- Toast fra shift_bilkjop (kjøretøy-tilgang lagret/feilet) videresendes til vårt NUI
@@ -72,17 +97,20 @@ RegisterNetEvent('qb-bossmenu:client:OpenMenu', function()
     -- Frisk lokal PlayerData i stedet for den bufrede PlayerJob-variabelen, i tilfelle den
     -- ikke har rukket å oppdateres ennå (f.eks. rett etter en gradsendring).
     PlayerJob = QBCore.Functions.GetPlayerData().job
-    if not PlayerJob.name or not PlayerJob.isboss then return end
+    if not PlayerJob or not PlayerJob.name then return end
 
     -- Autoritativ server-sjekk før menyen faktisk åpnes — klienten skal aldri kunne
     -- tvinge menyen opp basert på lokal (ev. utdatert) state alene.
     QBCore.Functions.TriggerCallback('shift_management:server:canOpenBossMenu', function(allowed)
-        if not allowed then return end
+        if not allowed then QBCore.Functions.Notify('Du har ikke tilgang til sjefsmenyen. Be ledelsen delegere tilgang.', 'error') return end
         OpenBossMenuNUI()
     end)
 end)
 
+local openingGeneration = 0
 function OpenBossMenuNUI()
+    openingGeneration = openingGeneration + 1
+    local generation = openingGeneration
     menuOpen = true
     SetNuiFocus(true, true)
 
@@ -93,14 +121,21 @@ function OpenBossMenuNUI()
 
     local PlayerData = QBCore.Functions.GetPlayerData()
     local charinfo = PlayerData.charinfo
-    SendNUIMessage({
-        action = 'open',
-        job = PlayerJob,
-        name = charinfo and (charinfo.firstname .. ' ' .. charinfo.lastname) or '',
-        citizenid = PlayerData.citizenid,
-        isPolice = PlayerJob.name == 'police',
-        dynamicItems = dynamicItems,
-    })
+
+    -- Serveren avgjør både delegerte rettigheter og standardtilgang for sjefsgrader.
+    QBCore.Functions.TriggerCallback('shift_management:server:getBossSections', function(allowedSections)
+        if not menuOpen or generation ~= openingGeneration then return end
+        if not allowedSections or #allowedSections == 0 then CloseMenuFull() return end
+        SendNUIMessage({
+            action = 'open',
+            job = PlayerJob,
+            name = charinfo and (charinfo.firstname .. ' ' .. charinfo.lastname) or '',
+            citizenid = PlayerData.citizenid,
+            isPolice = PlayerJob.name == 'police',
+            dynamicItems = dynamicItems,
+            allowedSections = allowedSections,
+        })
+    end)
 end
 
 RegisterNUICallback('close', function(_, cb)
@@ -155,22 +190,13 @@ RegisterNUICallback('getGrades', function(_, cb)
 end)
 
 RegisterNUICallback('hireEmployee', function(data, cb)
-    TriggerServerEvent('qb-bossmenu:server:HireEmployee', tonumber(data.source), tonumber(data.grade))
-    cb('ok')
+    QBCore.Functions.TriggerCallback('qb-bossmenu:server:HireEmployee', cb, tonumber(data.source), tonumber(data.grade))
 end)
-
 RegisterNUICallback('fireEmployee', function(data, cb)
-    TriggerServerEvent('qb-bossmenu:server:FireEmployee', data.citizenid)
-    cb('ok')
+    QBCore.Functions.TriggerCallback('qb-bossmenu:server:FireEmployee', cb, data.citizenid)
 end)
-
 RegisterNUICallback('promoteEmployee', function(data, cb)
-    TriggerServerEvent('qb-bossmenu:server:GradeUpdate', {
-        cid = data.citizenid,
-        grade = tonumber(data.grade),
-        gradename = data.gradename,
-    })
-    cb('ok')
+    QBCore.Functions.TriggerCallback('qb-bossmenu:server:GradeUpdate', cb, {cid=data.citizenid, grade=tonumber(data.grade)})
 end)
 
 RegisterNUICallback('giveBonus', function(data, cb)
@@ -183,6 +209,16 @@ RegisterNUICallback('getDutyStats', function(data, cb)
     QBCore.Functions.TriggerCallback('shift_management:server:getDutyStats', function(result)
         cb(result)
     end, data.citizenid)
+end)
+
+RegisterNUICallback('getBossSections', function(data, cb)
+    QBCore.Functions.TriggerCallback('shift_management:server:getBossSections', function(result)
+        cb(result or {})
+    end, data.citizenid)
+end)
+
+RegisterNUICallback('setBossSections', function(data, cb)
+    QBCore.Functions.TriggerCallback('shift_management:server:setBossSections', cb, data.citizenid, data.sections)
 end)
 
 RegisterNUICallback('getDutyAverage', function(data, cb)
@@ -301,7 +337,7 @@ CreateThread(function()
                             type = 'client',
                             canInteract = function(entity, distance, coords)
                                 local currentJob = QBCore.Functions.GetPlayerData().job
-                                return currentJob and job == currentJob.name and currentJob.isboss == true
+                                return bossAccess and currentJob and job == currentJob.name
                             end,
                         }
                     }
@@ -313,7 +349,7 @@ CreateThread(function()
             local wait = 2500
             local inRangeBoss = false
             local nearBossmenu = false
-            local menus = PlayerJob and PlayerJob.isboss and Config.BossMenus[PlayerJob.name]
+            local menus = bossAccess and PlayerJob and Config.BossMenus[PlayerJob.name]
             if menus then
                 local pos = GetEntityCoords(PlayerPedId())
                 for _, coords in ipairs(menus) do
@@ -349,4 +385,8 @@ CreateThread(function()
             Wait(wait)
         end
     end
+end)
+
+AddEventHandler('onClientResourceStop', function(resource)
+    if resource == GetCurrentResourceName() then CloseMenuFull() end
 end)

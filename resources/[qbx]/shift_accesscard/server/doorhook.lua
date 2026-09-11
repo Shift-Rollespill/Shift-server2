@@ -30,6 +30,43 @@ local function permissionListContains(list, permission)
     return false
 end
 
+--- Sjekker om et kort sin `unit` ("avdeling") er konfigurert som en mesterenhet (Config.MasterUnits)
+--- for kortets EGEN etat - en slik enhet apner alle dorer uansett hvilken etat/niva/spesialtilgang
+--- doren selv krever. Se konfigurasjonskommentaren i config/shared.lua.
+---@param department string
+---@param unit string?
+---@return boolean
+local function isMasterUnit(department, unit)
+    local units = Config.MasterUnits and Config.MasterUnits[department]
+    if not units or not unit then return false end
+
+    for _, key in ipairs(units) do
+        if key == unit then return true end
+    end
+
+    return false
+end
+
+--- Enhetens ("avdeling" i UI-en) plassering i hierarkiet for en etat. REKKEFOLGEN pa
+--- Config.Departments[dept].units ER selve hierarkiet - forste oppforte enhet (f.eks.
+--- "patrulje") er LAVEST, siste (f.eks. "direktoratet") er HOYEST. Ingen egen konfig for dette -
+--- admin styrer det bare ved a legge enhetene inn i onsket rekkefolge i config/shared.lua.
+---@param department string
+---@param unitKey string?
+---@return number? rank 1-indeksert plassering, eller nil hvis enheten ikke finnes/ikke er satt
+local function unitRank(department, unitKey)
+    if not unitKey then return nil end
+
+    local units = Config.Departments[department] and Config.Departments[department].units
+    if not units then return nil end
+
+    for i, unit in ipairs(units) do
+        if unit.key == unitKey then return i end
+    end
+
+    return nil
+end
+
 local function loadDoorRequirements()
     local fresh = {}
     local rows = MySQL.query.await('SELECT * FROM shift_accesscard_doors') or {}
@@ -44,7 +81,11 @@ end
 
 --- Finner et gyldig, fysisk kort spilleren har pa seg som tilfredsstiller ett av dorens krav.
 --- Databasen (via GetCardBySerial) er alltid fasit - item-metadata brukes kun til a vite hvilket
---- serienummer som skal sjekkes.
+--- serienummer som skal sjekkes. Nivakravet (access_level) sjekkes IKKE lenger her - kort kan
+--- ikke lenger fa tildelt et hoyere niva fra UI-en, sa a fortsatt handheve det ville gjort enhver
+--- dor konfigurert med minLevel > 1 permanent utilgjengelig for absolutt alle. Det ERSTATTES na
+--- av et enhets-hierarki (min_unit, se unitRank over) - en dor krevd til den LAVESTE enheten
+--- (f.eks. "patrulje") er i praksis apen for ALLE enheter, siden alle enheter har rank >= 1.
 ---@param src number
 ---@param citizenid string
 ---@param requirements table[] rader fra shift_accesscard_doors for denne doren
@@ -59,14 +100,30 @@ function FindUsableCardForDoor(src, citizenid, requirements)
             local row = GetCardBySerial(serial)
 
             if row and row.status == 'active' then
-                for _, req in ipairs(requirements) do
-                    local departmentOk = row.department == req.department
-                    local levelOk = row.access_level >= req.min_access_level
-                    local permissionOk = not req.required_permission or permissionListContains(DecodePermissions(row.permissions), req.required_permission)
-                    local ownerOk = not Config.StrictCardOwner or row.owner_citizenid == citizenid
+                local ownerOk = not Config.StrictCardOwner or row.owner_citizenid == citizenid
 
-                    if departmentOk and levelOk and permissionOk and ownerOk then
+                if ownerOk then
+                    if isMasterUnit(row.department, row.unit) then
                         return row
+                    end
+
+                    for _, req in ipairs(requirements) do
+                        local departmentOk = row.department == req.department
+                        local permissionOk = not req.required_permission or permissionListContains(DecodePermissions(row.permissions), req.required_permission)
+                        local unitOk = true
+
+                        if req.min_unit then
+                            local requiredRank = unitRank(req.department, req.min_unit)
+                            -- Ingen enhet satt pa kortet = laveste niva (patrulje-tilsvarende) -
+                            -- dette er en INNSKRENKING en dor aktivt kan fa, ikke noe som gjor
+                            -- kort uten enhet ubrukelige som standard.
+                            local cardRank = unitRank(row.department, row.unit) or 1
+                            unitOk = requiredRank ~= nil and cardRank >= requiredRank
+                        end
+
+                        if departmentOk and permissionOk and unitOk then
+                            return row
+                        end
                     end
                 end
             end
@@ -78,12 +135,15 @@ end
 
 --- Skriver/oppdaterer et dor-krav og laster cachen pa nytt umiddelbart. Delt av chat-kommandoen
 --- og den interaktive "naermeste dor"-menyen (client/menu.lua sin openDoorAdminMenu).
-local function setDoorRequirement(doorlockId, department, minLevel, permission, label)
+--- min_access_level-kolonnen fylles alltid med sin DEFAULT (1) - niva handheves ikke lenger
+--- (se FindUsableCardForDoor), sa dette er bevisst ikke lenger et parameter her. `minUnit` er
+--- nil = ingen enhets-krav (apen for alle enheter i etaten, som for).
+local function setDoorRequirement(doorlockId, department, minUnit, permission, label)
     MySQL.update.await([[
-        INSERT INTO shift_accesscard_doors (doorlock_id, department, min_access_level, required_permission, label)
+        INSERT INTO shift_accesscard_doors (doorlock_id, department, min_unit, required_permission, label)
         VALUES (?, ?, ?, ?, ?)
-        ON DUPLICATE KEY UPDATE min_access_level = VALUES(min_access_level), required_permission = VALUES(required_permission), label = VALUES(label)
-    ]], { doorlockId, department, minLevel, permission, label })
+        ON DUPLICATE KEY UPDATE min_unit = VALUES(min_unit), required_permission = VALUES(required_permission), label = VALUES(label)
+    ]], { doorlockId, department, minUnit, permission, label })
 
     loadDoorRequirements()
 end
@@ -100,7 +160,7 @@ RegisterCommand('accesscard', function(source, args)
     end
 
     local actor = exports.qbx_core:GetPlayer(source)
-    if not actor or not CanManageCards(actor) then
+    if not actor or not CanAdminDoors(source) then
         TriggerClientEvent('ox_lib:notify', source, { title = 'Adgangskort', description = 'Du har ikke rettigheter til dette.', type = 'error' })
         return
     end
@@ -110,19 +170,24 @@ RegisterCommand('accesscard', function(source, args)
     if sub == 'adddoor' then
         local doorlockId = tonumber(args[2])
         local department = args[3]
-        local minLevel = tonumber(args[4]) or 1
+        local minUnit = args[4]
         local permission = args[5]
 
         if not doorlockId or not department or not Config.Departments[department] then
-            TriggerClientEvent('ox_lib:notify', source, { title = 'Adgangskort', description = 'Bruk: /accesscard adddoor <doorlockId> <department> <minLevel> [permission]', type = 'error' })
+            TriggerClientEvent('ox_lib:notify', source, { title = 'Adgangskort', description = 'Bruk: /accesscard adddoor <doorlockId> <department> [minUnit] [permission]', type = 'error' })
             return
         end
 
-        setDoorRequirement(doorlockId, department, minLevel, permission, ('Dor #%s'):format(doorlockId))
+        if minUnit and not unitRank(department, minUnit) then
+            TriggerClientEvent('ox_lib:notify', source, { title = 'Adgangskort', description = 'Ugyldig enhet for denne etaten.', type = 'error' })
+            return
+        end
+
+        setDoorRequirement(doorlockId, department, minUnit, permission, ('Dor #%s'):format(doorlockId))
 
         TriggerClientEvent('ox_lib:notify', source, {
             title = 'Adgangskort',
-            description = ('Dor %s krever na %s (niva %s%s).'):format(doorlockId, department, minLevel, permission and (', ' .. permission) or ''),
+            description = ('Dor %s krever na %s%s%s.'):format(doorlockId, department, minUnit and (', min. ' .. minUnit) or '', permission and (', ' .. permission) or ''),
             type = 'success',
         })
     elseif sub == 'removedoor' then
@@ -160,7 +225,7 @@ lib.callback.register('shift_accesscard:findNearestDoor', function(source)
     end
 
     local actor = exports.qbx_core:GetPlayer(source)
-    if not actor or not CanManageCards(actor) then
+    if not actor or not CanAdminDoors(source) then
         return { ok = false, message = 'Du har ikke rettigheter til dette.' }
     end
 
@@ -198,7 +263,7 @@ lib.callback.register('shift_accesscard:listAllDoors', function(source)
     if GetResourceState('ox_doorlock') ~= 'started' then return {} end
 
     local actor = exports.qbx_core:GetPlayer(source)
-    if not actor or not CanManageCards(actor) then return {} end
+    if not actor or not CanAdminDoors(source) then return {} end
 
     local doors = exports.ox_doorlock:getAllDoors() or {}
     local list = {}
@@ -217,27 +282,38 @@ lib.callback.register('shift_accesscard:listAllDoors', function(source)
     return list
 end)
 
-lib.callback.register('shift_accesscard:setDoorRequirement', function(source, doorlockId, department, minLevel, permission)
+lib.callback.register('shift_accesscard:setDoorRequirement', function(source, doorlockId, department, minUnit, permission)
     local actor = exports.qbx_core:GetPlayer(source)
-    if not actor or not CanManageCards(actor) then
+    if not actor or not CanAdminDoors(source) then
         return { ok = false, message = 'Du har ikke rettigheter til dette.' }
     end
 
     doorlockId = tonumber(doorlockId)
-    minLevel = tonumber(minLevel) or 1
+    minUnit = minUnit ~= '' and minUnit or nil
 
     if not doorlockId or not Config.Departments[department] then
         return { ok = false, message = 'Ugyldige verdier.' }
     end
 
-    setDoorRequirement(doorlockId, department, minLevel, permission ~= '' and permission or nil, ('Dor #%s'):format(doorlockId))
+    if minUnit and not unitRank(department, minUnit) then
+        return { ok = false, message = 'Ugyldig enhet for denne etaten.' }
+    end
 
-    return { ok = true, message = ('Dor %s krever na %s (niva %s%s).'):format(doorlockId, department, minLevel, permission and permission ~= '' and (', ' .. permission) or '') }
+    setDoorRequirement(doorlockId, department, minUnit, permission ~= '' and permission or nil, ('Dor #%s'):format(doorlockId))
+
+    return {
+        ok = true,
+        message = ('Dor %s krever na %s%s%s.'):format(
+            doorlockId, department,
+            minUnit and (', min. ' .. minUnit) or '',
+            permission and permission ~= '' and (', ' .. permission) or ''
+        ),
+    }
 end)
 
 lib.callback.register('shift_accesscard:removeDoorRequirement', function(source, doorlockId, department)
     local actor = exports.qbx_core:GetPlayer(source)
-    if not actor or not CanManageCards(actor) then
+    if not actor or not CanAdminDoors(source) then
         return { ok = false, message = 'Du har ikke rettigheter til dette.' }
     end
 
@@ -246,28 +322,8 @@ lib.callback.register('shift_accesscard:removeDoorRequirement', function(source,
     return { ok = true, message = 'Krav fjernet.' }
 end)
 
-CreateThread(function()
-    while not SchemaReady do Wait(50) end
-
-    loadDoorRequirements()
-
-    for _, door in ipairs(Config.Doors) do
-        MySQL.update.await([[
-            INSERT INTO shift_accesscard_doors (doorlock_id, department, min_access_level, required_permission, label)
-            VALUES (?, ?, ?, ?, ?)
-            ON DUPLICATE KEY UPDATE min_access_level = VALUES(min_access_level), required_permission = VALUES(required_permission), label = VALUES(label)
-        ]], { door.doorlockId, door.department, door.minAccessLevel or 1, door.requiredPermission, door.label })
-    end
-
-    if #Config.Doors > 0 then
-        loadDoorRequirements()
-    end
-
-    if GetResourceState('ox_doorlock') ~= 'started' then
-        print('^1[shift_accesscard]^7 ox_doorlock er ikke startet - dor-integrasjonen er inaktiv inntil den startes.')
-        return
-    end
-
+local function registerDoorHook()
+    if GetResourceState('ox_doorlock') ~= 'started' then return end
     exports.ox_doorlock:registerHook('doorAuthorization', function(payload)
         local requirements = DoorRequirements[payload.door.id]
         if not requirements then return end -- ikke en kortdor: ingen mening, ikke bland deg inn
@@ -288,6 +344,26 @@ CreateThread(function()
     end)
 
     print('^2[shift_accesscard]^7 ox_doorlock-hook registrert.')
+end
+
+CreateThread(function()
+    while not SchemaReady do Wait(50) end
+
+    loadDoorRequirements()
+
+    for _, door in ipairs(Config.Doors) do
+        setDoorRequirement(door.doorlockId, door.department, door.minUnit, door.requiredPermission, door.label)
+    end
+
+    if #Config.Doors > 0 then
+        loadDoorRequirements()
+    end
+
+    registerDoorHook()
+end)
+
+AddEventHandler('onResourceStart', function(resource)
+    if resource == 'ox_doorlock' and SchemaReady then registerDoorHook() end
 end)
 
 exports('FindUsableCardForDoor', FindUsableCardForDoor)

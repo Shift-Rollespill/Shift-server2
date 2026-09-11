@@ -47,7 +47,7 @@ test("photos use actual AutoShot zero texture naming and never substitute wrong 
   ]);
   assert.deepEqual(
     photoCandidates("/shots", "female", "tattoo", "ZONE_TORSO", "TAT_1"),
-    ["/shots/female/tattoo_ZONE_TORSO/TAT_1.png"],
+    ["/shots/female/tattoo_art_ZONE_TORSO/TAT_1.png"],
   );
   assert.deepEqual(photoCandidates("/shots", "male", "prop", 0, -1), []);
 });

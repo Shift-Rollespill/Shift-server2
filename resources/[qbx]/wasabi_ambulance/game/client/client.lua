@@ -624,7 +624,7 @@ if Config.EnableLiveInjury then
     --[[CreateThread(function()
         while true do
             Wait(2000)
-            if next(PlayerInjury) then
+            if next(PlayerInjury) and not (GetResourceState('uz_AutoShot')=='started' and LocalPlayer.state.uzPhotoStudio) then
                 for k, v in pairs(PlayerInjury) do
                     print(k, v.data.level, v.data.bleed)
                 end

@@ -6,7 +6,7 @@ CreateThread(function()
     while true do
         Wait(timeout)
 
-        if QBX.IsLoggedIn then
+        if QBX.IsLoggedIn and not (GetResourceState('uz_AutoShot')=='started' and playerState.uzPhotoStudio) then
             if ((playerState.hunger or 0) <= 0 or (playerState.thirst or 0) <= 0) and not playerState.isDead then
                 local currentHealth = GetEntityHealth(cache.ped)
                 local decreaseThreshold = math.random(5, 10)

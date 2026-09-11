@@ -24,7 +24,12 @@ const setBadgeVisibility = (badge) => {
   badgeElement.style.display = 'flex';
 };
 
+let closeTimer;
+let externalCloseKey;
 const closeFunction = () => {
+  clearTimeout(closeTimer);
+  externalCloseKey = null;
+  getElementById('document-content').replaceChildren();
   getElementById('um-idcard').classList.remove('animate__animated', 'animate__fadeInLeft', 'animate__faster');
   setVisibility('hidden');
   setBadgeVisibility('none');
@@ -71,7 +76,7 @@ const renderIdCard = (data) => `
       </section>
       <section class="id-side">
         <img class="portrait small" src="${escapeHtml(data.mugShot)}">
-        ${field('Høyde - Hægd / Height', `${data.height || ''} CM`)}
+        ${field('Høyde - Høgd / Height', `${data.height || ''} CM`)}
         ${field('Nasjonalitet - Riikkavulosvuoh̆ta / Nationality', data.nationality || 'Norwegian')}
       </section>
     </main>
@@ -173,6 +178,8 @@ const renderFallbackCard = (playerData, license) => `
 `;
 
 const openIdCard = (playerData) => {
+  clearTimeout(closeTimer);
+  externalCloseKey = null;
   const license = config.licenses[playerData.cardtype] || {};
   const wrapper = getElementById('um-idcard');
   const content = getElementById('document-content');
@@ -199,11 +206,36 @@ const openIdCard = (playerData) => {
 
 const autoClose = () => {
   if (!config.idCardSettings.autoClose.status) return;
-  setTimeout(closeFunction, config.idCardSettings.autoClose.time);
+  closeTimer = setTimeout(closeFunction, config.idCardSettings.autoClose.time);
 };
 
 window.addEventListener('message', (event) => {
-  const { type, playerData, configData } = event.data;
+  const { type, playerData, configData } = event.data || {};
+  const currentFrame = getElementById('document-content').querySelector('iframe');
+  if (type === 'externalClose' && currentFrame && event.source === currentFrame.contentWindow) {
+    closeFunction(); return;
+  }
+  if (type === 'forceClose') { closeFunction(); return; }
+  if (type === 'externalDocument') {
+    clearTimeout(closeTimer);
+    const payload = event.data.document;
+    externalCloseKey = payload.closeKey || 'Backspace';
+    const wrapper = getElementById('um-idcard');
+    wrapper.className = 'anim document-external animate__animated animate__fadeInLeft animate__faster';
+    wrapper.style.backgroundImage = 'none';
+    setBadgeVisibility('none');
+    const frame = document.createElement('iframe');
+    frame.title = payload.action === 'showCertificate' ? 'Tjenestebevis' : 'Adgangskort';
+    frame.src = 'https://cfx-nui-shift_accesscard/web/index.html?embedded=1';
+    frame.addEventListener('load', () => {
+      frame.contentWindow.postMessage(payload, 'https://cfx-nui-shift_accesscard');
+      frame.focus();
+    }, {once:true});
+    getElementById('document-content').replaceChildren(frame);
+    setVisibility('visible');
+    if (payload.autoCloseMs > 0) closeTimer = setTimeout(closeFunction, payload.autoCloseMs);
+    return;
+  }
   if (type === 'playerData') {
     openIdCard(playerData);
   } else if (type === 'configData') {
@@ -212,6 +244,6 @@ window.addEventListener('message', (event) => {
 });
 
 document.addEventListener('keydown', (e) => {
-  if (e.key !== config.idCardSettings.closeKey) return;
+  if (e.key !== (externalCloseKey || config.idCardSettings.closeKey) && e.key !== 'Escape') return;
   closeFunction();
 });

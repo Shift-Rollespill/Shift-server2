@@ -11,9 +11,11 @@ lua54 "yes"
 client_scripts {
   "game/constants.lua",
   "game/util.lua",
+  "game/camera_math.lua",
   "game/customization.lua",
   "game/nui.lua",
   "game/react_bridge.lua",
+  "game/instructional.lua",
   "client/outfits.lua",
   "client/common.lua",
   "client/zones.lua",
@@ -69,6 +71,7 @@ server_scripts {
 
 shared_scripts {
   "shared/config.lua",
+  "shared/commerce.lua",
   "shared/blacklist.lua",
   "shared/peds.lua",
   "shared/tattoos.lua",

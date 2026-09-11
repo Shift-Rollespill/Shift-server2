@@ -42,7 +42,7 @@ local function onStoreEnter(data)
         }
         local prefix = Config.UseRadialMenu and "" or "[E] "
         if currentZone.name == "clothing" then
-            lib.showTextUI(prefix .. string.format(_L("textUI.clothing"), Config.ClothingCost), Config.TextUIOptions)
+            lib.showTextUI(prefix .. "Clothing Store", Config.TextUIOptions)
         elseif currentZone.name == "barber" then
             lib.showTextUI(prefix .. string.format(_L("textUI.barber"), Config.BarberCost), Config.TextUIOptions)
         elseif currentZone.name == "tattoo" then
@@ -109,7 +109,7 @@ local function SetupZone(store, onEnter, onExit)
     end
 
     return lib.zones.box({
-        coords = store.coords,
+        coords = vector3(store.coords.x, store.coords.y, store.coords.z),
         size = store.size,
         rotation = store.rotation,
         debug = Config.Debug,

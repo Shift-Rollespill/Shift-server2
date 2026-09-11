@@ -107,26 +107,21 @@ lib.callback.register("illenium-appearance:server:hasMoney", function(source, sh
 end)
 
 lib.callback.register("illenium-appearance:server:payForTattoo", function(source, tattoo)
-    local src = source
-    local cost = tattoo.cost or Config.TattooCost
-
-    if Framework.RemoveMoney(src, "cash", cost) then
-        lib.notify(src, {
-            title = _L("purchase.tattoo.success.title"),
-            description = string.format(_L("purchase.tattoo.success.description"), tattoo.label, cost),
-            type = "success",
-            position = Config.NotifyOptions.position
-        })
-        return true
-    else
-        lib.notify(src, {
-            title = _L("purchase.tattoo.failure.title"),
-            description = _L("purchase.tattoo.failure.description"),
-            type = "error",
-            position = Config.NotifyOptions.position
-        })
-        return false
+    if type(tattoo)~='table' then return false,'tattoo' end
+    local entry
+    for _,item in ipairs((Config.Tattoos or {})[tattoo.zone] or {}) do
+        if item.name==tattoo.name then entry=item break end
     end
+    if not entry then return false,'tattoo' end
+    local cost=entry.cost or Config.TattooCost
+    if type(cost)~='number' or cost<0 or cost~=cost then return false,'tattoo' end
+    if cost==0 then return true end
+    local account
+    if Framework.HasMoney(source,'cash',cost) then account='cash'
+    elseif Framework.HasMoney(source,'bank',cost) then account='bank'
+    else return false,'funds' end
+    if not Framework.RemoveMoney(source,account,cost) then return false,'funds' end
+    return true
 end)
 
 lib.callback.register("illenium-appearance:server:getOutfits", function(source)

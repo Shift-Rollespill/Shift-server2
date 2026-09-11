@@ -45,15 +45,35 @@ lib.callback.register('illenium-appearance:server:beginReactShop',function(sourc
     if not Framework.GetPlayerID(source) then return {ok=false,error='player'} end
     local cost=costs()[shopType]
     if type(cost)~='number' or cost<0 then return {ok=false,error='shop'} end
+    if shopType=="tattoo" and Config.ChargePerTattoo then cost=0 end
     if isPedMenu then
         if not ((grants[source] or 0)>=os.time() or IsPlayerAceAllowed(source,'command.pedmenu')) then return {ok=false,error='permission'} end
         cost=0
         grants[source]=nil
     end
     if sessions[source] and sessions[source].busy then return {ok=false,error='busy'} end
-    if cost>0 and not Framework.HasMoney(source,'cash',cost) then return {ok=false,error='funds',cost=cost} end
-    sessions[source]={cost=cost,expires=os.time()+7200}
-    return {ok=true,cost=cost}
+    local rules,baseline,storeIndex
+    if not isPedMenu and Config.Stores then
+        local position=GetEntityCoords(GetPlayerPed(source))
+        local nearest=25.0
+        for index,store in ipairs(Config.Stores) do
+            local distance=#(position-vector3(store.coords.x,store.coords.y,store.coords.z))
+            if store.type==shopType and distance<nearest then nearest=distance storeIndex=index end
+        end
+        if not storeIndex then return {ok=false,error='shopDistance'} end
+        local store=Config.Stores[storeIndex]
+        if store.job and (Framework.GetJob(source) or {}).name~=store.job then return {ok=false,error='permission'} end
+        if store.gang and (Framework.GetGang(source) or {}).name~=store.gang then return {ok=false,error='permission'} end
+    end
+    if not isPedMenu and shopType=='clothing' and AppearanceCommerce then
+        baseline=Framework.GetAppearance(Framework.GetPlayerID(source))
+        if not baseline then return {ok=false,error='appearance'} end
+        rules=Config.StoreCatalogs[storeIndex] or {}
+        cost=0
+    end
+    sessions[source]={cost=cost,baseline=baseline,rules=rules,expires=os.time()+7200}
+    return {ok=true,cost=cost,pricing=baseline and Config.ClothingPrices or nil,rules=rules,baseline=baseline}
+
 end)
 
 lib.callback.register('illenium-appearance:server:checkoutReactShop',function(source,appearance,outfitName)
@@ -68,6 +88,11 @@ lib.callback.register('illenium-appearance:server:checkoutReactShop',function(so
         outfitName=outfitName:match('^%s*(.-)%s*$')
         if #outfitName<1 or #outfitName>64 then return {ok=false,error='outfit'} end
     else outfitName=nil end
+    if session.baseline then
+        local total,err=AppearanceCommerce.total(session.baseline,appearance,session.rules)
+        if not total then return {ok=false,error=err} end
+        session.cost=total
+    end
     session.busy=true
     local charged=false
     local success,result=pcall(function()
