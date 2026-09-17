@@ -258,7 +258,7 @@ RegisterNUICallback('announcement', function(data, cb)
     cb('ok')
 end)
 
--- JOBBSØKNADER (eies av sander-nav)
+-- JOBBSØKNADER (eies av shift_nav)
 
 RegisterNUICallback('getApplications', function(_, cb)
     QBCore.Functions.TriggerCallback('jobApp:server:getApplicationsForJob', function(result)

@@ -56,3 +56,95 @@ Config.Tax = {
         -- },
     }
 }
+
+-- Jobbsøknader (flyttet inn fra sander-nav).
+Config.Nav = vector4(-1082.28, -247.6, 37.76, 208.64)
+
+Config.ApplicationSettings = {
+    Cooldown = {
+        enabled = true,
+        time = 1000 -- 1 sek for test, sett høyere i prod
+    },
+    Questions = {
+        {
+            type = 'input',
+            label = 'Telefonnummer',
+            required = true,
+        },
+        {
+            type = 'input',
+            label = 'Førerkort',
+            required = true
+        },
+        {
+            type = 'textarea',
+            label = 'Hvorfor vil du ha denne jobben?',
+            required = true
+        },
+        {
+            type = 'input',
+            label = 'Har du erfaring?',
+            required = true
+        },
+        {
+            type = 'textarea',
+            label = 'Skriv søknaden din',
+            required = true
+        },
+    }
+}
+
+-- Holdes i sync med Config.Companies.Services i resources/[lb]/lb-phone/config/config.lua —
+-- kun jobber som faktisk finnes der skal kunne søkes på her.
+Config.Workplaces = {
+    police = {
+        label = "Politiet",
+        webhook = "https://discord.com/api/webhooks/...",
+        description = "For deg som ønsker spening i verdagen!"
+    },
+    ambulance = {
+        label = "Helse Sør-Øst",
+        webhook = "https://discord.com/api/webhooks/...",
+        description = "Helsefag tilbyr spenning og muligheten til og redde liv."
+    },
+    realestate = {
+        label = "Dynasty 8",
+        webhook = "https://discord.com/api/webhooks/...",
+        description = "Ønsker du deg en jobb som eiendomsmegler slik at vi kan få et hus å bo i?"
+    },
+    pizzathis = {
+        label = "PizzaThis",
+        webhook = "https://discord.com/api/webhooks/...",
+        description = "Liker du grandiosa?"
+    },
+    kebab = {
+        label = "Amir Kebab",
+        webhook = "https://discord.com/api/webhooks/...",
+        description = "Liker du å lage kebab og møte nye mennesker? Da er dette jobben for deg."
+    },
+    cardealer3 = {
+        label = "Larry's",
+        webhook = "https://discord.com/api/webhooks/...",
+        description = "Liker du dyre biler? "
+    },
+    cardealer = {
+        label = "PDM",
+        webhook = "https://discord.com/api/webhooks/...",
+        description = "Liker du biler? "
+    },
+    mechanic = {
+        label = "Auto",
+        webhook = "https://discord.com/api/webhooks/...",
+        description = "Liker du å mekke på biler?"
+    },
+    mechanic2 = {
+        label = "Auto Repairs",
+        webhook = "https://discord.com/api/webhooks/...",
+        description = "Liker du å mekke på biler?"
+    },
+    lawyer = {
+        label = "Paragrafen Advokatbyrå",
+        webhook = "https://discord.com/api/webhooks/...",
+        description = "Liker du og argumentere og vinne saker? Perfekt"
+    },
+}
