@@ -534,6 +534,7 @@ local function sendPhoneNotification(playerId, title, content)
 
     pcall(function()
         exports['lb-phone']:SendNotification(playerId, {
+            app = 'Messages', -- gir varselet Meldinger-appens eget ikon i stedet for et generisk ikon
             title = title,
             content = content,
             sound = true,
