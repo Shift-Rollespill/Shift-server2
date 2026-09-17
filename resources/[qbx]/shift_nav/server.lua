@@ -613,7 +613,7 @@ RegisterServerEvent('jobApp:apply', function(job, info)
         cid, job, name, encodedInfo
     })
 
-    sendPhoneNotification(src, 'Jobbsøknad', ('Søknaden din hos %s er mottatt og venter på behandling.'):format(data.label))
+    sendPhoneNotification(src, data.label, 'Søknaden din er mottatt og venter på behandling.')
 
     -- 📣 Webhook
     if data.webhook then
@@ -694,10 +694,10 @@ RegisterServerEvent('jobApp:server:setStatus', function(applicationId, status, r
 
         local jobLabel = (Config.Workplaces[row.job] and Config.Workplaces[row.job].label) or row.job
         local message = status == 'approved'
-            and ('Søknaden din hos %s er godkjent! Møt opp hos bedriften for intervju.'):format(jobLabel)
-            or ('Søknaden din hos %s ble avslått. Begrunnelse: %s'):format(jobLabel, reason)
+            and 'Søknaden din er godkjent! Møt opp hos bedriften for intervju.'
+            or ('Søknaden din ble avslått. Begrunnelse: %s'):format(reason)
 
-        sendPhoneNotification(Applicant.PlayerData.source, 'Jobbsøknad', message)
+        sendPhoneNotification(Applicant.PlayerData.source, jobLabel, message)
     end)
 end)
 

@@ -45,27 +45,6 @@ local function DoApplication(job, header, questions)
         return
     end
 
-    -- lib.inputDialog sin egen bekreft-knapp henter teksten fra ox_lib sin globale
-    -- locale.ui.confirm, som deles av alle andre skript på serveren som bruker samme
-    -- dialog — den kan ikke endres kun for dette skjemaet. Legger derfor til et eget
-    -- siste steg med en "Send inn"-knapp rett før søknaden faktisk sendes.
-    local confirmed = lib.alertDialog({
-        header = 'Send søknad',
-        content = ('Send inn søknaden til **%s**?'):format(header),
-        centered = true,
-        cancel = true,
-        labels = { cancel = 'Avbryt', confirm = 'Send inn' }
-    })
-
-    if confirmed ~= 'confirm' then
-        lib.notify({
-            title = 'Jobbsøknad',
-            description = 'Søknaden ble ikke sendt',
-            type = 'error'
-        })
-        return
-    end
-
     -- Kobler hvert svar til spørsmålsteksten det hørte til, i stedet for en løs liste
     local answers = {}
     for i, question in ipairs(questions) do
