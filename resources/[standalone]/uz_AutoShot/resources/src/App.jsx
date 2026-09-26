@@ -64,6 +64,26 @@ function RecapturePanel({ count, onConfirm, onCancel }) {
   )
 }
 
+// ── Manual capture panel ────────────────────────────
+function ManualCapturePanel({ current, total, label }) {
+  return (
+    <div className="absolute bottom-20 left-1/2 -translate-x-1/2 z-[9999] animate-enter" data-no-orbit>
+      <div className="flex items-center gap-3 px-4 py-2.5 rounded-xl glass"
+        style={{ border: '1px solid rgba(96,165,250,0.2)', boxShadow: '0 4px 24px rgba(0,0,0,0.6)' }}>
+        <span style={{ fontSize: 11, color: '#999' }}>
+          <span style={{ color: '#60a5fa', fontWeight: 700 }}>{current}/{total}</span> {label}
+        </span>
+        <div style={{ width: 1, height: 14, background: 'rgba(255,255,255,0.06)', flexShrink: 0 }} />
+        {[['Space','Capture'],['X','Skip'],['Esc','Stop']].map(([k,v]) => (
+          <span key={k} style={{ fontSize: 10, color: '#666' }}>
+            <strong style={{ color: '#ddd', fontWeight: 600 }}>{k}</strong> {v}
+          </span>
+        ))}
+      </div>
+    </div>
+  )
+}
+
 // ── App ─────────────────────────────────────────────
 export default function App() {
   const [visible,             setVisible]             = useState(false)
@@ -85,6 +105,7 @@ export default function App() {
   const [recapturePreviewing, setRecapturePreviewing] = useState(false)
   const [recaptureQueue,      setRecaptureQueue]      = useState([])
   const [singleEntityPreview, setSingleEntityPreview] = useState(null)
+  const [manualCapture,       setManualCapture]       = useState(null) // { current, total, label } while active, else null
 
   // ── NUI messages ──────────────────────────────────
   useEffect(() => {
@@ -115,7 +136,10 @@ export default function App() {
         case 'captureCancelled':  setPreviewing(false); setCapturing(false); setCapturePaused(false); setRecapturePreviewing(false); setSingleEntityPreview(null); break
         case 'singleEntityPreview': setSingleEntityPreview({ model: d.model, entityType: d.entityType }); break
         case 'setOverlayVisible': setOverlayVisible(d.visible); break
-        case 'forceClose':        setVisible(false); setPreviewing(false); setRecapturePreviewing(false); setSingleEntityPreview(null); break
+        case 'manualCaptureStatus':
+          setManualCapture(d.active ? { current: d.current || 0, total: d.total || 0, label: d.label || '' } : null)
+          break
+        case 'forceClose':        setVisible(false); setPreviewing(false); setRecapturePreviewing(false); setSingleEntityPreview(null); setManualCapture(null); break
       }
     }
     window.addEventListener('message', handler)
@@ -255,7 +279,7 @@ export default function App() {
 
   // ── Keyboard camera controls ─────────────────────
   useEffect(() => {
-    if (!previewing && !recapturePreviewing && !visible && !singleEntityPreview) return
+    if (!previewing && !recapturePreviewing && !visible && !singleEntityPreview && !manualCapture) return
 
     const held = {}
     let frameId = null
@@ -271,6 +295,13 @@ export default function App() {
     const onKeyDown = (e) => {
       if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return
       const key = e.key.toLowerCase()
+      if (manualCapture && (key === ' ' || key === 'x' || key === 'escape')) {
+        e.preventDefault()
+        if (key === ' ' && !held[' ']) { held[' '] = true; fetchNUI('manualCaptureShoot') }
+        else if (key === 'x' && !held['x']) { held['x'] = true; fetchNUI('manualCaptureSkip') }
+        else if (key === 'escape' && !held['escape']) { held['escape'] = true; fetchNUI('manualCaptureStop') }
+        return
+      }
       if (['w', 's', 'q', 'e', 'r', 'c', 'arrowup', 'arrowdown'].includes(key)) {
         e.preventDefault()
         if (key === 'r' && !held['r']) {
@@ -312,7 +343,7 @@ export default function App() {
       window.removeEventListener('keyup', onKeyUp)
       if (frameId) cancelAnimationFrame(frameId)
     }
-  }, [previewing, recapturePreviewing, visible, singleEntityPreview])
+  }, [previewing, recapturePreviewing, visible, singleEntityPreview, manualCapture])
 
   // ── Render ────────────────────────────────────────
   const handleSingleConfirm = useCallback(() => {
@@ -326,7 +357,19 @@ export default function App() {
     fetchNUI('cancelSingleCapture')
   }, [])
 
-  if (!visible && !capturing && !previewing && !recapturePreviewing && !singleEntityPreview) return null
+  if (!visible && !capturing && !previewing && !recapturePreviewing && !singleEntityPreview && !manualCapture) return null
+
+  // Manual capture (small/asymmetric items — free camera per item, Space to shoot)
+  if (manualCapture) {
+    return (
+      <div className="fixed inset-0 z-[9998] cursor-grab active:cursor-grabbing"
+        onMouseDown={handleOrbitDown} onMouseMove={handleOrbitMove}
+        onMouseUp={handleOrbitUp} onMouseLeave={handleOrbitUp} onWheel={handleOrbitWheel} onContextMenu={handleContextMenu}>
+        <ManualCapturePanel current={manualCapture.current} total={manualCapture.total} label={manualCapture.label} />
+        <OrbitHint />
+      </div>
+    )
+  }
 
   // Single entity preview (shotcar / shotprop)
   if (singleEntityPreview) {

@@ -250,7 +250,8 @@ local function issueCardInternal(actorSrc, targetCitizenid)
     local metadata = buildItemMetadata(row)
     local current = exports.qbx_core:GetPlayer(targetSrc)
     local sameOwner = current and current.PlayerData.citizenid == target.PlayerData.citizenid and current.PlayerData.job.name == department
-    local added = sameOwner and exports.ox_inventory:AddItem(targetSrc, 'access_card', 1, metadata)
+    local itemName = deptConfig.item or 'access_card'
+    local added = sameOwner and exports.ox_inventory:AddItem(targetSrc, itemName, 1, metadata)
 
     if not added then
         MySQL.update.await('DELETE FROM shift_accesscard_cards WHERE id = ?', { insertId })
@@ -512,6 +513,7 @@ function GetCardViewPayload(serial)
         serial = row.serial_number,
         department = row.department,
         departmentLabel = dept.label,
+        departmentShortLabel = dept.shortLabel or dept.label,
         departmentColor = dept.color,
         departmentLogo = dept.logo,
         firstName = row.first_name,
@@ -525,6 +527,12 @@ function GetCardViewPayload(serial)
         issuedAt = formatDisplayDate(row.issued_at),
         expiresAt = formatDisplayDate(row.expires_at),
         accessLevel = row.access_level,
+        -- Brukes kun av web/ sin #hospital-card (se cardStyle-kommentaren i config/shared.lua) -
+        -- default 'standard' betyr "bruk det vanlige politikort-oppsettet".
+        cardStyle = dept.cardStyle or 'standard',
+        cardSubLines = dept.cardSubLines or {},
+        cardFooterLogo = dept.cardFooterLogo,
+        cardFooterOrg = dept.cardFooterOrg,
     }
 end
 

@@ -24,7 +24,7 @@ end
 function GetAllEmployees(job)
     local numberTable = Config.Item.Unique and "phone_last_phone" or "phone_phones"
     local employees = MySQL.query.await(([[
-        SELECT
+        SELECT DISTINCT
             u.firstname,
             u.lastname,
             u.identifier,

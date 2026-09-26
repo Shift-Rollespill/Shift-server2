@@ -72,6 +72,7 @@ function addPlayerToRadio(source, radioChannel)
 	radioData[radioChannel][source] = false
 	TriggerClientEvent('pma-voice:syncRadioData', source, radioData[radioChannel],
 		GetConvarInt("voice_syncPlayerNames", 0) == 1 and plyName)
+	TriggerEvent('pma-voice:radioMembershipChanged')
 	return true
 end
 
@@ -87,6 +88,7 @@ function removePlayerFromRadio(source, radioChannel)
 	radioData[radioChannel][source] = nil
 	voiceData[source] = voiceData[source] or defaultTable(source)
 	voiceData[source].radio = 0
+	if refreshRadioSpeakerRoutes then refreshRadioSpeakerRoutes() end
 end
 
 -- TODO: Implement this in a way that allows players to be on multiple channels
@@ -134,12 +136,14 @@ end)
 --- syncs the player talking across all radio members
 ---@param talking boolean sets if the palyer is talking.
 function setTalkingOnRadio(talking)
+	if type(talking) ~= 'boolean' then return end
 	if GetConvarInt('voice_enableRadios', 1) ~= 1 then return end
 	voiceData[source] = voiceData[source] or defaultTable(source)
 	local plyVoice = voiceData[source]
 	local radioTbl = radioData[plyVoice.radio]
 	if radioTbl then
 		radioTbl[source] = talking
+		if refreshRadioSpeakerRoutes then refreshRadioSpeakerRoutes() end
 		logger.verbose('[radio] Set %s to talking: %s on radio %s', source, talking, plyVoice.radio)
 		for player, _ in pairs(radioTbl) do
 			if player ~= source then

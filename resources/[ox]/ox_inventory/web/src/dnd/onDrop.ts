@@ -4,9 +4,11 @@ import { store } from '../store';
 import { DragSource, DropTarget, InventoryType, SlotWithItem } from '../typings';
 import { moveSlots, stackSlots, swapSlots } from '../store/inventory';
 import { Items } from '../store/items';
+import { fetchNui } from '../utils/fetchNui';
 
 export const onDrop = (source: DragSource, target?: DropTarget) => {
   const { inventory: state } = store.getState();
+  if (state.magazineProgress?.active) return;
 
   const { sourceInventory, targetInventory } = getTargetInventory(state, source.inventory, target?.inventory);
 
@@ -51,6 +53,12 @@ export const onDrop = (source: DragSource, target?: DropTarget) => {
     toType: targetInventory.type,
     count: count,
   };
+
+  if (sourceInventory.type === 'player' && targetInventory.type === 'player' &&
+      targetSlot.name && Items[targetSlot.name]?.magazine && sourceSlot.name.startsWith('ammo-')) {
+    void fetchNui('fillMagazine', { fromSlot: sourceSlot.slot, toSlot: targetSlot.slot, count });
+    return;
+  }
 
   store.dispatch(
     validateMove({

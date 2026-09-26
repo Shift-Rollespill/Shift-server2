@@ -8,6 +8,22 @@ local nuiReady = false
 local duiReady = false
 local pendingNuiPayload = nil
 local activeCamera = nil
+local playerHiddenByDealer = false
+local playerWasVisible = true
+local cr3dPanel = nil
+local cr3dReplace = nil
+local replaceCandidateIndex = 1
+local textureScanToken = 0
+local replaceCursorX = 0.5
+local replaceCursorY = 0.5
+-- Rå kameradelta er svært liten. Denne verdien gir omtrent samme respons som
+-- en vanlig NUI-markør uten at den hopper over små knapper.
+local replaceCursorSensitivity = 0.085
+local lastSharedCursorAt = 0
+local mirroredDuiOwner = nil
+local mirroredDuiDealer = nil
+local mirroredDuiPayload = nil
+local cr3dFallback = false
 local blockPauseUntil = 0
 local requestModel
 local worldDuiOverride = nil
@@ -21,15 +37,39 @@ local duiState = {
     txn = "shift_bilkjop_screen",
     visible = false,
     prop = nil,
-    textureReplaced = false
+    propOwned = false,
+    propFallback = false,
+    textureReplaced = false,
+    textureDict = nil,
+    textureName = nil
 }
 local sendNui
+local refreshDealerTarget
+local stopTextureScan
+local vehicleImageCache = {}
 
 local function getDealerConfig(dealerKey)
     for _, dealer in ipairs(Config.Dealers or {}) do
         if dealer.key == dealerKey then return dealer end
     end
 end
+
+local function getDealerPlacement(dealer)
+    if not dealer or not dealer.dui or not dealer.dui.id then return nil end
+    if GetResourceState("shift_dui_creator") ~= "started" then return nil end
+    local ok, placement = pcall(function()
+        return exports["shift_dui_creator"]:GetPlacement(dealer.dui.id)
+    end)
+    return ok and placement or nil
+end
+
+exports("GetDuiDealerOptions", function()
+    local options = {}
+    for _, dealer in ipairs(Config.Dealers or {}) do
+        options[#options + 1] = { key = dealer.key, label = dealer.name, job = dealer.group }
+    end
+    return options
+end)
 
 local function interfaceMode()
     local dealer = activeDealer and getDealerConfig(activeDealer.dealerKey)
@@ -52,6 +92,14 @@ end
 
 local function usePropDui()
     return interfaceMode() == "prop_dui"
+end
+
+local function useCr3d()
+    return interfaceMode() == "cr3d"
+end
+
+local function useReplaceTexture()
+    return interfaceMode() == "replace_texture"
 end
 
 local function toVec3(point)
@@ -351,30 +399,233 @@ local function ensureDui()
     return true
 end
 
-local function ensurePropDui()
-    if not usePropDui() then return end
-    local propConfig = Config.Interface and Config.Interface.propDui
+local function ensureCr3dPanel()
+    if cr3dPanel then return true end
+    if GetResourceState("cr-3dnui") ~= "started" then return false end
+
+    local dealer = activeDealer and getDealerConfig(activeDealer.dealerKey)
+    local panel = dealer and dealer.dui
+    if not panel or not panel.pos or not panel.normal then return false end
+
+    -- En plassering laget i spillet overstyrer bare geometrien. Resten av
+    -- innstillingene (avstand, oppløsning osv.) kommer fortsatt fra config.
+    if panel.id and GetResourceState("shift_dui_creator") == "started" then
+        local okPlacement, saved = pcall(function()
+            return exports["shift_dui_creator"]:GetPlacement(panel.id)
+        end)
+        if okPlacement and saved and saved.pos and saved.normal then
+            panel = setmetatable({
+                pos = vec3(saved.pos.x, saved.pos.y, saved.pos.z),
+                normal = vec3(saved.normal.x, saved.normal.y, saved.normal.z),
+                up = saved.up and vec3(saved.up.x, saved.up.y, saved.up.z) or panel.up,
+                width = saved.width or panel.width,
+                height = saved.height or panel.height,
+                resW = saved.resW or panel.resW,
+                resH = saved.resH or panel.resH
+            }, { __index = panel })
+        end
+    end
+
+    local resource = GetCurrentResourceName()
+    local url = ("nui://%s/html/index.html?dui=1&resource=%s"):format(resource, resource)
+    local ok, panelId = pcall(function()
+        return exports["cr-3dnui"]:CreatePanel({
+            url = url,
+            resW = panel.resW or (Config.Interface and Config.Interface.duiWidth) or 1280,
+            resH = panel.resH or (Config.Interface and Config.Interface.duiHeight) or 720,
+            pos = panel.pos,
+            normal = panel.normal,
+            up = panel.up,
+            width = panel.width or 0.8,
+            height = panel.height or 0.45,
+            alpha = panel.alpha or 255,
+            enabled = true,
+            zOffset = panel.zOffset or 0.001,
+            faceCamera = panel.faceCamera ~= false,
+            frontOnly = panel.frontOnly == true
+        })
+    end)
+
+    if not ok or not panelId then return false end
+    cr3dPanel = panelId
+    duiReady = false
+    return true
+end
+
+local function destroyCr3dPanel()
+    if not cr3dPanel then return end
+    pcall(function() exports["cr-3dnui"]:DestroyPanel(cr3dPanel) end)
+    cr3dPanel = nil
+    duiReady = false
+end
+
+local function destroyReplaceTexture()
+    if not cr3dReplace then return end
+    pcall(function() exports["cr-3dnui"]:DestroyReplaceTexture(cr3dReplace) end)
+    cr3dReplace = nil
+    duiReady = false
+end
+
+RegisterNetEvent("shift_dui_creator:placementUpdated", function(id)
+    local dealerKey = id and id:match("^shift_bilkjop:(.+)$")
+    if dealerKey and refreshDealerTarget then
+        CreateThread(function() Wait(250) refreshDealerTarget(dealerKey) end)
+    end
+
+    if activeDealer and useCr3d() then
+        local dealer = getDealerConfig(activeDealer.dealerKey)
+        if dealer and dealer.dui and dealer.dui.id == id then
+            local wasVisible = duiState.visible
+            destroyCr3dPanel()
+            if wasVisible then ensureCr3dPanel() end
+        end
+    end
+end)
+
+local function ensurePropDui(forceDealerKey)
+    if not forceDealerKey and not usePropDui() and not useReplaceTexture() then return end
+    local dealer = activeDealer and getDealerConfig(activeDealer.dealerKey) or (forceDealerKey and getDealerConfig(forceDealerKey))
+    local preset = dealer and dealer.duiProp and Config.DuiProps and Config.DuiProps[dealer.duiProp]
+    local propConfig = preset or (Config.Interface and Config.Interface.propDui)
     if not propConfig or propConfig.enabled == false then return end
 
     if not duiState.prop or not DoesEntityExist(duiState.prop) then
         local model = propConfig.model or "hei_prop_hei_monitor_overlay"
         local hash = requestModel(model)
         if hash then
-            local coords = propConfig.coords or vec4(-577.07800292969, -609.85900878906, 27.72, 184.81)
-            duiState.prop = CreateObject(hash, coords.x, coords.y, coords.z, false, false, false)
-            SetEntityHeading(duiState.prop, coords.w or 0.0)
-            FreezeEntityPosition(duiState.prop, true)
+            local coords = (dealer and dealer.duiPropCoords) or propConfig.coords or (dealer and dealer.coords) or vec4(-577.07800292969, -609.85900878906, 27.72, 184.81)
+            if dealer and dealer.dui and dealer.dui.id and GetResourceState("shift_dui_creator") == "started" then
+                local okPlacement, placement = pcall(function()
+                    return exports["shift_dui_creator"]:GetPlacement(dealer.dui.id)
+                end)
+                if okPlacement and placement and placement.prop and placement.prop.coords then
+                    local saved = placement.prop
+                    coords = vec4(saved.coords.x, saved.coords.y, saved.coords.z, saved.heading or 0.0)
+                    hash = requestModel(model)
+                end
+            end
+            local existing = GetClosestObjectOfType(coords.x, coords.y, coords.z, 0.12, hash, false, false, false)
+            if existing and existing ~= 0 then
+                duiState.prop = existing
+                duiState.propOwned = false
+            else
+                duiState.prop = CreateObject(hash, coords.x, coords.y, coords.z, false, false, false)
+                SetEntityHeading(duiState.prop, coords.w or 0.0)
+                FreezeEntityPosition(duiState.prop, true)
+                duiState.propOwned = true
+            end
+            duiState.propFallback = false
+        else
+            duiState.propFallback = true
         end
     end
 
-    if duiState.textureReplaced then return end
+    if useReplaceTexture() or duiState.textureReplaced then return end
 
     local textureDict = propConfig.textureDict or propConfig.model
     local textureName = propConfig.textureName or propConfig.model
     if textureDict and textureName and duiState.txd then
         AddReplaceTexture(textureDict, textureName, "shift_bilkjop_dui", duiState.txn)
         duiState.textureReplaced = true
+        duiState.textureDict = textureDict
+        duiState.textureName = textureName
     end
+end
+
+
+local function getReplaceConfig()
+    local dealer = activeDealer and getDealerConfig(activeDealer.dealerKey) or getDealerConfig("politi")
+    return dealer and dealer.duiTexture, dealer
+end
+
+local function ensureReplaceTexture()
+    if cr3dReplace then return true end
+    if GetResourceState("cr-3dnui") ~= "started" then return false end
+
+    local texture, dealer = getReplaceConfig()
+    if not texture or not texture.origTxd or not texture.candidates or #texture.candidates == 0 then return false end
+
+    local savedIndex = GetResourceKvpInt(("shift_bilkjop_texture_%s_%s"):format(dealer.key, texture.origTxd))
+    if savedIndex >= 1 and savedIndex <= #texture.candidates then replaceCandidateIndex = savedIndex end
+    local txn = texture.candidates[replaceCandidateIndex]
+    local resource = GetCurrentResourceName()
+    local url = ("nui://%s/html/index.html?dui=1&resource=%s"):format(resource, resource)
+    local propPreset = dealer.duiProp and Config.DuiProps and Config.DuiProps[dealer.duiProp]
+
+    local ok, replaceId = pcall(function()
+        return exports["cr-3dnui"]:CreateReplaceTexture({
+            url = url,
+            resW = (dealer.dui and dealer.dui.resW) or (Config.Interface and Config.Interface.duiWidth) or 1280,
+            resH = (dealer.dui and dealer.dui.resH) or (Config.Interface and Config.Interface.duiHeight) or 778,
+            model = propPreset and joaat(propPreset.model) or nil,
+            owner = resource,
+            origTxd = texture.origTxd,
+            origTxn = txn
+        })
+    end)
+    if not ok or not replaceId then return false end
+
+    cr3dReplace = replaceId
+    duiReady = false
+    print(("[shift_bilkjop] ReplaceTexture %d/%d: %s / %s"):format(replaceCandidateIndex, #texture.candidates, texture.origTxd, txn))
+    return true
+end
+
+local function getPropDuiBounds()
+    if not duiState.prop or not DoesEntityExist(duiState.prop) then return nil end
+
+    local dealer = activeDealer and getDealerConfig(activeDealer.dealerKey)
+    local preset = dealer and dealer.duiProp and Config.DuiProps and Config.DuiProps[dealer.duiProp]
+    local propConfig = preset or (Config.Interface and Config.Interface.propDui) or {}
+    local plane = propConfig.screenPlane
+    if not plane or not plane.center then return nil end
+
+    local center = plane.center
+    local halfWidth = (plane.width or 1.0) * 0.5
+    local halfHeight = (plane.height or 1.0) * 0.5
+    local offsets = {
+        vec3(center.x - halfWidth, center.y, center.z + halfHeight),
+        vec3(center.x + halfWidth, center.y, center.z + halfHeight),
+        vec3(center.x + halfWidth, center.y, center.z - halfHeight),
+        vec3(center.x - halfWidth, center.y, center.z - halfHeight)
+    }
+    local projected = {}
+
+    for index = 1, 4 do
+        local offset = offsets[index]
+        local point = GetOffsetFromEntityInWorldCoords(duiState.prop, offset.x, offset.y, offset.z)
+        local visible, screenX, screenY = World3dToScreen2d(point.x, point.y, point.z)
+        if not visible then return nil end
+        projected[index] = { x = screenX, y = screenY }
+    end
+
+    return {
+        left = math.min(projected[1].x, projected[2].x, projected[3].x, projected[4].x),
+        right = math.max(projected[1].x, projected[2].x, projected[3].x, projected[4].x),
+        top = math.min(projected[1].y, projected[2].y, projected[3].y, projected[4].y),
+        bottom = math.max(projected[1].y, projected[2].y, projected[3].y, projected[4].y),
+        topLeft = projected[1],
+        topRight = projected[2],
+        bottomRight = projected[3],
+        bottomLeft = projected[4]
+    }
+end
+
+local function clearPropDui()
+    if duiState.textureReplaced and duiState.textureDict and duiState.textureName then
+        RemoveReplaceTexture(duiState.textureDict, duiState.textureName)
+    end
+
+    if duiState.propOwned and duiState.prop and DoesEntityExist(duiState.prop) then
+        DeleteEntity(duiState.prop)
+    end
+
+    duiState.prop = nil
+    duiState.propOwned = false
+    duiState.propFallback = false
+    duiState.textureReplaced = false
+    duiState.textureDict = nil
+    duiState.textureName = nil
 end
 
 local function stopDealerCamera()
@@ -386,16 +637,35 @@ local function stopDealerCamera()
     ClearFocus()
 end
 
+local function setDealerPlayerHidden(hidden)
+    local ped = PlayerPedId()
+    if hidden then
+        if playerHiddenByDealer then return end
+        playerWasVisible = IsEntityVisible(ped)
+        SetEntityVisible(ped, false, false)
+        playerHiddenByDealer = true
+    elseif playerHiddenByDealer then
+        if playerWasVisible then SetEntityVisible(ped, true, false) end
+        playerHiddenByDealer = false
+    end
+end
+
 local function closeDealerUi()
+    if stopTextureScan then stopTextureScan(false) end
     SetNuiFocusKeepInput(false)
     SetNuiFocus(false, false)
+    pcall(function() exports.ox_target:disableTargeting(false) end)
     SetPauseMenuActive(false)
     blockPauseUntil = GetGameTimer() + 750
     sendNui("close")
     activeDealer = nil
     pendingNuiPayload = nil
     duiState.visible = false
+    destroyCr3dPanel()
+    destroyReplaceTexture()
+    clearPropDui()
     stopDealerCamera()
+    setDealerPlayerHidden(false)
 end
 
 local function startDealerCamera()
@@ -408,18 +678,74 @@ local function startDealerCamera()
     local offset = cameraConfig.offset or vec3(0.0, -1.25, 0.72)
     local camCoords = cameraConfig.coords or vec3(target.x + offset.x, target.y + offset.y, target.z + offset.z)
 
+    local dealer = activeDealer and getDealerConfig(activeDealer.dealerKey)
+    local placement = getDealerPlacement(dealer)
+    local laptopCamera = useReplaceTexture() and duiState.prop and DoesEntityExist(duiState.prop)
+    if laptopCamera then
+        -- Samme orientering som cr-3dnui_laptopdemo: skjermen på
+        -- prop_laptop_lester vender mot entity LEFT (-right).
+        local right, _, _, propPos = GetEntityMatrix(duiState.prop)
+        local length = math.sqrt(right.x * right.x + right.y * right.y + right.z * right.z)
+        if length < 0.0001 then length = 1.0 end
+        local screenSide = cameraConfig.screenSide or 1.0
+        local screenNormal = vec3(-right.x / length, -right.y / length, -right.z / length) * screenSide
+        local distance = cameraConfig.replaceDistance or 0.36
+        local height = cameraConfig.replaceHeight or 0.18
+        target = vec3(propPos.x, propPos.y, propPos.z + (cameraConfig.replaceTargetHeight or 0.16))
+        camCoords = propPos + (screenNormal * distance) + vec3(0.0, 0.0, height)
+    elseif placement and placement.prop and placement.prop.coords then
+        local prop = placement.prop
+        local heading = math.rad(prop.heading or 0.0)
+        local side = placement.cameraSide or 1
+        local forward = vec3(-math.sin(heading), math.cos(heading), 0.0)
+        target = vec3(prop.coords.x, prop.coords.y, prop.coords.z + 0.28)
+        camCoords = target + (forward * (1.05 * side)) + vec3(0.0, 0.0, 0.12)
+    end
+
     activeCamera = CreateCam("DEFAULT_SCRIPTED_CAMERA", true)
     SetCamCoord(activeCamera, camCoords.x, camCoords.y, camCoords.z)
 
-    if cameraConfig.heading then
+    if laptopCamera then
+        PointCamAtEntity(activeCamera, duiState.prop, 0.0, 0.0, cameraConfig.replaceTargetHeight or 0.16, true)
+    elseif placement and placement.prop then
+        PointCamAtCoord(activeCamera, target.x, target.y, target.z)
+    elseif cameraConfig.heading then
         SetCamRot(activeCamera, cameraConfig.pitch or 0.0, cameraConfig.roll or 0.0, cameraConfig.heading + 0.0, 2)
     else
         PointCamAtCoord(activeCamera, target.x, target.y, target.z + 0.22)
     end
 
-    SetCamFov(activeCamera, cameraConfig.fov or 52.0)
+    SetCamFov(activeCamera, laptopCamera and (cameraConfig.replaceFov or 38.0) or (cameraConfig.fov or 52.0))
+    if laptopCamera then
+        SetCamDofStrength(activeCamera, 0.0)
+        SetCamUseShallowDofMode(activeCamera, false)
+        SetCamMotionBlurStrength(activeCamera, 0.0)
+    end
     SetFocusPosAndVel(target.x, target.y, target.z, 0.0, 0.0, 0.0)
     RenderScriptCams(true, true, cameraConfig.transition or 900, true, true)
+end
+
+local function getLaptopCursorScreenPosition(u, v)
+    if not duiState.prop or not DoesEntityExist(duiState.prop) then return u, v end
+    local cameraConfig = Config.Interface and Config.Interface.camera or {}
+    if cameraConfig.screenFlipX then u = 1.0 - u end
+    if cameraConfig.screenFlipY then v = 1.0 - v end
+
+    local right, forward, up, pos = GetEntityMatrix(duiState.prop)
+    local width = cameraConfig.screenWidth or 0.405
+    local height = cameraConfig.screenHeight or 0.228
+    local center = pos + (up * (cameraConfig.screenCenterZ or 0.165)) - (right * 0.002)
+    local horizontal = forward
+    local topLeft = center - (horizontal * (width * 0.5)) + (up * (height * 0.5))
+    local topRight = center + (horizontal * (width * 0.5)) + (up * (height * 0.5))
+    local bottomLeft = center - (horizontal * (width * 0.5)) - (up * (height * 0.5))
+    local bottomRight = center + (horizontal * (width * 0.5)) - (up * (height * 0.5))
+    local top = topLeft + ((topRight - topLeft) * u)
+    local bottom = bottomLeft + ((bottomRight - bottomLeft) * u)
+    local point = top + ((bottom - top) * v)
+    local visible, screenX, screenY = World3dToScreen2d(point.x, point.y, point.z)
+    if not visible then return u, v end
+    return screenX, screenY
 end
 
 sendNui = function(action, payload)
@@ -428,7 +754,25 @@ sendNui = function(action, payload)
         payload = payload
     }
 
-    if useDui() then
+    if useReplaceTexture() then
+        ensurePropDui()
+        if ensureReplaceTexture() then
+            exports["cr-3dnui"]:SendReplaceMessage(cr3dReplace, message)
+            if action == "open" and activeDealer then
+                TriggerServerEvent("shift_bilkjop:shareDuiOpen", activeDealer.dealerKey, payload)
+            elseif action == "close" and activeDealer then
+                TriggerServerEvent("shift_bilkjop:shareDuiClose", activeDealer.dealerKey)
+            end
+        end
+        return
+    elseif useCr3d() and not cr3dFallback then
+        if ensureCr3dPanel() then
+            exports["cr-3dnui"]:SendMessage(cr3dPanel, message)
+        else
+            SendNUIMessage(message)
+        end
+        return
+    elseif useDui() then
         if ensureDui() then
             ensurePropDui()
             SendDuiMessage(duiState.object, json.encode(message))
@@ -439,9 +783,51 @@ sendNui = function(action, payload)
     SendNUIMessage(message)
 end
 
+RegisterNetEvent("shift_bilkjop:mirrorDuiOpen", function(owner, dealerKey, payload)
+    if owner == GetPlayerServerId(PlayerId()) or activeDealer then return end
+    mirroredDuiOwner = owner
+    mirroredDuiDealer = dealerKey
+    mirroredDuiPayload = payload
+    ensurePropDui(dealerKey)
+    if not ensureReplaceTexture() then return end
+
+    CreateThread(function()
+        Wait(350)
+        if mirroredDuiOwner ~= owner or not cr3dReplace then return end
+        exports["cr-3dnui"]:SendReplaceMessage(cr3dReplace, { action = "open", payload = payload })
+    end)
+end)
+
+RegisterNetEvent("shift_bilkjop:mirrorDuiInput", function(owner, kind, first, second)
+    if owner == GetPlayerServerId(PlayerId()) or activeDealer or owner ~= mirroredDuiOwner then return end
+    ensurePropDui(mirroredDuiDealer or "politi")
+    if not ensureReplaceTexture() then return end
+
+    if kind == "move" then
+        exports["cr-3dnui"]:SendReplaceMouseMove(cr3dReplace, first, second)
+    elseif kind == "down" then
+        exports["cr-3dnui"]:SendReplaceMouseDown(cr3dReplace, 0)
+    elseif kind == "up" then
+        exports["cr-3dnui"]:SendReplaceMouseUp(cr3dReplace, 0)
+    elseif kind == "wheel" then
+        exports["cr-3dnui"]:SendReplaceMouseWheel(cr3dReplace, first)
+    end
+end)
+
+RegisterNetEvent("shift_bilkjop:mirrorDuiClose", function(owner)
+    if owner == GetPlayerServerId(PlayerId()) or owner ~= mirroredDuiOwner then return end
+    if cr3dReplace then
+        exports["cr-3dnui"]:SendReplaceMessage(cr3dReplace, { action = "close" })
+    end
+    mirroredDuiOwner = nil
+    mirroredDuiDealer = nil
+    mirroredDuiPayload = nil
+end)
+
 local function openNui(payload, keepCamera)
     pendingNuiPayload = payload
-    if (useDui() or useCameraOnly()) and not keepCamera then
+    if useReplaceTexture() then ensurePropDui() end
+    if (useDui() or useCr3d() or useReplaceTexture() or useCameraOnly()) and not keepCamera then
         startDealerCamera()
     end
 
@@ -455,7 +841,40 @@ local function openNui(payload, keepCamera)
 
     SetNuiFocus(true, true)
 
-    if useDui() then
+    if useReplaceTexture() then
+        setDealerPlayerHidden(true)
+        pcall(function() exports.ox_target:disableTargeting(true) end)
+        replaceCursorX = 0.5
+        replaceCursorY = 0.5
+        SetNuiFocus(false, false)
+        SetNuiFocusKeepInput(true)
+        duiState.visible = true
+        ensurePropDui()
+        if not ensureReplaceTexture() then
+            duiState.visible = false
+            SetNuiFocusKeepInput(false)
+            pcall(function() exports.ox_target:disableTargeting(false) end)
+            setDealerPlayerHidden(false)
+            stopDealerCamera()
+            QBCore.Functions.Notify("Kunne ikke opprette skjermteksturen.", "error")
+        elseif duiReady then
+            sendNui("open", payload)
+        end
+        return
+    elseif useCr3d() then
+        SetNuiFocusKeepInput(true)
+        duiState.visible = true
+        cr3dFallback = false
+        if not ensureCr3dPanel() then
+            cr3dFallback = true
+            duiState.visible = false
+            SetNuiFocusKeepInput(false)
+            SendNUIMessage({ action = "open", payload = payload })
+        elseif duiReady then
+            sendNui("open", payload)
+        end
+        return
+    elseif useDui() then
         SetNuiFocusKeepInput(true)
         duiState.visible = true
         if ensureDui() then
@@ -548,6 +967,32 @@ local function getDealerName(dealerKey)
     return "Bilforhandler"
 end
 
+local function getVehicleImage(model)
+    local configured = Config.VehicleImages and Config.VehicleImages[model]
+    local imageConfig = Config.VehicleImageProvider or {}
+    local fallback = imageConfig.fallback or "assets/police-vehicle.png"
+
+    if configured == false then return fallback, "fallback" end
+    if type(configured) == "string" and configured ~= "" then return configured, "manual" end
+    if vehicleImageCache[model] ~= nil then
+        return vehicleImageCache[model] or fallback, vehicleImageCache[model] and "uz_AutoShot" or "fallback"
+    end
+
+    local resource = imageConfig.resource or "uz_AutoShot"
+    if imageConfig.enabled ~= false and GetResourceState(resource) == "started" then
+        local ok, url = pcall(function()
+            return exports[resource]:getVehiclePhotoURL(string.lower(model))
+        end)
+
+        if ok and type(url) == "string" and url ~= "" then
+            vehicleImageCache[model] = url
+            return url, "uz_AutoShot"
+        end
+    end
+
+    return fallback, "fallback"
+end
+
 local function getBalance(player)
     if player and player.money then
         return player.money[Config.PaymentMethod] or 0
@@ -598,6 +1043,7 @@ local function buildVehiclePayload(data, access, dealerLabel, vehicleAccess)
 
         category.count = category.count + 1
 
+        local vehicleImage, imageSource = getVehicleImage(vehicle.vehicle)
         vehicles[#vehicles + 1] = {
             vehicle = vehicle.vehicle,
             label = vehicle.label,
@@ -605,7 +1051,8 @@ local function buildVehiclePayload(data, access, dealerLabel, vehicleAccess)
             rank = rank,
             perms = permissionKey,
             type = vehicle.type or "Tjenestekjoretoy",
-            image = vehicle.image or (Config.VehicleImages and Config.VehicleImages[vehicle.vehicle]) or defaultImage,
+            image = vehicle.image or vehicleImage or defaultImage,
+            imageSource = vehicle.image and "vehicle" or imageSource,
             locked = false,
             mode = category.mode
         }
@@ -671,6 +1118,42 @@ local function spawnDealers()
     end
 end
 
+local function addDealerZoneTarget(dealer)
+    local zoneKey = dealer.key .. "_zone"
+    local previous = registeredTargets[zoneKey]
+    if previous and previous ~= true then pcall(function() exports.ox_target:removeZone(previous) end) end
+
+    local coords = dealer.coords
+    local placement = getDealerPlacement(dealer)
+    if placement and placement.prop and placement.prop.coords then
+        local prop = placement.prop
+        coords = vec4(prop.coords.x, prop.coords.y, prop.coords.z + 0.25, prop.heading or 0.0)
+    end
+
+    registeredTargets[zoneKey] = exports.ox_target:addBoxZone({
+        coords = vec3(coords.x, coords.y, coords.z),
+        size = dealer.targetSize or vec3(1.3, 1.3, 1.0),
+        rotation = coords.w or 0.0,
+        debug = false,
+        options = {
+            {
+                name = "shift_bilkjop_" .. zoneKey,
+                label = "Åpne kjøretøyutsalg",
+                icon = "fa-solid fa-car",
+                event = "custom:openDealerMenu",
+                args = { spawnCoords = dealer.spawnCoords, dealerKey = dealer.key }
+            }
+        }
+    })
+end
+
+refreshDealerTarget = function(dealerKey)
+    local dealer = getDealerConfig(dealerKey)
+    if dealer and ((dealer.spawnType or "ped") == "none" or dealer.key == "politi") then
+        addDealerZoneTarget(dealer)
+    end
+end
+
 local function registerDealerTargets()
     for _, dealer in ipairs(pedDealers) do
         if not registeredTargets[dealer.key] then
@@ -697,27 +1180,7 @@ local function registerDealerTargets()
             if registeredTargets[zoneKey] then
                 goto continue
             end
-
-            registeredTargets[zoneKey] = true
-
-            exports.ox_target:addBoxZone({
-                coords = vec3(dealer.coords.x, dealer.coords.y, dealer.coords.z),
-                size = dealer.targetSize or vec3(1.3, 1.3, 1.0),
-                rotation = dealer.coords.w or 0.0,
-                debug = false,
-                options = {
-                    {
-                        name = "shift_bilkjop_" .. zoneKey,
-                        label = "Åpne kjøretøyutsalg",
-                        icon = "fa-solid fa-car",
-                        event = "custom:openDealerMenu",
-                        args = {
-                            spawnCoords = dealer.spawnCoords,
-                            dealerKey = dealer.key
-                        }
-                    }
-                }
-            })
+            addDealerZoneTarget(dealer)
         end
 
         ::continue::
@@ -809,14 +1272,16 @@ RegisterNUICallback("ready", function(data, cb)
         return
     end
 
-    if useDui() and data and data.dui == true then
+    if data and data.dui == true then
         duiReady = true
-    elseif not useDui() then
+    else
         nuiReady = true
     end
 
-    if pendingNuiPayload and ((useDui() and duiReady) or (not useDui() and nuiReady)) then
+    if pendingNuiPayload and (((useDui() or useCr3d() or useReplaceTexture()) and duiReady) or (not useDui() and not useCr3d() and not useReplaceTexture() and nuiReady)) then
         sendNui("open", pendingNuiPayload)
+    elseif data and data.dui == true and mirroredDuiPayload and cr3dReplace then
+        exports["cr-3dnui"]:SendReplaceMessage(cr3dReplace, { action = "open", payload = mirroredDuiPayload })
     end
 
     cb({ ok = true })
@@ -838,7 +1303,7 @@ RegisterNUICallback("purchase", function(data, cb)
 end)
 
 RegisterNUICallback("duiKey", function(data, cb)
-    if useDui() and duiState.visible and data and data.key then
+    if (useDui() or useCr3d()) and duiState.visible and data and data.key then
         sendNui("key", data)
     end
 
@@ -946,6 +1411,107 @@ RegisterCommand("duireset", function()
     TriggerServerEvent("shift_bilkjop:resetDuiCalibration")
 end, false)
 
+local function selectTextureCandidate(index)
+    local texture, dealer = getReplaceConfig()
+    if not texture or not dealer or not texture.candidates or #texture.candidates == 0 then
+        QBCore.Functions.Notify("Dette utsalget bruker ikke teksturerstatning.", "error")
+        return
+    end
+
+    if index < 1 then index = #texture.candidates end
+    if index > #texture.candidates then index = 1 end
+    replaceCandidateIndex = index
+    SetResourceKvpInt(("shift_bilkjop_texture_%s_%s"):format(dealer.key, texture.origTxd), replaceCandidateIndex)
+    if activeDealer and useReplaceTexture() then
+        destroyReplaceTexture()
+        ensureReplaceTexture()
+    end
+
+    QBCore.Functions.Notify(("Skjermtekstur %d/%d: %s / %s"):format(
+        replaceCandidateIndex,
+        #texture.candidates,
+        texture.origTxd,
+        texture.candidates[replaceCandidateIndex]
+    ), "primary", 8000)
+end
+
+RegisterCommand("duitexnext", function()
+    selectTextureCandidate(replaceCandidateIndex + 1)
+end, false)
+
+RegisterCommand("duitexset", function(_, args)
+    local index = tonumber(args[1])
+    if not index then
+        QBCore.Functions.Notify("Bruk /duitexset [nummer].", "error")
+        return
+    end
+    selectTextureCandidate(math.floor(index))
+end, false)
+
+stopTextureScan = function(saved)
+    textureScanToken = textureScanToken + 1
+    if saved then
+        local texture, dealer = getReplaceConfig()
+        if texture and dealer then
+            SetResourceKvpInt(("shift_bilkjop_texture_%s_%s"):format(dealer.key, texture.origTxd), replaceCandidateIndex)
+            QBCore.Functions.Notify(("Skjermtekstur %d ble lagret: %s"):format(
+                replaceCandidateIndex,
+                texture.candidates[replaceCandidateIndex]
+            ), "success", 8000)
+        end
+    end
+end
+
+RegisterCommand("duitexsave", function()
+    stopTextureScan(true)
+end, false)
+
+RegisterCommand("duitexscan", function()
+    if not activeDealer or not useReplaceTexture() then
+        QBCore.Functions.Notify("Åpne bilkjøpet på monitoren før du starter tekstursøk.", "error")
+        return
+    end
+
+    textureScanToken = textureScanToken + 1
+    local token = textureScanToken
+    QBCore.Functions.Notify("Automatisk tekstursøk startet. Trykk E når UI-en vises på monitoren.", "primary", 10000)
+
+    CreateThread(function()
+        local texture = getReplaceConfig()
+        if not texture then return end
+        local index = replaceCandidateIndex
+
+        while token == textureScanToken do
+            if not activeDealer or not useReplaceTexture() then
+                stopTextureScan(false)
+                return
+            end
+
+            selectTextureCandidate(index)
+            print(("[shift_bilkjop] DUI-tekstursøk tester kandidat %d/%d: %s / %s"):format(
+                index,
+                #texture.candidates,
+                texture.origTxd,
+                texture.candidates[index]
+            ))
+
+            local startedAt = GetGameTimer()
+            local acceptConfirmAt = startedAt + 1200
+            local deadline = startedAt + 4500
+            while token == textureScanToken and GetGameTimer() < deadline do
+                Wait(0)
+                DisableControlAction(0, 38, true)
+                if GetGameTimer() >= acceptConfirmAt and IsDisabledControlJustPressed(0, 38) then
+                    stopTextureScan(true)
+                    return
+                end
+            end
+            index = index + 1
+            if index > #texture.candidates then index = 1 end
+        end
+    end)
+end, false)
+
 RegisterNetEvent("shift_bilkjop:setDuiCalibration", function(data)
     applyWorldDuiCalibration(data)
 end)
@@ -1023,7 +1589,9 @@ CreateThread(function()
     local leftDown = false
 
     while true do
-        if useDui() and duiState.visible and duiState.object then
+        if (useDui() and duiState.visible and duiState.object)
+            or (useCr3d() and duiState.visible and cr3dPanel)
+            or (useReplaceTexture() and duiState.visible and cr3dReplace) then
             Wait(0)
 
             DisableControlAction(0, 1, true)
@@ -1072,17 +1640,36 @@ CreateThread(function()
                 DrawSprite("shift_bilkjop_dui", duiState.txn, x, y, w, h, 0.0, 255, 255, 255, 255)
             elseif useWorldDui() then
                 worldBounds = drawWorldDui()
+            elseif usePropDui() then
+                worldBounds = getPropDuiBounds()
+                if not worldBounds and duiState.propFallback then
+                    DrawRect(x, y, w, h, 2, 8, 14, 210)
+                    DrawSprite("shift_bilkjop_dui", duiState.txn, x, y, w, h, 0.0, 255, 255, 255, 255)
+                end
             end
 
-            local cursorX, cursorY = GetNuiCursorPosition()
             local screenW, screenH = GetActiveScreenResolution()
+            local cursorX, cursorY
+            if useReplaceTexture() then
+                local dx = GetDisabledControlNormal(0, 1)
+                local dy = GetDisabledControlNormal(0, 2)
+                replaceCursorX = math.max(0.0, math.min(1.0, replaceCursorX + (dx * replaceCursorSensitivity)))
+                replaceCursorY = math.max(0.0, math.min(1.0, replaceCursorY + (dy * replaceCursorSensitivity)))
+                cursorX = replaceCursorX * screenW
+                cursorY = replaceCursorY * screenH
+            else
+                cursorX, cursorY = GetNuiCursorPosition()
+            end
             local left = worldBounds and (worldBounds.left * screenW) or ((x - (w / 2.0)) * screenW)
             local top = worldBounds and (worldBounds.top * screenH) or ((y - (h / 2.0)) * screenH)
             local panelW = worldBounds and ((worldBounds.right - worldBounds.left) * screenW) or (w * screenW)
             local panelH = worldBounds and ((worldBounds.bottom - worldBounds.top) * screenH) or (h * screenH)
 
             local u, v
-            if worldBounds then
+            if useReplaceTexture() then
+                u = replaceCursorX
+                v = replaceCursorY
+            elseif worldBounds then
                 u, v = mapCursorToWorldDui(worldBounds, cursorX, cursorY, screenW, screenH)
             elseif cursorX >= left and cursorX <= left + panelW and cursorY >= top and cursorY <= top + panelH then
                 u = (cursorX - left) / panelW
@@ -1093,24 +1680,35 @@ CreateThread(function()
                 local duiX = math.floor(u * ((Config.Interface and Config.Interface.duiWidth) or 1920))
                 local duiY = math.floor(v * ((Config.Interface and Config.Interface.duiHeight) or 1080))
 
-                SendDuiMouseMove(duiState.object, duiX, duiY)
+                if useReplaceTexture() then
+                    exports["cr-3dnui"]:SendReplaceMouseMove(cr3dReplace, u, v)
+                    if GetGameTimer() - lastSharedCursorAt >= 75 then
+                        lastSharedCursorAt = GetGameTimer()
+                        TriggerServerEvent("shift_bilkjop:shareDuiInput", "move", u, v)
+                    end
+                elseif useCr3d() then
+                    exports["cr-3dnui"]:SendMouseMove(cr3dPanel, u, v)
+                else
+                    SendDuiMouseMove(duiState.object, duiX, duiY)
+                end
 
                 if IsDisabledControlJustPressed(0, 24) then
                     leftDown = true
-                    SendDuiMouseDown(duiState.object, "left")
+                    if useReplaceTexture() then exports["cr-3dnui"]:SendReplaceMouseDown(cr3dReplace, 0) TriggerServerEvent("shift_bilkjop:shareDuiInput", "down") elseif useCr3d() then exports["cr-3dnui"]:SendMouseDown(cr3dPanel, "left") else SendDuiMouseDown(duiState.object, "left") end
                 elseif leftDown and IsDisabledControlJustReleased(0, 24) then
                     leftDown = false
-                    SendDuiMouseUp(duiState.object, "left")
+                    if useReplaceTexture() then exports["cr-3dnui"]:SendReplaceMouseUp(cr3dReplace, 0) TriggerServerEvent("shift_bilkjop:shareDuiInput", "up") elseif useCr3d() then exports["cr-3dnui"]:SendMouseUp(cr3dPanel, "left") else SendDuiMouseUp(duiState.object, "left") end
                 end
 
                 if IsDisabledControlJustPressed(0, 241) then
-                    SendDuiMouseWheel(duiState.object, 120, 0)
+                    if useReplaceTexture() then exports["cr-3dnui"]:SendReplaceMouseWheel(cr3dReplace, 120) TriggerServerEvent("shift_bilkjop:shareDuiInput", "wheel", 120) elseif useCr3d() then exports["cr-3dnui"]:SendMouseWheel(cr3dPanel, 120) else SendDuiMouseWheel(duiState.object, 120, 0) end
                 elseif IsDisabledControlJustPressed(0, 242) then
-                    SendDuiMouseWheel(duiState.object, -120, 0)
+                    if useReplaceTexture() then exports["cr-3dnui"]:SendReplaceMouseWheel(cr3dReplace, -120) TriggerServerEvent("shift_bilkjop:shareDuiInput", "wheel", -120) elseif useCr3d() then exports["cr-3dnui"]:SendMouseWheel(cr3dPanel, -120) else SendDuiMouseWheel(duiState.object, -120, 0) end
                 end
             elseif leftDown and IsDisabledControlJustReleased(0, 24) then
                 leftDown = false
-                SendDuiMouseUp(duiState.object, "left")
+                if useReplaceTexture() then exports["cr-3dnui"]:SendReplaceMouseUp(cr3dReplace, 0) elseif useCr3d() then exports["cr-3dnui"]:SendMouseUp(cr3dPanel, "left") else SendDuiMouseUp(duiState.object, "left") end
+                if useReplaceTexture() then TriggerServerEvent("shift_bilkjop:shareDuiInput", "up") end
             end
 
             if IsDisabledControlJustPressed(0, 200) or IsDisabledControlJustPressed(0, 322) then
@@ -1120,6 +1718,11 @@ CreateThread(function()
             Wait(250)
         end
     end
+end)
+
+CreateThread(function()
+    Wait(2500)
+    TriggerServerEvent("shift_bilkjop:requestDuiSessions")
 end)
 
 CreateThread(function()
@@ -1144,14 +1747,16 @@ AddEventHandler("onResourceStop", function(resourceName)
         duiState.object = nil
     end
 
-    if duiState.prop and DoesEntityExist(duiState.prop) then
-        DeleteEntity(duiState.prop)
-        duiState.prop = nil
-    end
+    destroyCr3dPanel()
+    destroyReplaceTexture()
+
+    clearPropDui()
 
     SetNuiFocusKeepInput(false)
     SetNuiFocus(false, false)
+    pcall(function() exports.ox_target:disableTargeting(false) end)
     stopDealerCamera()
+    setDealerPlayerHidden(false)
 end)
 
 CreateThread(spawnDealers)

@@ -3373,37 +3373,41 @@ function checkCivView()
             end
         end
 
-        if curEmote and not viewev then 
+        if curEmote and not viewev then
 
             CamEvidence = {} -- clear cam evidence to bring in new civtags
             AreaEvidence = {} -- clear area evidence to bring in new civtags
             AreaNetEvidence = {} -- clear area net evidence to bring in new civtags
 
             viewev = true -- set viewev true for civlian viewing
-        end 
 
-        CreateThread(function()        
-            while viewev and Config.ViewEmotes[curEmote] do
-                if Config.ViewEmotes[curEmote].scenario then
-                    if not IsPedUsingScenario(ped, Config.ViewEmotes[curEmote].scenario) then
-                        viewev = false
-                        CamEvidence = {}
-                        AreaEvidence = {}
-                        AreaNetEvidence = {}                
-                        return
+            -- Only spawn the watcher thread on the transition into viewev --
+            -- this used to sit outside the if-block, so every 1s pass of the
+            -- caller's loop while an emote was already active spawned another
+            -- overlapping thread polling the same anim/scenario state.
+            CreateThread(function()
+                while viewev and Config.ViewEmotes[curEmote] do
+                    if Config.ViewEmotes[curEmote].scenario then
+                        if not IsPedUsingScenario(ped, Config.ViewEmotes[curEmote].scenario) then
+                            viewev = false
+                            CamEvidence = {}
+                            AreaEvidence = {}
+                            AreaNetEvidence = {}
+                            return
+                        end
+                    else
+                        if not IsEntityPlayingAnim(ped, Config.ViewEmotes[curEmote].animDict, Config.ViewEmotes[curEmote].animName, 3) then
+                            viewev = false
+                            CamEvidence = {}
+                            AreaEvidence = {}
+                            AreaNetEvidence = {}
+                            return
+                        end
                     end
-                else
-                    if not IsEntityPlayingAnim(ped, Config.ViewEmotes[curEmote].animDict, Config.ViewEmotes[curEmote].animName, 3) then
-                        viewev = false
-                        CamEvidence = {}
-                        AreaEvidence = {}
-                        AreaNetEvidence = {}
-                        return
-                    end
+                    Wait(200)
                 end
-                Wait(200)
-            end 
-        end)
+            end)
+        end
     end
 end
 

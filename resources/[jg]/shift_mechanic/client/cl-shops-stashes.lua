@@ -4,6 +4,26 @@ ShopsStashes.Client = ShopsStashes.Client or {}
 local shopZones, shopPeds, shopPoints = {}, {}, {}
 local stashZones, stashPeds, stashPoints = {}, {}, {}
 
+local function getVector3(coords)
+  if type(coords) == "vector4" then
+    return coords.xyz
+  end
+
+  return coords
+end
+
+local function getHeading(coords, explicitHeading)
+  if explicitHeading ~= nil then
+    return explicitHeading
+  end
+
+  if type(coords) == "vector4" then
+    return coords.w
+  end
+
+  return 0
+end
+
 local function drawMarkerOnFrame(coords, marker)
   ---@diagnostic disable-next-line: missing-parameter
   DrawMarker(
@@ -104,7 +124,10 @@ RegisterNetEvent("jg-mechanic:client:input-shop-purchase-qty", function(args)
   TriggerServerEvent("jg-mechanic:server:buy-item", args.shopIndex, args.itemIndex, qty, args.mechanicId)
 end)
 
-function ShopsStashes.Client.CreateShops()
+---@param employeeStatus table<string, boolean>
+function ShopsStashes.Client.CreateShops(employeeStatus)
+  employeeStatus = employeeStatus or {}
+
   for _, zone in pairs(shopZones) do
     if zone and zone.remove then zone:remove() end
   end
@@ -120,7 +143,7 @@ function ShopsStashes.Client.CreateShops()
   shopZones, shopPeds, shopPoints = {}, {}, {}
 
   for mechanicId, mechanicConfig in pairs(Config.MechanicLocations) do
-    local isMechanicEmployee = lib.callback.await("jg-mechanic:server:is-mechanic-employee", false, mechanicId)
+    local isMechanicEmployee = employeeStatus[mechanicId] == true
     if not isMechanicEmployee then goto continue end
 
     if not mechanicConfig.shops then
@@ -138,16 +161,14 @@ function ShopsStashes.Client.CreateShops()
         Utils.DebugPrint(("Invalid shop data for '%s' (index: %d) - missing coords or size"):format(mechanicId, shopIndex), "warning")
       end
 
-      local coords = shop.coords --[[@as vector3|vector4]]
+      local coords = getVector3(shop.coords) --[[@as vector3]]
+      local heading = getHeading(shop.coords, shop.heading)
 
       if shop.usePed then
-        local ped = Utils.Client.CreatePedForTarget(shop.pedModel or "s_m_m_lathandy_01", shop.coords.xyz)
+        local ped = Utils.Client.CreatePedForTarget(shop.pedModel or "s_m_m_lathandy_01", coords)
         shopPeds[#shopPeds+1] = ped
 
-        -- If vec4, set heading
-        if coords.w then
-          SetEntityHeading(ped, coords.w or 0)
-        end
+        SetEntityHeading(ped, heading)
 
         if Config.Target == "qb-target" then
           exports["qb-target"]:AddTargetEntity(ped, {
@@ -178,7 +199,7 @@ function ShopsStashes.Client.CreateShops()
         local zoneData = {
           coords = coords,
           size = vector3(shop.size, shop.size, 2.0),
-          rotation = coords.w or 0,
+          rotation = heading,
           debug = Config.DebugZones,
           onEnter = function()
             Framework.Client.ShowTextUI("Press [E] to access " .. shop.name)
@@ -208,7 +229,10 @@ function ShopsStashes.Client.CreateShops()
   end
 end
 
-function ShopsStashes.Client.CreateStashes()
+---@param employeeStatus table<string, boolean>
+function ShopsStashes.Client.CreateStashes(employeeStatus)
+  employeeStatus = employeeStatus or {}
+
   for _, zone in pairs(stashZones) do
     if zone and zone.remove then zone:remove() end
   end
@@ -224,7 +248,7 @@ function ShopsStashes.Client.CreateStashes()
   stashZones, stashPeds, stashPoints = {}, {}, {}
 
   for mechanicId, mechanicConfig in pairs(Config.MechanicLocations) do
-    local isMechanicEmployee = lib.callback.await("jg-mechanic:server:is-mechanic-employee", false, mechanicId)
+    local isMechanicEmployee = employeeStatus[mechanicId] == true
     if not isMechanicEmployee then goto continue end
 
     if not mechanicConfig or not mechanicConfig.stashes then
@@ -245,16 +269,14 @@ function ShopsStashes.Client.CreateStashes()
 
       local stashId = mechanicId .. "_" .. stash.name:gsub(" ", "_"):lower() .. "_" .. stashIndex
 
-      local coords = stash.coords --[[@as vector3|vector4]]
+      local coords = getVector3(stash.coords) --[[@as vector3]]
+      local heading = getHeading(stash.coords, stash.heading)
 
       if stash.usePed then
-        local ped = Utils.Client.CreatePedForTarget(stash.pedModel or "s_m_m_lathandy_01", stash.coords.xyz)
+        local ped = Utils.Client.CreatePedForTarget(stash.pedModel or "s_m_m_lathandy_01", coords)
         stashPeds[#stashPeds + 1] = ped
 
-        -- If vec4, set heading
-        if coords.w then
-          SetEntityHeading(ped, coords.w or 0)
-        end
+        SetEntityHeading(ped, heading)
 
         if Config.Target == "qb-target" then
           exports["qb-target"]:AddTargetEntity(ped, {
@@ -285,7 +307,7 @@ function ShopsStashes.Client.CreateStashes()
         local zoneData = {
           coords = coords,
           size = vector3(stash.size, stash.size, 2.0),
-          rotation = coords.w or 0,
+          rotation = heading,
           debug = Config.DebugZones,
           onEnter = function()
             Framework.Client.ShowTextUI("Press [E] to access " .. stash.name)

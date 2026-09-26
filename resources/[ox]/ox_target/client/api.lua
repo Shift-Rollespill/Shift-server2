@@ -376,6 +376,33 @@ CreateThread(function()
     end
 end)
 
+---@param coords vector3
+---@param maxDistance number
+---@return { entity: number, options: OxTargetOption[], distance: number }[]
+function api.getNearbyLocalEntities(coords, maxDistance)
+    local nearby = {}
+    local n = 0
+
+    for entity, opts in pairs(localEntities) do
+        if opts[1] and DoesEntityExist(entity) then
+            local distance = #(GetEntityCoords(entity) - coords)
+
+            if distance <= maxDistance then
+                n += 1
+                nearby[n] = { entity = entity, options = opts, distance = distance }
+            end
+        end
+    end
+
+    return nearby
+end
+
+---@param entity number
+---@return OxTargetOption[]?
+function api.getLocalEntityOptions(entity)
+    return localEntities[entity]
+end
+
 ---@param resource string
 ---@param target table
 local function removeResourceGlobals(resource, target)

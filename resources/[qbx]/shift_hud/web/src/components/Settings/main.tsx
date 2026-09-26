@@ -17,24 +17,23 @@ import {
 } from "@mantine/core";
 import { IoSettingsSharp } from "react-icons/io5";
 import { FaClapperboard, FaFireFlameCurved, FaGamepad, FaGasPump, FaOilCan, FaUser, FaX  } from "react-icons/fa6";
-import { FaCompass, FaHeartbeat, FaKeyboard, FaShieldAlt } from "react-icons/fa";
+import { FaHeartbeat, FaShieldAlt } from "react-icons/fa";
 import { PiHamburgerFill, PiSeatbeltFill } from "react-icons/pi";
 import { RiDrinks2Fill } from "react-icons/ri";
 import { fetchNui } from "../../utils/fetchNui";
 import { useTransitionedValue } from "../../utils/useTransitionedValue";
 import { useNuiEvent } from "../../hooks/useNuiEvent";
 import { nativeTokens } from "../../theme/nativeTokens";
-import { KeybindsSettings } from "./KeybindsSettings";
 import {
   settingsStore,
-  type CompassPosition,
   type PlayerHudPosition,
   type PlayerStatusIndicator,
 } from "../../stores/settings";
+import { RingPlayerHud } from "../PlayerRing/main";
+import { FigmaVehicleHud } from "../VehicleGauge/FigmaHud";
 
-type SettingsPage = "player" | "vehicle" | "compass" | "cinematic" | "controls";
-type VehicleHudStyle = "bars" | "speedometer" | "speedometer-column";
-type CompassHudStyle = "default" | "compact";
+type SettingsPage = "player" | "vehicle" | "cinematic";
+type VehicleHudStyle = "bars" | "speedometer" | "speedometer-column" | "circular" | "linear";
 
 // Native-GTA/FiveM pause-menu font (see theme/nativeTokens.ts) — this modal
 // is deliberately restyled to that separate visual language, not the app's
@@ -61,22 +60,10 @@ const navItems: {
     icon: FaGamepad,
   },
   {
-    value: "compass",
-    label: "Kompass",
-    description: "Innstillinger",
-    icon: FaCompass,
-  },
-  {
     value: "cinematic",
     label: "Kino",
     description: "Innstillinger",
     icon: FaClapperboard,
-  },
-  {
-    value: "controls",
-    label: "Kontroller",
-    description: "Tastebindinger",
-    icon: FaKeyboard,
   },
 ];
 
@@ -91,16 +78,13 @@ const Settings = () => {
     cinematicBarsHeight,
     playerStatusIndicator,
     playerHudPosition = "bottom-left",
-    compassPosition = "top-center",
     setHudDisabled,
     setCinematicBarsHeight,
     setPlayerStatusIndicator,
     setPlayerHudPosition,
     vehicleHudStyle = "bars",
+    hudStyleAvailability,
     setVehicleHudStyle,
-    compassStyle = "default",
-    setCompassStyle,
-    setCompassPosition,
   } = settingsStore();
 
   const smoothHeight = useTransitionedValue(cinematicBarsHeight, 250);
@@ -173,11 +157,6 @@ const Settings = () => {
     fetchNui("setPlayerHudPosition", { position: value });
   };
 
-  const handleCompassPosition = (value: CompassPosition) => {
-    setCompassPosition(value);
-    fetchNui("setCompassPosition", { position: value });
-  };
-
   const handleVehicleHudStyle = (value: VehicleHudStyle) => {
     if (setVehicleHudStyle) {
       setVehicleHudStyle(value);
@@ -186,16 +165,6 @@ const Settings = () => {
     }
 
     fetchNui("setVehicleHudStyle", { style: value });
-  };
-
-  const handleCompassStyle = (value: CompassHudStyle) => {
-    if (setCompassStyle) {
-      setCompassStyle(value);
-    } else {
-      settingsStore.setState({ compassStyle: value } as any);
-    }
-
-    fetchNui("setCompassStyle", { style: value });
   };
 
   const handleClose = () => {
@@ -214,8 +183,7 @@ const Settings = () => {
       playerStatusIndicator?: PlayerStatusIndicator;
       playerHudPosition?: PlayerHudPosition;
       vehicleHudStyle?: VehicleHudStyle;
-      compassStyle?: CompassHudStyle;
-      compassPosition?: CompassPosition;
+      hudStyleAvailability?: typeof hudStyleAvailability;
     }) => {
       settingsStore.getState().updateSettings(data);
     },
@@ -690,6 +658,18 @@ const PreviewBarStatus = ({
     </Flex>
   );
 
+  const PreviewRingHud = () => (
+    <RingPlayerHud
+      size="sm"
+      health={78}
+      armor={45}
+      hunger={62}
+      thirst={30}
+      stress={0}
+      talking={false}
+    />
+  );
+
   const HudPreviewCard = ({
     value,
     title,
@@ -804,24 +784,39 @@ const PreviewBarStatus = ({
               </Text>
             </Box>
 
-            <SimpleGrid cols={3}>
-              <HudPreviewCard
-                value="square"
-                title="Firkant"
-                description="Klassiske firkantede statusindikatorer"
-              />
-              <HudPreviewCard
-                value="bar"
-                title="Minimalistisk"
-                description="Minimalistiske stolpe-indikatorer"
-              />
-              <HudPreviewCard
-                value="circle"
-                title="Sirkel"
-                description="Runde statusindikatorer"
-              >
-                <PreviewCircleHud />
-              </HudPreviewCard>
+            <SimpleGrid cols={4}>
+              {hudStyleAvailability.player.square !== false && (
+                <HudPreviewCard
+                  value="square"
+                  title="Firkant"
+                  description="Klassiske firkantede statusindikatorer"
+                />
+              )}
+              {hudStyleAvailability.player.bar !== false && (
+                <HudPreviewCard
+                  value="bar"
+                  title="Minimalistisk"
+                  description="Minimalistiske stolpe-indikatorer"
+                />
+              )}
+              {hudStyleAvailability.player.circle !== false && (
+                <HudPreviewCard
+                  value="circle"
+                  title="Sirkel"
+                  description="Runde statusindikatorer"
+                >
+                  <PreviewCircleHud />
+                </HudPreviewCard>
+              )}
+              {hudStyleAvailability.player.ring !== false && (
+                <HudPreviewCard
+                  value="ring"
+                  title="Ring"
+                  description="Shift 2.0 med progresjonsringer"
+                >
+                  <PreviewRingHud />
+                </HudPreviewCard>
+              )}
             </SimpleGrid>
           </Stack>
         </Tabs.Panel>
@@ -843,27 +838,6 @@ const PreviewBarStatus = ({
                   { value: "bottom-left", label: "Nederst venstre" },
                   { value: "top-left", label: "Øverst venstre" },
                   { value: "top-right", label: "Øverst høyre" },
-                  { value: "bottom-center", label: "Nederst midten" },
-                ]}
-                w={210}
-                allowDeselect={false}
-                styles={selectStyles}
-              />
-            </SettingRow>
-
-            <SettingRow
-              title="Kompass"
-              description="Velg hvor kompasset skal vises"
-            >
-              <Select
-                value={compassPosition}
-                onChange={(value) => {
-                  if (value) {
-                    handleCompassPosition(value as CompassPosition);
-                  }
-                }}
-                data={[
-                  { value: "top-center", label: "Øverst midten" },
                   { value: "bottom-center", label: "Nederst midten" },
                 ]}
                 w={210}
@@ -1055,6 +1029,14 @@ const PreviewBarStatus = ({
     );
   };
 
+  const PreviewCircularGauge = () => (
+    <Box style={{ position: "relative", width: "10.944vh", height: "8.064vh" }}>
+      <Box style={{ transform: "scale(0.38)", transformOrigin: "top left" }}>
+        <FigmaVehicleHud speed={86} speedUnit="KMT" gear="4" rpm={62} isElectric={false} fuel={60} seatbeltOn={true} locked={true} />
+      </Box>
+    </Box>
+  );
+
   const VehicleHudPreviewCard = ({
     value,
     title,
@@ -1119,159 +1101,44 @@ const PreviewBarStatus = ({
       </Box>
 
       <Flex gap="1vh">
-        <VehicleHudPreviewCard
-          value="bars"
-          title="Minimalistisk"
-          description="Perfekt for minimalistisk HUD-design"
-        >
-          <PreviewVehicleBars />
-        </VehicleHudPreviewCard>
-
-        <VehicleHudPreviewCard
-          value="speedometer-column"
-          title="Fartsmåler"
-          description="Fartsmåler-HUD"
-        >
-          <PreviewSpeedometerColumn />
-        </VehicleHudPreviewCard>
-      </Flex>
-    </Stack>
-  );
-
-  const PreviewCompassDefault = () => (
-    <Stack gap="0.35vh" align="center" w="100%">
-      <Text
-        fz="1.65vh"
-        fw={900}
-        style={{ color: nativeTokens.accent }}
-        tt="uppercase"
-        lh={1}
-      >
-        N
-      </Text>
-      <Text fz="1.2vh" fw={900} c="gray.0" tt="uppercase" lh={1}>
-        Bygdøy Allé
-      </Text>
-      <Text fz="0.85vh" fw={800} c="dimmed" tt="uppercase" lh={1}>
-        Karl Johans gate
-      </Text>
-    </Stack>
-  );
-
-  const PreviewCompassCompact = () => (
-    <Flex align="center" justify="center" gap="1vh" w="100%">
-      <Text fz="1.05vh" fw={900} c="gray.0" tt="uppercase" maw="8.4vh" truncate>
-        Bygdøy Allé
-      </Text>
-
-      <Flex
-        align="center"
-        justify="center"
-        gap="0.55vh"
-        px="0.65vh"
-        py="0.4vh"
-        style={{
-          borderRadius: theme.radius.xs,
-          border: `0.2vh solid ${alpha(theme.colors.dark[8], 0.7)}`,
-          backgroundColor: alpha(theme.colors.dark[8], 0.92),
-        }}
-      >
-        <Text fz="0.75vh" fw={900} c="gray.5" lh={1}>
-          NV
-        </Text>
-        <Text fz="1.25vh" fw={900} c="gray.0" lh={1}>
-          N
-        </Text>
-        <Text fz="0.75vh" fw={900} c="gray.5" lh={1}>
-          NØ
-        </Text>
-      </Flex>
-
-      <Text fz="1.05vh" fw={900} c="gray.0" tt="uppercase" maw="8.4vh" truncate>
-        Karl Johans gate
-      </Text>
-    </Flex>
-  );
-
-  const CompassPreviewCard = ({
-    value,
-    title,
-    description,
-    children,
-  }: {
-    value: CompassHudStyle;
-    title: string;
-    description: string;
-    children: React.ReactNode;
-  }) => {
-    const active = compassStyle === value;
-
-    return (
-      <UnstyledButton
-        onClick={() => handleCompassStyle(value)}
-        style={{
-          flex: 1,
-          minWidth: 0,
-          padding: "1.15vh",
-          borderRadius: theme.radius.xs,
-          backgroundColor: active ? nativeTokens.accentDim : theme.colors.dark[7],
-          transition: "background-color 160ms ease",
-        }}
-      >
-        <Stack gap="0.8vh">
-          <Flex
-            align="center"
-            justify="center"
-            p="1vh"
-            style={{
-              minHeight: "8.6vh",
-              borderRadius: theme.radius.xs,
-              backgroundColor: theme.colors.dark[6],
-            }}
+        {hudStyleAvailability.vehicle.bars !== false && (
+          <VehicleHudPreviewCard
+            value="bars"
+            title="Minimalistisk"
+            description="Perfekt for minimalistisk HUD-design"
           >
-            {children}
-          </Flex>
+            <PreviewVehicleBars />
+          </VehicleHudPreviewCard>
+        )}
 
-          <Stack gap={0}>
-            <Text fz="1.4vh" fw={800} style={{ color: active ? nativeTokens.accent : "#FFFFFF" }}>
-              {title}
-            </Text>
-            <Text fz="1.1vh" fw={500} c="dimmed">
-              {description}
-            </Text>
-          </Stack>
-        </Stack>
-      </UnstyledButton>
-    );
-  };
+        {hudStyleAvailability.vehicle["speedometer-column"] !== false && (
+          <VehicleHudPreviewCard
+            value="speedometer-column"
+            title="Fartsmåler"
+            description="Fartsmåler-HUD"
+          >
+            <PreviewSpeedometerColumn />
+          </VehicleHudPreviewCard>
+        )}
 
-  const CompassSettings = () => (
-    <Stack gap="0.7vh">
-      <Box>
-        <Text fz="1.45vh" fw={800} c="gray.1">
-          Kompassinnstillinger
-        </Text>
-        <Text fz="1.1vh" fw={500} c="dimmed">
-          Tilpass kompass-HUD-en
-        </Text>
-      </Box>
-
-      <Flex gap="1vh">
-        <CompassPreviewCard
-          value="default"
-          title="Standard"
-          description="Standard kompass-HUD"
-        >
-          <PreviewCompassDefault />
-        </CompassPreviewCard>
-
-        <CompassPreviewCard
-          value="compact"
-          title="Kompakt"
-          description="Kompakt kompass-HUD"
-        >
-          <PreviewCompassCompact />
-        </CompassPreviewCard>
+        {hudStyleAvailability.vehicle.circular !== false && (
+          <VehicleHudPreviewCard
+            value="circular"
+            title="Sirkulær speedometer"
+            description="Sirkulær fartsmåler med statusikoner"
+          >
+            <PreviewCircularGauge />
+          </VehicleHudPreviewCard>
+        )}
+        {hudStyleAvailability.vehicle.linear !== false && (
+          <VehicleHudPreviewCard value="linear" title="Linjær speedometer" description="Skrå turtallsstreker og drivstofflinje">
+            <Box style={{ width: '13.02vh', height: '5.628vh' }}>
+              <Box style={{ transform: 'scale(0.42)', transformOrigin: 'top left' }}>
+                <FigmaVehicleHud layout="linear" speed={100} speedUnit="KMT" gear="4" rpm={100} fuel={100} seatbeltOn={false} locked={false} />
+              </Box>
+            </Box>
+          </VehicleHudPreviewCard>
+        )}
       </Flex>
     </Stack>
   );
@@ -1297,8 +1164,6 @@ const PreviewBarStatus = ({
   const ActivePage = () => {
     if (activePage === "player") return <PlayerSettings />;
     if (activePage === "vehicle") return <VehicleSettings />;
-    if (activePage === "compass") return <CompassSettings />;
-    if (activePage === "controls") return <KeybindsSettings />;
     return <CinematicSettings />;
   };
 

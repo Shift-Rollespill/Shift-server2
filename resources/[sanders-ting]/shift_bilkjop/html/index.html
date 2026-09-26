@@ -6,41 +6,46 @@
     <title>Shift Bilkjøp</title>
     <link rel="stylesheet" href="style.css">
 </head>
-<body style="margin:0; overflow:hidden; background:transparent !important; background-color:rgba(0,0,0,0) !important;">
+<body>
+    <div id="duiCursor" aria-hidden="true"></div>
     <main id="app" class="shop" aria-hidden="true" style="display:none;">
         <section class="shell">
             <aside class="sidebar">
                 <div class="brand">
-                    <div class="crest"><img src="assets/politiet-etatsemblem-hvit.png" alt=""></div>
-                    <div>
-                        <h1>Politiets fellestjenester</h1>
-                        <p>KJØRETØYUTSTILLING</p>
+                    <div class="crest"><img src="assets/politiet-etatsemblem-hvit.png" alt="Politiets emblem"></div>
+                    <div class="brand-copy">
+                        <span class="eyebrow">SHIFT FLEET</span>
+                        <h1>Kjøretøysenter</h1>
+                        <p>Operativ kjøretøyportal</p>
                     </div>
                 </div>
 
+                <p class="nav-caption">OVERSIKT</p>
                 <nav class="side-nav">
                     <button class="nav-link active" type="button" data-page="vehicles" id="navVehicles"></button>
                     <button class="nav-link" type="button" data-page="rentals" id="navRentals"></button>
                     <button class="nav-link" type="button" data-page="history" id="navHistory"></button>
                     <button class="nav-link" type="button" data-page="profile" id="navProfile"></button>
-                    <button class="nav-link admin-only" type="button" data-page="admin" id="navAdmin" style="display:none;"></button>
+                    <button class="nav-link admin-only" type="button" data-page="admin" id="navAdmin" style="display:none;" aria-hidden="true" tabindex="-1"></button>
                 </nav>
 
                 <footer class="sidebar-footer">
                     <div class="balance-card">
                         <span id="walletIcon"></span>
                         <div>
-                            <small>Saldo</small>
+                            <small>Tilgjengelig saldo</small>
                             <strong id="balanceAmount">0 kr</strong>
-                            <em>Tilgjengelig for leie</em>
+                            <em><i></i> Bankkonto tilkoblet</em>
                         </div>
                     </div>
+                    <p class="system-label"><i></i> Systemet er operativt</p>
                 </footer>
             </aside>
 
             <section class="main">
                 <header class="topbar">
-                    <div>
+                    <div class="title-block">
+                        <span class="eyebrow">OPERATIV FLÅTESTYRING</span>
                         <h2 id="pageTitle">Kjøretøy</h2>
                         <p id="pageSubtitle">Velg et kjøretøy du ønsker å leie.</p>
                     </div>
@@ -55,7 +60,11 @@
                 </header>
 
                 <section id="vehiclesPage" class="page active">
-                    <div id="categoryList" class="category-grid"></div>
+                    <div class="section-heading">
+                        <div><span class="eyebrow">DINE TILGANGER</span><h3>Velg avdeling</h3></div>
+                        <span class="secure-label"><i></i> Sikker sesjon</span>
+                    </div>
+                    <div class="category-rail"><div id="categoryList" class="category-grid"></div></div>
                     <div class="toolbar">
                         <label class="search">
                             <span id="searchIcon"></span>

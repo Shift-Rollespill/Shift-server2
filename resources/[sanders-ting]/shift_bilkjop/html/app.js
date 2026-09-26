@@ -1,4 +1,5 @@
 var app = document.getElementById("app");
+var duiCursor = document.getElementById("duiCursor");
 var isDui = window.location.search.indexOf("dui=1") !== -1;
 var resourceMatch = window.location.search.match(/[?&]resource=([^&]+)/);
 var resourceName = typeof GetParentResourceName === "function"
@@ -9,6 +10,11 @@ if (isDui) {
     document.documentElement.classList.add("dui");
     document.body.classList.add("dui");
 }
+
+document.addEventListener("mousemove", function (event) {
+    if (!isDui || !duiCursor) return;
+    duiCursor.style.transform = "translate3d(" + event.clientX + "px," + event.clientY + "px,0)";
+});
 
 var navButtons = document.querySelectorAll(".nav-link");
 var pages = {
@@ -68,6 +74,8 @@ var vehicleAccessSuggestions = document.getElementById("vehicleAccessSuggestions
 var vehicleAccessList = document.getElementById("vehicleAccessList");
 var saveVehicleAccessButton = document.getElementById("saveVehicleAccessButton");
 var toastContainer = document.getElementById("toastContainer");
+var brandTitle = document.querySelector(".brand h1");
+var brandSubtitle = document.querySelector(".brand-copy p");
 var selectedAdminCitizenid = "";
 var selectedDepartmentAdminCitizenid = "";
 var selectedDepartmentAccessCitizenid = "";
@@ -84,7 +92,7 @@ var state = {
     activeRank: 0,
     pendingVehicle: null,
     page: 1,
-    perPage: 6,
+    perPage: isDui ? 3 : 6,
     search: "",
     availableOnly: false,
     grade: 0,
@@ -93,6 +101,7 @@ var state = {
     citizenid: "",
     balance: 0,
     paymentMethod: "bank",
+    dealerName: "Kjøretøysenter",
     isAdmin: false,
     access: {},
     accessRecords: {},
@@ -180,6 +189,7 @@ function setOpen(open) {
     app.style.display = open ? "block" : "none";
     app.classList.toggle("open", open);
     app.setAttribute("aria-hidden", open ? "false" : "true");
+    if (duiCursor) duiCursor.style.display = open && isDui ? "block" : "none";
 }
 
 function closeShop() {
@@ -282,11 +292,18 @@ function renderVehicles() {
             var card = document.createElement("article");
             card.className = "card";
             card.innerHTML =
-                "<div class=\"image-wrap\"><span class=\"vehicle-tag\">" + escapeHtml(tag) + "</span><img src=\"" + escapeHtml(vehicle.image || "assets/police-vehicle.png") + "\" alt=\"\"></div>" +
-                "<div class=\"card-body\"><h3 title=\"" + escapeHtml(vehicle.label) + "\">" + escapeHtml(vehicle.label) + "</h3>" +
+                "<div class=\"image-wrap is-loading\"><span class=\"vehicle-tag\">" + escapeHtml(tag) + "</span><span class=\"image-source\">" + (vehicle.imageSource === "uz_AutoShot" ? "FOTO" : "KJØRETØY") + "</span><img loading=\"lazy\" src=\"" + escapeHtml(vehicle.image || "assets/police-vehicle.png") + "\" alt=\"Bilde av " + escapeHtml(vehicle.label) + "\"></div>" +
+                "<div class=\"card-body\"><div class=\"vehicle-heading\"><h3 title=\"" + escapeHtml(vehicle.label) + "\">" + escapeHtml(vehicle.label) + "</h3><code>" + escapeHtml(vehicle.vehicle) + "</code></div>" +
                 "<span class=\"seat-count\">" + icon("users") + escapeHtml(seatCount(vehicle)) + "</span>" +
                 "<div class=\"card-row\"><span class=\"price\">" + formatMoney(vehicle.price) + "<small>" + (vehicle.mode === "rent" ? " kr / dag" : " kr") + "</small></span>" +
                 "<button class=\"buy-button\" type=\"button\" " + (vehicle.locked ? "disabled" : "") + ">" + (vehicle.locked ? "Låst" : (vehicle.mode === "rent" ? "Lei kjøretøy" : "Kjøp kjøretøy")) + "</button></div></div>";
+            var image = card.querySelector(".image-wrap img");
+            image.addEventListener("load", function() { image.parentNode.classList.remove("is-loading"); });
+            image.addEventListener("error", function() {
+                image.parentNode.classList.remove("is-loading");
+                if (image.getAttribute("src") !== "assets/police-vehicle.png") image.setAttribute("src", "assets/police-vehicle.png");
+            });
+            if (image.complete) image.parentNode.classList.remove("is-loading");
             card.querySelector(".buy-button").addEventListener("click", function() { openConfirm(vehicle); });
             vehicleGrid.appendChild(card);
         }(pageVehicles[i]));
@@ -728,6 +745,7 @@ window.addEventListener("message", function(event) {
     state.citizenid = payload.citizenid || "";
     state.balance = payload.balance || 0;
     state.paymentMethod = payload.paymentMethod || "bank";
+    state.dealerName = payload.dealerName || "Kjøretøysenter";
     state.isAdmin = payload.isAdmin === true;
     state.access = payload.access || {};
     state.accessRecords = payload.accessRecords || {};
@@ -755,8 +773,10 @@ window.addEventListener("message", function(event) {
     gradeLabel.textContent = state.roleName;
     roleLabel.textContent = state.characterName;
     balanceAmount.textContent = formatMoney(state.balance) + " kr";
-    navAdmin.style.display = state.isAdmin ? "flex" : "none";
-    if (!wasOpen || !pages[state.pageName] || (state.pageName === "admin" && !state.isAdmin)) {
+    brandTitle.textContent = state.dealerName;
+    brandSubtitle.textContent = payload.group && payload.group !== "public" ? "Avdeling: " + payload.group : "Operativ kjøretøyportal";
+    navAdmin.style.display = "none";
+    if (!wasOpen || !pages[state.pageName] || state.pageName === "admin") {
         switchPage("vehicles");
     } else {
         switchPage(state.pageName);

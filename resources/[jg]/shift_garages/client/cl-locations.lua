@@ -203,7 +203,7 @@ end)
 
 CreateThread(function()
   while true do
-    Wait(500)
+    Wait(1500)
 
     local ped = cache.ped or PlayerPedId()
     local pCoords = GetEntityCoords(ped)

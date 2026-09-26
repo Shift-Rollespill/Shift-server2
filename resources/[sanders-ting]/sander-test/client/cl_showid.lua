@@ -4,7 +4,7 @@ Citizen.CreateThread(function()
     TriggerServerEvent("tgiann-showid:add-id")
     while true do
         local wait = 250
-        if IsControlPressed(0, TGIANN.key) or forceDraw then
+        if forceDraw then
             wait = 0
             for k, v in pairs(GetNeareastPlayers()) do
                 local x, y, z = table.unpack(v.coords)

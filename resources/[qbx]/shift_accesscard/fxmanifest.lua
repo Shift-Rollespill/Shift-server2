@@ -57,5 +57,6 @@ files {
     'web/css/style.css',
     'web/js/app.js',
     'web/img/*.svg',
+    'web/img/*.png',
     'web/fonts/*.otf'
 }

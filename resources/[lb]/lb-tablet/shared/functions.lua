@@ -258,7 +258,7 @@ if Config.DobFormat == "auto" then
         debugprint("Framework is set to QB, set date of birth format to: " .. Config.DobFormat)
     elseif Config.Framework == "qbox" then
         Config.DobFormat = "YYYY-MM-DD"
-        debugprint("Framework is set to QBox, set date of birth format to: " .. Config.DobFormat)
+        debugprint("Framework is set to Qbox, set date of birth format to: " .. Config.DobFormat)
     elseif Config.Framework == "esx" then
         Config.DobFormat = "DD/MM/YYYY"
         debugprint("Framework is set to ESX, set date of birth format to: " .. Config.DobFormat)

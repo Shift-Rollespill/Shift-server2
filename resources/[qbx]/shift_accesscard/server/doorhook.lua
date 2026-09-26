@@ -7,6 +7,13 @@
 
 local DoorRequirements = {} -- [doorlockId] = { {doorlock_id, department, min_access_level, required_permission, label}, ... }
 
+-- Hver etat har sitt eget inventory-item (se `item` i config/shared.lua) - bygget en gang her
+-- fremfor a sla opp Config.Departments pa nytt for hver dor-sjekk.
+local AccessCardItems = {}
+for _, dept in pairs(Config.Departments) do
+    if dept.item then AccessCardItems[#AccessCardItems + 1] = dept.item end
+end
+
 --- Delt hjelpefunksjon (global, brukt ogsa av server/callbacks.lua): oxmysql returnerer
 --- JSON-kolonner som rastekst, ikke automatisk dekodet - denne haandterer begge tilfeller
 --- defensivt.
@@ -91,7 +98,16 @@ end
 ---@param requirements table[] rader fra shift_accesscard_doors for denne doren
 ---@return table? card
 function FindUsableCardForDoor(src, citizenid, requirements)
-    local items = exports.ox_inventory:Search(src, 'slots', 'access_card') or {}
+    -- Med >1 item-navn returnerer Search en tabell nokkel-satt pa item-navn (hver verdi sin egen
+    -- slot-liste) i stedet for en flat slot-liste - flat den derfor ut her fremfor a anta formen.
+    local itemsByName = exports.ox_inventory:Search(src, 'slots', AccessCardItems) or {}
+    local items = {}
+
+    for _, slots in pairs(itemsByName) do
+        for _, slot in pairs(slots) do
+            items[#items + 1] = slot
+        end
+    end
 
     for _, item in pairs(items) do
         local serial = item.metadata and item.metadata.serial

@@ -6,6 +6,8 @@ require 'modules.interface.client'
 local Utils = require 'modules.utils.client'
 local Weapon = require 'modules.weapon.client'
 local currentWeapon
+local Magazines = require 'modules.magazines.client'
+Magazines.getWeapon = function() return currentWeapon end
 
 exports('getCurrentWeapon', function()
 	return currentWeapon
@@ -49,7 +51,7 @@ local function canOpenInventory()
 
     if IsPauseMenuActive() or invOpen == nil then return end
 
-    if invBusy or (currentWeapon?.timer or 0) > 0 then
+	if (invBusy and not Magazines.isActive()) or (currentWeapon?.timer or 0) > 0 then
         return shared.info('cannot open inventory', '(is busy)')
     end
 
@@ -96,26 +98,25 @@ local defaultInventory = {
 }
 
 local currentInventory = defaultInventory
+local trunkAnimDict = 'anim@heists@prison_heiststation@cop_reactions'
+local trunkAnimClip = 'cop_b_idle'
+local trunkAnimSession = 0
 
-local function closeTrunk()
-	if currentInventory.type == 'trunk' then
-		local coords = GetEntityCoords(playerPed, true)
-		---@todo animation for vans?
-		Utils.PlayAnimAdvanced(0, 'anim@heists@fleeca_bank@scope_out@return_case', 'trevor_action', coords.x, coords.y, coords.z, 0.0, 0.0, GetEntityHeading(playerPed), 2.0, 2.0, 1000, 49, 0.25)
+local function finishTrunkInteraction()
+	if currentInventory.type ~= 'trunk' then return end
+	trunkAnimSession += 1
+	StopAnimTask(playerPed, trunkAnimDict, trunkAnimClip, 1.0)
 
-		CreateThread(function()
-			local entity = currentInventory.entity
-			local door = currentInventory.door
-			Wait(900)
+	local entity = currentInventory.entity
+	local door = currentInventory.door
+	if not entity or entity == 0 or not DoesEntityExist(entity) or not door then return end
 
-			if type(door) == 'table' then
-				for i = 1, #door do
-					SetVehicleDoorShut(entity, door[i], false)
-				end
-			else
-				SetVehicleDoorShut(entity, door, false)
-			end
-		end)
+	if type(door) == 'table' then
+		for i = 1, #door do
+			SetVehicleDoorShut(entity, door[i], false)
+		end
+	else
+		SetVehicleDoorShut(entity, door, false)
 	end
 end
 
@@ -128,6 +129,10 @@ local Inventory = require 'modules.inventory.client'
 ---@return boolean?
 function client.openInventory(inv, data)
 	if invOpen == nil then return end
+	if inv == 'trunk' and type(data) == 'table' and (data.entityid or data.netid) then
+		local entity = data.entityid or NetworkGetEntityFromNetworkId(data.netid)
+		if not entity or entity == 0 or not DoesEntityExist(entity) or not Inventory.CanAccessTrunk(entity) then return false end
+	end
 
 	if invOpen then
 		if not inv and currentInventory.type == 'newdrop' then
@@ -279,7 +284,7 @@ function client.openInventory(inv, data)
     SetInterval(client.interval, 100)
     SetNuiFocus(true, true)
     SetNuiFocusKeepInput(true)
-    closeTrunk()
+    finishTrunkInteraction()
 
     if client.screenblur then Utils.blurIn() end
 
@@ -300,25 +305,34 @@ function client.openInventory(inv, data)
     end
 
     if inv == 'trunk' then
+        local entity = data.entity or data.entityid or NetworkGetEntityFromNetworkId(data.netid)
+        currentInventory.entity = entity
+        currentInventory.door = data.door
+
+        if not currentInventory.door and entity and entity ~= 0 and DoesEntityExist(entity) then
+            local vehicleHash = GetEntityModel(entity)
+            local vehicleClass = GetVehicleClass(entity)
+            currentInventory.door = vehicleClass == 12 and { 2, 3 } or Vehicles.Storage[vehicleHash] == 3 and 4 or 5
+        end
+
+        trunkAnimSession += 1
+        local session = trunkAnimSession
         SetTimeout(200, function()
+            if session ~= trunkAnimSession or not invOpen or currentInventory.type ~= 'trunk' then return end
             ---@todo animation for vans?
-            Utils.PlayAnim(0, 'anim@heists@prison_heiststation@cop_reactions', 'cop_b_idle', 3.0, 3.0, -1, 49, 0.0, 0, 0, 0)
-
-            local entity = data.entity or NetworkGetEntityFromNetworkId(data.netid)
-            currentInventory.entity = entity
-            currentInventory.door = data.door
-
-            if not currentInventory.door then
-                local vehicleHash = GetEntityModel(entity)
-                local vehicleClass = GetVehicleClass(entity)
-                currentInventory.door = vehicleClass == 12 and { 2, 3 } or Vehicles.Storage[vehicleHash] and 4 or 5
+            lib.requestAnimDict(trunkAnimDict)
+            if session ~= trunkAnimSession or not invOpen or currentInventory.type ~= 'trunk' then
+                RemoveAnimDict(trunkAnimDict)
+                return
             end
+            TaskPlayAnim(playerPed, trunkAnimDict, trunkAnimClip, 3.0, 3.0, -1, 49, 0.0, false, false, false)
+            RemoveAnimDict(trunkAnimDict)
 
-            while currentInventory.entity == entity and invOpen and DoesEntityExist(entity) and Inventory.CanAccessTrunk(entity) do
+            while session == trunkAnimSession and currentInventory.entity == entity and invOpen and entity and entity ~= 0 and DoesEntityExist(entity) and Inventory.CanAccessTrunk(entity) do
                 Wait(100)
             end
 
-            if invOpen then client.closeInventory() end
+            if session == trunkAnimSession and invOpen then client.closeInventory() end
         end)
     end
 
@@ -336,7 +350,7 @@ RegisterNetEvent('ox_inventory:forceOpenInventory', function(left, right)
 	SetInterval(client.interval, 100)
 	SetNuiFocus(true, true)
 	SetNuiFocusKeepInput(true)
-	closeTrunk()
+	finishTrunkInteraction()
 
 	if client.screenblur then Utils.blurIn() end
 
@@ -510,7 +524,7 @@ local function useSlot(slot, noAnim)
 
 		data.slot = slot
 
-		if item.metadata.container then
+		if item.metadata.container and item.name ~= 'radio' then
 			return client.openInventory('container', item.slot)
 		elseif data.client then
 			if invOpen and data.close then client.closeInventory() end
@@ -558,6 +572,9 @@ local function useSlot(slot, noAnim)
 			end, noAnim)
 		elseif currentWeapon then
 			if data.ammo then
+				if Magazines.weapons[currentWeapon.name] then
+                    return lib.notify({ type = 'inform', description = 'Dra patronene over et passende magasin i inventaret.' })
+                end
 				if EnableWeaponWheel or currentWeapon.metadata.durability <= 0 then return end
 
 				local clipSize = GetMaxAmmoInClip(playerPed, currentWeapon.hash, true)
@@ -567,6 +584,14 @@ local function useSlot(slot, noAnim)
 				if maxAmmo < clipSize then clipSize = maxAmmo end
 
 				if currentAmmo == clipSize then return end
+
+                local loadingWeapon = currentWeapon
+                client.closeInventory()
+                if not lib.progressBar({
+                    duration = math.max(450, math.min(item.count, clipSize - currentAmmo) * 450),
+                    label = 'Lader', canCancel = true,
+                    disable = { move = true, car = true, combat = true },
+                }) or currentWeapon ~= loadingWeapon then return end
 
 				useItem(data, function(resp)
 					if not resp or resp.name ~= currentWeapon?.ammo then return end
@@ -826,9 +851,7 @@ local function registerCommands()
 
 			local entity, entityType = Utils.Raycast(2|16)
 
-			if not entity then return end
-
-			if not shared.target and entityType == 3 then
+			if entity and not shared.target and entityType == 3 then
 				local model = GetEntityModel(entity)
 
 				if Inventory.Dumpsters:includes(model) then
@@ -836,9 +859,12 @@ local function registerCommands()
 				end
 			end
 
-			if entityType ~= 2 then return end
+			if entityType == 2 and Inventory.CanAccessTrunk(entity) then
+				return Inventory.OpenTrunk(entity)
+			end
 
-			Inventory.OpenTrunk(entity)
+			local nearbyVehicle = lib.getClosestVehicle(GetEntityCoords(playerPed), 4.0, false)
+			if nearbyVehicle then Inventory.OpenTrunk(nearbyVehicle) end
 		end
 	})
 
@@ -850,6 +876,7 @@ local function registerCommands()
 			if not currentWeapon or EnableWeaponWheel or not canUseItem(true) then return end
 
 			if currentWeapon.ammo then
+				if Magazines.weapons[currentWeapon.name] then return Magazines.run('reload') end
 				if currentWeapon.metadata.durability > 0 then
 					local slotId = Inventory.GetSlotIdWithItem(currentWeapon.ammo, { type = currentWeapon.metadata.specialAmmo }, false)
 
@@ -889,14 +916,15 @@ local function registerCommands()
 end
 
 function client.closeInventory()
+    Magazines.cancel()
 	if not client.interval then return end
 
 	if invOpen then
 		invOpen = nil
+		finishTrunkInteraction()
 		SetNuiFocus(false, false)
 		SetNuiFocusKeepInput(false)
 		Utils.blurOut()
-		closeTrunk()
 		SendNUIMessage({ action = 'closeInventory' })
 		SetInterval(client.interval, 200)
 		Wait(200)
@@ -1240,6 +1268,8 @@ RegisterNetEvent('ox_inventory:setPlayerInventory', function(currentDrops, inven
 			description = v.description,
 			buttons = buttons,
 			ammoName = v.ammoname,
+            magazine = v.magazine,
+            capacity = v.capacity,
 			image = v.client?.image
 		}
 	end
@@ -1502,7 +1532,7 @@ RegisterNetEvent('ox_inventory:setPlayerInventory', function(currentDrops, inven
 					if weaponAmmo then
 						TriggerServerEvent('ox_inventory:updateWeapon', 'ammo', weaponAmmo)
 
-						if client.autoreload and currentWeapon.ammo and GetAmmoInPedWeapon(playerPed, currentWeapon.hash) == 0 then
+						if client.autoreload and currentWeapon.ammo and not Magazines.weapons[currentWeapon.name] and GetAmmoInPedWeapon(playerPed, currentWeapon.hash) == 0 then
 							local slotId = Inventory.GetSlotIdWithItem(currentWeapon.ammo, { type = currentWeapon.metadata.specialAmmo }, false)
 
 							if slotId then
@@ -1586,6 +1616,7 @@ end)
 
 AddEventHandler('onResourceStop', function(resourceName)
 	if shared.resource == resourceName then
+		finishTrunkInteraction()
 		client.onLogout()
 	end
 end)
@@ -1597,7 +1628,7 @@ RegisterNetEvent('ox_inventory:viewInventory', function(left, right)
 	SetInterval(client.interval, 100)
 	SetNuiFocus(true, true)
 	SetNuiFocusKeepInput(true)
-	closeTrunk()
+	finishTrunkInteraction()
 
 	if client.screenblur then Utils.blurIn() end
 

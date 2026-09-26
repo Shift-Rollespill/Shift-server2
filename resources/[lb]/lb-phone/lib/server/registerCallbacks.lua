@@ -18,6 +18,23 @@ local callbackRateLimits = {}
 ---@type { [number]: { [string]: boolean } }
 local triggeredCallbacks = {}
 
+---@param event string
+---@param source number
+local function TriggerSafeClientEvent(event, source, ...)
+    local payload = msgpack.pack_args(...)
+    local length = #payload
+
+    if length > 64000 then
+        debugprint("Using latent event for " .. event .. " due to payload size: " .. length)
+
+        ---@diagnostic disable-next-line: param-type-mismatch
+        TriggerLatentClientEventInternal(event, source, payload, length, 10^6)
+    else
+        ---@diagnostic disable-next-line: param-type-mismatch
+        TriggerClientEventInternal(event, source, payload, length)
+    end
+end
+
 ---@param source number
 ---@param callbackName string
 ---@param options CallbackOptions
@@ -86,7 +103,7 @@ function RegisterCallback(event, handler, options)
         local startTime = os.nanotime()
 
         local success, errorMessage = pcall(function()
-            TriggerClientEvent("lb-phone:cb:response", src, requestId, handler(src, table.unpack(params)))
+            TriggerSafeClientEvent("lb-phone:cb:response", src, requestId, handler(src, table.unpack(params)))
 
             local finishTime = os.nanotime()
             local ms = (finishTime - startTime) / 1e6
@@ -124,7 +141,7 @@ function RegisterLegacyCallback(event, handler, options)
 
         local success, errorMessage = pcall(function()
             handler(src, function(...)
-                TriggerClientEvent("lb-phone:cb:response", src, requestId, ...)
+                TriggerSafeClientEvent("lb-phone:cb:response", src, requestId, ...)
 
                 local finishTime = os.nanotime()
                 local ms = (finishTime - startTime) / 1e6

@@ -2,27 +2,6 @@
 ---@param msg string
 ---@param type "success" | "warning" | "error"
 function Framework.Server.Notify(src, msg, type)
-  if msg == Locale.invoicePaid and GetResourceState("lb-phone") == "started" then
-    local identifier = Framework.Server.GetPlayerIdentifier(src)
-    local invoice = identifier and MySQL.single.await([[
-      SELECT total, mechanic
-      FROM mechanic_invoices
-      WHERE identifier = ? AND paid = 1
-      ORDER BY id DESC
-      LIMIT 1
-    ]], { identifier })
-    local mechanic = invoice and Config.MechanicLocations[invoice.mechanic]
-
-    exports["lb-phone"]:SendNotification(src, {
-      title = mechanic and mechanic.label or "Mekaniker",
-      content = ("Du betalte %s kr"):format(math.floor(tonumber(invoice and invoice.total) or 0)),
-      icon = "https://cfx-nui-shift-faktura/ui/bank.jpg",
-      sound = true,
-    })
-
-    return
-  end
-
   TriggerClientEvent("jg-mechanic:client:notify", src, msg, type, 5000)
 end
 
@@ -482,7 +461,7 @@ function Framework.Server.GetSocietyBalance(society, societyType)
   elseif Config.SocietyBanking == "tgg-banking" then
     return exports["tgg-banking"]:GetSocietyAccountMoney(society)
   elseif Config.SocietyBanking == "wasabi_banking" then
-    return exports["wasabi_banking"]:GetAccountBalance(society, "society")
+    return exports["wasabi_banking"]:GetAccountBalance(society, "society") or 0
   elseif Config.SocietyBanking == "snipe-banking" then
     return exports["snipe-banking"]:GetAccountBalance(society)
   elseif (Config.Framework == "Qbox" and Config.SocietyBanking == "auto") or Config.SocietyBanking == "Renewed-Banking" then
@@ -518,42 +497,10 @@ lib.callback.register("jg-mechanic:server:get-society-balance", function(_, soci
   return Framework.Server.GetSocietyBalance(society, type)
 end)
 
-local function getMechanicCommission(societyName)
-  if not Config.MechanicCommissionDistribution then return 0 end
-
-  for _, mechanic in pairs(Config.MechanicLocations or {}) do
-    if mechanic.type == "owned" and mechanic.job == societyName then
-      return math.max(0, math.min(tonumber(mechanic.commission) or 0, 100))
-    end
-  end
-
-  return 0
-end
-
-local function splitMechanicCommission(societyName, amount)
-  amount = math.floor(tonumber(amount) or 0)
-  local commission = getMechanicCommission(societyName)
-
-  if amount <= 0 or commission <= 0 or GetResourceState("shift_nav") ~= "started" then
-    return amount
-  end
-
-  local publicShare = math.floor(amount * (commission / 100))
-  if publicShare <= 0 then return amount end
-
-  local success = pcall(function()
-    exports.shift_nav:DistributeExternalTax(publicShare, societyName)
-  end)
-
-  return success and (amount - publicShare) or amount
-end
-
 ---@param societyName string
 ---@param societyType "job"|"gang"
 ---@param amount number
 function Framework.Server.PayIntoSocietyFund(societyName, societyType, amount)
-  amount = splitMechanicCommission(societyName, amount)
-
   if Config.SocietyBanking == "okokBanking" then
     exports["okokBanking"]:AddMoney(societyName, amount)
   elseif Config.SocietyBanking == "fd_banking" then
@@ -625,6 +572,53 @@ end
 --
 
 ---@param stashId string
+---@param stashName string
+---@param slots integer
+---@param maxWeight number
+---@param coords vector3 | vector4
+---@param allowedJob? string
+---@return boolean
+function Framework.Server.RegisterInventoryStash(stashId, stashName, slots, maxWeight, coords, allowedJob)
+  local stashCoords = type(coords) == "vector4" and coords.xyz or coords
+
+  if (Config.Inventory == "auto" and GetResourceState("ox_inventory") == "started") or Config.Inventory == "ox_inventory" then
+    exports.ox_inventory:RegisterStash(stashId, stashName, slots, maxWeight, nil, nil, stashCoords)
+    Utils.DebugPrint(("[ox_inventory] Registered stash: ID=%s, Label=%s, Slots=%d, Weight=%d, Coords=%s"):format(
+      stashId,
+      stashName,
+      slots,
+      maxWeight,
+      stashCoords
+    ), "debug")
+    return true
+  elseif (Config.Inventory == "auto" and GetResourceState("jaksam_inventory") == "started") or Config.Inventory == "jaksam_inventory" then
+    local allowedJobs = Config.UseFrameworkJobs and allowedJob and { [allowedJob] = true } or nil
+    local registeredStashId = exports["jaksam_inventory"]:registerStash({
+      id = stashId,
+      label = stashName,
+      coords = stashCoords,
+      maxSlots = slots,
+      maxWeight = maxWeight,
+      allowedJobs = allowedJobs,
+      runtimeOnly = true
+    })
+
+    if not registeredStashId then return false end
+
+    Utils.DebugPrint(("[jaksam_inventory] Registered stash: ID=%s, Label=%s, Slots=%d, Weight=%d, Coords=%s"):format(
+      stashId,
+      stashName,
+      slots,
+      maxWeight,
+      stashCoords
+    ), "debug")
+    return true
+  end
+
+  return false
+end
+
+---@param stashId string
 ---@param stashName? string
 function Framework.Server.OpenInventoryStash(src, stashId, stashName)  
   if (Config.Inventory == "auto" and GetResourceState("qb-inventory") == "started") or Config.Inventory == "qb-inventory" then
@@ -645,20 +639,10 @@ end)
 
 ---@param src integer
 ---@param vehicleHash number
-lib.callback.register("jg-mechanic:server:dealerships-vehicle-value", function(src, vehicleHash, vehicleModel)
-  if not vehicleHash then return false end
-
-  if GetResourceState("mt_dealerships") == "started" then
-    local ok, price = pcall(function()
-      return exports.mt_dealerships:GetVehiclePrice(vehicleModel or vehicleHash)
-    end)
-
-    if ok and price then return price end
-  end
-
-  if GetResourceState("jg-dealerships") ~= "started" then return false end
-
-  local price = MySQL.scalar.await("SELECT price FROM dealership_vehicles WHERE hashkey = ?", { vehicleHash })
+lib.callback.register("jg-mechanic:server:dealerships-vehicle-value", function(src, vehicleHash)
+  if not vehicleHash or GetResourceState("jg-dealerships") ~= "started" then return false end
+  
+  local price = MySQL.scalar.await("SELECT price FROM dealership_vehicles WHERE hashkey = ?", {vehicleHash})
 
   if not price or price == nil then return false end
   return price

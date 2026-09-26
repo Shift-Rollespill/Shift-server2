@@ -121,3 +121,12 @@ CreateThread(function()
 
     CreateModelInteract(Config.Atms)
 end)
+
+-- The UI (compiled into ui/build, not editable here) waits on this callback
+-- before it renders anything -- without a handler registered anywhere in the
+-- resource, every NUI open logs "Event failed - nui:ready". This is the
+-- vendor's designated customization file (escrow_ignore'd), so it's the
+-- right place for a hook the escrowed client scripts don't already provide.
+RegisterNUICallback('nui:ready', function(_, cb)
+    cb({})
+end)

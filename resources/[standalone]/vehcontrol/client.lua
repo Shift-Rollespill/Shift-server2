@@ -7,22 +7,23 @@ local windowState4 = true
 Citizen.CreateThread(function()
     while true do
 		Citizen.Wait(0)
-		if LeaveRunning then
-			local playerPed = GetPlayerPed(-1)
-			local vehicle = GetVehiclePedIsIn(PlayerPedId(), false)
+
+		local playerPed = PlayerPedId()
+		local inVehicle = IsPedInAnyVehicle(playerPed, false)
+		local vehicle = inVehicle and GetVehiclePedIsIn(playerPed, false) or nil
+
+		if LeaveRunning and inVehicle and IsControlPressed(2, 75) and not IsEntityDead(playerPed) then
+            Citizen.Wait(150)
+			-- state may have changed during the wait (left the vehicle, died) - re-check fresh
 			if IsPedInAnyVehicle(playerPed, false) and IsControlPressed(2, 75) and not IsEntityDead(playerPed) then
-                Citizen.Wait(150)
-				if IsPedInAnyVehicle(playerPed, false) and IsControlPressed(2, 75) and not IsEntityDead(playerPed) then
-					SetVehicleEngineOn(vehicle, true, true, false)
-					TaskLeaveVehicle(playerPed, vehicle, 0)
-				end
+				SetVehicleEngineOn(vehicle, true, true, false)
+				TaskLeaveVehicle(playerPed, vehicle, 0)
 			end
 		end
-		if IsPedInAnyVehicle(GetPlayerPed(-1), false) and DisableSeatShuffle then
-			if GetPedInVehicleSeat(GetVehiclePedIsIn(GetPlayerPed(-1), false), 0) == GetPlayerPed(-1) then
-				if GetIsTaskActive(GetPlayerPed(-1), 165) then
-					SetPedIntoVehicle(GetPlayerPed(-1), GetVehiclePedIsIn(GetPlayerPed(-1), false), 0)
-				end
+
+		if DisableSeatShuffle and inVehicle and GetPedInVehicleSeat(vehicle, 0) == playerPed then
+			if GetIsTaskActive(playerPed, 165) then
+				SetPedIntoVehicle(playerPed, vehicle, 0)
 			end
 		end
     end

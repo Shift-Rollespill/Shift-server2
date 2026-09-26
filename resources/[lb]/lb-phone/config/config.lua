@@ -28,6 +28,8 @@ Config.DatabaseChecker = {}
 Config.DatabaseChecker.Enabled = true -- if true, the phone will check the database for any issues and fix them if possible
 Config.DatabaseChecker.AutoFix = true
 
+Config.PhoneNumberState = true -- Set to false to disable the `phoneNumber` state
+
 --[[ FRAMEWORK OPTIONS ]] --
 Config.Framework = "qbox"
 --[[
@@ -107,6 +109,8 @@ Config.PhoneRotation = vector3(0.0, 0.0, 180.0) -- the rotation of the phone whe
 Config.PhoneOffset = vector3(0.0, -0.005, 0.0) -- the offset of the phone when attached to a player
 Config.LandscapeRotation = vector3(0.0, 90.0, 180.0) -- the rotation of the phone when in landscape mode (camera)
 Config.LandscapeOffset = vector3(-0.03, -0.005, -0.02) -- the offset of the phone when in landscape mode (camera)
+
+Config.AnimationStyle = "default" -- "default" or "two handed". Can be modified in config/animations.lua and client/custom/functions/animations.lua
 
 Config.DisableOpenNUI = true -- disable the phone from opening if another script has NUI focus?
 
@@ -970,6 +974,9 @@ Config.DynamicWebRTC = {}
 Config.DynamicWebRTC.Enabled = false -- enable dynamic WebRTC? (this will allow you to generate new WebRTC credentials for each user)
 Config.DynamicWebRTC.Service = "cloudflare" -- supported by default: cloudflare
 Config.DynamicWebRTC.RemoveStun = false -- remove the stun servers?
+
+Config.VideoStream = {}
+Config.VideoStream.RealtimeSFU = false -- use Cloudflare Realtime's SFU for live streams? requires credentials in server/apiKeys.lua
 
 -- ICE Servers for WebRTC (ig live, live video). If you don't know what you're doing, leave this as it is.
 -- see https://developer.mozilla.org/en-US/docs/Web/API/RTCPeerConnection/RTCPeerConnection

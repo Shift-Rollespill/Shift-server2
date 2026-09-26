@@ -148,8 +148,16 @@ function SearchUsers(filter, mdt, profileTab, page)
 
         if filter.licenses then
             for i = 1, #filter.licenses do
-                where[#where+1] = Queries.Users.Filter.License
-                params[#params+1] = filter.licenses[i]
+                local license = filter.licenses[i]
+                ---@type string | table<string, string>
+                local licenseFilter = Queries.Users.Filter.License
+
+                if type(licenseFilter) == "table" then
+                    where[#where+1] = licenseFilter[license] or "1 = 0"
+                else
+                    where[#where+1] = licenseFilter
+                    params[#params+1] = license
+                end
             end
         end
 

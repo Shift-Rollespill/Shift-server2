@@ -5,6 +5,7 @@ local icons = require 'config.icons'
 
 -- Initialize variables to track active locations
 local activeRegister, activeComputer, activeSafe = false, false, false
+local activeStoreId
 
 -- Initialize variables to store code & pin
 local safePin
@@ -12,47 +13,18 @@ local safePin
 -- Initialize variables to track failed attempts
 local wrongPIN, failedHack = 0, 0
 
--- Initialize table to build questionnaire if applicable
-local questionData = {}
-
--- Build the input dialog for questionnaire if applicable
-if shared.computers.questionnaire then
-    for _, question in ipairs(shared.questionnaire.questions) do
-        questionData[#questionData + 1] = {
-            type = question.type,
-            label = question.label,
-            description = question.description,
-            icon = question.icon,
-            required = question.required
-        }
-        if question.type == 'select' then
-            questionData[#questionData].options = question.options
-        end
-    end
-end
-
--- Used to check if the answers submitted are correct
---- @param answers table
-local function AreAnswersCorrect(answers)
-    for question, answer in ipairs(shared.questionnaire.answers) do
-        local submitted_answer = answers[question]
-        if shared.questionnaire.questions[question].type == 'select' then
-            if tonumber(submitted_answer) ~= answer then
-                return false
-            end
-        else
-            if string.lower(submitted_answer) ~= string.lower(answer) then
-                return false
-            end
-        end
-    end
-    return true
-end
+RegisterNetEvent('shift_storerobbery:resetRobbery', function()
+    activeRegister, activeComputer, activeSafe = false, false, false
+    activeStoreId = nil
+    safePin, wrongPIN, failedHack = nil, 0, 0
+    if lib.progressActive() then lib.cancelProgress() end
+end)
 
 -- Function to start the initial robbery process
-local function InitiateRegisterRobbery()
+local function InitiateRegisterRobbery(storeId)
     local canStart = lib.callback.await('lation_247robbery:StartRobbery', false)
     if not canStart then activeRegister = false return end
+    activeStoreId = storeId
     local dict, anim = client.anims.lockpick.dict, client.anims.lockpick.clip
     lib.requestAnimDict(dict)
     while not HasAnimDictLoaded(dict) do Wait(0) end
@@ -71,96 +43,40 @@ local function InitiateRegisterRobbery()
     }
     PoliceDispatch(data)
     if ProgressBar(client.anims.register) then
-        local codeChance = math.random(100)
-        if codeChance <= shared.registers.noteChance then
-            local generatedCode = math.random(1111, 9999)
-            if safePin then safePin = nil end
-            safePin = generatedCode
-            local note = ShowAlert({
-                header = locale('alerts.note.header'),
-                content = locale('alerts.note.content', safePin),
-                icon = icons.received_pin,
-                centered = true,
-                cancel = false,
-            })
-            if note == 'confirm' then
-                activeSafe = true
-                TriggerServerEvent('lation_247robbery:CompleteRegisterRobbery')
-            end
-        else
-            activeComputer = true
-            TriggerServerEvent('lation_247robbery:CompleteRegisterRobbery')
-        end
+        TriggerServerEvent('lation_247robbery:CompleteRegisterRobbery')
     else
         activeRegister = false
+        TriggerServerEvent('shift_storerobbery:cancelRegister')
         ShowNotification(locale('notify.cancel-rob'), 'error')
     end
 end
 
--- Function to handle hacking the computer if required
+RegisterNetEvent('shift_storerobbery:registerReady',function()
+    activeComputer=true
+    activeSafe=false
+    wrongPIN,failedHack=0,0
+    ShowNotification('Hack PC-en for å få kodelappen til safen.', 'inform')
+end)
+
 local function InitiateComputerHack()
-    activeComputer = false -- Deactive target
-    if failedHack >= shared.computers.maxAttempts then
-        activeRegister = false
-        activeComputer = false
-        failedHack = 0
-        ShowNotification(locale('notify.failed-limit'), 'error')
-        TriggerServerEvent('lation_247robbery:FailedRobbery')
-        return
-    end
-    local dict, anim = client.anims.hackPC.dict, client.anims.hackPC.clip
-    lib.requestAnimDict(dict)
-    while not HasAnimDictLoaded(dict) do Wait(0) end
-    TaskPlayAnim(cache.ped, dict, anim, 8.0, 8.0, -1, 1, 1, false, false, false)
-    if shared.computers.questionnaire then
-        local questions = ShowInput({ title = locale('inputs.questions.header'), options = questionData })
-        if not questions then
-            activeComputer = true
-            ClearPedTasks(cache.ped)
-            return
-        end
-        if AreAnswersCorrect(questions) then
-            failedHack = 0
-            ClearPedTasks(cache.ped)
-            local generatedCode = math.random(1111, 9999)
-            if safePin then safePin = nil end
-            safePin = generatedCode
-            ShowAlert({
-                header = locale('alerts.hack.header'),
-                content = locale('alerts.hack.content', safePin),
-                icon = icons.received_pin,
-                centered = true,
-                cancel = false
-            })
-            activeSafe = true
-        else
-            ClearPedTasks(cache.ped)
-            activeComputer = true
-            failedHack = failedHack + 1
-            ShowNotification(locale('notify.failed-hack'), 'error')
-        end
+    if not activeComputer then return end
+    activeComputer=false
+    if Minigame(shared.computers.minigame) then
+        local accepted,message=lib.callback.await('shift_storerobbery:computerNote',false)
+        activeSafe=accepted==true
+        activeComputer=not accepted
+        ShowNotification(accepted and 'Du fikk kodelappen. Åpne den i inventaret.'
+            or message or 'Kunne ikke hente kodelappen.',accepted and 'success' or 'error')
     else
-        local skillcheck = Minigame(shared.computers.minigame)
-        if not skillcheck then
-            ClearPedTasks(cache.ped)
-            activeComputer = true
-            failedHack = failedHack + 1
-            ShowNotification(locale('notify.failed-hack'), 'error')
-            return
+        failedHack=failedHack+1
+        if failedHack>=shared.computers.maxAttempts then
+            activeRegister,activeComputer,activeSafe=false,false,false
+            TriggerServerEvent('lation_247robbery:FailedRobbery')
+            ShowNotification(locale('notify.failed-limit'), 'error')
+        else
+            activeComputer=true
+            ShowNotification('Hackingen mislyktes. Prøv igjen.', 'error')
         end
-        failedHack = 0
-        ClearPedTasks(cache.ped)
-        local generatedCode = math.random(1111, 9999)
-        if safePin then safePin = nil end
-        safePin = generatedCode
-        ShowAlert({
-            header = locale('alerts.hack.header'),
-            content = locale('alerts.hack.content', safePin),
-            icon = icons.received_pin,
-            centered = true,
-            cancel = false
-        })
-        activeSafe = true
     end
 end
 
@@ -189,12 +105,13 @@ local function InitiateSafeRobbery()
         }
     })
     if not inputCode then activeSafe = true return end
-    local convertedCode = tonumber(inputCode[1])
-    if convertedCode ~= safePin then
+    local convertedCode = tostring(inputCode[1])
+    local accepted=lib.callback.await('shift_storerobbery:checkSafeCode',false,convertedCode)
+    if not accepted then
         wrongPIN = wrongPIN + 1
         activeSafe = true
         ShowNotification(locale('notify.wrong-pin'), 'error')
-    elseif convertedCode == safePin then
+    else
         activeSafe = false
         wrongPIN = 0
         if ProgressBar(client.anims.safe) then
@@ -231,11 +148,11 @@ AddEventHandler('lation_247robbery:onPlayerLoaded', function()
                     end,
                     action = function()
                         activeRegister = true
-                        InitiateRegisterRobbery()
+                        InitiateRegisterRobbery(key)
                     end,
                     onSelect = function()
                         activeRegister = true
-                        InitiateRegisterRobbery()
+                        InitiateRegisterRobbery(key)
                     end,
                     distance = 2
                 }
@@ -251,11 +168,11 @@ AddEventHandler('lation_247robbery:onPlayerLoaded', function()
             debug = shared.setup.debug,
             options = {
                 {
-                    label = locale('target.computer'),
+                    label = 'Hack PC-en for å hente kodelappen',
                     icon = icons.computer,
                     iconColor = icons.computer_color,
                     canInteract = function()
-                        if activeComputer then
+                        if activeComputer and activeStoreId == key then
                             return true
                         end
                         return false
@@ -280,7 +197,7 @@ AddEventHandler('lation_247robbery:onPlayerLoaded', function()
                     icon = icons.safe,
                     iconColor = icons.safe_color,
                     canInteract = function()
-                        if activeSafe then
+                        if activeSafe and activeStoreId == key then
                             return true
                         end
                         return false

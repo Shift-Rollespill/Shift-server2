@@ -4,6 +4,7 @@ shared_script '@WaveShield/resource/waveshield.js'
 fx_version "cerulean"
 lua54 "yes"
 game "gta5"
+dependency 'shift_kart'
 use_experimental_fxv2_oal "yes"
 
 author "Thomas"

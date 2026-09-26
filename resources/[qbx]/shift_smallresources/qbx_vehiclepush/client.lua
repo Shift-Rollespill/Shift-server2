@@ -26,6 +26,7 @@ local pushing, remotepush = false, false
 local vehiclepushing, keybind = nil, nil
 local uiThreadRunning = false
 local uiOpen = false
+local stopPromptVisible = false
 
 if Config.TextUI then
     if not Config.target then
@@ -180,13 +181,22 @@ local function startPushing(vehicle)
         AttachEntityToEntity(ped, vehicle, 0, 0.0, closest == 'trunk' and min.y - 0.6 or -min.y + 0.4, closest == 'trunk' and min.z + 1.1 or max.z / 2, 0.0, 0.0, closest == 'trunk' and 0.0 or 180.0, 0.0, false, false, true, 0, true)
         lib.requestAnimDict('missfinale_c2ig_11')
         TaskPlayAnim(ped, 'missfinale_c2ig_11', 'pushcar_offcliff_m', 1.5, 1.5, -1, 35, 0, false, false, false)
+        lib.showTextUI('[E] - Stopp å dytte kjøretøyet')
+        stopPromptVisible = true
     end
 end
 
 local function stopPushing()
-    TriggerServerEvent('OT_pushvehicle:stopPushing', NetworkGetNetworkIdFromEntity(vehiclepushing))
+    if not pushing then return end
+    if vehiclepushing and DoesEntityExist(vehiclepushing) then
+        TriggerServerEvent('OT_pushvehicle:stopPushing', NetworkGetNetworkIdFromEntity(vehiclepushing))
+    end
     vehiclepushing = nil
     pushing = false
+    if stopPromptVisible then
+        lib.hideTextUI()
+        stopPromptVisible = false
+    end
     DetachEntity(ped, true, false)
     ClearPedTasks(ped)
 end
@@ -197,8 +207,8 @@ keybind = lib.addKeybind({
     description = 'Skyv ødelagt kjøretøy',
     defaultKey = Config.PushKey,
     onPressed = function(self)
+        if pushing then return stopPushing() end
         if Config.target then return end
-        if pushing then return end
         local vehicle = lib.getClosestVehicle(GetEntityCoords(ped), 4, false)
         if not vehicle or not NetworkGetEntityIsNetworked(vehicle) then return end
         startPushing(vehicle)
@@ -246,6 +256,8 @@ if Config.target then
 			name = 'startPushing',
 			icon = "fa-solid fa-truck-arrow-right",
 			label = 'Skyv kjøretøy',
+			exclusive = true,
+			targetPriority = 20,
 			onSelect = function(data)
 				startPushing(data.entity)
 			end,
@@ -259,20 +271,6 @@ if Config.target then
                 if not health then return false end
                 local flipped = IsEntityUpsidedown(entity) and true or false
                 if flipped then return false end
-				return true
-			end
-		},
-        {
-			name = 'stopPushing',
-			label = 'Stopp skyving',
-			onSelect = function(data)
-				stopPushing()
-			end,
-			action = function(entity)
-				stopPushing()
-			end,
-			canInteract = function(entity)
-                if not pushing then return false end
 				return true
 			end
 		}

@@ -8,13 +8,13 @@ while not QB do
 end
 
 RegisterNetEvent("QBCore:Client:OnJobUpdate", function(jobInfo)
-    local oldJob = PlayerJob
+    local oldJob = PlayerData.job
 
-    PlayerJob = jobInfo
+    PlayerData.job = jobInfo
 
     TriggerEvent("lb-tablet:jobUpdated")
 
-    if oldJob.name ~= PlayerJob.name or oldJob.grade?.level ~= PlayerJob.grade?.level then
+    if oldJob?.name ~= jobInfo.name or oldJob?.grade?.level ~= jobInfo.grade?.level then
         SendNUIAction("services:setCompany", GetCompanyData())
     else
         SendNUIAction("services:setDuty", jobInfo.onduty)
@@ -23,25 +23,25 @@ end)
 
 ---@return string
 function GetJob()
-    return PlayerJob.name
+    return PlayerData.job?.name or "unemployed"
 end
 
 ---@return boolean
 function IsOnDuty()
-    return PlayerJob.onduty
+    return PlayerData.job?.onduty
 end
 
 ---@return number
 function GetJobGrade()
-    return PlayerJob.grade?.level or 0
+    return PlayerData.job?.grade?.level or 0
 end
 
 function GetCompanyData()
     local jobData = {
-        job = PlayerJob.name,
-        jobLabel = PlayerJob.label,
-        isBoss = PlayerJob.isboss,
-        duty = PlayerJob.onduty,
+        job = PlayerData.job?.name,
+        jobLabel = PlayerData.job?.label,
+        isBoss = PlayerData.job?.isboss,
+        duty = PlayerData.job?.onduty,
         receiveCalls = GetCompanyCallsStatus and GetCompanyCallsStatus()
     }
 
@@ -123,7 +123,7 @@ function DepositMoney(amount)
 
     QB.Functions.TriggerCallback("qb-bossmenu:server:GetAccount", function(balance)
         newBalancePromise:resolve(balance)
-    end, PlayerJob.name)
+    end, GetJob())
 
     return Citizen.Await(newBalancePromise)
 end
@@ -140,7 +140,7 @@ function WithdrawMoney(amount)
 
     QB.Functions.TriggerCallback("qb-bossmenu:server:GetAccount", function(balance)
         newBalancePromise:resolve(balance)
-    end, PlayerJob.name)
+    end, GetJob())
 
     return Citizen.Await(newBalancePromise)
 end
@@ -154,13 +154,13 @@ end
 function FireEmployee(citizenid)
     TriggerServerEvent("qb-bossmenu:server:FireEmployee", citizenid)
 
-    return PlayerJob.isboss or false
+    return PlayerData.job?.isboss or false
 end
 
 function SetGrade(identifier, newGrade)
     local maxGrade = 0
 
-    for grade, _ in pairs(QB.Shared.Jobs[PlayerJob.name].grades) do
+    for grade, _ in pairs(QB.Shared.Jobs[GetJob()].grades) do
         grade = tonumber(grade)
 
         if grade and grade > maxGrade then
@@ -175,7 +175,7 @@ function SetGrade(identifier, newGrade)
     TriggerServerEvent("qb-bossmenu:server:GradeUpdate", {
         cid = identifier,
         grade = newGrade,
-        gradename = QB.Shared.Jobs[PlayerJob.name].grades[tostring(newGrade)].name
+        gradename = QB.Shared.Jobs[GetJob()].grades[tostring(newGrade)].name
     })
 
     return true

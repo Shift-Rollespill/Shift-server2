@@ -22,6 +22,9 @@ CREATE TABLE IF NOT EXISTS `shift_drugs_weed_plants` (
     `health` FLOAT NOT NULL DEFAULT 100,
     `pollinated` TINYINT(1) NOT NULL DEFAULT 0,
     `dead` TINYINT(1) NOT NULL DEFAULT 0,
+    `died_at` INT UNSIGNED NULL DEFAULT NULL,
+    `burning_started_at` INT UNSIGNED NULL DEFAULT NULL,
+    `burn_duration_seconds` INT UNSIGNED NULL DEFAULT NULL,
     PRIMARY KEY (`id`),
     KEY `idx_owner` (`owner_citizenid`)
 );

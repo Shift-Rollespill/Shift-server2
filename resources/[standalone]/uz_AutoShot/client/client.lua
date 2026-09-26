@@ -41,6 +41,10 @@ end)
 
 -- END LOCAL FLAT ART
 local CleanupCapture
+local ApplyManualItem, ExitManualCapture, EnterManualCapture
+local manualActive = false
+local manualQueue = nil
+local manualIndex = 0
 local ghostActive = false
 local isCapturing       = false
 local hideHeadActive    = false
@@ -54,6 +58,7 @@ local uploadAcks = {}
 local uploadChunkBytes = 65536
 local uploadBytesPerSecond = math.max(64000,math.min(2000000,tonumber(Customize.UploadBytesPerSecond) or 512000))
 local automaticPhotos = false
+local bulkResumeMode = false -- manual /shotmaker "capture full library" run; skip files already on disk, same as automaticPhotos
 local photoClaims = {}
 RegisterNetEvent('uz_autoshot:client:photoClaim',function(id,status)
     if photoClaims[id] then photoClaims[id]=status end
@@ -519,7 +524,7 @@ end
 -- ════════════════════════════════════════════════════════
 
 local function CaptureAndUpload(filename, tattooBaseline, firstView, lastView)
-    if automaticPhotos then
+    if automaticPhotos or bulkResumeMode then
         local id=tostring(GetGameTimer())..':'..filename
         photoClaims[id]='waiting'
         TriggerServerEvent('uz_autoshot:server:claimPhoto',id,filename)
@@ -677,6 +682,20 @@ local function SendProgress(current, total, category)
     SendNUIMessage({ type = 'captureProgress', current = current, total = total, category = category })
 end
 
+-- One bad item (a transient blend/screenshot/upload timeout — engine hitch, not a
+-- real problem with that item) used to kill the *entire* run via ProtectedCapture's
+-- outer xpcall. During a long unattended "capture everything" pass that throws away
+-- everything still queued. Isolate each item instead: log it and move on. It stays
+-- absent on disk, so the next run (or /appearancephotos resume) simply retries it.
+local function SafeCapture(...)
+    local ok, err = pcall(CaptureAndUpload, ...)
+    if not ok then
+        print('^1[uz_AutoShot] Skipped one photo after an error, continuing: ' .. tostring(err) .. '^0')
+        -- CaptureAndUpload can throw before its own cleanup at the end runs.
+        SendNUIMessage({type='setOverlayVisible',visible=true})
+    end
+end
+
 local batchCounter = 0
 local function ThrottledWait()
     batchCounter = batchCounter + 1
@@ -824,7 +843,32 @@ end
 -- CAPTURE PED SETUP
 -- ════════════════════════════════════════════════════════
 
+-- Nothing pinned weather/time before, so a garment photographed at noon in clear
+-- skies and one photographed at night in the rain came out looking different
+-- even though both used the same fixed studio lights. Lock both while the studio
+-- is in use; release on the way out.
+local weatherLocked = false
+local function LockStudioWeather()
+    if weatherLocked then return end
+    weatherLocked = true
+    local weather = Customize.StudioWeather or 'EXTRASUNNY'
+    local time = Customize.StudioTime or { hour = 12, minute = 0 }
+    SetWeatherTypeNowPersist(weather)
+    CreateThread(function()
+        while weatherLocked do
+            NetworkOverrideClockTime(time.hour, time.minute, time.second or 0)
+            Wait(2000)
+        end
+    end)
+end
+local function UnlockStudioWeather()
+    if not weatherLocked then return end
+    weatherLocked = false
+    ClearWeatherTypePersist()
+end
+
 local function SetupCapturePed(modelHash, keepBody)
+    LockStudioWeather()
     if not LoadModel(modelHash) then return PlayerPedId() end
 
     SetPlayerModel(PlayerId(), modelHash)
@@ -1107,7 +1151,7 @@ local function CaptureComponents(ped, gender, selectedSet)
                 local filename = textureId > 0
                     and ('%s/%d/%d_%d'):format(gender, cat.componentId, drawableId, textureId)
                     or  ('%s/%d/%d'):format(gender, cat.componentId, drawableId)
-                CaptureAndUpload(filename)
+                SafeCapture(filename)
 
                 captured = captured + 1
                 SendProgress(captured, totalItems, cat.label)
@@ -1160,7 +1204,7 @@ local function CaptureProps(ped, gender, selectedSet)
                 local filename = textureId > 0
                     and ('%s/prop_%d/%d_%d'):format(gender, cat.propId, drawableId, textureId)
                     or  ('%s/prop_%d/%d'):format(gender, cat.propId, drawableId)
-                CaptureAndUpload(filename)
+                SafeCapture(filename)
 
                 captured = captured + 1
                 SendProgress(captured, totalItems, cat.label)
@@ -1224,7 +1268,7 @@ local function CaptureOverlays(ped, gender, selectedSet)
             Wait(Customize.WaitAfterApply)
 
             local filename = ('%s/overlay_%d/%d'):format(gender, cat.overlayIndex, variationId)
-            CaptureAndUpload(filename)
+            SafeCapture(filename)
 
             captured = captured + 1
             SendProgress(captured, totalItems, cat.label)
@@ -1269,7 +1313,7 @@ local function CaptureVehicles(selectedModelSet)
         captureCamera = CreateCaptureCamera(veh, preset, 'vehicle')
         Wait(Customize.WaitAfterApply)
 
-        CaptureAndUpload('vehicles/' .. model)
+        SafeCapture('vehicles/' .. model)
 
         captured = captured + 1
         SendProgress(captured, totalItems, model)
@@ -1313,7 +1357,7 @@ local function CaptureObjects(selectedSet)
         captureCamera = CreateCaptureCamera(obj, preset, 'object')
         Wait(Customize.WaitAfterApply)
 
-        CaptureAndUpload('objects/' .. cat.model)
+        SafeCapture('objects/' .. cat.model)
 
         captured = captured + 1
         SendProgress(captured, totalItems, cat.label)
@@ -1331,6 +1375,7 @@ end
 -- ════════════════════════════════════════════════════════
 
 CleanupCapture = function()
+    UnlockStudioWeather()
     local closed, closeError = pcall(StudioFlatArt.close)
     if not closed then print("[uz_AutoShot] Texture cleanup failed: "..tostring(closeError)) end
     SendNUIMessage({type='setOverlayVisible',visible=true})
@@ -1345,6 +1390,7 @@ CleanupCapture = function()
     isCancelled = false
     captureMode = 'clothing'
     automaticPhotos=false
+    bulkResumeMode=false
     TriggerServerEvent('uz_autoshot:server:releasePhotos')
     local ped = PlayerPedId()
     if not IsEntityVisible(ped) then SetEntityVisible(ped, true, false) end
@@ -1472,7 +1518,7 @@ local function RecaptureSpecificItems(items)
                 or  ('%s/prop_%d/%d'):format(captureGender, item.id, item.drawable)
         end
 
-        CaptureAndUpload(filename)
+        SafeCapture(filename)
         captured = captured + 1
         SendProgress(captured, total, item.type == 'component' and tostring(item.id) or ('prop_' .. item.id))
         Wait(Customize.WaitAfterCapture)
@@ -1531,7 +1577,7 @@ local function BuildCategoryList(includeDrawables)
 end
 
 local function EnterCapturePreview()
-    if isCapturing or isPreview then
+    if isCapturing or isPreview or manualActive then
         BeginTextCommandThefeedPost('STRING')
         AddTextComponentSubstringPlayerName('Capture already in progress!')
         EndTextCommandThefeedPostTicker(false, false)
@@ -1614,10 +1660,15 @@ local function RunCapture(selectedComponents, selectedProps, selectedVehicles, s
     -- ── Phase 1: Clothing + Ped Props + Overlays ──
     if hasPed and not isCancelled then
         captureMode = 'clothing'
+        -- Skip files already on disk, same as automaticPhotos. Only safe for this
+        -- phase: claimPhoto's filename check expects gender/folder/file, which
+        -- clothing/props/overlays use but vehicles/objects (Phase 2/3) don't.
+        bulkResumeMode = true
         local ped = PlayerPedId()
         CaptureComponents(ped, captureGender, compSet)
         if not isCancelled then CaptureProps(ped, captureGender, propSet) end
         if not isCancelled then CaptureOverlays(ped, captureGender, overlaySet) end
+        bulkResumeMode = false
     end
 
     -- ── Phase 2: Vehicles ──
@@ -1640,6 +1691,7 @@ end
 local function CancelPreview()
     if not isPreview then return end
     isPreview = false
+    UnlockStudioWeather()
     DestroyOrbitCamera()
     DeleteStudioEntity()
     captureMode = 'clothing'
@@ -1651,8 +1703,175 @@ local function CancelPreview()
     SetNuiFocus(false, false)
 end
 
+-- ════════════════════════════════════════════════════════
+-- MANUAL CAPTURE (small/asymmetric items — free-orbit camera per item)
+-- ════════════════════════════════════════════════════════
+
+local pendingMissingCheck, missingPhotosResult = nil, nil
+RegisterNetEvent('uz_autoshot:client:missingPhotos', function(reqId, missing)
+    if pendingMissingCheck == reqId then missingPhotosResult = missing end
+end)
+
+-- Server-side existence check (shots/ isn't synced to the client, so this can't
+-- be done locally) — only offer items that don't already have a photo.
+local function FilterMissingPhotos(names)
+    if #names == 0 then return {} end
+    local reqId = tostring(GetGameTimer())
+    pendingMissingCheck = reqId
+    missingPhotosResult = nil
+    TriggerServerEvent('uz_autoshot:server:filterMissing', reqId, names)
+    local deadline = GetGameTimer() + 15000
+    while missingPhotosResult == nil and pendingMissingCheck == reqId and GetGameTimer() < deadline do Wait(10) end
+    local result = missingPhotosResult or names -- fail-open: show everything if the server never answered
+    pendingMissingCheck = nil
+    return result
+end
+
+local function BuildManualQueue(ped, cat, propId, componentId, gender)
+    local candidates = {}
+    local n = propId and GetNumberOfPedPropDrawableVariations(ped, propId) or GetNumberOfPedDrawableVariations(ped, componentId)
+    for d = 0, n - 1 do
+        local maxTex = 0
+        if Customize.CaptureAllTextures then
+            maxTex = (propId and GetNumberOfPedPropTextureVariations(ped, propId, d) or GetNumberOfPedTextureVariations(ped, componentId, d)) - 1
+        end
+        for t = 0, maxTex do
+            local folder = propId and ('prop_%d'):format(propId) or tostring(componentId)
+            local filename = t > 0 and ('%s/%s/%d_%d'):format(gender, folder, d, t) or ('%s/%s/%d'):format(gender, folder, d)
+            candidates[#candidates + 1] = { kind = propId and 'prop' or 'component', id = propId or componentId, drawable = d, texture = t, filename = filename }
+        end
+    end
+    return candidates
+end
+
+ApplyManualItem = function()
+    local ped = PlayerPedId()
+    local item = manualQueue and manualQueue[manualIndex + 1]
+    if not item then ExitManualCapture(true) return end
+    if item.kind == 'prop' then
+        SetPedPropIndex(ped, item.id, item.drawable, item.texture, true)
+    else
+        SetPedComponentVariation(ped, item.id, item.drawable, item.texture, 0)
+    end
+    SendNUIMessage({ type = 'manualCaptureStatus', active = true, current = manualIndex + 1, total = #manualQueue, label = item.filename })
+end
+
+ExitManualCapture = function(completed)
+    if not manualActive then return end
+    manualActive = false
+    manualQueue = nil
+    manualIndex = 0
+    UnlockStudioWeather()
+    DestroyOrbitCamera()
+    SendNUIMessage({ type = 'manualCaptureStatus', active = false })
+    local ped = PlayerPedId()
+    if not IsEntityVisible(ped) then SetEntityVisible(ped, true, false) end
+    HideHUD(false)
+    RestoreFullAppearance()
+    TriggerServerEvent('uz_autoshot:server:resetBucket')
+    SetNuiFocus(false, false)
+    print('^2[uz_AutoShot]^0 Manual capture ' .. (completed and 'finished.' or 'stopped.'))
+end
+
+EnterManualCapture = function(cat, propId, componentId, includeAll)
+    if isCapturing or isPreview or manualActive then
+        BeginTextCommandThefeedPost('STRING')
+        AddTextComponentSubstringPlayerName('Capture already in progress!')
+        EndTextCommandThefeedPostTicker(false, false)
+        return
+    end
+
+    savedCameraAngles = {}
+    manualActive = true
+
+    local ped = PlayerPedId()
+    captureGender = GetPedGender(ped)
+    SaveFullAppearance(ped)
+    TriggerServerEvent('uz_autoshot:server:setBucket', Customize.RoutingBucket)
+    Wait(500)
+    HideHUD(true)
+
+    ped = SetupCapturePed(pedAppearance.model)
+    ped = ResetPedForCategory(ped, cat.visibleComponents, cat.componentOverrides)
+    hideHeadActive = cat.hideHead or false
+
+    local candidates = BuildManualQueue(ped, cat, propId, componentId, captureGender)
+    if includeAll then
+        manualQueue = candidates
+    else
+        local names = {}
+        for _, c in ipairs(candidates) do names[#names + 1] = c.filename end
+        local missing = FilterMissingPhotos(names)
+        local missingSet = {}
+        for _, n in ipairs(missing) do missingSet[n] = true end
+        manualQueue = {}
+        for _, c in ipairs(candidates) do if missingSet[c.filename] then manualQueue[#manualQueue + 1] = c end end
+    end
+    manualIndex = 0
+
+    if #manualQueue == 0 then
+        print('^2[uz_AutoShot]^0 Nothing to do in this category — every item already has a photo.')
+        manualActive = false
+        local p = PlayerPedId()
+        HideHUD(false)
+        RestoreFullAppearance()
+        TriggerServerEvent('uz_autoshot:server:resetBucket')
+        return
+    end
+
+    CreateOrbitCamera(ped, cat.camera)
+    SetNuiFocus(true, true)
+    ApplyManualItem()
+end
+
+RegisterNUICallback('manualCaptureShoot', function(_, cb)
+    cb('ok')
+    if not manualActive or not manualQueue then return end
+    local item = manualQueue[manualIndex + 1]
+    if item then SafeCapture(item.filename) end
+    manualIndex = manualIndex + 1
+    ApplyManualItem()
+end)
+
+RegisterNUICallback('manualCaptureSkip', function(_, cb)
+    cb('ok')
+    if not manualActive or not manualQueue then return end
+    manualIndex = manualIndex + 1
+    ApplyManualItem()
+end)
+
+RegisterNUICallback('manualCaptureStop', function(_, cb)
+    cb('ok')
+    ExitManualCapture(false)
+end)
+
+-- /uzmanual prop_2 (ears), /uzmanual prop_6 (watches), /uzmanual prop_7 (bracelets),
+-- /uzmanual 7 (accessories/chains component), etc. Only items missing a photo are queued.
+RegisterCommand('uzmanual', function(_, args)
+    local spec = args[1]
+    if not spec then
+        print('^1[uz_AutoShot]^0 Usage: /uzmanual <prop_N|componentId> [redo] — e.g. prop_2 (ears), prop_6 (watches), prop_7 (bracelets), 7 (accessories). Add "redo" to also step through items that already have a photo, to fix bad framing.')
+        return
+    end
+    local propId = tonumber(spec:match('^prop_(%d+)$'))
+    local componentId = (not propId) and tonumber(spec) or nil
+    local cat
+    if propId then
+        for _, c in ipairs(Customize.PropCategories) do if c.propId == propId then cat = c break end end
+    elseif componentId then
+        for _, c in ipairs(Customize.Categories) do if c.componentId == componentId then cat = c break end end
+    end
+    if not cat then
+        print('^1[uz_AutoShot]^0 Unknown category: ' .. tostring(spec))
+        return
+    end
+    local includeAll = (args[2] or ''):lower() == 'redo'
+    EnterManualCapture(cat, propId, componentId, includeAll)
+end, Customize.AceRestricted)
+
 local function CloseBrowsing()
     isBrowsing = false
+    UnlockStudioWeather()
     DestroyOrbitCamera()
     DeleteStudioEntity()
     HideHUD(false)
@@ -1758,7 +1977,7 @@ end
 
 CreateThread(function()
     while true do
-        local active = isCapturing or isPreview or isBrowsing
+        local active = isCapturing or isPreview or isBrowsing or manualActive
         if active then
             local ped = PlayerPedId()
             SuppressWorld()
@@ -1767,7 +1986,7 @@ CreateThread(function()
                 and spawnedEntity or ped
             if Customize.TransparentBg then DrawGreenScreenAndLights(target) end
             if captureMode == 'clothing' then DrawHeadChromaMask(ped) end
-            if (isPreview or isBrowsing) and not isCapturing then
+            if (isPreview or isBrowsing or manualActive) and not isCapturing then
                 DrawCropOverlay()
                 DrawCrosshair()
                 DrawCameraDebugOverlay()
@@ -1782,7 +2001,7 @@ end)
 -- ════════════════════════════════════════════════════════
 
 local function OpenClothingMenu()
-    if isCapturing or isPreview then return end
+    if isCapturing or isPreview or manualActive then return end
     isBrowsing = true
 
     local ped = PlayerPedId()
@@ -2214,7 +2433,7 @@ RegisterCommand(Customize.MenuCommand, function() OpenClothingMenu() end, Custom
 
 -- Single vehicle capture command
 RegisterCommand('shotcar', function(_, args)
-    if isCapturing or isPreview then return end
+    if isCapturing or isPreview or manualActive then return end
     if #args == 0 then
         BeginTextCommandThefeedPost('STRING')
         AddTextComponentSubstringPlayerName('Usage: /shotcar <modelname>')
@@ -2271,7 +2490,7 @@ end, Customize.AceRestricted)
 
 -- Single object capture command
 RegisterCommand('shotprop', function(_, args)
-    if isCapturing or isPreview then return end
+    if isCapturing or isPreview or manualActive then return end
     if #args == 0 then
         BeginTextCommandThefeedPost('STRING')
         AddTextComponentSubstringPlayerName('Usage: /shotprop <modelname>')
@@ -2385,7 +2604,7 @@ end)
 
 -- Appearance integration: exact output paths consumed by the React catalog.
 local function BeginAppearanceBatch(run)
-    if isCapturing or isPreview or isBrowsing then return false end
+    if isCapturing or isPreview or isBrowsing or manualActive then return false end
     SaveFullAppearance(PlayerPedId())
     isCapturing = true
     isCancelled = false
@@ -2495,7 +2714,7 @@ local function RunPhotoEyes()
                 if isCancelled then return end
                 SetPedEyeColor(ped,id)
                 Wait(Customize.WaitAfterApply)
-                CaptureAndUpload(('%s/eyes/%d'):format(gender,id))
+                SafeCapture(('%s/eyes/%d'):format(gender,id))
                 SendProgress(id+1,32,gender..' / eyes')
             end
         end
@@ -2520,7 +2739,7 @@ local function RunPhotoTattoos(tattoos)
                             local ok,reason=StudioFlatArt.open(texture.dict,texture.texture)
                             if ok then
                                 Wait(200)
-                                CaptureAndUpload(('%s/tattoo_art_%s/%s'):format(gender,zone,item.name))
+                                SafeCapture(('%s/tattoo_art_%s/%s'):format(gender,zone,item.name))
                                 StudioFlatArt.close()
                                 captured=captured+1
                                 SendProgress(captured,captured,item.label)
@@ -2653,7 +2872,7 @@ RegisterCommand('appearancephotospause',function()
 end,false)
 
 AddEventHandler('onResourceStop',function(resource)
-    if resource~=GetCurrentResourceName() or not (isCapturing or isPreview or isBrowsing or StudioProtection.active()) then return end
+    if resource~=GetCurrentResourceName() or not (isCapturing or isPreview or isBrowsing or manualActive or StudioProtection.active()) then return end
     local ped=PlayerPedId()
     RenderScriptCams(false,false,0,true,true)
     if captureCamera then DestroyCam(captureCamera,false) end

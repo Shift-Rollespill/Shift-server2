@@ -1,3 +1,4 @@
+import "./oxTheme";
 import {allowedItem, itemPrice, totalPrice} from "./commerce.js";
 import { NativeMouseIcon, useNativeHints } from "./NativeHints.jsx";
 import Heritage from "./Heritage.jsx";
@@ -250,7 +251,7 @@ function App() {
     pendingField = useRef(null);
   const freemode =
     !data || ["mp_m_freemode_01", "mp_f_freemode_01"].includes(data.model);
-  const t = translator(context.locale || "en"),
+  const t = translator(context.locale || "nb"),
     enabled = availableTabs({
       ...config,
       headBlend: config.headBlend && freemode,

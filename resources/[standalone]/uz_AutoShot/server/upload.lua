@@ -1,6 +1,34 @@
 -- Image data uses bounded latent events, never the reliable event queue.
 -- Only small metadata and acknowledgements use regular network events.
 local uploads = {}
+-- Register reservations in the same Lua runtime as uploads and their acknowledgements.
+local photoClaims = {}
+RegisterNetEvent('uz_autoshot:server:claimPhoto',function(id,name)
+    local src=source
+    local function answer(status)
+        TriggerClientEvent('uz_autoshot:client:photoClaim',src,id,status)
+    end
+    if type(id)~='string' or #id>160 then return end
+    if Customize.AceRestricted and not IsPlayerAceAllowed(src,'command.'..(Customize.Command or 'shotmaker')) then answer('denied') return end
+    if type(name)~='string' or #name>140 then answer('denied') return end
+    local gender,folder,file=name:match('^(%a+)/([%w_]+)/([%w_-]+)$')
+    local validFolder=folder and (folder:match('^%d+$') or folder:match('^prop_%d+$') or folder:match('^overlay_%d+$') or folder=='eyes' or folder:match('^tattoo_art_ZONE_[A-Z_]+$'))
+    if (gender~='male' and gender~='female') or not validFolder or not file then answer('denied') return end
+    local ok,data=pcall(LoadResourceFile,GetCurrentResourceName(),'shots/'..name..'.png')
+    if not ok then answer('storage-error') return end
+    if data and #data>32 then answer('complete') return end
+    local now=GetGameTimer()
+    local claim=photoClaims[name]
+    if claim and claim.player~=src and claim.expires>now then answer('busy') return end
+    photoClaims[name]={player=src,expires=now+15*60*1000}
+    answer('capture')
+end)
+local function releasePhotos(src)
+    for name,claim in pairs(photoClaims) do if claim.player==src then photoClaims[name]=nil end end
+end
+RegisterNetEvent('uz_autoshot:server:releasePhotos',function() releasePhotos(source) end)
+AddEventHandler('playerDropped',function() releasePhotos(source) end)
+print('[uz_AutoShot] Lua photo reservations ready')
 local maxBytes, chunkBytes = 84*1024*1024, 65536
 local function reply(src,id,index,ok,reason)
     TriggerClientEvent('uz_autoshot:client:uploadAck',src,id,index,ok,reason)

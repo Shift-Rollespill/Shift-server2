@@ -7,5 +7,6 @@ version '1.0.0'
 
 files {
     'stream/**.yft',
-    'stream/**.ytd'
+    'stream/**.ytd',
+    'stream/**.ydr'
 }

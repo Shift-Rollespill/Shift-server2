@@ -1,9 +1,12 @@
+<!DOCTYPE html>
 <html>
 
 <head>
+	<meta charset="UTF-8" />
 	<link rel="stylesheet" type="text/css" href="styles.css" />
 	<link href="https://cdn.jsdelivr.net/npm/quasar@2.6.6/dist/quasar.prod.css" rel="stylesheet" type="text/css">
-	<link href="https://fonts.googleapis.com/css?family=Roboto:100,300,400,500,700,900|Material+Icons" rel="stylesheet" type="text/css">
+	<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" type="text/css">
+	<link href="https://fonts.googleapis.com/css?family=Material+Icons" rel="stylesheet" type="text/css">
 	<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.4.1/jquery.min.js"></script>
 	<script src="https://cdn.jsdelivr.net/npm/vue@3.2.31/dist/vue.global.prod.js" defer></script>
 	<script src="https://cdn.jsdelivr.net/npm/quasar@2.6.6/dist/quasar.umd.prod.min.js" defer></script>
@@ -12,19 +15,18 @@
 
 <body>
 	<div id="openmenu">
-		<div class="row justify-center" id='title'><img class="brand-logo" src="./brand-logo.svg"></img></div>
 		<div id="menu">
 			<div class="q-mb-md">
 				<q-form @submit="onSubmit" class="q-gutter-md">
-					<q-input dark hint="Markdown supported (i.e. &lt;b>, &lt;i>)" type="textarea" rows="1"
-						v-model="text" class="text" color="field" v-model="text" label="Text">
+					<q-input dark hint="Markdown støttes (f.eks. &lt;b&gt;, &lt;i&gt;)" type="textarea" rows="1"
+						v-model="text" class="text" color="field" label="Tekst">
 						<template v-slot:prepend>
 							<q-icon name="create"/>
 						</template>
 					</q-input>
 
-					<q-input dark hint="Text Color" v-model="color" class="my-input"
-						color="field" label="Color">
+					<q-input dark hint="Tekstfarge" v-model="color" class="my-input"
+						color="field" label="Farge">
 						<template v-slot:prepend>
 							<q-icon name="palette"/>
 						</template>
@@ -44,9 +46,8 @@
 						<q-item-section>
 							<q-slider dark label-always v-model="fontsize" :min="0.1" :max="2.0" :Step="0.1" label color="sliderb" />
 						</q-item-section>
-
 					</q-item>
-					<q-item-label class="slidertext">Font Size</q-item-label>
+					<q-item-label class="slidertext">Skriftstørrelse</q-item-label>
 
 					<q-item class="slideritem">
 						<q-item-section avatar>
@@ -56,7 +57,7 @@
 							<q-slider dark label-always v-model="fontstyle" :min="1" :max="5" label color="sliderb"/>
 						</q-item-section>
 					</q-item>
-					<q-item-label class="slidertext">Font style</q-item-label>
+					<q-item-label class="slidertext">Skriftstil</q-item-label>
 
 					<q-item class="slideritem">
 						<q-item-section avatar>
@@ -66,26 +67,27 @@
 							<q-slider dark label-always v-model="viewdistance" :min="1" :max="25" label color="sliderb" />
 						</q-item-section>
 					</q-item>
-					<q-item-label class="slidertext">View Distance</q-item-label>
+					<q-item-label class="slidertext">Synlighetsavstand</q-item-label>
 
-					<q-select hint="Expiration Time" dark v-model="expiration" :options="expirationOptions" color="field"
-						label="Expiration Time">
+					<q-select hint="Utløpstid" dark v-model="expiration" :options="expirationOptions" color="field"
+						label="Utløpstid">
 						<template v-slot:prepend>
 							<q-icon name="schedule"/>
 						</template>
 					</q-select>
 
 					<div class="row justify-center">
-						<q-btn style="margin-right: 1vh;" class="Close" label="Create" type="submit" text-color="black"
+						<q-btn style="margin-right: 1vh;" class="Close" label="Opprett" type="submit" text-color="black"
 							color="button"></q-btn>
-						<q-btn v-on:click="onDelete()" style="margin-right: 1vh;" class="delete" label="Delete"
+						<q-btn v-on:click="onDelete()" style="margin-right: 1vh;" class="delete" label="Slett"
 							text-color="black" color="buttondel"></q-btn>
-						<q-btn v-on:click="onReset()" style="margin-right: 1vh;" class="cancel" label="Reset"
-							text-color="black" color="buttonreset"></q-btn>
+						<q-btn v-on:click="onReset()" style="margin-right: 1vh;" class="cancel" label="Tilbakestill"
+							text-color="white" color="buttonreset"></q-btn>
 					</div>
 				</q-form>
 			</div>
 		</div>
+	</div>
 </body>
 
 </html>

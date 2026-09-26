@@ -115,6 +115,24 @@ for k, v in pairs(lib.load('data.items') or {}) do
     end
 end
 
+local Magazines = require 'modules.magazines.shared'
+for name, def in pairs(Magazines.magazines) do
+    newItem({
+        name = name, label = def.label, weight = def.weight, stack = false, close = false,
+        consume = 0, magazine = true, capacity = def.capacity, ammoname = def.ammo,
+        description = 'Dra passende løse patroner over magasinet for å fylle det.',
+        client = { image = def.image, export = 'ox_inventory.useMagazine' },
+    })
+end
+for name, def in pairs(Magazines.boxes) do
+    newItem({
+        name = name, label = def.label, weight = def.weight, stack = true, close = false,
+        consume = 0, ammoBox = true,
+        description = 'Åpne boksen for å få 35 løse patroner.',
+        client = { image = def.image, export = 'ox_inventory.openAmmoBox' },
+    })
+end
+
 ItemList.cash = ItemList.money
 
 return ItemList

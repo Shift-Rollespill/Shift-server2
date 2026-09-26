@@ -2,8 +2,9 @@ if Config.Framework ~= "qbox" then
     return
 end
 
-debugprint("Loading QBox")
+debugprint("Loading Qbox")
 
+PlayerData = {}
 Qbox = exports["qb-core"]:GetCoreObject()
 
 while not LocalPlayer.state.isLoggedIn do
@@ -13,24 +14,21 @@ end
 TriggerServerEvent("lb-tablet:frameworkLoaded")
 
 local SharedVehicles = Qbox.Shared.Vehicles
-local PlayerData = Qbox.Functions.GetPlayerData()
 
-PlayerJob = PlayerData.job
+PlayerData = Qbox.Functions.GetPlayerData()
 
-debugprint("QBox loaded")
+debugprint("Qbox loaded")
 
 RegisterNetEvent("QBCore:Client:OnPlayerUnload", function()
     FrameworkLoaded = false
 
     PlayerData = {}
-    PlayerJob = {}
 
     LogOut()
 end)
 
 RegisterNetEvent("QBCore:Client:OnPlayerLoaded", function()
     PlayerData = Qbox.Functions.GetPlayerData()
-    PlayerJob = PlayerData.job
 
     FrameworkLoaded = true
 

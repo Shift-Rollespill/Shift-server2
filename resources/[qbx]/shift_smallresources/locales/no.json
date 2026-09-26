@@ -1,8 +1,10 @@
 {
    "error": {
      "canceled": "Avbrutt..",
-     "cruise_control_disabled": "Fartsholder deaktivert",
-     "cruise_control_unavailable": "Fartsholder ikke tilgjengelig",
+     "speed_limiter_not_driver": "Du må sitte i førersetet for å bruke fartsperre",
+     "speed_limiter_unavailable": "Fartsperre ikke tilgjengelig for dette kjøretøyet",
+     "speed_limiter_invalid": "Ugyldig hastighet. Bruk /fart [tall]",
+     "speed_limiter_disabled": "Fartsperre deaktivert",
      "deleted_recording": "Opptak slettet!",
      "later_aligator": "Sees senere, alligator!",
      "stress_gain": "Føler deg mer stresset!",
@@ -11,7 +13,7 @@
      "is_fastened": "Du har på deg setebeltet."
    },
    "success": {
-     "cruise_control_enabled": "Fartsholder aktivert",
+     "speed_limiter_set": "Fartsperre satt til %d km/t",
      "started_recording": "Startet opptak!",
      "stopped_recording": "Stoppet opptak!",
      "saved_recording": "Opptak lagret!",
@@ -37,7 +39,8 @@
    },
    "actions": {
      "push_vehicle": "Trykk [~g~SHIFT~w~] og [~g~E~w~] for å skyve kjøretøyet til du slipper [~g~SHIFT~w~]",
-     "toggle_cruise_control": "Slå av/på fartsholder"
+     "speed_limiter_usage": "Sett fartsperre (0 for å deaktivere)",
+     "speed_limiter_help": "Hastighet i km/t"
    }
  }
  

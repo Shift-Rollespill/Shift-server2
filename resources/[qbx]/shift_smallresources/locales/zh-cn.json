@@ -1,8 +1,6 @@
 {
    "error": {
       "canceled": "已取消..",
-      "cruise_control_disabled": "巡航控制已禁用",
-      "cruise_control_unavailable": "巡航控制不可用",
       "deleted_recording": "录音已删除!",
       "later_aligator": "再见!",
       "stress_gain": "感到更紧张了!",
@@ -11,7 +9,6 @@
       "is_fastened": "你系好了安全带。"
    },
    "success": {
-      "cruise_control_enabled": "巡航控制已启用",
       "started_recording": "开始录音!",
       "stopped_recording": "停止录音!",
       "saved_recording": "录音已保存!",
@@ -36,7 +33,6 @@
       "shuffleSeat": "换座位"
    },
    "actions": {
-      "push_vehicle": "按 [~g~SHIFT~w~] 和 [~g~E~w~] 推动车辆，直到松开 [~g~SHIFT~w~]",
-      "toggle_cruise_control": "切换巡航控制"
+      "push_vehicle": "按 [~g~SHIFT~w~] 和 [~g~E~w~] 推动车辆，直到松开 [~g~SHIFT~w~]"
    }
 }

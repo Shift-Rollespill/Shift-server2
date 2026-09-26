@@ -994,7 +994,15 @@ AddEventHandler('wasabi_ambulance:enterBackVehicle', function()
 end)
 
 
-local function createPersistentPed(model, coords, heading)
+-- `anim` is optional and controls what (if anything) the ped does once spawned:
+--   nil (not passed)     -> default idle animation (backwards compatible)
+--   false                -> no animation task at all
+--   { dict, clip }        -> looping TaskPlayAnim
+--   { scenario = '...' } -> TaskStartScenarioInPlace (e.g. 'PROP_HUMAN_SEAT_CHAIR' to sit)
+local function createPersistentPed(model, coords, heading, anim)
+    if anim == nil then
+        anim = { dict = 'mini@strip_club@idles@bouncer@base', clip = 'base' }
+    end
     CreateThread(function(threadId)
         local ped, pedSpawned = nil, false
         while true do
@@ -1006,14 +1014,17 @@ local function createPersistentPed(model, coords, heading)
                 local dist = #(vector3(playerCoords.x, playerCoords.y, playerCoords.z) - vector3(coords.x, coords.y, coords.z))
 
                 if dist <= 30 and not pedSpawned then
-                    wsb.stream.animDict('mini@strip_club@idles@bouncer@base')
                     wsb.stream.model(model, 7000)
                     ped = CreatePed(28, model, coords.x, coords.y, coords.z, heading, false, false)
                     FreezeEntityPosition(ped, true)
                     SetEntityInvincible(ped, true)
                     SetBlockingOfNonTemporaryEvents(ped, true)
-                    TaskPlayAnim(ped, 'mini@strip_club@idles@bouncer@base', 'base', 8.0, 0.0, -1, 1,
-                        0, false, false, false)
+                    if anim and anim.dict then
+                        wsb.stream.animDict(anim.dict)
+                        TaskPlayAnim(ped, anim.dict, anim.clip, 8.0, 0.0, -1, 1, 0, false, false, false)
+                    elseif anim and anim.scenario then
+                        TaskStartScenarioInPlace(ped, anim.scenario, 0, true)
+                    end
                     spawnedPeds[threadId] = ped
                     pedSpawned = true
                 elseif dist >= 31 and pedSpawned and ped and DoesEntityExist(ped) then
@@ -1306,7 +1317,7 @@ CreateThread(function()
                 local locationsArray = normalizeTargetLocations(v.CheckIn.Target, nil, v.CheckIn.Ped or false)
                 local function createCheckInTarget(index, location)
                     if location.ped then
-                        createPersistentPed(location.ped, location.coords, location.heading)
+                        createPersistentPed(location.ped, location.coords, location.heading, location.anim)
                     end
                     wsb.target.boxZone(k .. '_emscheckin_' .. index, location.coords,
                         location.width,
@@ -1338,7 +1349,7 @@ CreateThread(function()
                     CreateThread(function()
                         local textUI
                         if location.ped then
-                            createPersistentPed(location.ped, location.coords, location.heading)
+                            createPersistentPed(location.ped, location.coords, location.heading, location.anim)
                         end
                         wsb.points.new({
                             coords = location.coords,

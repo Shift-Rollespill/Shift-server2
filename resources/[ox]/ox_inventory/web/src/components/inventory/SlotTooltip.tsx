@@ -64,7 +64,7 @@ const SlotTooltip: React.ForwardRefRenderFunction<
                 <div className="tooltip-meta-row">
                   <BookmarkIcon />
                   <p>
-                    {item.metadata.ammo} {Locale.ui_ammo}
+                    {item.metadata.ammo}{itemData.magazine ? `/${itemData.capacity}` : ''} {Locale.ui_ammo}
                     {ammoName ? ` (${ammoName})` : ''}
                   </p>
                 </div>

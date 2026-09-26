@@ -11,9 +11,11 @@ import { PiHamburgerFill, PiSeatbeltFill } from "react-icons/pi";
 import { FaHeartbeat, FaShieldAlt } from "react-icons/fa";
 import { RiDrinks2Fill } from "react-icons/ri";
 import { HelicopterGauge } from "./helicopter";
+import { RingPlayerHud } from "../PlayerRing/main";
+import { FigmaVehicleHud } from "../VehicleGauge/FigmaHud";
 
-type PlayerStatusIndicator = "square" | "bar" | "circle" | "segmented" | "segmented-bar";
-type VehicleHudStyle = "bars" | "speedometer" | "speedometer-column";
+type PlayerStatusIndicator = "square" | "bar" | "circle" | "segmented" | "segmented-bar" | "ring";
+type VehicleHudStyle = "bars" | "speedometer" | "speedometer-column" | "circular" | "linear";
 
 const SPEEDOMETER_FONT = "Inter Variable, Inter, -apple-system, sans-serif";
 
@@ -711,6 +713,7 @@ export default function CombinedHud() {
     open: vehicleOpen,
     isHelicopter,
     speed,
+    speedUnit,
     altitude,
     pitch,
     roll,
@@ -721,6 +724,8 @@ export default function CombinedHud() {
     seatbelt,
     nos,
     harness,
+    locked,
+    isElectric,
   } = vehicleStore();
   const playerStatusIndicator = settingsStore(
     (state) => state.playerStatusIndicator
@@ -789,7 +794,9 @@ export default function CombinedHud() {
       ? "square"
       : playerStatusIndicator === "segmented-bar"
         ? "bar"
-        : playerStatusIndicator;
+        : playerStatusIndicator === "ring"
+          ? "circle"
+          : playerStatusIndicator;
 
   const VehicleStatusRow = ({
     justify = "start",
@@ -850,8 +857,10 @@ export default function CombinedHud() {
   );
 
   const isSpeedometerColumn = vehicleHudStyle === "speedometer-column";
+  const isCircularGauge = vehicleHudStyle === "circular" || vehicleHudStyle === "linear";
   const isSegmentedPlayerHud = playerStatusIndicator === "segmented";
   const isSegmentedBarPlayerHud = playerStatusIndicator === "segmented-bar";
+  const isRingPlayerHud = playerStatusIndicator === "ring";
 
   const PlayerIconStatuses = ({
     indicator = "square",
@@ -918,17 +927,23 @@ export default function CombinedHud() {
       <div style={{
         position: 'fixed',
         right: '1vw',
-        bottom: '1vh',
+        bottom: vehicleHudStyle === 'linear' ? '5.5vh' : '1vh',
         zIndex: 100,
       }}>
   <Transition mounted={vehicleOpen} transition="slide-left" duration={300} timingFunction="ease">
     {(transStyles) => (
     <Flex
       direction="column"
-      align={isHelicopter || isSpeedometerColumn ? "center" : "stretch"}
-      gap={isHelicopter || isSpeedometerColumn ? "0.35vh" : "0.7vh"}
+      align={isHelicopter || isSpeedometerColumn || isCircularGauge ? "center" : "stretch"}
+      gap={isHelicopter || isSpeedometerColumn || isCircularGauge ? "0.35vh" : "0.7vh"}
       style={{
-        width: isHelicopter ? "38vh" : isSpeedometerColumn ? "30vh" : VEHICLE_HUD_WIDTH,
+        width: isHelicopter
+          ? "38vh"
+          : isCircularGauge
+            ? vehicleHudStyle === "linear" ? "31vh" : "28.8vh"
+            : isSpeedometerColumn
+              ? "30vh"
+              : VEHICLE_HUD_WIDTH,
         ...transStyles,
       }}
     >
@@ -942,6 +957,21 @@ export default function CombinedHud() {
           />
           <VehicleStatusRow justify="center" includeGear={true} />
         </>
+      ) : isCircularGauge ? (
+        <Flex align="center" gap="0.8vh">
+          <FigmaVehicleHud
+            layout={vehicleHudStyle === "linear" ? "linear" : "circular"}
+            speed={smoothSpeed}
+            speedUnit={speedUnit}
+            gear={currentGear}
+            rpm={smoothRpm}
+            isElectric={isElectric}
+            engineHealth={smoothEngineHealth}
+            fuel={smoothFuel}
+            seatbeltOn={seatbelt || harness}
+            locked={locked}
+          />
+        </Flex>
       ) : isSpeedometerColumn ? (
         <>
           <SpeedometerGauge
@@ -1006,7 +1036,17 @@ export default function CombinedHud() {
               }}
             >
 
-              {isSegmentedPlayerHud ? (
+              {isRingPlayerHud ? (
+                <RingPlayerHud
+                  health={smoothHealth}
+                  armor={smoothArmor}
+                  hunger={smoothHunger}
+                  thirst={smoothThirst}
+                  stress={smoothStress}
+                  talking={talking}
+                  voice={voice}
+                />
+              ) : isSegmentedPlayerHud ? (
                 <Flex align="start" gap="0.7vh">
                   <Flex direction="column" gap="0.7vh" justify={'start'} align={'start'}>
                     <SegmentedBars />

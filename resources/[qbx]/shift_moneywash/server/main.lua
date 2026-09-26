@@ -34,6 +34,23 @@ local function isDebugSeconds()
     return Config.Debug == true and Config.DebugSeconds == true
 end
 
+local function isNpcMode()
+    return (Config.Mode or 'npc') ~= 'machine'
+end
+
+local function isMachineMode()
+    return (Config.Mode or 'npc') == 'machine'
+end
+
+local function washerConfigFor(isFixed)
+    return isFixed and Config.FixedWashers or Config.PortableWasher
+end
+
+local function machineSystemEnabled(isFixed)
+    if isFixed then return isMachineMode() end
+    return isNpcMode() and Config.PortableWasher.enabled
+end
+
 local function toDuration(value)
     value = tonumber(value) or 0
     if isDebugSeconds() then
@@ -973,6 +990,11 @@ local function watchForPlayerReply(source, citizenid)
 end
 
 requestContact = function(source, npcIndex)
+    if isMachineMode() then
+        notify(source, 'Ikke tilgjengelig i denne modusen.', 'error')
+        return
+    end
+
     local citizenid = getCitizenid(source)
     if not citizenid then return end
 
@@ -1041,6 +1063,10 @@ end)
 
 -- Ny callback: brukes av NUI-dialogen etter spilleren velger "vaske penger"
 lib.callback.register('shift_moneywash:confirmContact', function(source, npcIndex)
+    if isMachineMode() then
+        return { ok = false, message = 'Ikke tilgjengelig i denne modusen.' }
+    end
+
     local citizenid = getCitizenid(source)
     if not citizenid then
         return { ok = false, message = 'Fant ikke karakteren din.' }
@@ -1627,6 +1653,7 @@ local function broadcastMachines()
     for id, m in pairs(activeMachines) do
         out[#out + 1] = {
             id = id,
+            isFixed = m.isFixed or false,
             coords = m.coords,
             state = m.state,
             washEndTime = m.washEndTime,
@@ -1637,8 +1664,26 @@ local function broadcastMachines()
     TriggerClientEvent('shift_moneywash:client:syncMachines', -1, out)
 end
 
+local function spawnFixedWashers()
+    if not isMachineMode() then return end
+
+    for i, coords in ipairs(Config.FixedWashers.locations) do
+        local id = 'fixed_' .. i
+        activeMachines[id] = {
+            id = id,
+            isFixed = true,
+            ownerCitizenid = nil,
+            coords = { x = coords.x, y = coords.y, z = coords.z, w = coords.w or 0.0 },
+            state = 'idle',
+            amountDirty = 0,
+            amountClean = 0,
+            washEndTime = 0,
+            placedAt = now(),
+        }
+    end
+end
+
 local function processMachines()
-    if not Config.PortableWasher.enabled then return end
     local current = now()
     local changed = false
 
@@ -1656,7 +1701,7 @@ end
 
 RegisterNetEvent('shift_moneywash:server:placeMachine', function(coords)
     local source = source
-    if not Config.PortableWasher.enabled then return end
+    if not (isNpcMode() and Config.PortableWasher.enabled) then return end
     local citizenid = getCitizenid(source)
     if not citizenid then return end
 
@@ -1696,13 +1741,18 @@ end)
 
 RegisterNetEvent('shift_moneywash:server:pickupMachine', function(machineId)
     local source = source
-    if not Config.PortableWasher.enabled then return end
+    if not (isNpcMode() and Config.PortableWasher.enabled) then return end
     local citizenid = getCitizenid(source)
     if not citizenid then return end
 
     local m = activeMachines[machineId]
     if not m then
         notify(source, 'Finner ikke maskinen.', 'error')
+        return
+    end
+
+    if m.isFixed then
+        notify(source, 'Denne maskinen kan ikke plukkes opp.', 'error')
         return
     end
 
@@ -1724,38 +1774,43 @@ RegisterNetEvent('shift_moneywash:server:pickupMachine', function(machineId)
 end)
 
 lib.callback.register('shift_moneywash:getPortableWashInfo', function(source, machineId)
-    if not Config.PortableWasher.enabled then return { ok = false, message = 'Ikke aktivert.' } end
     local m = activeMachines[machineId]
-    if not m or m.state ~= 'idle' then
+    if not m then return { ok = false, message = 'Maskinen er ikke tilgjengelig.' } end
+    if not machineSystemEnabled(m.isFixed) then return { ok = false, message = 'Ikke aktivert.' } end
+    if m.state ~= 'idle' then
         return { ok = false, message = 'Maskinen er ikke tilgjengelig.' }
     end
+
+    local cfg = washerConfigFor(m.isFixed)
     return {
         ok = true,
         dirty = countDirty(source),
-        maxAmount = Config.PortableWasher.maxAmount,
+        maxAmount = cfg.maxAmount,
     }
 end)
 
 lib.callback.register('shift_moneywash:startPortableWash', function(source, data)
-    if not Config.PortableWasher.enabled then return { ok = false, message = 'Ikke aktivert.' } end
     local citizenid = getCitizenid(source)
     if not citizenid then return { ok = false, message = 'Fant ikke spilleren.' } end
 
     local m = activeMachines[data.machineId]
-    if not m or m.state ~= 'idle' then
+    if not m then return { ok = false, message = 'Maskinen er opptatt eller ikke tilgjengelig.' } end
+    if not machineSystemEnabled(m.isFixed) then return { ok = false, message = 'Ikke aktivert.' } end
+    if m.state ~= 'idle' then
         return { ok = false, message = 'Maskinen er opptatt eller ikke tilgjengelig.' }
     end
 
-    local amount = clamp(round(data.amount), 1, Config.PortableWasher.maxAmount)
+    local cfg = washerConfigFor(m.isFixed)
+    local amount = clamp(round(data.amount), 1, cfg.maxAmount)
     if countDirty(source) < amount then
         return { ok = false, message = 'Du har ikke nok markerte sedler.' }
     end
 
     local payout = amount
 
-    local lossChance = Config.PortableWasher.lossChance or 0
+    local lossChance = cfg.lossChance or 0
     if math.random(1, 100) <= lossChance then
-        local lossPercent = randomRange(Config.PortableWasher.lossPercent)
+        local lossPercent = randomRange(cfg.lossPercent)
         payout = math.floor(payout * ((100 - lossPercent) / 100))
     end
 
@@ -1765,11 +1820,14 @@ lib.callback.register('shift_moneywash:startPortableWash', function(source, data
         return { ok = false, message = 'Kunne ikke fjerne markerte sedler.' }
     end
 
-    local washSecs = toDuration(randomRange(Config.PortableWasher.washMinutes))
+    local washSecs = toDuration(randomRange(cfg.washMinutes))
     m.state = 'washing'
     m.amountDirty = amount
     m.amountClean = payout
     m.washEndTime = now() + washSecs
+    if m.isFixed then
+        m.ownerCitizenid = citizenid
+    end
 
     logAction(citizenid, 'portable_wash_started', amount, { payout = payout, machineId = data.machineId })
     broadcastMachines()
@@ -1782,12 +1840,13 @@ lib.callback.register('shift_moneywash:startPortableWash', function(source, data
 end)
 
 lib.callback.register('shift_moneywash:claimPortableWash', function(source, machineId)
-    if not Config.PortableWasher.enabled then return { ok = false, message = 'Ikke aktivert.' } end
     local citizenid = getCitizenid(source)
     if not citizenid then return { ok = false, message = 'Fant ikke spilleren.' } end
 
     local m = activeMachines[machineId]
-    if not m or m.state ~= 'done' then
+    if not m then return { ok = false, message = 'Maskinen har ingen penger klare.' } end
+    if not machineSystemEnabled(m.isFixed) then return { ok = false, message = 'Ikke aktivert.' } end
+    if m.state ~= 'done' then
         return { ok = false, message = 'Maskinen har ingen penger klare.' }
     end
 
@@ -1822,11 +1881,11 @@ lib.callback.register('shift_moneywash:getMachineStatus', function(source, machi
 end)
 
 lib.callback.register('shift_moneywash:getMachines', function()
-    if not Config.PortableWasher.enabled then return {} end
     local out = {}
     for id, m in pairs(activeMachines) do
         out[#out + 1] = {
             id = id,
+            isFixed = m.isFixed or false,
             coords = m.coords,
             state = m.state,
             washEndTime = m.washEndTime,
@@ -1938,56 +1997,62 @@ AddEventHandler('onResourceStart', function(resource)
 
     math.randomseed(os.time())
     ensureTables()
-    getActiveContactPlug()
-    loadBurnedNpcs()
 
-    local existingReady = MySQL.query.await([[
-        SELECT id, owner_citizenid, area_coords, radius, event_state
-        FROM shift_moneywash_washes
-        WHERE status = 'ready' AND expires_at > ?
-    ]], { now() }) or {}
+    if isNpcMode() then
+        getActiveContactPlug()
+        loadBurnedNpcs()
 
-    for i = 1, #existingReady do
-        local row = existingReady[i]
-        exports.ox_inventory:RegisterStash('mw_stash_' .. row.id, 'Vask Stash', Config.Stash.slots, Config.Stash.maxWeight)
+        local existingReady = MySQL.query.await([[
+            SELECT id, owner_citizenid, area_coords, radius, event_state
+            FROM shift_moneywash_washes
+            WHERE status = 'ready' AND expires_at > ?
+        ]], { now() }) or {}
 
-        -- Restore area blip for owner and shared player if they are online
-        local areaCoords = decodeCoords(row.area_coords)
-        local areaData = { coords = areaCoords, radius = tonumber(row.radius) or 250.0 }
+        for i = 1, #existingReady do
+            local row = existingReady[i]
+            exports.ox_inventory:RegisterStash('mw_stash_' .. row.id, 'Vask Stash', Config.Stash.slots, Config.Stash.maxWeight)
 
-        local ownerPlayer = exports.qbx_core:GetPlayerByCitizenId(row.owner_citizenid)
-        if ownerPlayer then
-            TriggerClientEvent('shift_moneywash:client:stashArea', ownerPlayer.PlayerData.source, areaData)
-        end
+            -- Restore area blip for owner and shared player if they are online
+            local areaCoords = decodeCoords(row.area_coords)
+            local areaData = { coords = areaCoords, radius = tonumber(row.radius) or 250.0 }
 
-        local es = getEventState(row)
-        if es.sharedWith then
-            local sharedPlayer = exports.qbx_core:GetPlayerByCitizenId(es.sharedWith)
-            if sharedPlayer then
-                TriggerClientEvent('shift_moneywash:client:stashArea', sharedPlayer.PlayerData.source, areaData)
+            local ownerPlayer = exports.qbx_core:GetPlayerByCitizenId(row.owner_citizenid)
+            if ownerPlayer then
+                TriggerClientEvent('shift_moneywash:client:stashArea', ownerPlayer.PlayerData.source, areaData)
+            end
+
+            local es = getEventState(row)
+            if es.sharedWith then
+                local sharedPlayer = exports.qbx_core:GetPlayerByCitizenId(es.sharedWith)
+                if sharedPlayer then
+                    TriggerClientEvent('shift_moneywash:client:stashArea', sharedPlayer.PlayerData.source, areaData)
+                end
             end
         end
+
+        lastPhoneCheckId = MySQL.scalar.await('SELECT COALESCE(MAX(id), 0) FROM phone_message_messages') or 0
+
+        syncReadyStashes()
+
+        CreateThread(function()
+            while true do
+                Wait(isDebugSeconds() and 5000 or 60000)
+                processWashes()
+            end
+        end)
+
+        CreateThread(function()
+            while true do
+                Wait(30000)
+                processPhoneMessages()
+            end
+        end)
+    else
+        spawnFixedWashers()
+        broadcastMachines()
     end
 
-    lastPhoneCheckId = MySQL.scalar.await('SELECT COALESCE(MAX(id), 0) FROM phone_message_messages') or 0
-
-    syncReadyStashes()
-
-    CreateThread(function()
-        while true do
-            Wait(isDebugSeconds() and 5000 or 60000)
-            processWashes()
-        end
-    end)
-
-    CreateThread(function()
-        while true do
-            Wait(30000)
-            processPhoneMessages()
-        end
-    end)
-
-    if Config.PortableWasher.enabled then
+    if (isNpcMode() and Config.PortableWasher.enabled) or isMachineMode() then
         CreateThread(function()
             while true do
                 Wait(15000)
@@ -2031,13 +2096,15 @@ end)
 
 AddEventHandler('onResourceStop', function(resource)
     if resource ~= GetCurrentResourceName() then return end
-    if not Config.PortableWasher.enabled then return end
 
     for id, m in pairs(activeMachines) do
-        local ownerPlayer = exports.qbx_core:GetPlayerByCitizenId(m.ownerCitizenid)
-        if ownerPlayer then
-            local src = ownerPlayer.PlayerData.source
-            exports.ox_inventory:AddItem(src, Config.PortableWasher.item, 1)
+        local ownerPlayer = m.ownerCitizenid and exports.qbx_core:GetPlayerByCitizenId(m.ownerCitizenid)
+        local src = ownerPlayer and ownerPlayer.PlayerData.source
+
+        if src then
+            if not m.isFixed then
+                exports.ox_inventory:AddItem(src, Config.PortableWasher.item, 1)
+            end
             if m.state == 'done' and m.amountClean > 0 then
                 addCleanReward(src, m.amountClean)
             end

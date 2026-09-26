@@ -15,6 +15,7 @@
 ---@field bodyTemplate? table<string, any> # JSON body template for base64 uploads. These placeholders are supported: BASE64_DATA, FILE_EXTENSION, PLAYER_DATA, RESOURCE_NAME
 ---@field sendPlayer? string # The formdata field to send player's metadata (json encoded)
 ---@field sendResource? boolean # The formdata field to send the resource name
+---@field formData? table<string, any>
 
 ---@type table<string, { Default: UploadMethod?, Video?: UploadMethod, Image?: UploadMethod, Audio?: UploadMethod }>
 UploadMethods = {

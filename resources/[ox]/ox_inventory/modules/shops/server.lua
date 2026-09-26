@@ -6,6 +6,96 @@ local TriggerEventHooks = require 'modules.hooks.server'
 local Shops = {}
 local locations = shared.target and 'targets' or 'locations'
 
+-- Skatt på alle butikk-kjøp, fordelt på bedriftene i data/tax.lua -- se den filen for config.
+local ShopTax = lib.load('data.tax') or { enabled = false, rate = 0, distribution = {} }
+
+-- Reads/writes tgg_banking_accounts directly instead of going through the Renewed-Banking
+-- export: that export's getAccountMoney() turned out to serve a stale in-memory balance
+-- whenever another resource (shift-faktura, shift_nav) writes the table directly with SQL,
+-- as both already do -- confirmed live (export reported 1 861 Kr for an account the DB had
+-- at 500 307 Kr). Direct SQL is the pattern shift-faktura/shift_nav already rely on, so it's
+-- also the only one guaranteed to see money those write.
+local function getBusinessAccount(job)
+	local rows = MySQL.query.await([[
+		SELECT iban, balance FROM tgg_banking_accounts
+		WHERE type = 'business' AND closed = 0
+		  AND (ownerId = ? OR ownerId = ? OR ownerId = ?)
+		ORDER BY balance DESC
+		LIMIT 1
+	]], { job, 'society_' .. job, 'society:' .. job })
+
+	return rows and rows[1] or nil
+end
+
+local function getBusinessBalance(job)
+	local account = getBusinessAccount(job)
+	return account and math.floor(tonumber(account.balance) or 0) or 0
+end
+
+local function removeBusinessBalance(job, amount)
+	local account = getBusinessAccount(job)
+	if not account then return false end
+
+	return (MySQL.update.await([[
+		UPDATE tgg_banking_accounts
+		SET balance = balance - ?
+		WHERE iban = ? AND balance >= ?
+	]], { amount, account.iban, amount }) or 0) > 0
+end
+
+---Same insert-with-retry as shift-faktura's createCompanyAccountRow, so a business that
+---has simply never been opened yet (no boss login, no invoice) still gets its tax share
+---instead of silently losing it to a missing account row.
+local function ensureBusinessAccount(job)
+	local account = getBusinessAccount(job)
+	if account then return account end
+
+	for _ = 1, 10 do
+		local iban = tostring(math.random(100000, 999999))
+		local inserted = MySQL.insert.await([[
+			INSERT IGNORE INTO tgg_banking_accounts
+				(iban, ownerId, name, type, balance, color, settings)
+			VALUES (?, ?, ?, 'business', 0, '#00A8FF', ?)
+		]], { iban, job, job, json.encode({ hideBalance = false }) })
+
+		if inserted and inserted > 0 then
+			return getBusinessAccount(job)
+		end
+	end
+
+	return getBusinessAccount(job)
+end
+
+local function addBusinessBalance(job, amount)
+	local account = ensureBusinessAccount(job)
+	if not account then return false end
+
+	return (MySQL.update.await([[
+		UPDATE tgg_banking_accounts
+		SET balance = balance + ?
+		WHERE iban = ?
+	]], { amount, account.iban }) or 0) > 0
+end
+
+---Splits `amount` across ShopTax.distribution by percentage (last entry absorbs the
+---rounding remainder) and deposits each share into that job's business account.
+---@param amount number
+local function distributeShopTax(amount)
+	if not ShopTax.enabled or amount <= 0 then return end
+
+	local accounts = ShopTax.distribution or {}
+	local used = 0
+
+	for index, account in ipairs(accounts) do
+		local share = index == #accounts and (amount - used)
+			or math.floor(amount * ((tonumber(account.percent) or 0) / 100))
+
+		if share > 0 and addBusinessBalance(account.job, share) then
+			used += share
+		end
+	end
+end
+
 ---@class OxShopItem
 ---@field slot number
 ---@field weight number
@@ -63,6 +153,7 @@ local function registerShopType(shopType, properties)
 			slots = #properties.inventory,
 			type = 'shop',
 			categories = properties.categories,
+			businessPay = properties.businessPay,
 		}
 
 		setupShopItems(nil, shopType, properties.name, properties.groups or properties.jobs)
@@ -104,6 +195,7 @@ local function createShop(shopType, id)
 		coords = coords,
 		distance = shared.target and shop.targets?[id]?.distance,
 		categories = shop.categories,
+		businessPay = shop.businessPay,
 	}
 
 	setupShopItems(id, shopType, shop.name, groups)
@@ -204,7 +296,7 @@ end
 ---(stock, license, grade, weight, affordability) before anything is charged or given, so a
 ---player can never end up partially charged if a later line in the cart fails.
 ---@param source number
----@param data { items: { fromSlot: number, count: number }[], payment?: 'money' | 'bank' }
+---@param data { items: { fromSlot: number, count: number }[], payment?: 'money' | 'bank' | 'business' }
 lib.callback.register('ox_inventory:buyItems', function(source, data)
 	local cartItems = data?.items
 
@@ -224,15 +316,23 @@ lib.callback.register('ox_inventory:buyItems', function(source, data)
 
 	if not shop then return false end
 
-	local payment = (data.payment == 'bank') and 'bank' or 'money'
+	-- 'business' is only honoured when the shop opted in (businessPay = true) AND the player
+	-- currently holds one of the shop's groups -- server.hasGroup returns that job's name, which
+	-- doubles as the business account to charge. Anyone else silently falls back to 'money',
+	-- same as an unrecognised payment value always has.
+	local businessJob = shop.businessPay and shop.groups and server.hasGroup(playerInv, shop.groups) or nil
+	local payment = (data.payment == 'business' and businessJob and 'business')
+		or (data.payment == 'bank' and 'bank')
+		or 'money'
 
-	---@type { fromSlot: number, fromData: OxShopItem, fromItem: table, metadata: table, count: number, price: number, currency: string, useBank: boolean }[]
+	---@type { fromSlot: number, fromData: OxShopItem, fromItem: table, metadata: table, count: number, price: number, currency: string, useBank: boolean, useBusiness: boolean }[]
 	local resolved = {}
 	local currencyTotals = {}
-	-- Bank payments go through the framework's native bank balance (server.getBankBalance /
-	-- server.removeBankMoney) rather than ox_inventory's item-based currency system, so they're
-	-- tracked separately from currencyTotals.
+	-- Bank and business payments go through native balances (server.getBankBalance /
+	-- server.removeBankMoney, tgg_banking_accounts directly) rather than ox_inventory's
+	-- item-based currency system, so they're tracked separately from currencyTotals.
 	local bankTotal = 0
+	local businessTotal = 0
 	local totalWeight = 0
 
 	-- Validation pass -- nothing is mutated here, so any early return leaves the
@@ -288,10 +388,13 @@ lib.callback.register('ox_inventory:buyItems', function(source, data)
 		local metadata = Items.Metadata(playerInv, fromItem, fromData.metadata and table.clone(fromData.metadata) or {}, count)
 		local currency = fromData.currency or 'money'
 		local useBank = currency == 'money' and payment == 'bank'
+		local useBusiness = currency == 'money' and payment == 'business'
 
 		local price = count * fromData.price
 
-		if useBank then
+		if useBusiness then
+			businessTotal += price
+		elseif useBank then
 			bankTotal += price
 		else
 			currencyTotals[currency] = (currencyTotals[currency] or 0) + price
@@ -308,6 +411,7 @@ lib.callback.register('ox_inventory:buyItems', function(source, data)
 			price = price,
 			currency = currency,
 			useBank = useBank,
+			useBusiness = useBusiness,
 		}
 	end
 
@@ -315,6 +419,12 @@ lib.callback.register('ox_inventory:buyItems', function(source, data)
 
 	if not canCarry then
 		return false, false, { type = 'error', description = locale('cannot_carry') }
+	end
+
+	if businessTotal > 0 then
+		if getBusinessBalance(businessJob) < businessTotal then
+			return false, false, { type = 'error', description = locale('cannot_afford', math.groupdigits(businessTotal) .. ' Kr') }
+		end
 	end
 
 	if bankTotal > 0 then
@@ -347,6 +457,7 @@ lib.callback.register('ox_inventory:buyItems', function(source, data)
 	local playerItems, shopItems = {}, {}
 	local totalItemCount = 0
 	local actualBankCharge = 0
+	local actualBusinessCharge = 0
 
 	for i = 1, #resolved do
 		local line = resolved[i]
@@ -362,7 +473,9 @@ lib.callback.register('ox_inventory:buyItems', function(source, data)
 				line.fromData.count += line.count
 			end
 		else
-			if line.useBank then
+			if line.useBusiness then
+				actualBusinessCharge += line.price
+			elseif line.useBank then
 				actualBankCharge += line.price
 			else
 				removeCurrency(playerInv, line.currency, line.price)
@@ -386,6 +499,10 @@ lib.callback.register('ox_inventory:buyItems', function(source, data)
 		end
 	end
 
+	if actualBusinessCharge > 0 then
+		removeBusinessBalance(businessJob, actualBusinessCharge)
+	end
+
 	if actualBankCharge > 0 then
 		server.removeBankMoney(playerInv, actualBankCharge, ('shop:%s'):format(shop.label))
 
@@ -399,6 +516,12 @@ lib.callback.register('ox_inventory:buyItems', function(source, data)
 		end
 	end
 
+	local taxableTotal = (currencyTotals.money or 0) + actualBankCharge + actualBusinessCharge
+
+	if taxableTotal > 0 then
+		distributeShopTax(math.floor(taxableTotal * (ShopTax.rate or 0)))
+	end
+
 	if server.syncInventory then server.syncInventory(playerInv) end
 
 	local amountParts = {}
@@ -410,6 +533,10 @@ lib.callback.register('ox_inventory:buyItems', function(source, data)
 
 	if actualBankCharge > 0 then
 		amountParts[#amountParts + 1] = math.groupdigits(actualBankCharge) .. ' Kr (bank)'
+	end
+
+	if actualBusinessCharge > 0 then
+		amountParts[#amountParts + 1] = math.groupdigits(actualBusinessCharge) .. ' Kr (bedrift)'
 	end
 
 	local message = locale('cart_purchased', totalItemCount, table.concat(amountParts, ', '))

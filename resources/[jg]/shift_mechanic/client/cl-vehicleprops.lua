@@ -7,9 +7,9 @@ local function seedRuntimeStatebags(vehicle)
   local state = Entity(vehicle).state
   local baseHandling = Handling.Client.GetBaseVehicleHandling(vehicle)
 
-  -- Set defaultStance & baseHandling just locally; these don't need to be sent to the server cache 
+  -- Set defaultStance & baseHandling just locally; these don't need to be sent to the server cache
   Stancer.Client.EnsureVehicleDefaultStance(vehicle)
-  if baseHandling and not state.baseHandling then state:set("baseHandling", baseHandling, true) end
+  if baseHandling and not state.baseHandling then state:set("baseHandling", baseHandling, false) end
 end
 
 ---@param vehicle integer
@@ -89,6 +89,17 @@ local function getStatebagPayload(props, stanceProps)
   }
 end
 
+---@param color number | number[] | nil
+---@param savedIndex number | nil
+---@param currentIndex number
+---@return number
+local function getPaletteColorIndex(color, savedIndex, currentIndex)
+  if type(color) == "number" then return color end
+  if type(savedIndex) == "number" then return savedIndex end
+
+  return currentIndex
+end
+
 ---@param vehicle integer
 ---@param withStatebags? boolean
 function VehicleProps.Client.GetVehicleProperties(vehicle, withStatebags)
@@ -96,11 +107,12 @@ function VehicleProps.Client.GetVehicleProperties(vehicle, withStatebags)
 
   SetVehicleModKit(vehicle, 0)
 
+  local colorPrimaryIndex, colorSecondaryIndex = GetVehicleColours(vehicle)
   ---@type number | number[], number | number[]
-  local colorPrimary, colorSecondary = GetVehicleColours(vehicle)
+  local colorPrimary, colorSecondary = colorPrimaryIndex, colorSecondaryIndex
   local pearlescentColor, wheelColor = GetVehicleExtraColours(vehicle)
-  local paintType1 = GetVehicleModColor_1(vehicle)
-  local paintType2 = GetVehicleModColor_2(vehicle)
+  local paintType1, paintColor1, paintPearlescentColor = GetVehicleModColor_1(vehicle)
+  local paintType2, paintColor2 = GetVehicleModColor_2(vehicle)
 
   if GetIsVehiclePrimaryColourCustom(vehicle) then
     colorPrimary = { GetVehicleCustomPrimaryColour(vehicle) }
@@ -219,8 +231,13 @@ function VehicleProps.Client.GetVehicleProperties(vehicle, withStatebags)
     dirtLevel = math.floor(GetVehicleDirtLevel(vehicle) + 0.5) + 0.0,
     paintType1 = paintType1,
     paintType2 = paintType2,
+    paintColor1 = paintColor1,
+    paintColor2 = paintColor2,
+    paintPearlescentColor = paintPearlescentColor,
     color1 = colorPrimary,
     color2 = colorSecondary,
+    color1Index = colorPrimaryIndex,
+    color2Index = colorSecondaryIndex,
     pearlescentColor = pearlescentColor,
     interiorColor = GetVehicleInteriorColor(vehicle),
     dashboardColor = GetVehicleDashboardColour(vehicle),
@@ -334,6 +351,8 @@ function VehicleProps.Client.SetVehicleProperties(vehicle, props, withStatebags)
   
   local colorPrimary, colorSecondary = GetVehicleColours(vehicle)
   local pearlescentColor, wheelColor = GetVehicleExtraColours(vehicle)
+  local colorPrimaryIndex = getPaletteColorIndex(props.color1, props.color1Index, colorPrimary)
+  local colorSecondaryIndex = getPaletteColorIndex(props.color2, props.color2Index, colorSecondary)
 
   SetVehicleModKit(vehicle, 0)
   -- SetVehicleAutoRepairDisabled(vehicle, true)
@@ -441,27 +460,33 @@ function VehicleProps.Client.SetVehicleProperties(vehicle, props, withStatebags)
     SetVehicleDirtLevel(vehicle, props.dirtLevel + 0.0)
   end
 
-  if props.color1 then
-    if type(props.color1) == "number" then
-      ClearVehicleCustomPrimaryColour(vehicle)
-      SetVehicleColours(vehicle, props.color1 --[[@as number]], colorSecondary --[[@as number]])
-    else
-      SetVehicleCustomPrimaryColour(vehicle, props.color1[1], props.color1[2], props.color1[3])
-      if props.paintType1 then SetVehicleModColor_1(vehicle, props.paintType1, 0, props.pearlescentColor or 0) end
-    end
+  if props.color1 or props.color2 then
+    SetVehicleColours(vehicle, colorPrimaryIndex, colorSecondaryIndex)
   end
 
-  if props.color2 then
-    if type(props.color2) == "number" then
-      ClearVehicleCustomSecondaryColour(vehicle)
-      SetVehicleColours(vehicle, props.color1 or colorPrimary --[[@as number]], props.color2 --[[@as number]])
-
-      -- If color2 is numeric (not rgb), it breaks paintType1 if color1 is rgb. so we just need to re set it.
-      if type(props.color1) == "table" and props.paintType1 then SetVehicleModColor_1(vehicle, props.paintType1, 0, props.pearlescentColor or 0) end
-    else
-      SetVehicleCustomSecondaryColour(vehicle, props.color2[1], props.color2[2], props.color2[3])
-      if props.paintType2 then SetVehicleModColor_2(vehicle, props.paintType2, 0) end
+  if type(props.color1) == "number" then
+    ClearVehicleCustomPrimaryColour(vehicle)
+  elseif type(props.color1) == "table" then
+    if props.paintType1 then
+      SetVehicleModColor_1(
+        vehicle,
+        props.paintType1,
+        props.paintColor1 or colorPrimaryIndex,
+        props.paintPearlescentColor or props.pearlescentColor or 0
+      )
     end
+
+    SetVehicleCustomPrimaryColour(vehicle, props.color1[1], props.color1[2], props.color1[3])
+  end
+
+  if type(props.color2) == "number" then
+    ClearVehicleCustomSecondaryColour(vehicle)
+  elseif type(props.color2) == "table" then
+    if props.paintType2 then
+      SetVehicleModColor_2(vehicle, props.paintType2, props.paintColor2 or colorSecondaryIndex)
+    end
+
+    SetVehicleCustomSecondaryColour(vehicle, props.color2[1], props.color2[2], props.color2[3])
   end
 
   if props.pearlescentColor or props.wheelColor then

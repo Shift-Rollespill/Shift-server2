@@ -19,22 +19,26 @@ export const statsStore = create<StatsStore>((set) => ({
 
 export const compassStore = create<CompassStore>((set) => ({
   open: isEnvBrowser() ? true : false,
-  currentStreet: "San Andreas Ave",
-  nextStreet: "Grove Street",
-  zone: "Paleto Bay",
+  currentStreet: "Eksempelveien",
+  nextStreet: "Sidegate",
+  zone: "Sentrum",
   direction: "NW",
-  heading: 10
+  heading: 223,
+  routeActive: isEnvBrowser() ? true : false,
+  routeDistance: 0.71,
+  routeUnit: "mi",
+  routeDirection: "up",
 }));
 
 export const vehicleStore = create<VehicleStore>((set) => ({
   open: isEnvBrowser() ? true : false,
-  isHelicopter: isEnvBrowser() ? true : false,
+  isHelicopter: false,
   speed: isEnvBrowser() ? 101 : 0,
   altitude: isEnvBrowser() ? 197 : 0,
   pitch: isEnvBrowser() ? 8 : 0,
   roll: isEnvBrowser() ? 12 : 0,
   speedUnit: "KMT",
-  rpm: isEnvBrowser() ? 0.2 : 0,
+  rpm: isEnvBrowser() ? 20 : 0,
   gears: isEnvBrowser() ? 8 : 0,
   currentGear: 'R',
   fuel: isEnvBrowser() ? 50 : 0,
@@ -43,14 +47,19 @@ export const vehicleStore = create<VehicleStore>((set) => ({
   seatbelt: isEnvBrowser() ? true : false,
   harness: isEnvBrowser() ? true : false,
   distance: isEnvBrowser() ? 22 : 0,
+  locked: isEnvBrowser() ? true : false,
+  isElectric: false,
 }));
 
+// Screen-space geometry shared with the native radar animation.
 export const minimapStore = create<MinimapStore>((set) => ({
+  scale: isEnvBrowser() ? 1 : 0,
   visibility: isEnvBrowser(),
   loaded: false,
-  top: isEnvBrowser() ? 71.14285511629922 : 0,
-  left: isEnvBrowser() ? 1.00000202655792 : 0,
-  width: isEnvBrowser() ? 309.4555850869263 : 0,
-  height: isEnvBrowser() ? 192.85714285714287 : 0,
+  top: isEnvBrowser() ? 0.0625 : 0,
+  left: isEnvBrowser() ? 0.86875 : 0,
+  width: isEnvBrowser() ? 0.1125 : 0,
+  // Preview dimensions match the 16:9 reference.
+  height: isEnvBrowser() ? 0.2 : 0,
   setMinimapData: (data) => set({ ...data, loaded: true }),
 }));

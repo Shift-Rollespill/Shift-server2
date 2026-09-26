@@ -1,7 +1,7 @@
 ---@alias MDTPermission boolean | number | number[]
 ---@alias MDTPermissionKey "view" | "create" | "edit" | "delete" | "stash" | "fine" | "pin" | "kick" | "invite" | "private" | "triangulate" | "unlock" | "callHistory" | "createWiretap" | "listenWiretap" | "messageWiretap" | "removeWiretap"
 
----@alias MDTTabType "home" | "bulletin" | "dispatch" | "users" | "vehicles" | "reports" | "phone" | "properties" | "weapons" | "logs" | "chat" | "catalog"
+---@alias MDTTabType "home" | "bulletin" | "dispatch" | "users" | "vehicles" | "reports" | "phone" | "properties" | "weapons" | "logs" | "chat" | "catalog" | "iframe"
 
 ---@class MDTBaseTab
 ---@field id? string
@@ -9,6 +9,8 @@
 ---@field type MDTTabType
 ---@field icon string
 ---@field label string
+---@field shared? boolean
+---@field mdt? string
 
 ---@class MDTHomeTab : MDTBaseTab
 ---@field type "home"
@@ -63,6 +65,7 @@
 ---@field type "target"
 ---@field vehicle boolean
 ---@field person boolean
+---@field catalog? boolean
 
 ---@class MDTReportPhotoField : MDTBaseReportField
 ---@field type "photo"
@@ -86,8 +89,6 @@
 ---@class MDTReportsTab : MDTBaseTab
 ---@field type "reports"
 ---@field name? string
----@field shared? boolean
----@field mdt? string
 ---@field fields (MDTReportInvolvedField | MDTReportPhotoField | MDTReportLinkedField  | MDTReportTextField  | MDTDropdownField | MDTReportTargetField)[]
 
 ---@class MDTTriangulationOptions
@@ -110,7 +111,16 @@
 ---@field unlock? MDTUnlockOptions
 ---@field wiretap? MDTWiretapOptions
 
----@alias MDTTab MDTBaseTab | MDTHomeTab | MDTUnitsTab | MDTUsersTab | MDTReportsTab | MDTPhoneTab
+---@alias MDTIframeAction "getContext" | "search" | "navigate" | "openProfile" | "openVehicle" | "getTags" | "notify" | "toggleInput" | "request"
+
+---@class MDTIframeTab : MDTBaseTab
+---@field type "iframe"
+---@field url string
+---@field allow? MDTIframeAction[]
+---@field sandbox? string
+---@field allowPolicy? string
+
+---@alias MDTTab MDTBaseTab | MDTHomeTab | MDTUnitsTab | MDTUsersTab | MDTReportsTab | MDTPhoneTab | MDTIframeTab
 
 ---@class MDTCallsignConfig
 ---@field enabled boolean
@@ -335,6 +345,40 @@ function GetMDTTab(mdt, tab, tabId)
     end
 end
 
+---@param mdt string
+---@param reportTabId? string
+---@return string?
+function GetMDTCatalogSource(mdt, reportTabId)
+    if reportTabId then
+        local reportTab = GetMDTTab(mdt, "reports", reportTabId)
+
+        if not reportTab then
+            return
+        end
+
+        mdt = (reportTab.shared and reportTab.mdt) or mdt
+    end
+
+    ---@type { [string]: boolean }
+    local visited = {}
+
+    while MDTs[mdt] and not visited[mdt] do
+        visited[mdt] = true
+
+        local tab = GetMDTTab(mdt, "catalog")
+
+        if not tab or not tab.shared then
+            return mdt
+        end
+
+        if not tab.mdt then
+            return
+        end
+
+        mdt = tab.mdt
+    end
+end
+
 ---@param tab MDTTab
 ---@param field string
 function GetFieldById(tab, field)
@@ -433,6 +477,8 @@ for mdtName, mdt in pairs(MDTs) do
         CopyMDT(mdtToCopy, mdt)
     end
 
+    local hasCatalog = false
+
     for i = #mdt.tabs, 1, -1 do
         local tab = mdt.tabs[i]
 
@@ -461,6 +507,29 @@ for mdtName, mdt in pairs(MDTs) do
             else
                 infoprint("warning", "Shared reports tab", tab.id, "in MDT", mdtName, "is set to copy from MDT", tab.mdt, "but no matching tab was found")
             end
+        end
+
+        if tab.type == "catalog" then
+            if hasCatalog then
+                table.remove(mdt.tabs, i)
+
+                infoprint("warning", "The MDT '" .. mdtName .. "' has multiple catalogs tabs. You can only have one catalog tab per MDT. Removed the catalog tab '" .. (tab.id or tab.label or "??") .."'")
+            elseif tab.shared then
+                local sourceMdt = GetMDTCatalogSource(mdtName)
+                local sourceTab = sourceMdt and GetMDTTab(sourceMdt, "catalog")
+
+                if sourceTab then
+                    for key, value in pairs(sourceTab) do
+                        if key ~= "permissions" and key ~= "shared" and key ~= "mdt" and tab[key] == nil then
+                            tab[key] = type(value) == "table" and table.deep_clone(value) or value
+                        end
+                    end
+                else
+                    infoprint("warning", "Invalid shared catalog in MDT", mdtName)
+                end
+            end
+
+            hasCatalog = true
         end
 
         if tab.type == "phone" then

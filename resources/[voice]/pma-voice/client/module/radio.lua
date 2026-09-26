@@ -196,6 +196,7 @@ RegisterCommand('+radiotalk', function()
 			addVoiceTargets(radioData, callData)
 			TriggerServerEvent('pma-voice:setTalkingOnRadio', true)
 			radioPressed = true
+			addVoiceTargets(radioSpeakerTargets or {})
 			local shouldPlayAnimation = isRadioAnimEnabled()
 			playMicClicks(true)
 			-- localize here so in the off case someone changes this while its in use we
@@ -210,7 +211,7 @@ RegisterCommand('+radiotalk', function()
 				LocalPlayer.state:set("radioActive", true, true);
 				local checkFailed = false
 				while radioPressed do
-					if radioChannel < 0 or isDead() or not isRadioEnabled() then
+					if radioChannel <= 0 or isDead() or not isRadioEnabled() then
 						checkFailed = true
 						break
 					end
@@ -243,7 +244,7 @@ RegisterCommand('+radiotalk', function()
 end, false)
 
 RegisterCommand('-radiotalk', function()
-	if radioChannel > 0 and radioPressed then
+	if radioPressed then
 		radioPressed = false
 		MumbleClearVoiceTargetPlayers(voiceTarget)
 		addVoiceTargets(callData)

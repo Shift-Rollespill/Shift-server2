@@ -11,10 +11,10 @@ Config.Currency = "NOK"
 
 -- Framework & Integrations
 Config.Framework = "Qbox" -- or "QBCore", "Qbox", "ESX"
-Config.FuelSystem = "cdn-fuel" -- or "LegacyFuel", "ps-fuel", "lj-fuel", "ox_fuel", "cdn-fuel", "hyon_gas_station", "okokGasStation", "nd_fuel", "myFuel", "ti_fuel", "Renewed-Fuel", "rcore_fuel", "none"
-Config.VehicleKeys = "qb-vehiclekeys" -- or "qb-vehiclekeys", "MrNewbVehicleKeys", "jaksam-vehicles-keys", "qs-vehiclekeys", "mk_vehiclekeys", "wasabi_carlock", "cd_garage", "okokGarage", "t1ger_keys", "Renewed", "tgiann-hotwire" "none"
-Config.Notifications = "ox_lib" -- or "default", "okokNotify", "ox_lib", "ps-ui"
-Config.Banking = "shift_banking" -- or "qb-banking", "qb-management", "esx_addonaccount", "Renewed-Banking", "okokBanking", "fd_banking"
+Config.FuelSystem = "cdn-fuel" -- or "LegacyFuel", "ps-fuel", "lj-fuel", "ox_fuel", "cdn-fuel", "hyon_gas_station", "okokGasStation", "nd_fuel", "myFuel", "ti_fuel", "Renewed-Fuel", "rcore_fuel", "lc_fuel", "none"
+Config.VehicleKeys = "qb-vehiclekeys" -- or "qb-vehiclekeys", "MrNewbVehicleKeys", "jaksam-vehicles-keys", "jc_vehiclekeys", "qs-vehiclekeys", "mk_vehiclekeys", "wasabi_carlock", "cd_garage", "okokGarage", "t1ger_keys", "Renewed", "tgiann-hotwire" "none"
+Config.Notifications = "ox_lib" -- or "default", "RxNotify", "okokNotify", "ox_lib", "ps-ui"
+Config.Banking = "shift_banking" -- or "RxBanking", "qb-banking", "qb-management", "esx_addonaccount", "Renewed-Banking", "okokBanking", "fd_banking", "tgg-banking"
 Config.Gangs = "auto" -- "qb-gangs", "rcore_gangs"
 
 -- Draw text UI prompts (key binding control IDs here: https://docs.fivem.net/docs/game-references/controls/)
@@ -37,15 +37,17 @@ Config.TargetPed = "s_m_y_valet_01"
 Config.UseRadialMenu = false
 Config.RadialMenu = "ox_lib"
 
-
 -- Little vehicle preview images in the garage UI - learn more/add custom images: https://docs.jgscripts.com/advanced-garages/vehicle-images
 Config.ShowVehicleImages = true
+Config.UseJGVehicleStudio = true
+Config.JGVehicleStudioImageSet = "default"
 
--- Vehicle Spawning
+-- Vehicle Spawning & Storing
 Config.DoNotSpawnInsideVehicle = false
 Config.SaveVehicleDamage = true -- Save and apply body and engine damage when taking the vehicle out a garage
 Config.AdvancedVehicleDamage = true -- use Kiminaze's VehicleDeformation
 Config.SaveVehiclePropsOnInsert = true
+Config.CheckVehicleModel = true -- Extra security
 
 -- If you don't know what this means, don't touch this
 -- If you know what this means, I do recommend enabling it but be aware you may experience reliability issues on more populated servers
@@ -82,39 +84,39 @@ coords = vector3(215.09, -805.17, 30.81),
 spawn = {vector4(216.84, -802.02, 30.78, 69.82), vector4(218.09, -799.42, 30.76, 66.17), vector4(219.29, -797.23, 30.75, 65.4), vector4(219.59, -794.44, 30.75, 69.35), vector4(220.63, -792.03, 30.75, 63.76), vector4(206.81, -798.35, 30.99, 248.53)}, --  you can add multiple spawn locations into a table
 distance = 15,
 type = "car",
-hideblip = false,
+hideBlip = false,
 blip = {
   id = 357,
-  color = 0,
-  scale = 0.7
+  color = 15,
+  scale = 0.6
 },
 hideMarkers = true,
 markers = { id = 21, size = { x = 0.3, y = 0.3, z = 0.3 }, color = { r = 255, g = 255, b = 255, a = 120 }, bobUpAndDown = 0, faceCamera = 0, rotate = 1, drawOnEnts = 0 },
 },
-["Oslo sør"] = {
+["Ullevål sør"] = {
 coords = vector3(273.0, -343.85, 44.91),
 spawn = vector4(270.75, -340.51, 44.92, 342.03),
 distance = 15,
 type = "car",
-hideblip = false,
+hideBlip = false,
 blip = {
   id = 357,
-  color = 0,
-  scale = 0.7
+  color = 15,
+  scale = 0.6
 },
 hideMarkers = true,
 markers = { id = 21, size = { x = 0.3, y = 0.3, z = 0.3 }, color = { r = 255, g = 255, b = 255, a = 120 }, bobUpAndDown = 0, faceCamera = 0, rotate = 1, drawOnEnts = 0 },
 },
-["Jernia parkering"] = {
+["Jernia Grønland parkering"] = {
 coords = vector3(14.66, -1728.52, 29.3),
 spawn = vector4(23.93, -1722.9, 29.3, 310.58),
 distance = 15,
 type = "car",
-hideblip = false,
+hideBlip = false,
 blip = {
   id = 357,
-  color = 0,
-  scale = 0.7
+  color = 15,
+  scale = 0.6
 },
 hideMarkers = true,
 markers = { id = 21, size = { x = 0.3, y = 0.3, z = 0.3 }, color = { r = 255, g = 255, b = 255, a = 120 }, bobUpAndDown = 0, faceCamera = 0, rotate = 1, drawOnEnts = 0 },
@@ -124,11 +126,11 @@ coords = vector3(1032.84, -765.1, 58.18),
 spawn = vector4(1023.2, -764.27, 57.96, 319.66),
 distance = 15,
 type = "car",
-hideblip = false,
+hideBlip = false,
 blip = {
   id = 357,
-  color = 0,
-  scale = 0.7
+  color = 15,
+  scale = 0.6
 },
 hideMarkers = true,
 markers = { id = 21, size = { x = 0.3, y = 0.3, z = 0.3 }, color = { r = 255, g = 255, b = 255, a = 120 }, bobUpAndDown = 0, faceCamera = 0, rotate = 1, drawOnEnts = 0 },
@@ -138,114 +140,76 @@ coords = vector3(-2961.58, 375.93, 15.02),
 spawn = vector4(-2964.96, 372.07, 14.78, 86.07),
 distance = 15,
 type = "car",
-hideblip = false,
+hideBlip = false,
 blip = {
   id = 357,
-  color = 0,
-  scale = 0.7
+  color = 15,
+  scale = 0.6
 },
 hideMarkers = true,
 markers = { id = 21, size = { x = 0.3, y = 0.3, z = 0.3 }, color = { r = 255, g = 255, b = 255, a = 120 }, bobUpAndDown = 0, faceCamera = 0, rotate = 1, drawOnEnts = 0 },
 },
-["Outlaw Motors kundeparkering"] = {
-coords = vector3(-414.39, 6178.11, 31.48),
-spawn = vector4(-408.57, 6177.06, 31.03, 133.68),
-distance = 10,
-type = "car",
-hideblip = false,
-blip = {
-  id = 357,
-  color = 0,
-  scale = 0.7
-},
-hideMarkers = true,
-markers = { id = 21, size = { x = 0.3, y = 0.3, z = 0.3 }, color = { r = 255, g = 255, b = 255, a = 120 }, bobUpAndDown = 0, faceCamera = 0, rotate = 1, drawOnEnts = 0 },
-},
-['Hønefoss sør parkeringsplass'] = {
+
+['Lillestrøm sør parkeringsplass'] = {
 coords = vector3(614.3709, 2730.8711, 41.6683),
 spawn = vector4(618.0836, 2724.0322, 41.5920, 3.7431),
 distance = 12,
 type = 'car',
-hideblip = false,
+hideBlip = false,
 blip = {
   id = 357,
-  color = 0,
+  color = 15,
   scale = 0.6
 },
 },
-['Juvelen'] = {
+['Majorstuen'] = {
 coords = vector3(-667.98, -171.9, 37.68),
 spawn = vector4(-668.53, -172.24, 37.68, 120.42),
 distance = 6,
 type = 'car',
-hideblip = false,
+hideBlip = false,
 blip = {
   id = 357,
-  color = 0,
-  scale = 0.6
-},
-},
-['Ullevål politistasjon'] = {
-coords = vector3(381.83, -1633.47, 29.29),
-spawn = vector4(385.0, -1634.32, 29.29, 320.0),
-distance = 4,
-type = 'car',
-hideblip = false,
-blip = {
-  id = 357,
-  color = 0,
-  scale = 0.6
-},
-},
-['Premium Deluxe Motorsport kundeparkering'] = {
-coords = vector3(-1054.9572, -1390.1482, 5.4233),
-spawn = vector4(-1056.4958, -1391.5343, 5.4214, 95.6647),
-distance = 5,
-type = 'car',
-hideblip = false,
-blip = {
-  id = 357,
-  color = 0,
+  color = 15,
   scale = 0.6
 },
 },
 
-['Skøyen'] = {
+['Premium Deluxe Motorsport kundeparkering'] = {
+coords = vector3(-56.168, -1116.927, 25.839),
+spawn = vector4(-56.168, -1116.927, 25.839, 5.165),
+distance = 5,
+type = 'car',
+hideBlip = false,
+blip = {
+  id = 357,
+  color = 15,
+  scale = 0.6
+},
+},
+
+['Frogner'] = {
 coords = vector3(-1562.7432, -256.1815, 48.2770),
 spawn = vector4(-1561.8591, -254.9854, 48.2771, 153.2968),
 distance = 9,
 type = 'car',
-hideblip = false,
+hideBlip = false,
 blip = {
   id = 357,
-  color = 0,
+  color = 15,
   scale = 0.6
 },
 },
-["Hønefoss sentrum parkeringsplass"] = {
-coords = vector3(1878.44, 3760.1, 32.94),
-spawn = vector4(1880.14, 3757.73, 32.93, 215.54),
+["Kjeller sentrum parkeringsplass"] = {
+coords = vector3(1461.32, 3739.029, 32.94),
+spawn = vector4(1473.783, 3726.973, 33.379, 296.874),
 distance = 15,
 type = "car",
-hideblip = false,
+hideBlip = false,
 blip = {
   id = 357,
-  color = 0,
-  scale = 0.7
-},
-hideMarkers = true,
-markers = { id = 21, size = { x = 0.3, y = 0.3, z = 0.3 }, color = { r = 255, g = 255, b = 255, a = 120 }, bobUpAndDown = 0, faceCamera = 0, rotate = 1, drawOnEnts = 0 },
-},
-["Politihøgskolen kundeparkering"] = {
-coords = vector3(2547.490234375, -384.43530273438, 92.993865966797),
-spawn = vector4(2537.0698242188, -390.31594848633, 92.733070373535, 10.208576202393),
-distance = 20,
-type = "car",
-hideblip = false,
-blip = {
-  id = 357,
-  color = 0,
-  scale = 0.7
+  color = 15,
+  scale = 0.6
 },
 hideMarkers = true,
 markers = { id = 21, size = { x = 0.3, y = 0.3, z = 0.3 }, color = { r = 255, g = 255, b = 255, a = 120 }, bobUpAndDown = 0, faceCamera = 0, rotate = 1, drawOnEnts = 0 },
@@ -255,49 +219,49 @@ coords = vector3(365.21, 295.65, 103.46),
 spawn = vector4(364.84, 289.73, 103.42, 164.23),
 distance = 15,
 type = "car",
-hideblip = false,
+hideBlip = false,
 blip = {
   id = 357,
-  color = 0,
-  scale = 0.7
+  color = 15,
+  scale = 0.6
 },
 hideMarkers = true,
 markers = { id = 21, size = { x = 0.3, y = 0.3, z = 0.3 }, color = { r = 255, g = 255, b = 255, a = 120 }, bobUpAndDown = 0, faceCamera = 0, rotate = 1, drawOnEnts = 0 },
 },
-['Jevnaker sør parkeringsplass'] = {
+['Jessheim sør parkeringsplass'] = {
 coords = vector3(2485.4778, 4119.1533, 37.8048),
 spawn = vector4(2483.9609, 4113.1074, 37.8053, 338.8493),
 distance = 15,
 type = 'car',
-hideblip = false,
+hideBlip = false,
 blip = {
   id = 357,
-  color = 0,
+  color = 15,
   scale = 0.6
 },
 },
-['Gol parkeringsplass'] = {
+['Hamar parkeringsplass'] = {
 coords = vector3(152.47, 6602.65, 31.98),
 spawn = vector4(138.65, 6595.22, 31.25, 223.51),
 distance = 15,
 type = 'car',
-hideblip = false,
+hideBlip = false,
 blip = {
   id = 357,
-  color = 0,
+  color = 15,
   scale = 0.6
 },
 },
-["Jevnaker parkering"] = {
+["Jessheim parkering"] = {
 coords = vector3(1713.06, 4745.32, 41.96),
 spawn = vector4(1710.64, 4746.94, 41.95, 90.11),
 distance = 15,
 type = "car",
-hideblip = false,
+hideBlip = false,
 blip = {
   id = 357,
-  color = 0,
-  scale = 0.7
+  color = 15,
+  scale = 0.6
 },
 hideMarkers = true,
 markers = { id = 21, size = { x = 0.3, y = 0.3, z = 0.3 }, color = { r = 255, g = 255, b = 255, a = 120 }, bobUpAndDown = 0, faceCamera = 0, rotate = 1, drawOnEnts = 0 },
@@ -307,60 +271,48 @@ coords = vector3(-341.9422, -756.7981, 33.9694),
 spawn = vector4(-331.7577, -750.7338, 33.7082, 0.7270),
 distance = 30,
 type = 'car',
-hideblip = false,
+hideBlip = false,
 blip = {
   id = 357,
-  color = 0,
+  color = 15,
   scale = 0.6
 },
 },
-["Ullern båthavn"] = {
+["Sjølyst Marina"] = {
 coords = vector3(-795.15, -1510.79, 1.6),
 spawn = vector4(-798.66, -1507.73, -0.47, 102.23),
 distance = 20,
 type = "sea",
-hideblip = false,
+hideBlip = false,
 blip = {
   id = 356,
-  color = 0,
-  scale = 0.7
+  color = 15,
+  scale = 0.6
 },
 hideMarkers = true,
 markers = { id = 21, size = { x = 0.3, y = 0.3, z = 0.3 }, color = { r = 255, g = 255, b = 255, a = 120 }, bobUpAndDown = 0, faceCamera = 0, rotate = 1, drawOnEnts = 0 },
 },
-['Hønefoss båthavn'] = {
-coords = vector3(1469.1161, 3860.7925, 31.1870),
-spawn = vector4(1473.5380, 3857.1545, 30.3252, 128.5992),
-distance = 20,
-type = 'sea',
-hideblip = false,
-blip = {
-  id = 357,
-  color = 0,
-  scale = 0.6
-},
-},
-['Gol sør båthavn'] = {
+['Hamar sør båthavn'] = {
 coords = vector3(-1614.3533, 5259.9248, 3.9993),
 spawn = vector4(-1616.5426, 5254.8433, -0.4756, 177.1692),
 distance = 20,
 type = 'sea',
-hideblip = false,
+hideBlip = false,
 blip = {
   id = 357,
-  color = 0,
+  color = 15,
   scale = 0.6
 },
 },
 ['Helse Sør-Øst kundeparkering'] = {
-coords = vector3(-291.63, -636.29, 32.77),
-spawn = vector4(-291.69, -635.71, 32.41, 0.24),
+coords = vector3(296.131, -610.991, 42.747),
+spawn = vector4(296.131, -610.991, 42.747, 70.442),
 distance = 9,
 type = 'car',
-hideblip = false,
+hideBlip = true,
 blip = {
   id = 357,
-  color = 0,
+  color = 15,
   scale = 0.6
 },
 },
@@ -369,10 +321,10 @@ coords = vector3(-1657.8410644531, -3152.8989257813, 13.992039680481),
 spawn = vector4(-1657.8410644531, -3152.8989257813, 13.992039680481, 329.66116333008),
 distance = 5,
 type = 'air',
-hideblip = false,
+hideBlip = false,
 blip = {
   id = 357,
-  color = 0,
+  color = 15,
   scale = 0.6
 },
 },
@@ -381,122 +333,65 @@ coords = vector3(-1604.39453125, -884.55120849609, 9.55748462677),
 spawn = vector4(-1598.0316162109, -881.48760986328, 9.7804412841797, 315.13861083984),
 distance = 5,
 type = 'car',
-hideblip = false,
+hideBlip = false,
 blip = {
   id = 357,
-  color = 0,
+  color = 15,
   scale = 0.6
 },
-},  
+},
 ['Oslo sykehus ansattparkering'] = {
-coords = vector3(-312.2, -581.99, 27.63),
-spawn = vector4(-312.25, -582.04, 27.42, 289.58),
+coords = vector3(329.384, -541.82, 28.581),
+spawn = vector4(329.384, -541.82, 28.581, 180.167),
 distance = 9,
 type = 'car',
-hideblip = false,
-blip = {
-  id = 357,
-  color = 0,
-  scale = 0.6
+hideBlip = true,
+blip = {},
 },
-},  
-['Hønefoss parkering'] = {
-coords = vector3(1855.63, 3710.00, 33.75),
-spawn = vector4(1855.21, 3710.01, 33.75, 120.13),
-distance = 5,
-type = 'car',
-hideblip = false,
-blip = {
-  id = 357,
-  color = 0,
-  scale = 0.6
-},
-},  
-["Auto Exotic Kundeparkering"] = {
-coords = vector3(568.54, -213.17, 55.83),
-spawn = vector4(572.27, -208.57, 55.83, 82.13),
+["Auto bodyshop Kundeparkering"] = {
+coords = vector3(540.748, -136.575, 58.817),
+spawn = vector4(540.748, -136.575, 58.817, 181.047),
 distance = 13,
 type = "car",
-hideblip = false,
+hideBlip = false,
 blip = {
   id = 357,
-  color = 0,
-  scale = 0.7
+  color = 15,
+  scale = 0.6
 },
-}, 
+},
 ["Oslo politistasjon ansattparkering"] = {
 coords = vec3(-556.46, -609.56, 26.33),
 spawn = vec4(-556.36, -609.4, 25.88, 180.32),
 distance = 9,
 type = "car",
-hideblip = false,
-blip = {
-  id = 357,
-  color = 0,
-  scale = 0.6
-},
-hideMarkers = true,
-markers = { id = 21, size = { x = 0.3, y = 0.3, z = 0.3 }, color = { r = 255, g = 255, b = 255, a = 120 }, bobUpAndDown = 0, faceCamera = 0, rotate = 1, drawOnEnts = 0 },
-},
-["Rex Diner/auto kundeparkering"] = {
-coords = vector3(2521.77, 2603.3, 37.95),
-spawn = vector4(2521.77, 2603.3, 37.95, 260.88),
-distance = 6,
-type = "car",
-hideblip = false,
-blip = {
-  id = 357,
-  color = 0,
-  scale = 0.6
-},
-hideMarkers = true,
-markers = { id = 21, size = { x = 0.3, y = 0.3, z = 0.3 }, color = { r = 255, g = 255, b = 255, a = 120 }, bobUpAndDown = 0, faceCamera = 0, rotate = 1, drawOnEnts = 0 },
-},
-["Epex Advokat garasje"] = {
-coords = vector3(-580.66, -728.48, 26.73),
-spawn = vector4(-580.66, -728.48, 26.73, 7.36),
-distance = 6,
-type = "car",
-hideblip = false,
-blip = {
-  id = 357,
-  color = 0,
-  scale = 0.6
-},
+hideBlip = true,
+blip = {},
 hideMarkers = true,
 markers = { id = 21, size = { x = 0.3, y = 0.3, z = 0.3 }, color = { r = 255, g = 255, b = 255, a = 120 }, bobUpAndDown = 0, faceCamera = 0, rotate = 1, drawOnEnts = 0 },
 },
 
-["Lienlink"] = {
-  coords = vector3(1126.29, -1293.97, 34.07),
-  spawn = vector4(1126.29, -1293.97, 34.07, 270.48),
-  distance = 15,
-  type = "car",
-  hideblip = false,
-  blip = {
-    id = 357,
-    color = 0,
-    scale = 0.7
-  },
-  hideMarkers = true,
-  markers = { id = 21, size = { x = 0.3, y = 0.3, z = 0.3 }, color = { r = 255, g = 255, b = 255, a = 120 }, bobUpAndDown = 0, faceCamera = 0, rotate = 1, drawOnEnts = 0 },
-  vehiclesType = "owned", -- Use owned vehicles that can anyone in this society can access - more details: https://docs.jgscripts.com/advanced-garages/job-and-gang-garages
+["Paragrafen garasje"] = {
+coords = vector3(-580.66, -728.48, 26.73),
+spawn = vector4(-580.66, -728.48, 26.73, 7.36),
+distance = 6,
+type = "car",
+hideBlip = true,
+blip = {},
+hideMarkers = true,
+markers = { id = 21, size = { x = 0.3, y = 0.3, z = 0.3 }, color = { r = 255, g = 255, b = 255, a = 120 }, bobUpAndDown = 0, faceCamera = 0, rotate = 1, drawOnEnts = 0 },
 },
-["Kripos"] = {
-  coords = vector3(861.22, -1350.13, 26.07),
-  spawn = vector4(861.22, -1350.13, 26.07, 94.69),
-  distance = 15,
-  job = {"police"},
-  type = "car",
-  hideblip = false,
-  blip = {
-    id = 357,
-    color = 0,
-    scale = 0.7
-  },
-  hideMarkers = true,
-  markers = { id = 21, size = { x = 0.3, y = 0.3, z = 0.3 }, color = { r = 255, g = 255, b = 255, a = 120 }, bobUpAndDown = 0, faceCamera = 0, rotate = 1, drawOnEnts = 0 },
-  vehiclesType = "owned", -- Use owned vehicles that can anyone in this society can access - more details: https://docs.jgscripts.com/advanced-garages/job-and-gang-garages
+['Oslo-S Parkering'] = {
+coords = vector3(-307.232, -986.637, 30.486),
+spawn = vector4(-307.232, -986.637, 30.486, 340.1),
+distance = 10,
+type = 'car',
+hideBlip = false,
+blip = {
+  id = 357,
+  color = 15,
+  scale = 0.6
+},
 },
 }
 
@@ -504,15 +399,15 @@ markers = { id = 21, size = { x = 0.3, y = 0.3, z = 0.3 }, color = { r = 255, g 
 Config.PrivGarageCreateCommand = "privategarages"
 Config.PrivGarageCreateJobRestriction = {"realestate"}
 Config.PrivGarageEnableInteriors = true
-Config.PrivGarageHideBlips = false
+Config.PrivGarageHideBlips = true
 Config.PrivGarageBlip = {
   id = 357,
-  color = 0,
-  scale = 0.7
+  color = 15,
+  scale = 0.6
 }
 
 -- Job Garages
-Config.JobGarageShowBlips = true
+Config.JobGarageShowBlips = false
 Config.JobGarageSetVehicleCommand = "setjobvehicle" -- admin only
 Config.JobGarageRemoveVehicleCommand = "removejobvehicle" -- admin only
 Config.JobGarageUniqueBlips = false
@@ -525,11 +420,11 @@ Config.JobGarageLocations = { -- IMPORTANT - Every garage name must be unique
 --   distance = 15,
 --   job = {"mechanic"},
 --   type = "car",
---   hideblip = false,
+--   hideBlip = false,
 --   blip = {
 --     id = 357,
---     color = 0,
---     scale = 0.7
+--     color = 15,
+--     scale = 0.6
 --   },
 --   hideMarkers = true,
 --   markers = { id = 21, size = { x = 0.3, y = 0.3, z = 0.3 }, color = { r = 255, g = 255, b = 255, a = 120 }, bobUpAndDown = 0, faceCamera = 0, rotate = 1, drawOnEnts = 0 },
@@ -558,8 +453,8 @@ Config.GangGarageLocations = { -- IMPORTANT - Every garage name must be unique
     hideBlip = false,
     blip = {
       id = 357,
-      color = 0,
-      scale = 0.7
+      color = 15,
+      scale = 0.6
     },
     hideMarkers = true,
     markers = { id = 21, size = { x = 0.3, y = 0.3, z = 0.3 }, color = { r = 255, g = 255, b = 255, a = 120 }, bobUpAndDown = 0, faceCamera = 0, rotate = 1, drawOnEnts = 0 },
@@ -574,8 +469,8 @@ Config.GangGarageLocations = { -- IMPORTANT - Every garage name must be unique
     hideBlip = false,
     blip = {
       id = 357,
-      color = 0,
-      scale = 0.7
+      color = 15,
+      scale = 0.6
     },
     hideMarkers = true,
     markers = { id = 21, size = { x = 0.3, y = 0.3, z = 0.3 }, color = { r = 255, g = 255, b = 255, a = 120 }, bobUpAndDown = 0, faceCamera = 0, rotate = 1, drawOnEnts = 0 },
@@ -590,8 +485,8 @@ Config.GangGarageLocations = { -- IMPORTANT - Every garage name must be unique
     hideBlip = false,
     blip = {
       id = 357,
-      color = 0,
-      scale = 0.7
+      color = 15,
+      scale = 0.6
     },
     hideMarkers = true,
     markers = { id = 21, size = { x = 0.3, y = 0.3, z = 0.3 }, color = { r = 255, g = 255, b = 255, a = 120 }, bobUpAndDown = 0, faceCamera = 0, rotate = 1, drawOnEnts = 0 },
@@ -603,11 +498,11 @@ Config.GangGarageLocations = { -- IMPORTANT - Every garage name must be unique
     distance = 7,
     gang = {"unitk02"},
     type = "car",
-    hideBlip = true, 
+    hideBlip = true,
     blip = {
       id = 357,
-      color = 0,
-      scale = 0.7
+      color = 15,
+      scale = 0.6
     },
     hideMarkers = true,
     markers = { id = 21, size = { x = 0.3, y = 0.3, z = 0.3 }, color = { r = 255, g = 255, b = 255, a = 120 }, bobUpAndDown = 0, faceCamera = 0, rotate = 1, drawOnEnts = 0 },
@@ -631,8 +526,8 @@ Config.ImpoundLocations = { -- IMPORTANT - Every impound name must be unique
     hideBlip = false,
     blip = {
       id = 68,
-      color = 0,
-      scale = 0.7
+      color = 15,
+      scale = 0.6
     },
     hideMarkers = true,
     markers = { id = 21, size = { x = 0.3, y = 0.3, z = 0.3 }, color = { r = 255, g = 255, b = 255, a = 120 }, bobUpAndDown = 0, faceCamera = 0, rotate = 1, drawOnEnts = 0 },
@@ -646,8 +541,8 @@ Config.ImpoundLocations = { -- IMPORTANT - Every impound name must be unique
     hideBlip = false,
     blip = {
       id = 68,
-      color = 0,
-      scale = 0.7
+      color = 15,
+      scale = 0.6
     },
     hideMarkers = true,
     markers = { id = 21, size = { x = 0.3, y = 0.3, z = 0.3 }, color = { r = 255, g = 255, b = 255, a = 120 }, bobUpAndDown = 0, faceCamera = 0, rotate = 1, drawOnEnts = 0 },

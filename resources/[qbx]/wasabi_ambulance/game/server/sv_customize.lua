@@ -316,7 +316,7 @@ elseif wsb.framework == 'qb' then
                         TriggerEvent('wasabi_ambulance:logRevive', source, Player.PlayerData.source)
                     end
                 end
-            else
+            elseif src and src ~= 0 then
                 TriggerClientEvent('wasabi_ambulance:revive', src)
             end
         end, 'admin')
@@ -328,7 +328,7 @@ elseif wsb.framework == 'qb' then
             if Player then
                 TriggerClientEvent('wasabi_ambulance:killPlayer', Player.PlayerData.source)
             end
-        else
+        elseif src and src ~= 0 then
             TriggerClientEvent('wasabi_ambulance:killPlayer', src)
         end
     end, 'admin')

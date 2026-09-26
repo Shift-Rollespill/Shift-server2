@@ -9,7 +9,10 @@ Customize.Command           = 'shotmaker'
 Customize.MenuCommand       = 'wardrobe'
 Customize.AceRestricted     = false          -- Public wardrobe, studio and photo uploads.
 Customize.RoutingBucket     = 700000         -- Reserved base; each player uses base + server ID.
-Customize.UploadBytesPerSecond = 512000      -- Latent transfer per photographer; lower on slow connections.
+Customize.UploadBytesPerSecond = 2000000     -- Latent transfer per photographer; lower on slow connections.
+                                            -- Each photo waits for a chunk ack before sending the next,
+                                            -- so this rate directly gates per-photo time; 2000000 (2 MB/s)
+                                            -- is the max the code allows (client.lua clamps to it either way).
 
 Customize.ScreenshotQuality = 0.92          -- 0.0–1.0 (webp/jpg only)
 Customize.ScreenshotFormat  = 'png'         -- 'png' | 'webp' | 'jpg'
@@ -19,10 +22,15 @@ Customize.ScreenshotHeight  = 512
 
 Customize.StudioCoords      = vector3(0.0, 0.0, -150.0)
 Customize.StudioHeading     = 180.0
+Customize.StudioWeather     = 'EXTRASUNNY'          -- locked for the whole studio session so lighting/wetness
+Customize.StudioTime        = { hour = 12, minute = 0 } -- is identical no matter when a photo happens to be taken.
 
-Customize.WaitAfterApply    = 500           -- ms
-Customize.WaitAfterCapture  = 300           -- ms
-Customize.TextureLoadWait   = 600           -- ms
+Customize.WaitAfterApply    = 350           -- ms
+Customize.WaitAfterCapture  = 150           -- ms -- pure breathing room after the upload before moving to
+                                            -- the next item, not tied to texture streaming; trimmed from 300.
+Customize.TextureLoadWait   = 400           -- ms -- hit twice per skin-matte item (once per skin tone);
+                                            -- trimmed from 600. If textures look mip-blurry/low-res in
+                                            -- captured shots, raise this back up first.
 Customize.CaptureAllTextures = true         -- Required for the appearance texture grid.
 -- Compare two skin tones with the same garment/camera to remove exposed skin.
 -- Custom meshes with painted-in skin require a reviewed image override.
@@ -30,7 +38,11 @@ Customize.SkinMatte = { enabled = true, firstTone = 0, secondTone = 12, threshol
 
 -- Batch / Performance
 Customize.BatchSize         = 10
-Customize.BatchPauseWait    = 2000          -- ms
+Customize.BatchPauseWait    = 1000          -- ms -- each photo already waits for the server to confirm it
+                                            -- saved before the next one starts (see client.lua), so this
+                                            -- batch pause is just extra breathing room, not the only thing
+                                            -- preventing runaway memory use like it was in an older version
+                                            -- of this script.
 Customize.GCInterval        = 20
 Customize.LatentRate        = 8000000       -- bytes/sec for capture upload (latent event throttle).
                                             -- 8 MB/s is plenty for 512x512; raise for 4K source frames

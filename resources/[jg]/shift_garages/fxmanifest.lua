@@ -5,7 +5,7 @@ game "gta5"
 lua54 "yes"
 
 description "For support or other queries: discord.gg/jgscripts"
-version 'v3.2.5'
+version 'v3.2.10'
 author "JG Scripts"
 
 dependencies {

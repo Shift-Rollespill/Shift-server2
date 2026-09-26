@@ -45,3 +45,10 @@ WEBRTC = {
     TokenID = nil,
     APIToken = nil,
 }
+
+-- Cloudflare Realtime SFU credentials for Config.VideoStream.RealtimeSFU
+-- Create an application at https://dash.cloudflare.com/?to=/:account/realtime/sfu
+CLOUDFLARE_REALTIME = {
+    AppID = "APP_ID_HERE",
+    AppSecret = "APP_SECRET_HERE",
+}

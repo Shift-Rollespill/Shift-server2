@@ -2,6 +2,7 @@ const embedded = new URLSearchParams(location.search).get('embedded') === '1';
 if (embedded) document.body.classList.add('embedded');
 const overlay = document.getElementById('overlay');
 const cardEl = document.getElementById('card');
+const hospitalCardEl = document.getElementById('hospital-card');
 const certEl = document.getElementById('cert');
 const voidLabel = { inactive: 'DEAKTIVERT', expired: 'UTLØPT' };
 
@@ -27,6 +28,21 @@ function showCard(card, closeKey) {
     currentCloseKey = closeKey || 'Backspace';
     overlay.dataset.mode = 'card';
 
+    const cardStyle = card.cardStyle === 'hospital' ? 'hospital' : 'standard';
+    overlay.dataset.cardStyle = cardStyle;
+
+    if (cardStyle === 'hospital') {
+        showHospitalCard(card);
+    } else {
+        showStandardCard(card);
+    }
+
+    document.getElementById('hint-key').textContent = currentCloseKey;
+
+    overlay.classList.remove('hidden');
+}
+
+function showStandardCard(card) {
     cardEl.dataset.department = card.department || 'police';
     cardEl.dataset.status = card.status || 'active';
 
@@ -49,10 +65,38 @@ function showCard(card, closeKey) {
 
     document.getElementById('card-issued').textContent = `Utstedt: ${card.issuedAt || '-'}${card.expiresAt ? ` | Gyldig til: ${card.expiresAt}` : ''}`;
     document.getElementById('card-serial').textContent = card.serial || '-';
+}
 
-    document.getElementById('hint-key').textContent = currentCloseKey;
+// Sykehus-ID-badge (na kun ambulanse, se cardStyle i config/shared.lua). Egen funksjon fremfor
+// a gjenbruke #card sine felt-id-er, siden layouten (bilde OVER navn, kort avdelingskode i
+// stedet for et enhets-band, bla bunnlinje med org-navn) er strukturelt forskjellig, ikke bare
+// omfarget.
+function showHospitalCard(card) {
+    hospitalCardEl.dataset.status = card.status || 'active';
 
-    overlay.classList.remove('hidden');
+    document.getElementById('hc-valid-date').textContent = card.expiresAt || 'Ikke tidsbegrenset';
+
+    const photoWrap = document.getElementById('hc-photo-wrap');
+    const hasPhoto = !!card.photoUrl;
+    photoWrap.classList.toggle('has-photo', hasPhoto);
+    document.getElementById('hc-photo').src = card.photoUrl || '';
+
+    document.getElementById('hc-firstname').textContent = card.firstName || '-';
+    document.getElementById('hc-lastname').textContent = card.lastName || '-';
+    document.getElementById('hc-department').textContent = card.departmentShortLabel || card.departmentLabel || card.department || '-';
+
+    // Linje 1 er fast tekst fra config (f.eks. "Prehospital Klinikk" - samme for alle kort i
+    // etaten). Linje 2 er IKKE lenger config-styrt - den viser kortets faktiske tildelte
+    // Avdeling (unitLabel), akkurat som politiets Kripos/Patrulje-visning.
+    const subLines = Array.isArray(card.cardSubLines) ? card.cardSubLines : [];
+    document.getElementById('hc-subline-1').textContent = subLines[0] || '';
+    document.getElementById('hc-subline-2').textContent = card.unitLabel || '';
+
+    const footerLogo = document.getElementById('hc-footer-logo');
+    footerLogo.src = card.cardFooterLogo || 'img/oslo-universitetssykehus-logo.png';
+    footerLogo.alt = card.cardFooterOrg || '';
+
+    document.querySelector('#hc-void-stamp span').textContent = voidLabel[card.status] || 'UGYLDIG';
 }
 
 function showCertificate(cert, closeKey) {
@@ -88,10 +132,6 @@ function showCertificate(cert, closeKey) {
     overlay.classList.remove('hidden');
 }
 
-certEl.addEventListener('click', () => {
-    certEl.classList.toggle('flipped');
-});
-
 window.addEventListener('message', (event) => {
     const data = event.data;
     if (!data || !data.action) return;
@@ -108,7 +148,7 @@ window.addEventListener('message', (event) => {
 
 window.addEventListener('keydown', (event) => {
     if (overlay.classList.contains('hidden')) return;
-    if (event.key === ' ' && overlay.dataset.mode === 'certificate') {
+    if ((event.key === 'Enter' || event.key === ' ') && overlay.dataset.mode === 'certificate') {
         event.preventDefault(); certEl.classList.toggle('flipped'); return;
     }
     if (event.key === currentCloseKey || event.key === 'Escape') {

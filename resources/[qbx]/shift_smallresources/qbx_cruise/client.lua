@@ -1,4 +1,3 @@
-local cruisedSpeed = 0
 local vehicleClasses = {
     [0] = true,
     [1] = true,
@@ -24,64 +23,66 @@ local vehicleClasses = {
     [21] = false
 }
 
-local function TriggerCruiseControl()
-    if cruisedSpeed == 0 and cache.seat == -1 then
-        cruisedSpeed = GetEntitySpeed(cache.vehicle)
+local limiterSpeed = 0 -- km/h, 0 = disabled
 
-        if cruisedSpeed > 0 and GetVehicleCurrentGear(cache.vehicle) > 0 then
+local function StartSpeedLimiter()
+    local vehicle = cache.vehicle
+    local defaultMaxSpeed = GetVehicleModelMaxSpeed(GetEntityModel(vehicle))
 
-            TriggerEvent('seatbelt:client:ToggleCruise')
-            exports.qbx_core:Notify(locale('success.cruise_control_enabled'), 'success')
-
-            CreateThread(function()
-                while cruisedSpeed > 0 and cache.vehicle do
-                    Wait(0)
-                    local speed = GetEntitySpeed(cache.vehicle)
-                    local turningOrBraking = IsControlPressed(2, 76) or IsControlPressed(2, 63) or IsControlPressed(2, 64)
-
-                    if not turningOrBraking and speed < (cruisedSpeed - 1.5) then
-                        cruisedSpeed = 0
-                        TriggerEvent('seatbelt:client:ToggleCruise')
-                        exports.qbx_core:Notify(locale('error.cruise_control_disabled'), 'error')
-                        Wait(500)
-                        break
-                    end
-
-                    if not turningOrBraking and IsVehicleOnAllWheels(cache.vehicle) and speed < cruisedSpeed then
-                        SetVehicleForwardSpeed(cache.vehicle, cruisedSpeed)
-                    end
-
-                    if IsControlJustPressed(1, 246) then
-                        TriggerEvent('seatbelt:client:ToggleCruise')
-                        cruisedSpeed = GetEntitySpeed(cache.vehicle)
-                    end
-
-                    if IsControlJustPressed(2, 72) then
-                        cruisedSpeed = 0
-                        TriggerEvent('seatbelt:client:ToggleCruise')
-                        exports.qbx_core:Notify(locale('error.cruise_control_disabled'), 'error')
-                        Wait(500)
-                        break
-                    end
-                end
-            end)
+    CreateThread(function()
+        while limiterSpeed > 0 and cache.vehicle == vehicle and cache.seat == -1 do
+            SetVehicleMaxSpeed(vehicle, limiterSpeed / 3.6)
+            Wait(0)
         end
-    end
+
+        if DoesEntityExist(vehicle) then
+            SetVehicleMaxSpeed(vehicle, defaultMaxSpeed)
+        end
+
+        if limiterSpeed > 0 then
+            limiterSpeed = 0
+            exports.qbx_core:Notify(locale('error.speed_limiter_disabled'), 'error')
+        end
+    end)
 end
 
-local keybindCruiseControl = lib.addKeybind({name = 'toggle_cruise_control', description = locale('actions.toggle_cruise_control'), defaultKey = 'Y',
-    onPressed = function(self)
-        if cache.seat == -1 then
-            local vehicleClass = GetVehicleClass(cache.vehicle)
-            if vehicleClasses[vehicleClass] then
-                TriggerCruiseControl()
-            else
-                exports.qbx_core:Notify(locale('error.cruise_control_unavailable'), 'error')
-            end
-        end
+RegisterCommand('fart', function(_, args)
+    if cache.seat ~= -1 or not cache.vehicle then
+        exports.qbx_core:Notify(locale('error.speed_limiter_not_driver'), 'error')
+        return
     end
-})
 
-return {
-    keybindCruiseControl = keybindCruiseControl -- possibility of apler to deactivate/activate
-}
+    local vehicleClass = GetVehicleClass(cache.vehicle)
+    if not vehicleClasses[vehicleClass] then
+        exports.qbx_core:Notify(locale('error.speed_limiter_unavailable'), 'error')
+        return
+    end
+
+    local speed = tonumber(args[1])
+    if not speed or speed < 0 then
+        exports.qbx_core:Notify(locale('error.speed_limiter_invalid'), 'error')
+        return
+    end
+
+    speed = math.floor(speed + 0.5)
+
+    if speed == 0 then
+        if limiterSpeed > 0 then
+            limiterSpeed = 0
+            exports.qbx_core:Notify(locale('error.speed_limiter_disabled'), 'error')
+        end
+        return
+    end
+
+    local wasActive = limiterSpeed > 0
+    limiterSpeed = speed
+    exports.qbx_core:Notify(locale('success.speed_limiter_set', speed), 'success')
+
+    if not wasActive then
+        StartSpeedLimiter()
+    end
+end, false)
+
+TriggerEvent('chat:addSuggestion', '/fart', locale('actions.speed_limiter_usage'), {
+    { name = 'km/t', help = locale('actions.speed_limiter_help') }
+})

@@ -1,0 +1,45 @@
+shared_script '@WaveShield/resource/include.lua'
+
+fx_version 'cerulean'
+game 'gta5'
+lua54 'yes'
+
+author 'codyraves'
+description 'cr-3dnui - Interactive 3D DUI panels (world-space quads) with raycast + focus helpers + entity attachment helper (AttachPanelToEntity) + mouse injection / forwarding + car ROT solved + Texture replacement'
+version '2.6'
+
+client_scripts {
+  'client/config.lua',
+  'client/state.lua',
+
+  'client/util/vec.lua',
+  'client/util/time.lua',
+
+  'client/render/basis.lua',
+  'client/render/draw.lua',
+
+  'client/input/raycast_uv.lua',
+  'client/focus/focus.lua',
+
+  'client/replace/replace_texture.lua',
+
+  'client/main.lua',
+}
+
+files {
+  'assets/cursor.png'
+}
+
+-- Deklarative klient-exports gir kompatibilitet med serverinnpakninger som
+-- ikke oppdager exports registrert dynamisk med exports(...).
+exports {
+  'CreatePanel',
+  'DestroyPanel',
+  'SetPanelTransform',
+  'SetPanelSize',
+  'SendMessage',
+  'SendMouseMove',
+  'SendMouseDown',
+  'SendMouseUp',
+  'SendMouseWheel'
+}

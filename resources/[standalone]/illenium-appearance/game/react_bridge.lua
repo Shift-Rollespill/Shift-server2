@@ -31,7 +31,7 @@ RegisterNUICallback('appearance_get_context', function(_, cb)
     end
     cb({
         photoIndex=photoIndex,
-        locale = GetConvar('illenium-appearance:uiLocale', 'en'),
+        locale = GetConvar('illenium-appearance:uiLocale', 'nb'),
         cash = balances.cash, bank = balances.bank,
         shopCost = config.shopCost or 0,
         pricing = config.shopPricing, rules = config.shopRules, baseline = config.shopBaseline,

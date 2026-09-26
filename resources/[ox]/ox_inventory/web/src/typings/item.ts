@@ -8,5 +8,7 @@ export type ItemData = {
   description?: string;
   buttons?: string[];
   ammoName?: string;
+  magazine?: boolean;
+  capacity?: number;
   image?: string;
 };

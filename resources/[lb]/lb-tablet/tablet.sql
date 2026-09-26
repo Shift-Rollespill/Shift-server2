@@ -167,7 +167,8 @@ CREATE TABLE IF NOT EXISTS lbtablet_mdt_employees (
 
     PRIMARY KEY (id, department),
     INDEX idx_department (department),
-    INDEX idx_display_name (display_name)
+    INDEX idx_display_name (display_name),
+    INDEX idx_department_callsign (department, callsign)
 ) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS lbtablet_mdt_profiles (
@@ -181,7 +182,8 @@ CREATE TABLE IF NOT EXISTS lbtablet_mdt_profiles (
 
     PRIMARY KEY (profile_id, department, profile_type),
     INDEX idx_department (department),
-    INDEX idx_profile_type (profile_type)
+    INDEX idx_profile_type (profile_type),
+    INDEX idx_profile_id (profile_id)
 ) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS lbtablet_mdt_profiles_fields (
@@ -213,7 +215,8 @@ CREATE TABLE IF NOT EXISTS lbtablet_mdt_weapons (
     registered_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
     PRIMARY KEY (serial_number, department),
-    INDEX idx_department_owner (department, owner_id)
+    INDEX idx_department_owner (department, owner_id),
+    INDEX idx_department_id (department, id)
 ) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS lbtablet_mdt_bulletin (
@@ -230,6 +233,7 @@ CREATE TABLE IF NOT EXISTS lbtablet_mdt_bulletin (
     INDEX idx_department (department),
     INDEX idx_pinned (pinned),
     INDEX idx_created_at (created_at),
+    INDEX idx_department_pinned_created_at (department, pinned, created_at),
     FOREIGN KEY (created_by, department) REFERENCES lbtablet_mdt_employees(id, department) ON UPDATE CASCADE
 ) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
@@ -275,6 +279,7 @@ CREATE TABLE IF NOT EXISTS lbtablet_mdt_reports (
     updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
 
     INDEX idx_department (department),
+    INDEX idx_department_tab_id (department, tab_id, id),
     FOREIGN KEY (created_by, department) REFERENCES lbtablet_mdt_employees(id, department) ON UPDATE CASCADE
 ) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
@@ -322,6 +327,8 @@ CREATE TABLE IF NOT EXISTS lbtablet_mdt_reports_involved (
     UNIQUE KEY (report_id, involved, involvement),
     INDEX idx_department (department),
     INDEX idx_involved (involved),
+    INDEX idx_report_involvement_involved (report_id, involvement, involved),
+    INDEX idx_involved_department_type_report (involved, department, profile_type, report_id),
     FOREIGN KEY (report_id) REFERENCES lbtablet_mdt_reports(id) ON UPDATE CASCADE ON DELETE CASCADE
 ) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
@@ -338,6 +345,7 @@ CREATE TABLE IF NOT EXISTS lbtablet_mdt_reports_involved_charges (
     PRIMARY KEY (report_id, involved, charge_id),
     INDEX idx_involved (involved),
     INDEX idx_department (department),
+    INDEX idx_involved_department_charge (involved, department, charge_id),
     FOREIGN KEY (involved_id) REFERENCES lbtablet_mdt_reports_involved(id) ON UPDATE CASCADE ON DELETE CASCADE,
     FOREIGN KEY (report_id) REFERENCES lbtablet_mdt_reports(id) ON UPDATE CASCADE ON DELETE CASCADE,
     FOREIGN KEY (charge_id) REFERENCES lbtablet_mdt_catalog_items(id) ON UPDATE CASCADE ON DELETE CASCADE
@@ -382,6 +390,8 @@ CREATE TABLE IF NOT EXISTS lbtablet_mdt_wiretaps (
 
     INDEX idx_department (department),
     INDEX idx_created_at (created_at),
+    INDEX idx_phone_department (phone_number, department),
+    INDEX idx_department_created_at (department, created_at),
     FOREIGN KEY (tapped_by, department) REFERENCES lbtablet_mdt_employees(id, department) ON UPDATE CASCADE ON DELETE CASCADE
 ) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
@@ -391,6 +401,7 @@ CREATE TABLE IF NOT EXISTS lbtablet_mdt_wiretap_subscribers (
     phone_number VARCHAR(15) NOT NULL,
 
     PRIMARY KEY (wiretap_id, subscriber_id),
+    INDEX idx_phone_subscriber (phone_number, subscriber_id),
     FOREIGN KEY (wiretap_id) REFERENCES lbtablet_mdt_wiretaps(id) ON UPDATE CASCADE ON DELETE CASCADE
 ) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
@@ -424,6 +435,7 @@ CREATE TABLE IF NOT EXISTS lbtablet_mdt_applied_tags (
     applied_type VARCHAR(50) NOT NULL, -- employee, profile, etc.
 
     PRIMARY KEY (tag_id, applied_id, applied_type),
+    INDEX idx_applied_id_type_tag (applied_id, applied_type, tag_id),
     FOREIGN KEY (tag_id) REFERENCES lbtablet_mdt_tags(id) ON UPDATE CASCADE ON DELETE CASCADE
 ) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
@@ -460,7 +472,8 @@ CREATE TABLE IF NOT EXISTS lbtablet_mdt_chat_rooms (
     last_updated TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
 
     INDEX idx_department (department),
-    INDEX idx_last_updated (last_updated)
+    INDEX idx_last_updated (last_updated),
+    INDEX idx_department_private_updated (department, is_private, last_updated)
 ) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS lbtablet_mdt_chat_rooms_messages (

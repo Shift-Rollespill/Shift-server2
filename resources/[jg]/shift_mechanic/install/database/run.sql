@@ -13,7 +13,8 @@ CREATE TABLE IF NOT EXISTS `mechanic_employees` (
   `mechanic` varchar(255) NOT NULL,
   `role` varchar(100) NOT NULL,
   `joined` datetime NOT NULL DEFAULT current_timestamp(),
-  PRIMARY KEY (`id`)
+  PRIMARY KEY (`id`),
+  KEY `idx_mechanic_employees_identifier_mechanic` (`identifier`, `mechanic`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_general_ci;
 
 CREATE TABLE IF NOT EXISTS `mechanic_servicing_history` (

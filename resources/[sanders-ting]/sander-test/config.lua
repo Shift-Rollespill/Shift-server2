@@ -71,7 +71,6 @@ Config.RGBA = {
 }
 
 TGIANN = {}
-TGIANN.key = 10 -- Page Up
-TGIANN.which = "name" -- "steam", "steamv2", "license", "licensev2", "name"
-TGIANN.commandName = "sjekkid" -- chat command /id
+TGIANN.which = "discord" -- "steam", "steamv2", "license", "licensev2", "name", "discord"
+TGIANN.commandName = "sjekkid" -- chat command /sjekkid
 TGIANN.drawDistance = 3

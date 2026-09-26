@@ -4,6 +4,72 @@ local accessStore = {}
 local duiCalibrationFile = "dui-calibration.json"
 local duiCalibration = nil
 local rentalsTable = "shift_bilkjop_rentals"
+local duiSessions = {}
+
+local function validDealerKey(dealerKey)
+    if type(dealerKey) ~= "string" then return false end
+    for _, dealer in ipairs(Config.Dealers or {}) do
+        if dealer.key == dealerKey and dealer.interfaceMode == "replace_texture" then return true end
+    end
+    return false
+end
+
+RegisterNetEvent("shift_bilkjop:shareDuiOpen", function(dealerKey, payload)
+    local src = source
+    if not validDealerKey(dealerKey) or type(payload) ~= "table" then return end
+    -- Administrasjonsdata skal aldri replikeres til tilskuere. Den synlige
+    -- kjøretøysiden beholdes, slik at alle ser samme skjermbilde og navigasjon.
+    payload.accessRecords = nil
+    payload.adminVehicles = nil
+    payload.departmentGroups = nil
+    payload.adminDepartments = nil
+    payload.isAdmin = false
+    payload.isFullAdmin = false
+    duiSessions[dealerKey] = { owner = src, payload = payload }
+    TriggerClientEvent("shift_bilkjop:mirrorDuiOpen", -1, src, dealerKey, payload)
+end)
+
+RegisterNetEvent("shift_bilkjop:shareDuiInput", function(kind, first, second)
+    local src = source
+    local dealerKey
+    for key, session in pairs(duiSessions) do
+        if session.owner == src then dealerKey = key break end
+    end
+    if not dealerKey or (kind ~= "move" and kind ~= "down" and kind ~= "up" and kind ~= "wheel") then return end
+
+    if kind == "move" then
+        first = math.max(0.0, math.min(1.0, tonumber(first) or 0.5))
+        second = math.max(0.0, math.min(1.0, tonumber(second) or 0.5))
+    elseif kind == "wheel" then
+        first = (tonumber(first) or 0) >= 0 and 120 or -120
+    end
+    TriggerClientEvent("shift_bilkjop:mirrorDuiInput", -1, src, kind, first, second)
+end)
+
+RegisterNetEvent("shift_bilkjop:shareDuiClose", function(dealerKey)
+    local src = source
+    local session = duiSessions[dealerKey]
+    if not session or session.owner ~= src then return end
+    duiSessions[dealerKey] = nil
+    TriggerClientEvent("shift_bilkjop:mirrorDuiClose", -1, src, dealerKey)
+end)
+
+RegisterNetEvent("shift_bilkjop:requestDuiSessions", function()
+    local src = source
+    for dealerKey, session in pairs(duiSessions) do
+        TriggerClientEvent("shift_bilkjop:mirrorDuiOpen", src, session.owner, dealerKey, session.payload)
+    end
+end)
+
+AddEventHandler("playerDropped", function()
+    local src = source
+    for dealerKey, session in pairs(duiSessions) do
+        if session.owner == src then
+            duiSessions[dealerKey] = nil
+            TriggerClientEvent("shift_bilkjop:mirrorDuiClose", -1, src, dealerKey)
+        end
+    end
+end)
 
 local function loadAccessStore()
     local raw = LoadResourceFile(GetCurrentResourceName(), accessFile)

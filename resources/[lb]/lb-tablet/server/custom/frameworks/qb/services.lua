@@ -114,7 +114,7 @@ AddEventHandler("QBCore:Server:OnJobUpdate", function(src, job)
             local oldCount = jobDutyCounts[lastName]
 
             if oldCount == 0 or oldCount == 1 then
-                TriggerClientEvent("phone:services:updateOpen", -1, lastName, oldCount == 1)
+                TriggerClientEvent("tablet:services:updateOpen", -1, lastName, oldCount == 1)
                 shouldRefresh = true
             end
         end
@@ -131,7 +131,7 @@ AddEventHandler("QBCore:Server:OnJobUpdate", function(src, job)
     local newCount = jobDutyCounts[jobName]
 
     if newCount == 0 or newCount == 1 then
-        TriggerClientEvent("phone:services:updateOpen", -1, jobName, newCount == 1)
+        TriggerClientEvent("tablet:services:updateOpen", -1, jobName, newCount == 1)
         shouldRefresh = true
     end
 
@@ -185,7 +185,7 @@ function GetEmployeeList(company)
 
         ]] .. joinPhone .. [[
 
-        WHERE JSON_VALUE(u.job, '$.name') = ?
+        WHERE u.lbtablet_job_name = ?
     ]], { company })
 
     local onlineCitizenIds = {}

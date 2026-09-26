@@ -31,8 +31,9 @@ function GetPlayerVehicles(source)
             debugprint("Using cd_garage")
 
             impounded = vehicle.in_garage == 2
-            vehicle.stored = vehicle.in_garage or vehicle.in_garage == 1
-            vehicle.garage = vehicle.garage_id
+            vehicle.stored = vehicle.in_garage == 1
+            vehicle.garage = vehicle.garage_id and exports.cd_garage:GetGarageLabelFromGarageId(vehicle.garage_id)
+            vehicle.pound = impounded and (vehicle.garage or "Impound") or nil
             vehicle.type = vehicle.garage_type
         elseif GetResourceState("loaf_garage") == "started" then
             vehicle.stored = 1

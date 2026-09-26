@@ -47,10 +47,15 @@ function GetCardinalDirection(entity)
     end
 end
 
+--- Returns the raw compass heading (0-359) the player camera is staring towards.
+function GetCamHeadingDegrees()
+    local camRot = GetGameplayCamRot(0)
+    return (360.0 - ((camRot.z + 360.0) % 360.0)) % 360.0
+end
+
 --- Returns the cardinal or intercardinal direction that the player camera is staring towards.
 function GetCamCardinalDirection()
-    local camRot = GetGameplayCamRot(0)
-    local heading = lib.math.round(360.0 - ((camRot.z + 360.0) % 360.0))
+    local heading = GetCamHeadingDegrees()
 
     if heading < 22.5 or heading >= 337.5 then
         return 'N'
@@ -173,8 +178,25 @@ local zoneNames = {
 }
 
 
+local SANDER_TEST_RESOURCE = 'sander-test'
+
 local function GetZoneLabel(coords)
+    -- Prefer sander-test's hand-drawn custom zones (exact, admin-placed
+    -- polygons/circles) over the broader vanilla-zone-code rename table
+    -- below. pcall'd since that resource isn't a hard dependency here — if
+    -- it's not running, or the point isn't covered, fall through.
+    if GetResourceState(SANDER_TEST_RESOURCE) == 'started' then
+        local ok, customName = pcall(function()
+            return exports[SANDER_TEST_RESOURCE]:GetZoneName(coords)
+        end)
+        if ok and customName and customName ~= '' then
+            return customName
+        end
+    end
+
     local zoneCode = string.upper(GetNameOfZone(coords.x, coords.y, coords.z))
+    -- Only ever a custom (Norwegian) name or nothing — never the raw
+    -- vanilla GTA zone label, by design.
     return zoneNames[zoneCode]
 end
 
@@ -187,13 +209,68 @@ function GetStreet()
     local crossingRoadName = crossingRoadHash and string.upper(GetStreetNameFromHashKey(crossingRoadHash))
     local zone = GetZoneLabel(coords)
     local heading = GetCamCardinalDirection()
+    local headingDegrees = GetCamHeadingDegrees()
 
     return {
         streetName = streetName,
         heading = heading,
+        headingDegrees = headingDegrees,
         nextNearestStreet = crossingRoadName,
         zone = zone
     }
+end
+
+-- Waypoint sprite id (blip type 8 is always the active GPS route marker).
+local WAYPOINT_BLIP_SPRITE = 8
+local METERS_PER_MILE = 1609.344
+-- Below this distance the waypoint arrow isn't worth showing (you're basically there).
+local WAYPOINT_MIN_DISTANCE = 15.0
+
+--- Distance + direction to the active GPS waypoint, pre-formatted for the HUD
+--- (nil if no route is set, or the player is already right on top of it).
+function GetWaypointRoute()
+    if not IsWaypointActive() then return nil end
+
+    local waypointBlip = GetFirstBlipInfoId(WAYPOINT_BLIP_SPRITE)
+    if not DoesBlipExist(waypointBlip) then return nil end
+
+    local waypointCoords = GetBlipInfoIdCoord(waypointBlip)
+    local playerCoords = GetEntityCoords(cache.ped)
+    local distanceMeters = #(playerCoords - waypointCoords)
+
+    if distanceMeters <= WAYPOINT_MIN_DISTANCE then return nil end
+
+    local distance, unit
+    if config.useMPH then
+        distance, unit = Round(distanceMeters / METERS_PER_MILE, 2), 'mi'
+    else
+        distance, unit = Round(distanceMeters / 1000, 2), 'km'
+    end
+
+    -- Which way to point the waypoint arrow, relative to where the player is facing.
+    local dx = waypointCoords.x - playerCoords.x
+    local dy = waypointCoords.y - playerCoords.y
+    if distanceMeters > 0 then
+        dx = dx / distanceMeters
+        dy = dy / distanceMeters
+    end
+
+    local rad = math.rad(GetEntityHeading(cache.ped))
+    local dotForward = (dx * -math.sin(rad)) + (dy * math.cos(rad))
+    local dotRight = (dx * math.cos(rad)) + (dy * math.sin(rad))
+
+    local direction = 'up'
+    if dotForward > 0.6 then
+        direction = 'up'
+    elseif dotForward < -0.3 then
+        direction = 'down'
+    elseif dotRight > 0.4 then
+        direction = 'right'
+    else
+        direction = 'left'
+    end
+
+    return { distance = distance, unit = unit, direction = direction }
 end
 
 function CovertRPM(value)
@@ -208,93 +285,215 @@ function ConvertEngineHealthToPercentage(value)
 end
 
 function Round(num, numDecimalPlaces)
+    -- Was `math.floor(num + 0.5 * mult)` — missing the *mult before adding
+    -- 0.5 and the /mult after flooring, so any call with numDecimalPlaces
+    -- set just added e.g. 50 (for 2 places) and floored, always landing
+    -- near that offset (this is why waypoint distance always showed ~50).
+    -- Only exposed for numDecimalPlaces ~= 0; the nil/0 case (mult = 1) was
+    -- always correct, so this doesn't change any existing caller's result.
     local mult = 10 ^ (numDecimalPlaces or 0)
-    return math.floor(num + 0.5 * mult)
+    return math.floor(num * mult + 0.5) / mult
 end
 
-function PreventBigmapFromStayingActive()
-    local timeout = 0
-    while true do
+-- Native radar and React consume the same frame, geometry and scale.
+local mapBox
+local mapScale = 0.0
+local mapTarget = 0.0
+local mapFrom = 0.0
+local mapStarted = 0
+local MAP_DURATION = 300
+-- The minimap.gfx streamed by shift_kart has a 191x136 authored stage.
+-- A square native viewport squeezes every blip horizontally by 136/191.
+-- Preserve that stage aspect; the clipping texture crops it to the UI circle.
+local MINIMAP_STAGE_ASPECT = 191.0 / 136.0
+local mapSetupStarted = false
+local mapReady = false
+local mapPrimed = false
+local mapWarming = false
+local layoutDirty = true
+local MAP_TILE_DICTS = {
+    'minimap_0_0', 'minimap_0_1', 'minimap_1_0',
+    'minimap_1_1', 'minimap_2_0', 'minimap_2_1',
+    'minimap_sea_0_0', 'minimap_sea_0_1', 'minimap_sea_1_0',
+    'minimap_sea_1_1', 'minimap_sea_2_0', 'minimap_sea_2_1'
+}
 
-        SetBigmapActive(false, false)
+local function DrawMapFrame()
+    if not mapBox or not mapReady then return end
+    local box = mapBox
+    SendReactMessage('UPDATE_MINIMAP_BOX', {
+        top = box.top, left = box.left, width = box.width, height = box.height,
+        scale = mapScale, visibility = mapScale > 0.001
+    })
 
-        if timeout >= 10000 then
-            return
-        end
-
-        timeout = timeout + 1000
-        Wait(1000)
+    -- The pause map owns the renderer until its closing transition has ended.
+    -- Never resize/reload that renderer behind the pause screen.
+    if IsPauseMenuActive() or GetPauseMenuState() ~= 0 then
+        layoutDirty = true
+        return
     end
+
+    -- Keep a valid full-size layout while hidden; do not leave GTA with a
+    -- near-zero render target that must be reconstructed on the next show.
+    local scale = mapScale > 0.001 and mapScale or 1.0
+    local width = box.width * scale * MINIMAP_STAGE_ASPECT
+    local height = box.height * scale
+    local left = box.left + box.width / 2 - width / 2
+    local top = box.top + (box.height - height) / 2
+    local safe = GetSafeZoneSize()
+    local x = (left - (1 - safe) / 2) / safe
+    local y = (top - (1 - safe) / 2) / safe
+    local w, h = width / safe, height / safe
+    SetMinimapComponentPosition('minimap', 'L', 'T', x, y, w, h)
+    SetMinimapComponentPosition('minimap_mask', 'L', 'T', x, y, w, h)
+    SetMinimapComponentPosition('minimap_blur', 'L', 'T', x, y, w, h)
+    DisplayRadar(mapScale > 0.001)
+    layoutDirty = false
 end
+
+function SetMapHudVisible(visible)
+    local target = visible and 1.0 or 0.0
+    if target == mapTarget then return end
+    mapFrom, mapTarget, mapStarted = mapScale, target, GetGameTimer()
+end
+
+local function UpdateMinimapPosition()
+    local resX, resY = GetActiveScreenResolution()
+    if resX <= 0 or resY <= 0 then return end
+    -- Reference: 144px diameter at 1280x720, 24px from the right edge.
+    -- Use screen height to preserve size on ultrawide displays.
+    local height = 0.2
+    local width = height * resY / resX
+    mapBox = { left = 1.0 - 0.01875 - width, top = 0.0625,
+        width = width, height = height }
+    layoutDirty = true
+    DrawMapFrame()
+end
+
+CreateThread(function()
+    local wasPaused = false
+    while true do
+        local paused = IsPauseMenuActive() or GetPauseMenuState() ~= 0
+        if mapReady and not paused and not mapWarming then
+            -- Close an externally requested expanded radar once. Never enable
+            -- it here: the old true/false pulse reloaded map tiles every frame.
+            if IsBigmapActive() then
+                SetBigmapActive(false, false)
+                layoutDirty = true
+            end
+            if wasPaused then layoutDirty = true end
+        end
+        wasPaused = paused
+        if mapPrimed and mapScale ~= mapTarget then
+            local progress = math.min((GetGameTimer() - mapStarted) / MAP_DURATION, 1.0)
+            local eased = progress * progress * (3.0 - 2.0 * progress)
+            mapScale = mapFrom + (mapTarget - mapFrom) * eased
+            if progress == 1.0 then mapScale = mapTarget end
+            DrawMapFrame()
+        elseif layoutDirty and mapReady and not paused and not mapWarming then
+            DrawMapFrame()
+        end
+        Wait(mapPrimed and mapScale ~= mapTarget and 0 or 50)
+    end
+end)
 
 function SetupMinimap()
-    RequestStreamedTextureDict("squaremap", false)
-    while not HasStreamedTextureDictLoaded("squaremap") do
-        Wait(100)
+    -- Login and resource-start can both call this. Only one setup/watch loop
+    -- may own the radar; duplicate loops used to repeatedly reset it.
+    if mapSetupStarted then return mapReady end
+    mapSetupStarted = true
+    RequestStreamedTextureDict('circlemap', false)
+    while not HasStreamedTextureDictLoaded('circlemap') do Wait(100) end
+    AddReplaceTexture('platform:/textures/graphics', 'radarmasksm',
+        'circlemap', 'radarmasksm')
+    AddReplaceTexture('platform:/textures/graphics', 'radarmasklg',
+        'circlemap', 'radarmasklg')
+    SetMinimapClipType(1)
+    minimap = RequestScaleformMovie('minimap')
+    while not HasScaleformMovieLoaded(minimap) do Wait(0) end
+    -- GTA's satnav sits outside the map mask and duplicates our own route
+    -- distance/direction badge. The game can restore it after a GPS update.
+    CreateThread(function()
+        while true do
+            if mapReady and not IsPauseMenuActive() and GetPauseMenuState() == 0 then
+                BeginScaleformMovieMethod(minimap, 'HIDE_SATNAV')
+                EndScaleformMovieMethod()
+            end
+            Wait(0)
+        end
+    end)
+    -- A one-time initialization is separate from normal visibility/animation.
+    -- The mask and scaleform can be loaded before gameplay, but refreshing
+    -- the radar here would happen while it is hidden during character select.
+    while IsPauseMenuActive() or GetPauseMenuState() ~= 0 do Wait(100) end
+    mapReady = true
+    UpdateMinimapPosition()
+    SetBlipAlpha(GetNorthRadarBlip(), 0)
+    -- shift_kart owns zoom and its custom map tiles. Do not override its 1100
+    -- with 10 here, which made the map zoom jump between two resources.
+
+    CreateThread(function()
+        local lastResX, lastResY = GetActiveScreenResolution()
+        local lastSafeZone = GetSafeZoneSize()
+        while true do
+            Wait(500)
+            local rx, ry = GetActiveScreenResolution()
+            local sz = GetSafeZoneSize()
+            if rx ~= lastResX or ry ~= lastResY or sz ~= lastSafeZone then
+                lastResX, lastResY, lastSafeZone = rx, ry, sz
+                UpdateMinimapPosition()
+            end
+        end
+    end)
+    return true
+end
+
+function WarmupMinimapAfterSpawn()
+    if mapWarming then return end
+    if not mapReady then SetupMinimap() end
+    mapWarming = true
+    mapPrimed = false
+    mapScale, mapFrom = 0.0, 0.0
+    DrawMapFrame()
+
+    -- Refresh only after the player has spawned and the radar can render.
+    -- This has the same effect as the first pause-map round trip without
+    -- opening the pause menu or reloading the map on every visibility change.
+    while IsPauseMenuActive() or GetPauseMenuState() ~= 0 do Wait(100) end
+    DisplayRadar(true)
+    SetRadarBigmapEnabled(true, false)
+    HideHudAndRadarThisFrame()
+    Wait(0)
+    SetRadarBigmapEnabled(false, false)
+
+    -- shift_kart streams these atlas dictionaries. Requesting them here
+    -- prevents the spawn animation from racing their first GPU upload.
+    for i = 1, #MAP_TILE_DICTS do
+        RequestStreamedTextureDict(MAP_TILE_DICTS[i], false)
     end
 
-    SetBlipAlpha(GetNorthRadarBlip(), 0)
+    -- Wait for the tiles, with a cap in case a client is missing one. Keep
+    -- the native HUD hidden while the radar initializes behind the scene.
+    local warmupStarted = GetGameTimer()
+    local allTilesLoaded
+    repeat
+        allTilesLoaded = true
+        for i = 1, #MAP_TILE_DICTS do
+            if not HasStreamedTextureDictLoaded(MAP_TILE_DICTS[i]) then
+                allTilesLoaded = false
+                break
+            end
+        end
+        HideHudAndRadarThisFrame()
+        Wait(0)
+    until (allTilesLoaded and GetGameTimer() - warmupStarted >= 250)
+        or GetGameTimer() - warmupStarted >= 3000
 
-    SetMinimapClipType(0)
-    AddReplaceTexture("platform:/textures/graphics", "radarmasksm", "squaremap", "radarmasksm")
-    AddReplaceTexture("platform:/textures/graphics", "radarmask1g", "squaremap", "radarmasksm")
-
-    local resolutionX, resolutionY = GetActiveScreenResolution()
-    local ratio = 1.777 - resolutionX/resolutionY
-    local aspectratio = 1.777 - GetAspectRatio()
-
-    -- -0.00 = map pulled left
-    -- 0.015 = map raised up
-    -- 0.252 = map stretched
-    -- 0.338 = map shorten
-
-     -- Minimap background / blur
-    SetMinimapComponentPosition(
-        'minimap_blur',
-        'L',
-        'B',
-        -0.0355,
-        0.005,
-        0.265 + ((aspectratio + ratio) / 4.2),
-        0.295
-    )
-
-    -- Minimap main symbol and icons
-    -- 0.0 = nav symbol and icons left
-    -- 0.1638 = nav symbol and icons stretched
-    -- 0.216 = nav symbol and icons raised up
-
-    -- Main minimap and blips
-    SetMinimapComponentPosition(
-        'minimap',
-        'L',
-        'B',
-        -0.010,
-        -0.040,
-        0.1538,
-        0.200
-    )
-
-    -- Minimap mask
-    SetMinimapComponentPosition(
-        'minimap_mask',
-        'L',
-        'B',
-        0.0,
-        0.0,
-        0.128,
-        0.20
-    )
-
-    SetMinimapClipType(0)
-    SetRadarBigmapEnabled(true, false)
-    Wait(0)
-    SetBlipAlpha(GetNorthRadarBlip(), 0)
-    CreateThread(PreventBigmapFromStayingActive)
-    minimap = RequestScaleformMovie('minimap')
-
-    SetRadarZoom(10.0)
-    return true
+    TriggerEvent('shift_hud:client:minimapReady')
+    if mapTarget == 0.0 then DisplayRadar(false) end
+    mapStarted = GetGameTimer()
+    mapPrimed = true
+    mapWarming = false
 end
 
 if config.dontTiltMinimap then

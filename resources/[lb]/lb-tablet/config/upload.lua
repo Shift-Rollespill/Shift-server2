@@ -72,23 +72,6 @@ UploadMethods = {
             sendPlayer = "metadata"
         },
     },
-    LBUpload = {
-        Default = {
-            url = "https://BASE_URL/lb-upload/",
-            field = "file",
-            headers = {
-                ["Authorization"] = "API_KEY"
-            },
-            error = {
-                path = "success",
-                value = false
-            },
-            success = {
-                path = "link"
-            },
-            sendPlayer = "metadata"
-        },
-    },
     LBPresigned = { -- https://github.com/lbphone/lb-presigned
         Default = {
             url = "PRESIGNED_URL",

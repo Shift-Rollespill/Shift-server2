@@ -3,7 +3,7 @@ import useNuiEvent from './hooks/useNuiEvent';
 import { Items } from './store/items';
 import { Locale } from './store/locale';
 import { setImagePath } from './store/imagepath';
-import { setupInventory } from './store/inventory';
+import { setupInventory, setMagazineProgress } from './store/inventory';
 import { Inventory } from './typings';
 import { useAppDispatch } from './store';
 import { debugData } from './utils/debugData';
@@ -11,6 +11,8 @@ import DragPreview from './components/utils/DragPreview';
 import { fetchNui } from './utils/fetchNui';
 import { useDragDropManager } from 'react-dnd';
 import KeyPress from './components/utils/KeyPress';
+import { closeTooltip } from './store/tooltip';
+import { closeContextMenu } from './store/contextMenu';
 
 debugData([
   {
@@ -90,6 +92,13 @@ debugData([
 const App: React.FC = () => {
   const dispatch = useAppDispatch();
   const manager = useDragDropManager();
+
+  useNuiEvent('magazineProgress', (data) => {
+    dispatch(setMagazineProgress(data));
+    dispatch(closeTooltip());
+    dispatch(closeContextMenu());
+    manager.dispatch({ type: 'dnd-core/END_DRAG' });
+  });
 
   useNuiEvent<{
     locale: { [key: string]: string };

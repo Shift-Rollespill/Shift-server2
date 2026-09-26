@@ -1,4 +1,9 @@
 return {
+['store_safe_note'] = {
+    label = 'Krøllete kodelapp', weight = 1, stack = false, close = true, consume = 0,
+    description = 'En gul lapp med en håndskrevet kode.',
+    client = { export = 'shift_storerobbery.readSafeNote' },
+},
 ['sandwich'] = {
     label = 'Smørbrød',
     weight = 350,
@@ -1417,12 +1422,29 @@ return {
 -- Elektronikk Utstyr
 ['radio'] = {
     label = 'Radio',
+    stack = false,
     weight = 1000,
     allowArmed = true,
     consume = 0,
+    buttons = {
+        {
+            label = 'Åpne tilbehørslomme',
+            action = function(slot)
+                TriggerEvent('mm_radio:client:accessories', slot)
+            end
+        }
+    },
     client = {
         event = 'mm_radio:client:use'
     }
+},
+
+['radio_earpiece'] = {
+    label = 'øreplugg',
+    description = '',
+    weight = 25,
+    stack = false,
+    close = false,
 },
 
 ['jammer'] = {
@@ -1986,7 +2008,7 @@ return {
     label = "Repair Kit",
     weight = 1000,
     client = {
-      event = "jg-mechanic:client:repair-vehicle",
+      event = "shift_mechanic:client:quickEngineRepair",
     }
   },
   ["duct_tape"] = {
@@ -2301,13 +2323,21 @@ return {
         description = "",
         client = {image = 'id_card.png'}
     },
-    ['access_card'] = {
+    ['politi_adgangskort'] = {
         label = 'Adgangskort',
         weight = 20,
         stack = false,
         close = true,
-        description = "Tjeneste-ID og adgangskort. Gjelder kun sammen med et gyldig register i shift_accesscard.",
-        client = {image = 'id_card.png'} -- placeholder-ikon, bytt ut med et eget access_card.png nar dere har et
+        description = "Tjeneste-ID og adgangskort for politiet. Gjelder kun sammen med et gyldig register i shift_accesscard.",
+        client = {image = 'politi_adgangskort.png'}
+    },
+    ['helse_adgangskort'] = {
+        label = 'Adgangskort',
+        weight = 20,
+        stack = false,
+        close = true,
+        description = "Tjeneste-ID og adgangskort for helsevesenet. Gjelder kun sammen med et gyldig register i shift_accesscard.",
+        client = {image = 'helse_adgangskort.png'}
     },
     ['driver_license'] = {
         label = 'Førerkort',
@@ -2451,30 +2481,18 @@ return {
         description = "Frø til marihuanaplante (hunn)",
         weight = 5,
         stack = true,
-        buttons = {
-            {
-                label = 'Plant',
-                action = function(slot)
-                    exports.shift_drugs:plantFemaleSeed(slot)
-                end,
-            },
-        },
+        close = true,
+        client = {
+            export = 'shift_drugs.plantFemaleSeed'
+        }
     },
 
     ['weed_seed_male'] = {
         label = 'Hannfrø',
-        description = "Brukes til å bestøve en hunnplante, eller plantes for flere hannfrø",
+        description = "Brukes til å bestøve en hunnplante - kan ikke plantes alene",
         weight = 5,
         stack = true,
         client = { image = 'weed_seed.png' },
-        buttons = {
-            {
-                label = 'Plant',
-                action = function(slot)
-                    exports.shift_drugs:plantMaleSeed(slot)
-                end,
-            },
-        },
     },
 
     ['weed_branch'] = {
@@ -2558,8 +2576,13 @@ return {
     
     ['water_can'] = {
         label = 'Vannkanne',
+        description = 'Begrenset ladning - fylles opp igjen ved vann',
         weight = 1000,
-        stack = true
+        stack = false,
+        close = true,
+        client = {
+            export = 'shift_drugs.fillWaterCan'
+        }
     },
     
     ['plastic_bag'] = {

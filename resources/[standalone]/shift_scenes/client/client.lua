@@ -51,13 +51,14 @@ end)
 ---- Client Events ----
 -----------------------
 
-RegisterKeyMapping('createscene', 'Create Scene', 'keyboard', Config.CreateSceneKey)
-RegisterKeyMapping('deletescene', 'Delete Scene', 'keyboard', Config.DeleteSceneKey)
+RegisterKeyMapping('deletescene', 'Slett scene', 'keyboard', Config.DeleteSceneKey)
 
-RegisterCommand('createscene', function()
+local function openSceneMenu()
     OpenMenu()
     TriggerServerEvent("InteractSound_SV:PlayOnSource", "monkeyopening", 0.05)
-end, false)
+end
+
+RegisterCommand('scene', openSceneMenu, false)
 
 RegisterCommand('deletescene', function()
     ToggleDeletionLaser()

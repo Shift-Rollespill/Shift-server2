@@ -1,8 +1,6 @@
 {
    "error": {
       "canceled": "Cancelado..",
-      "cruise_control_disabled": "Controlo de cruzeiro desativado",
-      "cruise_control_unavailable": "Controlo de cruzeiro indisponível",
       "deleted_recording": "Gravação Apagada!",
       "later_aligator": "Até mais, jacaré!",
       "stress_gain": "A Sentir Mais Stress!",
@@ -11,7 +9,6 @@
       "is_fastened": "Tem o cinto de segurança posto."
    },
    "success": {
-      "cruise_control_enabled": "Controlo de cruzeiro ativado",
       "started_recording": "Gravação Iniciada!",
       "stopped_recording": "Gravação Parada!",
       "saved_recording": "Gravação Guardada!",
@@ -36,7 +33,6 @@
       "shuffleSeat": "Trocar de assento"
    },
    "actions": {
-      "push_vehicle": "Pressione [~g~SHIFT~w~] e [~g~E~w~] para empurrar o veículo até soltar [~g~SHIFT~w~]",
-      "toggle_cruise_control": "Alternar Controlo de Cruzeiro"
+      "push_vehicle": "Pressione [~g~SHIFT~w~] e [~g~E~w~] para empurrar o veículo até soltar [~g~SHIFT~w~]"
    }
 }

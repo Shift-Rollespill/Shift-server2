@@ -217,6 +217,10 @@ function Items.Metadata(inv, item, metadata, count)
 		end
 	end
 
+    if item.magazine then
+        metadata = require('modules.magazines.shared').metadata(item.name, metadata)
+    end
+
 	if count > 1 and not item.stack then
 		count = 1
 	end
@@ -251,6 +255,9 @@ end
 ---@param ostime number
 ---Validate (and in some cases convert) item metadata when an inventory is being loaded.
 function Items.CheckMetadata(metadata, item, name, ostime)
+    if item.magazine then
+        metadata = require('modules.magazines.shared').metadata(name, metadata)
+    end
 	if metadata.bag then
 		metadata.container = metadata.bag
 		metadata.size = Items.containers[name]?.size or {5, 1000}

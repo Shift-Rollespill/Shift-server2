@@ -28,7 +28,6 @@ server_scripts {
     'server/upload.lua',
     'server/protection.lua',
     'server/server.js',
-    'server/photo_jobs.js',
     'server/image_host.js',
     'server/image_index.lua',
 }

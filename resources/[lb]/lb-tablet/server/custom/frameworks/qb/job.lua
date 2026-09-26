@@ -94,9 +94,9 @@ function GetEmployees(mdt)
             u.citizenid AS id,
             e.callsign,
             e.avatar,
-            CONCAT(JSON_VALUE(u.charinfo, '$.firstname'), ' ', JSON_VALUE(u.charinfo, '$.lastname')) AS `name`,
-            JSON_VALUE(u.job, '$.grade.level') AS rank,
-            JSON_VALUE(u.job, '$.name') AS job
+            CONCAT(u.lbtablet_firstname, ' ', u.lbtablet_lastname) AS `name`,
+            u.lbtablet_job_grade_level AS rank,
+            u.lbtablet_job_name AS job
             {PHONE_SELECT}
 
         FROM players u
@@ -107,7 +107,7 @@ function GetEmployees(mdt)
         {PHONE_JOIN}
 
         WHERE
-            JSON_VALUE(u.job, '$.name') IN (?)
+            u.lbtablet_job_name IN (?)
     ]]
 
     if Config.LBPhone then
@@ -170,7 +170,7 @@ function GetIdentifiersWithJob(jobs)
         jobs = { jobs }
     end
 
-    local identifiers = MySQL.query.await("SELECT citizenid FROM players WHERE JSON_VALUE(job, '$.name') IN (?)", { jobs })
+    local identifiers = MySQL.query.await("SELECT citizenid FROM players WHERE lbtablet_job_name IN (?)", { jobs })
     local result = {}
 
     for i = 1, #identifiers do

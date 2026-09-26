@@ -59,4 +59,10 @@ setContainerProperties('pizzabox', {
 	whitelist = { 'pizza' }
 })
 
+setContainerProperties('radio', {
+    slots = 1,
+    maxWeight = 25,
+    whitelist = { 'radio_earpiece' }
+})
+
 return containers

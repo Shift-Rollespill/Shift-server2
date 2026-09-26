@@ -20,6 +20,11 @@ Config.Departments = {
         shortLabel = 'POLITI',
         color = '#1b3a6b',
         logo = 'img/politiet-logo.svg',
+        -- `item` er ox_inventory-item-navnet dette kortet skrives ut som (se
+        -- data/items.lua i ox_inventory) - hver etat har sitt eget item (samme visningsnavn
+        -- "Adgangskort", men eget ikon), slik at man kan se pa selve inventory-slotten hvilken
+        -- etat et kort tilhorer uten a apne det.
+        item = 'politi_adgangskort',
         units = {
             { key = 'patrulje', label = 'Patrulje' },
             { key = 'kripos', label = 'Kripos' },
@@ -34,9 +39,24 @@ Config.Departments = {
         shortLabel = 'AMBULANSE',
         color = '#a11f2b',
         logo = 'img/ambulance-generic.svg',
+        item = 'helse_adgangskort',
         units = {
             { key = 'ambulanse', label = 'Ambulanse' },
         },
+        -- `cardStyle = 'hospital'` bytter selve ADGANGSKORT-visningen (web/index.html sin
+        -- #hospital-card, IKKE tjenestebeviset) til en sykehus-ID-badge-stil i stedet for
+        -- standard-politikortet - se web/css/style.css. `cardSubLines` er FASTE linjer under
+        -- etatsnavnet (kun klinikk-niva na - IKKE avdeling) - den ENESTE dynamiske linjen er
+        -- kortets faktiske Avdeling (unitLabel, valgt per kort i administrasjons-UI-en akkurat
+        -- som politiets Kripos/Patrulje), som web/js/app.js legger til automatisk under denne.
+        -- `cardFooterOrg` brukes kun som alt-tekst pa logoen (selve navnet star allerede skrevet
+        -- inni `cardFooterLogo`-bildet). `logo` over brukes fortsatt andre steder (f.eks.
+        -- vannmerket pa selve kortet og eventuelt admin-UI-ikoner) - `cardFooterLogo` er en EGEN,
+        -- ekte logo-fil kun for bunnlinjen pa dette kortet.
+        cardStyle = 'hospital',
+        cardSubLines = { 'Prehospital Klinikk' },
+        cardFooterLogo = 'img/oslo-universitetssykehus-logo.png',
+        cardFooterOrg = 'Oslo universitetssykehus',
     },
 }
 

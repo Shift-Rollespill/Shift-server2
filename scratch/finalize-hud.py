@@ -1,0 +1,3 @@
+from pathlib import Path
+p=Path('resources/[qbx]/shift_hud/web/src/stores/stats.ts');s=p.read_text();a=s.index('// top/left/width/height');b=s.index('export const minimapStore',a);s=s[:a]+'// Screen-space geometry shared with the native radar animation.\n'+s[b:];s=s.replace('  // True square at a 16:9 preview (0.12 * 16/9), matching\n  // UpdateMinimapPosition\'s targetHeight = targetWidth * aspectRatio.','  // Preview dimensions match the 16:9 reference.');p.write_text(s)
+p=Path('scratch/test-hud.lua');s=p.read_text(encoding='utf-8-sig').replace('function GetGameTimer()', 'function IsPauseMenuActive() return false end\nfunction GetGameTimer()');d=Path('resources/[qbx]/shift_hud/tests');d.mkdir(exist_ok=True);(d/'minimap.lua').write_text(s,encoding='utf-8')

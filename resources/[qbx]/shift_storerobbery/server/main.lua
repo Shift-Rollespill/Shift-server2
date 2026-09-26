@@ -5,6 +5,7 @@ local sv_config = require 'config.server'
 -- Initialize global state for cooldowns
 GlobalState.cooldown = false
 GlobalState.started = false
+GlobalState.shiftStoreSecurity = nil
 
 -- Initialize proper coordinates
 local gabz = GetResourceState('cfx-gabz-247') == 'started'
@@ -13,6 +14,17 @@ local stores = gabz and require 'data.gabz' or fm and require 'data.fmshop' or r
 
 -- Initialize table to store known locations & robbery states
 local locations, states = {}, {}
+local activeRobberies = {}
+
+local function refreshStarted()
+    GlobalState.started = next(activeRobberies) ~= nil
+end
+
+local function nearbyStore(source, identifier, kind)
+    local state = states[identifier]
+    local point = state and state.storeId and stores[kind][state.storeId]
+    return point and GetPlayerPed(source) ~= 0 and #(GetEntityCoords(GetPlayerPed(source)) - point) <= 2.5
+end
 
 -- Builds local table containing all locations categorized
 local function InitializeStores()
@@ -51,6 +63,7 @@ local function CanPlayerRob(identifier)
             return false
         end
     end
+    if activeRobberies[identifier] then return false end
     if not states[identifier] then return true end
     local lastCompleted = states[identifier].completed
     if lastCompleted then
@@ -108,18 +121,33 @@ lib.callback.register('lation_247robbery:StartRobbery', function(source)
         EventLog('[main.lua]: lation_247robbery:StartRobbery: cooldown is still active (for player or global)', 'error')
         return false
     end
+    if GetPlayerRoutingBucket(source) ~= 0 then return false end
+    local storeId, distance = nil, 2.5
+    local position = GetEntityCoords(GetPlayerPed(source))
+    for index, point in ipairs(stores.registers) do
+        local candidate = #(position - point)
+        if candidate <= distance then storeId, distance = index, candidate end
+    end
+    if not storeId then return false end
+    for _, robbery in pairs(activeRobberies) do
+        if robbery.storeId == storeId then
+            TriggerClientEvent('lation_247robbery:Notify', source, 'Denne butikken har allerede et aktivt ran.', 'error')
+            return false
+        end
+    end
     GlobalState.started = true
-    if not states[identifier] then states[identifier] = {} end
+    states[identifier] = { storeId = storeId, source = source }
     states[identifier].state = 'in_progress'
     states[identifier].started = os.time()
+    local current = states[identifier]
+    activeRobberies[identifier] = current
     -- Fallback to reset states if not completed in a reasonable amount of time
     SetTimeout(600000, function() -- 10 minute timeout
-        if states[identifier] and states[identifier].state == 'in_progress' then
-            states[identifier] = nil
-        end
-        if GlobalState.started then
-            GlobalState.started = false
-        end
+        if activeRobberies[identifier] ~= current then return end
+        current.state, current.completed = nil, os.time()
+        activeRobberies[identifier] = nil
+        refreshStarted()
+        TriggerClientEvent('shift_storerobbery:resetRobbery', current.source)
     end)
     return true
 end)
@@ -144,7 +172,7 @@ RegisterNetEvent('lation_247robbery:DoesLockpickBreak', function()
         EventLog('[main.lua]: lation_247robbery:DoesLockpickBreak: robbery wasnt initiated for player', 'error')
         return
     end
-    local isNearRegister = IsPlayerNearby(source, 'registers')
+    local isNearRegister = nearbyStore(source, identifier, 'registers')
     if not isNearRegister then
         EventLog('[main.lua]: lation_247robbery:DoesLockpickBreak: player not nearby any registers', 'error')
         return
@@ -153,7 +181,10 @@ RegisterNetEvent('lation_247robbery:DoesLockpickBreak', function()
         RemoveItem(source, shared.registers.item, 1)
         TriggerClientEvent('lation_247robbery:Notify', source, locale('notify.item-broke'), 'error')
     end
-    if GlobalState.started then GlobalState.started = false end
+    states[identifier].state = nil
+    states[identifier].completed = os.time()
+    activeRobberies[identifier] = nil
+    refreshStarted()
 end)
 
 -- Event to handle robbery completion and rewards
@@ -181,7 +212,7 @@ RegisterNetEvent('lation_247robbery:CompleteRegisterRobbery', function()
         EventLog('[main.lua]: lation_247robbery:CompleteRegisterRobbery: global state wasnt initiated', 'error')
         return
     end
-    local isNearRegister = IsPlayerNearby(source, 'registers')
+    local isNearRegister = nearbyStore(source, identifier, 'registers')
     if not isNearRegister then
         EventLog('[main.lua]: lation_247robbery:CompleteRegisterRobbery: player not nearby any registers', 'error')
         return
@@ -218,6 +249,38 @@ RegisterNetEvent('lation_247robbery:CompleteRegisterRobbery', function()
         ---@diagnostic disable-next-line: undefined-field
         PlayerLog(source, locale('logs.register-robbed-title'), locale('logs.register-robbed-message', name, identifier, rewards))
     end
+    TriggerClientEvent('shift_storerobbery:registerReady',source)
+end)
+
+lib.callback.register('shift_storerobbery:computerNote',function(source)
+    local identifier=GetIdentifier(source)
+    local state=identifier and activeRobberies[identifier]
+    if not state or state.state~='completed' or GetPlayerRoutingBucket(source)~=0
+        or not nearbyStore(source,identifier,'computers') then return false end
+    if state.pin then return true end -- Retried response never creates a duplicate note.
+    if state.notePending then return false end
+    state.notePending=true
+    local code=string.format('%04d',math.random(0,9999))
+    local ok,added=pcall(function()
+        return exports.ox_inventory:AddItem(source,'store_safe_note',1,{code=code,store=state.storeId,
+            description='Safekode for butikk '..state.storeId..'. Gjelder dette ranet.'})
+    end)
+    state.notePending=nil
+    if not ok or not added then
+        return false, 'Du har ikke plass til kodelappen. Frigjør plass og prøv igjen.'
+    end
+    state.pin=code
+    return true
+end)
+
+lib.callback.register('shift_storerobbery:checkSafeCode',function(source,code)
+    local identifier=GetIdentifier(source)
+    local state=identifier and activeRobberies[identifier]
+    if not state or state.state~='completed' or not state.pin or not nearbyStore(source,identifier,'safes') then return false end
+    state.attempts=(state.attempts or 0)+1
+    if state.attempts>shared.safes.maxAttempts or type(code)~='string' or code~=state.pin then return false end
+    state.safeAuthorizedAt=os.time()
+    return true
 end)
 
 -- Event to handle robbery completion and rewards
@@ -245,11 +308,13 @@ RegisterNetEvent('lation_247robbery:CompleteSafeRobbery', function()
         EventLog('[main.lua]: lation_247robbery:CompleteSafeRobbery: player has not completed the register robbery', 'error')
         return
     end
-    local isNearSafe = IsPlayerNearby(source, 'safes')
+    local isNearSafe = nearbyStore(source, identifier, 'safes')
     if not isNearSafe then
         EventLog('[main.lua]: lation_247robbery:CompleteSafeRobbery: player not nearby any safes', 'error')
         return
     end
+    local authorized=states[identifier].safeAuthorizedAt
+    if not authorized or os.time()-authorized<math.floor(require('config.client').anims.safe.duration/1000) then return end
     local police = shared.police.risk and GetPoliceCount() or 0
     local items = {}
     for _, add in pairs(shared.safes.reward) do
@@ -276,7 +341,8 @@ RegisterNetEvent('lation_247robbery:CompleteSafeRobbery', function()
         rewards = rewards .. 'x' .. reward.quantity .. ' ' ..reward.item .. ', '
     end
     rewards = rewards:sub(1, -3)
-    GlobalState.started = false
+    activeRobberies[identifier] = nil
+    refreshStarted()
     states[identifier].state = nil
     states[identifier].completed = os.time()
     StartCooldown()
@@ -311,15 +377,35 @@ RegisterNetEvent('lation_247robbery:FailedRobbery', function()
         EventLog('[main.lua]: lation_247robbery:FailedRobbery: robbery wasnt initiated for player', 'error')
         return
     end
-    local isNearRegister = IsPlayerNearby(source, 'computers')
+    local isNearRegister = nearbyStore(source, identifier, 'computers') or nearbyStore(source, identifier, 'safes')
     if not isNearRegister then
         EventLog('[main.lua]: lation_247robbery:CompleteRegisterRobbery: player not nearby any registers', 'error')
         return
     end
-    GlobalState.started = false
+    activeRobberies[identifier] = nil
+    refreshStarted()
     states[identifier].state = nil
     states[identifier].completed = os.time()
     StartCooldown()
+end)
+
+RegisterNetEvent('shift_storerobbery:cancelRegister', function()
+    local identifier = GetIdentifier(source)
+    local state = identifier and activeRobberies[identifier]
+    if not state or state.state ~= 'in_progress' then return end
+    state.state, state.completed = nil, os.time()
+    activeRobberies[identifier] = nil
+    refreshStarted()
+end)
+
+AddEventHandler('playerDropped', function()
+    for identifier, state in pairs(activeRobberies) do
+        if state.source == source then
+            state.state, state.completed = nil, os.time()
+            activeRobberies[identifier] = nil
+        end
+    end
+    refreshStarted()
 end)
 
 InitializeStores()

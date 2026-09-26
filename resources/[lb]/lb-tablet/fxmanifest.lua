@@ -5,7 +5,7 @@ lua54 "yes"
 author "LB"
 description "Tablet script for FiveM, made by LB"
 website "https://store.lbscripts.com/"
-version "1.6.1"
+version "1.7.0"
 
 shared_scripts {
     "config/**.lua",
@@ -32,8 +32,8 @@ files {
     "sound/dlc_lbtablet/sounds.awc"
 }
 
-data_file 'AUDIO_WAVEPACK'  'sound/dlc_lbtablet'
-data_file 'AUDIO_SOUNDDATA' 'sound/data/lbtablet.dat'
+data_file "AUDIO_WAVEPACK" "sound/dlc_lbtablet"
+data_file "AUDIO_SOUNDDATA" "sound/data/lbtablet.dat"
 
 ui_page "ui/dist/index.html"
 

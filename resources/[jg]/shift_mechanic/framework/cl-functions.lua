@@ -1,3 +1,7 @@
+local AUDIO_BANK = "audiodirectory/jg_mechanic"
+local AUDIO_BANK_TIMEOUT = 1000
+local audioBankUnavailable = false
+
 ---@param text string
 function Framework.Client.ShowTextUI(text)
   if (Config.DrawText == "auto" and GetResourceState("jg-textui") == "started") or Config.DrawText == "jg-textui" then
@@ -43,26 +47,24 @@ end
 ---@param type? "success" | "warning" | "error"
 ---@param time? number
 function Framework.Client.Notify(msg, type, time)
-  if msg == Locale.invoicePaid then return end
-
   type = type or "success"
   time = time or 5000
   
   if (Config.Notifications == "auto" and GetResourceState("okokNotify") == "started") or Config.Notifications == "okokNotify" then
-    exports["okokNotify"]:Alert(Locale.mechanic, msg, time, type)
+    exports["okokNotify"]:Alert("Mechanic", msg, time, type)
   elseif (Config.Notifications == "auto" and GetResourceState("ps-ui") == "started") or Config.Notifications == "ps-ui" then
     exports["ps-ui"]:Notify(msg, type, time)
   elseif (Config.Notifications == "auto" and GetResourceState("nox_notify") == "started") or Config.Notifications == "nox_notify" then
-    TriggerEvent("nox_notify:showClientNotify", Locale.mechanic, msg, type, time)
+    TriggerEvent("nox_notify:showClientNotify", "Mechanic", msg, type, time)
   elseif (Config.Notifications == "auto" and GetResourceState("lation_ui") == "started") or Config.Notifications == "lation_ui" then
     exports["lation_ui"]:notify({
-      title = Locale.mechanic,
+      title = "Mechanic",
       message = msg,
       type = type,
     })
   elseif (Config.Notifications == "auto" and GetResourceState("ox_lib") == "started") or Config.Notifications == "ox_lib" then
     exports["ox_lib"]:notify({
-      title = Locale.mechanic,
+      title = "Mechanic",
       description = msg,
       type = type
     })
@@ -125,12 +127,12 @@ function Framework.Client.ProgressBar(text, duration, anim, prop, cb, cbCancelle
         dict = anim.dict,
         clip = anim.name
       },
-      prop = not prop and {} or {
+      prop = prop and prop.model and {
         model = GetHashKey(prop.model),
         bone = prop.bone,
         pos = prop.coords,
         rot = prop.rotation
-      },
+      } or nil,
     }) then cb() elseif cbCancelled then cbCancelled() end
   elseif Config.ProgressBar == "qb" then
     QBCore.Functions.Progressbar(text or "", text, duration, false, true, {
@@ -147,6 +149,8 @@ function Framework.Client.ProgressBar(text, duration, anim, prop, cb, cbCancelle
       coords = prop.coords,
       rotation = prop.rotation
     }, {}, cb(), cbCancelled and cbCancelled() or false)
+  else
+    error(("Invalid Config.ProgressBar value %q. Expected one of: auto, ox-circle, ox-bar, lation_ui, qb."):format(tostring(Config.ProgressBar)))
   end
 end
 
@@ -243,12 +247,6 @@ function Framework.Client.GetVehicleValue(model)
   -- Base game value (handling file)
   local vehicleValue = GetVehicleModelValue(hash)
 
-  -- Use the dealership the server economy is balanced around before framework fallbacks.
-  if GetResourceState("mt_dealerships") == "started" then
-    local price = lib.callback.await("jg-mechanic:server:dealerships-vehicle-value", false, hash, model)
-    if price then return price end
-  end
-
   if type(model) == "string" then
     if Config.Framework == "QBCore" and QBCore.Shared.Vehicles then
       local vehShared = QBCore.Shared.Vehicles[model]
@@ -267,7 +265,7 @@ function Framework.Client.GetVehicleValue(model)
 
   -- If you're using jg-dealerships, this would be the most accurate vehicle value
   if GetResourceState("jg-dealerships") == "started" then
-    local price = lib.callback.await("jg-mechanic:server:dealerships-vehicle-value", false, hash, model)
+    local price = lib.callback.await("jg-mechanic:server:dealerships-vehicle-value", false, hash)
     if price then vehicleValue = price end
   end
 
@@ -291,15 +289,19 @@ end
 
 ---Add exports for third party deformation & repair scripts
 ---@param vehicle integer
-function Framework.Client.RepairVehicle(vehicle)
+---@param preserveDirtLevel? boolean
+function Framework.Client.RepairVehicle(vehicle, preserveDirtLevel)
+  local dirtLevel = preserveDirtLevel and GetVehicleDirtLevel(vehicle) or nil
+
   SetVehicleUndriveable(vehicle, false)
-  WashDecalsFromVehicle(vehicle, 1.0)
+  if not preserveDirtLevel then WashDecalsFromVehicle(vehicle, 1.0) end
   SetVehicleEngineHealth(vehicle, 1000.0)
   SetVehicleBodyHealth(vehicle, 1000.0)
   SetVehiclePetrolTankHealth(vehicle, 1000.0)
-  SetVehicleDirtLevel(vehicle, 0.0)
+  if not preserveDirtLevel then SetVehicleDirtLevel(vehicle, 0.0) end
   SetVehicleDeformationFixed(vehicle)
   SetVehicleFixed(vehicle)
+  if dirtLevel then SetVehicleDirtLevel(vehicle, dirtLevel) end
 
   if GetResourceState("VehicleDeformation") == "started" then
     exports["VehicleDeformation"]:FixVehicleDeformation(vehicle)
@@ -391,16 +393,22 @@ end
 ---@param soundName string
 ---@param coords vector3
 function Framework.Client.PlaySound(soundName, coords)
-  if Config.DisableSound then return false end
+  if Config.DisableSound or audioBankUnavailable then return false end
 
-  lib.requestAudioBank("audiodirectory/jg_mechanic")  
+  local success, audioBank = pcall(lib.requestAudioBank, AUDIO_BANK, AUDIO_BANK_TIMEOUT)
+  if not success or not audioBank then
+    audioBankUnavailable = true
+    print("^3[WARNING] jg-mechanic audio could not load and has been disabled until restart. Check the audio files or set Config.DisableSound = true.^7")
+    return false
+  end
+
   local soundId = GetSoundId()
   PlaySoundFromCoord(soundId, soundName, coords.x, coords.y, coords.z, "special_soundset", true, 7.5, false)
 
   CreateThread(function()
     while not HasSoundFinished(soundId) do Wait(1) end
     ReleaseSoundId(soundId)
-    ReleaseNamedScriptAudioBank("audiodirectory/jg_mechanic")
+    ReleaseNamedScriptAudioBank(AUDIO_BANK)
   end)
 
   return soundId
@@ -421,6 +429,8 @@ function Framework.Client.OpenInventoryStash(stashId, stashName)
     exports["qs-inventory"]:RegisterStash(stashName, 50, 50000000) 
   elseif (Config.Inventory == "auto" and GetResourceState("codem-inventory") == "started") or Config.Inventory == "codem-inventory" then
     TriggerServerEvent("codem-inventory:server:openstash", stashId, 15, 15000, stashName)
+  elseif (Config.Inventory == "auto" and GetResourceState("jaksam_inventory") == "started") or Config.Inventory == "jaksam_inventory" then
+    exports["jaksam_inventory"]:openInventory(stashId)
   else
     error("Error: Invalid inventory system set in config.")
   end

@@ -1,0 +1,6 @@
+{
+    "ok": true,
+    "balance": 353.0,
+    "balanceType": "number",
+    "job": "mechanic"
+}

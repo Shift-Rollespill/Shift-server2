@@ -48,7 +48,7 @@ function GetRemainingPrisonSentence(identifier)
         return (qPlayer.Functions.GetMetaData("injail") or 0) * 60
     end
 
-    local inJail = MySQL.scalar.await("SELECT JSON_EXTRACT(metadata, '$.injail') FROM players WHERE citizenid = ?", { identifier })
+    local inJail = MySQL.scalar.await("SELECT lbtablet_injail FROM players WHERE citizenid = ?", { identifier })
 
     inJail = tonumber(inJail or 0)
 

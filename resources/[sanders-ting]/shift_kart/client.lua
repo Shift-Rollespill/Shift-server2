@@ -1,4 +1,5 @@
 local EnableCayoMiniMap = false
+local RadarZoom = 1100
 
 CreateThread(function()
     SetMapZoomDataLevel(0, 2.75, 0.9, 0.08, 0.0, 0.0) -- Level 0
@@ -10,37 +11,28 @@ CreateThread(function()
     SetMapZoomDataLevel(6, 450.0, 0.0, 0.1, 1.0, 1.0) -- ZOOM_LEVEL_INTERIOR
     SetMapZoomDataLevel(7, 4.5, 0.0, 0.0, 0.0, 0.0) -- ZOOM_LEVEL_GALLERY
     SetMapZoomDataLevel(8, 11.0, 0.0, 0.0, 2.0, 3.0) -- ZOOM_LEVEL_GALLERY_MAXIMIZE
-    SetRadarZoom(1200) -- Radar zoom one time on resource start
+    SetRadarZoom(RadarZoom)
 end)
 
-local RadarZoom = 1100
+-- The HUD primes the radar after the character has spawned. Its refresh can
+-- reset the startup zoom, so restore it once when the minimap is ready.
+AddEventHandler('shift_hud:client:minimapReady', function()
+    SetRadarZoom(RadarZoom)
+end)
 
--- Tving radar-zoom tilbake I DET kartet lukkes.
--- (Tidligere ble zoom kun satt hvert 10. sekund, så minimap kunne se
---  "treg"/feil ut i opptil 10 sek etter at du lukket kartet.)
+-- Gjenopprett zoom én gang etter at pausekartet er helt lukket.
+-- Ikke endre kartkameraet ti bilder på rad mens GTA bytter kartvisning.
 CreateThread(function()
     local wasOpen = false
     while true do
-        local isOpen = IsPauseMenuActive()
+        local isOpen = IsPauseMenuActive() or GetPauseMenuState() ~= 0
         if wasOpen and not isOpen then
-            -- kartet ble nettopp lukket: sett zoom tilbake over noen frames
-            for _ = 1, 10 do
-                SetRadarZoom(RadarZoom)
-                Wait(0)
-            end
+            SetRadarZoom(RadarZoom)
         end
         wasOpen = isOpen
         Wait(100)
     end
 end)
-
--- Langsom sikkerhets-oppdatering (sjelden nødvendig nå, men skader ikke)
-local function UpdateRadarZoom()
-    SetRadarZoom(RadarZoom)
-    SetTimeout(10000, UpdateRadarZoom)
-end
-
-UpdateRadarZoom()
 
 if EnableCayoMiniMap then
     local function CreateBlip()

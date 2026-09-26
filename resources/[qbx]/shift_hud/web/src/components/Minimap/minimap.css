@@ -1,0 +1,180 @@
+.map-hud {
+  --ring-halo: 15px;
+  --route-gap: 2px;
+  --shift-bg: #080c12;
+  --shift-panel: #fff;
+  --shift-border: rgba(55, 58, 64, 0.9);
+  --shift-accent: #00b4c8;
+  --shift-muted: rgba(0, 0, 0, 0.68);
+  position: fixed;
+  z-index: 999;
+  pointer-events: none;
+  transform-origin: 50% 50%;
+  color: #fff;
+  line-height: 1;
+  font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+
+.map-hud__halo {
+  position: absolute;
+  inset: calc(-1 * var(--ring-halo));
+  box-sizing: border-box;
+  border-radius: 50%;
+  background: radial-gradient(closest-side,
+    transparent calc(100% - var(--ring-halo)),
+    rgba(8, 12, 18, 0.88) calc(100% - var(--ring-halo) + 0.5px),
+    rgba(26, 30, 36, 0.53) calc(100% - 5px),
+    rgba(55, 58, 64, 0.2) 100%);
+}
+
+.map-hud__border {
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  border: calc(var(--map-size) * 0.014) solid rgba(255, 255, 255, 0.96);
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.5);
+}
+
+.map-hud__compass {
+  position: absolute;
+  inset: 0;
+  transform: rotate(calc(-1 * var(--heading)));
+}
+
+.map-hud__direction {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  font-size: calc(var(--map-size) * 0.065);
+  font-weight: 800;
+  color: #fff;
+  -webkit-text-stroke: calc(var(--map-size) * 0.004) var(--shift-bg);
+  paint-order: stroke fill;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.75);
+  transform: translate(-50%, -50%) rotate(var(--heading));
+}
+
+.map-hud__direction--north {
+  width: calc(var(--map-size) * 0.105);
+  height: calc(var(--map-size) * 0.105);
+  color: var(--shift-bg);
+  -webkit-text-stroke: 0;
+  text-shadow: none;
+  isolation: isolate;
+}
+
+.map-hud__direction--north::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--shift-accent);
+  clip-path: polygon(50% 0, 100% 23%, 91% 100%, 9% 100%, 0 23%);
+  transform: rotate(calc(-1 * var(--heading)));
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+}
+
+.map-hud__tick {
+  --tick-half: 2.5px;
+  position: absolute;
+  width: 2px;
+  height: 5px;
+  background: rgba(255, 255, 255, 0.72);
+  border-radius: 1px;
+  box-shadow: 0 0 2px rgba(0, 0, 0, 0.65);
+}
+
+.map-hud__tick--cardinal {
+  --tick-half: 3.5px;
+  height: 7px;
+  background: rgba(255, 255, 255, 0.96);
+}
+
+.map-hud__route {
+  position: absolute;
+  top: 86%;
+  right: 99%;
+  display: flex;
+  align-items: center;
+  gap: calc(var(--map-size) * 0.048);
+  padding: calc(var(--map-size) * 0.018) calc(var(--map-size) * 0.045)
+    calc(var(--map-size) * 0.018) calc(var(--map-size) * 0.11);
+  transform: translateY(-50%);
+  color: #111;
+  isolation: isolate;
+  font-size: calc(var(--map-size) * 0.093);
+  font-weight: 800;
+  white-space: nowrap;
+  filter: drop-shadow(0 5px 11px rgba(0, 0, 0, 0.32));
+}
+
+.map-hud__route::before {
+  content: '';
+  position: absolute;
+  inset: 0 calc(var(--map-size) * -0.49) 0 0;
+  z-index: -1;
+  background: var(--shift-panel);
+  border-radius: 6px 0 0 6px;
+  /* One continuous background, with its right edge cut to the map circle. */
+  --route-cutout: radial-gradient(circle at 100% calc(50% - var(--map-size) * 0.36),
+    transparent calc(var(--map-size) * 0.5 + var(--ring-halo) + var(--route-gap)),
+    #000 calc(var(--map-size) * 0.5 + var(--ring-halo) + var(--route-gap) + 0.5px));
+  -webkit-mask-image: var(--route-cutout);
+  mask-image: var(--route-cutout);
+}
+
+.map-hud__route-icon {
+  display: grid;
+  place-items: center;
+  position: relative;
+  z-index: 1;
+  color: #111;
+}
+
+.map-hud__route-icon svg {
+  width: 1.35em;
+  height: 1.35em;
+  flex: none;
+}
+
+.map-hud__route small {
+  color: var(--shift-muted);
+  font-size: 0.77em;
+  font-weight: 700;
+}
+
+.map-hud__location {
+  position: absolute;
+  top: calc(100% + var(--map-size) * 0.12);
+  left: 50%;
+  width: max-content;
+  max-width: 125%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(var(--map-size) * 0.045);
+  box-sizing: border-box;
+  text-align: center;
+  text-transform: uppercase;
+  font-size: calc(var(--map-size) * 0.079);
+  font-weight: 800;
+  letter-spacing: 0.045em;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9), 0 3px 6px rgba(0, 0, 0, 0.65);
+}
+
+.map-hud__location > div {
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.map-hud__zone { color: #fff; }
+.map-hud__street {
+  color: rgba(245, 247, 249, 0.82);
+  font-size: 0.84em;
+  font-weight: 700;
+}

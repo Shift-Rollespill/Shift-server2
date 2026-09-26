@@ -1,7 +1,7 @@
 {
   "install_sql_automatically": true,
   "allow_second_fivem_instance": true,
-  "owners": ["fivem:7115890, license2:8cb9a6b9c906507e313bfff33674e96db737edde"],
+  "owners": ["fivem:7115890", "license2:8cb9a6b9c906507e313bfff33674e96db737edde"],
   "hierarchy_protection": true,
   "default_duty": true,
   "default_dark_mode": true,

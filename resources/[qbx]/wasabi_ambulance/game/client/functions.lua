@@ -1713,8 +1713,9 @@ end
 function AttemptCheckIn(hospital, standaloneID, onBleedout, bedsFull, setDeath)
 	local progressUI
 	if Config.ProgressCircle then progressUI = 'progressCircle' else progressUI = 'progressBar' end
-	local checkIn, useCheckInInstead
-	if hospital == 'standalone' then
+	local isStandalone = hospital == 'standalone'
+	local checkIn, useCheckInInstead, respawnPoint
+	if isStandalone then
 		checkIn = Config.StandaloneCheckIns[standaloneID]
 		if not checkIn then return end
 		hospital = 'standaloneCheckIn_' .. standaloneID
@@ -1722,8 +1723,39 @@ function AttemptCheckIn(hospital, standaloneID, onBleedout, bedsFull, setDeath)
 	else
 		local hospitalData = Config.Locations[hospital]
 		if not hospitalData then return end
-		useCheckInInstead = not hospitalData.RespawnPoint.useCheckInInstead and vec4(hospitalData.RespawnPoint.coords.x, hospitalData.RespawnPoint.coords.y, hospitalData.RespawnPoint.coords.z, hospitalData.RespawnPoint.heading) or false
+		respawnPoint = hospitalData.RespawnPoint
+		useCheckInInstead = not respawnPoint.useCheckInInstead and vec4(respawnPoint.coords.x, respawnPoint.coords.y, respawnPoint.coords.z, respawnPoint.heading) or false
 		checkIn = hospitalData.CheckIn
+	end
+	-- Voluntary check-in (not an automatic bleedout/no-bed retry): player fills out
+	-- the check-in form with a notepad prop before anything else happens, and can
+	-- still cancel out with nothing committed yet (no bed taken, no charge).
+	if not isStandalone and not onBleedout and not bedsFull then
+		if not wsb.progressUI({
+				duration = 3000,
+				label = Strings.checkingin_progress,
+				position = Config.ProgressCircleLocation,
+				canCancel = true,
+				disable = {
+					car = true,
+					move = true,
+					combat = true
+				},
+				anim = {
+					dict = 'missheistdockssetup1clipboard@base',
+					clip = 'base'
+				},
+				prop = {
+					model = 'prop_notepad_01',
+					bone = 18905,
+					pos = vec3(0.10, 0.02, 0.05),
+					rot = vec3(10.0, 0.0, 0.0)
+				},
+				color = Config.UIColor
+			}, progressUI) then
+			TriggerEvent('wasabi_bridge:notify', Strings.checkin_cancelled, Strings.checkin_cancelled_desc, 'error')
+			return
+		end
 	end
 	if setDeath then
 		TriggerServerEvent('wasabi_ambulance:setDeathStatus', false, true)
@@ -1794,12 +1826,15 @@ function AttemptCheckIn(hospital, standaloneID, onBleedout, bedsFull, setDeath)
 				label = Strings.recovering_progress,
 				position = Config.ProgressCircleLocation,
 				useWhileDead = true,
+				allowRagdoll = true,
+				allowFalling = true,
+				allowSwimming = true,
 				canCancel = false,
 				disable = {
 					car = true,
 					move = true
 				},
-				color = Config.UIColor 
+				color = Config.UIColor
 			}, progressUI) then
 			inProcess = false
 			wsb.stream.animDict('switch@franklin@bed')
@@ -1832,9 +1867,25 @@ function AttemptCheckIn(hospital, standaloneID, onBleedout, bedsFull, setDeath)
 					Config.wasabi_crutch.crutchOnCheckIn.duration)
 			end
 			IsCheckedIn = false
+		else
+			-- The progress got interrupted instead of completing (canCancel is false, so this
+			-- shouldn't normally happen, but without this the bed/camera/frozen player would
+			-- get stuck forever and the bed would never be released for the next check-in).
+			inProcess = false
+			RenderScriptCams(false, true, 200, true, true)
+			DestroyCam(IsCheckedIn.cam, false)
+			FreezeEntityPosition(wsb.cache.ped, false)
+			ClearPedTasks(wsb.cache.ped)
+			local playerId = PlayerId()
+			if GetPlayerInvincible(playerId) then SetPlayerInvincible(playerId, false) end
+			TriggerServerEvent('wasabi_ambulance:setBedInUse', hospital, false)
+			IsCheckedIn = false
 		end
 	else
-		if not onBleedout then
+		-- Standalone check-ins never get the notepad "sjekker inn" step above, so they
+		-- still need their own progress bar here. Hospital check-ins already showed it,
+		-- so showing this one too would just be a second, redundant "Sjekker inn..." phase.
+		if not onBleedout and isStandalone then
 			if not wsb.progressUI({
 					duration = checkIn.Duration,
 					label = Strings.checkingin_progress,
@@ -1856,8 +1907,9 @@ function AttemptCheckIn(hospital, standaloneID, onBleedout, bedsFull, setDeath)
 		if Config.ChargeForRevive and Config.ChargeForRevive.enabled and onBleedout then
 			TriggerServerEvent('wasabi_ambulance:chargeForRevive', checkIn.PayHospital)
 		end
-		local coords = useCheckInInstead and useCheckInInstead.xyz or checkIn.RespawnNoBedLocation.coords
-		local heading = useCheckInInstead and useCheckInInstead.w or checkIn.RespawnNoBedLocation.heading
+		local fallbackLocation = checkIn.RespawnNoBedLocation or respawnPoint
+		local coords = useCheckInInstead and useCheckInInstead.xyz or fallbackLocation.coords
+		local heading = useCheckInInstead and useCheckInInstead.w or fallbackLocation.heading
 		if IsPedDeadOrDying(wsb.cache.ped, false) then
 			NetworkResurrectLocalPlayer(coords.x, coords.y, coords.z, heading, true, false)
 		end

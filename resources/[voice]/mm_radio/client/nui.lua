@@ -13,8 +13,13 @@ RegisterNUICallback('join', function(data, cb)
 end)
 
 RegisterNUICallback('leave', function(_, cb)
+    if Radio.activeRadioId then
+        lib.callback.await('mm_radio:server:tuneItem', false, Radio.activeRadioId, 0)
+    end
     if Radio.RadioChannel ~= 0 then
         Radio:leaveradio()
+    else
+        Radio:update()
     end
     cb("ok")
 end)
@@ -28,10 +33,10 @@ RegisterNUICallback('toggleMute', function(volume, cb)
 end)
 
 RegisterNUICallback("volumeChange", function(data, cb)
-    data = tonumber(data)
-    Radio:Notify(locale('volume_notify_description', data))
+    data = RadioSpeakerRules.volume(data)
 	exports["pma-voice"]:setRadioVolume(data)
     Radio.Volume = data
+    if Radio.activeRadioId then TriggerServerEvent('mm_radio:server:itemVolume', Radio.activeRadioId, data) end
     cb('ok')
 end)
 
@@ -117,7 +122,7 @@ end)
 
 RegisterNUICallback('saveData', function(data, cb)
     local player = QBX.PlayerData
-    local identifier = player.cid
+    local identifier = player.citizenid or player.cid
     if not identifier then return Radio:Notify(locale('unsuccess_name', channel)) end
     Radio.userData[Radio.identifier].name = data.name
     Radio:update()

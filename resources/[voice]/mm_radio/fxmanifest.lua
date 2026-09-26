@@ -24,11 +24,14 @@ client_script {
     'client/interface.lua',
     'client/function.lua',
     'client/event.lua',
-    'client/nui.lua'
+    'client/nui.lua',
+    'client/speakers.lua'
 }
 
 server_script {
+    'server/radio_items.lua',
     'server/main.lua',
+    'server/speakers.lua',
 }
 
 files {
@@ -38,6 +41,7 @@ files {
 
 dependencies {
     'pma-voice',
+    'ox_inventory',
     'ox_lib',
     '/onesync'
 }

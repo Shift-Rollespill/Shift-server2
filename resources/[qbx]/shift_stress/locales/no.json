@@ -1,0 +1,14 @@
+{
+    "stress_tittel": "Stress",
+    "admin_ingen_tilgang": "Du har ikke tilgang til denne kommandoen.",
+    "admin_bruk_id_mengde": "Bruk: /%s [id] [mengde]",
+    "admin_fant_ikke_spiller": "Fant ingen spiller med id %s",
+    "admin_bruk_settstress": "Bruk: /settstress [id] [mengde]",
+    "admin_bruk_leggtilstress": "Bruk: /leggtilstress [id] [mengde] (mengde må være positiv)",
+    "admin_bruk_fjernstress": "Bruk: /fjernstress [id] [mengde] (mengde må være positiv)",
+    "admin_bruk_sjekkstress": "Bruk: /sjekkstress [id]",
+    "admin_satt": "Satte stress for %s til %d",
+    "admin_lagt_til": "La til stress for %s, nytt nivå: %d",
+    "admin_fjernet": "Fjernet stress for %s, nytt nivå: %d",
+    "admin_sjekk_resultat": "%s har %d stress. Se server-konsollen for detaljer."
+}

@@ -15,7 +15,7 @@ repository 'https://github.com/overextended/ox_target'
 description ''
 
 -- Manifest
-ui_page 'web/index.html'
+ui_page 'web/v2/index.html'
 
 shared_scripts {
     '@ox_lib/init.lua',

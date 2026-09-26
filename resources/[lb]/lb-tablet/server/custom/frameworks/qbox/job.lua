@@ -94,9 +94,9 @@ function GetEmployees(mdt)
             u.citizenid AS id,
             e.callsign,
             e.avatar,
-            CONCAT(JSON_VALUE(u.charinfo, '$.firstname'), ' ', JSON_VALUE(u.charinfo, '$.lastname')) AS `name`,
-            JSON_VALUE(u.job, '$.grade.level') AS rank,
-            JSON_VALUE(u.job, '$.name') AS job
+            CONCAT(u.lbtablet_firstname, ' ', u.lbtablet_lastname) AS `name`,
+            u.lbtablet_job_grade_level AS rank,
+            u.lbtablet_job_name AS job
             {PHONE_SELECT}
 
         FROM players u
@@ -107,7 +107,7 @@ function GetEmployees(mdt)
         {PHONE_JOIN}
 
         WHERE
-            JSON_VALUE(u.job, '$.name') IN (?)
+            u.lbtablet_job_name IN (?)
     ]]
 
     if Config.LBPhone then
@@ -139,17 +139,18 @@ end
 ---@param jobs { [string]: any }
 ---@return { source: number, name: string, rank: string, identifier: string }[]
 function GetOnDutyEmployees(jobs)
+    ---@type { source: number, name: string, rank: string, identifier: string }[]
     local employees = {}
 
-    for job, _ in pairs(jobs) do
-        ---@type number[] | { [number]: table }
-        local players = QB.Functions.GetPlayersByJob and QB.Functions.GetPlayersByJob(job, true) or QB.Functions.GetPlayers()
+    for job in pairs(jobs) do
+        local _, playerSources = exports.qbx_core:GetDutyCountJob(job)
 
-        for _, player in pairs(players) do
-            local qPlayer = type(player) == "number" and QB.Functions.GetPlayer(player) or player --[[@as table?]]
+        for i = 1, #playerSources do
+            local source = playerSources[i]
+            local qPlayer = exports.qbx_core:GetPlayer(source)
             local playerData = qPlayer and qPlayer.PlayerData
 
-            if playerData and (QB.Functions.GetPlayersByJob or (playerData.job.name == job and playerData.job.onduty)) then
+            if playerData then
                 employees[#employees+1] = {
                     source = playerData.source,
                     name = playerData.charinfo.firstname .. " " .. playerData.charinfo.lastname,
@@ -170,7 +171,7 @@ function GetIdentifiersWithJob(jobs)
         jobs = { jobs }
     end
 
-    local identifiers = MySQL.query.await("SELECT citizenid FROM players WHERE JSON_VALUE(job, '$.name') IN (?)", { jobs })
+    local identifiers = MySQL.query.await("SELECT citizenid FROM players WHERE lbtablet_job_name IN (?)", { jobs })
     local result = {}
 
     for i = 1, #identifiers do

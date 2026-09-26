@@ -197,16 +197,28 @@
         },
         "tabObject": {
             "type": "object",
-            "required": ["type", "label", "icon"],
+            "required": ["type"],
             "properties": {
                 "type": {
                     "type": "string",
-                    "enum": ["home", "bulletin", "units", "dispatch", "users", "vehicles", "properties", "weapons", "reports", "catalog", "employees", "chat", "phone", "jail", "logs"],
+                    "enum": ["home", "bulletin", "units", "dispatch", "users", "vehicles", "properties", "weapons", "reports", "catalog", "employees", "chat", "phone", "jail", "logs", "iframe"],
                     "markdownDescription": "Tab type."
                 },
                 "id": {
                     "type": "string",
-                    "markdownDescription": "Unique tab identifier. Required for `reports` type tabs to distinguish reports / cases / warrants etc."
+                    "markdownDescription": "Unique tab identifier. Required for `reports` type tabs to distinguish reports / cases / warrants etc. Recommended for `iframe` tabs so permissions can target them."
+                },
+                "url": {
+                    "type": "string",
+                    "markdownDescription": "Page to embed in this tab. Required for `iframe` type, e.g. `https://cfx-nui-alarm/ui/index.html`."
+                },
+                "allow": {
+                    "type": "array",
+                    "items": {
+                        "type": "string",
+                        "enum": ["getContext", "search", "navigate", "openProfile", "openVehicle", "getTags", "notify", "toggleInput", "request"]
+                    },
+                    "markdownDescription": "Bridge actions the embedded page is allowed to call. Omit to allow everything except `request`, which proxies raw MDT NUI actions and must always be listed explicitly. Used by `iframe` type."
                 },
                 "label": { "type": "string", "markdownDescription": "Tab label shown in the navigation bar." },
                 "icon": {
@@ -219,11 +231,11 @@
                 },
                 "shared": {
                     "type": "boolean",
-                    "markdownDescription": "When `true`, this tab reads from and writes to the reports stored under the MDT specified by `mdt`. Field definitions are automatically copied from the source MDT's matching tab at startup. Requires `mdt` to be set."
+                    "markdownDescription": "Share a `reports` or `catalog` tab with the MDT specified by `mdt`. Shared reports copy the source tab's fields and use its MDT's catalog. Shared catalogs use the source catalog on this MDT's own reports too, and inherit omitted catalog settings at startup. Catalog editing follows this tab's permissions. Requires `mdt` to be set."
                 },
                 "mdt": {
                     "type": "string",
-                    "markdownDescription": "The key of the MDT whose reports this shared tab reads from and writes to. Required when `shared` is `true`."
+                    "markdownDescription": "The exact configuration key of the MDT that owns this shared report tab or catalog, e.g. `Police`. Required when `shared` is `true`."
                 },
                 "content": {
                     "type": "array",
@@ -281,7 +293,7 @@
                 },
                 "severities": {
                     "type": "array",
-                    "markdownDescription": "Severity levels for a `catalog` tab. Required for `catalog` type.",
+                    "markdownDescription": "Severity levels for a `catalog` tab. Required for local catalogs; inherited from the source for shared catalogs when omitted.",
                     "items": {
                         "type": "object",
                         "required": ["id", "color"],
@@ -362,6 +374,10 @@
             },
             "allOf": [
                 {
+                    "if": { "properties": { "type": { "const": "catalog" }, "shared": { "const": true } }, "required": ["type", "shared"] },
+                    "else": { "required": ["label", "icon"] }
+                },
+                {
                     "if": { "properties": { "type": { "const": "reports" } }, "required": ["type"] },
                     "then": { "required": ["id"] }
                 },
@@ -378,12 +394,19 @@
                     "then": { "required": ["statuses", "default"] }
                 },
                 {
+                    "if": { "properties": { "type": { "const": "iframe" } }, "required": ["type"] },
+                    "then": { "required": ["url"] }
+                },
+                {
                     "if": { "properties": { "type": { "const": "catalog" } }, "required": ["type"] },
-                    "then": { "required": ["name", "severities"] }
+                    "then": {
+                        "if": { "properties": { "shared": { "const": true } }, "required": ["shared"] },
+                        "else": { "required": ["name", "severities"] }
+                    }
                 },
                 {
                     "if": { "properties": { "shared": { "const": true } }, "required": ["shared"] },
-                    "then": { "required": ["mdt"] }
+                    "then": { "required": ["mdt"], "properties": { "type": { "enum": ["reports", "catalog"] } } }
                 }
             ]
         },
@@ -392,7 +415,7 @@
             "required": ["id", "type", "label"],
             "properties": {
                 "id": { "type": "string" },
-                "label": { "type": "string" },
+                "label": { "type": "string", "markdownDescription": "Field label, either plain text or a locale key such as `APPS.MDT.REPORTS.VISIBILITY.TITLE`." },
                 "multiple": { "type": "boolean", "markdownDescription": "Allow multiple entries for this field." },
                 "editable": {
                     "type": "boolean",
@@ -408,7 +431,7 @@
                 },
                 "type": {
                     "type": "string",
-                    "enum": ["text", "dropdown", "tag", "photo", "weapon", "employee", "person", "linked", "vehicle", "vehicles", "property", "properties", "target", "profile", "charges", "licenses", "entity", "stash", "slider", "date", "location"],
+                    "enum": ["text", "dropdown", "tag", "photo", "weapon", "employee", "person", "linked", "vehicle", "vehicles", "property", "properties", "target", "profile", "charges", "licenses", "entity", "stash", "slider", "date", "location", "visibility", "sharedUsers"],
                     "markdownDescription": "Field type."
                 },
                 "template": {
@@ -507,6 +530,16 @@
                 {
                     "if": { "properties": { "type": { "const": "dropdown" } }, "required": ["type"] },
                     "then": { "required": ["options"] }
+                },
+                {
+                    "if": { "properties": { "type": { "const": "visibility" } }, "required": ["type"] },
+                    "then": { "properties": { "id": { "const": "private" } } },
+                    "markdownDescription": "Report visibility selector. Must use the `private` ID. Only shown for new reports or the report owner."
+                },
+                {
+                    "if": { "properties": { "type": { "const": "sharedUsers" } }, "required": ["type"] },
+                    "then": { "properties": { "id": { "const": "sharedUsers" } } },
+                    "markdownDescription": "Users who can access a private report. Must use the `sharedUsers` ID. Only shown to the owner while the report is private."
                 }
             ]
         },

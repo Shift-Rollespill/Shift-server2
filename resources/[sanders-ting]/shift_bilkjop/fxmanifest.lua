@@ -30,17 +30,24 @@ exports {
     'openDealerMenu'
 }
 
+dependency 'cr-3dnui'
+dependency 'shift_dui_creator'
+
 files {
     'html/index.html',
     'html/style.css',
     'html/app.js',
     'html/assets/*.png',
     'html/assets/*.svg',
+    'html/assets/fonts/*.woff2',
     'html/assets/vehicles/*.png',
     'html/assets/vehicles/*.jpg',
     'html/assets/vehicles/*.jpeg',
-    'html/assets/vehicles/*.webp'
+    'html/assets/vehicles/*.webp',
+    'stream/*.ytyp'
 }
+
+data_file 'DLC_ITYP_REQUEST' 'stream/*.ytyp'
 
 escrow_ignore {
     'config.lua'

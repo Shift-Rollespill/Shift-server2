@@ -6,6 +6,13 @@ Config.AdminAce = 'admin'
 Config.AdminPermissions = { 'god', 'admin' }
 Config.DebugSeconds = false
 
+-- Config.Mode:
+--   'npc'     = fullt system: kontakt-NPCer, telefon-dialog, markerte sedler leveres til en plug,
+--               og en bærbar vaskemaskin (item) spilleren selv plasserer ut (se Config.PortableWasher).
+--   'machine' = enkel modus: ingen NPC/telefon/kontaktsystem. I stedet faste vaskemaskiner (prop)
+--               på definerte lokasjoner som brukes direkte med ox_target (se Config.FixedWashers).
+Config.Mode = 'npc'
+
 Config.Items = {
     dirty = 'black_money',
     clean = 'money',
@@ -319,6 +326,7 @@ Config.Washers = {
     },
 }
 
+-- Brukes kun når Config.Mode = 'npc'
 Config.PortableWasher = {
     enabled = true,
     item = 'portable_washer',
@@ -328,6 +336,23 @@ Config.PortableWasher = {
     lossChance = 12,
     lossPercent = { min = 5, max = 15 },
     interactionDistance = 2.0,
+}
+
+-- Brukes kun når Config.Mode = 'machine'. Faste, ikke-flyttbare vaskemaskiner som spawnes
+-- automatisk på hver lokasjon under. Ingen NPC, telefon eller item er involvert — spilleren
+-- går bort til maskinen og bruker ox_target direkte.
+Config.FixedWashers = {
+    propModel = 'prop_washer_01',
+    maxAmount = 50000,
+    washMinutes = { min = 10, max = 18 },
+    lossChance = 8,
+    lossPercent = { min = 5, max = 15 },
+    interactionDistance = 2.0,
+    locations = {
+        vec4(-439.071, -2182.863, 10.326, 31.874),
+        vec4(-1271.855, -861.715, 12.619, 24.54),
+        vec4(-1608.184, -1074.389, 13.018, 24.647),
+    },
 }
 
 Config.RandomEvents = {

@@ -1,5 +1,9 @@
 Config = {}
 
+-- Post-spawn diagnostic print (requested/actual coords, control, ragdoll,
+-- WaveShield state) -- off by default, flip on only when chasing a spawn bug.
+Config.Debug = false
+
 -- Preview-only camera spots for character select. One is picked at random
 -- when the UI opens. These are never used as the actual spawn point --
 -- existing characters spawn at their last saved position, new characters

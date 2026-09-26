@@ -1,7 +1,7 @@
-return {
+local shops = {
 	General = {
 	name = 'Butikk',
-	blip = { id = 59, colour = 3, scale = 0.6 },
+	blip = { id = 59, colour = 11, scale = 0.6 },
 	inventory = {
 		{ name = 'sandwich', price = 59 },
 		{ name = 'phatc_bch', price = 45 },
@@ -29,7 +29,7 @@ return {
 		{ name = 'ejunk', price = 35 },
 		{ name = 'wallet', price = 150 },
 		{ name = 'weed_papers', price = 150 },
-		{ name = 'flour_box', price = 90 },
+		{ name = 'baking_soda', price = 90 },
 		{ name = 'empty_bag', price = 50 },
 		{ name = 'cigarette_pack', price = 300 },
 		{ name = 'cigar', price = 120 },
@@ -59,7 +59,6 @@ return {
 		{ ped = 'mp_m_shopkeep_01', scenario = 'WORLD_HUMAN_STAND_IMPATIENT_FACILITY', loc = vec3(2676.493, 3280.109, 55.241 -1.0), heading = 325.864, distance = 6 },
 		{ ped = 'mp_m_shopkeep_01', scenario = 'WORLD_HUMAN_STAND_IMPATIENT_FACILITY', loc = vec3(1959.096, 3741.422, 32.343 -1.0), heading = 295.221, distance = 6 },
 		{ ped = 'mp_m_shopkeep_01', scenario = 'WORLD_HUMAN_STAND_IMPATIENT_FACILITY', loc = vec3(549.434, 2669.659, 42.156 -1.0), heading = 98.098, distance = 6 },
-		{ ped = 'mp_m_shopkeep_01', scenario = 'WORLD_HUMAN_STAND_IMPATIENT_FACILITY', loc = vec3(1393.15, 3605.92, 34.33 -1.0), heading = 47.43, distance = 6 },
 		{ ped = 'mp_m_shopkeep_01', scenario = 'WORLD_HUMAN_STAND_IMPATIENT_FACILITY', loc = vec3(1728.469, 6416.748, 35.037 -1.0), heading = 248.032, distance = 6 },
 		{ ped = 'mp_m_shopkeep_01', scenario = 'WORLD_HUMAN_STAND_IMPATIENT_FACILITY', loc = vec3(1697.274, 4923.362, 42.063 -1.0), heading = 329.343, distance = 6 },
 		{ ped = 'mp_m_shopkeep_01', scenario = 'WORLD_HUMAN_STAND_IMPATIENT_FACILITY', loc = vec3(-3243.856, 999.921, 12.83 -1.0), heading = 353.623, distance = 6 },
@@ -70,7 +69,7 @@ return {
 },
 
 	Liquor = {
-	blip = { id = 59, colour = 3, scale = 0.6 },
+	blip = { id = 93, colour = 36, scale = 0.6 },
 	name = 'Polet',
 	inventory = {
 		{ name = 'rancho_beer', price = 95 },
@@ -105,7 +104,7 @@ return {
 
 	YouTool = {
 	name = 'Jernia',
-	blip = { id = 402, colour = 69, scale = 0.8 },
+	blip = { id = 566, colour = 70, scale = 0.6 },
 	inventory = {
 		{ name = 'lockpick', price = 350 },
 		{ name = 'diving_fill', price = 5000 },
@@ -123,7 +122,6 @@ return {
 		{ name = 'drillbit', price = 1990 },
 		{ name = 'boltcutter', price = 2499 },
 		{ name = 'cable_cutter', price = 600 },
-		{ name = 'app_tablet', price = 6600 },
 		{ name = 'WEAPON_CROWBAR', price = 1200 },
 		{ name = 'trimming_scissors', price = 500 },
 	},
@@ -141,6 +139,7 @@ return {
 		name = 'Mekanikkutstyr - Auto Bodyshop',
 		groups = { ['mechanic'] = 0 },
 		society = 'mechanic',
+		businessPay = true,
 		inventory = {
 			{ name = 'engine_oil', price = 150 },
 			{ name = 'tyre_replacement', price = 700 },
@@ -192,6 +191,7 @@ return {
 		name = 'Mekanikkutstyr - Auto Repairs',
 		groups = { ['mechanic2'] = 0 },
 		society = 'mechanic2',
+		businessPay = true,
 		inventory = {
 			{ name = 'engine_oil', price = 150 },
 			{ name = 'tyre_replacement', price = 700 },
@@ -275,10 +275,11 @@ return {
 	groups = shared.police,
 	categories = true,
 	inventory = {
-		{ name = 'ammo-9', price = 20, grade = 1, kategori = 'Våpen' },
+
 		-- { name = 'ammo-45', price = 40, grade = 1, kategori = 'Våpen' },
 		{ name = 'cuffs', price = 500, kategori = 'Utstyr' },
 		{ name = 'handcuffkey', price = 500, kategori = 'Utstyr' },
+		{ name = 'WEAPON_BATTERINGRAM', price = 3500, kategori = 'Utstyr' },
 		{ name = 'WEAPON_FLASHLIGHT', price = 1000, kategori = 'Utstyr' },
 		{ name = 'WEAPON_NIGHTSTICK', price = 100, kategori = 'Utstyr' },
 		{
@@ -306,7 +307,8 @@ return {
 		-- { name = 'at_flashlight', price = 2000, license = 'weapon', grade = 1, kategori = 'Våpen' },
 		-- { name = 'at_scope_small', price = 2000, license = 'weapon', grade = 1, kategori = 'Våpen' },
 		{ name = 'empty_evidence_bag', price = 50, kategori = 'Etterforskning' },
-		{ name = 'radio', price = 500, kategori = 'Elektronikk' },
+		{ name = 'radio', price = 850, kategori = 'Elektronikk' },
+		{ name = 'radio_earpiece', price = 500, kategori = 'Elektronikk' },
 		{ name = 'tablet', price = 1000, kategori = 'Elektronikk' },
 		{ name = 'diving_gear', price = 2100, kategori = 'Utstyr' },
 		{ name = 'diving_fill', price = 100, kategori = 'Utstyr' },
@@ -367,9 +369,9 @@ return {
 
 			
 		}, locations = {
-			vec3(-308.94, -588.37, 31.6)
+			vec3(298.003, -597.687, 42.26)
 		}, targets = {
-            { ped = 's_m_m_doctor_01', loc = vec3(-308.94, -588.37, 31.6), heading = 149.57 , scenario = 'WORLD_HUMAN_SEAT_LEDGE_EATING' },
+            { ped = 's_m_m_doctor_01', loc = vec3(298.003, -597.687, 42.26), heading = 338.825 , scenario = 'WORLD_HUMAN_STAND_IMPATIENT_UPRIGHT_FACILITY' },
 		}
 	},
 
@@ -404,22 +406,25 @@ return {
 	-- },
 
 DigitalDen = {
-	name = 'Kjøp Elektronikk',
+	name = 'Digital Den',
+	blip = { id = 521, colour = 7, scale = 0.6 },
 	inventory = {
 		{ name = 'radio', price = 1250 },
 		{ name = 'nikon', price = 5200 },
 		{ name = 'phone', price = 10000 },
+		{ name = 'sdcard', price = 250 },
+		{ name = 'tablet', price = 10000 },
 	},
 	locations = {
-		vec3(-1232.1, -1439.55, 3.37),
+		vec3(384.091, -827.185, 29.305 -1.0),
 	},
 	targets = {
 		{
 			ped = 'u_m_y_guido_01',
-			loc = vec3(-1232.1, -1439.55, 3.37),
+			loc = vec3(384.091, -827.185, 29.305 -1.0),
 			length = 0.6,
 			width = 0.5,
-			heading = 218.38,
+			heading = 266.548,
 			minZ = 3.373,
 			maxZ = 4,
 			distance = 4,
@@ -492,3 +497,20 @@ DigitalDen = {
 },
 
 }
+-- New ammunition supplies are available only from the existing police armoury.
+local magazines = require 'modules.magazines.shared'
+local supplies = {}
+for name, def in pairs(magazines.magazines) do
+    supplies[#supplies + 1] = {
+        name = name, price = def.kind == 'rifle' and 300 or 150, grade = 1,
+        kategori = 'Våpen', metadata = magazines.metadata(name, { ammo = 0 }),
+    }
+end
+for name in pairs(magazines.boxes) do
+    supplies[#supplies + 1] = { name = name, price = 700, grade = 1, kategori = 'Våpen' }
+end
+table.sort(supplies, function(a, b) return a.name < b.name end)
+for _, supply in ipairs(supplies) do
+    shops.PoliceArmoury.inventory[#shops.PoliceArmoury.inventory + 1] = supply
+end
+return shops

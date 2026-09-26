@@ -6,7 +6,7 @@ RegisterNetEvent('uz_autoshot:client:imageIndex',function(data)
     if ok and type(value)=='table' then index=value requestedAt=nil receivedAt=GetGameTimer() end
 end)
 local function getIndex()
-    if index and GetGameTimer()-receivedAt<10000 then return index end
+    if index and GetGameTimer()-receivedAt<300000 then return index end
     if not requestedAt then
         requestedAt=GetGameTimer()
         TriggerServerEvent('uz_autoshot:server:imageIndex')
@@ -18,3 +18,6 @@ local function getIndex()
 end
 exports('getHostedPhotoIndex',getIndex)
 RegisterNUICallback('getHostedPhotoIndex',function(_,cb) cb(getIndex()) end)
+
+-- Warm the cache as soon as the client is ready, so the menu never has to wait on it.
+CreateThread(getIndex)

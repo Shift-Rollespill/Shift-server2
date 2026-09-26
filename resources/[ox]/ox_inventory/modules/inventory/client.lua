@@ -56,6 +56,9 @@ function Inventory.CanAccessTrunk(entity)
 
     if IsEntityDead(entity) then return end
 
+    local lockStatus = GetVehicleDoorLockStatus(entity)
+    if lockStatus > 1 and lockStatus ~= 8 then return end
+
     local vehicleHash = GetEntityModel(entity)
     local vehicleClass = GetVehicleClass(entity)
     local checkVehicle = Vehicles.Storage[vehicleHash]
@@ -63,7 +66,8 @@ function Inventory.CanAccessTrunk(entity)
     if (checkVehicle == 0 or checkVehicle == 1) or (not Vehicles.trunk[vehicleClass] and not Vehicles.trunk.models[vehicleHash]) then return end
 
     ---@type number | number[]
-    local doorId = checkVehicle and 4 or 5
+    local frontTrunk = checkVehicle == 3
+    local doorId = frontTrunk and 4 or 5
 
     if not Vehicles.trunk.boneIndex?[vehicleHash] and not GetIsDoorValid(entity, doorId --[[@as number]]) then
         if vehicleClass ~= 11 and (doorId ~= 5 or GetEntityBoneIndexByName(entity, 'boot') ~= -1 or not GetIsDoorValid(entity, 2)) then
@@ -76,10 +80,15 @@ function Inventory.CanAccessTrunk(entity)
     end
 
     local min, max = GetModelDimensions(vehicleHash)
-    local offset = (max - min) * (not checkVehicle and vec3(0.5, 0, 0.5) or vec3(0.5, 1, 0.5)) + min
+    local offset = (max - min) * (frontTrunk and vec3(0.5, 1, 0.5) or vec3(0.5, 0, 0.5)) + min
     offset = GetOffsetFromEntityInWorldCoords(entity, offset.x, offset.y, offset.z)
 
-    if #(GetEntityCoords(cache.ped) - offset) < 1.5 then
+    local playerCoords = GetEntityCoords(cache.ped)
+    local localPlayer = GetOffsetFromEntityGivenWorldCoords(entity, playerCoords.x, playerCoords.y, playerCoords.z)
+    if frontTrunk and localPlayer.y < max.y - 0.6 then return end
+    if not frontTrunk and localPlayer.y > min.y + 0.6 then return end
+
+    if #(playerCoords - offset) < 1.5 then
         return doorId
     end
 end
@@ -94,15 +103,70 @@ function Inventory.OpenTrunk(entity)
 
     TaskTurnPedToFaceCoord(cache.ped, coords.x, coords.y, coords.z, 0)
 
-    if not client.openInventory('trunk', { netid = NetworkGetNetworkIdFromEntity(entity), entityid = entity, door = door }) then return end
+    local controlTimeout = GetGameTimer() + 500
+    while not NetworkHasControlOfEntity(entity) and GetGameTimer() < controlTimeout do
+        NetworkRequestControlOfEntity(entity)
+        Wait(0)
+    end
 
     if type(door) == 'table' then
         for i = 1, #door do
             SetVehicleDoorOpen(entity, door[i], false, false)
         end
     else
-        SetVehicleDoorOpen(entity, door --[[@as number]], false, false)
+        SetVehicleDoorOpen(entity, door, false, false)
     end
+
+    Wait(350)
+
+    local opened = client.openInventory('trunk', { netid = NetworkGetNetworkIdFromEntity(entity), entityid = entity, door = door })
+
+    if not opened and DoesEntityExist(entity) then
+        if type(door) == 'table' then
+            for i = 1, #door do
+                SetVehicleDoorShut(entity, door[i], false)
+            end
+        else
+            SetVehicleDoorShut(entity, door, false)
+        end
+    end
+
+    return opened
+end
+
+local function getTrunkTargetCoords(entity)
+    local vehicleHash = GetEntityModel(entity)
+    local min, max = GetModelDimensions(vehicleHash)
+    local rearCenter = GetOffsetFromEntityInWorldCoords(entity, 0.0, min.y, (min.z + max.z) * 0.5)
+
+    if Vehicles.Storage[vehicleHash] == 3 then
+        local bonnet = GetEntityBoneIndexByName(entity, 'bonnet')
+        if bonnet ~= -1 then return GetEntityBonePosition_2(entity, bonnet) end
+        return GetOffsetFromEntityInWorldCoords(entity, 0.0, max.y, (min.z + max.z) * 0.5)
+    end
+
+    local left = GetEntityBoneIndexByName(entity, 'door_dside_r')
+    local right = GetEntityBoneIndexByName(entity, 'door_pside_r')
+
+    if left ~= -1 and right ~= -1 then
+        local leftCoords = GetEntityBonePosition_2(entity, left)
+        local rightCoords = GetEntityBonePosition_2(entity, right)
+        local leftLocal = GetOffsetFromEntityGivenWorldCoords(entity, leftCoords.x, leftCoords.y, leftCoords.z)
+        local rightLocal = GetOffsetFromEntityGivenWorldCoords(entity, rightCoords.x, rightCoords.y, rightCoords.z)
+
+        if leftLocal.y <= min.y + 1.0 and rightLocal.y <= min.y + 1.0 then
+            return rearCenter
+        end
+    end
+
+    if GetVehicleClass(entity) == 12 or type(Inventory.CanAccessTrunk(entity)) == 'table' then
+        return rearCenter
+    end
+
+    local boot = GetEntityBoneIndexByName(entity, 'boot')
+    if boot ~= -1 then return GetEntityBonePosition_2(entity, boot) end
+
+    return rearCenter
 end
 
 if shared.target then
@@ -114,9 +178,15 @@ if shared.target then
     })
 
     exports.ox_target:addGlobalVehicle({
+        name = 'ox_inventory:trunk',
+        label = 'Bagasjerom',
         icon = 'fas fa-truck-ramp-box',
-        label = locale('open_label', locale('storage')),
-        distance = 1.5,
+        bones = { 'boot', 'bonnet', 'door_dside_r', 'door_pside_r' },
+        boneDistance = 2.0,
+        anchorCoords = getTrunkTargetCoords,
+        distance = 2.0,
+        exclusive = true,
+        targetPriority = 10,
         canInteract = Inventory.CanAccessTrunk,
         onSelect = function(data)
             return Inventory.OpenTrunk(data.entity)

@@ -591,7 +591,8 @@
                     "CHANGE_POINTS_TITLE": "Pontok beállítása",
                     "CHANGE_POINTS_DESCRIPTION": "Pontok a(z) {license} engedélyhez (0–{limit})",
                     "CHANGE_POINTS_PLACEHOLDER": "Pontok",
-                    "NO_LICENSES_AVAILABLE": "There are no licenses available to add",
+                    "NO_LICENSES_AVAILABLE": "Nincs elérhető engedély a hozzáadáshoz",
+
                     "REVOKE_LICENSE": {
                         "TITLE": "Engedély visszavonása",
                         "DESCRIPTION": "Biztosan visszavonod a(z) {license} engedélyt?",
@@ -613,46 +614,46 @@
                 "PROPERTIES": "Ingatlanok",
                 "REPORTS": "Jelentések",
                 "WEAPONS": "Fegyverek",
-                "INVOLVED": "Érintett",
+                "INVOLVED": "Érintett személyek",
                 "CHARGES": "Vádak",
                 "NO_CHARGES": "Nincsenek vádak",
                 "PUNISHMENT": {
                     "SHARED": {
-                        "OFFENCES_LABEL": "Offences",
-                        "OFFENCES_HINT": "tap one to remove",
-                        "ADD_OFFENCE": "Add {catalogName}",
-                        "CANCEL": "Cancel",
-                        "SUCCESS_TITLE": "Success",
-                        "ERROR_TITLE": "Error",
+                        "OFFENCES_LABEL": "Bűncselekmények/Szabálysértések",
+                        "OFFENCES_HINT": "Kattints az egyikre az eltávolításhoz",
+                        "ADD_OFFENCE": "{catalogName} hozzáadása",
+                        "CANCEL": "Mégse",
+                        "SUCCESS_TITLE": "Sikeres művelet",
+                        "ERROR_TITLE": "Hiba",
                         "OK": "OK"
                     },
                     "FINE": {
-                        "DEFAULT_ACTION": "Fine",
-                        "DEFAULT_ACTION_LOWER": "fine",
+                        "DEFAULT_ACTION": "Bírság",
+                        "DEFAULT_ACTION_LOWER": "bírság",
                         "BUTTON": "{action}",
-                        "TITLE": "{action} {name}",
-                        "SEND": "Send {action}",
-                        "AMOUNT_LABEL": "Amount",
-                        "AMOUNT_HINT": "override calculated total",
-                        "TOTAL_LABEL": "Total {actionLower}",
-                        "DESCRIPTION_LABEL": "Description",
-                        "DESCRIPTION_PLACEHOLDER": "Reason for the {actionLower}",
-                        "SUCCESS_DESCRIPTION": "{action} sent to {name}",
-                        "ERROR_DESCRIPTION": "Failed to send {actionLower} to {name}"
+                        "TITLE": "{action} - {name}",
+                        "SEND": "{action} kiküldése",
+                        "AMOUNT_LABEL": "Összeg",
+                        "AMOUNT_HINT": "Kiszámított végösszeg felülbírálása",
+                        "TOTAL_LABEL": "Összes {actionLower}",
+                        "DESCRIPTION_LABEL": "Leírás",
+                        "DESCRIPTION_PLACEHOLDER": "Indoklás a következőhöz: {actionLower}",
+                        "SUCCESS_DESCRIPTION": "{action} sikeresen kiküldve neki: {name}",
+                        "ERROR_DESCRIPTION": "Nem sikerült a(z) {actionLower} kiküldése neki: {name}"
                     },
                     "JAIL": {
-                        "DEFAULT_ACTION": "Jail",
+                        "DEFAULT_ACTION": "Börtön",
                         "BUTTON": "{action}",
-                        "TITLE": "{action} {name}",
-                        "SEND": "Send to {action}",
-                        "SENTENCE_LABEL": "Sentence (months)",
-                        "SENTENCE_HINT": "override calculated total",
-                        "TOTAL_LABEL": "Total sentence",
-                        "TOTAL_SUFFIX": "months",
-                        "REASON_LABEL": "Reason",
-                        "REASON_PLACEHOLDER": "Reason for the sentence",
-                        "SUCCESS_DESCRIPTION": "Jailed {name} for {sentence} months",
-                        "ERROR_DESCRIPTION": "Failed to jail {name}"
+                        "TITLE": "{action} - {name}",
+                        "SEND": "Küldés a következőre: {action}",
+                        "SENTENCE_LABEL": "Büntetés (hónap)",
+                        "SENTENCE_HINT": "Kiszámított időtartam felülbírálása",
+                        "TOTAL_LABEL": "Teljes büntetés",
+                        "TOTAL_SUFFIX": "hónap",
+                        "REASON_LABEL": "Indok",
+                        "REASON_PLACEHOLDER": "Büntetés indoklása",
+                        "SUCCESS_DESCRIPTION": "{name} börtönbe zárva {sentence} hónapra",
+                        "ERROR_DESCRIPTION": "Nem sikerült börtönbe zárni a következőt: {name}"
                     }
                 }
             },
@@ -893,9 +894,9 @@
                     "INFRACTION": "Szabálysértés",
                     "MISDEMEANOR": "Vétség",
                     "FELONY": "Bűntett",
-                    "PARTS": "Parts",
-                    "LABOR": "Labor",
-                    "SERVICE": "Service"
+                    "PARTS": "Alkatrészek",
+                    "LABOR": "Munkadíj",
+                    "SERVICE": "Szolgáltatás"
                 },
                 "NO_ITEMS_FOUND": "Nem található elem",
                 "ADD_ITEM": {
@@ -1069,9 +1070,11 @@
                     "READ": "Elolvasva",
                     "DELIVERED": "Kézbesítve",
                     "SENT": "Elküldve",
+
                     "NO_MESSAGES_FOUND": "Nem található üzenet ebben a beszélgetésben.",
                     "CHOOSE_CONVERSATION": "Válassz egy beszélgetést a bal oldalon az üzenetek megtekintéséhez.",
                     "NO_MESSAGE_CONTENT": "Nincs üzenettartalom",
+
                     "WIRETAP": {
                         "TITLE": "Lehallgatás",
                         "DESCRIPTION": "Add meg a lehallgatni kívánt telefonszámot.",
@@ -2042,7 +2045,7 @@
                 "UNITS": "Egységek",
                 "VEHICLES": "Járművek",
                 "SERVICEREPORTS": "Szervizjelentések",
-                "CATALOG": "Catalog",
+                "CATALOG": "Katalógus",
                 "EMPLOYEES": "Alkalmazottak",
                 "CHAT": "Chat",
                 "LOGS": "Naplók"

@@ -6,7 +6,6 @@ debugprint("Loading QB")
 
 QB = exports["qb-core"]:GetCoreObject()
 
-PlayerJob = {}
 PlayerData = {}
 
 while not LocalPlayer.state.isLoggedIn do
@@ -17,12 +16,10 @@ FrameworkLoaded = true
 
 debugprint("QB loaded")
 
-PlayerJob = QB.Functions.GetPlayerData().job
 PlayerData = QB.Functions.GetPlayerData()
 
 RegisterNetEvent("QBCore:Client:OnPlayerLoaded", function()
     PlayerData = QB.Functions.GetPlayerData()
-    PlayerJob = PlayerData.job
 
     FetchPhone()
 end)
@@ -33,10 +30,8 @@ RegisterNetEvent("QBCore:Client:OnPlayerUnload", function()
     LogOut()
 end)
 
-RegisterNetEvent("QBCore:Player:SetPlayerData", function(newData)
-    PlayerData = newData
-
-    local metadata = newData.metadata or {}
+local function PlayerDataUpdated()
+    local metadata = PlayerData.metadata or {}
 
     if (metadata.ishandcuffed or metadata.isdead or metadata.inlaststand) and phoneOpen then
         OnDeath()
@@ -51,6 +46,22 @@ RegisterNetEvent("QBCore:Player:SetPlayerData", function(newData)
     if currentPhone and not HasPhoneItem() then
         OnDeath()
     end
+end
+
+RegisterNetEvent("QBCore:Player:SetPlayerData", function(newData)
+    PlayerData = newData
+
+    PlayerDataUpdated()
+end)
+
+RegisterNetEvent("QBCore:Client:OnPlayerUpdated", function(key, value)
+    if not PlayerData or key == "all" then
+        return
+    end
+
+    PlayerData[key] = value
+
+    PlayerDataUpdated()
 end)
 
 RegisterNetEvent("QBCore:Client:OnMoneyChange", function(moneyType)

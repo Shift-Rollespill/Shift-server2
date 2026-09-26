@@ -141,10 +141,10 @@ end
 
 CreateThread(function()
     local blip = AddBlipForCoord(Config.Zones.DMVSchool.Pos.x, Config.Zones.DMVSchool.Pos.y, Config.Zones.DMVSchool.Pos.z)
-    SetBlipSprite(blip, 380)
+    SetBlipSprite(blip, 498)
     SetBlipDisplay(blip, 4)
-    SetBlipScale(blip, 0.7)
-    SetBlipColour(blip, 1)
+    SetBlipScale(blip, 0.6)
+    SetBlipColour(blip, 82)
     SetBlipAsShortRange(blip, true)
 
     BeginTextCommandSetBlipName('STRING')
@@ -408,7 +408,7 @@ CreateThread(function()
                 end
             end
 
-            Wait(10)
+            Wait(50)
         else
             Wait(500)
         end
@@ -582,7 +582,7 @@ CreateThread(function()
     exports.ox_target:addLocalEntity(ped, {
         {
             name = 'dmv_menu',
-            label = 'Apne meny',
+            label = 'Åpne meny',
             icon = 'fas fa-clipboard',
             onSelect = function()
                 lib.showContext('driving_school_menu')
@@ -620,7 +620,7 @@ CreateThread(function()
                     return not IsPedInAnyVehicle(PlayerPedId(), false)
                 end,
                 onSelect = function()
-                    lib.showContext('driving_school_menu')
+                    TriggerEvent('drivingtest:openTheoryMenu')
                 end
             }
         }

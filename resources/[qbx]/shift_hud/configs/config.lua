@@ -2,17 +2,29 @@ return {
     debug = false,
     dontTiltMinimap = false, -- Will have an affect on performance as its a loop (I used this at Element, but its a preference)
     useMPH = false,
-    useWeaponHud = true,
+    useWeaponHud = false,
     hudSettings = {
         enabled = true, -- NOT YET DONE
+        styleAvailability = { -- Sett en stil til false for å skjule den i HUD-innstillingene
+            player = {
+                square = true, -- Firkant
+                bar = true, -- Minimalistisk
+                circle = true, -- Sirkel
+                ring = true, -- Ring
+            },
+            vehicle = {
+                bars = true, -- Minimalistisk
+                ['speedometer-column'] = true, -- Fartsmåler
+                circular = true, -- Sirkulær speedometer
+                linear = true, -- Linjær speedometer
+            },
+        },
         defaultHUDSettings = { -- THIS WORKS
             hudDisabled = false,
             cinematicBarsHeight = 0,
-            playerStatusIndicator = 'square',
+            playerStatusIndicator = 'ring',
             playerHudPosition = 'bottom-left',
-            vehicleHudStyle = 'speedometer-column',
-            compassStyle = 'default',
-            compassPosition = 'top-center',
+            vehicleHudStyle = 'circular',
         }
     },
     lookAtPlayerWhileSpeaking = {

@@ -1,6 +1,7 @@
 local channels = {}
 local jammer = {}
 local batteryData = {}
+RadioItems.battery = function(id) return Shared.Battery.state and (batteryData[id] or 100) or 100 end
 local spawnedDefaultJammer = false
 
 RegisterNetEvent('mm_radio:server:consumeBattery', function(data)
@@ -182,40 +183,12 @@ RegisterNetEvent("mm_radio:server:createdefaultjammer", function()
     spawnedDefaultJammer = true
 end)
 
-local function SetRadioData(src, slot)
-    local player = exports.qbx_core:GetPlayer(src)
-    local radioId = player.PlayerData.citizenid .. math.random(1000, 9999)
-    local name = player.PlayerData.charinfo.firstname .. " " .. player.PlayerData.charinfo.lastname
-    exports.ox_inventory:SetMetadata(src, slot, { radioId = radioId, name = name })
-    return radioId
-end
-
-local function GetSlotWithRadio(source)
-    for i=1, #Shared.RadioItem do
-        return exports.ox_inventory:GetSlotIdWithItem(source, Shared.RadioItem[i])
-    end
-end
-
 lib.callback.register('mm_radio:server:getradiodata', function(source, slot)
-    if not Shared.Battery.state then return 100, 'PERSONAL' end
-    local battery = 100
-    local slotid = false
-    if not slot then
-        slotid = GetSlotWithRadio(source)
-    else
-        slotid = slot.slot
-    end
-    local slotData = exports.ox_inventory:GetSlot(source, slotid)
-    if slotData and lib.table.contains(Shared.RadioItem, slotData.name) then
-        local id = false
-        if not slotData.metadata?.radioId then
-            id = SetRadioData(source, slotid)
-        else
-            id = slotData.metadata?.radioId
-        end
-        battery = id and batteryData[id] or 100
-    end
-    return battery, id
+    local _, metadata = RadioItems.select(source, slot)
+    if not metadata then return 0, nil end
+    return RadioItems.battery(metadata.radioId), metadata.radioId,
+        RadioSpeakerRules.channel(metadata.radioChannel or 0, Shared.MaxFrequency) or 0,
+        RadioSpeakerRules.volume(metadata.radioVolume)
 end)
 
 lib.callback.register('mm_radio:server:getjammer', function()
@@ -228,7 +201,7 @@ if Shared.UseCommand then
         help = 'Open Radio Menu',
         params = {},
     }, function(source)
-        TriggerClientEvent('mm_radio:client:use', source, 100)
+        TriggerClientEvent('mm_radio:client:use', source)
     end)
     lib.addCommand('jammer', {
         help = 'Setup Jammer',

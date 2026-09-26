@@ -60,6 +60,15 @@ Config.Tax = {
 -- Jobbsøknader (flyttet inn fra sander-nav).
 Config.Nav = vector4(-1082.28, -247.6, 37.76, 208.64)
 
+Config.Blip = {
+    enabled = true,
+    name = 'Jobbkontoret',
+    sprite = 525,
+    color = 60,
+    scale = 0.6,
+    shortRange = true,
+}
+
 Config.ApplicationSettings = {
     Cooldown = {
         enabled = true,

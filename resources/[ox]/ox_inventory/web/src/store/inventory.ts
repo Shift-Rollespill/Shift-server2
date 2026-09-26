@@ -34,6 +34,9 @@ export const inventorySlice = createSlice({
   name: 'inventory',
   initialState,
   reducers: {
+    setMagazineProgress: (state, action: PayloadAction<State['magazineProgress']>) => {
+      state.magazineProgress = action.payload;
+    },
     stackSlots: stackSlotsReducer,
     swapSlots: swapSlotsReducer,
     setupInventory: setupInventoryReducer,
@@ -86,6 +89,7 @@ export const inventorySlice = createSlice({
 });
 
 export const {
+  setMagazineProgress,
   setAdditionalMetadata,
   setItemAmount,
   setShiftPressed,

@@ -120,7 +120,7 @@ local function OnPlayerJobUpdate(src, job)
             local oldCount = jobDutyCounts[lastName]
 
             if oldCount == 0 or oldCount == 1 then
-                TriggerClientEvent("phone:services:updateOpen", -1, lastName, oldCount == 1)
+                TriggerClientEvent("tablet:services:updateOpen", -1, lastName, oldCount == 1)
                 shouldRefresh = true
             end
         end
@@ -137,7 +137,7 @@ local function OnPlayerJobUpdate(src, job)
     local newCount = jobDutyCounts[jobName]
 
     if newCount == 0 or newCount == 1 then
-        TriggerClientEvent("phone:services:updateOpen", -1, jobName, newCount == 1)
+        TriggerClientEvent("tablet:services:updateOpen", -1, jobName, newCount == 1)
         shouldRefresh = true
     end
 
@@ -209,14 +209,17 @@ function GetEmployeeList(company)
 
         ]] .. joinPhone .. [[
 
-        WHERE JSON_VALUE(u.job, '$.name') = ?
+        WHERE u.lbtablet_job_name = ?
     ]], { company })
 
-    local players = exports.qbx_core:GetQBPlayers()
     local onlineCitizenIds = {}
+    local _, playerSources = exports.qbx_core:GetDutyCountJob(company)
 
-    for _, qPlayer in pairs(players) do
-        if qPlayer?.PlayerData?.job?.name == company then
+    for i = 1, #playerSources do
+        local source = playerSources[i]
+        local qPlayer = exports.qbx_core:GetPlayer(source)
+
+        if qPlayer then
             onlineCitizenIds[qPlayer.PlayerData.citizenid] = true
         end
     end

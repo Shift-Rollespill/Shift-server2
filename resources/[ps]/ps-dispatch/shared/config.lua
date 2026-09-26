@@ -276,7 +276,7 @@ Config.Blips = {
     },
     ['fight'] = {
         radius = 0,
-        sprite = 685,
+        sprite = 311,
         color = 69,
         scale = 1.5,
         length = 2,

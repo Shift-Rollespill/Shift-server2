@@ -228,6 +228,8 @@ CreateThread(function()
         local now = os.time()
 
         for source, d in pairs(nic) do
+            local beforeLevel, beforeDependency, beforeAddicted = d.level, d.dependency, d.addicted
+
             applyDecay(d, now)
 
             if d.level >= cfg.curedThreshold and d.lastUseAt > 0 then
@@ -243,7 +245,13 @@ CreateThread(function()
                 end
             end
 
-            persist(source)
+            -- Most connected players have never touched nicotine (level/dependency
+            -- always 0) -- skip the DB write for the common case where this pass
+            -- changed nothing, instead of one unconditional UPDATE per player every
+            -- checkIntervalMinutes.
+            if d.level ~= beforeLevel or d.dependency ~= beforeDependency or d.addicted ~= beforeAddicted then
+                persist(source)
+            end
         end
     end
 end)

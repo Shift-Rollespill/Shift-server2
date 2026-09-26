@@ -26,11 +26,16 @@ shared_scripts {
 }
 
 files {
+    'web/note.html',
     'locales/*.json'
 }
 
+ui_page 'web/note.html'
+
 dependencies {
-	'ox_lib'
+	'ox_lib',
+    'ox_target',
+    'ox_inventory'
 }
 
 ox_libs {

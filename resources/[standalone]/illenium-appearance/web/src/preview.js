@@ -139,7 +139,7 @@ window.appearanceMock = (event, data) => {
     return { appearanceSettings: structuredClone(settings) };
   if (event === "appearance_get_context")
     return {
-      locale: "en",
+      locale: "nb",
       cash: 100,
       bank: 250,
       shopCost: 100,

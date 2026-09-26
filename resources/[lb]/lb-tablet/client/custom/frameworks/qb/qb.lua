@@ -4,6 +4,7 @@ end
 
 debugprint("Loading QB")
 
+PlayerData = {}
 QB = exports["qb-core"]:GetCoreObject()
 
 while not LocalPlayer.state.isLoggedIn do
@@ -13,9 +14,8 @@ end
 TriggerServerEvent("lb-tablet:frameworkLoaded")
 
 local SharedVehicles = QB.Shared.Vehicles
-local PlayerData = QB.Functions.GetPlayerData()
 
-PlayerJob = PlayerData.job
+PlayerData = QB.Functions.GetPlayerData()
 
 debugprint("QB loaded")
 
@@ -23,14 +23,12 @@ RegisterNetEvent("QBCore:Client:OnPlayerUnload", function()
     FrameworkLoaded = false
 
     PlayerData = {}
-    PlayerJob = {}
 
     LogOut()
 end)
 
 RegisterNetEvent("QBCore:Client:OnPlayerLoaded", function(...)
     PlayerData = QB.Functions.GetPlayerData()
-    PlayerJob = PlayerData.job
 
     FrameworkLoaded = true
 
@@ -51,6 +49,12 @@ RegisterNetEvent("QBCore:Player:SetPlayerData", function(newData)
 
     if (metadata.ishandcuffed or metadata.isdead or metadata.inlaststand) then
         ToggleOpen(false)
+    end
+end)
+
+RegisterNetEvent("QBCore:Client:OnPlayerUpdated", function(key, value)
+    if PlayerData and key ~= "all" then
+        PlayerData[key] = value
     end
 end)
 

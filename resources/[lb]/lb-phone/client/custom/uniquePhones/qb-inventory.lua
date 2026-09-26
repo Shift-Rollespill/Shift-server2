@@ -62,7 +62,7 @@ end)
 
 local waitingAdded = false
 
-RegisterNetEvent("QBCore:Player:SetPlayerData", function(newData)
+local function PlayerDataUpdated()
     Wait(500)
 
     if currentPhone then
@@ -78,4 +78,16 @@ RegisterNetEvent("QBCore:Player:SetPlayerData", function(newData)
 
         waitingAdded = false
     end
+end
+
+RegisterNetEvent("QBCore:Player:SetPlayerData", function()
+    PlayerDataUpdated()
+end)
+
+RegisterNetEvent("QBCore:Client:OnPlayerUpdated", function(key, value)
+    if not PlayerData or key == "all" then
+        return
+    end
+
+    PlayerDataUpdated()
 end)

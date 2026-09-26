@@ -162,6 +162,18 @@ local function reapplyGTAPerformanceMods(vehicle, data)
   if data.modTurbo ~= nil then ToggleVehicleMod(vehicle, 18, data.modTurbo) end
 end
 
+---@param handling table
+---@return table
+local function copyHandling(handling)
+  local copy = {}
+
+  for key, value in pairs(handling) do
+    copy[key] = value
+  end
+
+  return copy
+end
+
 ---Create new handling table from a tuning config
 ---@param handling table
 ---@param tuningConfig { engineSwaps: string, drivetrains: string, turbocharging: string, tyres: string, brakes: string, gearboxes: string }
@@ -278,12 +290,12 @@ local function applyVehicleTuningHandling(vehicle, tuningConfig)
 
   local baseHandling, servicingData = state.baseHandling, state.servicingData
 
-  local handling = baseHandling
-  if not handling then
-    handling = Handling.Client.GetBaseVehicleHandling(vehicle)
-    Entity(vehicle).state:set("baseHandling", baseHandling, true)
+  if not baseHandling then
+    baseHandling = Handling.Client.GetBaseVehicleHandling(vehicle)
+    Entity(vehicle).state:set("baseHandling", baseHandling, false)
   end
 
+  local handling = copyHandling(baseHandling)
   local performanceMods = getGTAPerformanceMods(vehicle)
 
   if tuningConfig then
@@ -332,12 +344,12 @@ local function applyVehicleServicingHandling(vehicle, servicingData)
 
   local baseHandling, tuningConfig = state.baseHandling, state.tuningConfig
   
-  local handling = baseHandling
-  if not handling then
-    handling = Handling.Client.GetBaseVehicleHandling(vehicle)
-    Entity(vehicle).state:set("baseHandling", baseHandling, true)
+  if not baseHandling then
+    baseHandling = Handling.Client.GetBaseVehicleHandling(vehicle)
+    Entity(vehicle).state:set("baseHandling", baseHandling, false)
   end
 
+  local handling = copyHandling(baseHandling)
   local performanceMods = getGTAPerformanceMods(vehicle)
 
   if tuningConfig then

@@ -41,7 +41,7 @@ lib.onCache('weapon', function(weapon)
         return
     end
 
-    if not IsPlayerFreeAiming(PlayerId()) == 1 then
+    if not IsPlayerFreeAiming(PlayerId()) then
         return
     end
 

@@ -15,6 +15,7 @@ import { ItemsPayload } from '../../reducers/refreshSlots';
 import { closeTooltip, openTooltip } from '../../store/tooltip';
 import { openContextMenu } from '../../store/contextMenu';
 import { useMergeRefs } from '@floating-ui/react';
+import { fetchNui } from '../../utils/fetchNui';
 
 interface SlotProps {
   inventoryId: Inventory['id'];
@@ -32,11 +33,14 @@ const InventorySlot: React.ForwardRefRenderFunction<HTMLDivElement, SlotProps> =
   const dispatch = useAppDispatch();
   const itemAmount = useAppSelector(selectItemAmount);
   const rightInventory = useAppSelector(selectRightInventory);
+  const progress = useAppSelector((state) => state.inventory.magazineProgress);
+  const loading = inventoryType === 'player' && progress?.active && progress.slots.includes(item.slot);
   const timerRef = useRef<number | null>(null);
 
   const canDrag = useCallback(() => {
+    if (progress?.active) return false;
     return canPurchaseItem(item, { type: inventoryType, groups: inventoryGroups }) && canCraftItem(item, inventoryType);
-  }, [item, inventoryType, inventoryGroups]);
+  }, [item, inventoryType, inventoryGroups, progress?.active]);
 
   const [{ isDragging }, drag] = useDrag<DragSource, void, { isDragging: boolean }>(
     () => ({
@@ -57,7 +61,7 @@ const InventorySlot: React.ForwardRefRenderFunction<HTMLDivElement, SlotProps> =
           : null,
       canDrag,
     }),
-    [inventoryType, item]
+    [inventoryType, item, canDrag]
   );
 
   const [{ isOver }, drop] = useDrop<DragSource, void, { isOver: boolean }>(
@@ -145,7 +149,7 @@ const InventorySlot: React.ForwardRefRenderFunction<HTMLDivElement, SlotProps> =
       ref={refs}
       onContextMenu={handleContext}
       onClick={handleClick}
-      className="inventory-slot"
+      className={loading ? 'inventory-slot inventory-slot-loading' : 'inventory-slot'}
       style={{
         filter:
           !canPurchaseItem(item, { type: inventoryType, groups: inventoryGroups }) || !canCraftItem(item, inventoryType)
@@ -157,6 +161,19 @@ const InventorySlot: React.ForwardRefRenderFunction<HTMLDivElement, SlotProps> =
       }}
     >
       {showHotkeyNumber && <div className="inventory-slot-hotkey-number">{item.slot}</div>}
+      {item.name && Items[item.name]?.magazine && (
+        <span className="magazine-ammo-count">{item.metadata?.ammo ?? 0}/{Items[item.name]?.capacity}</span>
+      )}
+      {loading && (
+        <button className="magazine-item-progress" title={`${progress.label} – klikk for å avbryte`}
+          aria-label="Avbryt lading" onClick={(event) => { event.stopPropagation(); void fetchNui('cancelMagazine'); }}>
+          <svg viewBox="0 0 48 48" aria-hidden="true">
+            <circle className="magazine-progress-track" cx="24" cy="24" r="20" />
+            <circle className="magazine-progress-fill" cx="24" cy="24" r="20"
+              style={{ animationDuration: `${progress.duration}ms` }} />
+          </svg>
+        </button>
+      )}
       {isSlotWithItem(item) && (
         <div
           className="item-slot-wrapper"

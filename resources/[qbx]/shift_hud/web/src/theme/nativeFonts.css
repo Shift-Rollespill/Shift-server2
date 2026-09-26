@@ -10,6 +10,14 @@
  * intentionally deferred rather than fetched without confirmation.
  */
 @font-face {
+  font-family: 'Map Condensed';
+  src: url('../fonts/BarlowCondensed-BoldItalic.ttf') format('truetype');
+  font-weight: 700 900;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
   font-family: 'Barlow Condensed Native';
   src: url('../fonts/BarlowCondensed-SemiBold.ttf') format('truetype');
   font-weight: 600;

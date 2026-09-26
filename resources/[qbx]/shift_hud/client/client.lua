@@ -10,6 +10,7 @@ local HELICOPTER_VEHICLE_CLASS = 15
 local HUD_SETTINGS_KEY = 'hudSettings'
 
 local DEFAULT_HUD_SETTINGS = config.hudSettings.defaultHUDSettings
+local HUD_STYLE_AVAILABILITY = config.hudSettings.styleAvailability or {}
 
 local VALID_PLAYER_STATUS_INDICATORS = {
     square = true,
@@ -17,6 +18,7 @@ local VALID_PLAYER_STATUS_INDICATORS = {
     circle = true,
     segmented = true,
     ['segmented-bar'] = true,
+    ring = true,
 }
 
 local VALID_PLAYER_HUD_POSITIONS = {
@@ -30,17 +32,46 @@ local VALID_VEHICLE_HUD_STYLES = {
     bars = true,
     speedometer = true,
     ['speedometer-column'] = true,
+    circular = true,
+    linear = true,
 }
 
-local VALID_COMPASS_STYLES = {
-    default = true,
-    compact = true,
-}
+local playerStyleAvailability = HUD_STYLE_AVAILABILITY.player
+if type(playerStyleAvailability) == 'table' then
+    for style, enabled in pairs(playerStyleAvailability) do
+        if enabled == false then VALID_PLAYER_STATUS_INDICATORS[style] = nil end
+    end
+end
 
-local VALID_COMPASS_POSITIONS = {
-    ['top-center'] = true,
-    ['bottom-center'] = true,
-}
+local vehicleStyleAvailability = HUD_STYLE_AVAILABILITY.vehicle
+if type(vehicleStyleAvailability) == 'table' then
+    for style, enabled in pairs(vehicleStyleAvailability) do
+        if enabled == false then VALID_VEHICLE_HUD_STYLES[style] = nil end
+    end
+end
+
+local function firstAvailableStyle(defaultStyle, allowedStyles, priority)
+    if allowedStyles[defaultStyle] then return defaultStyle end
+
+    for index = 1, #priority do
+        local style = priority[index]
+        if allowedStyles[style] then return style end
+    end
+
+    return defaultStyle
+end
+
+local function defaultPlayerStatusIndicator()
+    return firstAvailableStyle(DEFAULT_HUD_SETTINGS.playerStatusIndicator, VALID_PLAYER_STATUS_INDICATORS, {
+        'ring', 'square', 'bar', 'circle', 'segmented', 'segmented-bar'
+    })
+end
+
+local function defaultVehicleHudStyle()
+    return firstAvailableStyle(DEFAULT_HUD_SETTINGS.vehicleHudStyle, VALID_VEHICLE_HUD_STYLES, {
+        'circular', 'linear', 'bars', 'speedometer-column', 'speedometer'
+    })
+end
 
 local cachedPlayerStats = {}
 local cachedVehicleStats = {}
@@ -48,6 +79,29 @@ local cachedRoute = {}
 local playerState = LocalPlayer.state
 local vehicleLoopRunning = false
 local seatbeltStarted = GetResourceState('qbx_seatbelt') == 'started'
+
+-- Mirrors cdn-fuel's shared/config.lua Config.ElectricVehicles (base-game EVs
+-- only) — cdn-fuel doesn't export this check, so it's duplicated here rather
+-- than adding a cross-resource dependency for one boolean.
+local ELECTRIC_VEHICLE_MODELS = {
+    surge = true,
+    iwagen = true,
+    voltic = true,
+    voltic2 = true,
+    raiden = true,
+    cyclone = true,
+    tezeract = true,
+    neon = true,
+    omnisegt = true,
+    caddy = true,
+    caddy2 = true,
+    caddy3 = true,
+    airtug = true,
+    rcbandito = true,
+    imorgon = true,
+    dilettante = true,
+    khamelion = true,
+}
 local vehicleData = {
     open = false,
     isHelicopter = false,
@@ -81,17 +135,13 @@ CreateThread(function()
 end)
 
 local function shouldShowHud()
-    return hudState.isOpen and not hudState.hudDisabled and not hudState.cinematicBarsActive and not hudState.isInvOpen and not IsPauseMenuActive()
+    return hudState.isOpen and not hudState.hudDisabled
+        and not hudState.cinematicBarsActive and not hudState.isInvOpen
+        and not IsPauseMenuActive() and GetPauseMenuState() == 0
 end
 
 local function shouldShowCompass()
-    if hudState.hudDisabled or hudState.cinematicBarsActive or hudState.isInvOpen or IsPauseMenuActive() then
-        return false
-    end
-    if cache.vehicle and GetIsVehicleEngineRunning(cache.vehicle) then
-        return true
-    end
-    return false
+    return shouldShowHud()
 end
 
 local function sendNUIMessage(action, data)
@@ -154,15 +204,19 @@ local function updateCompass(data)
     end
 end
 
-local function toggleMinimap(show)
-    if hudState.hudDisabled then show = false end
-    if show then
-        sendNUIMessage("MINIMAP_SHOW", true)
-    else
-        sendNUIMessage("MINIMAP_HIDE", true)
+-- The map follows the same visibility rule as player/vehicle HUD components.
+-- Opening a phone or another focused UI leaves them and the map visible.
+CreateThread(function()
+    local previous
+    while true do
+        local visible = shouldShowHud()
+        if visible ~= previous then
+            previous = visible
+            SetMapHudVisible(visible)
+        end
+        Wait(0)
     end
-    DisplayRadar(show)
-end
+end)
 
 local function toggleSettings(show)
     if show and hudState.settingsOpen then return end
@@ -201,7 +255,6 @@ local function toggleHud(show)
     if cache.vehicle then
         local vehShow = hudState.isOpen and GetIsVehicleEngineRunning(cache.vehicle)
         updateVehicleHud({ open = vehShow })
-        toggleMinimap(vehShow)
         if vehShow then
             UpdateRoute()
         end
@@ -212,7 +265,6 @@ local function toggleHud(show)
     end
 
     if not hudState.isOpen then
-        toggleMinimap(false)
         updateCompass({ open = false })
     end
 end
@@ -306,6 +358,12 @@ local function getVehicleStats()
         hasHarness = playerState.harness or false
     end
 
+    local lockStatus = GetVehicleDoorLockStatus(vehicle)
+    local locked = lockStatus ~= nil and lockStatus >= 2
+
+    local vehicleModel = string.lower(GetDisplayNameFromVehicleModel(GetEntityModel(vehicle)))
+    local isElectric = ELECTRIC_VEHICLE_MODELS[vehicleModel] or false
+
     return {
         isHelicopter = isHelicopter,
         speed = speed,
@@ -319,14 +377,15 @@ local function getVehicleStats()
         currentGear = gearString,
         seatbelt = playerState.seatbelt or false,
         harness = hasHarness,
-        nos = nos
+        nos = nos,
+        locked = locked,
+        isElectric = isElectric
     }
 end
 
 local function updateVehicleStats()
     if not shouldShowHud() or not cache.vehicle then
         updateVehicleHud({ open = false })
-        toggleMinimap(false)
         return
     end
 
@@ -351,7 +410,9 @@ local function updateVehicleStats()
         seatbelt = stats.seatbelt,
         harness = stats.harness,
         distance = stats.distance,
-        nos = stats.nos
+        nos = stats.nos,
+        locked = stats.locked,
+        isElectric = stats.isElectric
     })
 
     return stats.isHelicopter
@@ -364,13 +425,18 @@ function UpdateRoute()
     end
 
     local route = GetStreet()
+    local waypointRoute = GetWaypointRoute()
+
     updateCompass({
         open = true,
         currentStreet = route.streetName,
         nextStreet = route.nextNearestStreet,
         direction = route.heading,
         zone = route.zone,
-        heading = route.heading
+        routeActive = waypointRoute ~= nil,
+        routeDistance = waypointRoute and waypointRoute.distance or 0,
+        routeUnit = waypointRoute and waypointRoute.unit or '',
+        routeDirection = waypointRoute and waypointRoute.direction or 'up'
     })
 end
 
@@ -384,7 +450,6 @@ local function handleVehicleLoop()
     while cache.vehicle do
         if not shouldShowHud() then
             updateVehicleHud({ open = false })
-            toggleMinimap(false)
             updateCompass({ open = false })
             Wait(500)
             goto continue
@@ -393,15 +458,15 @@ local function handleVehicleLoop()
         if GetIsVehicleEngineRunning(cache.vehicle) then
             updateVehicleHud({ open = hudState.isOpen })
             UpdateRoute()
-            toggleMinimap(true)
-            SetRadarZoom(1000)
+            -- No forced zoom override here anymore: 1000 was tuned for the
+            -- old bigmap-mode square map's wide zoomed-out view. The small
+            -- round map uses SetupMinimap's own baseline zoom instead.
             SetBlipAlpha(GetNorthRadarBlip(), 0)
             local nextRouteUpdate = GetGameTimer() + VEHICLE_UPDATE_INTERVAL
 
             while GetIsVehicleEngineRunning(cache.vehicle) do
                 if not shouldShowHud() then
                     updateVehicleHud({ open = false })
-                    toggleMinimap(false)
                     updateCompass({ open = false })
                     Wait(500)
                     break
@@ -419,7 +484,6 @@ local function handleVehicleLoop()
 
             vehicleData.open = false
             vehicleData.isHelicopter = false
-            toggleMinimap(false)
             updateVehicleHud({ open = false })
             updateCompass({ open = false })
 
@@ -442,7 +506,6 @@ local function onInvOpenChanged(_, _, invOpen)
         updateCompass({ open = false })
         if cache.vehicle then
             updateVehicleHud({ open = false })
-            toggleMinimap(false)
         end
     else
         hudState.isOpen = not hudState.hudDisabled
@@ -450,7 +513,6 @@ local function onInvOpenChanged(_, _, invOpen)
         if cache.vehicle and GetIsVehicleEngineRunning(cache.vehicle) then
             updateVehicleHud({ open = hudState.isOpen })
             UpdateRoute()
-            toggleMinimap(hudState.isOpen)
         end
     end
 end
@@ -464,13 +526,11 @@ local function onToggleCinematicBars(data, cb)
         updateCompass({ open = false })
         if cache.vehicle then
             updateVehicleHud({ open = false })
-            toggleMinimap(false)
         end
     else
         updatePlayerHud({ open = hudState.isOpen and not hudState.hudDisabled })
         if cache.vehicle and GetIsVehicleEngineRunning(cache.vehicle) then
             updateVehicleHud({ open = hudState.isOpen and not hudState.hudDisabled })
-            toggleMinimap(not hudState.hudDisabled)
             UpdateRoute()
         end
     end
@@ -532,7 +592,7 @@ local function LoadHudSettings()
     end
 
     if not VALID_PLAYER_STATUS_INDICATORS[settings.playerStatusIndicator] then
-        settings.playerStatusIndicator = DEFAULT_HUD_SETTINGS.playerStatusIndicator
+        settings.playerStatusIndicator = defaultPlayerStatusIndicator()
         changed = true
     end
 
@@ -542,17 +602,7 @@ local function LoadHudSettings()
     end
 
     if not VALID_VEHICLE_HUD_STYLES[settings.vehicleHudStyle] then
-        settings.vehicleHudStyle = DEFAULT_HUD_SETTINGS.vehicleHudStyle
-        changed = true
-    end
-
-    if not VALID_COMPASS_STYLES[settings.compassStyle] then
-        settings.compassStyle = DEFAULT_HUD_SETTINGS.compassStyle
-        changed = true
-    end
-
-    if not VALID_COMPASS_POSITIONS[settings.compassPosition] then
-        settings.compassPosition = DEFAULT_HUD_SETTINGS.compassPosition
+        settings.vehicleHudStyle = defaultVehicleHudStyle()
         changed = true
     end
 
@@ -587,14 +637,12 @@ local function disableHud(data)
         updatePlayerHud({ open = false })
         updateVehicleHud({ open = false })
         updateCompass({ open = false })
-        toggleMinimap(false)
         toggleControlHints(false)
     else
         updatePlayerStats()
 
         if cache.vehicle and GetIsVehicleEngineRunning(cache.vehicle) then
             updateVehicleStats()
-            toggleMinimap(true)
             UpdateRoute()
         end
     end
@@ -625,19 +673,21 @@ local function initializeHud()
     hudState.cinematicBarsActive = hudSettings.cinematicBarsHeight > 0
     hudState.isOpen = not hudSettings.hudDisabled
 
-    sendNUIMessage('UPDATE_SETTINGS', hudSettings)
+    local settingsPayload = copyTable(hudSettings)
+    settingsPayload.hudStyleAvailability = HUD_STYLE_AVAILABILITY
+    sendNUIMessage('UPDATE_SETTINGS', settingsPayload)
 
     if config.debug then
         lib.print.info(('HUD settings loaded: %s'):format(json.encode(hudSettings)))
     end
 
     SetupMinimap()
+    WarmupMinimapAfterSpawn()
 
     updatePlayerStats()
     TriggerEvent('qbx_divegear:client:requestHudState')
 
     if not cache.vehicle then
-        toggleMinimap(false)
         updateCompass({ open = false })
     else
         handleVehicleLoop()
@@ -707,24 +757,34 @@ registerEnumSettingCallback(
     VALID_VEHICLE_HUD_STYLES
 )
 
-registerEnumSettingCallback(
-    'setCompassStyle',
-    'compassStyle',
-    'style',
-    VALID_COMPASS_STYLES
-)
-
-registerEnumSettingCallback(
-    'setCompassPosition',
-    'compassPosition',
-    'position',
-    VALID_COMPASS_POSITIONS
-)
-
 CreateThread(function()
     while true do
         Wait(HUD_UPDATE_INTERVAL)
         updatePlayerStats()
+
+        -- Pedestrian map/heading/street polling. Vehicle state is owned by
+        -- handleVehicleLoop's own tighter loop, so this only acts on foot.
+        if not cache.vehicle or not GetIsVehicleEngineRunning(cache.vehicle) then
+            if shouldShowCompass() then
+                UpdateRoute()
+            else
+                updateCompass({ open = false })
+            end
+        end
+    end
+end)
+
+-- The native radar follows the camera each frame. Feed its unrounded heading
+-- to the NUI compass at the same cadence; street and route data stay on their
+-- slower update loops.
+CreateThread(function()
+    while true do
+        if shouldShowCompass() then
+            updateCompass({ heading = GetCamHeadingDegrees() })
+            Wait(0)
+        else
+            Wait(100)
+        end
     end
 end)
 
@@ -750,13 +810,13 @@ RegisterNetEvent('QBCore:Client:OnPlayerUnload', function()
     if config.debug then lib.print.info('Hiding HUD') end
     updatePlayerHud({ open = false })
     updateVehicleHud({ open = false })
-    toggleMinimap(false)
     hudState.isOpen = false
 end)
 
 AddEventHandler('onResourceStart', function(resource)
    if resource == GetCurrentResourceName() then
-      initializeHud()
+      -- On a fresh connection, player-loaded runs after the spawn completes.
+      if LocalPlayer.state.isLoggedIn then initializeHud() end
    end
 end)
 

@@ -243,7 +243,7 @@ local function isAuthorised(playerId, door, lockpick)
     end
 
     local player = GetPlayer(playerId)
-    local authorised = door.passcode or false --[[@as boolean | string | nil]]
+    local authorised = false --[[@as boolean | string | nil]]
 
     if player then
         if lockpick then
@@ -264,7 +264,7 @@ local function isAuthorised(playerId, door, lockpick)
         end
     end
 
-    if authorised ~= nil and door.passcode then
+    if not authorised and door.passcode then
         authorised = door.passcode == lib.callback.await('ox_doorlock:inputPassCode', playerId)
     end
 

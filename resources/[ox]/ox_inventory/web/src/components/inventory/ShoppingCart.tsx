@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { useDrop } from 'react-dnd';
 import { DragSource, SlotWithItem } from '../../typings';
 import { useAppDispatch, useAppSelector } from '../../store';
-import { selectRightInventory } from '../../store/inventory';
+import { selectLeftInventory, selectRightInventory } from '../../store/inventory';
 import { addToCart, removeFromCart, setCartCount, clearCart, selectCart } from '../../store/cart';
 import { Items } from '../../store/items';
 import { getItemUrl, isSlotWithItem } from '../../helpers';
@@ -57,6 +57,15 @@ const ShoppingCart: React.FC = () => {
   const dispatch = useAppDispatch();
   const cart = useAppSelector(selectCart);
   const rightInventory = useAppSelector(selectRightInventory);
+  const leftInventory = useAppSelector(selectLeftInventory);
+
+  // Only offered when the shop opted in (businessPay) and the player currently holds one of
+  // the shop's groups -- mirrors the server's own eligibility check in modules/shops/server.lua,
+  // so this only ever hides/shows the button. The server independently re-checks before charging.
+  const canPayBusiness =
+    !!rightInventory.businessPay &&
+    !!rightInventory.groups &&
+    Object.keys(rightInventory.groups).some((job) => leftInventory.groups?.[job] !== undefined);
 
   const lines = Object.entries(cart)
     .map(([slotKey, count]) => {
@@ -87,7 +96,7 @@ const ShoppingCart: React.FC = () => {
     [rightInventory]
   );
 
-  const handlePay = (payment: 'money' | 'bank') => {
+  const handlePay = (payment: 'money' | 'bank' | 'business') => {
     if (lines.length === 0) return;
 
     dispatch(buyCart({ items: lines.map((line) => ({ fromSlot: line.slot, count: line.count })), payment }))
@@ -152,6 +161,11 @@ const ShoppingCart: React.FC = () => {
         <button disabled={lines.length === 0} onClick={() => handlePay('bank')}>
           Betal bank
         </button>
+        {canPayBusiness && (
+          <button disabled={lines.length === 0} onClick={() => handlePay('business')}>
+            Betal med bedrift
+          </button>
+        )}
       </div>
     </div>
   );

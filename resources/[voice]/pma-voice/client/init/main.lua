@@ -192,6 +192,7 @@ end
 ---@param targets table expects multiple tables to be sent over
 function addVoiceTargets(...)
 	local targets = { ... }
+	if radioPressed then targets[#targets+1] = radioSpeakerTargets or {} end
 	local addedPlayers = {
 		[playerServerId] = true
 	}

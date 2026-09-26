@@ -21,7 +21,7 @@ function GetPlayerVehicles(source)
 
         if GetResourceState("cd_garage") == "started" then
             vehicle.state = vehicle.in_garage
-            vehicle.garage = vehicle.garage_id
+            vehicle.garage = vehicle.garage_id and exports.cd_garage:GetGarageLabelFromGarageId(vehicle.garage_id)
             vehicle.type = vehicle.garage_type
         elseif GetResourceState("loaf_garage") == "started" then
             vehicle.state = 1

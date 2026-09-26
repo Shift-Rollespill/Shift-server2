@@ -22,10 +22,12 @@ Framework.Server.RegisterUsableItem("cleaning_kit", function(src)
   TriggerClientEvent("jg-mechanic:client:clean-vehicle", src)
 end)
 
--- repair_kit
+-- repair_kit (field repair, engine only -- see client/cl-quick-repair.lua + server/sv-quick-repair.lua.
+-- No-op when Config.Inventory == "ox_inventory": that inventory triggers the item's client.event
+-- directly from data/items.lua instead of through this registration.)
 Framework.Server.RegisterUsableItem("repair_kit", function(src)
   if not Framework.Server.HasItem(src, "repair_kit") then return end
-  TriggerClientEvent("jg-mechanic:client:repair-vehicle", src)
+  TriggerClientEvent("shift_mechanic:client:quickEngineRepair", src)
 end)
 
 -- duct_tape

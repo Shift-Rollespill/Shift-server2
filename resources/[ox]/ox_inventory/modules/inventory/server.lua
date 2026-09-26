@@ -459,6 +459,11 @@ function Inventory.SlotWeight(item, slot, ignoreCount)
 		end
 	end
 
+    if slot.metadata.loadedMagazine then
+        local magazine = Items(slot.metadata.loadedMagazine.name)
+        if magazine and magazine.magazine then weight += magazine.weight end
+    end
+
     if item.hash == `WEAPON_PETROLCAN` then
         slot.metadata.weight = 15000 * (slot.metadata.ammo / 100)
     end
@@ -1537,6 +1542,7 @@ RegisterServerEvent('ox_inventory:removeItem', function(name, count, metadata, s
 end)
 
 Inventory.Drops = {}
+exports('GetDrops', function() return Inventory.Drops end)
 
 ---@param prefix string?
 ---@return string
@@ -1562,6 +1568,7 @@ local function CustomDrop(prefix, items, coords, slots, maxWeight, instance, mod
 		coords = inventory.coords,
 		instance = instance,
 		model = model,
+		routingBucket = tonumber(instance) or 0,
 	}
 
 	TriggerClientEvent('ox_inventory:createDrop', -1, dropId, Inventory.Drops[dropId])
@@ -1586,7 +1593,8 @@ exports('CreateDropFromPlayer', function(playerId)
 	inventory.coords = vec3(coords.x, coords.y, coords.z-0.2)
 	Inventory.Drops[dropId] = {
 		coords = inventory.coords,
-		instance = Player(playerId).state.instance
+		instance = Player(playerId).state.instance,
+		routingBucket = GetPlayerRoutingBucket(playerId)
 	}
 
 	Inventory.Clear(playerInventory)
@@ -1660,7 +1668,7 @@ local function dropItem(source, playerInventory, fromData, data)
 	if not inventory then hooks.success = false return end
 
 	inventory.coords = data.coords
-	Inventory.Drops[dropId] = {coords = inventory.coords, instance = data.instance}
+	Inventory.Drops[dropId] = {coords = inventory.coords, instance = data.instance, routingBucket = GetPlayerRoutingBucket(source)}
 	playerInventory.changed = true
 
 	TriggerClientEvent('ox_inventory:createDrop', -1, dropId, Inventory.Drops[dropId], playerInventory.open and source, slot)
@@ -1707,6 +1715,7 @@ lib.callback.register('ox_inventory:swapItems', function(source, data)
 	end
 
     if data.toType == 'inspect' or data.fromType == 'inspect' then return end
+    if fromInventory.magazineAction or toInventory.magazineAction then return false end
 
     local activeSlots <close> = GetLocks({
        	('inventory-%s:slot-%s'):format(fromInventory.id, data.fromSlot),
@@ -2493,6 +2502,7 @@ local function giveItem(playerId, slot, target, count)
 	local toInventory = Inventory(target)
 
 	if not fromInventory or not toInventory then return end
+    if fromInventory.magazineAction or toInventory.magazineAction then return end
 
 	count = math.max(1, math.floor(count or 1))
 
@@ -2570,6 +2580,8 @@ local function updateWeapon(source, action, value, slot, specialAmmo)
 		return
 	end
 
+    if inventory.magazineAction then return false end
+
 	local vtype = type(value)
 
 	if vtype == 'table' and action == 'component' then
@@ -2600,6 +2612,9 @@ local function updateWeapon(source, action, value, slot, specialAmmo)
 
 		if weapon and weapon.metadata then
 			local item = Items(weapon.name)
+            local previousWeight = weapon.weight
+            if require('modules.magazines.shared').weapons[weapon.name] and action == 'ammo' and
+                (vtype ~= 'number' or value ~= value or value == math.huge or value % 1 ~= 0) then return false end
 
 			if not item.weapon then
 				inventory.weapon = nil
@@ -2611,6 +2626,7 @@ local function updateWeapon(source, action, value, slot, specialAmmo)
 			end
 
 			if action == 'load' and weapon.metadata.durability > 0 then
+                if require('modules.magazines.shared').weapons[weapon.name] then return false end
 				local ammo = Items(weapon.name).ammoname
 				local diff = value - (weapon.metadata.ammo or 0)
 
@@ -2659,6 +2675,11 @@ local function updateWeapon(source, action, value, slot, specialAmmo)
             end
 
 			if action ~= 'throw' then
+                if require('modules.magazines.shared').weapons[weapon.name] then
+                    weapon.weight = Inventory.SlotWeight(item, weapon)
+                    inventory.weight = inventory.weight - previousWeight + weapon.weight
+                    inventory.changed = true
+                end
 				inventory:syncSlotsWithPlayer({
 					{ item = weapon }
 				}, inventory.weight)
@@ -2681,6 +2702,7 @@ lib.callback.register('ox_inventory:removeAmmoFromWeapon', function(source, slot
 	local inventory = Inventory(source)
 
 	if not inventory then return end
+    if inventory.magazineAction then return false end
 
 	local slotData = inventory.items[slot]
 
@@ -2693,8 +2715,13 @@ lib.callback.register('ox_inventory:removeAmmoFromWeapon', function(source, slot
 
 
 	if Inventory.AddItem(inventory, item.ammoname, slotData.metadata.ammo, specialAmmo) then
+		local previousWeight = slotData.weight
 		slotData.metadata.ammo = 0
 		slotData.weight = Inventory.SlotWeight(item, slotData)
+        if item.magazine or require('modules.magazines.shared').weapons[slotData.name] then
+            inventory.weight = inventory.weight - previousWeight + slotData.weight
+            inventory.changed = true
+        end
 
 		inventory:syncSlotsWithPlayer({
 			{ item = slotData }

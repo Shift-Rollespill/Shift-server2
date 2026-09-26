@@ -56,29 +56,28 @@ end)
 -- Stashes
 --
 
-CreateThread(function()
-  if (Config.Inventory == "auto" and GetResourceState("ox_inventory") == "started") or Config.Inventory == "ox_inventory" then
-    for name, shopData in pairs(Config.MechanicLocations) do
-      if shopData.stashes then
-        for index, stashData in ipairs(shopData.stashes) do
-          local stashId = name .. "_" .. stashData.name:gsub(" ", "_"):lower() .. "_" .. index
-          local label = stashData.name
-          local slots = stashData.slots or 50
-          local maxWeight = stashData.weight or 50000
-          local coords = stashData.coords
+local function registerStash(mechanicId, mechanicConfig, stashIndex, stash)
+  if not stash.coords then return end
 
-          if stashId and coords then
-            exports.ox_inventory:RegisterStash(stashId, label, slots, maxWeight, nil, nil, coords)
-            Utils.DebugPrint(("[ox_inventory] Registered stash: ID=%s, Label=%s, Slots=%d, Weight=%d, Coords=%s"):format(
-              stashId,
-              label,
-              slots,
-              maxWeight,
-              coords
-            ), "debug")
-          end
-        end
-      end
+  local stashId = mechanicId .. "_" .. stash.name:gsub(" ", "_"):lower() .. "_" .. stashIndex
+  Framework.Server.RegisterInventoryStash(
+    stashId,
+    stash.name,
+    stash.slots or 50,
+    stash.weight or 50000,
+    stash.coords,
+    mechanicConfig.job
+  )
+end
+
+CreateThread(function()
+  for mechanicId, mechanicConfig in pairs(Config.MechanicLocations) do
+    if not mechanicConfig.stashes then goto continue end
+
+    for stashIndex, stash in ipairs(mechanicConfig.stashes) do
+      registerStash(mechanicId, mechanicConfig, stashIndex, stash)
     end
+
+    ::continue::
   end
 end)

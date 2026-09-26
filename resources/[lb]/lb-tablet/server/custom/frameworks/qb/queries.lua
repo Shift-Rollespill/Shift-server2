@@ -28,16 +28,20 @@ Queries.Users = {}
 Queries.Users.Table = "players"
 Queries.Users.Select = {
     identifier = "user.citizenid",
-    name = "CONCAT(JSON_VALUE(user.charinfo, '$.firstname'), ' ', JSON_VALUE(user.charinfo, '$.lastname'))",
-    dob = "JSON_VALUE(user.charinfo, '$.birthdate')",
-    isMale = "JSON_EXTRACT(user.charinfo, '$.gender') = 0",
-    fingerprint = "JSON_UNQUOTE(JSON_EXTRACT(user.metadata, '$.fingerprint'))",
+    name = "CONCAT(user.lbtablet_firstname, ' ', user.lbtablet_lastname)",
+    dob = "user.lbtablet_birthdate",
+    isMale = "user.lbtablet_gender = 0",
+    fingerprint = "user.lbtablet_fingerprint",
 }
 
 Queries.Users.Filter = {}
-Queries.Users.Filter.Jobs = "JSON_VALUE(user.job, '$.name') IN (?)"
-Queries.Users.Filter.Gender = "JSON_EXTRACT(user.charinfo, '$.gender') = ?"
-Queries.Users.Filter.License = "JSON_UNQUOTE(JSON_EXTRACT(user.metadata, '$.licences.%s')) = 'true'"
+Queries.Users.Filter.Jobs = "user.lbtablet_job_name IN (?)"
+Queries.Users.Filter.Gender = "user.lbtablet_gender = ?"
+---@type table<string, string>
+Queries.Users.Filter.License = {
+    driver = "user.lbtablet_license_driver = 1",
+    weapon = "user.lbtablet_license_weapon = 1"
+}
 
 if Config.JailScript == "qb" then
     Queries.Users.Filter.ExcludeJailed = "NOT EXISTS (SELECT 1 FROM lbtablet_mdt_jail jail WHERE jail.prisoner = user.citizenid {USERS_COLLATE} AND jail.remaining_time > 0)"
@@ -48,13 +52,13 @@ Queries.Users.FetchProfile = [[
         user.citizenid AS id,
         profile.id AS profileId,
         profile.avatar,
-        CONCAT(JSON_VALUE(user.charinfo, '$.firstname'), ' ', JSON_VALUE(user.charinfo, '$.lastname')) AS `name`,
-        JSON_VALUE(user.charinfo, '$.birthdate') AS dob,
-        JSON_EXTRACT(user.charinfo, '$.gender') = 0 AS isMale,
-        JSON_UNQUOTE(JSON_EXTRACT(user.metadata, '$.bloodtype')) AS bloodType,
-        JSON_UNQUOTE(JSON_EXTRACT(user.metadata, '$.fingerprint')) AS fingerprint,
-        JSON_VALUE(user.job, '$.grade.name') AS jobGrade,
-        JSON_VALUE(user.job, '$.label') AS job
+        CONCAT(user.lbtablet_firstname, ' ', user.lbtablet_lastname) AS `name`,
+        user.lbtablet_birthdate AS dob,
+        user.lbtablet_gender = 0 AS isMale,
+        user.lbtablet_bloodtype AS bloodType,
+        user.lbtablet_fingerprint AS fingerprint,
+        user.lbtablet_job_grade_name AS jobGrade,
+        user.lbtablet_job_label AS job
 
     FROM players user
 
@@ -73,7 +77,7 @@ Queries.Vehicles.Select = {
     owner = "vehicle.citizenid",
     vehicle = "vehicle.vehicle",
     mods = "vehicle.mods",
-    model = "JSON_EXTRACT(vehicle.mods, '$.model')",
+    model = "vehicle.lbtablet_model",
 }
 
 Queries.Vehicles.BasicFetch = "SELECT vehicle, mods FROM player_vehicles WHERE plate = ?"

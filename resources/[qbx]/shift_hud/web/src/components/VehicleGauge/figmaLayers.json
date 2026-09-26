@@ -1,0 +1,172 @@
+{
+  "gas": [
+    {
+      "id": "5:707",
+      "asset": "gas-imgEllipse358.svg",
+      "x": 0.0,
+      "y": 9.0,
+      "width": 417.0,
+      "height": 417.0
+    },
+    {
+      "id": "5:711",
+      "asset": "gas-imgEllipse362.svg",
+      "x": 381.187,
+      "y": 71.69,
+      "width": 64.813,
+      "height": 269.803
+    },
+    {
+      "id": "5:712",
+      "asset": "gas-imgEllipse363.svg",
+      "x": 435.39,
+      "y": 41.83,
+      "width": 85.61,
+      "height": 325.873
+    },
+    {
+      "id": "5:730",
+      "asset": "gas-imgEllipse381.svg",
+      "x": 13.425,
+      "y": 274.782,
+      "width": 26.153,
+      "height": 43.468
+    },
+    {
+      "id": "5:731",
+      "asset": "gas-imgEllipse382.svg",
+      "x": 4.0,
+      "y": 224.884,
+      "width": 16.157,
+      "height": 44.282
+    },
+    {
+      "id": "5:732",
+      "asset": "gas-imgEllipse383.svg",
+      "x": 4.0,
+      "y": 172.381,
+      "width": 14.158,
+      "height": 44.119
+    },
+    {
+      "id": "5:733",
+      "asset": "gas-imgEllipse384.svg",
+      "x": 10.936,
+      "y": 122.483,
+      "width": 24.562,
+      "height": 43.793
+    },
+    {
+      "id": "5:734",
+      "asset": "gas-imgEllipse385.svg",
+      "x": 31.336,
+      "y": 78.975,
+      "width": 33.334,
+      "height": 40.537
+    },
+    {
+      "id": "5:735",
+      "asset": "gas-imgEllipse386.svg",
+      "x": 106.0,
+      "y": 22.402,
+      "width": 43.574,
+      "height": 26.089
+    },
+    {
+      "id": "5:736",
+      "asset": "gas-imgEllipse387.svg",
+      "x": 155.205,
+      "y": 13.0,
+      "width": 44.39,
+      "height": 16.117
+    },
+    {
+      "id": "5:737",
+      "asset": "gas-imgEllipse388.svg",
+      "x": 208.0,
+      "y": 13.0,
+      "width": 44.227,
+      "height": 14.123
+    },
+    {
+      "id": "5:738",
+      "asset": "gas-imgEllipse389.svg",
+      "x": 258.347,
+      "y": 19.919,
+      "width": 43.901,
+      "height": 24.501
+    },
+    {
+      "id": "5:739",
+      "asset": "gas-imgEllipse390.svg",
+      "x": 305.226,
+      "y": 40.269,
+      "width": 40.637,
+      "height": 33.252
+    },
+    {
+      "id": "5:740",
+      "asset": "gas-imgEllipse391.svg",
+      "x": 345.537,
+      "y": 72.585,
+      "width": 34.558,
+      "height": 39.723
+    },
+    {
+      "id": "5:741",
+      "asset": "gas-imgEllipse392.svg",
+      "x": 376.422,
+      "y": 114.75,
+      "width": 26.153,
+      "height": 43.468
+    },
+    {
+      "id": "5:742",
+      "asset": "gas-imgEllipse393.svg",
+      "x": 395.843,
+      "y": 163.834,
+      "width": 16.157,
+      "height": 44.282
+    },
+    {
+      "id": "5:743",
+      "asset": "gas-imgEllipse394.svg",
+      "x": 397.842,
+      "y": 216.5,
+      "width": 14.158,
+      "height": 44.119
+    },
+    {
+      "id": "5:744",
+      "asset": "gas-imgEllipse395.svg",
+      "x": 380.502,
+      "y": 266.724,
+      "width": 24.562,
+      "height": 43.793
+    },
+    {
+      "id": "5:745",
+      "asset": "gas-imgEllipse396.svg",
+      "x": 63.731,
+      "y": 44.827,
+      "width": 39.821,
+      "height": 34.473
+    },
+    {
+      "id": "5:746",
+      "asset": "gas-imgVector.svg",
+      "x": 459.0,
+      "y": 185.0,
+      "width": 39.0,
+      "height": 40.0
+    },
+    {
+      "id": "5:760",
+      "asset": "gas-imgEllipse397.svg",
+      "x": 170.0,
+      "y": 57.0,
+      "width": 76.0,
+      "height": 76.0
+    }
+  ]
+}

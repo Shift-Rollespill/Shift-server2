@@ -1,8 +1,6 @@
 {
    "error": {
       "canceled": "Abgebrochen..",
-      "cruise_control_disabled": "Tempomat deaktiviert",
-      "cruise_control_unavailable": "Tempomat deaktiviert",
       "deleted_recording": "Aufnahme gelöscht!",
       "later_aligator": "Later Alligator!",
       "stress_gain": "Stress nimmt zu!",
@@ -11,7 +9,6 @@
       "is_fastened": "Du trägst einen Sicherheitsgurt."
    },
    "success": {
-      "cruise_control_enabled": "Tempomat eingeschaltet",
       "started_recording": "Aufnahme gestartet!",
       "stopped_recording": "Auzfnahme gestoppt!",
       "saved_recording": "Aufnahme gespeichert!",
@@ -36,7 +33,6 @@
       "shuffleSeat": "Sitz wechseln"
    },
    "actions": {
-      "push_vehicle": "Drücke [~g~SHIFT~w~] und [~g~E~w~], um das Fahrzeug zu schieben, bis [~g~SHIFT~w~] losgelassen wird",
-      "toggle_cruise_control": "Tempomat umschalten"
+      "push_vehicle": "Drücke [~g~SHIFT~w~] und [~g~E~w~], um das Fahrzeug zu schieben, bis [~g~SHIFT~w~] losgelassen wird"
    }
 }

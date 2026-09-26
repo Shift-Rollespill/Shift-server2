@@ -2,6 +2,12 @@ return {
     policeGroups = {
         "police",
     },
+    BatteringRam = {
+        item = "WEAPON_BATTERINGRAM",
+        hitDuration = 3000, -- ms for selve slaget/loop-animasjonen (bør være et helt sekund, se anim@batteringram)
+        maxReach = 1.75, -- maks avstand (meter) fra spilleren til døren for at slaget skal telle
+        usesPerRam = 20, -- antall dører rambukken tåler å bryte opp før den ødelegges
+    },
     stationBlips = {
         {
             enabled = true,

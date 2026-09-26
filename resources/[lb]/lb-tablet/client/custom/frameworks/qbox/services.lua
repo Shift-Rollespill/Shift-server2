@@ -8,45 +8,47 @@ while not Qbox do
 end
 
 RegisterNetEvent("QBCore:Client:SetDuty", function(onDuty)
-    PlayerJob.onduty = onDuty
+    if PlayerData.job then
+        PlayerData.job.onduty = onDuty
+    end
 
     TriggerEvent("lb-tablet:jobUpdated")
     SendNUIAction("services:setDuty", onDuty)
 end)
 
 RegisterNetEvent("QBCore:Client:OnJobUpdate", function(jobInfo)
-    local oldJob = PlayerJob
+    local oldJob = PlayerData.job
 
-    PlayerJob = jobInfo
+    PlayerData.job = jobInfo
 
     TriggerEvent("lb-tablet:jobUpdated")
 
-    if oldJob.name ~= PlayerJob.name or oldJob.grade?.level ~= PlayerJob.grade?.level then
+    if oldJob?.name ~= jobInfo.name or oldJob?.grade?.level ~= jobInfo.grade?.level then
         SendNUIAction("services:setCompany", GetCompanyData())
     end
 end)
 
 ---@return string
 function GetJob()
-    return PlayerJob.name
+    return PlayerData.job?.name or "unemployed"
 end
 
 ---@return boolean
 function IsOnDuty()
-    return PlayerJob.onduty
+    return PlayerData.job?.onduty
 end
 
 ---@return number
 function GetJobGrade()
-    return PlayerJob.grade?.level or 0
+    return PlayerData.job?.grade?.level or 0
 end
 
 function GetCompanyData()
     local jobData = {
-        job = PlayerJob.name,
-        jobLabel = PlayerJob.label,
-        isBoss = PlayerJob.isboss,
-        duty = PlayerJob.onduty,
+        job = PlayerData.job?.name,
+        jobLabel = PlayerData.job?.label,
+        isBoss = PlayerData.job?.isboss,
+        duty = PlayerData.job?.onduty,
         receiveCalls = GetCompanyCallsStatus and GetCompanyCallsStatus()
     }
 
@@ -95,7 +97,7 @@ end
 function SetGrade(identifier, newGrade)
     local maxGrade = 0
 
-    for grade, _ in pairs(Qbox.Shared.Jobs[PlayerJob.name].grades) do
+    for grade, _ in pairs(Qbox.Shared.Jobs[GetJob()].grades) do
         grade = tonumber(grade)
 
         if grade and grade > maxGrade then

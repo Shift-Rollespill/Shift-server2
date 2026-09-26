@@ -47,7 +47,7 @@ For support join my discord here: https://discord.gg/scully
 
 - Prop variation support
 
-- Hands up, pointing and stance system with a config option included to change it to a traditional crouch system
+- Pointing and stance system with a config option included to change it to a traditional crouch system
 
 - Ability to hide emotes from the menu
 
@@ -70,7 +70,6 @@ For support join my discord here: https://discord.gg/scully
 | ------------- | ------------- | ------------- |
 | [allowNSFWEmotes](docs/statebags/allowNSFWEmotes.md) | Yes | Toggle if the player can use NSFW emotes or not |
 | [expression](docs/statebags/expression.md) | Yes | Get the players current expression |
-| [handsup](docs/statebags/handsup.md) | No | Check if the player has their hands up |
 | [inSynchronizedEmote](docs/statebags/inSynchronizedEmote.md) | Yes | Check if the player is in a synchronized emote |
 | [isInEmote](docs/statebags/isInEmote.md) | Yes | Check if the player is in an emote |
 | [isLimited](docs/statebags/isLimited.md) | Yes | Check if the player is currently limited |

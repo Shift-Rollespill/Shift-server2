@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="nb">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Shift 2.0 – HUD-forhåndsvisning</title></head>
+<body>
+  <div id="root"></div>
+  <nav style="position:fixed;top:20px;left:20px;z-index:1000;display:flex;gap:8px;flex-wrap:wrap;max-width:75vw;font:14px sans-serif">
+    <button data-layout="linear">Shift Linje</button>
+    <button data-layout="circular">Shift 2.0</button>
+    <button data-scene="reference">Figma-referanse</button>
+    <button data-scene="drive">Vanlig bil</button>
+    <button data-scene="electric">Elbil</button>
+    <button data-scene="critical">Lave nivåer</button>
+    <button data-scene="empty">Tomme nivåer</button>
+    <button data-scene="foot">Til fots</button>
+    <button data-scene="hidden">Skjul HUD</button>
+    <button id="settings">Innstillinger</button>
+  </nav>
+  <script type="module">
+    import './src/main.tsx';
+    import { statsStore, vehicleStore } from './src/stores/stats';
+    import { settingsStore } from './src/stores/settings';
+    // Only this local preview mocks FiveM callbacks; game traffic is untouched.
+    const originalFetch = window.fetch.bind(window);
+    window.fetch = (input, options) => String(input).startsWith('https://nui-frame-app/')
+      ? Promise.resolve(new Response('{}', { headers: { 'Content-Type': 'application/json' } }))
+      : originalFetch(input, options);
+    let activeLayout = 'linear';
+    document.querySelectorAll('[data-layout]').forEach(button => button.addEventListener('click', () => {
+      activeLayout = button.dataset.layout;
+      settingsStore.setState({ vehicleHudStyle: activeLayout });
+    }));
+    const scene = name => {
+      settingsStore.setState({ hudDisabled: name === 'hidden', playerStatusIndicator: 'ring', vehicleHudStyle: activeLayout });
+      statsStore.setState({ open: name !== 'hidden', health: 100, armor: 100, hunger: 100, thirst: 100, stress: 0, voice: 6, talking: false });
+      vehicleStore.setState({ open: name !== 'foot' && name !== 'hidden', isHelicopter: false, speed: 100, rpm: 100, currentGear: '1', fuel: 45, engineHealth: 100, seatbelt: false, harness: false, locked: false, isElectric: false });
+      if (name === 'drive') {
+        vehicleStore.setState({ speed: 86, rpm: 65, currentGear: '4', fuel: 70, seatbelt: true, locked: true });
+        statsStore.setState({ hunger: 75, thirst: 50, stress: 25, voice: 3, talking: 'voice' });
+      }
+      if (name === 'electric') {
+        vehicleStore.setState({ isElectric: true, currentGear: '1', locked: true, seatbelt: true, fuel: 100 });
+        statsStore.setState({ talking: 'radio', stress: 50 });
+      }
+      if (name === 'critical' || name === 'empty') {
+        const value = name === 'empty' ? 0 : 12;
+        statsStore.setState({ health: value, hunger: value, thirst: value, armor: value, stress: 100, voice: 1.5 });
+        vehicleStore.setState({ speed: 0, rpm: 0, currentGear: 'N', fuel: value, engineHealth: value });
+      }
+    };
+    document.querySelectorAll('[data-scene]').forEach(button => button.addEventListener('click', () => scene(button.dataset.scene)));
+    document.getElementById('settings').addEventListener('click', () => window.postMessage({ action: 'TOGGLE_SETTINGS', data: true }, '*'));
+    scene('reference');
+  </script>
+</body>
+</html>

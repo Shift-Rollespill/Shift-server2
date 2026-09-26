@@ -61,6 +61,7 @@ return {
             'POLMAV',
 
             'RUMPO3',
+            'STRETCH',
         },
 
         scenarioGroups = {

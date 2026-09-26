@@ -164,7 +164,6 @@ CreateThread(function()
     local minY, maxY = -4400.0, 8200.0
     local step = 100.0
     local seen = {}
-    local row = 0
     local y = minY
     while y <= maxY do
         local x = minX
@@ -176,8 +175,7 @@ CreateThread(function()
             end
             x = x + step
         end
-        row = row + 1
-        if row % 8 == 0 then Wait(0) end         -- ikke heng spillet
+        Wait(0)                                  -- yield hver rad - 8 rader av gangen ga synlige hakk
         y = y + step
     end
 end)
@@ -309,6 +307,15 @@ local function findArea(x, y)
     end
     return best
 end
+
+-- Lar andre ressurser (f.eks. shift_hud) spørre om det egendefinerte
+-- sonenavnet for et sett koordinater, uten å måtte gå via GTA sitt
+-- (her bevisst skjulte, se HIDE_GTA_ZONES) sone-tekstsystem.
+-- Returnerer nil når punktet ikke ligger i noen tegnet sone.
+exports('GetZoneName', function(coords)
+    local area = findArea(coords.x, coords.y)
+    return area and area.name or nil
+end)
 
 ----------------------------------------------------------------------------
 -- Egne soner -> etiketter på selve kartet.

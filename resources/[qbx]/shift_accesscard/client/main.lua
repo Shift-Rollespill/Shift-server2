@@ -29,8 +29,9 @@ lib.callback.register('shift_accesscard:getClosestPlayer', function()
     return GetPlayerServerId(closest)
 end)
 
--- Kortets fysiske visning nar itemet BRUKES (viser tjenestebeviset, se server/main.lua).
--- Administrasjon (ta bilde/skriv ut/soke/dorer) skjer na fra "Adgangskort"-fanen i
+-- Kortets fysiske visning nar itemet BRUKES - enten adgangskortet (showCard) eller
+-- tjenestebeviset (showCertificate), avgjort server-side av server/main.lua ut fra etatens
+-- cardStyle. Administrasjon (ta bilde/skriv ut/soke/dorer) skjer na fra "Adgangskort"-fanen i
 -- shift_management sin laptop (se client/dashboard.lua for bro-eksportene den kaller).
 RegisterNetEvent('shift_accesscard:client:showCard', function(payload)
     ShowAccessCard(payload)

@@ -193,7 +193,7 @@ AddStateBagChangeHandler('me', nil, function(bagName, _, value)
         local displayTime = 5000 + GetGameTimer()
         while displayTime > GetGameTimer() do
             playerPed = isLocalPlayer and cache.ped or GetPlayerPed(playerId)
-            qbx.drawText3d({text = value, coords = GetEntityCoords(playerPed)})
+            qbx.drawText3d({text = value, coords = GetEntityCoords(playerPed) + vector3(0.0, 0.0, 1.0), disableDrawRect = true})
             Wait(0)
         end
     end)

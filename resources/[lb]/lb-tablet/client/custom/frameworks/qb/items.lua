@@ -19,3 +19,9 @@ end
 RegisterNetEvent("QBCore:Player:SetPlayerData", function(newData)
     ItemCountChanged()
 end)
+
+RegisterNetEvent("QBCore:Client:OnPlayerUpdated", function(key, value)
+    if key == "items" then
+        ItemCountChanged()
+    end
+end)

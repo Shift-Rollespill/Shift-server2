@@ -17,6 +17,10 @@ export type CompassStore = {
   direction: string;
   zone: string;
   heading: number;
+  routeActive: boolean;
+  routeDistance: number;
+  routeUnit: string;
+  routeDirection: "up" | "down" | "left" | "right";
 };
 
 export type SpeedUnit = "KMT" | "MPH";
@@ -38,9 +42,12 @@ export type VehicleStore = {
   seatbelt: boolean;
   harness: boolean;
   distance: number;
+  locked: boolean;
+  isElectric: boolean;
 };
 
 export interface MinimapStore {
+  scale: number;
   visibility: boolean;
   loaded: boolean;
   top: number;

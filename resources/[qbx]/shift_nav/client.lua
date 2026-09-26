@@ -126,6 +126,25 @@ function StartUpPed()
     }})
 end
 
+--- Oppretter kartblip for NAV basert på Config.Blip
+local function createNavBlip()
+    if not Config.Blip.enabled then return end
+
+    local coords = Config.Nav
+    local blip = AddBlipForCoord(coords.x, coords.y, coords.z)
+    SetBlipSprite(blip, Config.Blip.sprite)
+    SetBlipDisplay(blip, 4)
+    SetBlipScale(blip, Config.Blip.scale)
+    SetBlipColour(blip, Config.Blip.color)
+    SetBlipAsShortRange(blip, Config.Blip.shortRange)
+
+    BeginTextCommandSetBlipName('STRING')
+    AddTextComponentString(Config.Blip.name)
+    EndTextCommandSetBlipName(blip)
+end
+
+CreateThread(createNavBlip)
+
 RegisterNetEvent('QBCore:Client:OnPlayerLoaded', function()
     isLoggedIn = true
     Wait(1000)

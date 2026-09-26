@@ -16,4 +16,5 @@ export type Inventory = {
   label?: string;
   groups?: Record<string, number>;
   categories?: boolean;
+  businessPay?: boolean;
 };

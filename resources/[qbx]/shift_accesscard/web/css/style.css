@@ -299,11 +299,214 @@ html, body {
     margin-right: 6px;
 }
 
-/* Kun overlay sitt data-mode avgjor om #card eller #cert vises - se app.js showMode(). */
-#card, #cert { display: none; }
-#overlay[data-mode="card"] #card { display: block; }
+/* Kun overlay sitt data-mode avgjor om #card, #hospital-card eller #cert vises - se app.js
+   showCard()/showCertificate(). #card-style="hospital" settes av showCard() nar
+   card.cardStyle === 'hospital' (kun ambulanse per na, se config/shared.lua). */
+#card, #hospital-card, #cert { display: none; }
+#overlay[data-mode="card"][data-card-style="standard"] #card { display: block; }
+#overlay[data-mode="card"][data-card-style="hospital"] #hospital-card { display: block; }
 #overlay[data-mode="certificate"] #cert { display: block; }
 #overlay[data-mode="certificate"] #flip-hint { display: inline; }
+
+/* ---------------------------------------------------------------------- */
+/* Sykehus-ID-badge (ambulanse) - modellert etter et fysisk sykehus-adgangskort:
+   bla plastramme med hengekrok, hvit innside med et svakt logo-vannmerke, bilde
+   ovenfor navn (i stedet for ved siden av, som pa politikortet), og en bla
+   bunnlinje med etats-logo + organisasjonsnavn. */
+
+/* #hospital-card, #hospital-card * bruker Arial (IKKE Segoe UI/Roboto som resten av kortene) -
+   se global * -regelen ovenst i filen. */
+#hospital-card,
+#hospital-card * {
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+/* Samme storrelse som tjenestebeviset (#cert: 300x478) slik at de to matcher visuelt nar de
+   sammenlignes. */
+#hospital-card {
+    position: relative;
+    width: 300px;
+    height: 478px;
+    animation: card-in 220ms ease-out;
+}
+
+/* Den bla rammen rundt det hvite kortet er fjernet pa brukerens onske - #hc-frame er na kun en
+   transparent wrapper (ingen padding/bakgrunn), og #hc-inner selv bruker skygge + avrunding for
+   a fortsatt lese som et lost, fysisk kort mot den morke bakgrunnen bak overlayet. */
+#hc-frame {
+    position: relative;
+    height: 100%;
+}
+
+#hc-inner {
+    position: relative;
+    height: 100%;
+    padding: 18px 16px 0;
+    border-radius: 15px;
+    background: #fcfcfb;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 24px 70px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(0, 0, 0, 0.08);
+}
+
+#hc-watermark {
+    position: absolute;
+    inset: 0;
+    background-image: url('../img/ambulance-generic.svg');
+    background-size: 70px 70px;
+    background-repeat: repeat;
+    opacity: 0.06;
+    pointer-events: none;
+}
+
+#hc-top {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    margin-bottom: 10px;
+}
+
+#hc-valid-label {
+    font-size: 10px;
+    color: #767b83;
+}
+
+#hc-valid-date {
+    font-size: 13px;
+    font-weight: 700;
+    color: #14151a;
+}
+
+#hc-photo-wrap {
+    position: relative;
+    flex-shrink: 0;
+    width: 140px;
+    height: 170px;
+    border-radius: 12px;
+    overflow: hidden;
+    background: #fff;
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.1);
+    margin-bottom: 18px;
+}
+
+#hc-photo,
+#hc-photo-placeholder {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 20%;
+    display: block;
+}
+
+/* Silhuett-plassholderen vises kun sa lenge det ikke finnes noe faktisk bilde enna - styrt fra
+   app.js (class "has-photo") i stedet for CSS :has(), som ikke er palitelig pa tvers av alle
+   CEF-versjoner denne serveren har kjort (se feedback_fivem_backdrop_filter.md-monsteret). */
+#hc-photo { display: none; }
+#hc-photo-wrap.has-photo #hc-photo { display: block; }
+#hc-photo-wrap.has-photo #hc-photo-placeholder { display: none; }
+
+/* flex: 1 - fyller resten av kortets hoyde (300x478, samme som tjenestebeviset) slik at
+   #hc-footer alltid havner helt nederst uansett hvor mye tekst identity-blokken selv trenger. */
+#hc-identity {
+    position: relative;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    padding-bottom: 16px;
+}
+
+#hc-firstname,
+#hc-lastname {
+    font-size: 22px;
+    font-weight: 800;
+    color: #14151a;
+    line-height: 1.2;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+#hc-department {
+    margin-top: 8px;
+    font-size: 15px;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    color: #14151a;
+}
+
+#hc-subline-1,
+#hc-subline-2 {
+    display: block;
+    margin-top: 3px;
+    font-size: 11px;
+    font-weight: 600;
+    color: #6b7078;
+}
+
+/* Bunnlinjen viste tidligere en bla bakgrunnsfarge med etatsnavnet skrevet ved siden av en liten
+   plassholder-logo. Na som den EKTE Oslo universitetssykehus-logoen (som allerede har navnet
+   inni selve bildet) er lagt til i web/img/, er den fargede bakgrunnen fjernet - kun en svart
+   strek skiller logoen fra resten av kortet, akkurat som et ekte sykehusbadge. */
+/* Logoen skal ga kant i kant (fyller hele kortets bredde) - derfor 0 sidepadding her, kun litt
+   luft over/under sa den ikke klipper mot streken/hjornene. */
+#hc-footer {
+    position: relative;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 -16px;
+    padding: 12px 0;
+    background: #fcfcfb;
+    border-top: 2px solid #14151a;
+}
+
+#hc-footer-logo {
+    display: block;
+    width: 84%;
+    height: auto;
+}
+
+#hc-void-stamp {
+    display: none;
+    position: absolute;
+    left: 16px;
+    top: 130px;
+    width: 140px;
+    z-index: 6;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+}
+
+#hc-void-stamp span {
+    display: inline-block;
+    padding: 4px 10px;
+    border: 2.5px solid #b3261e;
+    border-radius: 6px;
+    color: #b3261e;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    transform: rotate(-10deg);
+    background: rgba(255, 255, 255, 0.65);
+}
+
+#hospital-card[data-status="inactive"] #hc-void-stamp,
+#hospital-card[data-status="expired"] #hc-void-stamp {
+    display: flex;
+}
+
+#hospital-card[data-status="inactive"] #hc-photo-wrap,
+#hospital-card[data-status="expired"] #hc-photo-wrap {
+    filter: grayscale(0.6);
+}
 
 /* ---------------------------------------------------------------------- */
 /* Tjenestebevis: vippbart kort (forside/bakside), modellert 1:1 etter et
@@ -338,7 +541,6 @@ html, body {
     position: relative;
     width: 100%;
     height: 100%;
-    cursor: pointer;
     transition: transform 600ms cubic-bezier(0.4, 0.1, 0.2, 1);
     transform-style: preserve-3d;
 }

@@ -1,0 +1,80 @@
+.shift-figma-gauge {
+  position: relative; width: 28.8vh; height: 21.21856vh; flex-shrink: 0;
+  pointer-events: none; user-select: none;
+  font-family: Afacad, sans-serif; font-weight: 400; color: #d9d9d9;
+}
+.shift-gauge-art { position: absolute; display: block; max-width: none; }
+/* A soft scrim keeps the road visible without a hard edge under the dial. */
+.shift-gauge-background {
+  border-radius: 50%;
+  background: radial-gradient(ellipse at 50% 48%,
+    rgba(10, 12, 17, 0.6) 0%,
+    rgba(10, 12, 17, 0.42) 48%,
+    rgba(10, 12, 17, 0.12) 66%, transparent 76%);
+}
+.shift-gauge-segment, .shift-gauge-fuel, .shift-gauge-symbol {
+  -webkit-mask-size: 100% 100%; mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
+}
+.shift-gauge-segment { transition: background-color 100ms linear; }
+.shift-gauge-gear, .shift-gauge-speed, .shift-gauge-unit { position: absolute; line-height: 1.2; white-space: nowrap; }
+.shift-gauge-gear { left: 28.1457%; top: 15.51%; width: 12.5828%; text-align: center; font-size: 1.90728vh; font-family: 'Map Condensed', sans-serif; font-weight: 700; font-style: italic; }
+.shift-gauge-gear-label {
+  position: absolute; left: 28.1457%; top: 31%; width: 12.5828%;
+  text-align: center; font-family: 'Barlow Condensed Native', sans-serif;
+  font-weight: 600; font-size: 1.1vh; line-height: 1; color: #d2d5db;
+  text-shadow: 0 1px 2px #000;
+}
+.shift-gauge-speed {
+  left: 10%; top: 43%; width: 51%; text-align: center;
+  font-family: 'Map Condensed', sans-serif; font-weight: 700; font-style: italic;
+  font-size: 6.7vh; line-height: 1; font-variant-numeric: tabular-nums;
+  color: #f5f5f5; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
+}
+.shift-gauge-speed[data-digits="4"] { font-size: 5.3vh; }
+.shift-gauge-leading-zero { color: #858991; }
+.shift-gauge-unit {
+  left: 40%; top: 76%; font-size: 1.7vh; line-height: 1;
+  font-family: 'Map Condensed', sans-serif; font-weight: 700; font-style: italic;
+  letter-spacing: 0.045em; color: #ededed;
+  text-shadow: 0 1px 3px #000;
+}
+.shift-gauge-badge { position: absolute; left: 89.7351%; width: 9.7682%; height: 13.2584%; border-radius: 50%; background: #121212; display: flex; align-items: center; justify-content: center; }
+.shift-gauge-belt { top: 23.3708%; }
+.shift-gauge-engine { top: 37.3034%; }
+.shift-gauge-lock { top: 51.236%; }
+.shift-gauge-symbol { display: block; }
+@media (prefers-reduced-motion: reduce) { .shift-gauge-segment { transition: none; } }
+
+/* Group 90–93: 528 × 205, with the same typeface as the circular HUD. */
+.shift-linear-gauge { width: 31vh; height: 13.4vh; }
+.shift-linear-gauge .shift-gauge-speed {
+  left: 43%; top: 6%; width: 33%; font-size: 5.45vh; text-align: right;
+}
+.shift-linear-gauge .shift-gauge-speed[data-digits="4"] { font-size: 4.1vh; }
+.shift-linear-gauge .shift-gauge-unit { left: 77%; top: 39%; font-size: 1.3vh; }
+.shift-linear-rpm {
+  position: absolute; left: 3.3%; top: 51.5%; width: 83%; height: 28.5%;
+  display: flex; gap: 1.5%;
+}
+.shift-linear-rpm > span {
+  flex: 1; transform: skewX(-20deg);
+  transition: background-color 100ms linear;
+}
+.shift-linear-fuel {
+  position: absolute; left: 0.8%; top: 87%; width: 68%; height: 8%;
+  background: rgba(10, 10, 10, 0.92); border: 0.18vh solid rgba(235, 235, 235, 0.92);
+  box-shadow: 0 0 0.2vh rgba(0, 0, 0, 0.9), 0 0 0.45vh rgba(255, 255, 255, 0.2);
+  transform: skewX(-20deg); overflow: hidden;
+}
+.shift-linear-fuel-fill {
+  height: 100%; min-width: 1.5%; box-shadow: 0 0 0.35vh currentColor;
+  transition: width 150ms linear;
+}
+.shift-linear-gauge .shift-gauge-badge { left: 91.2%; width: 8.4%; height: 19.4%; }
+.shift-linear-gauge .shift-gauge-belt { top: 15%; }
+.shift-linear-gauge .shift-gauge-engine { top: 45%; }
+.shift-linear-gauge .shift-gauge-lock { top: 75%; }
+@media (prefers-reduced-motion: reduce) {
+  .shift-linear-rpm > span, .shift-linear-fuel-fill { transition: none; }
+}

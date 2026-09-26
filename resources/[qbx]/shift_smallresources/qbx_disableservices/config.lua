@@ -5,7 +5,7 @@ return {
         [2] = true,    -- PoliceHelicopter
         [3] = true,    -- FireDepartment
         [4] = true,    -- SwatAutomobile
-        [5] = true,    -- AmbulanceDepartment
+        [5] = false,   -- AmbulanceDepartment
         [6] = true,    -- PoliceRiders
         [7] = true,    -- PoliceVehicleRequest
         [8] = true,     -- PoliceRoadBlock

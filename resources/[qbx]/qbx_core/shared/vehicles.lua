@@ -9868,7 +9868,7 @@ return {
         hash = `oraclelwb`,
     },
     gstbufst1 = {
-        name = 'gstbufst1',
+        name = 'Buffalo STX',
         brand = 'Bravado',
         model = 'gstbufst1',
         price = 100000,
@@ -9877,7 +9877,7 @@ return {
         hash = `gstbufst1`,
     },
     cyclone2c = {
-        name = 'cyclone2c',
+        name = 'Cyclone II',
         brand = 'Coil',
         model = 'cyclone2c',
         price = 100000,
@@ -9886,7 +9886,7 @@ return {
         hash = `cyclone2c`,
     },
     cyphart = {
-        name = 'cyphart',
+        name = 'Cypher',
         brand = 'Ubermacht',
         model = 'cyphart',
         price = 100000,

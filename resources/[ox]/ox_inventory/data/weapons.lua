@@ -12,6 +12,13 @@ return {
 			description = ''
 		},
 
+		['WEAPON_BATTERINGRAM'] = {
+			label = 'Rambukk',
+			weight = 15000,
+			durability = 0.1,
+			description = 'Brukes til å bryte opp låste dører. Tåler et antall dører før den ryker.'
+		},
+
 		-- ['WEAPON_ADVANCEDRIFLE'] = {
 		-- 	label = 'Avansert Rifle',
 		-- 	weight = 3180,

@@ -1184,7 +1184,7 @@ Config = {
     },
 
     Marketplace = {
-        Enabled = true, -- Enables or disables the marketplace system
+        Enabled = false, -- Enables or disables the marketplace system
         AllowTransactionFromMenu = true, -- Allow transactions directly from the property management menu
 
         PriceFilter = {
@@ -1193,7 +1193,7 @@ Config = {
         },
 
         Blip = {
-            Enabled = true,
+            Enabled = false,
             Sprite = 476,
             Scale = 0.8,
             Color = 43,

@@ -5,12 +5,13 @@ game "gta5"
 lua54 "yes"
 
 description "For support or other queries: discord.gg/jgscripts"
-version 'v1.7.1'
+version 'v1.9.0'
 author "JG Scripts"
 
 dependencies {
   "oxmysql",
   "ox_lib",
+  "ox_target",
   "jg-vehiclemileage",
   "/server:7290",
   "/onesync",
@@ -35,6 +36,7 @@ client_scripts {
 server_scripts {
   "@oxmysql/lib/MySQL.lua",
   "config/config-sv.lua",
+  "config/config.hooks.lua",
   "config/config.webhooks.lua",
   "framework/**/sv-*.lua",
   "server/sv-*.lua"
@@ -68,8 +70,10 @@ escrow_ignore {
   "client/cl-locations.lua",
   "client/cl-shops-stashes.lua",
   "client/cl-handling.lua",
+  "client/cl-quick-repair.lua",
   "server/sv-usable-items.lua",
-  "server/sv-shops-stashes.lua"
+  "server/sv-shops-stashes.lua",
+  "server/sv-quick-repair.lua"
 }
 
 dependency '/assetpacks'

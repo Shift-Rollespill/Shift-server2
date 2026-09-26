@@ -29,12 +29,18 @@ MySQL.ready(function()
     SchemaReady = true
 end)
 
--- Registrerer selve item-bruken: viser TJENESTEBEVISET (ikke selve adgangskortet - det er kun
--- den fysiske nokkelen/inventory-representasjonen) til deg selv, eller til naermeste person hvis
--- Config.AllowShowToOthers er pa og noen star tett innpa (som a fysisk holde opp et ID-kort).
--- Viser alltid EIERENS data (se GetServiceCertificatePayload), ikke holderens, siden et fysisk
--- kort kan vaere lant/stjalet (StrictCardOwner = false).
-exports.qbx_core:CreateUseableItem('access_card', function(source, item)
+-- Registrerer selve item-bruken: viser enten TJENESTEBEVISET (politiets flip-badge, hardkodet
+-- med henvisning til politiloven § 20 - gir ingen mening for andre etater) eller selve
+-- ADGANGSKORTET (Config.Departments[dept].cardStyle == 'hospital' - per na kun ambulansen sitt
+-- sykehus-ID-badge), avhengig av hvilken etat kortet tilhorer. Viser til deg selv, eller til
+-- naermeste person hvis Config.AllowShowToOthers er pa og noen star tett innpa (som a fysisk
+-- holde opp et ID-kort). Viser alltid EIERENS data, ikke holderens, siden et fysisk kort kan
+-- vaere lant/stjalet (StrictCardOwner = false).
+--
+-- MERK: dette var tidligere den ENESTE veien inn til a vise noe som helst fra dette kortet i
+-- spillet - ShowAccessCard/GetCardViewPayload fantes, men ble ALDRI faktisk kalt noe sted (kun
+-- tjenestebeviset ble vist), sa den nye sykehus-kortstilen kunne ikke testes i spillet for na.
+local function useAccessCard(source, item)
     local serial = item.metadata and item.metadata.serial
 
     if not serial then
@@ -42,9 +48,9 @@ exports.qbx_core:CreateUseableItem('access_card', function(source, item)
         return
     end
 
-    local payload = GetServiceCertificatePayload(serial)
+    local cardPayload = GetCardViewPayload(serial)
 
-    if not payload then
+    if not cardPayload then
         TriggerClientEvent('ox_lib:notify', source, { title = 'Adgangskort', description = 'Fant ikke kortet i registeret.', type = 'error' })
         return
     end
@@ -56,9 +62,29 @@ exports.qbx_core:CreateUseableItem('access_card', function(source, item)
 
         if closest and closest ~= 0 then
             viewerSrc = closest
-            TriggerClientEvent('ox_lib:notify', source, { title = 'Adgangskort', description = 'Du viser tjenestebeviset til naermeste person.', type = 'inform' })
+            TriggerClientEvent('ox_lib:notify', source, { title = 'Adgangskort', description = 'Du viser kortet til naermeste person.', type = 'inform' })
         end
     end
 
-    TriggerClientEvent('shift_accesscard:client:showCertificate', viewerSrc, payload)
-end)
+    if cardPayload.cardStyle == 'hospital' then
+        TriggerClientEvent('shift_accesscard:client:showCard', viewerSrc, cardPayload)
+        return
+    end
+
+    local certPayload = GetServiceCertificatePayload(serial)
+
+    if not certPayload then
+        TriggerClientEvent('ox_lib:notify', source, { title = 'Adgangskort', description = 'Fant ikke kortet i registeret.', type = 'error' })
+        return
+    end
+
+    TriggerClientEvent('shift_accesscard:client:showCertificate', viewerSrc, certPayload)
+end
+
+-- Hver etat har sitt eget item (se `item` i config/shared.lua og data/items.lua i
+-- ox_inventory), men alle bruker samme visnings-logikk over.
+for _, dept in pairs(Config.Departments) do
+    if dept.item then
+        exports.qbx_core:CreateUseableItem(dept.item, useAccessCard)
+    end
+end

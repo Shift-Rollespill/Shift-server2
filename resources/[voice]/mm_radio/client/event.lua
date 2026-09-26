@@ -1,8 +1,35 @@
+local restoreGeneration = 0
+local function restoreSavedRadio()
+    restoreGeneration = restoreGeneration + 1
+    local generation = restoreGeneration
+    CreateThread(function()
+        for attempt = 1, 15 do
+            Wait(1000)
+            if generation ~= restoreGeneration or not LocalPlayer.state.isLoggedIn or Radio.usingRadio or Radio.onRadio then return end
+            if Radio:Init() then
+                local slot = lib.callback.await('mm_radio:server:restoreSlot', false)
+                if slot then
+                    local battery, id, channel, volume = lib.callback.await('mm_radio:server:getradiodata', false, slot)
+                    if generation ~= restoreGeneration or Radio.usingRadio or Radio.onRadio then return end
+                    if id and channel > 0 and battery > 0 then
+                        Radio.activeRadioId = id
+                        Radio.Volume = volume
+                        exports['pma-voice']:setRadioVolume(volume)
+                        JoinRadio(channel)
+                    end
+                    return
+                end
+            end
+        end
+    end)
+end
+
 AddEventHandler('onResourceStart', function(resource)
     if GetCurrentResourceName() == resource then
         if LocalPlayer.state.isLoggedIn then
             Radio:Init()
             Radio.playerLoaded = true
+            restoreSavedRadio()
             TriggerServerEvent('mm_radio:server:createdefaultjammer')
         end
     end
@@ -20,15 +47,24 @@ end)
 
 RegisterNetEvent('mm_radio:client:use', function(slot)
     if Radio.PlayerDead or IsPedFatallyInjured(cache.ped) then return end
+    if not Radio.userData[Radio.identifier] and not Radio:Init() then
+        return lib.notify({description='Spillerdata lastes inn. Prøv radioen igjen om et øyeblikk.',type='error'})
+    end
+    local battery, radioId, savedChannel, savedVolume = lib.callback.await('mm_radio:server:getradiodata', false, slot)
+    if not radioId then return lib.notify({description='Radioen må ligge som én gjenstand i en egen plass i inventaret.',type='error'}) end
+    if Radio.activeRadioId ~= radioId and Radio.onRadio then Radio:leaveradio() end
+    Radio.activeRadioId = radioId
+    Radio.Volume = savedVolume or Radio.Volume
+    exports['pma-voice']:setRadioVolume(Radio.Volume)
+    if savedChannel and savedChannel > 0 and savedChannel ~= Radio.RadioChannel and battery > 0 then JoinRadio(savedChannel) end
     Radio.usingRadio = true
     SetNuiFocus(true, true)
     Radio:toggleRadioAnimation(true)
-    local battery, radioId = lib.callback.await('mm_radio:server:getradiodata', false, slot)
     local userdata = Radio.userData[Radio.identifier]
     Radio:SendSvelteMessage("setRadioVisible", {
         radioId = radioId,
-        onRadio = Radio.onRadio,
-        channel = Radio.RadioChannel,
+        onRadio = (savedChannel or 0) > 0,
+        channel = savedChannel or 0,
         volume = Radio.Volume,
         favourite = Radio.favourite,
         recomended = Radio.recomended,
@@ -43,10 +79,8 @@ RegisterNetEvent('mm_radio:client:use', function(slot)
         overlay = Shared.Overlay
     })
     UpdateTime()
-    if userdata.allowMovement then
-        SetNuiFocusKeepInput(true)
-        DisableControls()
-    end
+    SetNuiFocusKeepInput(true)
+    DisableControls()
 end)
 
 RegisterNetEvent('mm_radio:client:usejammer', function()
@@ -184,9 +218,7 @@ end)
 
 RegisterNetEvent('mm_radio:client:remove', function()
     SetNuiFocus(false, false)
-    if Radio.userData[Radio.identifier].allowMovement then
-        SetNuiFocusKeepInput(false)
-    end
+    SetNuiFocusKeepInput(false)
     Radio:toggleRadioAnimation(false)
     Radio:SendSvelteMessage("setRadioHide", nil)
     SetTimeout(100, function()
@@ -211,6 +243,7 @@ end)
 RegisterNetEvent("pma-voice:radioActive", function(talkingState)
     Radio:SendSvelteMessage("updateRadioTalking", {
         radioId = tostring(Radio.playerServerID),
+        isLocal = true,
         radioTalking = talkingState
     })
 end)
@@ -225,6 +258,7 @@ end)
 RegisterNetEvent('QBCore:Client:OnPlayerLoaded', function()
     Radio.playerLoaded = true
     Radio:Init()
+    restoreSavedRadio()
     TriggerServerEvent('mm_radio:server:createdefaultjammer')
     local jammer = lib.callback.await('mm_radio:server:getjammer', false)
     for i = 1, #jammer do
@@ -234,6 +268,7 @@ RegisterNetEvent('QBCore:Client:OnPlayerLoaded', function()
 end)
 
 RegisterNetEvent('QBCore:Client:OnPlayerUnload', function()
+    restoreGeneration = restoreGeneration + 1
     Radio.hasRadio = false
     Radio:leaveradio()
     Radio.playerLoaded = false

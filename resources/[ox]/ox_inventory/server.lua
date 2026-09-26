@@ -13,6 +13,7 @@ local TriggerEventHooks = require 'modules.hooks.server'
 local db = require 'modules.mysql.server'
 local Items = require 'modules.items.server'
 local Inventory = require 'modules.inventory.server'
+require 'modules.magazines.server'
 local Utils = require 'modules.utils.server'
 
 ---@param player table
@@ -412,6 +413,7 @@ local GetLocks = require 'modules.locks'
 ---@return table | boolean | nil
 lib.callback.register('ox_inventory:useItem', function(source, itemName, slot, metadata, noAnim)
     local inventory = Inventory(source)
+    if inventory and inventory.magazineAction then return false end
 
     if inventory and inventory.player then
         local item = Items(itemName)

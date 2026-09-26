@@ -36,10 +36,12 @@ function Framework.UpdatePlayerData()
 end
 
 function Framework.HasTracker()
-    return QBCore.Functions.GetPlayerData().metadata["tracker"]
+    local playerData = QBCore.Functions.GetPlayerData()
+    return playerData and playerData.metadata and playerData.metadata["tracker"]
 end
 
 function Framework.CheckPlayerMeta()
+    if not PlayerData or not PlayerData.metadata then return false end
     return PlayerData.metadata["isdead"] or PlayerData.metadata["inlaststand"] or PlayerData.metadata["ishandcuffed"]
 end
 

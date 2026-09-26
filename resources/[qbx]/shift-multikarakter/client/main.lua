@@ -34,8 +34,13 @@ CreateThread(function()
     while true do
         if clockOverrideActive then
             NetworkOverrideClockTime(Config.PreviewClockHour, 0, 0)
+            Wait(0)
+        else
+            -- Idle between character-select sessions (this thread lives for the
+            -- whole client session, not just one character-select - it has to
+            -- be ready for the next character switch, so it can't just exit).
+            Wait(500)
         end
-        Wait(0)
     end
 end)
 
@@ -48,8 +53,10 @@ CreateThread(function()
         if weatherOverrideActive then
             SetWeatherTypePersist(Config.PreviewWeather)
             SetWeatherTypeNow(Config.PreviewWeather)
+            Wait(0)
+        else
+            Wait(500)
         end
-        Wait(0)
     end
 end)
 
@@ -77,8 +84,10 @@ CreateThread(function()
                     end
                 end
             end
+            Wait(0)
+        else
+            Wait(500)
         end
-        Wait(0)
     end
 end)
 
@@ -1189,18 +1198,20 @@ local function doSpawn(citizenId, overrideSpawnCoords)
     TriggerServerEvent('QBCore:Server:OnPlayerLoaded')
     TriggerEvent('QBCore:Client:OnPlayerLoaded')
 
-    CreateThread(function()
-        Wait(2000)
-        local actual = GetEntityCoords(cache.ped)
-        print(('[shift_multikarakter] post-spawn check -- requested=(%.2f, %.2f, %.2f) actual=(%.2f, %.2f, %.2f) control=%s dead=%s ragdoll=%s WaveShield=%s'):format(
-            spawnCoords.x, spawnCoords.y, spawnCoords.z,
-            actual.x, actual.y, actual.z,
-            tostring(IsPlayerControlOn(cache.playerId)),
-            tostring(IsEntityDead(cache.ped)),
-            tostring(IsPedRagdoll(cache.ped)),
-            GetResourceState('WaveShield')
-        ))
-    end)
+    if Config.Debug then
+        CreateThread(function()
+            Wait(2000)
+            local actual = GetEntityCoords(cache.ped)
+            print(('[shift_multikarakter] post-spawn check -- requested=(%.2f, %.2f, %.2f) actual=(%.2f, %.2f, %.2f) control=%s dead=%s ragdoll=%s WaveShield=%s'):format(
+                spawnCoords.x, spawnCoords.y, spawnCoords.z,
+                actual.x, actual.y, actual.z,
+                tostring(IsPlayerControlOn(cache.playerId)),
+                tostring(IsEntityDead(cache.ped)),
+                tostring(IsPedRagdoll(cache.ped)),
+                GetResourceState('WaveShield')
+            ))
+        end)
+    end
 end
 
 RegisterNUICallback('cycleLocation', function(_, cb)

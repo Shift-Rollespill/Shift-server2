@@ -21,6 +21,14 @@ local function phoneFeedback(message)
     lib.notify({ description = message, type = 'info' })
 end
 
+local function isNpcMode()
+    return (Config.Mode or 'npc') ~= 'machine'
+end
+
+local function isMachineMode()
+    return (Config.Mode or 'npc') == 'machine'
+end
+
 -- ========== NPC Dialogue Camera ==========
 
 local function createDialogCamera(ped)
@@ -510,15 +518,18 @@ end)
 
 CreateThread(function()
     Wait(1500)
-    local burned = lib.callback.await('shift_moneywash:getBurnedNpcs', false)
-    spawnStarters(burned or {})
 
-    local stashes = lib.callback.await('shift_moneywash:getReadyStashes', false)
-    if stashes then
-        TriggerEvent('shift_moneywash:client:syncStashes', stashes)
+    if isNpcMode() then
+        local burned = lib.callback.await('shift_moneywash:getBurnedNpcs', false)
+        spawnStarters(burned or {})
+
+        local stashes = lib.callback.await('shift_moneywash:getReadyStashes', false)
+        if stashes then
+            TriggerEvent('shift_moneywash:client:syncStashes', stashes)
+        end
     end
 
-    if Config.PortableWasher.enabled then
+    if (isNpcMode() and Config.PortableWasher.enabled) or isMachineMode() then
         local machines = lib.callback.await('shift_moneywash:getMachines', false)
         if machines then
             TriggerEvent('shift_moneywash:client:syncMachines', machines)
@@ -588,11 +599,18 @@ local function removeMachineEntity(id)
 end
 
 local function createMachineEntity(machine)
-    if not Config.PortableWasher.enabled then return end
+    local isFixed = machine.isFixed
+    if isFixed then
+        if not isMachineMode() then return end
+    else
+        if not (isNpcMode() and Config.PortableWasher.enabled) then return end
+    end
+
     removeMachineEntity(machine.id)
 
     local id = machine.id
-    local model = type(Config.PortableWasher.propModel) == 'string' and joaat(Config.PortableWasher.propModel) or Config.PortableWasher.propModel
+    local cfg = isFixed and Config.FixedWashers or Config.PortableWasher
+    local model = type(cfg.propModel) == 'string' and joaat(cfg.propModel) or cfg.propModel
     if not loadModel(model) then return end
 
     local c = machine.coords
@@ -603,19 +621,17 @@ local function createMachineEntity(machine)
 
     machineEntities[id] = entity
 
-    exports.ox_target:addLocalEntity(entity, {
+    local options = {
         {
             name = 'mw_wash_' .. id,
             icon = 'fa-solid fa-rotate',
             label = 'Vask penger',
-            distance = Config.PortableWasher.interactionDistance,
+            distance = cfg.interactionDistance,
             canInteract = function()
                 local s = machineStates[id]
                 return s ~= nil and s.state == 'idle'
             end,
             onSelect = function()
-                if not Config.PortableWasher.enabled then return end
-
                 local info = lib.callback.await('shift_moneywash:getPortableWashInfo', false, id)
                 if not info or not info.ok then
                     lib.notify({ description = info and info.message or 'Maskinen er ikke tilgjengelig.', type = 'error' })
@@ -655,24 +671,10 @@ local function createMachineEntity(machine)
             end,
         },
         {
-            name = 'mw_pickup_' .. id,
-            icon = 'fa-solid fa-hand',
-            label = 'Plukk opp',
-            distance = Config.PortableWasher.interactionDistance,
-            canInteract = function()
-                local s = machineStates[id]
-                return s ~= nil and s.state ~= 'washing'
-            end,
-            onSelect = function()
-                playPickupAnimation()
-                TriggerServerEvent('shift_moneywash:server:pickupMachine', id)
-            end,
-        },
-        {
             name = 'mw_status_' .. id,
             icon = 'fa-solid fa-clock',
             label = 'Sjekk timer',
-            distance = Config.PortableWasher.interactionDistance,
+            distance = cfg.interactionDistance,
             canInteract = function()
                 local s = machineStates[id]
                 return s ~= nil and s.state == 'washing'
@@ -698,7 +700,7 @@ local function createMachineEntity(machine)
             name = 'mw_collect_' .. id,
             icon = 'fa-solid fa-money-bill-wave',
             label = 'Hent pengene',
-            distance = Config.PortableWasher.interactionDistance,
+            distance = cfg.interactionDistance,
             canInteract = function()
                 local s = machineStates[id]
                 return s ~= nil and s.state == 'done'
@@ -711,11 +713,30 @@ local function createMachineEntity(machine)
                 })
             end,
         },
-    })
+    }
+
+    if not isFixed then
+        options[#options + 1] = {
+            name = 'mw_pickup_' .. id,
+            icon = 'fa-solid fa-hand',
+            label = 'Plukk opp',
+            distance = cfg.interactionDistance,
+            canInteract = function()
+                local s = machineStates[id]
+                return s ~= nil and s.state ~= 'washing'
+            end,
+            onSelect = function()
+                playPickupAnimation()
+                TriggerServerEvent('shift_moneywash:server:pickupMachine', id)
+            end,
+        }
+    end
+
+    exports.ox_target:addLocalEntity(entity, options)
 end
 
 RegisterNetEvent('shift_moneywash:client:usePortableWasher', function()
-    if not Config.PortableWasher.enabled then return end
+    if not (isNpcMode() and Config.PortableWasher.enabled) then return end
     local ped = PlayerPedId()
     playPlaceAnimation()
     local coords = GetEntityCoords(ped)
@@ -730,7 +751,7 @@ RegisterNetEvent('shift_moneywash:client:usePortableWasher', function()
 end)
 
 RegisterNetEvent('shift_moneywash:client:syncMachines', function(machines)
-    if not Config.PortableWasher.enabled then return end
+    if not ((isNpcMode() and Config.PortableWasher.enabled) or isMachineMode()) then return end
 
     local keepIds = {}
     for i = 1, #machines do keepIds[machines[i].id] = true end

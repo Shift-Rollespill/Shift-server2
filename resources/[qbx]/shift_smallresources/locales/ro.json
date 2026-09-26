@@ -1,8 +1,6 @@
 {
    "error": {
       "canceled": "Anulat..",
-      "cruise_control_disabled": "Pilot automat dezactivat",
-      "cruise_control_unavailable": "Pilot automat indisponibil",
       "deleted_recording": "Înregistrare ștearsă!",
       "later_aligator": "Pe mai târziu, aligatorule!",
       "stress_gain": "Te simți mai stresat!",
@@ -11,7 +9,6 @@
       "is_fastened": "Porți centura de siguranță."
    },
    "success": {
-      "cruise_control_enabled": "Pilot automat activat",
       "started_recording": "Înregistrare începută!",
       "stopped_recording": "Înregistrare oprită!",
       "saved_recording": "Înregistrare salvată!",
@@ -36,7 +33,6 @@
       "shuffleSeat": "Schimbă locul"
    },
    "actions": {
-      "push_vehicle": "Apasă [~g~SHIFT~w~] și [~g~E~w~] pentru a împinge vehiculul până la eliberarea [~g~SHIFT~w~]",
-      "toggle_cruise_control": "Comută pilotul automat"
+      "push_vehicle": "Apasă [~g~SHIFT~w~] și [~g~E~w~] pentru a împinge vehiculul până la eliberarea [~g~SHIFT~w~]"
    }
 }

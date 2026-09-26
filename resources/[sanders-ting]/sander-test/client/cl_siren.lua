@@ -39,6 +39,7 @@ local state_indic = {}
 local state_lxsiren = {}
 local state_pwrcall = {}
 local state_airmanu = {}
+local state_radiomuted = {}
 
 local ind_state_o = 0
 local ind_state_l = 1
@@ -400,10 +401,11 @@ Citizen.CreateThread(function()
 			if IsPedInAnyVehicle(playerped, false) then	
 ----------------------------------------------------------------------------------------------------
 				----- IS DRIVER -----
-				local veh = GetVehiclePedIsUsing(playerped)	
+				local veh = GetVehiclePedIsUsing(playerped)
 				if GetPedInVehicleSeat(veh, -1) == playerped then
 					wait = 0
-				
+					local vehClass = GetVehicleClass(veh) -- read once per tick, reused below instead of re-querying the native
+
 					DisableControlAction(0, 84, true) -- INPUT_VEH_PREV_RADIO_TRACK  
 					DisableControlAction(0, 83, true) -- INPUT_VEH_NEXT_RADIO_TRACK 
 					
@@ -431,8 +433,8 @@ Citizen.CreateThread(function()
 					end
 ----------------------------------------------------------------------------------------------------
 					--- IS EMERG VEHICLE ---
-					if GetVehicleClass(veh) == 18 then
-						
+					if vehClass == 18 then
+
 						local actv_manu = false
 						local actv_horn = false
 						
@@ -447,8 +449,11 @@ Citizen.CreateThread(function()
 						DisableControlAction(0, 85, true) -- INPUT_VEH_RADIO_WHEEL 
 						DisableControlAction(0, 80, true) -- INPUT_VEH_CIN_CAM 
 					
-						SetVehRadioStation(veh, "OFF")
-						SetVehicleRadioEnabled(veh, false)
+						if not state_radiomuted[veh] then
+							SetVehRadioStation(veh, "OFF")
+							SetVehicleRadioEnabled(veh, false)
+							state_radiomuted[veh] = true
+						end
 						
 						if state_lxsiren[veh] ~= 1 and state_lxsiren[veh] ~= 2 and state_lxsiren[veh] ~= 3 then
 							state_lxsiren[veh] = 0
@@ -596,7 +601,7 @@ Citizen.CreateThread(function()
 					end
 ----------------------------------------------------------------------------------------------------
 					--- IS ANY LAND VEHICLE ---	
-					if GetVehicleClass(veh) ~= 14 and GetVehicleClass(veh) ~= 15 and GetVehicleClass(veh) ~= 16 and GetVehicleClass(veh) ~= 21 then
+					if vehClass ~= 14 and vehClass ~= 15 and vehClass ~= 16 and vehClass ~= 21 then
 ----------------------------------------------------------------------------------------------------
 						----- CONTROLS -----
 						if not IsPauseMenuActive() then
@@ -651,7 +656,7 @@ Citizen.CreateThread(function()
 							count_bcast_timer = 0
 ----------------------------------------------------------------------------------------------------
 							--- IS EMERG VEHICLE ---
-							if GetVehicleClass(veh) == 18 then
+							if vehClass == 18 then
 								TriggerServerEvent("lvc_TogDfltSrnMuted_s", dsrn_mute)
 								TriggerServerEvent("lvc_SetLxSirenState_s", state_lxsiren[veh])
 								TriggerServerEvent("lvc_TogPwrcallState_s", state_pwrcall[veh])

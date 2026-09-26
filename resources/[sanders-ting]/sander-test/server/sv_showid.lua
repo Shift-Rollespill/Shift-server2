@@ -33,8 +33,15 @@ AddEventHandler('tgiann-showid:add-id', function()
                 break
             end
         end
-    elseif TGIANN.which == "name" then 
+    elseif TGIANN.which == "name" then
         topText = GetPlayerName(source)
+    elseif TGIANN.which == "discord" then
+        for k,v in ipairs(identifiers) do
+            if string.match(v, 'discord:') then
+                topText = string.sub(v, 9)
+                break
+            end
+        end
     end
     onlinePlayers[tostring(source)] = topText
     TriggerClientEvent("tgiann-showid:client:add-id", -1, topText, tostring(source))

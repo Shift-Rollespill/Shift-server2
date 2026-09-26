@@ -74,14 +74,14 @@ Config.OccupyingStretcherOffSet = { -- Offset for occupying stretcher
 
 
 Config.BagProp = `xm_prop_x17_bag_med_01a`
-Config.UseRadialMenu = fatruelse             -- Enable use of radial menu built in to ox_lib? (REQUIRES OX_LIB 3.0 OR HIGHER - Editable)
+Config.UseRadialMenu = true             -- Enable use of radial menu built in to ox_lib? (REQUIRES OX_LIB 3.0 OR HIGHER - Editable)
 Config.EnableAnimReset = false           -- If your death animation does not run correctly, then enable this
 Config.MobileMenu = {                    -- Enabling this will use menu rather than context menu!
     enabled = true,                     -- Use a mobile menu rather than context? (Use arrow keys to navigate menu rather than mouse)
     position =
     'bottom-right'                       -- Choose where menu is positioned. Options : 'top-left' or 'top-right' or 'bottom-left' or 'bottom-right'
 }
-Config.ProgressCircle = falce             -- Set to false to use a progress bar, set to true for progress circle(For checking in, diagnosing, etc)
+Config.ProgressCircle = false             -- Set to false to use a progress bar, set to true for progress circle(For checking in, diagnosing, etc)
 Config.ProgressCircleLocation = 'bottom' -- Where you want the progress circle located (if enabled)
 -- Choices: 'bottom' and 'middle'
 
@@ -295,7 +295,7 @@ Config.NassPaintball = {
     --   If you use Nass Paintball:   --
     --    https://store.nass.dev/     --
     ------------------------------------
-    autoDetect = true -- Auto detect if player is in paintball area and disable injury/death system
+    autoDetect = false -- Auto detect if player is in paintball area and disable injury/death system
 }
 
 Config.NassFighting = {
@@ -303,7 +303,7 @@ Config.NassFighting = {
     --   If you use Nass Fighting:   --
     --    https://store.nass.dev/     --
     ------------------------------------
-    autoDetect = true -- Auto detect if player is using fighting system and disable knockout loop
+    autoDetect = false -- Auto detect if player is using fighting system and disable knockout loop
 }
 
 Config.mInsurance = {
@@ -347,7 +347,7 @@ Config.keepItemsOnDeath = {
 Config.AntiCombatLog = { --  When enabled will kill player who logged out while dead
     enabled = true,      --  enabled?
     notification = {
-        enabled = true,  -- enabled notify of wrong-doings??
+        enabled = false,  -- enabled notify of wrong-doings??
         title = 'Logged While Dead',
         desc = 'You last left dead and now have returned dead'
     }
@@ -477,7 +477,7 @@ Config.Locations = {
 
         Blip = {
             Enabled = true,
-            Coords = vec3(-325.0, -588.59, 32.78),
+            Coords = vec3(305.546, -587.262, 43.261),
             Sprite = 61,
             Color = 2,
             Scale = 0.8,
@@ -500,13 +500,13 @@ Config.Locations = {
                 label = 'Go On/Off Duty',
                 locationsArray = {
                     {
-                        coords = vec3(334.75, -580.24, 43.28),
-                        heading = 337.07,
+                        coords = vec3(314.629, -585.385, 43.145),
+                        heading = 152.784,
                         width = 2.0,
                         length = 1.0,
                         minZ = 43.28 - 0.9,
                         maxZ = 43.28 + 0.9,
-                        jobLock = false
+                        jobLock = true
                     },
 
                     -- Add more locations here if needed
@@ -534,8 +534,8 @@ Config.Locations = {
                 label = 'Access Locker',
                 locationsArray = {
                     {
-                        coords = vec3(298.61, -598.28, 43.28),
-                        heading = 70.18,
+                        coords = vec3(320.091, -601.730, 42.248),
+                        heading = 160.000,
                         width = 2.0,
                         length = 1.0,
                         minZ = 43.28 - 0.9,
@@ -583,8 +583,9 @@ Config.Locations = {
             locations = {
                 {
                     ped = 's_m_m_scientist_01',                     -- Check in ped (false for no ped)
-                    coords = vec3(-326.2, -587.84, 31.79),
-                    heading = 216.5,
+                    coords = vec3(312.897, -583.534, 43.27),
+                    heading = 110.05,
+                    anim = { dict = 'missheistdockssetup1clipboard@idle_a', clip = 'idle_a' }, -- Optional: ped animation. Set to false/nil for no animation
                     jobLock = false                      -- Set to false to allow all jobs to access, or set to job name to restrict access
                 },
 
@@ -605,13 +606,14 @@ Config.Locations = {
 
                     {
                         ped = 's_m_m_scientist_01',                     -- Check in ped (false for no ped)
-                        coords = vec3(-326.2, -587.84, 31.79),
-                        heading = 216.5,
+                        coords = vec3(312.897, -583.534, 42.27),
+                        heading = 110.05,
+                        anim = { dict = 'missheistdockssetup1clipboard@idle_a', clip = 'idle_a' }, -- Optional: ped animation. Set to false/nil for no animation
                         distance = 5.0,
-                        width = 2.0,
-                        length = 1.0,
-                        minZ = 43.28 - 0.9,
-                        maxZ = 43.28 + 0.9,
+                        width = 0.6,
+                        length = 0.6,
+                        minZ = 40.27 - 0.9,
+                        maxZ = 40.27 + 0.9,
                         jobLock = false
                     },
 
@@ -631,14 +633,12 @@ Config.Locations = {
                 }
 
             },
-            DisableHospitalBeds = false,                                                       -- Disable hospital beds for check-in at this location?(Player will spend Duration checking in before respawning in RespawnNoBedLocation when set to true)
-            RespawnNoBedLocation = { coords = vec3(316.66, -581.3, 43.28), heading = 339.02 }, -- Coords and heading of where to spawn player if DisableHospitalBeds is set to true or beds are full
+            DisableHospitalBeds = false,                                                       -- Disable hospital beds for check-in at this location?(Player will spend Duration checking in before respawning at RespawnPoint when set to true)
             HospitalBeds = {
                 --              { coords = vec3(332.62, -587.17, 42.84+0.3), heading = 160.0 },
-                { coords = vec3(-348.05, -603.91, 37.19), heading = 33.07 },
-                { coords = vec3(-347.16, -608.16, 37.19), heading = 124.65 },
-                { coords = vec3(-345.01, -611.46, 37.19),  heading = 123.8 },
-                { coords = vec3(-341.14, -613.06, 38.19),  heading = 210.71 },
+                { coords = vec3(342.003, -596.747, 43.936), heading = 155 },
+                { coords = vec3(338.451, -595.396, 43.934), heading = 155 },
+                { coords = vec3(334.886, -594.229, 43.939),  heading = 155 }
                 -- Stock qb-ambulance hospital bed coords:
                 --                { coords = vec3(353.1, -584.6, 43.11), heading = 152.08 },
                 --                { coords = vec3(356.79, -585.86, 43.11), heading = 152.08 },

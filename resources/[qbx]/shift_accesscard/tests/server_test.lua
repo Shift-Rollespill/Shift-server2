@@ -16,7 +16,12 @@ local qbx={GetPlayer=function(_,src)return players[src]end,GetPlayerByCitizenId=
 local rows={}
 local lastId=1
 local inventorySuccess=true
-exports=setmetatable({qbx_core=qbx,shift_management={HasBossPermission=function(_,src)return src==1 or src==3 end},ox_inventory={AddItem=function()return inventorySuccess end,Search=function()return {{metadata={serial='new'}}}end}}, {__call=function()end})
+exports=setmetatable({qbx_core=qbx,shift_management={HasBossPermission=function(_,src)return src==1 or src==3 end},ox_inventory={AddItem=function()return inventorySuccess end,Search=function(_,_,_,items)
+    if type(items)=='string' then return {{metadata={serial='new'}}} end
+    local result={}
+    for _,name in ipairs(items) do result[name]={{metadata={serial='new'}}} end
+    return result
+end}}, {__call=function()end})
 GetResourceState=function()return 'started'end
 IsPlayerAceAllowed=function(src)return src==99 end
 GetGameTimer=function()return 100000 end
@@ -29,7 +34,7 @@ json={encode=function(v)return v end,decode=function(v)return v end}
 LogEvent=function()end
 GetPlayerLatestPhoto=function()return 'https://example.invalid/portrait.png'end
 local stamp=os.time()
-Config={CardExpiry={enabled=true,durationDays=45},CardIssuers={police={minGrade=0}},CardManagers={police={minGrade=8}},Departments={police={units={{key='patrulje'},{key='ledelse'}}},ambulance={units={}}},AccessLevels={{level=1},{level=2}},KnownPermissions={'armory'},SerialPrefix={police='POL'},NewCardInvalidatesOldCards=true,MasterUnits={},StrictCardOwner=true,Doors={}}
+Config={CardExpiry={enabled=true,durationDays=45},CardIssuers={police={minGrade=0}},CardManagers={police={minGrade=8}},Departments={police={item='politi_adgangskort',units={{key='patrulje'},{key='ledelse'}}},ambulance={item='helse_adgangskort',units={}}},AccessLevels={{level=1},{level=2}},KnownPermissions={'armory'},SerialPrefix={police='POL'},NewCardInvalidatesOldCards=true,MasterUnits={},StrictCardOwner=true,Doors={}}
 MySQL={single={await=function(_,a)return rows[a[1]] end},query={await=function(sql,a)
     local result={}
     if sql:find('SELECT serial_number FROM')then

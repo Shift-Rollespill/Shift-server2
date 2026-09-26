@@ -18,12 +18,16 @@ end
 function Framework.Server.PayIntoSocietyFund(jobName, money)
   local usingNewQBBanking = GetResourceState("qb-banking") == "started" and tonumber(string.sub(GetResourceMetadata("qb-banking", "version", 0), 1, 3)) >= 2
 
-  if (Config.Banking == "auto" and GetResourceState("Renewed-Banking") == "started") or Config.Banking == "Renewed-Banking" then
+  if (Config.Banking == "auto" and GetResourceState("RxBanking") == "started") or Config.Banking == "RxBanking" then
+    exports['RxBanking']:AddSocietyMoney(jobName, money)
+  elseif (Config.Banking == "auto" and GetResourceState("Renewed-Banking") == "started") or Config.Banking == "Renewed-Banking" then
     exports['Renewed-Banking']:addAccountMoney(jobName, money)
   elseif (Config.Banking == "auto" and GetResourceState("okokBanking") == "started") or Config.Banking == "okokBanking" then
     exports['okokBanking']:AddMoney(jobName, money)
   elseif (Config.Banking == "auto" and GetResourceState("fd_banking") == "started") or Config.banking == "fd_banking" then
     exports.fd_banking:AddMoney(jobName, money)
+  elseif (Config.Banking == "auto" and GetResourceState("tgg-banking") == "started") or Config.Banking == "tgg-banking" then
+    exports['tgg-banking']:AddSocietyMoney(jobName, money)
   elseif (Config.Banking == "auto" and (Config.Framework == "QBCore" or Config.Framework == "Qbox")) then
     if usingNewQBBanking then
       exports["qb-banking"]:AddMoney(jobName, money)
@@ -235,8 +239,11 @@ end
 ---@return table | false gangs
 function Framework.Server.GetGangs()
   if (Config.Gangs == "auto" and GetResourceState("rcore_gangs") == "started") or Config.Gangs == "rcore_gangs" then
-    local gangs = MySQL.query.await("SELECT name FROM gangs")
-    return gangs or {}
+    local gangs = {}
+    for _, gang in ipairs(MySQL.query.await("SELECT name FROM gangs") or {}) do
+      gangs[gang.name] = gang.name
+    end
+    return gangs
   elseif (Config.Gangs == "auto" and GetResourceState("qb-gangs") == "started") or Config.Gangs == "qb-gangs" then 
     if Config.Framework == "QBCore" then
       return QBCore.Shared.Gangs

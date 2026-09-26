@@ -23,10 +23,10 @@ Config.Mods.ItemsRequired = {
 
 Config.Mods.Performance = {
   { modType = 11, name = "Motor", overrideOptions = {
-    { modIndex = 0, name = "EMS-oppgradering, nivå 1" },
-    { modIndex = 1, name = "EMS-oppgradering, nivå 2" },
-    { modIndex = 2, name = "EMS-oppgradering, nivå 3" },
-    { modIndex = 3, name = "EMS-oppgradering, nivå 4" }
+    { modIndex = 0, name = "Motoroppgradering, nivå 1" },
+    { modIndex = 1, name = "Motoroppgradering, nivå 2" },
+    { modIndex = 2, name = "Motoroppgradering, nivå 3" },
+    { modIndex = 3, name = "Motoroppgradering, nivå 4" }
   } },
   { modType = 12, name = "Bremser", overrideOptions = {
     { modIndex = 0, name = "Gatebremser" },

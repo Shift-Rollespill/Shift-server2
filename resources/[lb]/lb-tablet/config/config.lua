@@ -143,6 +143,10 @@ Config.Locales = { -- If your desired language isn't here, you may contribute at
     {
         locale = "da",
         name = "Dansk",
+    },
+    {
+        locale = "hu",
+        name = "Magyar"
     }
 }
 
@@ -430,6 +434,7 @@ Config.DispatchLatestFirst = false -- show latest dispatches first?
 Config.DispatchCompatibility = true -- add dispatch exports & events from other dispatch/mdt scripts? (note: this may not work with all scripts, we strongly recommend using the lb-tablet exports directly)
 Config.AllowClientDispatch = true -- add client-sided exports for dispatch? (note: this allows modders to trigger dispatches, but may be needed for some scripts)
 Config.ShowDispatchWithoutItem = true -- show dispatch even if the player doesn't have a tablet item?
+Config.DispatchHistory = false -- show history of all old dispatches (since last restart) in the mdt?
 Config.DispatchUpdateZIndex = true -- set the z-index to 99 when a dispatch comes in? this makes the dispatch appear over other UIs.
 Config.HideDispatchWhenDead = true
 Config.DispatchBlip = {

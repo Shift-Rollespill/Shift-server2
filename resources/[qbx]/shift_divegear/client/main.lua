@@ -105,8 +105,10 @@ local function startOxygenLevelDrawTextThread()
                     coords = vec2(1.0, 1.42),
                     scale = 0.45
                 })
+                Wait(0)
+            else
+                Wait(200)
             end
-            Wait(0)
         end
     end)
 end

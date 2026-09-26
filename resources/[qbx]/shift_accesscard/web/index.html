@@ -44,6 +44,45 @@
             <div id="void-stamp"><span></span></div>
         </div>
 
+        <!-- Sykehus-ID-badge - brukes KUN nar card.cardStyle === 'hospital' (se
+             config/shared.lua sin Config.Departments.ambulance.cardStyle). #card over er
+             urort og fortsatt det som vises for politiet. -->
+        <div id="hospital-card" data-status="active">
+            <div id="hc-frame">
+                <div id="hc-inner">
+                    <div id="hc-watermark"></div>
+
+                    <div id="hc-top">
+                        <span id="hc-valid-label">Gyldig til:</span>
+                        <span id="hc-valid-date">-</span>
+                    </div>
+
+                    <div id="hc-photo-wrap">
+                        <img id="hc-photo" src="" alt="" />
+                        <svg id="hc-photo-placeholder" viewBox="0 0 100 120" xmlns="http://www.w3.org/2000/svg">
+                            <rect width="100" height="120" fill="#ffffff" />
+                            <circle cx="50" cy="40" r="24" fill="#14151a" />
+                            <path d="M8 120 C8 84 27 66 50 66 C73 66 92 84 92 120 Z" fill="#14151a" />
+                        </svg>
+                    </div>
+
+                    <div id="hc-identity">
+                        <span id="hc-firstname">-</span>
+                        <span id="hc-lastname">-</span>
+                        <span id="hc-department">-</span>
+                        <span id="hc-subline-1"></span>
+                        <span id="hc-subline-2"></span>
+                    </div>
+
+                    <footer id="hc-footer">
+                        <img id="hc-footer-logo" src="" alt="" />
+                    </footer>
+
+                    <div id="hc-void-stamp"><span></span></div>
+                </div>
+            </div>
+        </div>
+
         <div id="cert" data-department="police">
             <div id="cert-flip">
                 <div id="cert-front" class="cert-face">
@@ -85,7 +124,7 @@
         </div>
 
         <div id="hint">
-            <span id="flip-hint">Klikk kortet for å snu │</span>
+            <span id="flip-hint">Trykk Enter for å snu │</span>
             Trykk <span id="hint-key">Backspace</span> for å lukke
         </div>
     </div>

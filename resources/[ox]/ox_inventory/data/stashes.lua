@@ -17,38 +17,38 @@ return {
 		weight = 70000,
 		groups = shared.police
 	},
-	{
-		coords = vec3(844.98, -1286.56, 28.24),
-		target = {
-			loc = vec3(844.98, -1286.56, 28.24),
-			length = 2.0,
-			width = 0.2,
-			heading = 1,
-  minZ = 25.24,
-  maxZ = 29.24,
-			label = 'Åpne personlig lager'
-		},
-		name = 'policelocker',
-		label = 'Personlig lager',
-		owner = true,
-		slots = 70,
-		weight = 70000,
-		groups = {['kripos'] = 0}
-	},
+-- 	{
+-- 		coords = vec3(844.98, -1286.56, 28.24),
+-- 		target = {
+-- 			loc = vec3(844.98, -1286.56, 28.24),
+-- 			length = 2.0,
+-- 			width = 0.2,
+-- 			heading = 1,
+--   minZ = 25.24,
+--   maxZ = 29.24,
+-- 			label = 'Åpne personlig lager'
+-- 		},
+-- 		name = 'policelocker',
+-- 		label = 'Personlig lager',
+-- 		owner = true,
+-- 		slots = 70,
+-- 		weight = 70000,
+-- 		groups = {['kripos'] = 0}
+-- 	},
 
 	{
-		coords = vec3(301.3, -600.23, 43.28),
+		coords = vec3(320.19, -601.46, 43.26),
 		target = {
-			loc = vec3(301.82, -600.99, 43.29),
-			length = 0.6,
-			width = 1.8,
-			heading = 340,
-			minZ = 43.34,
-			maxZ = 44.74,
-			label = 'Open personal locker'
+			loc = vec3(320.19, -601.46, 43.26),
+			length = 0.4,
+			width = 1.0,
+			heading = 160,
+			minZ = 40.36,
+            maxZ = 44.36,
+			label = 'Personlig lager'
 		},
 		name = 'emslocker',
-		label = 'Personal Locker',
+		label = 'Personal Lager',
 		owner = true,
 		slots = 70,
 		weight = 70000,

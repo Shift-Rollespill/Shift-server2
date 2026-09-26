@@ -63,15 +63,32 @@ local count = exports['shift_moneywash']:GetDirtyMoney(source)
 local traced = exports['shift_moneywash']:TraceContactNumber('41234567', true)
 ```
 
+## Config.Mode: NPC-system eller faste maskiner
+
+Ressursen kan kjøres i to modus, styrt av `Config.Mode` i `shared/config.lua`:
+
+- `Config.Mode = 'npc'` (standard) — Fullt system: kontakt-NPCer, telefon-dialog, markerte sedler
+  leveres til en plug, dead drops, og en bærbar vaskemaskin (item `portable_washer`) spilleren
+  selv plasserer ut. Styres av `Config.PortableWasher`.
+- `Config.Mode = 'machine'` — Enkel modus: ingen NPC, telefon eller kontaktsystem. I stedet
+  spawnes faste, ikke-flyttbare vaskemaskiner (prop) automatisk på lokasjonene i
+  `Config.FixedWashers.locations`. Spilleren går bort og bruker `ox_target` direkte
+  ("Vask penger" → "Sjekk timer" → "Hent pengene"). Ingen item eller pickup er involvert.
+
+De to modusene er gjensidig utelukkende — bytt `Config.Mode` og restart ressursen.
+
 ## Viktige config-punkter
 
+- `Config.Mode`: `npc` eller `machine` (se over)
 - `Config.CleanReward.type`: `item`, `cash` eller `bank`
-- `Config.Washers`: tax, wait, maxAmount, risk, policeChance, scamChance
-- `Config.Heat`: heat decay og multipliers
-- `Config.Reputation`: rep gain/loss
-- `Config.StashLocations`: hvor stash kan spawne
-- `Config.WasherLocations`: hvor washer-NPC-er kan spawne
-- `Config.Phone.messages`: alle meldinger en kontakt kan sende
+- `Config.Washers`: tax, wait, maxAmount, risk, policeChance, scamChance (kun `npc`-modus)
+- `Config.Heat`: heat decay og multipliers (kun `npc`-modus)
+- `Config.Reputation`: rep gain/loss (kun `npc`-modus)
+- `Config.StashLocations`: hvor stash kan spawne (kun `npc`-modus)
+- `Config.WasherLocations`: hvor washer-NPC-er kan spawne (kun `npc`-modus)
+- `Config.PortableWasher`: bærbar vaskemaskin-item (kun `npc`-modus)
+- `Config.FixedWashers`: faste vaskemaskiner og lokasjoner (kun `machine`-modus)
+- `Config.Phone.messages`: alle meldinger en kontakt kan sende (kun `npc`-modus)
 - `Config.Phone.systemNumber`: avsendernummer brukt av systemet når det må sende en intern melding
 
 ## Legge til lokasjoner
@@ -96,4 +113,10 @@ Config.StarterNPCs[#Config.StarterNPCs + 1] = {
     model = `g_m_m_chicold_01`,
     scenario = 'WORLD_HUMAN_SMOKING',
 }
+```
+
+Fast vaskemaskin (kun `Config.Mode = 'machine'`):
+
+```lua
+Config.FixedWashers.locations[#Config.FixedWashers.locations + 1] = vec4(x, y, z, heading)
 ```

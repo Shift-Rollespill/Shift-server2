@@ -8,20 +8,22 @@ Discord: https://discord.gg/zKfDSem4Sj
 
 
 ## Current Locales Status:
-*4/17 locales up to date*
+*8/19 locales up to date*
 - ✅ **en.json** (Base Locale)
 - ❌ **ar.json**
 - ❌ **ba.json**
 - ❌ **cn.json**
 - ❌ **cs.json**
-- ❌ **da.json**
+- ✅ **da.json**
 - ✅ **de.json**
 - ❌ **es.json**
 - ✅ **fr.json**
 - ✅ **hu.json**
+- ✅ **ja.json**
 - ❌ **nl.json**
-- ❌ **no.json**
+- ✅ **no.json**
 - ❌ **pt-br.json**
+- ✅ **pt-pt.json**
 - ❌ **ro.json**
 - ❌ **sv.json**
 - ❌ **tr.json**

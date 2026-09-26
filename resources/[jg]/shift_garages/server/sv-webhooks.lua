@@ -18,7 +18,7 @@ Webhooks.PrivateGarages = ""
 ]]--
 
 function sendWebhook(playerId, webhookUrl, title, type, data)
-  if not webhookUrl then return end
+  if not webhookUrl or webhookUrl == "" then return end
 
   local identifier = Framework.Server.GetPlayerIdentifier(playerId)
   if not identifier then return false end

@@ -1,11 +1,32 @@
-@import url('https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,100;0,300;0,400;0,500;0,700;0,900;1,100;1,300;1,400;1,500;1,700;1,900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
 
-.text-field { color: rgb(1, 140, 233)!important; }
-.text-sliderb { color: rgb(1, 140, 233)!important; }
-.text-slider { color: #00a2ffb3!important; }
-.bg-button { background: #4595f1!important; }
-.bg-buttondel { background: rgb(220 20 60)!important; }
-.bg-buttonreset { background: rgb(106, 106, 106)!important; }
+:root {
+  --shift-panel: rgba(8, 12, 18, 0.94);
+  --shift-border: rgba(55, 58, 64, 0.8);
+  --shift-accent: #00B4C8;
+  --shift-accent-soft: rgba(0, 180, 200, 0.7);
+  --shift-danger: #FF004E;
+  --shift-text: #ffffff;
+  --shift-text-muted: rgba(255, 255, 255, 0.6);
+}
+
+#openmenu, #openmenu * {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+
+/* Quasar's q-icon renders as ligature text (e.g. "create") and needs the
+   Material Icons font specifically - the blanket Inter rule above would
+   otherwise turn every icon into literal words. */
+#openmenu .material-icons {
+  font-family: 'Material Icons'!important;
+}
+
+.text-field { color: var(--shift-accent)!important; }
+.text-sliderb { color: var(--shift-accent)!important; }
+.text-slider { color: var(--shift-accent-soft)!important; }
+.bg-button { background: var(--shift-accent)!important; }
+.bg-buttondel { background: var(--shift-danger)!important; }
+.bg-buttonreset { background: rgba(255, 255, 255, 0.08)!important; }
 input::-webkit-outer-spin-button, input::-webkit-inner-spin-button { -webkit-appearance: none!important; margin: 0; }
 div#q-loading-bar { display: none!important; }
 ::-webkit-scrollbar { display: none!important; }
@@ -19,32 +40,29 @@ div#openmenu {
   position: absolute;
   padding: 1.5vw;
   width: 20%;
-  min-width: 20%;
+  min-width: 320px;
   top: 45%;
   left: 50%;
-  background: rgb(23 23 23);
+  background: var(--shift-panel);
+  border: 1px solid var(--shift-border);
+  border-radius: 8px;
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(55, 58, 64, 0.8);
   transform: translate(-50%, -50%);
-  border-radius: 12px;
 }
 
-.brand-logo {
-  width: 65%;
-  padding-bottom: 10px;
-}
+.cancel.q-btn { color: var(--shift-text)!important; }
 
 .slideritem {
-  padding-left: 0px!important; 
-  padding-right: 0px!important; 
+  padding-left: 0px!important;
+  padding-right: 0px!important;
   padding-bottom: 0px!important;
 }
 
 .slidertext {
-  color: #ffffffb3; 
-  margin-top: 0px!important; 
-  font-size: 12px!important;
-}
-
-#title {
-  color: white; 
-  font-size:20px;
+  color: var(--shift-text-muted);
+  margin-top: 0px!important;
+  font-size: 11px!important;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
 }

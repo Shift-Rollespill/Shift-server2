@@ -69,8 +69,6 @@ end
 ---@param garageType "personal"|"job"|"gang"|"impound"
 ---@return integer
 function Framework.Client.RegisterTarget(entity, coords, garageId, vehicleType, garageType)
-  local targetDistance = 20.0
-
   if not entity then
     entity = createPedForTarget(coords)
   end
@@ -82,16 +80,14 @@ function Framework.Client.RegisterTarget(entity, coords, garageId, vehicleType, 
         icon = "warehouse",
         onSelect = function()
           TriggerEvent("jg-advancedgarages:client:open-garage", garageId, vehicleType, false)
-        end,
-        distance = targetDistance
+        end
       },
       garageType ~= "impound" and {
         label = Config.InsertVehiclePrompt,
         icon = "warehouse",
         onSelect = function()
           TriggerEvent("jg-advancedgarages:client:store-vehicle", garageId, vehicleType, false)
-        end,
-        distance = targetDistance
+        end
       } or nil
     })
   elseif (Config.Target == "auto" and GetResourceState("qb-target") == "started") or Config.Target == "qb-target" then
@@ -112,7 +108,7 @@ function Framework.Client.RegisterTarget(entity, coords, garageId, vehicleType, 
           end
         } or nil
       },
-      distance = targetDistance
+      distance = 10.0
     })
   else
     error("You do not have a target system set up!")
@@ -143,7 +139,9 @@ function Framework.Client.Notify(msg, type, time)
   type = type or "success"
   time = time or 5000
 
-  if (Config.Notifications == "auto" and GetResourceState("okokNotify") == "started") or Config.Notifications == "okokNotify" then
+  if (Config.Notifications == "auto" and GetResourceState("RxNotify") == "started") or Config.Notifications == "RxNotify" then
+    exports['RxNotify']:Notify("Garages", msg, type, time)
+  elseif (Config.Notifications == "auto" and GetResourceState("okokNotify") == "started") or Config.Notifications == "okokNotify" then
     exports["okokNotify"]:Alert("Garages", msg, time, type)
   elseif (Config.Notifications == "auto" and GetResourceState("ps-ui") == "started") or Config.Notifications == "ps-ui" then
     exports["ps-ui"]:Notify(msg, type, time)
@@ -272,7 +270,17 @@ end
 
 ---@return boolean dead
 function Framework.Client.IsPlayerDead()
+  if GetResourceState("wasabi_ambulance") == "started" then
+    if LocalPlayer.state.isDead or LocalPlayer.state.dead then
+      return true
+    end
+  end
+
   if Config.Framework == "QBCore" or Config.Framework == "Qbox" then
+    if Config.Framework == "Qbox" and LocalPlayer.state.isDead then
+      return true
+    end
+
     local player = Framework.Client.GetPlayerData()
     if not player then return false end
 
@@ -295,7 +303,7 @@ end
 function Framework.Client.VehicleGetFuel(vehicle)
   if not DoesEntityExist(vehicle) then return 0 end
 
-  if (Config.FuelSystem == "LegacyFuel" or Config.FuelSystem == "ps-fuel" or Config.FuelSystem == "lj-fuel" or Config.FuelSystem == "cdn-fuel" or Config.FuelSystem == "hyon_gas_station" or Config.FuelSystem == "okokGasStation" or Config.FuelSystem == "nd_fuel" or Config.FuelSystem == "myFuel") then
+  if (Config.FuelSystem == "LegacyFuel" or Config.FuelSystem == "ps-fuel" or Config.FuelSystem == "lj-fuel" or Config.FuelSystem == "cdn-fuel" or Config.FuelSystem == "hyon_gas_station" or Config.FuelSystem == "okokGasStation" or Config.FuelSystem == "nd_fuel" or Config.FuelSystem == "myFuel" or Config.FuelSystem == "lc_fuel") then
     return exports[Config.FuelSystem]:GetFuel(vehicle)
   elseif Config.FuelSystem == "ti_fuel" then
     local level, type = exports["ti_fuel"]:getFuel(vehicle)
@@ -315,13 +323,13 @@ end
 function Framework.Client.VehicleSetFuel(vehicle, fuel)
   if not DoesEntityExist(vehicle) then return false end
 
-  if (Config.FuelSystem == "LegacyFuel" or Config.FuelSystem == "ps-fuel" or Config.FuelSystem == "lj-fuel" or Config.FuelSystem == "cdn-fuel" or Config.FuelSystem == "hyon_gas_station" or Config.FuelSystem == "okokGasStation" or Config.FuelSystem == "nd_fuel" or Config.FuelSystem == "myFuel" or Config.FuelSystem == "Renewed-Fuel") then
+  if (Config.FuelSystem == "LegacyFuel" or Config.FuelSystem == "ps-fuel" or Config.FuelSystem == "lj-fuel" or Config.FuelSystem == "cdn-fuel" or Config.FuelSystem == "hyon_gas_station" or Config.FuelSystem == "okokGasStation" or Config.FuelSystem == "nd_fuel" or Config.FuelSystem == "myFuel" or Config.FuelSystem == "Renewed-Fuel" or Config.FuelSystem == "lc_fuel") then
     exports[Config.FuelSystem]:SetFuel(vehicle, fuel)
   elseif Config.FuelSystem == "ti_fuel" then
     local fuelType = lib.callback.await("jg-advancedgarages:server:get-ti-fuel-type", false, Framework.Client.GetPlate(vehicle))
     exports["ti_fuel"]:setFuel(vehicle, fuel, fuelType or nil)
   elseif Config.FuelSystem == "ox_fuel" then
-    Entity(vehicle).state.fuel = fuel
+    return
   elseif Config.FuelSystem == "rcore_fuel" then
     exports.rcore_fuel:SetVehicleFuel(vehicle, fuel)
   else
@@ -346,8 +354,10 @@ function Framework.Client.VehicleGiveKeys(plate, vehicleEntity, origin)
   elseif Config.VehicleKeys == "qbx_vehiclekeys" then
     TriggerEvent("vehiclekeys:client:SetOwner", plate)
     -- lib.callback.await("qbx_vehiclekeys:server:giveKeys", false, VehToNet(vehicleEntity))
-  elseif Config.VehicleKeys == "jaksam-vehicles-keys" then
+  elseif Config.VehicleKeys == "jaksam-vehicles-keys" and origin ~= "personal" then
     TriggerServerEvent("vehicles_keys:selfGiveVehicleKeys", plate)
+  elseif Config.VehicleKeys == "jc_vehiclekeys" then
+    exports["jc_vehiclekeys"]:GiveKeys(plate)
   elseif Config.VehicleKeys == "mk_vehiclekeys" then
     exports["mk_vehiclekeys"]:AddKey(vehicleEntity)
   elseif Config.VehicleKeys == "qs-vehiclekeys" then
@@ -392,6 +402,8 @@ function Framework.Client.VehicleRemoveKeys(plate, vehicleEntity, origin)
   if Config.VehicleKeys == "qs-vehiclekeys" then
     local model = GetDisplayNameFromVehicleModel(GetEntityModel(vehicleEntity))
     exports["qs-vehiclekeys"]:RemoveKeys(plate, model)
+  elseif Config.VehicleKeys == "jc_vehiclekeys" then
+    exports["jc_vehiclekeys"]:RemoveKeys(plate)
   elseif Config.VehicleKeys == "wasabi_carlock" then
     exports.wasabi_carlock:RemoveKey(plate)
   elseif Config.VehicleKeys == "t1ger_keys" then
@@ -537,3 +549,9 @@ function Framework.Client.GetVehicleLabel(model)
 
   return label
 end
+
+-- rcore_gangs
+RegisterNetEvent('rcore_gangs:client:set_gang')
+AddEventHandler('rcore_gangs:client:set_gang', function(gang)
+  TriggerEvent("jg-advancedgarages:client:update-blips-text-uis")
+end)

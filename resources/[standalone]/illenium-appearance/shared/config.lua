@@ -3,10 +3,10 @@ Config = {}
 Config.Debug = false
 Config.ReactDirectEntry = true -- Open the React editor directly from clothing shops and /pedmenu.
 
-Config.ClothingCost = 100
-Config.BarberCost = 100
-Config.TattooCost = 100
-Config.SurgeonCost = 100
+Config.ClothingCost = 0
+Config.BarberCost = 0
+Config.TattooCost = 0
+Config.SurgeonCost = 0
 
 Config.ChargePerTattoo = true -- Charge players per tattoo. Config.TattooCost will become the cost of 1 tattoo. The cost can be overridden by adding `cost` key in shared/tattoos.lua for specific tattoos
 
@@ -15,7 +15,7 @@ Config.RCoreTattoosCompatibility = false
 
 Config.AsynchronousLoading = false -- Change this to false if you want the NUI data to load before displaying the appearance UI
 
-Config.UseTarget = false
+Config.UseTarget = true
 
 Config.TextUIOptions = {
     position = "left-center"
@@ -30,17 +30,17 @@ Config.OutfitCodeLength = 10
 Config.UseRadialMenu = false
 Config.UseOxRadial = false -- Set to true to use ox_lib radial menu, both this and UseRadialMenu must be true 
 
-Config.EnablePedsForShops = true
-Config.EnablePedsForClothingRooms = true
-Config.EnablePedsForPlayerOutfitRooms = true
+Config.EnablePedsForShops = false
+Config.EnablePedsForClothingRooms = false
+Config.EnablePedsForPlayerOutfitRooms = false
 
 Config.EnablePedMenu = true
 Config.PedMenuGroup = "group.admin"
 
 Config.EnableJobOutfitsCommand = false -- Enables /joboutfits and /gangoutfits commands
 
-Config.ShowNearestShopOnly = false
-Config.HideRadar = false -- Hides the minimap while the appearance menu is open
+Config.ShowNearestShopOnly = true
+Config.HideRadar = true -- Hides the minimap while the appearance menu is open
 Config.NearestShopBlipUpdateDelay = 10000
 
 Config.InvincibleDuringCustomization = true
@@ -72,7 +72,7 @@ Config.BossManagedOutfits = false -- Allows Job / Gang bosses to manage their ow
 
 Config.ReloadSkinCooldown = 5000
 
-Config.AutomaticFade = false -- Enables automatic fading and hides the Fade section from Hair
+Config.AutomaticFade = true -- Enables automatic fading and hides the Fade section from Hair
 
 Config.DisableComponents = {
     Masks = false,
@@ -101,30 +101,30 @@ Config.Aces = {} -- list of ace permissions used for blacklisting
 Config.Blips = {
     ["clothing"] = {
         Show = true,
-        Sprite = 366,
-        Color = 47,
-        Scale = 0.7,
-        Name = "Clothing Store",
+        Sprite = 73,
+        Color = 5,
+        Scale = 0.6,
+        Name = "klesbutik",
     },
     ["barber"] = {
         Show = true,
         Sprite = 71,
-        Color = 0,
-        Scale = 0.7,
+        Color = 18,
+        Scale = 0.6,
         Name = "Barber",
     },
     ["tattoo"] = {
         Show = true,
         Sprite = 75,
-        Color = 4,
-        Scale = 0.7,
-        Name = "Tattoo Shop",
+        Color = 35,
+        Scale = 0.6,
+        Name = "Tattoosjappe",
     },
     ["surgeon"] = {
-        Show = true,
+        Show = false,
         Sprite = 102,
         Color = 4,
-        Scale = 0.7,
+        Scale = 0.6,
         Name = "Plastic Surgeon",
     }
 }
@@ -134,21 +134,21 @@ Config.TargetConfig = {
         model = "s_f_m_shop_high",
         scenario = "WORLD_HUMAN_STAND_MOBILE",
         icon = "fas fa-tshirt",
-        label = "Open Clothing Store",
+        label = "Klesmeny",
         distance = 3
     },
     ["barber"] = {
         model = "s_m_m_hairdress_01",
         scenario = "WORLD_HUMAN_STAND_MOBILE",
         icon = "fas fa-scissors",
-        label = "Open Barber Shop",
+        label = "Barber",
         distance = 3
     },
     ["tattoo"] = {
         model = "u_m_y_tattoo_01",
         scenario = "WORLD_HUMAN_STAND_MOBILE",
         icon = "fas fa-pen",
-        label = "Open Tattoo Shop",
+        label = "Tatovering",
         distance = 3
     },
     ["surgeon"] = {
@@ -559,7 +559,8 @@ Config.Stores = {
 
 
 Config.ClothingRooms = {
-    {
+    -- Sample clothing room config
+--[[    {
         job = "police",
         coords = vector4(454.91, -990.89, 30.69, 193.4),
         size = vector3(4, 4, 4),
@@ -575,7 +576,7 @@ Config.ClothingRooms = {
             vector3(454.35513305664, -988.46459960938, 30.69),
             vector3(460.4231262207, -987.94573974609, 30.69)
         }
-    }
+    }]]--
 }
 
 

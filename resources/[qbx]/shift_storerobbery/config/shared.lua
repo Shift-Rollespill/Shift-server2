@@ -103,10 +103,7 @@ return {
         -- What chance do you want their lockpick to break? To never break, set 0
         -- To break every time, set 100
         breakChance = 50,
-        -- After a player succesfully robs a register, there is this "noteChance" they
-        -- "Find" the safe's PIN "under the register" and can skip the computer hacking
-        -- Step if found. In percentage, what chance do they have to find this note?
-        noteChance = 10
+
     },
 
     ----------------------------------------------

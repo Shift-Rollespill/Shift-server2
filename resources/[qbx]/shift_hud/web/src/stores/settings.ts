@@ -5,14 +5,20 @@ export type PlayerStatusIndicator =
   | "bar"
   | "circle"
   | "segmented"
-  | "segmented-bar";
+  | "segmented-bar"
+  | "ring";
 
 export type VehicleHudStyle =
   | "bars"
   | "speedometer"
-  | "speedometer-column";
+  | "speedometer-column"
+  | "circular"
+  | "linear";
 
-export type CompassHudStyle = "default" | "compact";
+export interface HudStyleAvailability {
+  player: Partial<Record<PlayerStatusIndicator, boolean>>;
+  vehicle: Partial<Record<VehicleHudStyle, boolean>>;
+}
 
 export type PlayerHudPosition =
   | "bottom-left"
@@ -20,24 +26,19 @@ export type PlayerHudPosition =
   | "top-right"
   | "bottom-center";
 
-export type CompassPosition = "top-center" | "bottom-center";
-
 interface SettingsStore {
   hudDisabled: boolean;
   cinematicBarsHeight: number;
   playerStatusIndicator: PlayerStatusIndicator;
   playerHudPosition: PlayerHudPosition;
   vehicleHudStyle: VehicleHudStyle;
-  compassStyle: CompassHudStyle;
-  compassPosition: CompassPosition;
+  hudStyleAvailability: HudStyleAvailability;
 
   setHudDisabled: (disabled: boolean) => void;
   setCinematicBarsHeight: (height: number) => void;
   setPlayerStatusIndicator: (indicator: PlayerStatusIndicator) => void;
   setPlayerHudPosition: (position: PlayerHudPosition) => void;
   setVehicleHudStyle: (style: VehicleHudStyle) => void;
-  setCompassStyle: (style: CompassHudStyle) => void;
-  setCompassPosition: (position: CompassPosition) => void;
 
   updateSettings: (settings: {
     hudDisabled?: boolean;
@@ -45,19 +46,20 @@ interface SettingsStore {
     playerStatusIndicator?: PlayerStatusIndicator;
     playerHudPosition?: PlayerHudPosition;
     vehicleHudStyle?: VehicleHudStyle;
-    compassStyle?: CompassHudStyle;
-    compassPosition?: CompassPosition;
+    hudStyleAvailability?: HudStyleAvailability;
   }) => void;
 }
 
 export const settingsStore = create<SettingsStore>((set) => ({
   hudDisabled: false,
   cinematicBarsHeight: 0,
-  playerStatusIndicator: "square",
+  playerStatusIndicator: "ring",
   playerHudPosition: "bottom-left",
-  vehicleHudStyle: "speedometer-column",
-  compassStyle: "default",
-  compassPosition: "top-center",
+  vehicleHudStyle: "circular",
+  hudStyleAvailability: {
+    player: { square: true, bar: true, circle: true, ring: true },
+    vehicle: { bars: true, "speedometer-column": true, circular: true, linear: true },
+  },
 
   setHudDisabled: (disabled) => set({ hudDisabled: disabled }),
   setCinematicBarsHeight: (height) => set({ cinematicBarsHeight: height }),
@@ -65,8 +67,6 @@ export const settingsStore = create<SettingsStore>((set) => ({
     set({ playerStatusIndicator: indicator }),
   setPlayerHudPosition: (position) => set({ playerHudPosition: position }),
   setVehicleHudStyle: (style) => set({ vehicleHudStyle: style }),
-  setCompassStyle: (style) => set({ compassStyle: style }),
-  setCompassPosition: (position) => set({ compassPosition: position }),
 
   updateSettings: (settings) => set((state) => ({ ...state, ...settings })),
 }));

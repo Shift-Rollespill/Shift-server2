@@ -14,10 +14,12 @@ function Radio:Notify(msg, duration)
 end
 
 function Radio:connectSound()
+    if self.userData[self.identifier]?.enableClicks == false then return end
     PlaySoundFrontend(-1, 'Retune_High', 'MP_RADIO_SFX', true)
 end
 
 function Radio:closeEvent()
+    if self.userData[self.identifier]?.enableClicks == false then return end
     PlaySoundFrontend(-1, 'Off_High', 'MP_RADIO_SFX', true)
 end
 
@@ -49,7 +51,8 @@ function Radio:SetDefaultData(cid)
         name = nil,
         overlaySizeMultiplier = 50,
         radioSizeMultiplier = 50,
-        allowMovement = false,
+        allowMovement = true,
+        enableClicks = true,
         playerlist = {
             show = false,
             coords = {
@@ -69,7 +72,12 @@ end
 
 function Radio:Init(data)
     local player = data or QBX.PlayerData
-    self.identifier = player.cid
+    local identifier = player and (player.citizenid or player.cid)
+    if not identifier or not player.job or not player.gang or not player.charinfo then return false end
+    self.identifier = identifier
+    if not self.userData[identifier] and player.cid and self.userData[player.cid] then
+        self.userData[identifier] = table.clone(self.userData[player.cid])
+    end
     self.PlayerJob = player.job.name
     self.PlayerDuty = player.job.onduty
     self.PlayerGang = player.gang.name
@@ -90,14 +98,27 @@ function Radio:Init(data)
         end
     end
 
-    if not self.userData[self.identifier].enableClicks then
-        exports['pma-voice']:setVoiceProperty('micClicks', false)
+    if self.userData[self.identifier].enableClicks == nil then
+        self.userData[self.identifier].enableClicks = true
+        SetResourceKvp('radioSettings2', json.encode(self.userData))
     end
+    exports['pma-voice']:setVoiceProperty('micClicks', self.userData[self.identifier].enableClicks)
 
     self:doRadioCheck()
+    return true
 end
 
 function Radio:connecttoradio(channel)
+    if not self.userData[self.identifier] and not self:Init() then
+        return self:Notify('Spillerdata lastes inn. Prøv radioen igjen om et øyeblikk.')
+    end
+    if not self.activeRadioId then
+        local _, id = lib.callback.await('mm_radio:server:getradiodata', false)
+        self.activeRadioId = id
+    end
+    if not self.activeRadioId or not lib.callback.await('mm_radio:server:tuneItem', false, self.activeRadioId, channel) then
+        return self:Notify('Kunne ikke stille inn denne radioen på kanalen.')
+    end
     if self.RadioChannel ~= 0 then
         TriggerServerEvent('mm_radio:server:removeFromRadioChannel', self.RadioChannel)
     end
@@ -109,7 +130,6 @@ function Radio:connecttoradio(channel)
     exports["pma-voice"]:setRadioChannel(channel)
     TriggerServerEvent('mm_radio:server:addToRadioChannel', self.RadioChannel, self.userData[self.identifier].name)
     self:connectSound()
-    self:Notify(locale('join_notify_description', channel))
     if not lib.table.contains(Radio.recomended, channel) then
         Radio.recomended[#Radio.recomended+1] = channel
     end
@@ -122,18 +142,21 @@ end
 function Radio:doRadioCheck(_)
     self.batteryData = {}
     self.hasRadio = false
-    local playerItems = exports.ox_inventory:Search('slots', Shared.RadioItem)
+    local hasActiveRadio = not self.activeRadioId
+    local playerItems = exports.ox_inventory:Search('slots', Shared.RadioItem) or {}
     for _, v in pairs(playerItems) do
         if lib.table.contains(Shared.RadioItem, v.name) then
             self.hasRadio = true
+            if v.metadata and v.metadata.radioId == self.activeRadioId then hasActiveRadio = true end
             if v.metadata?.radioId or v.info?.radioId then
                 self.batteryData[#self.batteryData+1] = v['metadata'].radioId
             end
         end
     end
-    if not self.hasRadio and self.onRadio then
+    if (not self.hasRadio or not hasActiveRadio) and self.onRadio then
         Radio:leaveradio()
     end
+    if not hasActiveRadio and self.usingRadio then TriggerEvent('mm_radio:client:remove') end
 end
 
 function Radio:leaveradio()
@@ -147,11 +170,11 @@ function Radio:leaveradio()
 end
 
 function Radio:update()
-    local battery, radioId = lib.callback.await('mm_radio:server:getradiodata', false)
+    local battery, radioId, savedChannel = lib.callback.await('mm_radio:server:getradiodata', false)
     self:SendSvelteMessage("updateRadio", {
         radioId = radioId,
-        onRadio = Radio.onRadio,
-        channel = Radio.RadioChannel,
+        onRadio = (savedChannel or 0) > 0,
+        channel = savedChannel or 0,
         volume = Radio.Volume,
         favourite = Radio.favourite,
         recomended = Radio.recomended,
@@ -347,14 +370,14 @@ end
 
 function DisableControls()
     CreateThread(function()
-        while Radio.usingRadio and Radio.userData[Radio.identifier].allowMovement do
+        while Radio.usingRadio do
             DisableControlAction(0, 1, true)
             DisableControlAction(0, 2, true)
             DisableControlAction(0, 106, true)
             DisableControlAction(0, 199, true)
             DisableControlAction(0, 200, true)
             DisablePlayerFiring(cache.playerId, true)
-            Wait(5)
+            Wait(0)
         end
     end)
 end

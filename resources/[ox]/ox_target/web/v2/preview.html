@@ -1,0 +1,105 @@
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free/css/all.min.css" />
+    <link href="style.css" rel="stylesheet" type="text/css" />
+    <style>
+      body {
+        background: #3a352c;
+      }
+
+      #preview-hint {
+        position: fixed;
+        bottom: 16px;
+        left: 16px;
+        color: #cfd2da;
+        font-family: sans-serif;
+        font-size: 12px;
+        background: rgba(0, 0, 0, 0.5);
+        padding: 6px 10px;
+        border-radius: 6px;
+        z-index: 10;
+        max-width: 360px;
+      }
+    </style>
+    <script>
+      // Dev-only shim so the NUI scripts can run outside FiveM. Not used in-game.
+      window.GetParentResourceName = () => "ox_target";
+      window.fetch = new Proxy(window.fetch, {
+        apply(target, thisArg, args) {
+          const url = String(args[0]);
+
+          if (url.includes("ox_target/selectMarker")) {
+            console.log("[preview]", url.split("/").pop(), "->", args[1] && args[1].body);
+            return Promise.resolve(new Response("{}"));
+          }
+
+          return Reflect.apply(target, thisArg, args);
+        },
+      });
+    </script>
+  </head>
+  <body>
+    <div id="preview-hint">
+      Markers (ring+dot) always show, even with targeting "off". The white reticle dot only shows while "targeting"
+      is on. Toggle with the button. Move the mouse to pan the markers. Whichever marker the reticle lands on (only
+      while targeting is on) swaps to its own "E [label]" prompt. Press E to select.
+    </div>
+    <button id="toggle-btn" style="position: fixed; top: 16px; right: 16px; z-index: 10; padding: 6px 10px">
+      Leave targeting
+    </button>
+    <div id="reticle-dot"></div>
+    <div id="markers"></div>
+    <script defer type="module" src="main.js"></script>
+    <script>
+      const dummyZoneMarkers = [
+        { id: "zone:1", label: "Åpne bank", baseX: 0.35, baseY: 0.65 },
+        { id: "entity:1234", label: "Bruk minibank", baseX: 0.65, baseY: 0.35 },
+        { id: "zone:2", label: "Kjøp teori", baseX: 0.5, baseY: 0.2, promptOnly: true },
+      ];
+
+      let panX = 0;
+      let panY = 0;
+
+      function sendZoneMarkers() {
+        window.postMessage(
+          {
+            event: "markers",
+            markers: dummyZoneMarkers.map((m) => ({
+              id: m.id,
+              label: m.label,
+              x: m.baseX + panX,
+              y: m.baseY + panY,
+              promptOnly: m.promptOnly || false,
+            })),
+          },
+          "*"
+        );
+      }
+
+      let inTargetingMode = true;
+
+      document.getElementById("toggle-btn").addEventListener("click", () => {
+        inTargetingMode = !inTargetingMode;
+        document.getElementById("toggle-btn").textContent = inTargetingMode ? "Leave targeting" : "Enter targeting";
+        window.postMessage({ event: "visible", state: inTargetingMode }, "*");
+      });
+
+      window.addEventListener("load", () => {
+        setTimeout(() => {
+          window.postMessage({ event: "visible", state: true }, "*");
+          sendZoneMarkers();
+        }, 100);
+
+        // Markers keep updating regardless of targeting mode, matching the
+        // real always-on Lua thread - only the reticle/E-swap care about it.
+        setInterval(sendZoneMarkers, 200);
+
+        window.addEventListener("mousemove", (event) => {
+          panX = event.clientX / window.innerWidth - 0.5;
+          panY = event.clientY / window.innerHeight - 0.5;
+        });
+      });
+    </script>
+  </body>
+</html>

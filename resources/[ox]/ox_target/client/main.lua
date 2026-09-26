@@ -4,7 +4,8 @@ lib.locale()
 
 local utils = require 'client.utils'
 local state = require 'client.state'
-local options = require 'client.api'.getTargetOptions()
+local api = require 'client.api'
+local options = api.getTargetOptions()
 
 require 'client.debug'
 require 'client.defaults'
@@ -22,6 +23,7 @@ local DisableControlAction = DisableControlAction
 local DisablePlayerFiring = DisablePlayerFiring
 local GetModelDimensions = GetModelDimensions
 local GetOffsetFromEntityInWorldCoords = GetOffsetFromEntityInWorldCoords
+local GetScreenCoordFromWorldCoord = GetScreenCoordFromWorldCoord
 local currentTarget = {}
 local currentMenu
 local menuChanged
@@ -32,6 +34,179 @@ local nearbyZones
 local toggleHotkey = GetConvarInt('ox_target:toggleHotkey', 0) == 1
 local debug = GetConvarInt('ox_target:debug', 0) == 1
 local vec0 = vec3(0, 0, 0)
+
+-- Raycast-hit VEHICLES only (addGlobalVehicle, e.g. bones-restricted repair
+-- options) - restored deliberately narrow, not the full pre-v2 raycast flow
+-- (peds/objects/models/global still have no v2 UI at all). Written by
+-- startTargeting()'s own outer loop below (only runs while holding target),
+-- read by the always-on marker thread further down - guarded there by
+-- state.isActive() so a stale value never lingers after releasing the key.
+local raycastVehicleOption, raycastVehicleEntity, raycastVehicleCoords
+local targetingRunning = false
+
+-- Resolve one fixed point on the vehicle. The raycast determines which
+-- interaction is available, but must never position its visible marker.
+local function getVehiclePromptCoords(option, entity)
+    if option.anchorCoords then
+        local success, coords = pcall(option.anchorCoords, entity)
+        if success and coords then return coords end
+    end
+
+    local boneNames = option.anchorBone
+    if boneNames then
+        if type(boneNames) == 'string' then boneNames = { boneNames } end
+
+        for i = 1, #boneNames do
+            local boneId = GetEntityBoneIndexByName(entity, boneNames[i])
+            if boneId ~= -1 then return GetEntityBonePosition_2(entity, boneId) end
+        end
+    end
+
+    local min, max = GetModelDimensions(GetEntityModel(entity))
+    return GetOffsetFromEntityInWorldCoords(entity,
+        (min.x + max.x) * 0.5, (min.y + max.y) * 0.5, (min.z + max.z) * 0.5)
+end
+
+-- v2 NUI: max distance (metres, player to zone/prop coords) at which a
+-- target zone or registered prop shows its marker, independent of aim.
+local MARKER_DISTANCE = 5.0
+
+-- Distance-based markers skip the full raycast-oriented shouldHide (no
+-- entity/bone/offset context to check there), but must still respect
+-- group/item restrictions - otherwise a marker would show and fire options
+-- the player isn't actually allowed to use.
+---@param optionList OxTargetOption[]
+---@return OxTargetOption?
+local function firstAllowedOption(optionList)
+    for i = 1, #optionList do
+        local option = optionList[i]
+        local blocked = (option.groups and not utils.hasPlayerGotGroup(option.groups))
+            or (option.items and not utils.hasPlayerGotItems(option.items, option.anyItem))
+
+        if not blocked then
+            return option
+        end
+    end
+end
+
+---@class OxTargetMarker
+---@field kind 'zone' | 'entity'
+---@field id number
+---@field coords vector3
+---@field option OxTargetOption
+
+-- Shared by both the always-on native sprite thread and the state.isActive()
+-- -gated NUI "E" prompt thread below - one place deciding which zones/
+-- registered props currently qualify, so the two never disagree about it.
+---@param playerCoords vector3
+---@return OxTargetMarker[]
+local function scanNearbyMarkers(playerCoords)
+    local results = {}
+    local n = 0
+
+    local scannedZones = lib.zones.getNearbyZones()
+
+    for i = 1, #scannedZones do
+        local zone = scannedZones[i]
+
+        -- A flat distance-to-zone.coords check only works for small zones -
+        -- zone.coords is the shape's center (or centroid for a poly zone),
+        -- so a player standing inside a large box/poly zone can easily be
+        -- much further than MARKER_DISTANCE from that center point and
+        -- never qualify. zone:contains() is shape-aware (box/poly/sphere
+        -- all implement it) and correctly answers "is the player actually
+        -- in this zone" regardless of its size - checked first, with the
+        -- flat distance kept as an OR fallback for right-at-the-edge cases.
+        if zone.options and (zone:contains(playerCoords) or #(zone.coords - playerCoords) <= MARKER_DISTANCE) then
+            local option = firstAllowedOption(zone.options)
+
+            if option then
+                n += 1
+                results[n] = { kind = 'zone', id = zone.id, coords = zone.coords, option = option }
+            end
+        end
+    end
+
+    local nearbyEntities = api.getNearbyLocalEntities(playerCoords, MARKER_DISTANCE)
+
+    for i = 1, #nearbyEntities do
+        local entry = nearbyEntities[i]
+        local option = firstAllowedOption(entry.options)
+
+        if option then
+            n += 1
+            results[n] = { kind = 'entity', id = entry.entity, coords = GetEntityCoords(entry.entity), option = option }
+        end
+    end
+
+    return results
+end
+
+-- Always-on NUI marker updates ("vises hele tiden" - shows all the time,
+-- not gated by holding the target key at all). hasNearbyMarkers is read by
+-- startTargeting()'s own thread below for NUI-focus gating.
+local hasNearbyMarkers = false
+
+CreateThread(function()
+    while true do
+        local playerCoords = GetEntityCoords(cache.ped)
+        local nearby = scanNearbyMarkers(playerCoords)
+        local nuiMarkers = {}
+        local n = 0
+
+        for i = 1, #nearby do
+            local marker = nearby[i]
+            local onScreen, sx, sy = GetScreenCoordFromWorldCoord(marker.coords.x, marker.coords.y, marker.coords.z)
+
+            if onScreen then
+                n += 1
+                local prefix = marker.kind == 'zone' and 'zone' or 'entity'
+                nuiMarkers[n] = {
+                    id = ('%s:%s'):format(prefix, marker.id),
+                    x = sx,
+                    y = sy,
+                    label = marker.option.label,
+                    -- Opt-in per-option: no ring/marker ever shown, just the
+                    -- "E <label>" prompt directly once in range and the
+                    -- player is holding the target key - set via a plain
+                    -- `promptOnly = true` field on the option table passed
+                    -- to addBoxZone/addSphereZone/addPolyZone/addLocalEntity
+                    -- (no separate export needed - it's just another option
+                    -- field, same as `groups`/`items`/`distance`).
+                    promptOnly = marker.option.promptOnly == true,
+                }
+            end
+        end
+
+        -- Raycast-hit vehicle (addGlobalVehicle, e.g. bones-restricted
+        -- repair options) - only while actively holding the target key
+        -- (state.isActive()), guarding against a stale raycastVehicle*
+        -- value lingering after the key is released. No ring - shown
+        -- exactly like a promptOnly marker, since there's nothing
+        -- meaningful to "aim at" beyond the raycast itself.
+        if state.isActive() and raycastVehicleOption and raycastVehicleCoords then
+            local onScreen, sx, sy = GetScreenCoordFromWorldCoord(raycastVehicleCoords.x, raycastVehicleCoords.y,
+                raycastVehicleCoords.z)
+
+            if onScreen then
+                n += 1
+                nuiMarkers[n] = {
+                    id = 'vehicle:' .. raycastVehicleEntity,
+                    x = sx,
+                    y = sy,
+                    label = raycastVehicleOption.label,
+                    promptOnly = true,
+                }
+            end
+        end
+
+        hasNearbyMarkers = n > 0
+
+        SendNuiMessage(json.encode({ event = 'markers', markers = nuiMarkers }))
+
+        Wait(0)
+    end
+end)
 
 ---@param option OxTargetOption
 ---@param distance number
@@ -82,7 +257,7 @@ local function shouldHide(option, distance, endCoords, entityHit, entityType, en
                 if boneId ~= -1 then
                     local dist = #(endCoords - GetEntityBonePosition_2(entityHit, boneId))
 
-                    if dist <= (boneDistance or 1) then
+                    if dist <= (boneDistance or option.boneDistance or 1) then
                         closestBone = boneId
                         boneDistance = dist
                     end
@@ -125,6 +300,7 @@ end
 local function startTargeting()
     if state.isDisabled() or state.isActive() or IsNuiFocused() or IsPauseMenuActive() then return end
 
+    targetingRunning = true
     state.setActive(true)
 
     local flag = 511
@@ -132,7 +308,6 @@ local function startTargeting()
     local zones = {}
 
     CreateThread(function()
-        local dict, texture = utils.getTexture()
         local lastCoords
 
         while state.isActive() do
@@ -145,7 +320,19 @@ local function startTargeting()
                     255, 42, 24, 100, false, false, 0, true, false, false, false)
             end
 
-            utils.drawZoneSprites(dict, texture)
+            -- utils.drawZoneSprites (the original ox_target native zone
+            -- marker, GTA's "emptydot_32" sprite) deliberately dropped here -
+            -- it was rendering alongside the NUI marker ring for the same
+            -- zones, showing as a second, grayish, oddly-scaled circle on
+            -- top of the white NUI one. The NUI marker (always-on thread
+            -- above) is now the only marker shown for zones/props.
+
+            -- Marker scanning/sending itself now lives in the always-on
+            -- thread above (runs regardless of state.isActive()) - this
+            -- thread just reads its hasNearbyMarkers result to decide NUI
+            -- focus. Peds/vehicles/objects/models/global options (the
+            -- raycast/hasTarget flow) intentionally have no UI prompt any
+            -- more - only distance-scanned zones/props are exposed this way.
             DisablePlayerFiring(cache.playerId, true)
             DisableControlAction(0, 25, true)
             DisableControlAction(0, 140, true)
@@ -153,22 +340,21 @@ local function startTargeting()
             DisableControlAction(0, 142, true)
 
             if state.isNuiFocused() then
-                DisableControlAction(0, 1, true)
-                DisableControlAction(0, 2, true)
+                -- keyboard-only focus (no cursor) - block INPUT_CONTEXT ('E') so the
+                -- game doesn't also fire its own default interaction while our own
+                -- "E" prompt is up; camera look (controls 1/2) is deliberately left
+                -- enabled since this design has no mouse/cursor involved at all
+                DisableControlAction(0, 51, true)
 
-                if not hasTarget then
+                if not hasNearbyMarkers then
                     state.setNuiFocus(false, false)
                 end
-            elseif hasTarget then
-                -- grant mouse-cursor focus the moment a target is acquired, so the
-                -- radial menu can be hovered/clicked immediately without a click first
-                state.setNuiFocus(true, true)
+            elseif hasNearbyMarkers then
+                state.setNuiFocus(true, false)
             end
 
             Wait(0)
         end
-
-        SetStreamedTextureDictAsNoLongerNeeded(dict)
     end)
 
     while state.isActive() do
@@ -268,6 +454,35 @@ local function startTargeting()
             end
         end
 
+        -- Vehicles only. Priorities keep repair, pushing, and luggage access
+        -- deterministic when more than one action is valid on the same car.
+        raycastVehicleOption = nil
+        local bestVehiclePriority = -1
+
+        if entityType == 2 and entityHit > 0 then
+            for k, v in pairs(options) do
+                for i = 1, #v do
+                    local option = v[i]
+
+                    if not option.hide then
+                        local priority = (option.exclusive and 100 or 0) + (option.targetPriority or 0)
+
+                        if priority > bestVehiclePriority then
+                            raycastVehicleOption = option
+                            bestVehiclePriority = priority
+                        end
+                    end
+                end
+            end
+        end
+
+        if raycastVehicleOption then
+            raycastVehicleEntity = entityHit
+            raycastVehicleCoords = getVehiclePromptCoords(raycastVehicleOption, entityHit)
+        else
+            raycastVehicleEntity, raycastVehicleCoords = nil, nil
+        end
+
         if zonesChanged then table.wipe(zones) end
 
         for i = 1, #nearbyZones do
@@ -342,8 +557,10 @@ local function startTargeting()
     SendNuiMessage('{"event": "visible", "state": false}')
     table.wipe(currentTarget)
     options:wipe()
+    raycastVehicleOption, raycastVehicleEntity, raycastVehicleCoords = nil, nil, nil
 
     if nearbyZones then table.wipe(nearbyZones) end
+    targetingRunning = false
 end
 
 do
@@ -454,4 +671,96 @@ RegisterNUICallback('select', function(data, cb)
     if not option?.openMenu and IsNuiFocused() then
         state.setActive(false)
     end
+end)
+
+---Response for a distance-based marker selection (zone/registered prop) -
+---mirrors getResponse above, but these options aren't reached via raycast
+---so there's no currentTarget/entityHit context to pull from; not menu-
+---aware (no openMenu support) since none of this system's use cases need it.
+---@param option OxTargetOption
+---@param coords vector3?
+---@param entity number?
+---@param server boolean?
+local function getMarkerResponse(option, coords, entity, server)
+    local response = table.clone(option)
+    response.entity = entity or 0
+    response.coords = coords
+
+    if server then
+        response.entity = response.entity ~= 0 and NetworkGetEntityIsNetworked(response.entity) and
+            NetworkGetNetworkIdFromEntity(response.entity) or 0
+    end
+
+    response.icon = nil
+    response.groups = nil
+    response.items = nil
+    response.canInteract = nil
+    response.onSelect = nil
+    response.export = nil
+    response.event = nil
+    response.serverEvent = nil
+    response.command = nil
+
+    return response
+end
+
+RegisterNUICallback('selectMarker', function(id, cb)
+    cb(1)
+
+    local kind, key = id:match('^(%a+):(%-?%d+)$')
+    key = tonumber(key)
+
+    if not kind or not key then return end
+
+    local option, coords, entity, resource
+
+    if kind == 'zone' then
+        local zone = Zones and Zones[key]
+
+        if zone and zone.options then
+            option = firstAllowedOption(zone.options)
+            coords = zone.coords
+            resource = zone.resource
+        end
+    elseif kind == 'entity' then
+        local entityOptions = api.getLocalEntityOptions(key)
+
+        if entityOptions and DoesEntityExist(key) then
+            option = firstAllowedOption(entityOptions)
+            entity = key
+            coords = GetEntityCoords(key)
+        end
+    elseif kind == 'vehicle' then
+        -- Re-validated against the live raycast state rather than trusted
+        -- blindly - by the time the NUI round-trips back, the player may
+        -- have looked away.
+        if raycastVehicleOption and raycastVehicleEntity == key then
+            option = raycastVehicleOption
+            entity = raycastVehicleEntity
+            coords = raycastVehicleCoords
+        end
+    end
+
+    if not option then return end
+
+    -- Release the target NUI before an action opens another NUI, such as
+    -- ox_inventory. The targeting loop must finish so it cannot later take
+    -- focus away from the newly opened interface.
+    if targetingRunning then
+        state.setActive(false)
+        while targetingRunning do Wait(0) end
+    end
+
+    if option.onSelect then
+        option.onSelect(getMarkerResponse(option, coords, entity))
+    elseif option.export then
+        exports[option.resource or resource][option.export](nil, getMarkerResponse(option, coords, entity))
+    elseif option.event then
+        TriggerEvent(option.event, getMarkerResponse(option, coords, entity))
+    elseif option.serverEvent then
+        TriggerServerEvent(option.serverEvent, getMarkerResponse(option, coords, entity, true))
+    elseif option.command then
+        ExecuteCommand(option.command)
+    end
+
 end)

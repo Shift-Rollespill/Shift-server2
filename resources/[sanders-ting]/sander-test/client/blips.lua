@@ -26,43 +26,17 @@ end)
     EndTextCommandSetBlipName(blip)
 end)]]
 
-CreateThread(function()
-    local blip = AddBlipForCoord(-1079.17, -250.51, 37.76) -- Set your desired coordinates here
-    SetBlipSprite(blip, 351) -- Change the blip icon
-    SetBlipDisplay(blip, 4)
-    SetBlipScale(blip, 0.9)
-    SetBlipColour(blip, 0) -- Change the color (1 = Red, check FiveM docs for more colors)
-    SetBlipAsShortRange(blip, true)
-    
-    BeginTextCommandSetBlipName("STRING")
-    AddTextComponentString("NAV") -- Set the name of the blip
-    EndTextCommandSetBlipName(blip)
-end)
-
 
 CreateThread(function()
     local blip = AddBlipForCoord(-592.45, -712.02, 131.04) -- Set your desired coordinates here
-    SetBlipSprite(blip, 76) -- Change the blip icon
+    SetBlipSprite(blip, 269) -- Change the blip icon
     SetBlipDisplay(blip, 4)
     SetBlipScale(blip, 0.6)
-    SetBlipColour(blip, 5) -- Change the color (1 = Red, check FiveM docs for more colors)
+    SetBlipColour(blip, 43) -- Change the color (1 = Red, check FiveM docs for more colors)
     SetBlipAsShortRange(blip, true)
     
     BeginTextCommandSetBlipName("STRING")
-    AddTextComponentString("Oslo Advokatene") -- Set the name of the blip
-    EndTextCommandSetBlipName(blip)
-end)
-
-CreateThread(function()
-    local blip = AddBlipForCoord(-1232.1, -1439.55, 3.37) -- Set your desired coordinates here
-    SetBlipSprite(blip, 606) -- Change the blip icon
-    SetBlipDisplay(blip, 4)
-    SetBlipScale(blip, 0.6)
-    SetBlipColour(blip, 7) -- Change the color (1 = Red, check FiveM docs for more colors)
-    SetBlipAsShortRange(blip, true)
-    
-    BeginTextCommandSetBlipName("STRING")
-    AddTextComponentString("DigitalDen") -- Set the name of the blip
+    AddTextComponentString("Paragrafen") -- Set the name of the blip
     EndTextCommandSetBlipName(blip)
 end)
 

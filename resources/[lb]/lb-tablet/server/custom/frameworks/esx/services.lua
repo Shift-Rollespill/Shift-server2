@@ -20,7 +20,7 @@ function GetEmployeeList(company)
     local joinPhone = Config.LBPhone and ("LEFT JOIN %s p ON u.identifier %s = p.id"):format(numberTable, UsersCollate) or ""
 
     local employees = MySQL.query.await([[
-        SELECT
+        SELECT DISTINCT
             u.identifier,
             u.firstname, u.lastname,
             u.job_grade AS grade,
