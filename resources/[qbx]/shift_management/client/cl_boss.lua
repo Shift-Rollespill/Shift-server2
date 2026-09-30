@@ -143,6 +143,30 @@ RegisterNUICallback('close', function(_, cb)
     cb('ok')
 end)
 
+-- Sjefsmenyen som app i FruitOS (ui/index.html?fruitos=1): samme data som
+-- 'open'-meldingen, men UI-et henter den selv. Ingen NUI-fokus her; FruitOS
+-- styrer fokus og input. Serveren sjekker fortsatt tilgangen per handling.
+RegisterNUICallback('fruitosOpen', function(_, cb)
+    local PlayerData = QBCore.Functions.GetPlayerData()
+    local job = PlayerData.job
+    if not job or not job.name then cb({}) return end
+    local dynamicItems = {}
+    for _, item in pairs(DynamicMenuItems) do
+        dynamicItems[#dynamicItems + 1] = normalizeMenuItem(item)
+    end
+    local charinfo = PlayerData.charinfo
+    QBCore.Functions.TriggerCallback('shift_management:server:getBossSections', function(allowedSections)
+        cb({
+            job = job,
+            name = charinfo and (charinfo.firstname .. ' ' .. charinfo.lastname) or '',
+            citizenid = PlayerData.citizenid,
+            isPolice = job.name == 'police',
+            dynamicItems = dynamicItems,
+            allowedSections = allowedSections or {},
+        })
+    end)
+end)
+
 RegisterNUICallback('openStash', function(_, cb)
     TriggerServerEvent('qb-bossmenu:server:RegisterStash', string.format('boss_%s', PlayerJob.name))
     exports.ox_inventory:openInventory('stash', string.format('boss_%s', PlayerJob.name))

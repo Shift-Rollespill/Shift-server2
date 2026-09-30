@@ -6,6 +6,9 @@
     "close": "Close",
     "confirm": "Confirm",
     "more": "More...",
+    "menu": "Menu",
+    "select": "Select",
+    "back": "Back",
     "settings": {
       "locale": "Change locale",
       "locale_description": "Current language: ${language} (%s)",

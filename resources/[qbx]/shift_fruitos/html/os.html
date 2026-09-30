@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="no" data-theme="light">
+<head>
+    <meta charset="utf-8">
+    <title>FruitOS</title>
+    <link rel="stylesheet" href="os.css">
+</head>
+<body>
+    <div id="screen">
+        <div id="wallpaper" class="wallpaper wp-bolge"></div>
+
+        <div id="menubar" class="menubar">
+            <button class="item logo" data-menu="fruit" id="menuLogo"></button>
+            <button class="item" data-menu="fil">Fil</button>
+            <button class="item" data-menu="rediger">Rediger</button>
+            <button class="item" data-menu="vis">Vis</button>
+            <button class="item" data-menu="vindu">Vindu</button>
+            <button class="item" data-menu="hjelp">Hjelp</button>
+            <span class="spacer"></span>
+            <span class="status">
+                <span id="iconWifi"></span>
+                <span id="iconBattery"></span>
+                <span id="clock">--</span>
+            </span>
+        </div>
+        <div id="dropdown" class="dropdown" hidden></div>
+        <div id="toasts" class="toasts"></div>
+
+        <div id="deskIcons" class="desk-icons"></div>
+        <div id="windows"></div>
+        <div id="dock" class="dock"></div>
+
+        <div id="boot" class="boot">
+            <span id="bootLogo"></span>
+            <div class="bar"><i></i></div>
+        </div>
+
+        <div id="cursor"></div>
+    </div>
+    <script src="os.js"></script>
+</body>
+</html>

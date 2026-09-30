@@ -321,7 +321,7 @@ return {
         },
     },
         ['cardealer3'] = {
-        label = 'Larry\'s',
+        label = 'Route 68 Auto Sales',
         defaultDuty = true,
         offDutyPay = false,
         grades = {

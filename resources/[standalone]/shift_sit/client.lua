@@ -1136,8 +1136,8 @@ local function SetupPolyZones()
 
                             -- This is to prevent duplicate interaction options in ox_target
                             options[index].canInteract = function(entity, _distance, _coords, _name, _bone)
-                                if not entity or #GetEntityCoords(entity).xyz <= 0.0 then
-                                    return true
+                                if not entity or entity == 0 or not DoesEntityExist(entity) then
+                                    return false
                                 end
 
                                 local model = GetEntityModel(entity)
@@ -1171,8 +1171,8 @@ local function SetupPolyZones()
 
                             -- This is to prevent duplicate interaction options in ox_target
                             options[index].canInteract = function(entity, _distance, _coords, _name, _bone)
-                                if not entity or #GetEntityCoords(entity).xyz <= 0.0 then
-                                    return true
+                                if not entity or entity == 0 or not DoesEntityExist(entity) then
+                                    return false
                                 end
 
                                 local model = GetEntityModel(entity)

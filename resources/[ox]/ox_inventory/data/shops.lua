@@ -124,6 +124,7 @@ local shops = {
 		{ name = 'cable_cutter', price = 600 },
 		{ name = 'WEAPON_CROWBAR', price = 1200 },
 		{ name = 'trimming_scissors', price = 500 },
+		{ name = 'ratchet_wrench', price = 7500 },
 	},
 	locations = {
 		vec3(2748, 3473, 55.67),

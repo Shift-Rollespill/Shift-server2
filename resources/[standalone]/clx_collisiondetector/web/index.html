@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Collision Detector</title>
+    <link rel="stylesheet" href="./dist/app.css" />
+  </head>
+  <body class="hidden bg-transparent antialiased">
+    <div id="app" class="clx-app">
+      <main class="clx-shell">
+        <header class="clx-header">
+          <div class="clx-heading">
+            <p class="clx-kicker">Admin tool</p>
+            <h1 class="clx-title">Collision detector</h1>
+          </div>
+          <div class="clx-header-actions">
+            <button id="scanButton" class="clx-primary-button" type="button">Scan</button>
+            <button id="closeButton" class="clx-secondary-button" type="button">Close</button>
+          </div>
+        </header>
+
+        <section id="statsPanel" class="hidden clx-stat-grid">
+          <div class="clx-stat clx-stat-danger">
+            <p>Duplicates</p>
+            <strong id="duplicatesValue">0</strong>
+          </div>
+          <div class="clx-stat">
+            <p>Files scanned</p>
+            <strong id="pathsValue">0</strong>
+          </div>
+          <div class="clx-stat">
+            <p>Resources</p>
+            <strong id="resourcesValue">0</strong>
+          </div>
+        </section>
+
+        <section id="statusBar" class="hidden clx-status-bar"></section>
+
+        <section id="progressPanel" class="hidden clx-progress-panel">
+          <div class="clx-progress-meta">
+            <span id="progressLabel">Scan progress</span>
+            <span id="etaValue">Estimated remaining: calculating</span>
+          </div>
+          <div class="clx-progress-track">
+            <div id="progressBar" class="clx-progress-fill"></div>
+          </div>
+        </section>
+
+        <section class="clx-results">
+          <div class="clx-filterbar">
+            <input
+              id="searchInput"
+              class="clx-input"
+              type="search"
+              autocomplete="off"
+              placeholder="Search filename, resource or path. Supports *"
+            />
+            <div id="assetFilter" class="clx-custom-select">
+              <button
+                id="assetFilterButton"
+                class="clx-select-button"
+                type="button"
+                aria-haspopup="listbox"
+                aria-expanded="false"
+              >
+                <span id="assetFilterLabel">All assets</span>
+                <span class="clx-select-caret" aria-hidden="true"></span>
+              </button>
+              <div id="assetFilterMenu" class="hidden clx-select-menu" role="listbox"></div>
+            </div>
+            <div id="extensionFilter" class="clx-custom-select">
+              <button
+                id="extensionFilterButton"
+                class="clx-select-button"
+                type="button"
+                aria-haspopup="listbox"
+                aria-expanded="false"
+              >
+                <span id="extensionFilterLabel">All types</span>
+                <span class="clx-select-caret" aria-hidden="true"></span>
+              </button>
+              <div id="extensionFilterMenu" class="hidden clx-select-menu" role="listbox"></div>
+            </div>
+            <div id="filterCount" class="clx-filter-count">0 shown</div>
+          </div>
+          <div id="duplicateList" class="clx-duplicate-list"></div>
+        </section>
+      </main>
+    </div>
+
+    <script type="module" src="./dist/main.js"></script>
+  </body>
+</html>

@@ -1,5 +1,5 @@
 {
-    "_comment": "Edit this file, then run 'python generate.py' from inside this folder and restart the resource. groupName is a made-up popgroup name (must not clash with a real GTA one). Each model must already be registered by another resource (e.g. an addon carpack) as a valid vehicle. exclusiveCars=true removes every other vehicle group from each patched zone's cars list, so ONLY groupName's models can be chosen as ambient/NPC traffic there - set it to false to add your models on top of normal GTA traffic instead. defaultChance/zoneChances still control the weight number written into the file (matters mainly if exclusiveCars is false - with one group it's otherwise cosmetic). zoneChances overrides the value for specific zones. excludeZones are zones this group is never added to (army base, prison, etc. by default) - with exclusiveCars=true, those zones keep 100% normal GTA traffic untouched. vanModels lists which entries from `models` are vans/buses/trucks - they get listed carWeight/vanWeight times less often than regular cars in the popgroup, since the game picks roughly uniformly at random from the list otherwise (so repeating an entry more times is how you bias the odds). Tune carWeight/vanWeight to taste - e.g. carWeight=3, vanWeight=1 means a regular car is ~3x as likely to be picked as any single van. commonModels is a small subset of `models` that gets force-loaded client-side for the whole session (via client.lua, regenerated from this list) so the population system always has them ready instead of only picking whichever ones happened to already be streamed in - keep this list short (under ~15) to avoid the performance cost of pre-loading everything.",
+    "_comment": "Edit this file, then run 'python generate.py' from inside this folder and restart the resource. groupName is a made-up popgroup name (must not clash with a real GTA one). Each model must already be registered by another resource (e.g. an addon carpack) as a valid vehicle. exclusiveCars=true removes every other vehicle group from each patched zone's cars list, so ONLY groupName's models can be chosen as ambient/NPC traffic there. With exclusiveCars=false, customChance is the percentage assigned to custom cars and GTA groups proportionally share the remainder. zoneChances can override that percentage for specific zones. excludeZones are zones this group is never added to (army base, prison, etc. by default), so those zones keep 100% normal GTA traffic untouched. vanModels lists which entries from `models` are vans/buses/trucks - they get listed carWeight/vanWeight times less often than regular cars in the popgroup, since the game picks roughly uniformly at random from the list otherwise. Tune carWeight/vanWeight to taste - e.g. carWeight=3, vanWeight=1 means a regular car is ~3x as likely to be picked as any single van. commonModels is a small subset of `models` that gets force-loaded client-side for the whole session (via client.lua, regenerated from this list) so the population system always has them ready instead of only picking whichever ones happened to already be streamed in - keep this list short (under ~15) to avoid the performance cost of pre-loading everything.",
     "groupName": "SHIFT_ADDON_CIVI",
     "flags": "POPGROUP_AMBIENT",
     "exclusiveCars": false,
@@ -82,7 +82,7 @@
         "sentinel5",
         "gbirisz"
     ],
-    "defaultChance": 20,
+    "customChance": 50,
     "excludeZones": [
         "ARMY",
         "NET_ARMY",
@@ -93,16 +93,5 @@
         "ISLAND_HEIST",
         "NET_ISLAND_HEIST"
     ],
-    "zoneChances": {
-        "DOWN_TOWN": 40,
-        "NET_DOWN_TOWN": 40,
-        "ROCKFORD_HILLS_RESIDENTIAL": 40,
-        "NET_ROCKFORD_HILLS_RESIDENTIAL": 40,
-        "ROCKFORD_HILLS_SHOPPING": 30,
-        "NET_ROCKFORD_HILLS_SHOPPING": 30,
-        "RICHMAN_GLEN": 30,
-        "RICH_MAN": 30,
-        "NET_RICH_MAN": 30,
-        "VINEWOOD_HILLS": 30
-    }
+    "zoneChances": {}
 }

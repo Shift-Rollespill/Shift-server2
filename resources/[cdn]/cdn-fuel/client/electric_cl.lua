@@ -81,7 +81,7 @@ if Config.ElectricVehicleCharging then
         local money = nil
         if purchasetype == "bank" then money = QBCore.Functions.GetPlayerData().money['bank'] elseif purchasetype == 'cash' then money = QBCore.Functions.GetPlayerData().money['cash'] end
         FuelPrice = (1 * Config.ElectricChargingPrice)
-        local vehicle = GetClosestVehicle()
+        local vehicle = GetFuelInteractionVehicle()
 
         -- Police Discount Math --
         if Config.EmergencyServicesDiscount['enabled'] == true and (Config.EmergencyServicesDiscount['emergency_vehicles_only'] == false or (Config.EmergencyServicesDiscount['emergency_vehicles_only'] == true and GetVehicleClass(vehicle) == 18)) then
@@ -123,7 +123,7 @@ if Config.ElectricVehicleCharging then
                         FuelPrice = FuelPrice - (FuelPrice*discount)
 
                         if Config.FuelDebug then
-                            print("Your discount for Emergency Services is set @ "..discount.."%. Setting new price to: $"..FuelPrice)
+                            print("Rabatt: "..discount.." %. Ny pris: Kr "..FuelPrice)
                         end
                     end
                 else
@@ -140,19 +140,19 @@ if Config.ElectricVehicleCharging then
         local maxfuel = (100 - finalfuel - 1)
         local wholetankcost = (FuelPrice * maxfuel)
         local wholetankcostwithtax = math.ceil((wholetankcost) + GlobalTax(wholetankcost))
-        if Config.FuelDebug then print("Attempting to open Input with the total: $"..wholetankcostwithtax.." at $"..FuelPrice.." / L".." Maximum Fuel Amount: "..maxfuel) end
+        if Config.FuelDebug then print("Åpner meny. Totalt: Kr "..wholetankcostwithtax..", pris: Kr "..FuelPrice.." per kWh, maks: "..maxfuel) end
         if Config.Ox.Input then
-            Electricity = lib.inputDialog('Electric Charger', {
-                { type = "input", label = 'Electric Price',
-                default = '$'.. FuelPrice .. '/KWh',
+            Electricity = lib.inputDialog('Ladestasjon', {
+                { type = "input", label = 'Strømpris',
+                default = 'Kr '.. FuelPrice .. ' per kWh',
                 disabled = true },
-                { type = "input", label = 'Current Charge',
+                { type = "input", label = 'Ladenivå',
                 default = finalfuel .. ' KWh',
                 disabled = true },
                 { type = "input", label = 'Required Full Charge',
                 default = maxfuel,
                 disabled = true },
-                { type = "slider", label = 'Full Charge Cost: $' ..wholetankcostwithtax.. '',
+                { type = "slider", label = 'Full lading: Kr ' ..wholetankcostwithtax,
                 default = maxfuel,
                 min = 0,
                 max = maxfuel
@@ -177,10 +177,10 @@ if Config.ElectricVehicleCharging then
             end
         else
             Electricity = exports['qb-input']:ShowInput({
-                header = "Select the Amount of Fuel<br>Current Price: $" ..
-                FuelPrice .. " / KWh <br> Current Charge: " .. finalfuel .. " KWh <br> Full Charge Cost: $" ..
+                header = "Velg mengde<br>Pris: Kr " ..
+                FuelPrice .. " per kWh<br>Ladenivå: " .. finalfuel .. " kWh<br>Full lading: Kr " ..
                 wholetankcostwithtax .. "",
-                submitText = "Insert Charger",
+                submitText = "Putt inn",
                 inputs = {{
                     type = 'number',
                     isRequired = true,
@@ -205,7 +205,7 @@ if Config.ElectricVehicleCharging then
     end)
 
     RegisterNetEvent('cdn-fuel:client:electric:SendMenuToServer', function()
-        local vehicle = GetClosestVehicle()
+        local vehicle = GetFuelInteractionVehicle()
         local vehModel = GetEntityModel(vehicle)
         local vehiclename = string.lower(GetDisplayNameFromVehicleModel(vehModel))
         AwaitingElectricCheck = true
@@ -355,7 +355,7 @@ if Config.ElectricVehicleCharging then
         if amount < 1 then return end
         if amount < 10 then fuelamount = string.sub(amount, 1, 1) else fuelamount = string.sub(amount, 1, 2) end
         local FuelPrice = (Config.ElectricChargingPrice * 1)
-        local vehicle = GetClosestVehicle()
+        local vehicle = GetFuelInteractionVehicle()
 
         -- Police Discount Math --
         if Config.EmergencyServicesDiscount['enabled'] == true and (Config.EmergencyServicesDiscount['emergency_vehicles_only'] == false or (Config.EmergencyServicesDiscount['emergency_vehicles_only'] == true and GetVehicleClass(vehicle) == 18)) then
@@ -397,7 +397,7 @@ if Config.ElectricVehicleCharging then
                         FuelPrice = FuelPrice - (FuelPrice*discount)
 
                         if Config.FuelDebug then
-                            print("Your discount for Emergency Services is set @ "..discount.."%. Setting new price to: $"..FuelPrice)
+                            print("Rabatt: "..discount.." %. Ny pris: Kr "..FuelPrice)
                         end
                     end
                 else
@@ -409,7 +409,7 @@ if Config.ElectricVehicleCharging then
         end
 
         local refillCost = (fuelamount * FuelPrice) + GlobalTax(fuelamount*FuelPrice)
-        local vehicle = GetClosestVehicle()
+        local vehicle = GetFuelInteractionVehicle()
         local ped = PlayerPedId()
         local time = amount * Config.RefuelTime
         if amount < 10 then time = 10 * Config.RefuelTime end
@@ -655,7 +655,7 @@ if Config.ElectricVehicleCharging then
                             FuelPrice = FuelPrice - (FuelPrice*discount)
 
                             if Config.FuelDebug then
-                                print("Your discount for Emergency Services is set @ "..discount.."%. Setting new price to: $"..FuelPrice)
+                                print("Rabatt: "..discount.." %. Ny pris: Kr "..FuelPrice)
                             end
                         end
                     else

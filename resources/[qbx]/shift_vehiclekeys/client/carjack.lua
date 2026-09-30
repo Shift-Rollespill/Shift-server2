@@ -87,7 +87,7 @@ local function carjackVehicle(driver, vehicle)
     }) then
         if cache.weapon and isCarjacking then
             isCarjacking = false -- make this false to stop TaskVehicleTempAction from preventing ped to leave the car
-            local success = lib.callback.await('qbx_vehiclekeys:server:carjack', false, VehToNet(vehicle), GetWeapontypeGroup(cache.weapon))
+            local success = lib.callback.await('qbx_vehiclekeys:server:carjack', false, VehToNet(vehicle), GetWeapontypeGroup(cache.weapon), GetVehicleKeyLabel(vehicle))
             if success then
                 onCarjackSuccess(occupants, vehicle)
             else

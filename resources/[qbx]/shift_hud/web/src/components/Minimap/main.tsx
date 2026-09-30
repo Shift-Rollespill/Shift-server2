@@ -22,19 +22,48 @@ const ROUTE_PATHS = {
   right: 'M4 19v-7a5 5 0 0 1 5-5h10M13 2l6 5-6 5',
 };
 
+// Heading changes far more often than street, route and minimap geometry.
+// Isolate that subscription so camera movement only rerenders the small
+// compass rose instead of the complete map HUD subtree.
+const CompassRose = () => {
+  const heading = compassStore((state) => state.heading);
+  const angle = useRef(heading || 0);
+  angle.current += (((heading || 0) - angle.current + 540) % 360 + 360) % 360 - 180;
+
+  return (
+    <div className="map-hud__compass" style={{ '--heading': `${angle.current}deg` } as CSSProperties}>
+      {DIRECTIONS.map(({ label, degrees }) => (
+        <span className={`map-hud__direction${label === 'N' ? ' map-hud__direction--north' : ''}`}
+          key={label} style={onRing(degrees, 47)}>
+          <span>{label}</span>
+        </span>
+      ))}
+      {TICKS.map((degrees) => (
+        <i className={`map-hud__tick${degrees % 90 === 0 ? ' map-hud__tick--cardinal' : ''}`}
+          key={degrees} style={{
+          ...onRing(degrees, 50),
+          transform: `translate(-50%, -50%) rotate(${degrees}deg) translateY(calc(-1 * var(--ring-halo) + var(--tick-half)))`,
+        }} />
+      ))}
+    </div>
+  );
+};
+
 export const MapHud = () => {
   const { visibility, scale, top, left, width, height } = minimapStore();
-  const { heading, zone, currentStreet, nextStreet, routeActive, routeDistance, routeUnit, routeDirection } = compassStore();
+  const zone = compassStore((state) => state.zone);
+  const currentStreet = compassStore((state) => state.currentStreet);
+  const nextStreet = compassStore((state) => state.nextStreet);
+  const routeActive = compassStore((state) => state.routeActive);
+  const routeDistance = compassStore((state) => state.routeDistance);
+  const routeUnit = compassStore((state) => state.routeUnit);
+  const routeDirection = compassStore((state) => state.routeDirection);
   useNuiEvent<Partial<MinimapStore>>('UPDATE_MINIMAP_BOX', (data) => minimapStore.setState(data));
   useNuiEvent<Partial<CompassStore>>('UPDATE_COMPASS', (data) => compassStore.setState(data));
 
-  // Keep the shortest turn when crossing north, including rapid reversals.
-  const angle = useRef(heading || 0);
-  angle.current += (((heading || 0) - angle.current + 540) % 360 + 360) % 360 - 180;
   const routePath = ROUTE_PATHS[routeDirection] || ROUTE_PATHS.up;
   const style = {
     '--map-size': `${height * 100}vh`,
-    '--heading': `${angle.current}deg`,
     top: `${top * 100}vh`, left: `${left * 100}vw`,
     width: `${width * 100}vw`, height: `${height * 100}vh`,
     transform: `scale(${scale})`, visibility: visibility ? 'visible' : 'hidden',
@@ -44,21 +73,7 @@ export const MapHud = () => {
     <section className="map-hud" style={style} aria-label="Minikart" aria-hidden={!visibility}>
       <div className="map-hud__halo" />
       <div className="map-hud__border" />
-      <div className="map-hud__compass">
-        {DIRECTIONS.map(({ label, degrees }) => (
-          <span className={`map-hud__direction${label === 'N' ? ' map-hud__direction--north' : ''}`}
-            key={label} style={onRing(degrees, 47)}>
-            <span>{label}</span>
-          </span>
-        ))}
-        {TICKS.map((degrees) => {
-          return <i className={`map-hud__tick${degrees % 90 === 0 ? ' map-hud__tick--cardinal' : ''}`}
-            key={degrees} style={{
-            ...onRing(degrees, 50),
-            transform: `translate(-50%, -50%) rotate(${degrees}deg) translateY(calc(-1 * var(--ring-halo) + var(--tick-half)))`,
-          }} />;
-        })}
-      </div>
+      <CompassRose />
       {routeActive && (
         <div className="map-hud__route" aria-label={`Veipunkt ${routeDistance} ${routeUnit}`}>
           <span className="map-hud__route-icon">

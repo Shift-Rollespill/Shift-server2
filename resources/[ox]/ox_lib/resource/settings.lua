@@ -22,7 +22,9 @@ end
 
 local settings = {
     default_locale = GetConvar('ox:locale', 'en'),
-    notification_position = safeGetKvp(GetResourceKvpString, 'notification_position', 'top-right'),
+    -- Fixed: every notification is shown top-left (the NUI forces it too), so
+    -- the per-player position setting was removed from /ox_lib.
+    notification_position = 'top-left',
     notification_audio = safeGetKvp(GetResourceKvpInt, 'notification_audio') == 1
 }
 
@@ -60,23 +62,6 @@ RegisterCommand('ox_lib', function()
             label = locale('ui.settings.notification_audio'),
             checked = settings.notification_audio,
         },
-        {
-            type = 'select',
-            label = locale('ui.settings.notification_position'),
-            options = {
-                { label = locale('ui.position.top-right'),    value = 'top-right' },
-                { label = locale('ui.position.top'),          value = 'top' },
-                { label = locale('ui.position.top-left'),     value = 'top-left' },
-                { label = locale('ui.position.center-right'), value = 'center-right' },
-                { label = locale('ui.position.center-left'),  value = 'center-left' },
-                { label = locale('ui.position.bottom-right'), value = 'bottom-right' },
-                { label = locale('ui.position.bottom'),       value = 'bottom' },
-                { label = locale('ui.position.bottom-left'),  value = 'bottom-left' },
-            },
-            default = settings.notification_position,
-            required = true,
-            icon = 'message',
-        },
     }
 
     if userLocales then
@@ -97,12 +82,11 @@ RegisterCommand('ox_lib', function()
 
     if not input then return end
 
-    ---@type boolean, string, string
-    local notification_audio, notification_position, locale = table.unpack(input)
+    ---@type boolean, string
+    local notification_audio, locale = table.unpack(input)
 
     if userLocales and set('locale', locale) then lib.setLocale(locale) end
 
-    set('notification_position', notification_position)
     set('notification_audio', notification_audio)
 end)
 

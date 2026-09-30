@@ -113,3 +113,28 @@ RegisterCommand('goback', function()
         })
     end
 end)
+
+RegisterCommand('dolutarget', function()
+    if Config.usePermission and not lib.callback.await('dolu_tool:isAllowed', 100, true) then return end
+
+    if not GetResourceState('ox_target'):find('start') then
+        lib.notify({
+            title = 'Dolu Tool',
+            description = 'ox_target kjører ikke',
+            type = 'error',
+            position = 'top'
+        })
+        return
+    end
+
+    Utils.setTarget(not Client.targetEnabled)
+
+    lib.notify({
+        title = 'Dolu Tool',
+        description = Client.targetEnabled and 'Target aktivert' or 'Target deaktivert',
+        type = Client.targetEnabled and 'success' or 'inform',
+        position = 'top'
+    })
+end)
+
+TriggerEvent('chat:addSuggestion', '/dolutarget', 'Slå dolu_tool target på/av')

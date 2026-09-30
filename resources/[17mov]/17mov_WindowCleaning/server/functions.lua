@@ -62,18 +62,9 @@ end
      
    
 
+-- Shift: always hand off to the client, which shows it with ox_lib notify.
 function Notify(source, msg)
-    if Config.UseBuiltInNotifications then
-        TriggerClientEvent("17mov_DrawDefaultNotification"..GetCurrentResourceName(), source, msg)
-    else
-        if Config.Framework == "QBCore" then
-            TriggerClientEvent("QBCore:Notify", source, msg)
-        elseif Config.Framework == "ESX" then
-            TriggerClientEvent("esx:showNotification", source, msg)
-        else
-            TriggerClientEvent("17mov_DrawDefaultNotification"..GetCurrentResourceName(), source, msg)
-        end
-    end
+    TriggerClientEvent("17mov_DrawDefaultNotification"..GetCurrentResourceName(), source, msg)
 end
 
 

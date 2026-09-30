@@ -5,7 +5,7 @@ game 'gta5'
 lua54 'yes'
 
 author 'Cadburry (ByteCode Studios)'
-description 'Drug sales utilizing zones and target'
+description 'Norsk gatesalg av narkotika med salgssoner og target'
 version '2.7'
 
 shared_scripts {

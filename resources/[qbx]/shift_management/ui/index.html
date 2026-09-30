@@ -5,6 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>shift_management</title>
 <link rel="stylesheet" href="style.css" />
+<script>
+  // Som app i FruitOS (shift_fruitos): uten laptop-ramme, i et vindu på skjermen.
+  if (/[?&]fruitos=1/.test(location.search)) {
+    document.documentElement.classList.add('fruitos');
+    document.write('<script src="nui://shift_fruitos/html/sdk/fruitos-app.js"><\/script>');
+  }
+</script>
 </head>
 <body>
 

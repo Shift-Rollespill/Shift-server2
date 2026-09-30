@@ -558,6 +558,24 @@ client.removeClothes = removeClothes
 
 function client.getHeading() return playerHeading end
 
+-- Hide shift_hud while the editor is open, and only bring it back if it was
+-- showing before (first-time character creation starts with the HUD closed).
+local hudWasOpen = false
+local function hideShiftHud()
+    hudWasOpen = false
+    if GetResourceState('shift_hud') ~= 'started' then return end
+    local ok, state = pcall(function() return exports.shift_hud:getHudState() end)
+    hudWasOpen = ok and type(state) == 'table' and state.isOpen == true
+    pcall(function() exports.shift_hud:hudOff() end)
+end
+
+local function restoreShiftHud()
+    if not hudWasOpen then return end
+    hudWasOpen = false
+    if GetResourceState('shift_hud') ~= 'started' then return end
+    pcall(function() exports.shift_hud:hudOn() end)
+end
+
 local callback
 function client.startPlayerCustomization(cb, conf)
     if config then return false end
@@ -606,6 +624,7 @@ function client.startPlayerCustomization(cb, conf)
     TaskStandStill(PlayerPedId(), -1)
 
     if Config.HideRadar then DisplayRadar(false) end
+    hideShiftHud()
 
     SendNuiMessage(json.encode({
         type = "appearance_display",
@@ -629,6 +648,7 @@ function client.exitPlayerCustomization(appearance)
     SetNuiFocus(false, false)
 
     if Config.HideRadar then DisplayRadar(true) end
+    restoreShiftHud()
 
     ClearPedTasksImmediately(PlayerPedId())
     SetEntityInvincible(PlayerPedId(), originalInvincible or false)
@@ -686,6 +706,7 @@ AddEventHandler("onResourceStop", function(resource)
                 ClearPedTasksImmediately(ped)
             end
             if Config.HideRadar then DisplayRadar(true) end
+            restoreShiftHud()
         end
         SetNuiFocus(false, false)
         SetNuiFocusKeepInput(false)

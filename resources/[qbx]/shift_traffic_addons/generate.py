@@ -21,14 +21,21 @@ config = json.loads((ROOT / "config.json").read_text(encoding="utf-8"))
 group_name = config["groupName"]
 flags = config.get("flags", "POPGROUP_AMBIENT")
 models = config["models"]
-default_margin = config["defaultChance"]
-zone_margins = config.get("zoneChances", {})
+default_chance = config.get("customChance", 70)
+zone_chances = config.get("zoneChances", {})
 exclude_zones = set(config.get("excludeZones", []))
 exclusive = config.get("exclusiveCars", True)
 van_models = set(config.get("vanModels", []))
 car_weight = config.get("carWeight", 1)
 van_weight = config.get("vanWeight", 1)
 common_models = config.get("commonModels", [])
+
+if not 0 <= default_chance <= 100:
+    raise RuntimeError("customChance must be between 0 and 100")
+
+invalid_zone_chances = {zone: chance for zone, chance in zone_chances.items() if not 0 <= chance <= 100}
+if invalid_zone_chances:
+    raise RuntimeError(f"zoneChances values must be between 0 and 100: {invalid_zone_chances}")
 
 unknown_common = [m for m in common_models if m not in models]
 if unknown_common:
@@ -70,6 +77,21 @@ ZONE_NAME_RE = re.compile(r"^[A-Za-z][A-Za-z0-9_]*$")
 CARS_MARKER = " cars "
 
 
+def scale_groups_to_total(tokens, target_total):
+    """Scale GTA vehicle-group weights to target_total using largest remainders."""
+    groups = [(tokens[i], int(tokens[i + 1])) for i in range(0, len(tokens), 2)]
+    current_total = sum(weight for _, weight in groups)
+    if current_total == 0:
+        return [(name, 0) for name, _ in groups]
+
+    exact = [(name, weight * target_total / current_total) for name, weight in groups]
+    scaled = [[name, int(value), value - int(value)] for name, value in exact]
+    remaining = target_total - sum(item[1] for item in scaled)
+    for item in sorted(scaled, key=lambda value: value[2], reverse=True)[:remaining]:
+        item[1] += 1
+    return [(name, weight) for name, weight, _ in scaled]
+
+
 def patch_popcycle():
     lines = (ROOT / "base" / "popcycle.dat").read_text(encoding="utf-8").splitlines()
 
@@ -100,25 +122,27 @@ def patch_popcycle():
         cars_idx = line.find(CARS_MARKER)
         if current_zone and current_zone not in exclude_zones and cars_idx != -1 and stripped and not stripped.startswith("//"):
             insert_at = cars_idx + len(CARS_MARKER)
-            existing_values = [int(v) for v in line[insert_at:].split()[1::2] if v.isdigit()]
-            existing_max = max(existing_values) if existing_values else 0
-            margin = zone_margins.get(current_zone, default_margin)
-            chance = existing_max + margin
+            chance = zone_chances.get(current_zone, default_chance)
 
             if exclusive:
                 # Drop every other group from this row's cars list entirely - only our own
                 # models are left as candidates, so nothing else can be picked here.
-                line = line[:insert_at] + f"{group_name} {chance}"
+                line = line[:insert_at] + f"{group_name} 100"
             else:
-                # Inserted right after "cars", ahead of every other group, so it's the highest
-                # weighted (and first-listed) entry in the row, without removing the rest.
-                line = line[:insert_at] + f"{group_name} {chance}  " + line[insert_at:]
+                # Make the configured chance an actual percentage: our group receives `chance`
+                # points and all original GTA groups share the remaining points proportionally.
+                tokens = line[insert_at:].split()
+                if len(tokens) % 2:
+                    raise RuntimeError(f"Unexpected cars list in zone {current_zone}: {line}")
+                gta_groups = scale_groups_to_total(tokens, 100 - chance)
+                gta_text = "  ".join(f"{name} {weight:02d}" for name, weight in gta_groups)
+                line = line[:insert_at] + f"{group_name} {chance:02d}  {gta_text}"
             patched_zones.add(current_zone)
 
         out.append(line)
 
     (ROOT / "popcycle.dat").write_text("\n".join(out) + "\n", encoding="utf-8")
-    mode = "as the ONLY group (all other vehicle groups removed)" if exclusive else "ahead of the other groups, beating each row's highest by its configured margin"
+    mode = "as the ONLY group (all other vehicle groups removed)" if exclusive else f"at {default_chance}% by default, with GTA groups sharing the remainder"
     print(f"popcycle.dat: added {group_name} to {len(patched_zones)} zone(s), {mode}")
 
 

@@ -18,7 +18,7 @@ end
 -- Uses server-side SetResourceKvpString/GetResourceKvpString on purpose,
 -- not the client-side equivalent -- the client native is confirmed missing
 -- on this server's build (see the pcall + comment around
--- GetResourceKvpString in shift-multikarakter/client/main.lua). The
+-- GetResourceKvpString in shift_multikarakter/client/main.lua). The
 -- server-side native is a separate implementation and isn't affected.
 local function loadAudioState(license)
     if not license then return {} end
@@ -48,16 +48,4 @@ RegisterNetEvent('shift_loading:saveAudioState', function(state)
         trackIdx = type(state.trackIdx) == 'number' and math.floor(state.trackIdx) or nil
     }
     SetResourceKvpString('audio:' .. license, json.encode(safe))
-end)
-
-RegisterNetEvent('shift_loading:requestResources', function()
-    local src = source
-    local resources = {}
-    for i = 0, GetNumResources() - 1 do
-        local name = GetResourceByFindIndex(i)
-        if name and name ~= '' then
-            table.insert(resources, name)
-        end
-    end
-    TriggerClientEvent('shift_loading:receiveResources', src, resources)
 end)

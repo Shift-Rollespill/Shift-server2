@@ -2771,6 +2771,45 @@ exports('captureAppearanceAutomatic',function(group,tattoos)
     end)
 end)
 
+-- Vehicle batch for other resources (shift_bilkjop auto-photos). Same studio,
+-- camera preset and output path (vehicles/<model>) as /shotcar and the
+-- vehicle phase of /shotmaker, just started programmatically.
+exports('captureVehicleModels',function(models)
+    if type(models)~='table' then return false end
+    if isCapturing or isPreview or isBrowsing or manualActive then return false end
+    local set,count={},0
+    for _,model in ipairs(models) do
+        if type(model)=='string' and model~='' then
+            local name=model:lower()
+            local hash=joaat(name)
+            if not set[name] and IsModelInCdimage(hash) and IsModelAVehicle(hash) then set[name]=true count=count+1 end
+        end
+    end
+    if count==0 then return false end
+    SaveFullAppearance(PlayerPedId())
+    isCapturing=true
+    isCancelled=false
+    isPaused=false
+    captureRotOffset=0.0
+    batchCounter=0
+    CreateThread(function()
+        ProtectedCapture(function()
+            TriggerServerEvent('uz_autoshot:server:setBucket', Customize.RoutingBucket)
+            Wait(500)
+            HideHUD(true)
+            SendNUIMessage({type='captureStart'})
+            SetNuiFocus(false,false)
+            SetupEntityCapturePhase('vehicle')
+            CaptureVehicles(set)
+            local cancelled=isCancelled
+            CleanupCapture()
+            SendNUIMessage({type=cancelled and 'captureCancelled' or 'captureComplete'})
+            TriggerEvent('uz_autoshot:client:vehicleBatchDone',cancelled,count)
+        end)
+    end)
+    return true
+end)
+
 -- Legacy body photos remain available to external callers, but the appearance
 -- catalog reads tattoo_art_* only and never substitutes these photographs.
 local tattooCameras={

@@ -57,7 +57,7 @@ local function onEnteringDriverSeat()
     local isVehicleRunning = GetIsVehicleEngineRunning(vehicle)
     if config.getKeysWhenEngineIsRunning and isVehicleRunning then
         lib.print.debug("giving keys because engine is running")
-        TriggerServerEvent('qbx_vehiclekeys:server:playerEnteredVehicleWithEngineOn', VehToNet(vehicle))
+        TriggerServerEvent('qbx_vehiclekeys:server:playerEnteredVehicleWithEngineOn', VehToNet(vehicle), GetVehicleKeyLabel(vehicle))
         return
     end
 
@@ -179,7 +179,7 @@ RegisterNetEvent('QBCore:Client:VehicleInfo', function(data)
                 car = true,
             },
         }) then
-            TriggerServerEvent('qbx_vehiclekeys:server:tookKeys', VehToNet(data.vehicle))
+            TriggerServerEvent('qbx_vehiclekeys:server:tookKeys', VehToNet(data.vehicle), GetVehicleKeyLabel(data.vehicle))
         end
     end
     isTakingKeys = false

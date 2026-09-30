@@ -1,6 +1,8 @@
 (function () {
   const RESOURCE = window.GetParentResourceName ? GetParentResourceName() : 'shift_management';
-  const IS_GAME = typeof window.invokeNative === 'function';
+  // FruitOS: menyen vises som app på en skjerm i spillet (iframe på nui://).
+  const FRUITOS = document.documentElement.classList.contains('fruitos');
+  const IS_GAME = typeof window.invokeNative === 'function' || (FRUITOS && location.protocol === 'nui:');
 
   const state = {
     job: null,
@@ -51,7 +53,7 @@
     transactions: ['Transaksjoner', 'Alle inn- og utbetalinger fra bedriftskontoen.'],
     vehicles: ['Kjøretøy', 'Administrer hvem som har tilgang til å kjøpe kjøretøy.'],
     accesscard: ['Adgangskort', 'Tjenestebevis, adgangskort og dørtilganger.'],
-    settings: ['Innstillinger', 'Hurtighandlinger og verktøy.'],
+    settings: ['Innstillinger', 'Kunngjøringer og verktøy.'],
   };
 
   // ---------------------------------------------------------------- dom
@@ -70,11 +72,13 @@
     screen: document.querySelector('.laptop__screen'),
   };
 
-  document.getElementById('btn-close').addEventListener('click', closeApp);
+  // I FruitOS lukkes menyen med vinduets egne knapper; knappen nederst i
+  // sidemenyen åpner da Innstillinger i stedet for å logge ut.
+  document.getElementById('btn-close').addEventListener('click', () => (FRUITOS ? goTo('settings') : closeApp()));
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape') return;
     if (document.querySelector('.modal-overlay')) closeModal();
-    else closeApp();
+    else if (!FRUITOS) closeApp();
   });
 
   window.addEventListener('message', (event) => {
@@ -108,6 +112,8 @@
   // Lukking spillveren startet med selv (Lua sender allerede 'close'-eventet) trenger ikke
   // sende det tilbake — men når brukeren lukker fra UI-et (X-knapp/Escape), varsler vi Lua.
   function closeApp() {
+    // I FruitOS lukkes bare vinduet; 'close' til Lua ville tatt fokuset fra FruitOS.
+    if (FRUITOS) { if (window.FruitOS) window.FruitOS.close(); return; }
     animateClose(() => nui('close'));
   }
 
@@ -417,6 +423,7 @@
     el.nav.innerHTML = '';
     PAGES.forEach((p) => {
       if (!isSectionAllowed(p.id)) return;
+      if (FRUITOS && p.id === 'settings') return; // ligger nederst i stedet for logg ut
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'nav-btn' + (state.page === p.id ? ' active' : '');
@@ -425,6 +432,13 @@
       btn.addEventListener('click', () => goTo(p.id));
       el.nav.appendChild(btn);
     });
+    if (FRUITOS) {
+      const bottom = document.getElementById('btn-close');
+      bottom.hidden = !isSectionAllowed('settings');
+      bottom.className = 'nav-btn' + (state.page === 'settings' ? ' active' : '');
+      bottom.title = 'Innstillinger';
+      bottom.innerHTML = `<svg viewBox="0 0 24 24" class="icon">${ICONS.settings}</svg>`;
+    }
   }
 
   function goTo(page) {
@@ -1068,29 +1082,12 @@
   async function renderSettings() {
     el.content.innerHTML = `
       <div class="panel">
-        <div class="panel__head"><h3>Hurtighandlinger</h3></div>
-        <div class="btn-row">
-          <button type="button" class="btn" id="btn-stash">Åpne bedriftslager</button>
-          <button type="button" class="btn" id="btn-wardrobe">Garderobe</button>
-          ${state.dynamicItems.map((item, i) => `<button type="button" class="btn" data-dyn="${i}">${esc(item.label)}</button>`).join('')}
-        </div>
-      </div>
-
-      <div class="panel">
         <div class="panel__head"><div><h3>Kunngjøring</h3><p>Send en melding til alle pålogget i bedriften</p></div></div>
         <div class="field"><textarea id="announce-text" placeholder="Skriv en kunngjøring..." maxlength="250"></textarea></div>
         <button type="button" class="btn btn-primary" id="btn-announce">Send kunngjøring</button>
       </div>
     `;
 
-    document.getElementById('btn-stash').addEventListener('click', () => nui('openStash'));
-    document.getElementById('btn-wardrobe').addEventListener('click', () => nui('openWardrobe'));
-    el.content.querySelectorAll('[data-dyn]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const item = state.dynamicItems[Number(btn.dataset.dyn)];
-        nui('triggerDynamicItem', { event: item.event, args: item.args, isServer: item.isServer });
-      });
-    });
     document.getElementById('btn-announce').addEventListener('click', async () => {
       const input = document.getElementById('announce-text');
       const message = input.value.trim();
@@ -1607,6 +1604,21 @@
 
   // ---------------------------------------------------------------- dev preview harness
   // Kun aktiv utenfor FiveM sin CEF (f.eks. når filen åpnes i en vanlig nettleser for design-gjennomgang).
+
+  if (FRUITOS && IS_GAME) {
+    const blocked = (title, text) => {
+      el.app.classList.remove('hidden');
+      el.content.innerHTML = `<div class="fruitos-blocked"><strong>${esc(title)}</strong><span>${esc(text)}</span></div>`;
+    };
+    if (window.FruitOS && window.FruitOS.mirror) {
+      blocked('Sjefsmeny', 'I bruk av en annen.');
+    } else {
+      nui('fruitosOpen').then((data) => {
+        if (data && Array.isArray(data.allowedSections) && data.allowedSections.length) openApp(data);
+        else blocked('Ingen tilgang', 'Du har ikke tilgang til sjefsmenyen.');
+      });
+    }
+  }
 
   if (!IS_GAME) {
     const MOCK = {

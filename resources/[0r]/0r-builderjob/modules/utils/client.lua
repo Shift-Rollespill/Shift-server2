@@ -13,7 +13,7 @@ function Utils.notify(title, type, duration, description)
         type = type or "inform",
         duration = duration,
         description = description,
-        position = "top-right",
+        position = "top-left",
     })
 end
 

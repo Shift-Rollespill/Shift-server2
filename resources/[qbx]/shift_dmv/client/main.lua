@@ -647,15 +647,3 @@ CreateThread(function()
         }
     })
 end)
-
-RegisterCommand('sjekkLisenser', function()
-    lib.callback('drivingschool:test:checkLicenses', false, function(licenses)
-        local message = 'Dine lisenser:\n'
-
-        for key, value in pairs(licenses or {}) do
-            message = message .. ('%s: %s\n'):format(key, value and 'ja' or 'nei')
-        end
-
-        lib.notify({ title = 'Lisensstatus', description = message, duration = 7000 })
-    end)
-end, false)

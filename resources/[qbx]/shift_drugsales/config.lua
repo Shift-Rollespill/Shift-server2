@@ -1,54 +1,71 @@
 Config = {}
 
--- do you want to enable debugging?
+-- Aktiver feilsøking?
 Config.Debug = false
 
--- what framework do you use?
+-- Hvilket rammeverk brukes?
 Config.Framework = 'qb' -- 'qb', 'esx'
 
--- what inventory do you use?
+-- Hvilket inventarsystem brukes?
 Config.Inventory = 'ox' -- 'qb', 'ps', 'ox', 'qs'
 
--- what target do you use?
-Config.Target = 'ox' -- 'qb', 'ox' (false: DrawText3D)
+-- Hvilket target-system brukes?
+Config.Target = 'ox' -- 'qb', 'ox' (false: vis 3D-tekst)
 
--- what radial menu do you use?
+-- Hvilken radialmeny brukes?
 Config.Radial = 'ox' -- 'qb', 'ox'
 
--- what dispatch to use for police alerts?
+-- Hvilket dispatch-system skal motta politivarsler?
 Config.Dispatch = 'ps' -- 'qb', 'ps', 'moz', 'cd', 'custom'
 
--- what menu you want to use?
-Config.OxMenu = false -- true: Ox Menu, false: Ox Context Menu
+-- Hvilken ox_lib-meny skal brukes?
+Config.OxMenu = false -- true: vanlig meny, false: kontekstmeny
 
--- Minimum cops are required to sell drugs; leave this as 0 if you set Config.GiveBonusOnPolice to true
+-- Minste antall politibetjenter som kreves for salg.
 Config.MinimumCops = 0
 
--- Give a bonus when selling drugs when a certain number of cops are on. Edit these numbers in Framework > server.lua. By default, it's 1.2 prices for more than 0, 1.5 more for more than 3, and 2.0 for more than 7.
-Config.GiveBonusOnPolice = true
+-- Hold grunnprisene faste. Polititilstedeværelse skal ikke øke utbetalingen.
+Config.GiveBonusOnPolice = false
 
--- Allow selling to peds sitting in vehicle
+-- Tillat salg til NPC-er som sitter i kjøretøy.
 Config.SellPedOnVehicle = false
 
--- Chance to sell drug
-Config.ChanceSell = 60 -- (in %) 
+-- Sannsynlighet for at NPC-en vil handle.
+Config.ChanceSell = 60 -- prosent
 
--- Random sell amount if [Config.SellAnywhere == true]
-Config.RandomSell = { min = 1, max = 6 } -- range: min, max
+-- Tilfeldig salgsmengde når Config.SellAnywhere er aktivert.
+Config.RandomSell = { min = 1, max = 6 } -- område: minimum, maksimum
 
--- Selling timeout so that the menu doesn't stay forever
-Config.SellTimeout = 10 -- (secs) Max time you get to choose your option
+-- Hvor lenge tilbudsmenyen kan stå åpen.
+Config.SellTimeout = 10 -- sekunder
 
--- What type of money do you want upon sell ?
+-- Prisforhandling og den synlige overleveringen mellom spiller og NPC.
+Config.Negotiation = {
+    maxMarkup = 50,          -- høyeste motbud serveren noen gang kan godta (prosent)
+    angryOnReject = 35,     -- grunnsjanse for at et avslått motbud gjør NPC-en aggressiv
+}
+
+Config.Exchange = {
+    handoffDuration = 3000, -- én overlevering for penger og én for dop (ca. 6 sekunder totalt)
+    moneyProp = `prop_cash_pile_01`,
+    drugProps = {
+        weed_bag = `xm3_prop_xm3_bag_weed_01a`,
+        coke_bag = `prop_meth_bag_01`, -- liten pose med hvitt pulver; finnes i alle støttede GTA-builds
+        coke_brick_small = `prop_drug_package_02`,
+        coke_brick_large = `prop_drug_package_02`,
+    }
+}
+
+-- Hvordan norske kroner skal utbetales.
 Config.Money = {
     name = 'cash', -- 'cash', 'bank', 'black_money'
     type = 'item', -- 'item', 'money'
 }
 
--- The below option decides whether the person has to toggle selling in a zone (radialmenu/command) (Recommended: false)
+-- Krev at spilleren aktiverer gatesalg via radialmeny eller kommando (anbefalt: false).
 Config.ShouldToggleSelling = false
 
--- Ped models that you dont want to be sold to
+-- NPC-modeller det ikke skal være mulig å selge til.
 Config.BlacklistPeds = {
     "mp_m_shopkeep_01",
     "s_m_y_ammucity_01",
@@ -60,18 +77,19 @@ Config.BlacklistPeds = {
     "s_m_m_migrant_01",
 }
 
--- The below option is for you to enable selling anywhere
+-- Tillat gatesalg overalt.
 Config.SellAnywhere = false
 
--- SellItems to be configured only if [Config.SellAnywhere = true]
--- Kun coke produseres av et script på serveren nå (shift_drugs) - resten markert ut.
+-- Salgsvarer som brukes når Config.SellAnywhere er aktivert.
+-- Bare kokain produseres av et script på serveren nå (shift_drugs); resten er deaktivert.
 Config.SellItems = {
-    { item = 'coke_bag', price = math.random(300, 450) },
+    -- Kostpris 95 kr + omtrent 25 % provisjon.
+    { item = 'coke_bag', price = 120 },
     -- { item = 'weed_amnesia', price = math.random(100, 200) },
     -- { item = 'meth',         price = math.random(100, 200) },
 }
 
--- Restrict selling in below zones only if [Config.SellAnywhere = true]
+-- Forby salg i disse sonene når Config.SellAnywhere er aktivert.
 Config.RestrictedZones = {
     ['grove'] = {
         points = {
@@ -88,8 +106,8 @@ Config.RestrictedZones = {
     },
 }
 
--- SellZones will only if [Config.SellAnywhere = false]
-Config.SellZones = { -- Sell zones and their drugs
+-- Salgssoner som brukes når Config.SellAnywhere er deaktivert.
+Config.SellZones = { -- Hver sone har egne varer og priser i norske kroner.
     -- ['groove'] = {
     --     points = {
     --         vec3(251.0, -1860.0, 27.0),
@@ -130,13 +148,13 @@ Config.SellZones = { -- Sell zones and their drugs
         thickness = 65.0,
         randomSellAmount = { min = 1, max = 6 },
         items = {
-            -- Kun coke og weed produseres av et script på serveren nå (shift_drugs).
-            -- meth/heroin er markert ut siden det ikke finnes noe script som lager dem.
+            -- Bare kokain og marihuana produseres av shift_drugs.
+            -- Metamfetamin og heroin er deaktivert fordi de ikke produseres av noe script.
             -- { item = 'meth_bag',    price = math.random(1600, 2300) },
-            { item = 'coke_bag',         price = math.random(300, 450) },       -- løs pose (~1g)
-            { item = 'coke_brick_small', price = math.random(2800, 3800) },     -- liten brikk (10x pose)
-            { item = 'coke_brick_large', price = math.random(32000, 42000) },   -- stor brikk (10x liten brikk, selges dyrt)
-            { item = 'weed_bag',         price = math.random(400, 650) },       -- 10 gram marihuana per pose
+            { item = 'coke_bag',         price = 120 },    -- kostpris 95 kr + ca. 25 % provisjon
+            { item = 'coke_brick_small', price = 5625 },   -- kostpris 4 500 kr + 25 % provisjon
+            { item = 'coke_brick_large', price = 56250 },  -- kostpris 45 000 kr + 25 % provisjon
+            { item = 'weed_bag',         price = 360 },    -- beregnet kostpris ca. 285 kr + ca. 25 % provisjon
             -- { item = 'heroin_bag',       price = math.random(1500, 2100) },
         }
     },
@@ -150,13 +168,13 @@ Config.SellZones = { -- Sell zones and their drugs
         thickness = 65.0,
         randomSellAmount = { min = 1, max = 6 },
         items = {
-            -- Kun coke og weed produseres av et script på serveren nå (shift_drugs).
-            -- meth/heroin er markert ut siden det ikke finnes noe script som lager dem.
+            -- Bare kokain og marihuana produseres av shift_drugs.
+            -- Metamfetamin og heroin er deaktivert fordi de ikke produseres av noe script.
             -- { item = 'meth_bag',    price = math.random(1600, 2300) },
-            { item = 'coke_bag',         price = math.random(300, 450) },       -- løs pose (~1g)
-            { item = 'coke_brick_small', price = math.random(2800, 3800) },     -- liten brikk (10x pose)
-            { item = 'coke_brick_large', price = math.random(32000, 42000) },   -- stor brikk (10x liten brikk, selges dyrt)
-            { item = 'weed_bag',         price = math.random(400, 650) },       -- 10 gram marihuana per pose
+            { item = 'coke_bag',         price = 120 },    -- kostpris 95 kr + ca. 25 % provisjon
+            { item = 'coke_brick_small', price = 5625 },   -- kostpris 4 500 kr + 25 % provisjon
+            { item = 'coke_brick_large', price = 56250 },  -- kostpris 45 000 kr + 25 % provisjon
+            { item = 'weed_bag',         price = 360 },    -- beregnet kostpris ca. 285 kr + ca. 25 % provisjon
             -- { item = 'heroin_bag',       price = math.random(1500, 2100) },
         }
     },

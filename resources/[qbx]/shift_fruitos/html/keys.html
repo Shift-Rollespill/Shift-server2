@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<title>FruitOS input</title>
+<style>
+    /* Usynlig side som bare tar imot tastatur mens man bruker en maskin.
+       NUI-fokus settes uten peker (SetNuiFocus(true, false)); musa leses fra
+       spillet i client/main.lua, så FiveM-pekeren vises aldri. */
+    html, body { margin: 0; width: 100%; height: 100%; background: transparent; overflow: hidden; }
+</style>
+</head>
+<body>
+<script>
+(function () {
+    var enabled = false;
+    var resource = typeof GetParentResourceName === "function" ? GetParentResourceName() : "shift_fruitos";
+
+    document.addEventListener("keydown", function (e) {
+        if (!enabled) return;
+        e.preventDefault();
+        fetch("https://" + resource + "/input", {
+            method: "POST",
+            headers: { "Content-Type": "application/json; charset=UTF-8" },
+            body: JSON.stringify({ kind: "key", key: e.key, shift: e.shiftKey, ctrl: e.ctrlKey })
+        }).catch(function () {});
+    });
+
+    window.addEventListener("message", function (e) {
+        var data = e.data || {};
+        if (data.action === "capture") enabled = data.enabled === true;
+    });
+})();
+</script>
+</body>
+</html>

@@ -364,6 +364,25 @@ function api.removeLocalEntity(arr, options)
     end
 end
 
+-- Entities whose raycast options (other resources' vehicle/ped/object
+-- options) are switched off, e.g. while shift_chop shows its own part
+-- markers on a car. [entity] = resource that blocked it.
+local blockedEntities = {}
+
+---@param entity number
+---@param blocked boolean
+function api.blockEntityTargets(entity, blocked)
+    entity = tonumber(entity)
+    if not entity then return end
+    blockedEntities[entity] = blocked and (GetInvokingResource() or 'ox_target') or nil
+end
+
+---@param entity number
+---@return boolean
+function api.isEntityBlocked(entity)
+    return blockedEntities[entity] ~= nil
+end
+
 CreateThread(function()
     while true do
         Wait(60000)
@@ -371,6 +390,12 @@ CreateThread(function()
         for entityId in pairs(localEntities) do
             if not DoesEntityExist(entityId) then
                 localEntities[entityId] = nil
+            end
+        end
+
+        for entityId in pairs(blockedEntities) do
+            if not DoesEntityExist(entityId) then
+                blockedEntities[entityId] = nil
             end
         end
     end
@@ -441,6 +466,10 @@ end
 AddEventHandler('onClientResourceStop', function(resource)
     removeResourceGlobals(resource, { peds, vehicles, objects, players })
     removeResourceTargets(resource, { models, entities, localEntities })
+
+    for entityId, owner in pairs(blockedEntities) do
+        if owner == resource then blockedEntities[entityId] = nil end
+    end
 
     if Zones then
         for _, v in pairs(Zones) do

@@ -15,8 +15,12 @@ const reticle = document.getElementById("reticle-dot");
 // here from the same "visible" event that gates the retikkel.
 let targetingActive = false;
 
+// One key per option, in the order Lua sends them - keep in sync with
+// MAX_PROMPT_OPTIONS in client/main.lua.
+const PROMPT_KEYS = ["E", "G", "H", "J", "K"];
+
 const container = document.getElementById("markers");
-const markers = new Map(); // id -> { el, promptEl, labelEl, x, y, isNear }
+const markers = new Map(); // id -> { el, promptEl, labels, labelsKey, x, y, isNear }
 let activeMarkerId = null;
 
 // promptOnly options have no ring. Their prompt uses the world vector sent
@@ -28,16 +32,40 @@ function createMarker(id, promptOnly) {
 
   const promptEl = document.createElement("div");
   promptEl.className = "marker-prompt";
-  promptEl.innerHTML = `
-    <span class="key-cap">E</span>
-    <p class="prompt-label"></p>
-  `;
   container.appendChild(el);
   container.appendChild(promptEl);
 
-  const marker = { el, promptEl, labelEl: promptEl.querySelector(".prompt-label"), x: 0, y: 0, isNear: false, promptOnly };
+  const marker = { el, promptEl, labels: [], labelsKey: null, x: 0, y: 0, isNear: false, promptOnly };
   markers.set(id, marker);
   return marker;
+}
+
+// One "[key] label" row per option. Only rebuilt when the labels actually
+// change, not on every position update.
+function setLabels(marker, labels) {
+  const list = (labels || []).slice(0, PROMPT_KEYS.length);
+  const key = list.join("\n");
+  if (key === marker.labelsKey) return;
+
+  marker.labels = list;
+  marker.labelsKey = key;
+  marker.promptEl.replaceChildren(
+    ...list.map((label, index) => {
+      const row = document.createElement("div");
+      row.className = "prompt-row";
+
+      const keyCap = document.createElement("span");
+      keyCap.className = "key-cap";
+      keyCap.textContent = PROMPT_KEYS[index];
+
+      const labelEl = document.createElement("p");
+      labelEl.className = "prompt-label";
+      labelEl.textContent = label;
+
+      row.append(keyCap, labelEl);
+      return row;
+    })
+  );
 }
 
 function removeMarker(id) {
@@ -86,11 +114,15 @@ function nearestNearMarkerId() {
   return targetingActive ? activeMarkerId : null;
 }
 
-function confirmNearest() {
+function confirmNearest(index) {
   const id = nearestNearMarkerId();
   if (!id) return;
 
-  fetchNui("selectMarker", id);
+  const marker = markers.get(id);
+  if (!marker || index >= marker.labels.length) return;
+
+  // Lua option lists are 1-based.
+  fetchNui("selectMarker", { id, index: index + 1 });
 }
 
 function syncMarkers(list) {
@@ -107,7 +139,7 @@ function syncMarkers(list) {
     marker.el.style.transform = `translate(${marker.x}px, ${marker.y}px)`;
     marker.promptEl.style.left = `${marker.x}px`;
     marker.promptEl.style.top = `${marker.y}px`;
-    marker.labelEl.textContent = data.label;
+    setLabels(marker, data.labels);
   }
 
   for (const id of [...markers.keys()]) {
@@ -118,10 +150,12 @@ function syncMarkers(list) {
 }
 
 window.addEventListener("keydown", (event) => {
-  if (event.repeat) return;
-  if (event.key !== "e" && event.key !== "E") return;
+  if (event.repeat || typeof event.key !== "string") return;
 
-  confirmNearest();
+  const index = PROMPT_KEYS.indexOf(event.key.toUpperCase());
+  if (index === -1) return;
+
+  confirmNearest(index);
 });
 
 window.addEventListener("resize", refreshAllProximity);
@@ -135,9 +169,10 @@ window.addEventListener("message", (event) => {
       return;
     }
 
-    // list of {id, x, y, label} for nearby zones/props - a full replace
-    // each time, sent continuously regardless of targeting mode (only the
-    // "E" swap itself requires targetingActive).
+    // list of {id, x, y, labels, promptOnly} for nearby zones/props and the
+    // raycast-hit entity - a full replace each time, sent continuously
+    // regardless of targeting mode (only the prompt swap itself requires
+    // targetingActive).
     case "markers": {
       syncMarkers(event.data.markers);
       return;

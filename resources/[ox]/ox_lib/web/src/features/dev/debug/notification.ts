@@ -1,45 +1,14 @@
 import { NotificationProps } from '../../../typings';
 import { debugData } from '../../../utils/debugData';
 
+// Same four examples as the Figma "Notify stack".
 export const debugCustomNotification = () => {
-  debugData<NotificationProps>([
-    {
-      action: 'notify',
-      data: {
-        title: 'Success',
-        description: 'Notification description',
-        type: 'success',
-        id: 'pogchamp',
-        duration: 20000,
-        style: {
-          '.description': {
-            color: 'red',
-          },
-        },
-      },
-    },
-  ]);
-  debugData<NotificationProps>([
-    {
-      action: 'notify',
-      data: {
-        title: 'Error',
-        description: 'Notification description',
-        type: 'error',
-        position: "bottom"
-      },
-    },
-  ]);
-  debugData<NotificationProps>([
-    {
-      action: 'notify',
-      data: {
-        title: 'Custom icon success',
-        description: 'Notification description',
-        type: 'success',
-        icon: 'microchip',
-        showDuration: false,
-      },
-    },
-  ]);
+  const examples: NotificationProps[] = [
+    { description: 'Kjøretøyets karosseri er reparert', type: 'inform', duration: 20000 },
+    { description: 'Du kjøpte en Burger Shot-meny', type: 'success', duration: 20000 },
+    { title: 'Lite drivstoff', description: 'Tanken er under 10 %.', type: 'warning', duration: 20000 },
+    { description: 'Du har ikke nok penger', type: 'error', duration: 20000 },
+  ];
+
+  examples.forEach((data) => debugData<NotificationProps>([{ action: 'notify', data }]));
 };

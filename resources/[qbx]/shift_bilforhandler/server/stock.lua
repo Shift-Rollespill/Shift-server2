@@ -1,92 +1,97 @@
-local stockCache = {} -- stockCache[dealer][model] = count
+-- Lager: nye biler (antall per modell) og brukte biler (én rad per bil, fra innbytte).
+Stock = {}
 
-local function loadStock()
-    local rows = MySQL.query.await('SELECT dealer, model, stock FROM shift_bilforhandler_stock', {})
-    for _, row in ipairs(rows or {}) do
-        stockCache[row.dealer] = stockCache[row.dealer] or {}
-        stockCache[row.dealer][row.model] = row.stock
+local newStock = {}   -- [dealer][model] = antall
+local used = {}       -- [dealer] = { [id] = { id, model, plate, props, engine, body } }
+
+AddEventHandler('shift_bilforhandler:dbReady', function()
+    for _, row in ipairs(MySQL.query.await('SELECT dealer, model, stock FROM shift_bilforhandler_stock') or {}) do
+        newStock[row.dealer] = newStock[row.dealer] or {}
+        newStock[row.dealer][row.model] = row.stock
     end
-end
-
-CreateThread(loadStock)
-
----@param dealer string
----@param model string
----@return integer
-local function getStock(dealer, model)
-    local dealerStock = stockCache[dealer]
-    if not dealerStock or dealerStock[model] == nil then
-        -- Ingen rad enda betyr aldri restocket/solgt av -> start med default lagerbeholdning
-        -- fremfor 0, så katalogen ikke starter tom for alle ~200 modellene.
-        return Config.defaultStock
+    for _, row in ipairs(MySQL.query.await('SELECT id, dealer, model, plate, props, engine, body FROM shift_bilforhandler_used') or {}) do
+        used[row.dealer] = used[row.dealer] or {}
+        used[row.dealer][row.id] = { id = row.id, model = row.model, plate = row.plate, props = row.props and json.decode(row.props) or nil, engine = row.engine, body = row.body }
     end
-    return dealerStock[model]
+end)
+
+function Stock.count(dealer, model)
+    return (newStock[dealer] and newStock[dealer][model]) or 0
 end
 
----@param dealer string
----@return table<string, integer>
-local function getDealerStock(dealer)
-    return stockCache[dealer] or {}
+function Stock.add(dealer, model, delta)
+    newStock[dealer] = newStock[dealer] or {}
+    local value = math.max(0, Stock.count(dealer, model) + delta)
+    newStock[dealer][model] = value
+    MySQL.insert('INSERT INTO shift_bilforhandler_stock (dealer, model, stock) VALUES (?, ?, ?) ON DUPLICATE KEY UPDATE stock = VALUES(stock)', { dealer, model, value })
+    return value
 end
 
----@param dealer string
----@param model string
----@param delta integer
----@return integer newStock
-local function addStock(dealer, model, delta)
-    local current = getStock(dealer, model)
-    stockCache[dealer] = stockCache[dealer] or {}
-    local newStock = math.max(0, current + delta)
-    stockCache[dealer][model] = newStock
-
-    MySQL.insert(
-        'INSERT INTO shift_bilforhandler_stock (dealer, model, stock) VALUES (?, ?, ?) ON DUPLICATE KEY UPDATE stock = ?',
-        { dealer, model, newStock, newStock }
-    )
-
-    return newStock
-end
-
----@param dealer string
----@return boolean
-local function dealerUsesStock(dealer)
-    local dealerConfig = Config.Dealerships[dealer]
-    if not dealerConfig then return false end
-    local useStock = dealerConfig.useStock
-    if useStock == nil then useStock = Config.useStock end
-    return useStock and true or false
-end
-
----@param dealer string
----@param model string
----@return boolean
-local function tryConsumeStock(dealer, model)
-    if not dealerUsesStock(dealer) then return true end
-
-    local current = getStock(dealer, model)
-    if current <= 0 then return false end
-
-    addStock(dealer, model, -1)
+--- Tar én ny bil av lageret hvis den finnes.
+function Stock.take(dealer, model)
+    if Stock.count(dealer, model) <= 0 then return false end
+    Stock.add(dealer, model, -1)
     return true
 end
 
----Reverserer én tryConsumeStock() etter en feilet handling (f.eks. betaling som feilet i etterkant).
----Gjør ingenting dersom forhandleren ikke bruker lager, siden tryConsumeStock da aldri trakk fra.
----@param dealer string
----@param model string
-local function releaseStock(dealer, model)
-    if not dealerUsesStock(dealer) then return end
-    addStock(dealer, model, 1)
+function Stock.used(dealer, id)
+    return used[dealer] and used[dealer][id]
 end
 
-exports('GetStock', getStock)
-exports('GetDealerStock', getDealerStock)
-exports('AddStock', addStock)
+function Stock.addUsed(dealer, model, plate, props, engine, body)
+    local id = MySQL.insert.await('INSERT INTO shift_bilforhandler_used (dealer, model, plate, props, engine, body) VALUES (?, ?, ?, ?, ?, ?)',
+        { dealer, model, plate, props and json.encode(props) or nil, engine, body })
+    used[dealer] = used[dealer] or {}
+    used[dealer][id] = { id = id, model = model, plate = plate, props = props, engine = engine, body = body }
+    return id
+end
 
-Stock = {
-    get = getStock,
-    getAll = getDealerStock,
-    add = addStock,
-    tryConsume = tryConsumeStock,
-    release = releaseStock,
-}
+function Stock.takeUsed(dealer, id)
+    local car = Stock.used(dealer, id)
+    if not car then return nil end
+    used[dealer][id] = nil
+    MySQL.query('DELETE FROM shift_bilforhandler_used WHERE id = ?', { id })
+    return car
+end
+
+function Stock.returnUsed(dealer, car)
+    used[dealer] = used[dealer] or {}
+    used[dealer][car.id] = car
+    MySQL.insert('INSERT INTO shift_bilforhandler_used (id, dealer, model, plate, props, engine, body) VALUES (?, ?, ?, ?, ?, ?, ?)',
+        { car.id, dealer, car.model, car.plate, car.props and json.encode(car.props) or nil, car.engine, car.body })
+end
+
+--- Alt på lager, klart for appen: nye biler med antall > 0 og brukte biler.
+function Stock.list(dealer)
+    local out, value = {}, 0
+    for model, count in pairs(newStock[dealer] or {}) do
+        local v = Config.vehicles[model]
+        if count > 0 and v then
+            out[#out + 1] = { key = 'new:' .. model, model = model, name = Utils.VehicleName(model), brand = v.brand, category = v.category, price = v.price, count = count, used = false }
+            value = value + v.price * count
+        end
+    end
+    for id, car in pairs(used[dealer] or {}) do
+        local v = Config.vehicles[car.model]
+        if v then
+            local price = Utils.UsedPrice(v.price)
+            out[#out + 1] = { key = 'used:' .. id, id = id, model = car.model, name = Utils.VehicleName(car.model), brand = v.brand, category = v.category, price = price, count = 1, used = true, plate = car.plate, engine = car.engine, body = car.body }
+            value = value + price
+        end
+    end
+    table.sort(out, function(a, b)
+        if a.used ~= b.used then return not a.used end
+        return a.name < b.name
+    end)
+    return out, value
+end
+
+function Stock.total(dealer)
+    local n = 0
+    for _, c in pairs(newStock[dealer] or {}) do n = n + c end
+    for _ in pairs(used[dealer] or {}) do n = n + 1 end
+    return n
+end
+
+exports('GetStock', Stock.count)
+exports('AddStock', Stock.add)

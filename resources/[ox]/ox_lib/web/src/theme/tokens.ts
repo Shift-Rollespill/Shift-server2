@@ -10,11 +10,20 @@ export const tokens = {
   // already used by the reference mockups.
   fontFamily: 'Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif',
   fontFamilyMono: 'ui-monospace, "SF Mono", Menlo, Consolas, monospace',
+  // Notify only — matched against the reference screenshot the notify was
+  // copied 1:1 from (word widths line up within 1px at 25px Medium).
+  fontFamilyCondensed: '"Barlow Condensed", "Roboto Condensed", "Arial Narrow", sans-serif',
 
   bg: '#080C12',
   panel: 'rgba(8, 12, 18, 0.94)',
   panelSolid: '#0c1119',
   border: 'rgba(55, 58, 64, 0.8)',
+  // Translucent variants of bg, mirrored from the Figma file
+  // (color/bg/hud-glass, color/bg/overlay, color/bg/notify, color/border/subtle).
+  hudGlass: 'rgba(8, 12, 18, 0.92)',
+  overlay: 'rgba(8, 12, 18, 0.78)',
+  notifyBg: 'rgba(8, 12, 18, 0.68)',
+  borderSubtle: 'rgba(255, 255, 255, 0.08)',
 
   accent: '#00B4C8',
   accentDeep: '#00818F',

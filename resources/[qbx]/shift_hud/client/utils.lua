@@ -311,6 +311,7 @@ local mapReady = false
 local mapPrimed = false
 local mapWarming = false
 local layoutDirty = true
+local SATNAV_HIDE_INTERVAL = 1000
 local MAP_TILE_DICTS = {
     'minimap_0_0', 'minimap_0_1', 'minimap_1_0',
     'minimap_1_1', 'minimap_2_0', 'minimap_2_1',
@@ -321,9 +322,23 @@ local MAP_TILE_DICTS = {
 local function DrawMapFrame()
     if not mapBox or not mapReady then return end
     local box = mapBox
+    -- Resolve the animated screen rectangle once. Both the React overlay and
+    -- GTA's native Scaleform consume this exact frame, so the map, compass,
+    -- labels and route badge behave as one component instead of applying two
+    -- separate transforms that can drift apart.
+    local visible = mapScale > 0.001
+    local scale = visible and mapScale or 1.0
+    local frame = {
+        width = box.width * scale,
+        height = box.height * scale,
+    }
+    frame.left = box.left + (box.width - frame.width) / 2
+    frame.top = box.top + (box.height - frame.height) / 2
+
     SendReactMessage('UPDATE_MINIMAP_BOX', {
-        top = box.top, left = box.left, width = box.width, height = box.height,
-        scale = mapScale, visibility = mapScale > 0.001
+        top = frame.top, left = frame.left,
+        width = frame.width, height = frame.height,
+        scale = 1.0, visibility = visible
     })
 
     -- The pause map owns the renderer until its closing transition has ended.
@@ -335,19 +350,22 @@ local function DrawMapFrame()
 
     -- Keep a valid full-size layout while hidden; do not leave GTA with a
     -- near-zero render target that must be reconstructed on the next show.
-    local scale = mapScale > 0.001 and mapScale or 1.0
-    local width = box.width * scale * MINIMAP_STAGE_ASPECT
-    local height = box.height * scale
-    local left = box.left + box.width / 2 - width / 2
-    local top = box.top + (box.height - height) / 2
-    local safe = GetSafeZoneSize()
-    local x = (left - (1 - safe) / 2) / safe
-    local y = (top - (1 - safe) / 2) / safe
-    local w, h = width / safe, height / safe
+    local width = frame.width * MINIMAP_STAGE_ASPECT
+    local height = frame.height
+    local left = frame.left + (frame.width - width) / 2
+    local top = frame.top
+    -- L/T component positions are offsets inside GTA's safe-zone anchor.
+    -- GTA adds the inset; it does not scale the component coordinate space.
+    -- Subtract only that inset so the native frame lands on the exact NUI
+    -- pixels. Dividing by `safe` caused increasing drift at smaller safe zones.
+    local safeInset = (1.0 - GetSafeZoneSize()) / 2.0
+    local x = left - safeInset
+    local y = top - safeInset
+    local w, h = width, height
     SetMinimapComponentPosition('minimap', 'L', 'T', x, y, w, h)
     SetMinimapComponentPosition('minimap_mask', 'L', 'T', x, y, w, h)
     SetMinimapComponentPosition('minimap_blur', 'L', 'T', x, y, w, h)
-    DisplayRadar(mapScale > 0.001)
+    DisplayRadar(visible)
     layoutDirty = false
 end
 
@@ -360,11 +378,22 @@ end
 local function UpdateMinimapPosition()
     local resX, resY = GetActiveScreenResolution()
     if resX <= 0 or resY <= 0 then return end
-    -- Reference: 144px diameter at 1280x720, 24px from the right edge.
-    -- Use screen height to preserve size on ultrawide displays.
-    local height = 0.2
-    local width = height * resY / resX
-    mapBox = { left = 1.0 - 0.01875 - width, top = 0.0625,
+    -- The configured render resolution can differ from the aspect ratio GTA
+    -- actually presents (stretched/windowed/ultrawide modes). NUI follows the
+    -- presented viewport, so use the same runtime aspect for its circle width.
+    local aspect = GetAspectRatio(false)
+    if not aspect or aspect <= 0 then aspect = resX / resY end
+    -- Reference layout inside GTA's safe area: 144px diameter at 720p,
+    -- 24px from the right and 45px from the top. NUI receives the resulting
+    -- absolute screen frame; native components receive the same frame after
+    -- only removing the safe-zone anchor inset in DrawMapFrame.
+    local safe = math.max(0.8, math.min(GetSafeZoneSize(), 1.0))
+    local safeInset = (1.0 - safe) / 2.0
+    local height = 0.2 * safe
+    local width = height / aspect
+    mapBox = {
+        left = 1.0 - safeInset - 0.01875 * safe - width,
+        top = safeInset + 0.0625 * safe,
         width = width, height = height }
     layoutDirty = true
     DrawMapFrame()
@@ -412,14 +441,16 @@ function SetupMinimap()
     minimap = RequestScaleformMovie('minimap')
     while not HasScaleformMovieLoaded(minimap) do Wait(0) end
     -- GTA's satnav sits outside the map mask and duplicates our own route
-    -- distance/direction badge. The game can restore it after a GPS update.
+    -- distance/direction badge. It can be restored after a GPS update, but
+    -- checking four times per second is enough; invoking Scaleform every
+    -- rendered frame was one of this resource's largest idle costs.
     CreateThread(function()
         while true do
             if mapReady and not IsPauseMenuActive() and GetPauseMenuState() == 0 then
                 BeginScaleformMovieMethod(minimap, 'HIDE_SATNAV')
                 EndScaleformMovieMethod()
             end
-            Wait(0)
+            Wait(SATNAV_HIDE_INTERVAL)
         end
     end)
     -- A one-time initialization is separate from normal visibility/animation.
@@ -435,12 +466,16 @@ function SetupMinimap()
     CreateThread(function()
         local lastResX, lastResY = GetActiveScreenResolution()
         local lastSafeZone = GetSafeZoneSize()
+        local lastAspect = GetAspectRatio(false)
         while true do
             Wait(500)
             local rx, ry = GetActiveScreenResolution()
             local sz = GetSafeZoneSize()
-            if rx ~= lastResX or ry ~= lastResY or sz ~= lastSafeZone then
+            local aspect = GetAspectRatio(false)
+            if rx ~= lastResX or ry ~= lastResY or sz ~= lastSafeZone
+                or math.abs(aspect - lastAspect) > 0.0001 then
                 lastResX, lastResY, lastSafeZone = rx, ry, sz
+                lastAspect = aspect
                 UpdateMinimapPosition()
             end
         end

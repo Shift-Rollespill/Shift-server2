@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="no" data-fruitos-scale="self">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Shift Bilkjøp</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <main id="app" class="shop" aria-hidden="true">
+        <section id="shell" class="shell">
+            <aside class="sidebar">
+                <div class="brand">
+                    <div class="brand-copy">
+                        <strong id="brandTitle">Kjøretøysenter</strong>
+                    </div>
+                </div>
+
+                <nav class="nav">
+                    <button class="nav-item active" type="button" data-page="vehicles"><span data-icon="car"></span><span>Kjøretøy</span></button>
+                    <button class="nav-item" type="button" data-page="rentals"><span data-icon="key"></span><span>Leieavtaler</span><b id="rentalBadge" class="badge" hidden>0</b></button>
+                    <button class="nav-item" type="button" data-page="history"><span data-icon="history"></span><span>Historikk</span></button>
+                    <button class="nav-item" type="button" data-page="profile"><span data-icon="user"></span><span>Profil</span></button>
+                </nav>
+
+                <div class="sidebar-foot">
+                    <div class="wallet">
+                        <span class="wallet-label"><span data-icon="wallet"></span><span id="walletLabel">Bankkonto</span></span>
+                        <strong id="balanceAmount">0 kr</strong>
+                    </div>
+                    <div class="who">
+                        <span class="avatar" data-icon="user"></span>
+                        <span class="who-copy">
+                            <strong id="characterName">Ukjent karakter</strong>
+                            <small id="roleName">Ukjent rolle</small>
+                        </span>
+                    </div>
+                </div>
+            </aside>
+
+            <section class="main">
+                <header class="topbar">
+                    <div class="title">
+                        <h1 id="pageTitle">Kjøretøy</h1>
+                        <p id="pageSubtitle">Velg et kjøretøy for å se detaljer.</p>
+                    </div>
+                    <label id="searchBox" class="search">
+                        <span data-icon="search"></span>
+                        <input id="searchInput" type="text" autocomplete="off" spellcheck="false" placeholder="Søk etter modell eller navn…">
+                    </label>
+                    <button id="closeButton" class="icon-button" type="button" title="Lukk (Esc)" aria-label="Lukk"><span data-icon="x"></span></button>
+                </header>
+
+                <section id="page-vehicles" class="page active">
+                    <div id="categoryTabs" class="tabs" role="tablist"></div>
+                    <div class="split">
+                        <div class="list-col">
+                            <div id="vehicleList" class="vehicle-list"></div>
+                            <p id="listHint" class="list-hint"></p>
+                        </div>
+                        <article id="detail" class="detail"></article>
+                    </div>
+                </section>
+
+                <section id="page-rentals" class="page">
+                    <div id="rentalList" class="stack"></div>
+                    <p class="note"><span data-icon="info"></span>Når en leie avsluttes fjernes kjøretøyet fra garasjen din.</p>
+                </section>
+
+                <section id="page-history" class="page">
+                    <div id="historyStats" class="stats"></div>
+                    <div class="table-card">
+                        <table>
+                            <thead><tr><th>Kjøretøy</th><th>Skilt</th><th>Periode</th><th class="num">Pris / dag</th><th class="num">Totalt</th></tr></thead>
+                            <tbody id="historyTable"></tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <section id="page-profile" class="page">
+                    <div class="profile-grid">
+                        <div class="panel">
+                            <h2>Brukerinformasjon</h2>
+                            <dl id="profileDetails" class="facts-list"></dl>
+                        </div>
+                        <div class="panel">
+                            <h2>Dine tilganger</h2>
+                            <div id="accessList" class="access-list"></div>
+                        </div>
+                    </div>
+                </section>
+            </section>
+        </section>
+
+        <div id="toastContainer" class="toasts" aria-live="polite"></div>
+    </main>
+
+    <!-- FruitOS-SDK (tema, tastatur, speiling) når bilkjøpet kjører som app. -->
+    <script src="nui://shift_fruitos/html/sdk/fruitos-app.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>

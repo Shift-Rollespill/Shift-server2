@@ -439,12 +439,18 @@ Utils.rotationToDirection = function(rotation)
     return direction
 end
 
-Utils.initTarget = function()
-    if Config.usePermission and not lib.callback.await('dolu_tool:isAllowed', 100, true) then return end
+local targetOptions = { 'dolu_tool:copyHash', 'dolu_tool:copyCoords', 'dolu_tool:move', 'dolu_tool:snap', 'dolu_tool:delete' }
+
+Utils.setTarget = function(state)
+    if not state then
+        exports.ox_target:removeGlobalObject(targetOptions)
+        Client.targetEnabled = false
+        return
+    end
 
     exports.ox_target:addGlobalObject({
         {
-            name = 'ox:option0',
+            name = 'dolu_tool:copyHash',
             icon = 'fa-solid fa-clipboard-list',
             label = 'Copy model hash',
             distance = 10,
@@ -455,7 +461,7 @@ Utils.initTarget = function()
             end
         },
         {
-            name = 'ox:option1',
+            name = 'dolu_tool:copyCoords',
             icon = 'fa-solid fa-clipboard-list',
             label = 'Copy coords',
             distance = 10,
@@ -466,7 +472,7 @@ Utils.initTarget = function()
             end
         },
         {
-            name = 'ox:option2',
+            name = 'dolu_tool:move',
             icon = 'fa-solid fa-maximize',
             label = 'Move object',
             distance = 10,
@@ -491,7 +497,7 @@ Utils.initTarget = function()
             end
         },
         {
-            name = 'ox:option4',
+            name = 'dolu_tool:snap',
             icon = 'fa-solid fa-down-long',
             label = 'Snap to ground',
             distance = 10,
@@ -500,7 +506,7 @@ Utils.initTarget = function()
             end
         },
         {
-            name = 'ox:option5',
+            name = 'dolu_tool:delete',
             icon = 'fa-solid fa-trash',
             label = 'Delete entity',
             distance = 10,
@@ -510,6 +516,8 @@ Utils.initTarget = function()
             end
         }
     })
+
+    Client.targetEnabled = true
 end
 
 Utils.getPages = function(page, table, itemPerPage)

@@ -179,6 +179,13 @@ end)
 
 -- Me command
 
+local function uppercaseMeText(text)
+    return text:upper()
+        :gsub('æ', 'Æ')
+        :gsub('ø', 'Ø')
+        :gsub('å', 'Å')
+end
+
 ---@param bagName string
 ---@param value string
 ---@diagnostic disable-next-line: param-type-mismatch
@@ -200,9 +207,18 @@ AddStateBagChangeHandler('me', nil, function(bagName, _, value)
 
     CreateThread(function()
         local displayTime = 5000 + GetGameTimer()
+        local displayText = uppercaseMeText(value)
         while displayTime > GetGameTimer() do
             playerPed = isLocalPlayer and cache.ped or GetPlayerPed(playerId)
-            qbx.drawText3d({text = value, coords = GetEntityCoords(playerPed) + vector3(0.0, 0.0, 1.0), disableDrawRect = true})
+            qbx.drawText3d({
+                text = displayText,
+                coords = GetEntityCoords(playerPed) + vector3(0.0, 0.0, 1.2),
+                scale = 0.55,
+                font = 1,
+                enableDropShadow = true,
+                enableOutline = true,
+                disableDrawRect = true
+            })
             Wait(0)
         end
     end)

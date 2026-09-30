@@ -6,6 +6,9 @@
     "close": "Lukk",
     "confirm": "Bekreft",
     "more": "Mer...",
+    "menu": "Meny",
+    "select": "Velg",
+    "back": "Tilbake",
     "settings": {
       "locale": "Endre språk",
       "locale_description": "Nåværende språk: ${language} (%s)",

@@ -14,7 +14,7 @@ function WSB.showNotification(title, desc, style, icon, id)
             title = title,
             description = desc or false,
             id = id or false,
-            position = 'top-right',
+            position = 'top-left',
             icon = icon or false,
             duration = 3500,
             type = style or 'inform'

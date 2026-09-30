@@ -5,10 +5,15 @@ local blips, zones = {}, {}
 local mechanicLabels = {}
 
 local function getMechanicBlipName(mechanicId)
-  if not Config.UniqueBlips then return Locale.mechanic end
-
   local label = mechanicLabels[mechanicId]
-  return Locale.mechanic .. ": " .. (label and label ~= "" and label or mechanicId)
+  if label and label ~= "" then return label end
+
+  local mechanicConfig = Config.MechanicLocations[mechanicId]
+  if mechanicConfig and mechanicConfig.label and mechanicConfig.label ~= "" then
+    return mechanicConfig.label
+  end
+
+  return mechanicId
 end
 
 local function setBlipName(blip, name)

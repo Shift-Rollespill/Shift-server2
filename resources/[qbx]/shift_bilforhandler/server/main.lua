@@ -1,282 +1,158 @@
-local pendingAssistedOffers = {} -- [buyerSource] = { dealer, model, sellerSource, expires }
+-- Appens data: katalog, lager, saldo og oversikt for sjefer.
 
----@param dealer string
----@param amount integer
-local function addSocietyMoney(dealer, amount)
-    local ok = pcall(function()
-        exports['shift_banking']:AddSocietyMoney(dealer, amount)
-    end)
-    return ok
-end
-
----@param dealer string
----@param amount integer
-local function removeSocietyMoney(dealer, amount)
-    local ok = pcall(function()
-        exports['shift_banking']:RemoveSocietyMoney(dealer, amount)
-    end)
-    return ok
-end
-
----@param dealer string
----@return integer
-local function getSocietyMoney(dealer)
-    local ok, value = pcall(function()
-        return exports['shift_banking']:GetSocietyAccountMoney(dealer)
-    end)
-    return (ok and tonumber(value)) or 0
-end
-
----@return string plate
-local function generateUniquePlate()
-    local plate
-    repeat
-        plate = qbx.generateRandomPlate()
-    until not exports.shift_vehicles:DoesPlayerVehiclePlateExist(plate)
-    return plate
-end
-
-local function logSale(dealer, kind, model, price, commission, buyerCitizenid, buyerName, sellerCitizenid)
-    MySQL.insert(
-        'INSERT INTO shift_bilforhandler_sales (dealer, kind, model, price, commission, buyer_citizenid, buyer_name, seller_citizenid) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
-        { dealer, kind, model, price, commission, buyerCitizenid, buyerName, sellerCitizenid }
-    )
-end
-
----@param dealer string
----@param citizenid string
----@param model string
----@return integer? vehicleId, string? plate, string? errorReason
-local function createVehicleForCitizen(dealer, citizenid, model)
-    local plate = generateUniquePlate()
-    local vehicleId, err = exports.shift_vehicles:CreatePlayerVehicle({
-        model = model,
-        citizenid = citizenid,
-        props = { plate = plate },
-    })
-
-    if err or not vehicleId then
-        return nil, nil, 'create_failed'
+-- Bilbilder fra uz_AutoShot (tilleggsbiler). GTA-biler har bilde fra docs.fivem.net.
+local photoIndex, photoLoadedAt = nil, 0
+function VehicleImage(model)
+    if not photoIndex or os.time() - photoLoadedAt > 60 then
+        local ok, data = pcall(json.decode, LoadResourceFile('uz_AutoShot', 'image-index.json') or '{}')
+        photoIndex = ok and type(data) == 'table' and data or {}
+        photoLoadedAt = os.time()
     end
-
-    return vehicleId, plate, nil
+    return photoIndex['vehicles/' .. model .. '.png']
 end
 
-lib.callback.register('shift_bilforhandler:getCatalogue', function(source, dealer)
-    local dealerCfg = Config.Dealerships[dealer]
-    if not dealerCfg then return { ok = false } end
+local function withImages(list)
+    for _, v in ipairs(list) do v.image = VehicleImage(v.model) end
+    return list
+end
 
+lib.callback.register('shift_bilforhandler:getState', function(src)
+    DB.await()
+    local player, dealer, cfg, grade, boss = Access.atApp(src)
+    if not player then return { ok = false } end
+    local stock, stockValue = Stock.list(dealer)
     return {
         ok = true,
-        label = dealerCfg.label,
-        categories = dealerCfg.categories,
-        vehicles = Utils.GetDealerVehicles(dealer),
-        stock = Stock.getAll(dealer),
-        useStock = (dealerCfg.useStock == nil) and Config.useStock or dealerCfg.useStock,
-    }
-end)
-
-lib.callback.register('shift_bilforhandler:buyVehicle', function(source, dealer, model)
-    local dealerCfg = Config.Dealerships[dealer]
-    local vehicleCfg = Utils.GetDealerVehicle(dealer, model)
-    if not dealerCfg or not vehicleCfg then return { ok = false, reason = 'invalid' } end
-
-    local player = exports.qbx_core:GetPlayer(source)
-    if not player then return { ok = false, reason = 'invalid' } end
-
-    if not Stock.tryConsume(dealer, model) then
-        return { ok = false, reason = 'no_stock' }
-    end
-
-    local price = vehicleCfg.price
-    if player.PlayerData.money.bank < price then
-        Stock.release(dealer, model)
-        return { ok = false, reason = 'no_money' }
-    end
-
-    if not player.Functions.RemoveMoney('bank', price, ('shift_bilforhandler:buy:%s'):format(model)) then
-        Stock.release(dealer, model)
-        return { ok = false, reason = 'no_money' }
-    end
-
-    local vehicleId, plate, err = createVehicleForCitizen(dealer, player.PlayerData.citizenid, model)
-    if err then
-        player.Functions.AddMoney('bank', price, 'shift_bilforhandler:refund')
-        Stock.release(dealer, model)
-        return { ok = false, reason = 'create_failed' }
-    end
-
-    addSocietyMoney(dealer, price)
-
-    local charname = ('%s %s'):format(player.PlayerData.charinfo.firstname, player.PlayerData.charinfo.lastname)
-    logSale(dealer, 'catalogue', model, price, 0, player.PlayerData.citizenid, charname, nil)
-
-    return {
-        ok = true,
-        plate = plate,
-        model = model,
-        spawnCoords = dealerCfg.buySpawn,
-    }
-end)
-
-RegisterNetEvent('shift_bilforhandler:vehicleSpawned', function(netId)
-    local src = source
-    local vehicle = NetworkGetEntityFromNetworkId(netId)
-    if vehicle == 0 or not DoesEntityExist(vehicle) then return end
-
-    Wait(250) -- gi nettverket tid til å registrere kjøretøyet før nøkler deles ut
-    exports.shift_vehiclekeys:GiveKeys(src, vehicle, true)
-end)
-
-lib.callback.register('shift_bilforhandler:sellVehicle', function(source, dealer, plate)
-    local dealerCfg = Config.Dealerships[dealer]
-    if not dealerCfg then return { ok = false, reason = 'invalid' } end
-
-    local player = exports.qbx_core:GetPlayer(source)
-    if not player then return { ok = false, reason = 'invalid' } end
-
-    local vehicleId = exports.shift_vehicles:GetVehicleIdByPlate(plate)
-    if not vehicleId then return { ok = false, reason = 'not_found' } end
-
-    local vehicleRow = exports.shift_vehicles:GetPlayerVehicle(vehicleId)
-    if not vehicleRow or vehicleRow.citizenid ~= player.PlayerData.citizenid then
-        return { ok = false, reason = 'not_owner' }
-    end
-
-    local vehicleCfg = Config.vehicles[vehicleRow.modelName]
-    if not vehicleCfg then return { ok = false, reason = 'not_valued' } end
-
-    local buyBackPercent = (dealerCfg.commission and dealerCfg.commission.buyBackPercent) or Config.buyBackPercent
-    local price = math.floor(vehicleCfg.price * buyBackPercent / 100)
-
-    if getSocietyMoney(dealer) < price then
-        return { ok = false, reason = 'dealer_broke' }
-    end
-
-    removeSocietyMoney(dealer, price)
-    player.Functions.AddMoney('bank', price, 'shift_bilforhandler:tradein')
-    exports.shift_vehicles:DeletePlayerVehicles('plate', plate)
-
-    logSale(dealer, 'tradein', vehicleRow.modelName, price, 0, player.PlayerData.citizenid, nil, nil)
-
-    return { ok = true, price = price }
-end)
-
-lib.callback.register('shift_bilforhandler:startTestDrive', function(source, dealer, model)
-    local dealerCfg = Config.Dealerships[dealer]
-    local vehicleCfg = Utils.GetDealerVehicle(dealer, model)
-    if not dealerCfg or not vehicleCfg then return { ok = false } end
-
-    local bucket = source + 100000 -- enkel, kollisjonsfri bucket per spiller for prøvekjøring
-    SetPlayerRoutingBucket(source, bucket)
-
-    return {
-        ok = true,
-        seconds = Config.testDrive.defaultTimeSeconds,
-        spawnCoords = dealerCfg.testDriveSpawn,
-        bucket = bucket,
-    }
-end)
-
-RegisterNetEvent('shift_bilforhandler:endTestDrive', function()
-    local src = source
-    SetPlayerRoutingBucket(src, 0)
-end)
-
--- Ansatt-assistert salg: ansatt velger en modell, kunden får en forespørsel, kunden betaler.
-lib.callback.register('shift_bilforhandler:requestAssistedSale', function(source, dealer, targetServerId, model)
-    local dealerCfg = Config.Dealerships[dealer]
-    local vehicleCfg = Utils.GetDealerVehicle(dealer, model)
-    if not dealerCfg or not vehicleCfg then return { ok = false, reason = 'invalid' } end
-
-    local seller = exports.qbx_core:GetPlayer(source)
-    if not seller or seller.PlayerData.job.name ~= dealer then
-        return { ok = false, reason = 'not_employee' }
-    end
-    if (seller.PlayerData.job.grade.level or 0) < Config.permissions.sellAssisted then
-        return { ok = false, reason = 'no_permission' }
-    end
-
-    local buyerPed = GetPlayerPed(targetServerId)
-    if targetServerId == source or not buyerPed or buyerPed == 0 then
-        return { ok = false, reason = 'invalid_target' }
-    end
-
-    local sellerCoords = GetEntityCoords(GetPlayerPed(source))
-    local buyerCoords = GetEntityCoords(buyerPed)
-    if #(sellerCoords - buyerCoords) > 5.0 then
-        return { ok = false, reason = 'too_far' }
-    end
-
-    pendingAssistedOffers[targetServerId] = {
         dealer = dealer,
-        model = model,
-        sellerSource = source,
-        expires = GetGameTimer() + 30000,
+        brand = cfg.brand,
+        label = cfg.label,
+        short = cfg.short,
+        me = { name = Access.name(player), grade = grade, gradeLabel = player.PlayerData.job.grade.name, isBoss = boss, source = src },
+        balance = Money.balance(dealer),
+        categories = Utils.Categories(dealer),
+        catalogue = withImages(Utils.Catalogue(dealer)),
+        stock = withImages(stock),
+        stockValue = stockValue,
+        stockTotal = Stock.total(dealer),
+        order = Import.view(dealer),
+        showroom = Showroom.view(dealer),
+        rules = {
+            maxCars = Config.Import.maxCars,
+            minutes = Config.Import.minutes,
+            importPercent = Config.ImportPercent,
+            commission = Config.CommissionPercent,
+            usedPercent = Config.UsedPercent,
+            testDrive = Config.TestDrive.seconds,
+        },
     }
-
-    TriggerClientEvent('shift_bilforhandler:assistedSaleOffer', targetServerId, {
-        dealer = dealer,
-        dealerLabel = dealerCfg.label,
-        model = model,
-        name = vehicleCfg.name,
-        price = vehicleCfg.price,
-    })
-
-    return { ok = true }
 end)
 
-lib.callback.register('shift_bilforhandler:acceptAssistedSale', function(source, accept)
-    local offer = pendingAssistedOffers[source]
-    pendingAssistedOffers[source] = nil
+-- ---------------------------------------------------------------------------
+-- Oversikt (bare sjefer)
+-- ---------------------------------------------------------------------------
+local RANGES = { day = 1, week = 7, month = 30 }
 
-    if not offer or GetGameTimer() > offer.expires then
-        return { ok = false, reason = 'expired' }
-    end
-    if not accept then return { ok = false, reason = 'declined' } end
+lib.callback.register('shift_bilforhandler:getOverview', function(src, range)
+    local player, dealer, cfg, _, boss = Access.atApp(src)
+    if not player or not boss then return { ok = false } end
+    local days = RANGES[range] or 7
 
-    local dealer, model = offer.dealer, offer.model
-    local dealerCfg = Config.Dealerships[dealer]
-    local vehicleCfg = Utils.GetDealerVehicle(dealer, model)
-    if not dealerCfg or not vehicleCfg then return { ok = false, reason = 'invalid' } end
+    local totals = MySQL.single.await([[
+        SELECT
+            COALESCE(SUM(CASE WHEN kind IN ('sale','sale_used') THEN price END), 0) AS revenue,
+            COALESCE(SUM(CASE WHEN kind IN ('sale','sale_used') THEN 1 END), 0) AS sold,
+            COALESCE(SUM(commission), 0) AS commission,
+            COALESCE(SUM(CASE WHEN kind = 'tradein' THEN 1 END), 0) AS tradeins
+        FROM shift_bilforhandler_sales WHERE dealer = ? AND created_at >= NOW() - INTERVAL ? DAY
+    ]], { dealer, days }) or {}
+    local prev = MySQL.single.await([[
+        SELECT COALESCE(SUM(price), 0) AS revenue FROM shift_bilforhandler_sales
+        WHERE dealer = ? AND kind IN ('sale','sale_used') AND created_at >= NOW() - INTERVAL ? DAY AND created_at < NOW() - INTERVAL ? DAY
+    ]], { dealer, days * 2, days }) or {}
 
-    local buyer = exports.qbx_core:GetPlayer(source)
-    local seller = exports.qbx_core:GetPlayer(offer.sellerSource)
-    if not buyer or not seller then return { ok = false, reason = 'invalid' } end
-
-    if not Stock.tryConsume(dealer, model) then
-        return { ok = false, reason = 'no_stock' }
-    end
-
-    local price = vehicleCfg.price
-    if buyer.PlayerData.money.bank < price then
-        Stock.release(dealer, model)
-        return { ok = false, reason = 'no_money' }
-    end
-
-    buyer.Functions.RemoveMoney('bank', price, ('shift_bilforhandler:buy:%s'):format(model))
-
-    local vehicleId, plate, err = createVehicleForCitizen(dealer, buyer.PlayerData.citizenid, model)
-    if err then
-        buyer.Functions.AddMoney('bank', price, 'shift_bilforhandler:refund')
-        Stock.release(dealer, model)
-        return { ok = false, reason = 'create_failed' }
+    -- Salg per dag, siste 7 dager (i dag sist).
+    local perDay = {}
+    local rows = MySQL.query.await([[
+        SELECT DATEDIFF(CURDATE(), DATE(created_at)) AS ago, COUNT(*) AS n FROM shift_bilforhandler_sales
+        WHERE dealer = ? AND kind IN ('sale','sale_used') AND created_at >= CURDATE() - INTERVAL 6 DAY GROUP BY ago
+    ]], { dealer }) or {}
+    local byAgo = {}
+    for _, r in ipairs(rows) do byAgo[r.ago] = r.n end
+    for ago = 6, 0, -1 do
+        perDay[#perDay + 1] = { day = tonumber(os.date('%w', os.time() - ago * 86400)), count = byAgo[ago] or 0 }
     end
 
-    local sellCommissionPercent = (dealerCfg.commission and dealerCfg.commission.sellCommissionPercent) or Config.sellCommissionPercent
-    local commission = math.floor(price * sellCommissionPercent / 100)
-    seller.Functions.AddMoney('cash', commission, 'shift_bilforhandler:commission')
-    addSocietyMoney(dealer, price - commission)
+    local weekSold = MySQL.scalar.await([[
+        SELECT COUNT(*) FROM shift_bilforhandler_sales WHERE dealer = ? AND kind IN ('sale','sale_used')
+        AND YEARWEEK(created_at, 1) = YEARWEEK(NOW(), 1)
+    ]], { dealer }) or 0
 
-    local charname = ('%s %s'):format(buyer.PlayerData.charinfo.firstname, buyer.PlayerData.charinfo.lastname)
-    logSale(dealer, 'assisted', model, price, commission, buyer.PlayerData.citizenid, charname, seller.PlayerData.citizenid)
+    local sellers = MySQL.query.await([[
+        SELECT seller_citizenid AS cid, MAX(seller_name) AS name, COUNT(*) AS sold, COALESCE(SUM(commission), 0) AS commission
+        FROM shift_bilforhandler_sales WHERE dealer = ? AND kind IN ('sale','sale_used') AND seller_citizenid IS NOT NULL
+        AND created_at >= NOW() - INTERVAL ? DAY GROUP BY seller_citizenid ORDER BY sold DESC, commission DESC LIMIT 4
+    ]], { dealer, days }) or {}
 
-    TriggerClientEvent('shift_bilforhandler:assistedSaleDelivered', offer.sellerSource, vehicleCfg.name, commission)
+    local recent = MySQL.query.await([[
+        SELECT kind, model, price, seller_name, buyer_name, UNIX_TIMESTAMP(created_at) AS at
+        FROM shift_bilforhandler_sales WHERE dealer = ? ORDER BY id DESC LIMIT 5
+    ]], { dealer }) or {}
+    for _, r in ipairs(recent) do r.name = Utils.VehicleName(r.model); r.image = VehicleImage(r.model) end
+
+    local orders = MySQL.query.await([[
+        SELECT id, name, models, cost, UNIX_TIMESTAMP(created_at) AS at FROM shift_bilforhandler_orders
+        WHERE dealer = ? ORDER BY id DESC LIMIT 6
+    ]], { dealer }) or {}
+    for _, o in ipairs(orders) do
+        local models = json.decode(o.models) or {}
+        o.count = #models
+        o.models = {}
+        for i = 1, math.min(3, #models) do o.models[i] = { model = models[i], image = VehicleImage(models[i]) } end
+    end
 
     return {
         ok = true,
-        plate = plate,
-        model = model,
-        spawnCoords = dealerCfg.buySpawn,
+        range = range,
+        revenue = totals.revenue or 0,
+        previous = prev.revenue or 0,
+        sold = totals.sold or 0,
+        commission = totals.commission or 0,
+        tradeins = totals.tradeins or 0,
+        perDay = perDay,
+        goal = { target = cfg.weeklyGoal or 20, sold = weekSold, dayOfWeek = tonumber(os.date('%u')) },
+        sellers = sellers,
+        recent = recent,
+        orders = orders,
+        now = os.time(),
     }
 end)
+
+-- ---------------------------------------------------------------------------
+-- Bilder av tilleggsbiler (uz_AutoShot), som i bilkjøp og Svartverkstedet
+-- ---------------------------------------------------------------------------
+-- Appen melder fra når en bil verken har uz_AutoShot-bilde eller bilde på
+-- docs.fivem.net (= tilleggsbil uten bilde).
+local missingImages = {}
+RegisterNetEvent('shift_bilforhandler:imageMissing', function(model)
+    if type(model) == 'string' and Config.vehicles[model] and not VehicleImage(model) then missingImages[model] = true end
+end)
+
+-- /forhandlerfoto          -> biler appen har meldt uten bilde
+-- /forhandlerfoto <modell> -> én bil
+RegisterCommand('forhandlerfoto', function(src, args)
+    local models = {}
+    if args[1] then
+        models[1] = args[1]:lower()
+    else
+        for model in pairs(missingImages) do
+            if not VehicleImage(model) then models[#models + 1] = model end
+        end
+        table.sort(models)
+        if #models == 0 and src ~= 0 then
+            return Access.notify(src, 'inform', 'Ingen biler mangler bilde (åpne appen og bla i katalogen først, så merker den bilene uten bilde).')
+        end
+    end
+    if src == 0 then return print(('[shift_bilforhandler] %d biler: %s'):format(#models, table.concat(models, ', '))) end
+    if GetResourceState('uz_AutoShot') ~= 'started' then return Access.notify(src, 'error', 'uz_AutoShot kjører ikke.') end
+    TriggerClientEvent('shift_bilforhandler:capturePhotos', src, models)
+end, false)

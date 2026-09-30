@@ -4,51 +4,21 @@ local bridge = require('bridge.bridge')
 local SPEED_MULTIPLIER = config.useMPH and 2.23694 or 3.6
 local SPEED_UNIT = config.useMPH and 'MPH' or 'KMT'
 local HUD_UPDATE_INTERVAL = 250
-local VEHICLE_UPDATE_INTERVAL = 250
-local HELICOPTER_UPDATE_INTERVAL = 250
+local VEHICLE_UPDATE_INTERVAL = 100
+local VEHICLE_IDLE_UPDATE_INTERVAL = 1000
+local HELICOPTER_UPDATE_INTERVAL = 100
+local HUD_VISIBILITY_INTERVAL = 100
+local COMPASS_HEADING_INTERVAL = 33
+local COMPASS_HEADING_DEADBAND = 0.25
 local HELICOPTER_VEHICLE_CLASS = 15
 local HUD_SETTINGS_KEY = 'hudSettings'
 
 local DEFAULT_HUD_SETTINGS = config.hudSettings.defaultHUDSettings
-local HUD_STYLE_AVAILABILITY = config.hudSettings.styleAvailability or {}
-
-local VALID_PLAYER_STATUS_INDICATORS = {
-    square = true,
-    bar = true,
-    circle = true,
-    segmented = true,
-    ['segmented-bar'] = true,
-    ring = true,
-}
-
-local VALID_PLAYER_HUD_POSITIONS = {
-    ['bottom-left'] = true,
-    ['top-left'] = true,
-    ['top-right'] = true,
-    ['bottom-center'] = true,
-}
 
 local VALID_VEHICLE_HUD_STYLES = {
-    bars = true,
-    speedometer = true,
-    ['speedometer-column'] = true,
     circular = true,
     linear = true,
 }
-
-local playerStyleAvailability = HUD_STYLE_AVAILABILITY.player
-if type(playerStyleAvailability) == 'table' then
-    for style, enabled in pairs(playerStyleAvailability) do
-        if enabled == false then VALID_PLAYER_STATUS_INDICATORS[style] = nil end
-    end
-end
-
-local vehicleStyleAvailability = HUD_STYLE_AVAILABILITY.vehicle
-if type(vehicleStyleAvailability) == 'table' then
-    for style, enabled in pairs(vehicleStyleAvailability) do
-        if enabled == false then VALID_VEHICLE_HUD_STYLES[style] = nil end
-    end
-end
 
 local function firstAvailableStyle(defaultStyle, allowedStyles, priority)
     if allowedStyles[defaultStyle] then return defaultStyle end
@@ -61,15 +31,9 @@ local function firstAvailableStyle(defaultStyle, allowedStyles, priority)
     return defaultStyle
 end
 
-local function defaultPlayerStatusIndicator()
-    return firstAvailableStyle(DEFAULT_HUD_SETTINGS.playerStatusIndicator, VALID_PLAYER_STATUS_INDICATORS, {
-        'ring', 'square', 'bar', 'circle', 'segmented', 'segmented-bar'
-    })
-end
-
 local function defaultVehicleHudStyle()
     return firstAvailableStyle(DEFAULT_HUD_SETTINGS.vehicleHudStyle, VALID_VEHICLE_HUD_STYLES, {
-        'circular', 'linear', 'bars', 'speedometer-column', 'speedometer'
+        'circular', 'linear'
     })
 end
 
@@ -114,7 +78,11 @@ local hudState = {
     isInvOpen = false,
     cinematicBarsActive = false,
     settingsOpen = false,
-    hudDisabled = false
+    hudDisabled = false,
+    -- Set by shift_multikarakter from Spill until the spawn cinematic has
+    -- fully finished, so nothing (e.g. the invOpen state bag flipping during
+    -- character load) can pop the HUD in early.
+    spawnHidden = false
 }
 
 -- https://docs.fivem.net/natives/?_0x6806C51AD12B83B8
@@ -130,6 +98,7 @@ end
 CreateThread(function()
     while true do
         HideGTAHudComponents()
+        -- HideHudComponentThisFrame is frame-scoped and must run every frame.
         Wait(0)
     end
 end)
@@ -152,9 +121,9 @@ local function sendNUIMessage(action, data)
 end
 
 local function updatePlayerHud(data)
+    if data.open and hudState.spawnHidden then data.open = false end
     if hudState.hudDisabled then
-        sendNUIMessage("UPDATE_STATS", { open = false })
-        return
+        data = { open = false }
     end
 
     local shouldUpdate = false
@@ -170,6 +139,7 @@ local function updatePlayerHud(data)
 end
 
 local function updateVehicleHud(data)
+    if data.open and hudState.spawnHidden then data.open = false end
     local changes = nil
 
     for key, value in pairs(data) do
@@ -187,9 +157,9 @@ local function updateVehicleHud(data)
 end
 
 local function updateCompass(data)
+    if data.open and hudState.spawnHidden then data.open = false end
     if hudState.hudDisabled then
-        sendNUIMessage("UPDATE_COMPASS", { open = false })
-        return
+        data = { open = false }
     end
 
     local shouldUpdate = false
@@ -214,7 +184,7 @@ CreateThread(function()
             previous = visible
             SetMapHudVisible(visible)
         end
-        Wait(0)
+        Wait(HUD_VISIBILITY_INTERVAL)
     end
 end)
 
@@ -415,7 +385,7 @@ local function updateVehicleStats()
         isElectric = stats.isElectric
     })
 
-    return stats.isHelicopter
+    return stats.isHelicopter, stats.speed
 end
 
 function UpdateRoute()
@@ -472,14 +442,17 @@ local function handleVehicleLoop()
                     break
                 end
 
-                local isHelicopter = updateVehicleStats()
+                local isHelicopter, speed = updateVehicleStats()
                 local now = GetGameTimer()
                 if now >= nextRouteUpdate then
                     UpdateRoute()
                     nextRouteUpdate = now + VEHICLE_UPDATE_INTERVAL
                 end
                 vehicleData.open = hudState.isOpen
-                Wait(isHelicopter and HELICOPTER_UPDATE_INTERVAL or VEHICLE_UPDATE_INTERVAL)
+                local updateInterval = isHelicopter and HELICOPTER_UPDATE_INTERVAL
+                    or speed and speed > 0 and VEHICLE_UPDATE_INTERVAL
+                    or VEHICLE_IDLE_UPDATE_INTERVAL
+                Wait(updateInterval)
             end
 
             vehicleData.open = false
@@ -517,41 +490,10 @@ local function onInvOpenChanged(_, _, invOpen)
     end
 end
 
-local function onToggleCinematicBars(data, cb)
-    local enabled = data.enabled
-    hudState.cinematicBarsActive = enabled
-
-    if enabled then
-        updatePlayerHud({ open = false })
-        updateCompass({ open = false })
-        if cache.vehicle then
-            updateVehicleHud({ open = false })
-        end
-    else
-        updatePlayerHud({ open = hudState.isOpen and not hudState.hudDisabled })
-        if cache.vehicle and GetIsVehicleEngineRunning(cache.vehicle) then
-            updateVehicleHud({ open = hudState.isOpen and not hudState.hudDisabled })
-            UpdateRoute()
-        end
-    end
-
-    cb(1)
-end
-
 local function onCloseSettings(_, cb)
     hudState.settingsOpen = false
     toggleSettings(false)
     cb(1)
-end
-
-local function copyTable(source)
-    local result = {}
-
-    for key, value in pairs(source) do
-        result[key] = value
-    end
-
-    return result
 end
 
 local function SaveHudSettings(settings)
@@ -560,94 +502,18 @@ end
 
 local function LoadHudSettings()
     local settings = LoadData(HUD_SETTINGS_KEY)
-    local changed = false
+    local style = type(settings) == 'table' and settings.vehicleHudStyle or nil
+    if not VALID_VEHICLE_HUD_STYLES[style] then style = defaultVehicleHudStyle() end
 
-    if type(settings) ~= 'table' then
-        settings = copyTable(DEFAULT_HUD_SETTINGS)
-        changed = true
-    end
-
-    for key, defaultValue in pairs(DEFAULT_HUD_SETTINGS) do
-        if settings[key] == nil then
-            settings[key] = defaultValue
-            changed = true
-        end
-    end
-
-    if type(settings.hudDisabled) ~= 'boolean' then
-        settings.hudDisabled = DEFAULT_HUD_SETTINGS.hudDisabled
-        changed = true
-    end
-
-    local cinematicHeight = tonumber(settings.cinematicBarsHeight)
-    if not cinematicHeight then
-        cinematicHeight = DEFAULT_HUD_SETTINGS.cinematicBarsHeight
-        changed = true
-    end
-
-    cinematicHeight = math.max(0, math.min(cinematicHeight, 25))
-    if settings.cinematicBarsHeight ~= cinematicHeight then
-        settings.cinematicBarsHeight = cinematicHeight
-        changed = true
-    end
-
-    if not VALID_PLAYER_STATUS_INDICATORS[settings.playerStatusIndicator] then
-        settings.playerStatusIndicator = defaultPlayerStatusIndicator()
-        changed = true
-    end
-
-    if not VALID_PLAYER_HUD_POSITIONS[settings.playerHudPosition] then
-        settings.playerHudPosition = DEFAULT_HUD_SETTINGS.playerHudPosition
-        changed = true
-    end
-
-    if not VALID_VEHICLE_HUD_STYLES[settings.vehicleHudStyle] then
-        settings.vehicleHudStyle = defaultVehicleHudStyle()
-        changed = true
-    end
-
-    if changed then
-        SaveHudSettings(settings)
-    end
-
-    return settings
+    local cleanSettings = { vehicleHudStyle = style }
+    SaveHudSettings(cleanSettings)
+    return cleanSettings
 end
 
 local function saveHudSetting(key, value)
     local settings = LoadHudSettings()
     settings[key] = value
     SaveHudSettings(settings)
-end
-
-local function disableHud(data)
-    if type(data) ~= 'table' then return false end
-
-    local disabled = data.disabled
-    if disabled == nil then
-        disabled = data.enabled
-    end
-
-    if type(disabled) ~= 'boolean' then return false end
-
-    hudState.hudDisabled = disabled
-    hudState.isOpen = not disabled
-    saveHudSetting('hudDisabled', disabled)
-
-    if disabled then
-        updatePlayerHud({ open = false })
-        updateVehicleHud({ open = false })
-        updateCompass({ open = false })
-        toggleControlHints(false)
-    else
-        updatePlayerStats()
-
-        if cache.vehicle and GetIsVehicleEngineRunning(cache.vehicle) then
-            updateVehicleStats()
-            UpdateRoute()
-        end
-    end
-
-    return true
 end
 
 local function registerEnumSettingCallback(callbackName, settingKey, payloadKey, allowedValues)
@@ -669,13 +535,11 @@ local function initializeHud()
 
     local hudSettings = LoadHudSettings()
 
-    hudState.hudDisabled = hudSettings.hudDisabled
-    hudState.cinematicBarsActive = hudSettings.cinematicBarsHeight > 0
-    hudState.isOpen = not hudSettings.hudDisabled
+    hudState.hudDisabled = false
+    hudState.cinematicBarsActive = false
+    hudState.isOpen = true
 
-    local settingsPayload = copyTable(hudSettings)
-    settingsPayload.hudStyleAvailability = HUD_STYLE_AVAILABILITY
-    sendNUIMessage('UPDATE_SETTINGS', settingsPayload)
+    sendNUIMessage('UPDATE_SETTINGS', hudSettings)
 
     if config.debug then
         lib.print.info(('HUD settings loaded: %s'):format(json.encode(hudSettings)))
@@ -708,47 +572,7 @@ AddStateBagChangeHandler('proximity', ('player:%s'):format(cache.serverId), func
     voiceProximity = value.distance
 end)
 
-RegisterNUICallback('toggleCinematicBars', function(data, cb)
-    if type(data) ~= 'table' then
-        cb({ status = 'error', message = 'Missing cinematic settings' })
-        return
-    end
-
-    local enabled = data.enabled == true
-    local height = tonumber(data.height) or (enabled and 10 or 0)
-    height = math.max(0, math.min(height, 25))
-
-    data.enabled = enabled
-    data.height = height
-
-    saveHudSetting('cinematicBarsHeight', height)
-    onToggleCinematicBars(data, cb)
-end)
-
 RegisterNUICallback('closeSettings', onCloseSettings)
-
-RegisterNUICallback('setHudDisabled', function(data, cb)
-    if not disableHud(data) then
-        cb({ status = 'error', message = 'Invalid HUD visibility value' })
-        return
-    end
-
-    cb({ status = 'ok' })
-end)
-
-registerEnumSettingCallback(
-    'setPlayerStatusIndicator',
-    'playerStatusIndicator',
-    'style',
-    VALID_PLAYER_STATUS_INDICATORS
-)
-
-registerEnumSettingCallback(
-    'setPlayerHudPosition',
-    'playerHudPosition',
-    'position',
-    VALID_PLAYER_HUD_POSITIONS
-)
 
 registerEnumSettingCallback(
     'setVehicleHudStyle',
@@ -774,16 +598,27 @@ CreateThread(function()
     end
 end)
 
--- The native radar follows the camera each frame. Feed its unrounded heading
--- to the NUI compass at the same cadence; street and route data stay on their
--- slower update loops.
+-- The native radar follows the camera by itself. Updating React every render
+-- frame forced a full MapHud render even when the camera barely moved. The
+-- compass rose now renders independently, so a 30-Hz sample with CSS
+-- interpolation stays smooth without rerendering the rest of the map HUD.
 CreateThread(function()
+    local lastHeading
+
     while true do
         if shouldShowCompass() then
-            updateCompass({ heading = GetCamHeadingDegrees() })
-            Wait(0)
+            local heading = math.floor(GetCamHeadingDegrees() * 4 + 0.5) / 4
+            local difference = lastHeading and math.abs((heading - lastHeading + 180) % 360 - 180) or 360
+
+            if difference >= COMPASS_HEADING_DEADBAND then
+                lastHeading = heading
+                updateCompass({ heading = heading })
+            end
+
+            Wait(COMPASS_HEADING_INTERVAL)
         else
-            Wait(100)
+            lastHeading = nil
+            Wait(HUD_VISIBILITY_INTERVAL)
         end
     end
 end)
@@ -824,6 +659,17 @@ exports('getHudState', function()
     return hudState
 end)
 exports('hudOn', hudOn)
+exports('setSpawnHidden', function(hidden)
+    hudState.spawnHidden = hidden == true
+    if hudState.spawnHidden then
+        updatePlayerHud({ open = false })
+        updateVehicleHud({ open = false })
+        updateCompass({ open = false })
+    else
+        updatePlayerStats()
+        if cache.vehicle then handleVehicleLoop() end
+    end
+end)
 exports('hudOff', hudOff)
 
 exports('ShowControlHints', function(segments)

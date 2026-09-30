@@ -76,11 +76,6 @@ elseif lib.context == 'client' then
     end)
 
     CreateThread(function()
-        -- If ox_target is running, create targets
-        if GetResourceState('ox_target'):find('start') then
-            Utils.initTarget()
-        end
-
         Utils.setMenuPlayerCoords()
 
         Client.version = lib.callback.await('dolu_tool:getVersion', false)

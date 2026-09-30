@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<title>Svartverkstedet</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div class="sheet">
+    <header class="head">
+        <div>
+            <h1 id="title">SVARTVERKSTEDET <i>—</i> DELELISTE</h1>
+            <p class="sub" id="subtitle">BILHOGGERI · LILLESTRØM</p>
+        </div>
+        <div class="level" id="levelBox"></div>
+    </header>
+
+    <div class="body">
+        <aside class="index">
+            <span class="label">INDEKS</span>
+            <button class="nav active" data-page="orders"><b>OPPDRAG</b><small>HOGGEJOBBER OG UTBETALING</small></button>
+            <button class="nav" data-page="locations"><b>STEDER</b><small>HVOR BILENE LEVERES</small></button>
+            <p class="note">husk: brenn av VIN-plata<br>før levering — <em>sjefen</em></p>
+        </aside>
+        <main class="main" id="main"></main>
+    </div>
+</div>
+<script src="nui://shift_fruitos/html/sdk/fruitos-app.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

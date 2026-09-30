@@ -1,102 +1,93 @@
-local config = require 'config.server'
-local debug = GetConvarInt(('%s-debug'):format(GetCurrentResourceName()), 0) == 1
+local KEY_ITEM = 'vehicle_key'
+local DEFAULT_COLOR = '#2C9FE7'
 
----@alias CitizenId string
----@alias SessionId integer
----@type table<CitizenId, table<SessionId, boolean>>
-local loggedOutKeys = {} ---holds key status for some time after player logs out (Prevents frustration by crashing the client)
+local allowedColors = {
+    ['#2C9FE7'] = true,
+    ['#27A82B'] = true,
+    ['#E7BB2C'] = true,
+    ['#E7422C'] = true,
+    ['#8E4DAB'] = true,
+}
 
----@alias LogoutTime integer
----@type table<CitizenId, LogoutTime>
-local logedOutTime = {} ---Life timestamp of the keys of a character who has logged out
-
----Gets Citizen Id based on source
----@param source number ID of the player
----@return string? citizenid The player CitizenID, nil otherwise.
-local function getCitizenId(source)
-    local player = exports.qbx_core:GetPlayer(source)
-    if not player then return end
-
-    return player.PlayerData.citizenid
+local function normalizePlate(plate)
+    if type(plate) ~= 'string' then return end
+    plate = plate:upper():gsub('^%s*(.-)%s*$', '%1')
+    return plate ~= '' and plate or nil
 end
 
-RegisterNetEvent('QBCore:Server:OnPlayerLoaded', function()
-    local src = source
-    local citizenId = getCitizenId(src)
-    if not citizenId then return end
-    if loggedOutKeys[citizenId] then
-        Player(src).state:set('keysList', loggedOutKeys[citizenId], true)
-        loggedOutKeys[citizenId] = nil
-        logedOutTime[citizenId] = nil
+local function getPlate(vehicle)
+    if not vehicle or vehicle == 0 or not DoesEntityExist(vehicle) then return end
+    return normalizePlate(GetVehicleNumberPlateText(vehicle))
+end
+
+local function getVehicleLabel(vehicle)
+    local data = exports.qbx_core:GetVehiclesByHash(GetEntityModel(vehicle))
+    if data then
+        local brand = type(data.brand) == 'string' and data.brand:gsub('^%s*(.-)%s*$', '%1') or ''
+        local name = type(data.name) == 'string' and data.name:gsub('^%s*(.-)%s*$', '%1') or ''
+        if brand ~= '' and name ~= '' and not name:lower():find(brand:lower(), 1, true) then
+            return ('%s %s'):format(brand, name)
+        end
+        if name ~= '' then return name end
+        if brand ~= '' then return brand end
     end
-end)
-
-local function onPlayerUnload(src)
-    local citizenId = getCitizenId(src)
-    if not citizenId then return end
-    loggedOutKeys[citizenId] = Player(src).state.keysList
-    logedOutTime[citizenId] = os.time()
+    return 'Bilnøkkel'
 end
 
-RegisterNetEvent('QBCore:Server:OnPlayerUnload', onPlayerUnload)
+local function getKeySlots(source, plate)
+    return exports.ox_inventory:GetSlotsWithItem(source, KEY_ITEM, { plate = normalizePlate(plate) }) or {}
+end
 
-AddEventHandler('playerDropped', function()
-    onPlayerUnload(source)
-end)
+function RemoveKeysByPlate(source, plate, skipNotification)
+    plate = normalizePlate(plate)
+    if not plate then return false end
 
----Removes old keys from server memory
-lib.cron.new('*/'..config.runClearCronMinutes ..' * * * *', function ()
-    local time = os.time()
-    local seconds = config.runClearCronMinutes * 60
-    for citizenId, lifetime in pairs(logedOutTime) do
-        if lifetime + seconds < time then
-            loggedOutKeys[citizenId] = nil
-            logedOutTime[citizenId] = nil
+    local slots = getKeySlots(source, plate)
+    local removed = false
+    for i = 1, #slots do
+        local slot = slots[i]
+        if exports.ox_inventory:RemoveItem(source, KEY_ITEM, slot.count, nil, slot.slot) then
+            removed = true
         end
     end
-end, {debug = debug})
 
---- Removing the vehicle keys from the user
----@param source number ID of the player
----@param vehicle number
----@param skipNotification? boolean
-function RemoveKeys(source, vehicle, skipNotification)
-    local citizenid = getCitizenId(source)
-    if not citizenid then return end
-
-    local keys = Player(source).state.keysList
-    if not keys then return end
-
-    local sessionId = Entity(vehicle).state.sessionId
-    if not keys[sessionId] then return end
-    keys[sessionId] = nil
-
-    Player(source).state:set('keysList', keys, true)
-
-    TriggerClientEvent('qbx_vehiclekeys:client:OnLostKeys', source)
-    if not skipNotification then
-        exports.qbx_core:Notify(source, locale('notify.keys_removed'))
+    if removed then
+        TriggerClientEvent('qbx_vehiclekeys:client:OnLostKeys', source)
+        if not skipNotification then
+            exports.qbx_core:Notify(source, locale('notify.keys_removed'))
+        end
     end
+    return removed
+end
 
-    return true
+exports('RemoveKeysByPlate', RemoveKeysByPlate)
+
+function RemoveKeys(source, vehicle, skipNotification)
+    return RemoveKeysByPlate(source, getPlate(vehicle), skipNotification)
 end
 
 exports('RemoveKeys', RemoveKeys)
 
----@param source number
----@param vehicle number
----@param skipNotification? boolean
-function GiveKeys(source, vehicle, skipNotification)
-    local citizenid = getCitizenId(source)
-    if not citizenid then return end
+function GiveKeys(source, vehicle, skipNotification, vehicleLabel)
+    if not exports.qbx_core:GetPlayer(source) then return false end
 
-    local sessionId = Entity(vehicle).state.sessionId or exports.qbx_core:CreateSessionId(vehicle)
-    local keys = Player(source).state.keysList or {}
-    if keys[sessionId] then return end
+    local plate = getPlate(vehicle)
+    if not plate then return false end
+    if #getKeySlots(source, plate) > 0 then return true end
 
-    keys[sessionId] = true
+    vehicleLabel = type(vehicleLabel) == 'string' and vehicleLabel:gsub('^%s*(.-)%s*$', '%1'):sub(1, 80) or nil
+    local added = exports.ox_inventory:AddItem(source, KEY_ITEM, 1, {
+        plate = plate,
+        vehicleModel = GetEntityModel(vehicle),
+        label = vehicleLabel and vehicleLabel ~= '' and vehicleLabel or getVehicleLabel(vehicle),
+        keyColor = DEFAULT_COLOR,
+    })
 
-    Player(source).state:set('keysList', keys, true)
+    if not added then
+        exports.qbx_core:Notify(source, locale('notify.inventory_full'), 'error')
+        return false
+    end
+
     if not skipNotification then
         exports.qbx_core:Notify(source, locale('notify.keys_taken'))
     end
@@ -105,37 +96,41 @@ end
 
 exports('GiveKeys', GiveKeys)
 
----@param src number
----@param vehicle number
----@return boolean
-function HasKeys(src, vehicle)
-    local keysList = Player(src).state.keysList
-    if keysList then
-        local sessionId = Entity(vehicle).state.sessionId
-        if keysList[sessionId] then
-            return true
-        end
-    end
-
-    local owner = Entity(vehicle).state.owner
-    if owner and getCitizenId(src) == owner then
-        GiveKeys(src, vehicle)
-        return true
-    end
-
-    return false
+function HasKeys(source, vehicle)
+    local plate = getPlate(vehicle)
+    return plate ~= nil and #getKeySlots(source, plate) > 0
 end
 
 exports('HasKeys', HasKeys)
 
-lib.callback.register('qbx_vehiclekeys:server:giveKeys', function(source, netId)
-    GiveKeys(source, NetworkGetEntityFromNetworkId(netId))
+lib.callback.register('qbx_vehiclekeys:server:hasKeys', function(source, netId)
+    return HasKeys(source, NetworkGetEntityFromNetworkId(netId))
+end)
+
+lib.callback.register('qbx_vehiclekeys:server:giveKeys', function(source, netId, vehicleLabel)
+    return GiveKeys(source, NetworkGetEntityFromNetworkId(netId), false, vehicleLabel)
+end)
+
+RegisterNetEvent('shift_vehiclekeys:server:setKeyColor', function(slot, color)
+    local source = source
+    if type(slot) ~= 'number' or not allowedColors[color] then return end
+
+    local item = exports.ox_inventory:GetSlot(source, slot)
+    if not item or item.name ~= KEY_ITEM or type(item.metadata) ~= 'table' then return end
+
+    local metadata = {}
+    for key, value in pairs(item.metadata) do
+        metadata[key] = value
+    end
+    metadata.keyColor = color
+    exports.ox_inventory:SetMetadata(source, slot, metadata)
 end)
 
 AddStateBagChangeHandler('vehicleid', '', function(bagName, _, vehicleId)
     local vehicle = GetEntityFromStateBagName(bagName)
     if not vehicle or vehicle == 0 then return end
-    local owner = exports.shift_vehicles:GetPlayerVehicle(vehicleId)?.citizenid
+    local playerVehicle = exports.shift_vehicles:GetPlayerVehicle(vehicleId)
+    local owner = playerVehicle and playerVehicle.citizenid
     if not owner then return end
     Entity(vehicle).state:set('owner', owner, true)
 end)

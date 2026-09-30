@@ -3260,6 +3260,8 @@ CreateThread(function()
                 label = "Bruk tilgangsverktøy",
 			    entity = entity,
                 canInteract = function(entity, distance)
+                    if not entity or entity == 0 or not DoesEntityExist(entity) then return false end
+
                     local vehlocks = GetVehicleDoorLockStatus(entity)
                     local checkdead = Config.Functions.CheckDead
                     local search = Config.Functions.SearchInventoryClient         

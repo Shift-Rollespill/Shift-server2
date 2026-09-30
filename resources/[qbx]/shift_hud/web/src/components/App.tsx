@@ -3,7 +3,6 @@ import React from "react";
 import theme from '../theme';
 import { isEnvBrowser } from '../utils/misc';
 import "./App.css";
-import VehicleHud from './Vehicle/main';
 import { MapHud } from './Minimap/main';
 import SettingsModal from './Settings/main';
 import CombinedHud from './Vehicle/main';

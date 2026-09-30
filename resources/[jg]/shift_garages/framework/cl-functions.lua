@@ -350,9 +350,9 @@ function Framework.Client.VehicleGiveKeys(plate, vehicleEntity, origin)
   plate = plate:upper()
 
   if Config.VehicleKeys == "qb-vehiclekeys" then
-    TriggerEvent("vehiclekeys:client:SetOwner", plate)
+    TriggerServerEvent("qb-vehiclekeys:server:AcquireVehicleKeys", plate, exports.shift_vehiclekeys:GetVehicleKeyLabel(vehicleEntity))
   elseif Config.VehicleKeys == "qbx_vehiclekeys" then
-    TriggerEvent("vehiclekeys:client:SetOwner", plate)
+    TriggerServerEvent("qb-vehiclekeys:server:AcquireVehicleKeys", plate, exports.shift_vehiclekeys:GetVehicleKeyLabel(vehicleEntity))
     -- lib.callback.await("qbx_vehiclekeys:server:giveKeys", false, VehToNet(vehicleEntity))
   elseif Config.VehicleKeys == "jaksam-vehicles-keys" and origin ~= "personal" then
     TriggerServerEvent("vehicles_keys:selfGiveVehicleKeys", plate)
@@ -399,7 +399,9 @@ function Framework.Client.VehicleRemoveKeys(plate, vehicleEntity, origin)
 
   plate = plate:upper()
 
-  if Config.VehicleKeys == "qs-vehiclekeys" then
+  if Config.VehicleKeys == "qb-vehiclekeys" or Config.VehicleKeys == "qbx_vehiclekeys" then
+    TriggerServerEvent("qb-vehiclekeys:server:removeKeys", plate)
+  elseif Config.VehicleKeys == "qs-vehiclekeys" then
     local model = GetDisplayNameFromVehicleModel(GetEntityModel(vehicleEntity))
     exports["qs-vehiclekeys"]:RemoveKeys(plate, model)
   elseif Config.VehicleKeys == "jc_vehiclekeys" then

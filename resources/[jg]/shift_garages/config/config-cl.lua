@@ -6,19 +6,32 @@
 ---@param vehicleDbData table Vehicle row from the database
 ---@param type "personal" | "job" | "gang"
 RegisterNetEvent("jg-advancedgarages:client:InsertVehicle:config", function(vehicle, vehicleDbData, type)
-  -- Code placed in here will be run when the player inserts their vehicle (if the vehicle is owned; and passes all the checks)
+  local plate = Framework.Client.GetPlate(vehicle)
+  if plate and plate ~= "" then
+    TriggerServerEvent("qb-vehiclekeys:server:removeKeys", plate)
+  end
 end)
 
 ---@param vehicle integer Vehicle entity
 RegisterNetEvent("jg-advancedgarages:client:ImpoundVehicle:config", function(vehicle)
-  -- Code placed in here will be run just before the vehicle is set to impounded in the DB, and before the entity is deleted
+  local plate = Framework.Client.GetPlate(vehicle)
+  if plate and plate ~= "" then
+    TriggerServerEvent("qb-vehiclekeys:server:removeKeys", plate)
+  end
 end)
 
 ---@param vehicle integer Vehicle entity
 ---@param vehicleDbData table Vehicle row from the database
 ---@param type "personal" | "job" | "gang"
 RegisterNetEvent("jg-advancedgarages:client:TakeOutVehicle:config", function(vehicle, vehicleDbData, type)
-  -- Code placed in here will be run after a vehicle has been taken out of a garage
+  local plate = Framework.Client.GetPlate(vehicle)
+  if plate and plate ~= "" then
+    TriggerServerEvent(
+      "qb-vehiclekeys:server:AcquireVehicleKeys",
+      plate,
+      exports.shift_vehiclekeys:GetVehicleKeyLabel(vehicle)
+    )
+  end
 end)
 
 ---@param plate string

@@ -6,7 +6,7 @@ export const debugProgressbar = () => {
     {
       action: 'progress',
       data: {
-        label: 'Searching for the car keys...',
+        label: 'Reparerer kjøretøy',
         duration: 8000,
         canCancel: true,
       },
@@ -20,8 +20,7 @@ export const debugCircleProgressbar = () => {
       action: 'circleProgress',
       data: {
         duration: 8000,
-        label: 'Using Armour',
-        icon: 'shield-halved',
+        label: 'Drar ut person',
       },
     },
   ]);

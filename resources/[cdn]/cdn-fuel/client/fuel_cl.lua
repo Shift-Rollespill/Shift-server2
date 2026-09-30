@@ -68,6 +68,41 @@ function GetClosestPump(coords, isElectric)
 	end
 end
 
+-- Finn det faktiske påfyllingspunktet på kjøretøyet. petrolcap prioriteres
+-- fordi petroltank-ben ofte ligger inne i karosseriet. Fallback plasseres
+-- utvendig ved høyre bakskjerm i stedet for midt på kjøretøyet.
+local fuelPointBones = {
+	'petrolcap',
+	'petroltank_r',
+	'petroltank_l',
+	'petroltank',
+}
+
+function GetVehicleFuelTargetCoords(vehicle)
+	if not vehicle or vehicle == 0 or not DoesEntityExist(vehicle) then return end
+
+	for i = 1, #fuelPointBones do
+		local boneIndex = GetEntityBoneIndexByName(vehicle, fuelPointBones[i])
+		if boneIndex ~= -1 then
+			return GetWorldPositionOfEntityBone(vehicle, boneIndex)
+		end
+	end
+
+	local min, max = GetModelDimensions(GetEntityModel(vehicle))
+	local height = max.z - min.z
+	return GetOffsetFromEntityInWorldCoords(vehicle, max.x + 0.05, min.y + 0.35, min.z + height * 0.55)
+end
+
+function GetFuelInteractionVehicle()
+	if CDNFuelTargetVehicle and DoesEntityExist(CDNFuelTargetVehicle) then
+		local distance = #(GetEntityCoords(PlayerPedId()) - GetEntityCoords(CDNFuelTargetVehicle))
+		if distance <= 5.0 then return CDNFuelTargetVehicle end
+	end
+
+	CDNFuelTargetVehicle = nil
+	return GetClosestVehicle()
+end
+
 local function FetchStationInfo(info)
 	if not Config.PlayerOwnedGasStationsEnabled then ReserveLevels = 1000 StationFuelPrice = Config.CostMultiplier return end
 	if Config.FuelDebug then print("Fetching Information for Location #" ..CurrentLocation) end
@@ -181,7 +216,7 @@ if Config.ShowNearestGasStationOnly then
 			local closestCoords
 			local closestLocation
 			local location = 0
-			local label = "Gas Station" -- Prevent nil just in case, set default name.
+			local label = "Bensinstasjon" -- Prevent nil just in case, set default name.
 			for _, ourCoords in pairs(Config.GasStations) do
 				location = location + 1
 				if not (location > #Config.GasStations) then -- Make sure we are not going over the amount of locations available.
@@ -332,7 +367,7 @@ if Config.RenewedPhonePayment then
 						FuelPrice = FuelPrice - (FuelPrice*discount)
 
 						if Config.FuelDebug then
-							print("Your discount for Emergency Services is set @ "..discount.."%. Setting new price to: $"..FuelPrice)
+							print("Rabatt: "..discount.." %. Ny pris: Kr "..FuelPrice)
 						end
 					end
 				else
@@ -603,7 +638,7 @@ RegisterNetEvent('cdn-fuel:client:FinalMenu', function(purchasetype)
 	if not Config.PlayerOwnedGasStationsEnabled then
 		FuelPrice = (1 * Config.CostMultiplier)
 	end
-	local vehicle = GetClosestVehicle()
+	local vehicle = GetFuelInteractionVehicle()
 	local curfuel = GetFuel(vehicle)
 	local finalfuel
 	if curfuel < 10 then finalfuel = string.sub(curfuel, 1, 1) else finalfuel = string.sub(curfuel, 1, 2) end
@@ -644,7 +679,7 @@ RegisterNetEvent('cdn-fuel:client:FinalMenu', function(purchasetype)
 			else
 				if discount <= 0 then discount = 0 end
 			end
-			if Config.FuelDebug then print("Before we apply the discount the FuelPrice is: $"..FuelPrice) end
+			if Config.FuelDebug then print("Pris før rabatt: Kr "..FuelPrice) end
 			if discount ~= 0 then
 				if discount == 100 then
 					CachedFuelPrice = FuelPrice
@@ -660,7 +695,7 @@ RegisterNetEvent('cdn-fuel:client:FinalMenu', function(purchasetype)
 					CachedFuelPrice = FuelPrice
 					FuelPrice = (FuelPrice) - (FuelPrice*discount)
 					if Config.FuelDebug then
-						print("Your discount for Emergency Services is set @ "..discount.."%. Setting new price to: $"..FuelPrice)
+						print("Rabatt: "..discount.." %. Ny pris: Kr "..FuelPrice)
 					end
 				end
 			else
@@ -677,31 +712,31 @@ RegisterNetEvent('cdn-fuel:client:FinalMenu', function(purchasetype)
 			if ReserveLevels < maxfuel then
 				local wholetankcost = (tonumber(FuelPrice) * ReserveLevels)
 				local wholetankcostwithtax = math.ceil(tonumber(FuelPrice) * ReserveLevels + GlobalTax(wholetankcost))
-				fuel = lib.inputDialog('Gas Station', {
-					{ type = "input", label = 'Gasoline Price', default = '$'.. FuelPrice .. ' Per Liter', disabled = true },
-					{ type = "input", label = 'Current Fuel', default = finalfuel .. ' Per Liter', disabled = true },
-					{ type = "input", label = 'Required Full Tank', default = maxfuel .. 'Per Liter', disabled = true },
-					{ type = "input", label = 'Stations Available Gasoline', default = ReserveLevels, disabled = true },
-					{ type = "slider", label = 'Full Tank Cost: $' ..wholetankcostwithtax.. '',default = ReserveLevels, min = 0, max = ReserveLevels},
+				fuel = lib.inputDialog('Bensinstasjon', {
+					{ type = "input", label = 'Pris', default = 'Kr '.. FuelPrice .. ' per liter', disabled = true },
+					{ type = "input", label = 'På tanken', default = finalfuel .. ' L', disabled = true },
+					{ type = "input", label = 'Til full tank', default = maxfuel .. ' L', disabled = true },
+					{ type = "input", label = 'På stasjonen', default = ReserveLevels .. ' L', disabled = true },
+					{ type = "slider", label = 'Full tank: Kr ' ..wholetankcostwithtax, default = ReserveLevels, min = 0, max = ReserveLevels},
 				})
 				if not fuel then if Config.FuelDebug then print("Fuel Is Nil! #1") end return end
 				fuelAmount = tonumber(fuel[5])
 			else
-				fuel = lib.inputDialog('Gas Station', {
-					{ type = "input", label = 'Gasoline Price', default = '$'.. FuelPrice .. ' Per Liter', disabled = true },
-					{ type = "input", label = 'Current Fuel', default = finalfuel .. ' Per Liter', disabled = true },
-					{ type = "input", label = 'Required For A Full Tank', default = maxfuel, disabled = true },
-					{ type = "slider", label = 'Full Tank Cost: $' ..wholetankcostwithtax.. '', default = maxfuel, min = 0, max = maxfuel },
+				fuel = lib.inputDialog('Bensinstasjon', {
+					{ type = "input", label = 'Pris', default = 'Kr '.. FuelPrice .. ' per liter', disabled = true },
+					{ type = "input", label = 'På tanken', default = finalfuel .. ' L', disabled = true },
+					{ type = "input", label = 'Til full tank', default = maxfuel .. ' L', disabled = true },
+					{ type = "slider", label = 'Full tank: Kr ' ..wholetankcostwithtax, default = maxfuel, min = 0, max = maxfuel },
 				})
 				if not fuel then if Config.FuelDebug then print("Fuel Is Nil! #2") end return end
 				fuelAmount = tonumber(fuel[4])
 			end
 		else
-			fuel = lib.inputDialog('Gas Station', {
-				{ type = "input", label = 'Gasoline Price', default = '$'.. FuelPrice .. ' Per Liter',disabled = true },
-				{ type = "input", label = 'Current Fuel', default = finalfuel .. ' Per Liter',disabled = true },
-				{ type = "input", label = 'Required For A Full Tank', default = maxfuel, disabled = true },
-				{ type = "slider", label = 'Full Tank Cost: $' ..wholetankcostwithtax.. '', default = maxfuel, min = 0, max = maxfuel},
+			fuel = lib.inputDialog('Bensinstasjon', {
+				{ type = "input", label = 'Pris', default = 'Kr '.. FuelPrice .. ' per liter',disabled = true },
+				{ type = "input", label = 'På tanken', default = finalfuel .. ' L',disabled = true },
+				{ type = "input", label = 'Til full tank', default = maxfuel .. ' L', disabled = true },
+				{ type = "slider", label = 'Full tank: Kr ' ..wholetankcostwithtax, default = maxfuel, min = 0, max = maxfuel},
 			})
 			if not fuel then if Config.FuelDebug then print("Fuel Is Nil! #3") end return end
 			fuelAmount = tonumber(fuel[4])
@@ -734,8 +769,8 @@ RegisterNetEvent('cdn-fuel:client:FinalMenu', function(purchasetype)
 				local wholetankcost = (FuelPrice * ReserveLevels)
 				local wholetankcostwithtax = math.ceil(FuelPrice * ReserveLevels + GlobalTax(wholetankcost))
 				fuel = exports['qb-input']:ShowInput({
-					header = "Select the Amount of Fuel<br>Current Price: $" ..
-					FuelPrice .. " / Liter <br> Current Fuel: " .. finalfuel .. " Liters <br> Full Tank Cost: $" ..
+					header = "Velg mengde<br>Pris: Kr " ..
+					FuelPrice .. " per liter<br>På tanken: " .. finalfuel .. " L<br>Full tank: Kr " ..
 					wholetankcostwithtax .. "",
 					submitText = Lang:t("input_insert_nozzle"),
 					inputs = { {
@@ -747,8 +782,8 @@ RegisterNetEvent('cdn-fuel:client:FinalMenu', function(purchasetype)
 				})
 			else
 				fuel = exports['qb-input']:ShowInput({
-					header = "Select the Amount of Fuel<br>Current Price: $" ..
-					FuelPrice .. " / Liter <br> Current Fuel: " .. finalfuel .. " Liters <br> Full Tank Cost: $" ..
+					header = "Velg mengde<br>Pris: Kr " ..
+					FuelPrice .. " per liter<br>På tanken: " .. finalfuel .. " L<br>Full tank: Kr " ..
 					wholetankcostwithtax .. "",
 					submitText = Lang:t("input_insert_nozzle"),
 					inputs = { {
@@ -761,8 +796,8 @@ RegisterNetEvent('cdn-fuel:client:FinalMenu', function(purchasetype)
 			end
 		else
 			fuel = exports['qb-input']:ShowInput({
-				header = "Select the Amount of Fuel<br>Current Price: $" ..
-				FuelPrice .. " / Liter <br> Current Fuel: " .. finalfuel .. " Liters <br> Full Tank Cost: $" ..
+				header = "Velg mengde<br>Pris: Kr " ..
+				FuelPrice .. " per liter<br>På tanken: " .. finalfuel .. " L<br>Full tank: Kr " ..
 				wholetankcostwithtax .. "",
 				submitText = Lang:t("input_insert_nozzle"),
 				inputs = { {
@@ -798,7 +833,7 @@ RegisterNetEvent('cdn-fuel:client:FinalMenu', function(purchasetype)
 end)
 
 RegisterNetEvent('cdn-fuel:client:SendMenuToServer', function(type)
-	local vehicle = GetClosestVehicle()
+	local vehicle = GetFuelInteractionVehicle()
 	local NotElectric = false
 	if Config.ElectricVehicleCharging then
 		local isElectric = GetCurrentVehicleType(vehicle)
@@ -816,7 +851,7 @@ RegisterNetEvent('cdn-fuel:client:SendMenuToServer', function(type)
 		if not holdingnozzle and not type == 'special' then return end
 		local header
 		if type == 'special' then
-			header = "Refuel Vehicle"
+			header = "Fyll kjøretøy"
 			RefuelingType = 'special'
 		else
 			header = Config.GasStations[CurrentLocation].label
@@ -825,7 +860,7 @@ RegisterNetEvent('cdn-fuel:client:SendMenuToServer', function(type)
 			if Config.Ox.Menu then
 				lib.registerContext({
 					id = 'cdnfueldmainmenu',
-					title = 'Gas Station',
+					title = 'Bensinstasjon',
 					icon = "fas fa-gas-pump",
 					options = {
 						{
@@ -931,7 +966,7 @@ RegisterNetEvent('cdn-fuel:client:RefuelVehicle', function(data)
 	amount = tonumber(amount)
 	if amount < 1 then return end
 	if amount < 10 then fuelamount = string.sub(amount, 1, 1) else fuelamount = string.sub(amount, 1, 2) end
-	local vehicle = GetClosestVehicle()
+	local vehicle = GetFuelInteractionVehicle()
 	if Config.AirAndWaterVehicleFueling['enabled'] then
 		local vehClass = GetVehicleClass(vehicle)
 		if vehClass == 14 then
@@ -966,7 +1001,7 @@ RegisterNetEvent('cdn-fuel:client:RefuelVehicle', function(data)
 			else
 				if discount <= 0 then discount = 0 end
 			end
-			if Config.FuelDebug then print("Before we apply the discount the FuelPrice is: $"..FuelPrice) end
+			if Config.FuelDebug then print("Pris før rabatt: Kr "..FuelPrice) end
 			if discount ~= 0 then
 				if discount == 100 then
 					CachedFuelPrice = FuelPrice
@@ -984,7 +1019,7 @@ RegisterNetEvent('cdn-fuel:client:RefuelVehicle', function(data)
 					FuelPrice = FuelPrice - (FuelPrice*discount)
 
 					if Config.FuelDebug then
-						print("Your discount for Emergency Services is set @ "..discount.."%. Setting new price to: $"..FuelPrice)
+						print("Rabatt: "..discount.." %. Ny pris: Kr "..FuelPrice)
 					end
 				end
 			else
@@ -1011,12 +1046,11 @@ RegisterNetEvent('cdn-fuel:client:RefuelVehicle', function(data)
 				end
 			end
 			if Config.FaceTowardsVehicle and RefuelingType ~= 'special' then
-				local bootBoneIndex = GetEntityBoneIndexByName(vehicle --[[ Entity ]], 'boot' --[[ string ]])
-				local vehBootCoords = GetWorldPositionOfEntityBone(vehicle --[[ Entity ]],  joaat(bootBoneIndex)--[[ integer ]])
+				local fuelPointCoords = GetVehicleFuelTargetCoords(vehicle) or vehicleCoords
 				if Config.FuelDebug then
-					print("Vehicle Boot Bone Coords: "..vehBootCoords.x, vehBootCoords.y, vehBootCoords.z)
+					print("Vehicle Fuel Point Coords: "..fuelPointCoords.x, fuelPointCoords.y, fuelPointCoords.z)
 				end
-				TaskTurnPedToFaceCoord(PlayerPedId(), vehBootCoords, 500)
+				TaskTurnPedToFaceCoord(PlayerPedId(), fuelPointCoords.x, fuelPointCoords.y, fuelPointCoords.z, 500)
 				Wait(500)
 			end
 			TaskPlayAnim(ped, Config.RefuelAnimationDictionary, Config.RefuelAnimation, 8.0, 1.0, -1, 1, 0, 0, 0, 0)
@@ -1044,7 +1078,7 @@ RegisterNetEvent('cdn-fuel:client:RefuelVehicle', function(data)
 								TriggerServerEvent('cdn-fuel:station:server:updatereserves', "remove", finalrefuelamount, ReserveLevels, CurrentLocation)
 								if CachedFuelPrice ~= nil then
 									if Config.FuelDebug then
-										print("We have a cached price: $"..CachedFuelPrice..", we will credit this to the gas station.")
+										print("Lagret pris: Kr "..CachedFuelPrice..". Beløpet går til stasjonen.")
 									end
 									TriggerServerEvent('cdn-fuel:station:server:updatebalance', "add", finalrefuelamount, StationBalance, CurrentLocation, CachedFuelPrice)
 									CachedFuelPrice = nil
@@ -1103,7 +1137,7 @@ RegisterNetEvent('cdn-fuel:client:RefuelVehicle', function(data)
 							TriggerServerEvent('cdn-fuel:station:server:updatereserves', "remove", fuelamount, ReserveLevels, CurrentLocation)
 							if CachedFuelPrice ~= nil then
 								if Config.FuelDebug then
-									print("We have a cached price: $"..CachedFuelPrice..", we will credit this to the gas station.")
+									print("Lagret pris: Kr "..CachedFuelPrice..". Beløpet går til stasjonen.")
 								end
 								TriggerServerEvent('cdn-fuel:station:server:updatebalance', "add", fuelamount, StationBalance, CurrentLocation, CachedFuelPrice)
 								CachedFuelPrice = nil
@@ -1151,7 +1185,7 @@ RegisterNetEvent('cdn-fuel:client:RefuelVehicle', function(data)
 							TriggerServerEvent('cdn-fuel:station:server:updatereserves', "remove", fuelamount, ReserveLevels, CurrentLocation)
 							if CachedFuelPrice ~= nil then
 								if Config.FuelDebug then
-									print("We have a cached price: $"..CachedFuelPrice..", we will credit this to the gas station.")
+									print("Lagret pris: Kr "..CachedFuelPrice..". Beløpet går til stasjonen.")
 								end
 								TriggerServerEvent('cdn-fuel:station:server:updatebalance', "add", fuelamount, StationBalance, CurrentLocation, CachedFuelPrice)
 								CachedFuelPrice = nil
@@ -1790,7 +1824,7 @@ RegisterNetEvent('cdn-syphoning:syphon:menu', function(itemData)
 		if Config.Ox.Menu then
 			lib.registerContext({
 				id = 'syphoningmenu',
-				title = 'Syphoning Kit',
+				title = 'Hevert',
 				options = {
 					{
 						title = Lang:t("menu_syphon_header"),
@@ -1831,7 +1865,7 @@ RegisterNetEvent('cdn-syphoning:syphon:menu', function(itemData)
 		else
 			exports['qb-menu']:openMenu({
 				{
-					header = "Syphoning Kit",
+					header = "Hevert",
 					isMenuHeader = true,
 				},
 				{
@@ -1921,7 +1955,7 @@ RegisterNetEvent('cdn-syphoning:syphon', function(data)
 			end
 			if reason == "syphon" then
 				if Config.Ox.Input then
-					syphon = lib.inputDialog('Begin Syphoning', {{ type = "number", label = "You can steal " .. Stealstring .. "L from the car.", default = Stealstring }})
+					syphon = lib.inputDialog('Tapp drivstoff', {{ type = "number", label = "Du kan tappe " .. Stealstring .. " L", default = Stealstring }})
 					if not syphon then return end
 					syphonAmount = tonumber(syphon[1])
 					if syphon then
@@ -1970,14 +2004,14 @@ RegisterNetEvent('cdn-syphoning:syphon', function(data)
 					end
 				else
 					local syphon = exports['qb-input']:ShowInput({
-						header = "Select how much gas to steal.",
-						submitText = "Begin Syphoning",
+						header = "Velg mengde",
+						submitText = "Tapp",
 						inputs = {
 							{
 								type = 'number',
 								isRequired = true,
 								name = 'amount',
-								text = 'You can steal ' .. Stealstring .. 'L from the car.'
+								text = 'Du kan tappe ' .. Stealstring .. ' L'
 							}
 						}
 					})
@@ -2033,7 +2067,7 @@ RegisterNetEvent('cdn-syphoning:syphon', function(data)
 					if not refuel then return end
 					refuelAmount = tonumber(refuel[1])
 					if refuel then
-						if tonumber(refuelAmount) == 0 then QBCore.Functions.Notify(Lang:t("more_than_zero"), 'error') return elseif tonumber(refuelAmount) < 0 then QBCore.Functions.Notify(Lang:t("more_than_zero"), 'error') return elseif tonumber(refuelAmount) > 100 then QBCore.Functions.Notify("You can't refuel more than 100L!", 'error') return end
+						if tonumber(refuelAmount) == 0 then QBCore.Functions.Notify(Lang:t("more_than_zero"), 'error') return elseif tonumber(refuelAmount) < 0 then QBCore.Functions.Notify(Lang:t("more_than_zero"), 'error') return elseif tonumber(refuelAmount) > 100 then QBCore.Functions.Notify("Maks 100 L", 'error') return end
 						if tonumber(refuelAmount) > tonumber(currentsyphonamount) then QBCore.Functions.Notify(Lang:t("syphon_not_enough_gas"), 'error') return end
 						if tonumber(refuelAmount) + tonumber(cargasamount) > 100 then QBCore.Functions.Notify(Lang:t("tank_cannot_fit"), 'error') return end
 						local refueltimer = Config.RefuelTime * tonumber(refuelAmount)
@@ -2079,7 +2113,7 @@ RegisterNetEvent('cdn-syphoning:syphon', function(data)
 						}
 					})
 					if refuel then
-						if tonumber(refuel.amount) == 0 then QBCore.Functions.Notify(Lang:t("more_than_zero"), 'error') return elseif tonumber(refuel.amount) < 0 then QBCore.Functions.Notify(Lang:t("more_than_zero"), 'error') return elseif tonumber(refuel.amount) > 100 then QBCore.Functions.Notify("You can't refuel more than 100L!", 'error') return end
+						if tonumber(refuel.amount) == 0 then QBCore.Functions.Notify(Lang:t("more_than_zero"), 'error') return elseif tonumber(refuel.amount) < 0 then QBCore.Functions.Notify(Lang:t("more_than_zero"), 'error') return elseif tonumber(refuel.amount) > 100 then QBCore.Functions.Notify("Maks 100 L", 'error') return end
 						if tonumber(refuel.amount) > tonumber(currentsyphonamount) then QBCore.Functions.Notify(Lang:t("syphon_not_enough_gas"), 'error') return end
 						if tonumber(refuel.amount) + tonumber(cargasamount) > 100 then QBCore.Functions.Notify(Lang:t("tank_cannot_fit"), 'error') return end
 						local refueltimer = Config.RefuelTime * tonumber(refuel.amount)
@@ -2597,17 +2631,28 @@ CreateThread(function()
 				name = 'cdn-fuel:options:1',
 				icon = "fas fa-gas-pump",
 				label = tostring(Lang:t("input_insert_nozzle")),
+				distance = 2.0,
+				anchorCoords = GetVehicleFuelTargetCoords,
+				anchorBone = fuelPointBones,
+				promptOnly = true,
 				canInteract = function()
 					if inGasStation and not refueling and holdingnozzle then
 						return true
 					end
 				end,
-				event = 'cdn-fuel:client:RefuelMenu'
+				onSelect = function(data)
+					CDNFuelTargetVehicle = data.entity
+					TriggerEvent('cdn-fuel:client:RefuelMenu')
+				end,
 			},
 			[2] = {
 				name = 'cdn-fuel:options:2',
 				icon = "fas fa-bolt",
 				label = tostring(Lang:t("insert_electric_nozzle")),
+				distance = 2.0,
+				anchorCoords = GetVehicleFuelTargetCoords,
+				anchorBone = fuelPointBones,
+				promptOnly = true,
 				canInteract = function()
 					if Config.ElectricVehicleCharging == true then
 						if inGasStation and not refueling and IsHoldingElectricNozzle() then
@@ -2619,7 +2664,10 @@ CreateThread(function()
 						return false
 					end
 				end,
-				event = "cdn-fuel:client:electric:RefuelMenu",
+				onSelect = function(data)
+					CDNFuelTargetVehicle = data.entity
+					TriggerEvent('cdn-fuel:client:electric:RefuelMenu')
+				end,
 			}
 		}
 

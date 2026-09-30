@@ -4819,4 +4819,57 @@ goldpan = { label = "Gullvaskepanne", weight = 10, stack = true, close = false, 
     weight = 100,
     stack = true
 },
+
+-- shift_chop: skrallenøkkel (holdes i hånden for å skru av deler) og bildeler
+['ratchet_wrench'] = {
+    label = 'Skrallenøkkel',
+    weight = 2000,
+    stack = false,
+    consume = 0,
+    description = 'En skrallenøkkel som er perfekt for å skru av bildeler. Bruk den for å ta den fram.',
+    client = { export = 'shift_chop.useWrench' }
+},
+
+-- Sjeldent funn i restene av en hogd bil (shift_chop). Skal senere kunne
+-- fikses og brukes til å bestille airdrop.
+['broken_phone'] = {
+    label = 'Ødelagt telefon',
+    weight = 250,
+    stack = true,
+    description = 'Skjermen er knust og den vil ikke starte. Kanskje noen kan fikse den …'
+},
+
+['welding_torch'] = {
+    label = 'Sveiseapparat',
+    weight = 3000,
+    stack = false,
+    description = 'Brukes til å sveise av bildeler på Svartverkstedet.'
+},
+
+['chop_wheel'] = { label = 'Hjul', weight = 9000, stack = true, description = 'Skrudd av en bil. Leveres på Svartverkstedet.' },
+['chop_door'] = { label = 'Bildør', weight = 12000, stack = true, description = 'Skrudd av en bil. Leveres på Svartverkstedet.' },
+['chop_hood'] = { label = 'Panser', weight = 10000, stack = true, description = 'Skrudd av en bil. Leveres på Svartverkstedet.' },
+['chop_trunk'] = { label = 'Bagasjelokk', weight = 8000, stack = true, description = 'Skrudd av en bil. Leveres på Svartverkstedet.' },
+['chop_battery'] = { label = 'Bilbatteri', weight = 6000, stack = true, description = 'Tatt ut av en bil. Leveres på Svartverkstedet.' },
+['chop_catalytic'] = { label = 'Katalysator', weight = 4000, stack = true, description = 'Skrudd av en bil. Leveres på Svartverkstedet.' },
+['chop_exhaust'] = { label = 'Eksosanlegg', weight = 5000, stack = true, description = 'Skrudd av en bil. Leveres på Svartverkstedet.' },
+['chop_radiator'] = { label = 'Radiator', weight = 5000, stack = true, description = 'Tatt ut av en bil. Leveres på Svartverkstedet.' },
+['chop_engine'] = { label = 'Motor', weight = 40000, stack = true, description = 'Løftet ut av en bil. Leveres på Svartverkstedet.' },
+
+['vehicle_key'] = {
+    label = 'Bilnøkkel',
+    weight = 100,
+    stack = false,
+    close = false,
+    consume = 0,
+    description = 'En nøkkel som er knyttet til ett bestemt kjøretøy.',
+    client = { image = 'vehicle_key.png' },
+    buttons = {
+        { label = 'Shift-blå', group = 'Velg nøkkelfarge', action = function(slot) TriggerServerEvent('shift_vehiclekeys:server:setKeyColor', slot, '#2C9FE7') end },
+        { label = 'Grønn', group = 'Velg nøkkelfarge', action = function(slot) TriggerServerEvent('shift_vehiclekeys:server:setKeyColor', slot, '#27A82B') end },
+        { label = 'Gul', group = 'Velg nøkkelfarge', action = function(slot) TriggerServerEvent('shift_vehiclekeys:server:setKeyColor', slot, '#E7BB2C') end },
+        { label = 'Rød', group = 'Velg nøkkelfarge', action = function(slot) TriggerServerEvent('shift_vehiclekeys:server:setKeyColor', slot, '#E7422C') end },
+        { label = 'Lilla', group = 'Velg nøkkelfarge', action = function(slot) TriggerServerEvent('shift_vehiclekeys:server:setKeyColor', slot, '#8E4DAB') end },
+    },
+},
 }

@@ -1,0 +1,134 @@
+/* Svartverkstedet — delelisten i blåkopi-stil. */
+@font-face { font-family: "Barlow Condensed"; src: url("fonts/barlow-condensed-500.woff2") format("woff2"); font-weight: 500; }
+@font-face { font-family: "Barlow Condensed"; src: url("fonts/barlow-condensed-600.woff2") format("woff2"); font-weight: 600; }
+@font-face { font-family: "Barlow Condensed"; src: url("fonts/barlow-condensed-700.woff2") format("woff2"); font-weight: 700; }
+@font-face { font-family: "Share Tech Mono"; src: url("fonts/share-tech-mono-400.woff2") format("woff2"); font-weight: 400; }
+@font-face { font-family: "Caveat"; src: url("fonts/caveat-400.woff2") format("woff2"); font-weight: 400; }
+
+:root {
+    --paper: #0f3566;
+    --ink: #e8f2ff;
+    --line: rgba(169, 209, 255, .5);
+    --line-soft: rgba(169, 209, 255, .18);
+    --muted: rgba(169, 209, 255, .72);
+    --cell: rgba(11, 42, 85, .5);
+    --gold: #ffd36b;
+    --green: #5dff9a;
+    --red: #ff7a7a;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; overflow: hidden; cursor: none; user-select: none; }
+body {
+    color: var(--ink);
+    font-family: "Share Tech Mono", monospace;
+    background-color: var(--paper);
+    background-image:
+        linear-gradient(rgba(143, 193, 255, .1) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(143, 193, 255, .1) 1px, transparent 1px),
+        linear-gradient(rgba(143, 193, 255, .045) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(143, 193, 255, .045) 1px, transparent 1px);
+    background-size: 100px 100px, 100px 100px, 20px 20px, 20px 20px;
+}
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: none; }
+.bc { font-family: "Barlow Condensed", sans-serif; }
+
+.sheet {
+    position: absolute;
+    inset: 8px;
+    display: flex;
+    flex-direction: column;
+    padding: 12px 20px 14px;
+    border: 1px solid rgba(169, 209, 255, .55);
+    box-shadow: inset 0 0 0 3px var(--paper), inset 0 0 0 4px rgba(169, 209, 255, .18);
+}
+
+/* ---------- Topp ---------- */
+.head { display: flex; align-items: flex-start; justify-content: space-between; padding-bottom: 10px; border-bottom: 1px solid var(--line-soft); }
+h1 { margin: 0; font: 600 26px "Barlow Condensed", sans-serif; letter-spacing: .22em; }
+h1 i { color: var(--gold); font-style: normal; }
+.sub { margin: 3px 0 0; color: var(--muted); font-size: 10px; letter-spacing: .18em; }
+.level { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; min-width: 190px; padding-top: 2px; }
+.level .row { display: flex; align-items: baseline; gap: 8px; }
+.level strong { color: var(--gold); font: 700 17px "Barlow Condensed", sans-serif; letter-spacing: .14em; }
+.level span { color: var(--muted); font-size: 10px; }
+.bar { width: 100%; height: 5px; border: 1px solid rgba(169, 209, 255, .35); background: rgba(169, 209, 255, .12); }
+.bar i { display: block; height: 100%; background: var(--gold); }
+
+/* ---------- Indeks ---------- */
+.body { display: flex; gap: 18px; flex: 1; min-height: 0; padding-top: 12px; }
+.index { position: relative; display: flex; flex-direction: column; gap: 8px; width: 170px; flex: none; padding-right: 16px; border-right: 1px solid var(--line-soft); }
+.label { color: var(--muted); font-size: 10px; letter-spacing: .2em; }
+.nav { position: relative; display: flex; flex-direction: column; gap: 3px; padding: 9px 11px; border: 1px solid var(--line); text-align: left; }
+.nav b { font: 600 16px "Barlow Condensed", sans-serif; letter-spacing: .14em; }
+.nav small { color: var(--muted); font-size: 8.5px; letter-spacing: .05em; }
+.nav.active { color: var(--paper); border-color: transparent; background: var(--ink); }
+.nav.active small { color: rgba(15, 53, 102, .75); }
+.nav.active::after { content: ""; position: absolute; right: -14px; top: 50%; border: 5px solid transparent; border-right: 8px solid var(--gold); transform: translateY(-50%); }
+.nav:not(.active):hover { background: rgba(169, 209, 255, .08); }
+.note { position: absolute; bottom: 0; left: 2px; margin: 0; color: #fff3c4; font: 400 17px "Caveat", cursive; line-height: 1.15; opacity: .85; transform: rotate(2deg); }
+.note em { color: var(--gold); font-style: normal; }
+
+/* ---------- Innhold ---------- */
+.main { flex: 1; min-width: 0; overflow-y: auto; padding-right: 8px; }
+.main::-webkit-scrollbar { width: 4px; }
+.main::-webkit-scrollbar-thumb { background: var(--ink); }
+.title { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 10px; }
+.title h2 { margin: 0; font: 600 16px "Barlow Condensed", sans-serif; letter-spacing: .24em; }
+.title span { color: var(--muted); font-size: 10px; letter-spacing: .1em; }
+.empty { padding: 30px; border: 1px dashed var(--line); color: var(--muted); font-size: 11px; letter-spacing: .08em; text-align: center; }
+.error { margin: 0 0 8px; color: var(--red); font-size: 10px; letter-spacing: .06em; }
+
+/* ---------- Oppdragskort ---------- */
+.orders { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.order { position: relative; display: flex; flex-direction: column; padding: 12px 12px 10px; border: 1px solid var(--line); background: rgba(11, 42, 85, .28); }
+.order:hover { border-color: var(--gold); box-shadow: 0 0 0 1px rgba(255, 211, 107, .25); }
+.o-head b { display: block; font: 700 17px "Barlow Condensed", sans-serif; letter-spacing: .16em; }
+.o-head small { display: block; margin-top: 2px; color: var(--muted); font-size: 8.5px; letter-spacing: .12em; }
+.stamp { position: absolute; top: 34px; right: 18px; z-index: 2; padding: 3px 10px; border: 2px solid var(--green); color: var(--green); font: 700 17px "Barlow Condensed", sans-serif; letter-spacing: .18em; transform: rotate(-9deg); background: rgba(15, 53, 102, .55); }
+
+.car { position: relative; height: 74px; margin: 6px 0 2px; }
+.car::before, .car::after { content: ""; position: absolute; background: var(--line-soft); }
+.car::before { left: 50%; top: 0; bottom: 0; width: 1px; }
+.car::after { left: 18%; right: 18%; top: 55%; height: 1px; }
+.car img, .car svg { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; object-fit: contain; }
+.car img.uz { transform: scale(1.5); }
+.car img.docs { padding: 8px 28%; }
+.model { margin: 4px 0 6px; color: var(--gold); font: 700 11px "Barlow Condensed", sans-serif; letter-spacing: .12em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.reqs .r { display: flex; align-items: center; gap: 9px; height: 25px; border-bottom: 1px solid rgba(169, 209, 255, .13); font-size: 9.5px; letter-spacing: .08em; }
+.reqs .ic { display: grid; place-items: center; width: 19px; height: 19px; flex: none; border: 1px solid var(--line-soft); background: var(--cell); }
+.reqs .ic img { width: 15px; height: 15px; object-fit: contain; }
+.reqs .ic svg { width: 13px; height: 13px; }
+.reqs .lbl { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.reqs .cnt { color: var(--ink); }
+.reqs .r.done .cnt { color: var(--green); }
+
+.payline { display: flex; align-items: baseline; justify-content: space-between; margin-top: 8px; padding-top: 4px; border-top: 1px solid var(--line-soft); }
+.payline em { color: var(--muted); font: 400 17px "Caveat", cursive; font-style: normal; }
+.payline strong { color: var(--green); font: 700 19px "Barlow Condensed", sans-serif; letter-spacing: .04em; }
+.rewards { display: flex; gap: 6px; margin: 6px 0 8px; }
+.rw { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; width: 52px; height: 50px; border: 1px solid var(--line); background: var(--cell); }
+.rw img { width: 20px; height: 20px; object-fit: contain; }
+.rw small { color: var(--muted); font-size: 6.5px; letter-spacing: .06em; }
+.rw span { font-size: 8.5px; }
+.rw.cash span { color: var(--green); }
+
+.action { width: 100%; height: 27px; margin-top: auto; border: 1px solid rgba(232, 242, 255, .8); font: 600 11px "Barlow Condensed", sans-serif; letter-spacing: .22em; }
+.action:hover:not(:disabled) { background: rgba(232, 242, 255, .1); }
+.action:disabled { opacity: .45; }
+.action.claim { display: flex; align-items: center; justify-content: center; gap: 7px; border-color: var(--green); color: #bfffd6; background: rgba(93, 255, 154, .16); }
+.action.claim:hover:not(:disabled) { background: rgba(93, 255, 154, .26); }
+.action.claim svg { width: 12px; height: 12px; }
+.refill { margin-top: auto; padding-top: 8px; color: var(--muted); font-size: 9px; letter-spacing: .1em; text-align: center; }
+
+/* ---------- Steder ---------- */
+.places { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.place { display: flex; flex-direction: column; gap: 6px; padding: 12px; border: 1px solid var(--line); background: rgba(11, 42, 85, .28); }
+.place:hover { border-color: var(--gold); }
+.place b { font: 700 17px "Barlow Condensed", sans-serif; letter-spacing: .16em; }
+.place .area { color: var(--gold); font: 700 11px "Barlow Condensed", sans-serif; letter-spacing: .12em; }
+.place p { margin: 0; color: var(--muted); font-size: 10px; letter-spacing: .04em; line-height: 1.5; }
+.place .dist { font-size: 10px; letter-spacing: .1em; }
+.map { position: relative; height: 90px; border: 1px solid var(--line-soft); background: repeating-linear-gradient(0deg, transparent 0 14px, rgba(169, 209, 255, .08) 14px 15px), repeating-linear-gradient(90deg, transparent 0 14px, rgba(169, 209, 255, .08) 14px 15px); }
+.map i { position: absolute; left: 50%; top: 50%; width: 36px; height: 36px; border: 2px dashed var(--gold); border-radius: 50%; transform: translate(-50%, -50%); }
+.map i::after { content: ""; position: absolute; left: 50%; top: 50%; width: 6px; height: 6px; border-radius: 50%; background: var(--gold); transform: translate(-50%, -50%); }

@@ -5,15 +5,13 @@ import { useNuiEvent } from '../../hooks/useNuiEvent';
 import { fetchNui } from '../../utils/fetchNui';
 import { useLocales } from '../../providers/LocaleProvider';
 import ScaleFade from '../../transitions/ScaleFade';
-import LibIcon from '../../components/LibIcon';
 import type { ProgressbarProps } from '../../typings';
 
-// No panel/box behind this at all — it floats directly over the world like
-// a HUD element. Countdown seconds (not a percentage readout) plus an
-// optional cancel hint line, shown only when the resource actually passed
-// canCancel, with whatever key the player currently has 'cancelprogress'
-// bound to (lib.progressBar resolves that via GetControlInstructionalButton
-// and sends it as cancelKey — see resource/interface/client/progress.lua).
+// Figma "Progress / Linear": a dark glass bar — uppercase label left, percent
+// right, and a 3px fill line flush along the bottom edge. The cancel hint
+// (only when the resource passed canCancel, with whatever key the player has
+// 'cancelprogress' bound to — see resource/interface/client/progress.lua)
+// sits under the bar.
 const useStyles = createStyles((theme, params: { accent: string }) => ({
   wrapper: {
     width: '100%',
@@ -23,48 +21,54 @@ const useStyles = createStyles((theme, params: { accent: string }) => ({
     position: 'absolute',
   },
   container: {
-    // 420/1920 = 21.9vw reproduces the original fixed 420px at a reference
-    // 1920x1080 instead of growing past it on a normal/large monitor.
-    width: 'clamp(300px, 21.9vw, 420px)',
+    width: 380,
   },
-  header: {
-    marginBottom: 8,
+  panel: {
+    backgroundColor: theme.other.hudGlass,
+    borderRadius: theme.other.radius.md,
+    overflow: 'hidden',
+    boxShadow: theme.other.shadowToast,
+  },
+  row: {
+    padding: '14px 16px 13px',
   },
   label: {
     fontFamily: theme.other.fontFamily,
-    fontSize: 17,
+    fontSize: 14,
+    lineHeight: '18px',
     fontWeight: 700,
+    textTransform: 'uppercase',
+    letterSpacing: '0.03em',
     color: theme.other.text,
-    textShadow: '0 1px 3px rgba(0, 0, 0, 0.9), 0 0 8px rgba(0, 0, 0, 0.6)',
+    minWidth: 0,
+    whiteSpace: 'nowrap',
+    overflow: 'hidden',
+    textOverflow: 'ellipsis',
   },
-  timerIcon: {
-    color: theme.other.accent,
-    fontSize: 13,
-  },
-  timerText: {
+  value: {
     fontFamily: theme.other.fontFamily,
     fontSize: 14,
+    lineHeight: '18px',
     fontWeight: 700,
-    color: theme.other.accent,
-    textShadow: '0 1px 2px rgba(0, 0, 0, 0.9)',
+    letterSpacing: '0.03em',
+    fontVariantNumeric: 'tabular-nums',
+    color: params.accent,
+    flexShrink: 0,
   },
-  rail: {
-    position: 'relative',
-    height: 10,
-    borderRadius: 999,
-    backgroundColor: 'rgba(0, 0, 0, 0.55)',
-    overflow: 'hidden',
+  track: {
+    height: 3,
+    backgroundColor: theme.other.border,
   },
   fill: {
     height: '100%',
-    borderRadius: 999,
     backgroundColor: params.accent,
   },
   cancelHint: {
     fontFamily: theme.other.fontFamily,
     marginTop: 8,
-    fontSize: 13,
+    fontSize: 12,
     fontWeight: 600,
+    textAlign: 'center',
     color: theme.other.textMuted,
     textShadow: '0 1px 2px rgba(0, 0, 0, 0.9)',
   },
@@ -88,7 +92,6 @@ const Progressbar: React.FC = () => {
   const { locale } = useLocales();
   const [visible, setVisible] = React.useState(false);
   const [label, setLabel] = React.useState('');
-  const [remainingSeconds, setRemainingSeconds] = React.useState(0);
   const [percent, setPercent] = React.useState(0);
   const [canCancel, setCanCancel] = React.useState(false);
   const [cancelKeyLabel, setCancelKeyLabel] = React.useState('X');
@@ -109,7 +112,6 @@ const Progressbar: React.FC = () => {
     setCancelKeyLabel(data.cancelKey || 'X');
     setAccent(data.iconColor ? tinycolor(data.iconColor).toRgbString() : theme.other.accent);
     setPercent(0);
-    setRemainingSeconds(Math.ceil(data.duration / 1000));
 
     const startTime = Date.now();
 
@@ -123,7 +125,6 @@ const Progressbar: React.FC = () => {
       const elapsed = Date.now() - startTime;
       const nextPercent = Math.min(100, (elapsed / data.duration) * 100);
       setPercent(nextPercent);
-      setRemainingSeconds(Math.max(0, Math.ceil((data.duration - elapsed) / 1000)));
 
       if (elapsed >= data.duration) {
         setVisible(false);
@@ -144,15 +145,14 @@ const Progressbar: React.FC = () => {
       <Box className={classes.wrapper}>
         <ScaleFade visible={visible} onExitComplete={() => fetchNui('progressComplete')}>
           <Box className={classes.container}>
-            <Group className={classes.header} position="apart" noWrap>
-              <Text className={classes.label}>{label}</Text>
-              <Group spacing={4} noWrap>
-                <LibIcon icon="clock" fixedWidth className={classes.timerIcon} />
-                <Text className={classes.timerText}>{remainingSeconds}s</Text>
+            <Box className={classes.panel}>
+              <Group className={classes.row} position="apart" noWrap spacing={12}>
+                <Text className={classes.label}>{label}</Text>
+                <Text className={classes.value}>{Math.floor(percent)}%</Text>
               </Group>
-            </Group>
-            <Box className={classes.rail}>
-              <Box className={classes.fill} style={{ width: `${percent}%` }} />
+              <Box className={classes.track}>
+                <Box className={classes.fill} style={{ width: `${percent}%` }} />
+              </Box>
             </Box>
             {canCancel && (
               <Text className={classes.cancelHint}>

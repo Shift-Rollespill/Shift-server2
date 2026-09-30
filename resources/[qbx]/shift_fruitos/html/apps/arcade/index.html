@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<title>Spill</title>
+<link rel="stylesheet" href="arcade.css">
+</head>
+<body>
+<!-- Arkadebiblioteket: kort for hvert spill, og spillvisning med toppliste. -->
+<div class="app" id="app">
+    <section class="library" id="library">
+        <header class="head">
+            <span class="head-icon" id="libIcon"></span>
+            <div class="head-text"><b>Spill</b><small>Arkadebibliotek</small></div>
+        </header>
+        <div class="cards" id="cards"></div>
+        <footer class="hints" id="libHints"></footer>
+    </section>
+
+    <section class="game" id="game" hidden>
+        <header class="head">
+            <span class="head-icon tinted" id="gameIcon"></span>
+            <div class="head-text"><b id="gameTitle"></b><small id="gameSub"></small></div>
+            <div class="stats">
+                <span>Tid <b id="time">0:00</b></span>
+                <span class="score">Poeng <b id="score">0</b></span>
+            </div>
+            <button class="close" id="back" title="Tilbake til spill"></button>
+        </header>
+        <div class="body">
+            <div class="play">
+                <div class="stage" id="stage">
+                    <canvas id="canvas"></canvas>
+                    <div class="overlay" id="overlay">
+                        <div class="panel">
+                            <h2 id="ovTitle"></h2>
+                            <p id="ovText"></p>
+                            <p class="result" id="ovResult" hidden></p>
+                            <button class="start" id="startBtn">Start runde</button>
+                        </div>
+                    </div>
+                </div>
+                <footer class="hints" id="gameHints"></footer>
+            </div>
+            <aside class="side">
+                <div class="side-head"><b>Toppliste</b><small>Topp 10 på serveren</small></div>
+                <ol class="top" id="top"></ol>
+            </aside>
+        </div>
+    </section>
+</div>
+<script src="../../sdk/fruitos-app.js"></script>
+<script src="games.js"></script>
+<script src="arcade.js"></script>
+</body>
+</html>

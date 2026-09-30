@@ -53,9 +53,9 @@
     <script defer type="module" src="main.js"></script>
     <script>
       const dummyZoneMarkers = [
-        { id: "zone:1", label: "Åpne bank", baseX: 0.35, baseY: 0.65 },
-        { id: "entity:1234", label: "Bruk minibank", baseX: 0.65, baseY: 0.35 },
-        { id: "zone:2", label: "Kjøp teori", baseX: 0.5, baseY: 0.2, promptOnly: true },
+        { id: "zone:1", labels: ["Åpne bank"], baseX: 0.35, baseY: 0.65 },
+        { id: "entity:1234", labels: ["Bruk minibank"], baseX: 0.65, baseY: 0.35 },
+        { id: "target:5678", labels: ["Ta pumpe", "Kjøp bensinkanne"], baseX: 0.5, baseY: 0.2, promptOnly: true },
       ];
 
       let panX = 0;
@@ -67,7 +67,7 @@
             event: "markers",
             markers: dummyZoneMarkers.map((m) => ({
               id: m.id,
-              label: m.label,
+              labels: m.labels,
               x: m.baseX + panX,
               y: m.baseY + panY,
               promptOnly: m.promptOnly || false,

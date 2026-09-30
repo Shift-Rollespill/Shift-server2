@@ -60,19 +60,33 @@ if Config.PlayerOwnedGasStationsEnabled then -- This is so Player Owned Gas Stat
             FreezeEntityPosition(ped, true)
             SetEntityInvincible(ped, true)
             SetBlockingOfNonTemporaryEvents(ped, true)
-            exports['qb-target']:AddTargetEntity(ped, {
-                options = {
+            if Config.TargetResource == 'ox_target' then
+                exports.ox_target:addLocalEntity(ped, {
                     {
-                        type = "client",
+                        name = ('cdn-fuel:station-ped:%s'):format(i),
                         label = Lang:t("station_talk_to_ped"),
                         icon = "fas fa-building",
-                        action = function()
+                        distance = 2.0,
+                        onSelect = function()
                             TriggerEvent('cdn-fuel:stations:openmenu', CurrentLocation)
                         end,
+                    }
+                })
+            else
+                exports[Config.TargetResource]:AddTargetEntity(ped, {
+                    options = {
+                        {
+                            type = "client",
+                            label = Lang:t("station_talk_to_ped"),
+                            icon = "fas fa-building",
+                            action = function()
+                                TriggerEvent('cdn-fuel:stations:openmenu', CurrentLocation)
+                            end,
+                        },
                     },
-                },
-                distance = 2.0
-            })
+                    distance = 2.0
+                })
+            end
         end
         PedsSpawned = true
     end
@@ -332,7 +346,7 @@ if Config.PlayerOwnedGasStationsEnabled then -- This is so Player Owned Gas Stat
         end, location)
         Wait(Config.WaitTime)
         if CanSell then
-            if Config.FuelDebug then print("Attempting to sell for: $"..SalePrice) end
+            if Config.FuelDebug then print("Forsøker å selge for Kr "..SalePrice) end
             TriggerServerEvent('cdn-fuel:stations:server:sellstation', location)
             if Config.FuelDebug then print("Event Triggered") end
         else
@@ -444,17 +458,17 @@ if Config.PlayerOwnedGasStationsEnabled then -- This is so Player Owned Gas Stat
             local bankmoney = QBCore.Functions.GetPlayerData().money['bank']
             if Config.FuelDebug then print("Showing Input for Reserves!") end
             if Config.Ox.Input then
-                local reserves = lib.inputDialog('Purchase Reserves', {
-					{ type = "input", label = 'Current Price',
-					default = '$'.. Config.FuelReservesPrice .. ' Per Liter',
+                local reserves = lib.inputDialog('Kjøp reserver', {
+					{ type = "input", label = 'Pris',
+					default = 'Kr '.. Config.FuelReservesPrice .. ' per liter',
 					disabled = true },
-					{ type = "input", label = 'Current Reserves',
+					{ type = "input", label = 'Reserver nå',
 					default = Currentreserveamount,
 					disabled = true },
 					{ type = "input", label = 'Required Reserves',
 					default = Config.MaxFuelReserves - Currentreserveamount,
 					disabled = true },
-					{ type = "slider", label = 'Full Reserve Cost: $' ..math.ceil(GlobalTax((Config.MaxFuelReserves - Currentreserveamount) * Config.FuelReservesPrice) + ((Config.MaxFuelReserves - Currentreserveamount) * Config.FuelReservesPrice)).. '',
+					{ type = "slider", label = 'Full reserve: Kr ' ..math.ceil(GlobalTax((Config.MaxFuelReserves - Currentreserveamount) * Config.FuelReservesPrice) + ((Config.MaxFuelReserves - Currentreserveamount) * Config.FuelReservesPrice)),
 					default = Config.MaxFuelReserves - Currentreserveamount,
 					min = 0,
 					max = Config.MaxFuelReserves - Currentreserveamount
@@ -536,9 +550,9 @@ if Config.PlayerOwnedGasStationsEnabled then -- This is so Player Owned Gas Stat
         if CanOpen then
             if Config.FuelDebug then print("Showing Input for Fuel Price Change!") end
             if Config.Ox.Input then
-                local fuelprice = lib.inputDialog('Fuel Prices', {
-                    { type = "input", label = 'Current Price',
-                    default = '$'.. Comma_Value(StationFuelPrice) .. ' Per Liter',
+                local fuelprice = lib.inputDialog('Drivstoffpris', {
+                    { type = "input", label = 'Pris nå',
+                    default = 'Kr '.. Comma_Value(StationFuelPrice) .. ' per liter',
                     disabled = true },
                     { type = "number", label = 'Enter New Fuel Price Per Liter',
                     default = StationFuelPrice,
@@ -684,7 +698,7 @@ if Config.PlayerOwnedGasStationsEnabled then -- This is so Player Owned Gas Stat
             if Config.FuelDebug then print("Showing Input for name Change!") end
             if Config.Ox.Input then
                 local NewName = lib.inputDialog('Name Changer', {
-                    { type = "input", label = 'Current Name',
+                    { type = "input", label = 'Navn nå',
                     default = Config.GasStations[CurrentLocation].label,
                     disabled = true },
                     { type = "input", label = 'Enter New Station Name',
@@ -762,7 +776,7 @@ if Config.PlayerOwnedGasStationsEnabled then -- This is so Player Owned Gas Stat
                     options = {
                         {
                             title = Lang:t("menu_manage_reserves_header"),
-                            description = 'Buy your reserve fuel here!',
+                            description = 'Kjøp drivstoffreserve',
                             icon = "fas fa-info-circle",
                             arrow = true, -- puts arrow to the right
                             event = 'cdn-fuel:stations:client:purchasereserves',
@@ -776,7 +790,7 @@ if Config.PlayerOwnedGasStationsEnabled then -- This is so Player Owned Gas Stat
                         },
                         {
                             title = Lang:t("menu_alter_fuel_price_header"),
-                            description = "I want to change the price of fuel at my Gas Station!",
+                            description = "Endre drivstoffpris",
                             icon = "fas fa-usd",
                             arrow = false, -- puts arrow to the right
                             event = 'cdn-fuel:stations:client:changefuelprice',
@@ -784,7 +798,7 @@ if Config.PlayerOwnedGasStationsEnabled then -- This is so Player Owned Gas Stat
                                 location = location,
                             },
                             metadata = {
-                                {label = 'Current Fuel Price: ', value = "$"..Comma_Value(StationFuelPrice)..Lang:t("input_alter_fuel_price_header_2")},
+                                {label = 'Pris nå: ', value = "Kr "..Comma_Value(StationFuelPrice)..Lang:t("input_alter_fuel_price_header_2")},
                             },
                             disabled = CanNotChangeFuelPrice,
                         },
@@ -853,7 +867,7 @@ if Config.PlayerOwnedGasStationsEnabled then -- This is so Player Owned Gas Stat
                     {
                         header = Lang:t("menu_alter_fuel_price_header"),
                         icon = "fas fa-usd",
-                        txt = "I want to change the price of fuel at my Gas Station! <br> Currently, it is $"..StationFuelPrice..Lang:t("input_alter_fuel_price_header_2") ,
+                        txt = "Pris nå: Kr "..StationFuelPrice..Lang:t("input_alter_fuel_price_header_2") ,
                         params = {
                             event = "cdn-fuel:stations:client:changefuelprice",
                             args = {
@@ -1033,11 +1047,11 @@ if Config.PlayerOwnedGasStationsEnabled then -- This is so Player Owned Gas Stat
             UpdateStationInfo("balance")
             Wait(50)
             if Config.Ox.Input then
-                local Withdraw = lib.inputDialog('Withdraw Funds', {
-                    { type = "input", label = 'Current Station Balance',
-                    default = '$'..Comma_Value(StationBalance),
+                local Withdraw = lib.inputDialog('Ta ut', {
+                    { type = "input", label = 'Saldo',
+                    default = 'Kr '..Comma_Value(StationBalance),
                     disabled = true },
-                    { type = "number", label = 'Withdraw Amount',
+                    { type = "number", label = 'Beløp',
                     },
                 })
                 if not Withdraw then return end
@@ -1107,11 +1121,11 @@ if Config.PlayerOwnedGasStationsEnabled then -- This is so Player Owned Gas Stat
             UpdateStationInfo("balance")
             Wait(50)
             if Config.Ox.Input then
-                local Deposit = lib.inputDialog('Deposit Funds', {
-                    { type = "input", label = 'Current Station Balance',
-                    default = '$'..Comma_Value(StationBalance),
+                local Deposit = lib.inputDialog('Sett inn', {
+                    { type = "input", label = 'Saldo',
+                    default = 'Kr '..Comma_Value(StationBalance),
                     disabled = true },
-                    { type = "number", label = 'Deposit Amount',
+                    { type = "number", label = 'Beløp',
                     },
                 })
                 if not Deposit then return end
@@ -1179,14 +1193,14 @@ if Config.PlayerOwnedGasStationsEnabled then -- This is so Player Owned Gas Stat
             Wait(Config.WaitTime)
 
             if PlayerOwnsAStation == true then
-                QBCore.Functions.Notify('You can only buy one station, and you already own one!', 'error')
+                QBCore.Functions.Notify('Du kan bare eie én stasjon', 'error')
                 return
             end
         end
 
 
         if bankmoney < costofstation then
-            QBCore.Functions.Notify(Lang:t("not_enough_money_in_bank").." $"..costofstation, 'error', 7500) return
+            QBCore.Functions.Notify(Lang:t("not_enough_money_in_bank").." Kr "..costofstation, 'error', 7500) return
         end
 
         if Config.Ox.Menu then
@@ -1204,7 +1218,7 @@ if Config.PlayerOwnedGasStationsEnabled then -- This is so Player Owned Gas Stat
                             location = location,
                         },
                         metadata = {
-                            {label = 'Station Cost: $', value = Comma_Value(costofstation)..Lang:t("menu_purchase_station_header_2")},
+                            {label = 'Pris: Kr ', value = Comma_Value(costofstation)..Lang:t("menu_purchase_station_header_2")},
                         },
                     },
                     {

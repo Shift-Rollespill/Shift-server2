@@ -110,20 +110,6 @@ function prisonModules.createPrisonZone()
         end
     end
 
-    if not resources.xt_prisonjobs then
-        local x, y, z = prisonBreakcfg.Center.x, prisonBreakcfg.Center.y, prisonBreakcfg.Center.z
-        mainBlip = AddBlipForCoord(x, y, z)
-    
-        SetBlipSprite(mainBlip, 188) -- ikonet (sprite ID 188)
-        SetBlipDisplay(mainBlip, 4)  -- visning (4 = både map og minimap)
-        SetBlipScale(mainBlip, 1.0)  -- størrelse
-        SetBlipColour(mainBlip, 29)  -- farge ID 29
-        SetBlipAsShortRange(mainBlip, true)
-    
-        BeginTextCommandSetBlipName("STRING")
-        AddTextComponentString("ILA Fengsel")
-        EndTextCommandSetBlipName(mainBlip)
-    end
 end    
 
 -- Removes All Prison Zones, Blips, etc --

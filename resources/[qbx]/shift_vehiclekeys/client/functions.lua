@@ -1,5 +1,17 @@
 local config = require 'config.client'
 
+function GetVehicleKeyLabel(vehicle)
+    local brand = qbx.getVehicleMakeName(vehicle)
+    local model = qbx.getVehicleDisplayName(vehicle)
+    brand = type(brand) == 'string' and brand ~= 'NULL' and brand or ''
+    model = type(model) == 'string' and model ~= 'NULL' and model or ''
+    if brand ~= '' and model ~= '' and not model:lower():find(brand:lower(), 1, true) then
+        return ('%s %s'):format(brand, model)
+    end
+    return model ~= '' and model or brand ~= '' and brand or nil
+end
+exports('GetVehicleKeyLabel', GetVehicleKeyLabel)
+
 ---Grants keys for job shared vehicles
 ---@param vehicle number The entity number of the vehicle.
 ---@return boolean? `true` if the vehicle is shared for a player's job, `nil` otherwise.
@@ -19,21 +31,9 @@ end
 function HasKeys(vehicle)
     vehicle = vehicle or cache.vehicle
     if not vehicle then return false end
-    local keysList = LocalPlayer.state.keysList
-    if keysList then
-        local sessionId = Entity(vehicle).state.sessionId
-        if keysList[sessionId] then
-            return true
-        end
-    end
-
-    local owner = Entity(vehicle).state.owner
-    if owner and QBX.PlayerData.citizenid == owner then
-        lib.callback.await('qbx_vehiclekeys:server:giveKeys', false, VehToNet(vehicle))
-        return true
-    end
-
-    return false
+    local plate = qbx.getVehiclePlate(vehicle)
+    if not plate then return false end
+    return exports.ox_inventory:Search('count', 'vehicle_key', { plate = plate:upper() }) > 0
 end
 
 exports('HasKeys', HasKeys)
@@ -204,7 +204,7 @@ end
 ---Will be executed when the lock opening is successful.
 ---@param vehicle number The entity number of the vehicle.
 local function hotwireSuccessCallback(vehicle)
-    TriggerServerEvent('qbx_vehiclekeys:server:hotwiredVehicle', VehToNet(vehicle))
+    TriggerServerEvent('qbx_vehiclekeys:server:hotwiredVehicle', VehToNet(vehicle), GetVehicleKeyLabel(vehicle))
 end
 
 ---Operations done after the LockpickDoor quickevent done.

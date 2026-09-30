@@ -17,8 +17,10 @@ function IsBigmapActive() return bigmap end
 function SetBigmapActive(value) assert(not value); bigmap=value; collapses=collapses+1 end
 function GetGameTimer() return now end
 local rx, ry, safe = 1920, 1080, 1
+local presentedAspect
 function GetActiveScreenResolution() return rx, ry end
 function GetSafeZoneSize() return safe end
+function GetAspectRatio() return presentedAspect or rx/ry end
 function SetMinimapComponentPosition(name, ax, ay, x, y, w, h)
  positions[name] = {x,y,w,h}; writes=writes+1
 end
@@ -66,24 +68,39 @@ initializedRefreshes = refreshes
 local base = now
 local function frame(t) now=base+t; assert(coroutine.resume(animation)) end
 local function near(a,b) assert(math.abs(a-b)<0.00001, tostring(a)..' != '..tostring(b)) end
-local function aligned()
+local function aligned(expectedScale)
  local p=positions.minimap
- near((p[1]+p[3]/2)*safe+(1-safe)/2,latest.left+latest.width/2)
- near((p[2]+p[4]/2)*safe+(1-safe)/2,latest.top+latest.height/2)
- -- Each authored pixel gets the same screen scale: blips are not squashed.
- near(p[3]*rx/191,p[4]*ry/136)
- -- Visible mask coverage matches the square NUI border exactly.
- local visibleScale = latest.scale > 0.001 and latest.scale or 1
- near(p[3]*safe*136/191,latest.width*visibleScale)
- near(p[4]*safe,latest.height*visibleScale)
+ local mask=positions.minimap_mask
+ local blur=positions.minimap_blur
+ local safeInset=(1-safe)/2
+ local baseHeight=0.2*safe
+ local baseWidth=baseHeight/GetAspectRatio(false)
+ local expectedHeight=baseHeight*expectedScale
+ local expectedWidth=baseWidth*expectedScale
+ near(latest.height,expectedHeight)
+ near(latest.width,expectedWidth)
+ near(latest.top,safeInset+0.0625*safe+(baseHeight-expectedHeight)/2)
+ near(latest.left,1-safeInset-0.01875*safe-baseWidth+(baseWidth-expectedWidth)/2)
+ near(latest.scale,1)
+ -- Simulate GTA's L/T safe-zone anchoring independently: it adds the inset
+ -- without scaling the supplied position or dimensions.
+ near(p[1]+p[3]/2+safeInset,latest.left+latest.width/2)
+ near(p[2]+p[4]/2+safeInset,latest.top+latest.height/2)
+ -- All native layers use the same resolved frame as the NUI component.
+ local viewportWidth=ry*GetAspectRatio(false)
+ near(p[3]*viewportWidth/191,p[4]*ry/136)
+ near(p[3]*136/191,latest.width)
+ near(p[4],latest.height)
+ near(mask[1],p[1]); near(mask[2],p[2]); near(mask[3],p[3]); near(mask[4],p[4])
+ near(blur[1],p[1]); near(blur[2],p[2]); near(blur[3],p[3]); near(blur[4],p[4])
 end
-frame(150); near(latest.scale,0.5); aligned()
+frame(150); aligned(0.5)
 SetMapHudVisible(false)
-frame(150); near(latest.scale,0.5)
-frame(300); near(latest.scale,0.25); aligned()
-frame(450); near(latest.scale,0); assert(not radar and not latest.visibility); aligned()
+frame(150); aligned(0.5)
+frame(300); aligned(0.25)
+frame(450); assert(not radar and not latest.visibility); aligned(1)
 SetMapHudVisible(true)
-frame(750); near(latest.scale,1); assert(radar); aligned()
+frame(750); assert(radar); aligned(1)
 -- Pause must never mutate the native layout, including the closing transition.
 pause=true; pauseState=15
 local before=writes
@@ -91,17 +108,22 @@ SetMapHudVisible(false); frame(1050)
 assert(writes==before and not latest.visibility)
 pause=false; pauseState=1; frame(1100)
 assert(writes==before)
-pauseState=0; frame(1150); aligned()
-SetMapHudVisible(true); frame(1450); aligned()
+pauseState=0; frame(1150); aligned(1)
+SetMapHudVisible(true); frame(1450); aligned(1)
 -- An expanded radar from another resource is collapsed once, never enabled.
 bigmap=true; frame(1500); assert(not bigmap and collapses==1)
 frame(1550); assert(collapses==1)
-for _, resolution in ipairs({{1280,720},{1920,1080},{3440,1440},{3840,2160}}) do
+for _, resolution in ipairs({{1024,768},{1280,1024},{1280,720},{1920,1080},{2560,1080},{3440,1440},{3840,1080},{3840,2160}}) do
  for _, sz in ipairs({1,0.95,0.9}) do
   rx,ry,safe=resolution[1],resolution[2],sz
-  assert(coroutine.resume(monitor)); aligned()
+  assert(coroutine.resume(monitor)); aligned(1)
  end
 end
+-- Stretched/windowed configurations can present a different aspect than the
+-- configured render resolution. The runtime aspect must win in that case.
+rx,ry,safe,presentedAspect=1920,1080,0.95,32/9
+assert(coroutine.resume(monitor)); aligned(1)
+presentedAspect=nil
 assert(refreshes==initializedRefreshes, 'no bigmap reloads during animation, pause or resize')
 assert(zooms==0, 'HUD must not fight shift_kart zoom')
 SetMapHudVisible(false)
@@ -113,7 +135,7 @@ advanceTime=false
 assert(not radar and emitted['shift_hud:client:minimapReady'] == 2,
  'a second spawn with HUD disabled must leave the radar hidden')
 assert(loadfile('resources/[qbx]/shift_hud/client/client.lua'))
-print('PASS: reversal, pause lifecycle, one-time setup, no reload pulses, no zoom conflicts, undistorted blips and circular crop across 12 display settings')
+print('PASS: map, mask, blur and React UI share one animated frame across 25 display settings')
 
 -- Check the companion map resource restores zoom once after pause, not every
 -- frame or on a timer. Normalize FiveM's hash literals for stock Lua parsing.

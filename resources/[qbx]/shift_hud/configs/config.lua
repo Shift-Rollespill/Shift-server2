@@ -4,26 +4,7 @@ return {
     useMPH = false,
     useWeaponHud = false,
     hudSettings = {
-        enabled = true, -- NOT YET DONE
-        styleAvailability = { -- Sett en stil til false for å skjule den i HUD-innstillingene
-            player = {
-                square = true, -- Firkant
-                bar = true, -- Minimalistisk
-                circle = true, -- Sirkel
-                ring = true, -- Ring
-            },
-            vehicle = {
-                bars = true, -- Minimalistisk
-                ['speedometer-column'] = true, -- Fartsmåler
-                circular = true, -- Sirkulær speedometer
-                linear = true, -- Linjær speedometer
-            },
-        },
-        defaultHUDSettings = { -- THIS WORKS
-            hudDisabled = false,
-            cinematicBarsHeight = 0,
-            playerStatusIndicator = 'ring',
-            playerHudPosition = 'bottom-left',
+        defaultHUDSettings = {
             vehicleHudStyle = 'circular',
         }
     },

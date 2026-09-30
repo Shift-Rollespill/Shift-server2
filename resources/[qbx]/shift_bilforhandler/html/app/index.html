@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="no" data-brand="pdm" data-fruitos-app>
+<head>
+<meta charset="utf-8">
+<title>Bilforhandler</title>
+<link rel="stylesheet" href="../shared/fonts.css">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div class="app" id="app">
+    <nav class="rail">
+        <img class="rail-logo" id="logo" src="../img/logo_pdm.png" alt="">
+        <div class="rail-nav" id="nav">
+            <button data-page="order"><i data-icon="truck"></i><span>Bestill</span></button>
+            <button data-page="stock"><i data-icon="warehouse"></i><span>Lager</span></button>
+            <button data-page="sell"><i data-icon="handshake"></i><span>Salg</span></button>
+            <button data-page="tradein"><i data-icon="swap"></i><span>Innbytte</span></button>
+            <button data-page="showroom"><i data-icon="turntable"></i><span>Showroom</span></button>
+            <button data-page="overview" data-boss><i data-icon="chart"></i><span>Oversikt</span></button>
+        </div>
+        <div class="rail-avatar" id="avatar" title=""></div>
+    </nav>
+    <main class="main" id="main">
+        <div class="loading">Laster …</div>
+    </main>
+</div>
+<script src="nui://shift_fruitos/html/sdk/fruitos-app.js"></script>
+<script src="../shared/icons.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

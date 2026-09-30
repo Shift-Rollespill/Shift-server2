@@ -1,19 +1,19 @@
 import { debugData } from '../../../utils/debugData';
 import type { RadialMenuItem } from '../../../typings';
 
+// Same six items as the Figma "Radial Menu / Antall=6".
 export const debugRadial = () => {
   debugData<{ items: RadialMenuItem[]; sub?: boolean }>([
     {
       action: 'openRadialMenu',
       data: {
         items: [
-          { icon: 'palette', label: 'Paint' },
-          { iconWidth: 35, iconHeight: 35, icon: 'https://icon-library.com/images/white-icon-png/white-icon-png-18.jpg', label: 'External icon'},
-          { icon: 'warehouse', label: 'Garage' },
-          { icon: 'palette', label: 'Quite Long Text' },
-          { icon: 'palette', label: 'Fahrzeuginteraktionen' },
-          { icon: 'palette', label: 'Fahrzeuginteraktionen' },
-          { icon: 'palette', label: 'Paint' },
+          { icon: 'car', label: 'Kjøretøy' },
+          { icon: 'sliders', label: 'Innstillinger' },
+          { icon: 'user', label: 'Spiller' },
+          { icon: 'heart-pulse', label: 'Helse' },
+          { icon: 'bolt', label: 'Hurtighandling' },
+          { icon: 'house', label: 'Hjem' },
         ],
       },
     },

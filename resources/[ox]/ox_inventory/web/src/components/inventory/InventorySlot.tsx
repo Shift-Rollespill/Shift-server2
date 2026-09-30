@@ -143,6 +143,9 @@ const InventorySlot: React.ForwardRefRenderFunction<HTMLDivElement, SlotProps> =
   };
 
   const refs = useMergeRefs([connectRef, ref]);
+  const keyBackground = item.name === 'vehicle_key' && typeof item.metadata?.keyColor === 'string'
+    ? item.metadata.keyColor === '#161616' ? '#2C9FE7' : item.metadata.keyColor
+    : undefined;
 
   return (
     <div
@@ -156,7 +159,13 @@ const InventorySlot: React.ForwardRefRenderFunction<HTMLDivElement, SlotProps> =
             ? 'brightness(80%) grayscale(100%)'
             : undefined,
         opacity: isDragging ? 0.4 : 1.0,
-        backgroundImage: `url(${item?.name ? getItemUrl(item as SlotWithItem) : 'none'}`,
+        backgroundImage: keyBackground
+          ? `url(${getItemUrl(item as SlotWithItem)}), linear-gradient(${keyBackground}38, ${keyBackground}38)`
+          : `url(${item?.name ? getItemUrl(item as SlotWithItem) : 'none'}`,
+        backgroundColor: keyBackground ? 'rgba(8, 12, 18, 0.74)' : undefined,
+        backgroundSize: keyBackground ? '7vh 7vh, 100% 100%' : undefined,
+        backgroundRepeat: keyBackground ? 'no-repeat, no-repeat' : undefined,
+        backgroundPosition: keyBackground ? 'center, center' : undefined,
         border: isOver ? '1px dashed rgba(255,255,255,0.4)' : '',
       }}
     >

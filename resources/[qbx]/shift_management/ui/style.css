@@ -35,7 +35,7 @@
 }
 
 /* Samme palett som ox_lib (web/src/theme/tokens.ts), ox_inventory (web/src/index.scss)
-   og shift-multikarakter — IKKE en egen oppfunnet farge. */
+   og shift_multikarakter — IKKE en egen oppfunnet farge. */
 :root {
   --bg: #080c12;
   --laptop-body: #1b2029;
@@ -819,3 +819,17 @@ svg.icon { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-w
 @media (max-width: 620px) { .card-permissions { grid-template-columns: 1fr; } .heatmap { gap: 4px; } .heatmap__cell, .heatmap__blank { width: 14px; } }
 
 .card-history::-webkit-scrollbar-button { display: none; }
+
+/* ---------- FruitOS: app i et vindu på skjermen, uten laptop-rammen ---------- */
+html.fruitos, html.fruitos body { background: var(--screen-bg); }
+html.fruitos * { cursor: none !important; }
+html.fruitos #app { display: block; background: var(--screen-bg); }
+html.fruitos #app.hidden { display: block !important; }
+html.fruitos .laptop { width: 100%; height: 100%; min-width: 0; perspective: none; animation: none; }
+html.fruitos .laptop__lid { height: 100%; padding: 0; border-radius: 0; background: none; box-shadow: none; transform: none; animation: none; }
+html.fruitos .laptop__lid-content { height: 100%; animation: none; }
+html.fruitos .laptop__bezel-top,
+html.fruitos .laptop__base { display: none; }
+html.fruitos .laptop__screen { height: 100%; aspect-ratio: auto; border-radius: 0; box-shadow: none; }
+.fruitos-blocked { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; height: 100%; color: var(--text-dim); font-size: 15px; text-align: center; }
+.fruitos-blocked strong { color: var(--text); font-size: 20px; }

@@ -137,13 +137,23 @@ end
 local function getTrunkTargetCoords(entity)
     local vehicleHash = GetEntityModel(entity)
     local min, max = GetModelDimensions(vehicleHash)
-    local rearCenter = GetOffsetFromEntityInWorldCoords(entity, 0.0, min.y, (min.z + max.z) * 0.5)
 
+    -- Kjøretøy med bagasjerom foran bruker frontskilt/grillområdet.
     if Vehicles.Storage[vehicleHash] == 3 then
-        local bonnet = GetEntityBoneIndexByName(entity, 'bonnet')
-        if bonnet ~= -1 then return GetEntityBonePosition_2(entity, bonnet) end
-        return GetOffsetFromEntityInWorldCoords(entity, 0.0, max.y, (min.z + max.z) * 0.5)
+        return GetOffsetFromEntityInWorldCoords(entity, 0.0, max.y + 0.05, min.z + (max.z - min.z) * 0.42)
     end
+
+    -- Nummerskiltlys er normalt nærmest selve skiltet. Bruk det når modellen
+    -- har benet; ellers plasseres target midt på bakparten i skilt-høyde.
+    local plateLight = GetEntityBoneIndexByName(entity, 'platelight')
+    if plateLight ~= -1 then
+        local plateCoords = GetEntityBonePosition_2(entity, plateLight)
+        local plateLocal = GetOffsetFromEntityGivenWorldCoords(entity, plateCoords.x, plateCoords.y, plateCoords.z)
+
+        if plateLocal.y <= min.y + 1.0 then return plateCoords end
+    end
+
+    local rearCenter = GetOffsetFromEntityInWorldCoords(entity, 0.0, min.y - 0.05, min.z + (max.z - min.z) * 0.42)
 
     local left = GetEntityBoneIndexByName(entity, 'door_dside_r')
     local right = GetEntityBoneIndexByName(entity, 'door_pside_r')
@@ -163,9 +173,6 @@ local function getTrunkTargetCoords(entity)
         return rearCenter
     end
 
-    local boot = GetEntityBoneIndexByName(entity, 'boot')
-    if boot ~= -1 then return GetEntityBonePosition_2(entity, boot) end
-
     return rearCenter
 end
 
@@ -181,8 +188,6 @@ if shared.target then
         name = 'ox_inventory:trunk',
         label = 'Bagasjerom',
         icon = 'fas fa-truck-ramp-box',
-        bones = { 'boot', 'bonnet', 'door_dside_r', 'door_pside_r' },
-        boneDistance = 2.0,
         anchorCoords = getTrunkTargetCoords,
         distance = 2.0,
         exclusive = true,

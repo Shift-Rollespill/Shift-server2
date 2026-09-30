@@ -1361,7 +1361,7 @@ Config.Functions = {
             lib.notify({
                 id = 'evnotify',
                 title = string,
-                position = 'top-right',
+                position = 'top-left',
                 type = notifytype,    
             })            
         elseif Config.Framework.QB then

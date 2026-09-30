@@ -1,0 +1,207 @@
+Config = {}
+
+-- Hvert kjøretøy peker direkte på en tilgang med `perms`.
+-- `assignable = true` betyr at politimesteren kan dele ut tilgangen i adminpanelet.
+Config.Permissions = {
+    phs = {
+        order = 0,
+        label = "Politihøgskulen",
+        mode = "rent",
+        exactGrade = 0,
+        assignable = false
+    },
+    ot = {
+        order = 1,
+        label = "Ordenstjenesten",
+        mode = "buy",
+        minGrade = 1,
+        assignable = false
+    },
+    sivil = {
+        order = 2,
+        label = "Sivil",
+        mode = "buy",
+        assignable = true
+    },
+    classic = {
+        order = 3,
+        label = "Classic",
+        mode = "buy",
+        assignable = true
+    },
+    hund = {
+        order = 4,
+        label = "Hundepatrulje",
+        mode = "buy",
+        assignable = true
+    },
+    innsatsleder = {
+        order = 5,
+        label = "Innsatsleder",
+        mode = "buy",
+        assignable = true
+    },
+    spesial = {
+        order = 6,
+        label = "Spesialkjøretøy",
+        mode = "buy",
+        assignable = true
+    },
+    ansatt = {
+        order = 10,
+        label = "Tjenestekjøretøy",
+        mode = "buy",
+        default = true,
+        assignable = false
+    }
+}
+
+-- Forhandlere. Bilkjøpet er en app i FruitOS (shift_fruitos): legg
+-- { id = 'bilkjop', params = { dealer = '<nøkkel>' } } på maskinoppsettet der
+-- forhandleren skal være tilgjengelig. Kopier en blokk for en ny bedrift.
+-- `garage` må være identisk med navnet på ansattparkeringen i shift_garages.
+Config.Laptops = {
+    politi = {
+        label = "Politiets kjøretøyutsalg",
+        job = "police",
+        society = "police",
+        garage = "Oslo politistasjon ansattparkering",
+        vehicles = {
+            -- Politihøgskulen: kun grad 0 og alltid leie.
+            { vehicle = "odysseypolphs", label = "Odyssey PHS", price = 500, perms = "phs", type = "SUV" },
+            { vehicle = "rhinehartpolphs", label = "Rhinehart PHS", price = 500, perms = "phs", type = "Stasjonsvogn" },
+            { vehicle = "helapolphs", label = "Hela PHS", price = 500, perms = "phs", type = "SUV" },
+
+            -- Ordenstjenesten: automatisk tilgang for alle over grad 0.
+            { vehicle = "odysseypol", label = "Odyssey", price = 7000, perms = "ot" },
+            { vehicle = "rhinehart", label = "Rhinehart", price = 10000, perms = "ot" },
+            { vehicle = "scoutpol", label = "Scout", price = 20000, perms = "ot" },
+            { vehicle = "helapol", label = "Hela", price = 15000, perms = "ot" },
+            { vehicle = "imperialpol", label = "Imperial", price = 7000, perms = "ot" },
+            { vehicle = "reblapol", label = "Rebla", price = 20000, perms = "ot" },
+            { vehicle = "streiterpol", label = "Streiter", price = 15000, perms = "ot" },
+            { vehicle = "imperialpolw3", label = "Imperial W3", price = 7000, perms = "ot" },
+            { vehicle = "everonpol", label = "Everon", price = 30000, perms = "ot" },
+            
+            -- HUNDEPATRULJE: deler tilgang med ordenstjenesten
+            { vehicle = "streiterpolh", label = "Streiter Hundepatrulje", price = 30000, perms = "hund" },
+
+            -- innsatsleder: automatisk tilgang for alle over grad 1.
+            { vehicle = "xlspol", label = "XLS Innsatsleder", price = 25000, perms = "innsatsleder" },
+            { vehicle = "reblapolil", label = "Rebla Innsatsleder", price = 25000, perms = "innsatsleder" },
+           -- { vehicle = "vsvors", label = "Vorschlaghammer Innsatsleder", price = 35000, perms = "innsatsleder" },
+
+            -- Tilgangene under deles ut manuelt fra adminpanelet.
+            { vehicle = "vsstreiters", label = "Streiter Sivil", price = 30000, perms = "sivil" },
+            { vehicle = "vsdrafters", label = "Drafter Sivil", price = 40000, perms = "sivil" },
+            { vehicle = "vsgauntlets", label = "Gauntlet Sivil", price = 65000, perms = "sivil" },
+            { vehicle = "vsxlss", label = "XLS Sivil", price = 30000, perms = "sivil" },
+            { vehicle = "vsreblas", label = "Rebla Sivil", price = 30000, perms = "sivil" },
+            { vehicle = "rhinehartpols", label = "Rhinehart Sivil", price = 30000, perms = "sivil" },
+            { vehicle = "vssentinels", label = "Sentinel Sivil", price = 35000, perms = "sivil" },
+            { vehicle = "scoutpols", label = "Scout Sivil", price = 35000, perms = "sivil" },
+            
+           -- { vehicle = "vsnebula2", label = "Nebula 2 Classic", price = 25000, perms = "classic" },
+           -- { vehicle = "vsuranus", label = "Uranus Classic", price = 25000, perms = "classic" },
+
+            { vehicle = "vsdelta", label = "Delta Beredskap", price = 50000, perms = "spesial" },
+            { vehicle = "vsinsurgent", label = "Insurgent Beredskap", price = 75000, perms = "spesial" },
+            { vehicle = "vsdubsta", label = "Dubsta Beredskap", price = 50000, perms = "spesial" },
+            { vehicle = "vsgranger", label = "Granger Beredskap", price = 50000, perms = "spesial" }
+        }
+    },
+
+    helse = {
+        label = "Helsevesenets kjøretøyutsalg",
+        job = "ambulance",
+        society = "ambulance",
+        garage = "Oslo sykehus ansattparkering",
+        vehicles = {
+            { vehicle = "casmbu", label = "Castigator ambulanse", price = 73000, perms = "ansatt" },
+            { vehicle = "lauferhelse", label = "Benefactor laufer IL", price = 40000, perms = "ansatt" },
+            { vehicle = "scouthelseil", label = "Scout IL", price = 25000, perms = "ansatt" },
+            { vehicle = "scouthelse", label = "Scout Lege", price = 25000, perms = "ansatt" },
+            { vehicle = "streiterh", label = "Streiter akuttbil", price = 25000, perms = "ansatt" },
+            { vehicle = "iwagenhelse", label = "I-wagen Akuttbil", price = 30000, perms = "ansatt" }
+        }
+    }
+}
+
+Config.PaymentMethod = "bank"
+Config.AdminMinGrade = 4
+
+-- Kjøretøybilder hentes automatisk fra uz_AutoShot når ressursen kjører.
+-- En verdi i VehicleImages overstyrer AutoShot-bildet. Sett verdien til false for
+-- å vise plassholderen for én bestemt modell.
+Config.VehicleImageProvider = {
+    enabled = true,
+    resource = "uz_AutoShot"
+}
+
+-- Automatisk fotografering av nye kjøretøy.
+-- Når et kjøretøy legges inn i en laptop over og ikke har bilde, får admins
+-- (ACE command.bilkjopfoto) beskjed når de logger inn. /bilkjopfoto tar alle
+-- som mangler, /bilkjopfoto alle tar alle på nytt, /bilkjopfoto <modell> én.
+-- autoStart = true starter studioet automatisk for admin ved innlogging.
+Config.AutoPhotos = {
+    enabled = true,
+    autoStart = false
+}
+
+-- Legg eventuelle manuelle bilder i html/assets/vehicles og pek modellnavnet til filen her.
+Config.VehicleImages = {
+    -- vsodysseyw3 = "assets/vehicles/vsodysseyw3.png"
+}
+
+-- Interne kompatibilitetstabeller. Disse skal normalt ikke redigeres.
+Config.Dealers = {}
+Config.Vehicles = {}
+Config.AccessCategories = {}
+Config.DepartmentAdminGroups = {}
+
+for permissionKey, permission in pairs(Config.Permissions) do
+    Config.AccessCategories[permissionKey] = {
+        label = permission.label,
+        rank = permission.order,
+        mode = permission.mode,
+        assignable = permission.assignable,
+        default = permission.default,
+        exactGrade = permission.exactGrade,
+        minGrade = permission.minGrade
+    }
+end
+
+for laptopKey, laptop in pairs(Config.Laptops) do
+    Config.Dealers[#Config.Dealers + 1] = {
+        key = laptopKey,
+        name = laptop.label,
+        group = laptop.job,
+        groupType = "job",
+        society = laptop.society,
+        garage = laptop.garage
+    }
+
+    Config.Vehicles[laptopKey] = {
+        group = laptop.job,
+        groupType = "job",
+        society = laptop.society,
+        garage = laptop.garage,
+        vehicles = laptop.vehicles
+    }
+
+    for _, vehicle in ipairs(laptop.vehicles or {}) do
+        local permission = Config.Permissions[vehicle.perms]
+        vehicle.rank = permission and permission.order or 999
+    end
+end
+
+-- Fyller den faktiske settet av administrerbare bedrifter fra Dealers/Laptops over. Denne stod
+-- tidligere som en tom tabell som ALDRI ble fylt ut - det gjorde at getAdminDepartments (sv_main.lua)
+-- alltid returnerte en tom liste for en full adgangsadministrator, som igjen gjorde at
+-- shift_bilkjop:searchPlayers alltid fikk null tillatte jobbfiltre og dermed ALDRI viste noen
+-- spillere i søket, uansett hvem som søkte eller hvilken bedrift de tilhørte.
+for _, dealer in ipairs(Config.Dealers) do
+    if dealer.groupType == "job" and dealer.group and dealer.group ~= "" then
+        Config.DepartmentAdminGroups[dealer.group] = true
+    end
+end

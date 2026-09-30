@@ -10,39 +10,39 @@ local function setLockState(veh, state)
 end
 exports('SetLockState', setLockState)
 
-lib.callback.register('qbx_vehiclekeys:server:findKeys', function(source, netId)
+lib.callback.register('qbx_vehiclekeys:server:findKeys', function(source, netId, vehicleLabel)
     local vehicle = NetworkGetEntityFromNetworkId(netId)
     if math.random() <= GetVehicleConfig(vehicle).findKeysChance then
-        GiveKeys(source, vehicle)
+        GiveKeys(source, vehicle, false, vehicleLabel)
         return true
     end
 end)
 
-lib.callback.register('qbx_vehiclekeys:server:carjack', function(source, netId, weaponTypeGroup)
+lib.callback.register('qbx_vehiclekeys:server:carjack', function(source, netId, weaponTypeGroup, vehicleLabel)
     local chance = config.carjackChance[weaponTypeGroup] or 0.5
     if math.random() <= chance then
         local vehicle = NetworkGetEntityFromNetworkId(netId)
-        GiveKeys(source, vehicle)
+        GiveKeys(source, vehicle, false, vehicleLabel)
         setLockState(vehicle, 'unlock')
         return true
     end
 end)
 
-RegisterNetEvent('qbx_vehiclekeys:server:playerEnteredVehicleWithEngineOn', function(netId)
+RegisterNetEvent('qbx_vehiclekeys:server:playerEnteredVehicleWithEngineOn', function(netId, vehicleLabel)
     local src = source
     local vehicle = NetworkGetEntityFromNetworkId(netId)
     if not GetIsVehicleEngineRunning(vehicle) then return end
-    GiveKeys(src, vehicle)
+    GiveKeys(src, vehicle, false, vehicleLabel)
 end)
 
 ---TODO: secure this event
-RegisterNetEvent('qbx_vehiclekeys:server:tookKeys', function(netId)
-    GiveKeys(source, NetworkGetEntityFromNetworkId(netId))
+RegisterNetEvent('qbx_vehiclekeys:server:tookKeys', function(netId, vehicleLabel)
+    GiveKeys(source, NetworkGetEntityFromNetworkId(netId), false, vehicleLabel)
 end)
 
 ---TODO: secure this event
-RegisterNetEvent('qbx_vehiclekeys:server:hotwiredVehicle', function(netId)
-    GiveKeys(source, NetworkGetEntityFromNetworkId(netId))
+RegisterNetEvent('qbx_vehiclekeys:server:hotwiredVehicle', function(netId, vehicleLabel)
+    GiveKeys(source, NetworkGetEntityFromNetworkId(netId), false, vehicleLabel)
 end)
 
 RegisterNetEvent('qb-vehiclekeys:server:breakLockpick', function(itemName)

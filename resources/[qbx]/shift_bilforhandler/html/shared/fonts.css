@@ -1,0 +1,30 @@
+@font-face { font-family: "Inter"; font-weight: 400; src: url("../fonts/inter-400.woff2") format("woff2"); }
+@font-face { font-family: "Inter"; font-weight: 500; src: url("../fonts/inter-500.woff2") format("woff2"); }
+@font-face { font-family: "Inter"; font-weight: 600; src: url("../fonts/inter-600.woff2") format("woff2"); }
+@font-face { font-family: "Inter"; font-weight: 700; src: url("../fonts/inter-700.woff2") format("woff2"); }
+@font-face { font-family: "Space Grotesk"; font-weight: 500; src: url("../fonts/space-grotesk-500.woff2") format("woff2"); }
+@font-face { font-family: "Space Grotesk"; font-weight: 700; src: url("../fonts/space-grotesk-700.woff2") format("woff2"); }
+@font-face { font-family: "Alfa Slab One"; font-weight: 400; src: url("../fonts/alfa-slab-one-400.woff2") format("woff2"); }
+@font-face { font-family: "Rye"; font-weight: 400; src: url("../fonts/rye-400.woff2") format("woff2"); }
+@font-face { font-family: "DM Mono"; font-weight: 400; src: url("../fonts/dm-mono-400.woff2") format("woff2"); }
+@font-face { font-family: "DM Mono"; font-weight: 500; src: url("../fonts/dm-mono-500.woff2") format("woff2"); }
+
+/* Merkene: PDM (mørk, elektrisk blå) og Route 68 (varm mørk, sennep og rød). */
+html[data-brand="pdm"] {
+    --bg: #0B0C0F; --rail: #0F1115; --s0: #101216; --s1: #15171C; --s2: #1C1F26;
+    --line: rgba(255, 255, 255, .06); --line2: rgba(255, 255, 255, .1);
+    --text: #F4F5F7; --muted: #8B919E; --dim: #5E6470; --soft: #C5CAD3;
+    --acc: #3D7BFF; --acc-soft: #8FB4FF; --acc-ink: #FFFFFF; --glow: rgba(61, 123, 255, .45);
+    --sel: #1A2440; --img-hi: #22345E; --img-mid: #262B36; --img-lo: #16181D;
+    --ok: #3DD68C; --warn: #FFB547; --bad: #FF5A5F; --red: #FF5A5F;
+    --title: "Inter"; --title-weight: 700; --title-spacing: -0.02em; --num: "Space Grotesk", "Inter", sans-serif;
+}
+html[data-brand="r68"] {
+    --bg: #120D0A; --rail: #170F0B; --s0: #150F0C; --s1: #1C1511; --s2: #261C16;
+    --line: rgba(255, 255, 255, .06); --line2: rgba(255, 255, 255, .1);
+    --text: #F6EBDD; --muted: #A89684; --dim: #6F5E50; --soft: #D9C9B6;
+    --acc: #E0A526; --acc-soft: #F2C45A; --acc-ink: #1A120C; --glow: rgba(224, 165, 38, .38);
+    --sel: #2E2112; --img-hi: #4A2A16; --img-mid: #2E231B; --img-lo: #1A130F;
+    --ok: #7BC47F; --warn: #E0A526; --bad: #E0533D; --red: #D8452F;
+    --title: "Alfa Slab One", serif; --title-weight: 400; --title-spacing: 0; --num: "Space Grotesk", "Inter", sans-serif;
+}

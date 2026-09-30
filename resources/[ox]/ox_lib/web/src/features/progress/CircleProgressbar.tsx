@@ -1,5 +1,5 @@
 import React from 'react';
-import { Box, createStyles, Stack, Text, useMantineTheme } from '@mantine/core';
+import { Box, createStyles, Text, useMantineTheme } from '@mantine/core';
 import tinycolor from 'tinycolor2';
 import { useNuiEvent } from '../../hooks/useNuiEvent';
 import { fetchNui } from '../../utils/fetchNui';
@@ -7,13 +7,15 @@ import ScaleFade from '../../transitions/ScaleFade';
 import LibIcon from '../../components/LibIcon';
 import type { CircleProgressbarProps } from '../../typings';
 
-const SIZE = 130;
+// Figma "Progress / Sirkel" (from the "DRAR UT PERSON" sketch): a dark glass
+// bar with a 40px ring on the left and the label in uppercase next to it.
+const SIZE = 40;
 const CENTER = SIZE / 2;
-const RADIUS = 52;
-const STROKE_WIDTH = 8;
+const STROKE_WIDTH = 4;
+const RADIUS = CENTER - STROKE_WIDTH / 2;
 const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
 
-const useStyles = createStyles((theme, params: { position: 'middle' | 'bottom'; accent: string }) => ({
+const useStyles = createStyles((theme, params: { position: 'middle' | 'bottom'; accent: string; hasLabel: boolean }) => ({
   container: {
     width: '100%',
     height: params.position === 'middle' ? '100%' : '20%',
@@ -23,13 +25,21 @@ const useStyles = createStyles((theme, params: { position: 'middle' | 'bottom'; 
     justifyContent: 'center',
     alignItems: 'center',
   },
-  wrapper: {
+  panel: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: 14,
+    padding: params.hasLabel ? '10px 22px 10px 10px' : 10,
     marginTop: params.position === 'middle' ? 25 : undefined,
+    backgroundColor: theme.other.hudGlass,
+    borderRadius: theme.other.radius.md,
+    boxShadow: theme.other.shadowToast,
   },
   ring: {
     position: 'relative',
     width: SIZE,
     height: SIZE,
+    flexShrink: 0,
   },
   track: {
     fill: 'none',
@@ -43,28 +53,24 @@ const useStyles = createStyles((theme, params: { position: 'middle' | 'bottom'; 
     strokeLinecap: 'round',
     transition: 'stroke-dashoffset 100ms linear',
   },
-  center: {
+  icon: {
     position: 'absolute',
     inset: 0,
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  centerValue: {
-    fontSize: 22,
-    fontWeight: 800,
-    color: theme.other.text,
-    fontVariantNumeric: 'tabular-nums',
-    textShadow: '0 1px 2px rgba(0, 0, 0, 0.9)',
+    color: params.accent,
+    fontSize: 14,
   },
   label: {
-    fontSize: 15,
+    fontFamily: theme.other.fontFamily,
+    fontSize: 18,
+    lineHeight: '22px',
     fontWeight: 700,
+    textTransform: 'uppercase',
+    letterSpacing: '0.03em',
     color: theme.other.text,
-    marginTop: 10,
-    textAlign: 'center',
-    textShadow: '0 1px 2px rgba(0, 0, 0, 0.9), 0 0 6px rgba(0, 0, 0, 0.75)',
-    maxWidth: SIZE + 80,
+    whiteSpace: 'nowrap',
   },
 }));
 
@@ -76,7 +82,7 @@ const CircleProgressbar: React.FC = () => {
   const [label, setLabel] = React.useState('');
   const [icon, setIcon] = React.useState<CircleProgressbarProps['icon']>();
   const [accent, setAccent] = React.useState<string>(theme.other.accent);
-  const { classes } = useStyles({ position, accent });
+  const { classes } = useStyles({ position, accent, hasLabel: !!label });
 
   useNuiEvent('progressCancel', () => {
     setValue(99);
@@ -107,36 +113,32 @@ const CircleProgressbar: React.FC = () => {
   const dashOffset = CIRCUMFERENCE * (1 - value / 100);
 
   return (
-    <>
-      <Stack spacing={0} className={classes.container}>
-        <ScaleFade visible={visible} onExitComplete={() => fetchNui('progressComplete')}>
-          <Stack spacing={0} align="center" className={classes.wrapper}>
-            <Box className={classes.ring}>
-              <svg width={SIZE} height={SIZE} viewBox={`0 0 ${SIZE} ${SIZE}`}>
-                <circle className={classes.track} cx={CENTER} cy={CENTER} r={RADIUS} />
-                <circle
-                  className={classes.fill}
-                  cx={CENTER}
-                  cy={CENTER}
-                  r={RADIUS}
-                  strokeDasharray={CIRCUMFERENCE}
-                  strokeDashoffset={dashOffset}
-                  transform={`rotate(-90 ${CENTER} ${CENTER})`}
-                />
-              </svg>
-              <Box className={classes.center}>
-                {icon ? (
-                  <LibIcon icon={icon} fixedWidth style={{ color: accent, fontSize: 28 }} />
-                ) : (
-                  <Text className={classes.centerValue}>{value}%</Text>
-                )}
+    <Box className={classes.container}>
+      <ScaleFade visible={visible} onExitComplete={() => fetchNui('progressComplete')}>
+        <Box className={classes.panel}>
+          <Box className={classes.ring}>
+            <svg width={SIZE} height={SIZE} viewBox={`0 0 ${SIZE} ${SIZE}`}>
+              <circle className={classes.track} cx={CENTER} cy={CENTER} r={RADIUS} />
+              <circle
+                className={classes.fill}
+                cx={CENTER}
+                cy={CENTER}
+                r={RADIUS}
+                strokeDasharray={CIRCUMFERENCE}
+                strokeDashoffset={dashOffset}
+                transform={`rotate(-90 ${CENTER} ${CENTER})`}
+              />
+            </svg>
+            {icon && (
+              <Box className={classes.icon}>
+                <LibIcon icon={icon} fixedWidth />
               </Box>
-            </Box>
-            {label && <Text className={classes.label}>{label}</Text>}
-          </Stack>
-        </ScaleFade>
-      </Stack>
-    </>
+            )}
+          </Box>
+          {label && <Text className={classes.label}>{label}</Text>}
+        </Box>
+      </ScaleFade>
+    </Box>
   );
 };
 

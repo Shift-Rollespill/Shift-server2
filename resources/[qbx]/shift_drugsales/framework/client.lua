@@ -18,7 +18,7 @@ if Config.Framework == 'qb' then
 
     if Config.Inventory ~= 'ox' then
         function Framework:GetItemLabel(item)
-            return QBCore.Shared.Items[item]['label'] or 'Unknown'
+            return QBCore.Shared.Items[item]['label'] or 'Ukjent vare'
         end
 
         function Framework:GetItemCount(item)
@@ -51,7 +51,7 @@ if Config.Inventory == 'ox' then
     local items = exports.ox_inventory:Items()
 
     function Framework:GetItemLabel(item)
-        return items[item].label or 'Unknown'
+        return items[item].label or 'Ukjent vare'
     end
 
     function Framework:GetItemCount(item)
@@ -63,7 +63,7 @@ if Config.Inventory == 'qs' then
     local items = exports['qs-inventory']:GetItemList()
 
     function Framework:GetItemLabel(item)
-        return items[item].label or 'Unknown'
+        return items[item].label or 'Ukjent vare'
     end
 
     function Framework:GetItemCount(item)
@@ -86,6 +86,14 @@ if Config.Target == 'ox' then
 
     function Framework:RemoveGlobalVehicle(optionNames)
         exports.ox_target:removeGlobalVehicle(optionNames)
+    end
+
+    function Framework:AddLocalPed(entity, options)
+        exports.ox_target:addLocalEntity(entity, options)
+    end
+
+    function Framework:RemoveLocalPed(entity, optionNames)
+        exports.ox_target:removeLocalEntity(entity, optionNames)
     end
 end
 
@@ -133,7 +141,7 @@ if Config.Radial == 'qb' then
     function Framework:AddRadial()
         exports['qb-radialmenu']:AddOption({
             id = 'caddrugsales',
-            title = 'Corner Selling',
+            title = 'Gatesalg',
             icon = 'cannabis',
             type = 'client',
             event = 'cad-drugsales:toggleselling',
@@ -146,7 +154,7 @@ if Config.Radial == 'ox' then
     function Framework:AddRadial()
         lib.addRadialItem({
             id = 'caddrugsales',
-            label = 'Corner Selling',
+            label = 'Gatesalg',
             icon = 'cannabis',
             event = 'cad-drugsales:toggleselling'
         })
@@ -161,7 +169,7 @@ end
 
 if Config.Dispatch == 'qb' then
     function Framework:PoliceAlert()
-        TriggerServerEvent('police:server:policeAlert', 'Drug sale in progress')
+        TriggerServerEvent('police:server:policeAlert', 'Pågående narkotikasalg')
     end
 end
 
@@ -177,8 +185,8 @@ if Config.Dispatch == 'cd' then
         TriggerServerEvent('cd_dispatch:AddNotification', {
             job_table = { 'police' },
             coords = data.coords,
-            title = '10-38 Suspicious Handoff',
-            message = 'A '..data.sex..' found with a suspious package at '..data.street,
+            title = '10-38 Mistenkelig overlevering',
+            message = 'En '..data.sex..' ble observert med en mistenkelig pakke ved '..data.street,
             flash = 0,
             unique_id = data.unique_id,
             sound = 1,
@@ -187,7 +195,7 @@ if Config.Dispatch == 'cd' then
                 scale = 1.2,
                 colour = 1,
                 flashes = false,
-                text = '10-38 Suspicious Handoff',
+                text = '10-38 Mistenkelig overlevering',
                 time = 5,
                 radius = 0,
             }
@@ -197,7 +205,7 @@ end
 
 if Config.Dispatch == 'custom' then
     function Framework:PoliceAlert()
-        -- add your custom dispatch alert here
+        -- Legg inn egendefinert politivarsel her.
     end
 end
 

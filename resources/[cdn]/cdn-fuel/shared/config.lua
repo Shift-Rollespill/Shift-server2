@@ -438,7 +438,7 @@ Config.AirAndWaterVehicleFueling = {
                     ['max'] = 8.50
                 },
             },
-            ['draw_text'] = "[G] Refuel Watercraft",
+            ['draw_text'] = "[G] Fyll båt",
             ['type'] = 'water',
             ['whitelist'] = {
                 ['enabled'] = false,
@@ -550,7 +550,7 @@ Config.AirAndWaterVehicleFueling = {
                     ['max'] = 37.50
                 },
             },
-            ['draw_text'] = "[G] Refuel Watercraft",
+            ['draw_text'] = "[G] Fyll båt",
             ['type'] = 'water',
             ['whitelist'] = {
                 ['enabled'] = false,

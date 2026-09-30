@@ -39,19 +39,19 @@ local function markStarted(name)
     end
 end
 
--- A single early TriggerServerEvent here is unreliable: this script starts
--- running before the client's network channel to the server is necessarily
--- up (still mid-"connecting"), so the very first request can silently vanish
--- and totalResources then never gets set, which permanently disables the
--- resource-based progress below. Keep asking until an answer arrives.
+-- The full resource list is read locally instead of asked from the server:
+-- the client already has the server's resource list from the connect
+-- handshake, and TriggerServerEvent this early (before the net channel is
+-- fully up) is what caused "SendNetPacket called from multiple threads!"
+-- spam on join. No network traffic from the loadscreen for this at all.
 CreateThread(function()
-    while not totalResources and loadscreenActive do
-        TriggerServerEvent('shift_loading:requestResources')
-        Wait(1000)
+    local resources = {}
+    for i = 0, GetNumResources() - 1 do
+        local name = GetResourceByFindIndex(i)
+        if name and name ~= '' then
+            resources[#resources + 1] = name
+        end
     end
-end)
-
-AddEventHandler('shift_loading:receiveResources', function(resources)
     totalResources = #resources
     for _, name in ipairs(resources) do
         if GetResourceState(name) == 'started' then
@@ -80,7 +80,7 @@ AddEventHandler('loadProgress', function(percent)
     pushStreamProgress(percent)
 end)
 
--- Fired by shift-multikarakter while it builds the character-select scene
+-- Fired by shift_multikarakter while it builds the character-select scene
 -- (server round-trip for character data, ped model streaming, camera setup)
 -- -- that's the real bottleneck between session-start and the player seeing
 -- anything, not the native streaming progress above (which is usually done
@@ -99,7 +99,7 @@ end)
 -- and is about to be shown. playerSpawned (below) only fires much later --
 -- once a character has actually been picked and spawned -- so relying on
 -- it alone left the bar stuck under 92% for the entire character-select
--- build. Only fills the bar; shift-multikarakter calls
+-- build. Only fills the bar; shift_multikarakter calls
 -- ShutdownLoadingScreenNui() itself right around this point.
 AddEventHandler('shift_loading:charSelectReady', function()
     if not loadscreenActive then return end

@@ -1,24 +1,23 @@
 local Core
 
+-- Shift: server-side notifications always come through here (see server/functions.lua).
+RegisterNetEvent('17mov_DrawDefaultNotification'..GetCurrentResourceName(), function(msg)
+    Notify(msg)
+end)
+
 Config.Framework = "STANDALONE"
 
 CreateThread(function()
     Citizen.Wait(2500)
-    if Core == nil or Config.UseBuiltInNotifications then
-        RegisterNetEvent('17mov_DrawDefaultNotification'..GetCurrentResourceName(), function(msg)
-            Notify(msg)
+    if Core == nil then
+        TriggerEvent("esx:getSharedObject", function(obj)
+            Core = obj
+            Config.Framework = "ESX"
         end)
 
+        Citizen.Wait(5000)
         if Core == nil then
-            TriggerEvent("esx:getSharedObject", function(obj)
-                Core = obj
-                Config.Framework = "ESX"
-            end)
-
-            Citizen.Wait(5000)
-            if Core == nil then
-                InitalizeScript()
-            end
+            InitalizeScript()
         end
     end
 end)
@@ -83,29 +82,13 @@ function DeleteVehicleByCore(vehicle)
     end
 end
 
+-- Shift: every job notification goes through ox_lib notify so it matches the
+-- rest of the server (same look, top-left). "Wrong" messages show as errors.
 function Notify(msg)
-    if Config.UseBuiltInNotifications and Config.UseModernUI then
-        local type = "good"
-        if CheckIfNotificationIsWrong(msg) then
-            type = "wrong"
-        end
-
-        SendNUIMessage({
-            action = "showNotification",
-            type = type,
-            msg = msg
-        })
-    else
-        if Config.Framework == "QBCore" then
-            Core.Functions.Notify(msg)
-        elseif Config.Framework == "ESX" then
-            Core.ShowNotification(msg)
-        else
-            SetNotificationTextEntry('STRING')
-            AddTextComponentString(msg)
-            DrawNotification(false, true)
-        end
-    end
+    exports.ox_lib:notify({
+        description = msg,
+        type = CheckIfNotificationIsWrong(msg) and 'error' or 'success',
+    })
 end
 
 local model, plate, vehicle

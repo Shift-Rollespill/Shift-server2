@@ -31,6 +31,10 @@ interface Locale {
     close: string;
     confirm: string;
     more: string;
+    // Radial hub/controls — only en/no define these, so callers fall back.
+    menu?: string;
+    select?: string;
+    back?: string;
   };
   progress_cancel_hint?: string;
 }
