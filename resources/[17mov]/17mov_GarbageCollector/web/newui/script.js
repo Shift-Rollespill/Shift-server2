@@ -1,3 +1,6 @@
+// 17mov_GarbageCollector – newui, Shift-tema.
+// Samme NUI-meldinger og callbacks som originalen; bare markup/utseende er endret.
+
 let currentSliderStatus = 0
 let currentActiveTab = "mainMenu"
 let lastNotifyId = 0
@@ -9,113 +12,135 @@ let counterActive = false
 let myId
 let showingInvite = false
 
-$(".switchFlex .option").click(function() {
+const resource = () => GetParentResourceName()
+const post = (name, data) => $.post(`https://${resource()}/${name}`, data !== undefined ? JSON.stringify(data) : undefined)
+
+const ICONS = {
+    host: '<svg viewBox="0 0 24 24"><path d="m3 7 4.5 4L12 4l4.5 7L21 7l-2 12H5L3 7Z"/></svg>',
+    member: '<svg viewBox="0 0 24 24"><path d="M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9Zm0 2c-4.4 0-8 2.2-8 5v2h16v-2c0-2.8-3.6-5-8-5Z"/></svg>',
+    nearby: '<svg viewBox="0 0 24 24"><path d="M10 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9Zm0 2c-4.4 0-8 2.2-8 5v2h12.3A6 6 0 0 1 14 19c0-1.6.6-3 1.7-4.1A12 12 0 0 0 10 14Zm9 0v3h-3v2h3v3h2v-3h3v-2h-3v-3h-2Z"/></svg>',
+    kick: '<svg viewBox="0 0 24 24"><path d="M6.4 4 4 6.4 9.6 12 4 17.6 6.4 20l5.6-5.6 5.6 5.6 2.4-2.4-5.6-5.6L20 6.4 17.6 4 12 9.6 6.4 4Z"/></svg>',
+    invite: '<svg viewBox="0 0 24 24"><path d="M10.5 3h3v7.5H21v3h-7.5V21h-3v-7.5H3v-3h7.5V3Z"/></svg>',
+    check: '<svg viewBox="0 0 24 24"><path d="m9 16.2-4.2-4.2-2.8 2.8 7 7L22 8.8 19.2 6 9 16.2Z"/></svg>',
+    wrong: '<svg viewBox="0 0 24 24"><path d="M6.4 4 4 6.4 9.6 12 4 17.6 6.4 20l5.6-5.6 5.6 5.6 2.4-2.4-5.6-5.6L20 6.4 17.6 4 12 9.6 6.4 4Z"/></svg>',
+}
+
+function esc(str) {
+    return String(str ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]))
+}
+
+function rowTemplate(id, icon, label, name, extra, isHost) {
+    return `<div id="${id}" class="row${isHost ? " host" : ""}">
+        <span class="row-icon">${ICONS[icon]}</span>
+        <span class="row-text"><small>${label}</small><b>${esc(name)}</b></span>
+        ${extra || ""}
+    </div>`
+}
+
+function setHeader(title, sub) {
+    $("#headerTitle").text(title)
+    $("#headerSub").text(sub)
+}
+
+function playOpening() {
+    const menu = $(".multiplayerMenu")
+    menu.removeClass("opening")
+    void menu[0].offsetWidth
+    menu.addClass("opening")
+}
+
+// ── Antrekk ────────────────────────────────────────────────────────────────
+$(".switchFlex .option").click(function () {
     if (this.id != currentSliderStatus) {
         currentSliderStatus = this.id
-        if (currentSliderStatus == 1) {
-            $(".activeSlider").css({"margin-left" : "34px"})
-            setTimeout(async function() {
-                if (currentSliderStatus == 1)
-                    $.post(`https://${GetParentResourceName()}/changeClothes`, JSON.stringify({type: "work"}))
-                    $("#clothesId").html(Number(currentSliderStatus) + 1)
-            }, 200)
-        } else {
-            $(".activeSlider").css({"margin-left" : "0px"}) 
-            setTimeout(async function() {
-                if (currentSliderStatus == 0)
-                    $.post(`https://${GetParentResourceName()}/changeClothes`, JSON.stringify({type: "citizen"}))
-                    $("#clothesId").html(Number(currentSliderStatus) + 1)
-            }, 200)
-        }
+        $(".switchFlex .option").removeClass("activeOption")
+        $(this).addClass("activeOption")
+        const status = currentSliderStatus
+        setTimeout(function () {
+            if (currentSliderStatus == status) {
+                post("changeClothes", { type: status == 1 ? "work" : "citizen" })
+                $("#clothesId").html(Number(status) + 1)
+            }
+        }, 200)
     }
 })
 
-
-$(".tab").click(function() {
-    if (currentActiveTab != this.id) {
-        currentActiveTab = this.id
-        $(".activeTab").removeClass("activeTab")
-        $(`#${currentActiveTab}`).addClass("activeTab")
-        if (currentActiveTab == "management") {
-            $(".tabsSlider").scrollLeft(410)
-        } else {
-            $(".tabsSlider").scrollLeft(0)
-        }
+// ── Faner ──────────────────────────────────────────────────────────────────
+function showTab(tab) {
+    currentActiveTab = tab
+    $(".activeTab").removeClass("activeTab")
+    $(`#${tab}`).addClass("activeTab")
+    if (tab == "management") {
+        $("#slideMainMenu").hide()
+        $("#slideManagement").show()
+        setHeader("Søppeltømmer", "Administrasjon")
+    } else {
+        $("#slideManagement").hide()
+        $("#slideMainMenu").show()
+        setHeader("Søppeltømmer", "Lobby")
     }
+    $(".scroll-content").scrollTop(0)
+}
+
+$(".tab").click(function () {
+    if (currentActiveTab != this.id) showTab(this.id)
 })
+
+// ── Dialoger ───────────────────────────────────────────────────────────────
+// Når en dialog vises skal bare dialogen synes - ikke tittel, faner,
+// lister, start-knapp eller tastehint bak. Alt skjules med en gang
+// (ingen animasjon), så ingenting henger igjen hvis menyen åpnes og
+// lukkes raskt etter hverandre.
+function openDialog(id) {
+    const menu = $(".multiplayerMenu")
+    menu.stop(true, true).addClass("dialog-open")
+    $(".tutorialScreen").not(`#${id}`).stop(true, true).hide()
+    $(".mainScreen").stop(true, true).hide()
+    $("#startJob").stop(true, true).hide()
+    menu.fadeIn(250)
+    $(`#${id}`).stop(true, true).fadeIn(250)
+}
+
+function closeDialogs() {
+    $(".multiplayerMenu").stop(true, true).fadeOut(250)
+    $(".tutorialScreen").stop(true, true).fadeOut(250)
+}
 
 function showTutorial(content) {
-    $(".header .bgText").text("TUTORIAL")
-    $(".header .text").text("Tutorial")
-    $(".mainScreen").fadeOut(250)
     $("#tutorialScreen .text").text(content)
-    $("#warningScreen").fadeOut(250)
-    $("#inviteScreen").fadeOut(250)
-    $(".mainScreen").fadeOut(250)
-    $(".multiplayerMenu").fadeIn(250)
-    $("#tutorialScreen").fadeIn(250)
-    $("#startJob").fadeOut(250)
+    openDialog("tutorialScreen")
 }
 
 function showInvitation(inviter) {
-    showingInvite = true;
-    $(".header .bgText").text("INVITATION")
-    $(".header .text").text("Invitation")
-    $(".mainScreen").fadeOut(250)
+    showingInvite = true
     $(".inviterName").text(inviter)
-    $("#warningScreen").fadeOut(250)
-    $("#tutorialScreen").fadeOut(250)
-    $(".mainScreen").fadeOut(250)
-    $(".multiplayerMenu").fadeIn(250)
-    $("#inviteScreen").fadeIn(250)
-    $("#startJob").fadeOut(250)
+    openDialog("inviteScreen")
 }
 
 function showWarning() {
-    $(".header .bgText").text("WARNING")
-    $(".header .text").text("Warning")
-    $(".mainScreen").fadeOut(250)
-    $("#tutorialScreen").fadeOut(250)
-    $("#inviteScreen").fadeOut(250)
-    $(".mainScreen").fadeOut(250)
-    $(".multiplayerMenu").fadeIn(250)
-    $("#warningScreen").fadeIn(250)
-    $("#startJob").fadeOut(250)
+    openDialog("warningScreen")
 }
 
+// ── Lag ────────────────────────────────────────────────────────────────────
 let oldHostId = 0
 
 async function SetHost(name, playerId, percentage) {
-    if (percentage == undefined) {
-        percentage = 100
-    }
+    if (percentage == undefined) percentage = 100
 
     if (oldHostId != 0) {
         $(`#myTeamHostPlayerId${oldHostId}`).remove()
         $(`#manageRewardHostPlayerId${oldHostId}`).remove()
     }
-
     oldHostId = playerId
-    let mainMenuTemplate = `<div id="myTeamHostPlayerId${playerId}" style="transform: translateX(-106%)" class="box"><div class="icon"><img src="newui/assets/hostIcon.svg" height="50px"><img src="newui/assets/strokes.svg" height="40px"></div><div class="content"><div class="topic">Boss Name</div><div class="value">${name}</div></div></div>`
 
-    let manageRewardTemplate = `<div id="manageRewardHostPlayerId${playerId}" style="transform: translateX(-106%)" class="box"><div class="icon"><img src="newui/assets/hostIcon.svg" height="50px"><img src="newui/assets/strokes.svg" height="40px"></div><div class="content"><div class="topic">Boss Name</div><div class="value">${name}</div></div><input type="number" class="boxInput" id="rewardInput${playerId}" value=${percentage} lastVal=${percentage}></div>`
-    
-    $(".myTeam").prepend(mainMenuTemplate)
-    $(".teamRewards").prepend(manageRewardTemplate)
-
-    if (currentActiveTab == "mainMenu") {
-        $(`#manageRewardHostPlayerId${playerId}`).css("transform", "none")
-    }
-
-    await new Promise(r => setTimeout(r, 20))
-    $(`#myTeamHostPlayerId${playerId}`).css("transform", "none")
-    $(`#manageRewardHostPlayerId${playerId}`).css("transform", "none")
+    const input = `<input type="number" class="boxInput" id="rewardInput${playerId}" value="${Number(percentage)}" lastVal="${Number(percentage)}">`
+    $(".myTeam").prepend(rowTemplate(`myTeamHostPlayerId${playerId}`, "host", "Sjefens navn", name, "", true))
+    $(".teamRewards").prepend(rowTemplate(`manageRewardHostPlayerId${playerId}`, "host", "Sjefens navn", name, input, true))
     addRewardInputEvent(`#rewardInput${playerId}`, playerId)
 }
 
-
 let activeInput = 0
-$("body").click(function() {
+$("body").click(function () {
     if (activeInput != 0) {
         checkReward("#" + activeInput, Number(activeInput.replace(/\D/g, "")))
         activeInput = 0
@@ -123,274 +148,218 @@ $("body").click(function() {
 })
 
 function checkReward(id, plyId) {
-    let beforeValue = $(id).attr("lastVal")
-    let currentValue = $(id).val()
-    $(id).attr("value", Math.floor(currentValue))
-    $(id).val(Math.floor(currentValue))
-    fetch(`https://${GetParentResourceName()}/checkIfThisRewardIsFine`, {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/json; charset=UTF-8',
-        },
-        body: JSON.stringify({
-            value: currentValue,
-            plyId: plyId
-        })
-    }).then(resp => resp.json()).then(async function(resp) {
-        $(id).css("transition", `0.25s`)
+    const beforeValue = $(id).attr("lastVal")
+    const currentValue = Math.floor($(id).val())
+    $(id).attr("value", currentValue)
+    $(id).val(currentValue)
+    fetch(`https://${resource()}/checkIfThisRewardIsFine`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json; charset=UTF-8" },
+        body: JSON.stringify({ value: currentValue, plyId: plyId }),
+    }).then(resp => resp.json()).then(async function (resp) {
         if (resp) {
-            $(id).css("border", "1px solid #80FF00")
+            $(id).addClass("ok")
             $(id).attr("lastVal", currentValue)
             $(id).attr("value", currentValue)
         } else {
-            $(id).css("border", "1px solid #FF002E")
+            $(id).addClass("bad")
             shakeAnim(id, 5)
             $(id).attr("value", beforeValue)
             $(id).val(beforeValue)
         }
-        await new Promise(r => setTimeout(r, 250))
-        $(id).css("border", "1px rgba(255, 255, 255, 0.15) solid")
+        await new Promise(r => setTimeout(r, 600))
+        $(id).removeClass("ok bad")
     })
 }
 
 function addRewardInputEvent(id, plyId) {
-    $(id).keyup(async function(event) {
-        if (event.keyCode === 13) {
-            checkReward(id, plyId)
-        }
+    $(id).keyup(function (event) {
+        if (event.keyCode === 13) checkReward(id, plyId)
     })
-
-    $(id).on("focus", function() {
-        let idToSet = this.id
-        setTimeout(function(){
-            activeInput = idToSet
-        }, 100)
+    $(id).on("focus", function () {
+        const idToSet = this.id
+        setTimeout(function () { activeInput = idToSet }, 100)
     })
+    $(id).on("click", e => e.stopPropagation())
 }
 
 async function shakeAnim(id, offsets) {
     $(id).css("transform", `translateX(${offsets}px)`)
-    await new Promise(r => setTimeout(r, 125))
+    await new Promise(r => setTimeout(r, 120))
     $(id).css("transform", `translateX(-${offsets}px)`)
-    await new Promise(r => setTimeout(r, 125))
-    $(id).css("transform", `none`)
+    await new Promise(r => setTimeout(r, 120))
+    $(id).css("transform", "none")
 }
 
-async function AddMember(name, playerId, addQuitBtn, percentage) {
-    let myTeamTemplate = `<div id="myTeamPlayerId${playerId}" style="transform: translateX(-106%)" class="box"><div class="icon"><img src="newui/assets/clientIcon.svg" height="50px"><img src="newui/assets/strokes.svg" height="40px"></div><div class="content"><div class="topic">Member Name</div><div class="value">${name}</div></div></div>`
+function AddMember(name, playerId, addQuitBtn, percentage) {
+    const kick = `<div onclick="kickPlayer('${esc(playerId)}')" class="kickBtn" title="Fjern">${ICONS.kick}</div>`
+    const input = `<input type="number" class="boxInput" id="rewardInput${playerId}" value="${Number(percentage)}" lastVal="${Number(percentage)}">`
 
-    let ManageTeamTemplate = `<div id="manageMyTeamPlayerId${playerId}" style="transform: translateX(-106%)" class="box"><div class="icon"><img src="newui/assets/clientIcon.svg" height="50px"><img src="newui/assets/strokes.svg" height="40px"></div><div class="content"><div class="topic">Member Name</div><div class="value">${name}</div></div><div onclick="kickPlayer('${playerId}')" class="kickBtn"><img src="newui/assets/kickIcon.svg"></div></div>`
-    
-    let manageRewardTemplate = `<div id="manageRewardPlayerId${playerId}" style="transform: translateX(-106%)"  class="box"><div class="icon"><img src="newui/assets/clientIcon.svg" height="50px"><img src="newui/assets/strokes.svg" height="40px"></div><div class="content"><div class="topic">Member Name</div><div class="value">${name}</div></div><input type="number" class="boxInput" id="rewardInput${playerId}" value=${percentage} lastVal=${percentage}></div>`
-
-    $(".myTeam").append(myTeamTemplate)
-    $(".manageMyTeam").append(ManageTeamTemplate)
-    $(".teamRewards").append(manageRewardTemplate)
+    $(".myTeam").append(rowTemplate(`myTeamPlayerId${playerId}`, "member", "Medlemsnavn", name, addQuitBtn ? kick : ""))
+    $(".manageMyTeam").append(rowTemplate(`manageMyTeamPlayerId${playerId}`, "member", "Medlemsnavn", name, kick))
+    $(".teamRewards").append(rowTemplate(`manageRewardPlayerId${playerId}`, "member", "Medlemsnavn", name, input))
 
     addRewardInputEvent(`#rewardInput${playerId}`, playerId)
-
-    if (addQuitBtn) {
-        $(`#myTeamPlayerId${playerId}`).append(`<div onclick="kickPlayer('${playerId}')" class="kickBtn"><img src="newui/assets/kickIcon.svg"></div>`)
-    }
-
-    if (currentActiveTab == "mainMenu") {
-        $(`#manageMyTeamPlayerId${playerId}`).css("transform", "none")
-        $(`#manageRewardPlayerId${playerId}`).css("transform", "none")
-    } else {
-        $(`#myTeamPlayerId${playerId}`).css("transform", "none")
-    }
-
-    await new Promise(r => setTimeout(r, 20))
-    $(`#myTeamPlayerId${playerId}`).css("transform", "none")
-    $(`#manageMyTeamPlayerId${playerId}`).css("transform", "none")
-    $(`#manageRewardPlayerId${playerId}`).css("transform", "none")
 }
 
-async function AddNearbyPlayer(name, playerId) {
-    let template = `<div style="transform: translateX(-106%)" id="nearbyPlayerId${playerId}" class="box"><div class="icon"> <img src="newui/assets/newUser.svg" height="50px"><img src="newui/assets/strokes.svg" height="40px"></div><div class="content"><div class="topic">Member Name</div><div class="value">${name}</div></div><div class="inviteBtn" onclick="inviteNearbyPlayer('${playerId}')"><img src="newui/assets/inviteBtn.svg"></img></div></div>`
-
-    $(".nearbyPlayers").append(template)
-    await new Promise(r => setTimeout(r, 20))
-    $(`#nearbyPlayerId${playerId}`).css("transform", "none")
-    await new Promise(r => setTimeout(r, 1000))
+function AddNearbyPlayer(name, playerId) {
+    const invite = `<div class="inviteBtn" title="Inviter" onclick="inviteNearbyPlayer('${esc(playerId)}')">${ICONS.invite}</div>`
+    $(".nearbyPlayers").append(rowTemplate(`nearbyPlayerId${playerId}`, "nearby", "Medlemsnavn", name, invite))
 }
 
 function kickPlayer(id) {
     if (PlayerOwnsTeam) {
         if (myId == id) {
-            $.post(`https://${GetParentResourceName()}/notify`, JSON.stringify({ msg: "The owner of the team can not leave it!" }))
+            post("notify", { msg: "Lederen av laget kan ikke forlate det!" })
             return
         }
-        $.post(`https://${GetParentResourceName()}/kickPlayerFromLobby`, JSON.stringify({ id: id }))
+        post("kickPlayerFromLobby", { id: id })
     } else if (myId == id) {
-        $.post(`https://${GetParentResourceName()}/leaveLobby`, JSON.stringify({ id: id }))
+        post("leaveLobby", { id: id })
     }
 }
 
 async function DeletePlayer(id) {
-    $(`${id}`).css("transform", "translateX(-106%)")
-    await new Promise(r => setTimeout(r, 500))
-    $(`${id}`).remove()
+    $(id).addClass("leaving")
+    await new Promise(r => setTimeout(r, 400))
+    $(id).remove()
 }
 
 function inviteNearbyPlayer(id) {
-    $.post(`https://${GetParentResourceName()}/sendRequest`, JSON.stringify({ id: id }))
+    post("sendRequest", { id: id })
 }
 
+// ── Varsler ────────────────────────────────────────────────────────────────
 async function ShowNotification(type, msg) {
-    msg = msg.toString()
+    msg = String(msg)
     lastNotifyId++
-    let notificationTemplate
-    let thisId = lastNotifyId
+    const thisId = lastNotifyId
+    const wrong = type == "wrong"
+    const duration = Math.max(3000, msg.split(" ").length * 350)
 
-    if (type == "wrong") {
-        if (msg.length > 135) {
-            notificationTemplate = `<div style="transform: translateX(106%)" class="notification" id="notify${thisId}"><div class="flexBox"><div class="text longNotify"><div class="wrongTittle">NOTIFICATION</div><div class="content">${msg}</div></div></div><div class="progressbar"><div class="track"><div class="wrongRdyTrack" id="track${thisId}"></div></div></div></div>`
-        } else {
-            notificationTemplate = `<div style="transform: translateX(106%)" class="notification" id="notify${thisId}"><div class="flexBox"><div class="icon"><img src="/web/newui/assets/xMark.svg"></div><div class="text shortNotify"><div class="wrongTittle">NOTIFICATION</div><div class="content">${msg}</div></div></div><div class="progressbar"><div class="track"><div class="wrongRdyTrack" id="track${thisId}"></div></div></div></div>`
-        }
-    } else {
-        if (msg.length > 135) {
-            notificationTemplate = `<div style="transform: translateX(106%)" class="notification " id="notify${thisId}"><div class="flexBox"><div class="text longNotify"><div class="tittle">NOTIFICATION</div><div class="content">${msg}</div></div></div><div class="progressbar"><div class="track"><div class="rdyTrack" id="track${thisId}"></div></div></div></div>`
-        } else {
-            notificationTemplate = `<div style="transform: translateX(106%)" class="notification" id="notify${thisId}"><div class="flexBox"><div class="icon"><img src="/web/newui/assets/check.svg"></div><div class="text shortNotify"><div class="tittle">NOTIFICATION</div><div class="content">${msg}</div></div></div><div class="progressbar"><div class="track"><div class="rdyTrack" id="track${thisId}"></div></div></div></div>`
+    const template = `<div class="notification${wrong ? " wrong" : ""}" id="notify${thisId}">
+        <div class="flexBox">
+            <div class="icon">${wrong ? ICONS.wrong : ICONS.check}</div>
+            <div class="text">
+                <div class="tittle">${wrong ? "Feil" : "Varsel"}</div>
+                <div class="content">${msg}</div>
+            </div>
+        </div>
+        <div class="track"><div class="bar" id="track${thisId}"></div></div>
+    </div>`
 
-        }
-    }
-    
-    $(".notifications").append(notificationTemplate)
+    $(".notifications").append(template)
     await new Promise(r => setTimeout(r, 20))
+    $(`#notify${thisId}`).addClass("show")
 
-    $(`#notify${thisId}`).css("transform", "translateX(0%)")
-    await new Promise(r => setTimeout(r, 500))
-    
-    let totalTime = msg.split(' ').length * 200
-    if (totalTime < 1000) totalTime = 1000
-    let addPerTick = 100 / totalTime
-
-    for (let i=0; i<=100; i = i + addPerTick) {
-        $(`#track${thisId}`).css("width", i + "%")
-        await new Promise(r => setTimeout(r, 1))
+    const bar = document.getElementById(`track${thisId}`)
+    if (bar) {
+        bar.animate([{ transform: "scaleX(1)" }, { transform: "scaleX(0)" }], { duration: duration, easing: "linear", fill: "forwards" })
     }
+    await new Promise(r => setTimeout(r, duration))
 
-    $(`#track${thisId}`).css("width", "100%")
-    $(`#notify${thisId}`).css("transform", "translateX(106%)")
+    $(`#notify${thisId}`).removeClass("show")
     await new Promise(r => setTimeout(r, 500))
     $(`#notify${thisId}`).remove()
 }
 
+// ── Knapper ────────────────────────────────────────────────────────────────
 function reactInvite(boolean) {
     showingInvite = false
-    $(".multiplayerMenu").fadeOut(250)
-    $("#inviteScreen").fadeOut(250)
-    if (startJobBtnExist)
-        $("#startJob").fadeIn(250)
-    $.post(`https://${GetParentResourceName()}/requestReacted`, JSON.stringify({ boolean: boolean }))
-    $.post(`https://${GetParentResourceName()}/focusOff`)
+    closeDialogs()
+    post("requestReacted", { boolean: boolean })
+    post("focusOff")
 }
 
 function reactWarning(boolean) {
-    $(".multiplayerMenu").fadeOut(250)
-    $("#warningScreen").fadeOut(250)
-    if (startJobBtnExist)
-        $("#startJob").fadeIn(250)
-    if (boolean)
-        $.post(`https://${GetParentResourceName()}/acceptWarning`)
-    
-    $.post(`https://${GetParentResourceName()}/focusOff`)
+    closeDialogs()
+    if (boolean) post("acceptWarning")
+    post("focusOff")
 }
 
 function closeTutorial(boolean) {
     tutorialActive = false
-    $(".multiplayerMenu").fadeOut(250)
-    $("#tutorialScreen").fadeOut(250)
-    if (boolean)
-        $.post(`https://${GetParentResourceName()}/dontShowTutorialAgain`)
-
-    if (startJobBtnExist)
-        $("#startJob").fadeIn(250)
-        
-    $.post(`https://${GetParentResourceName()}/tutorialClosed`)
-    $.post(`https://${GetParentResourceName()}/focusOff`)
+    closeDialogs()
+    if (boolean) post("dontShowTutorialAgain")
+    post("tutorialClosed")
+    post("focusOff")
 }
 
 function startJob() {
     if (PlayerOwnsTeam || scriptIntialized) {
-        $.post(`https://${GetParentResourceName()}/startJob`)
+        post("startJob")
         closeHUD()
     } else {
-        $.post(`https://${GetParentResourceName()}/notify`, JSON.stringify({ msg: "Only owner of the party can start job!" }))
+        post("notify", { msg: "Bare lederen av laget kan starte jobben!" })
     }
 }
 
-window.addEventListener('message', function (event) {
-    let action = event.data.action
+function setCounter(value) {
+    const v = Math.max(0, Math.min(100, Number(value) || 0))
+    $("#counterPercent").text(`${value}%`)
+    $("#counterFill").css("width", v + "%")
+}
+
+// ── NUI-meldinger fra Lua ──────────────────────────────────────────────────
+window.addEventListener("message", function (event) {
+    const data = event.data
+    const action = data.action
+
     if (action == "addNewMember") {
         scriptIntialized = false
-        if (event.data.isHost) {
-            SetHost(event.data.name, event.data.id, event.data.rewardPercent)
+        if (data.isHost) {
+            SetHost(data.name, data.id, data.rewardPercent)
         } else {
-            AddMember(event.data.name, event.data.id, event.data.showQuitBtn, event.data.rewardPercent)
+            AddMember(data.name, data.id, data.showQuitBtn, data.rewardPercent)
         }
     } else if (action == "ToggleHostHUD") {
-        if (event.data.boolean) {
+        if (data.boolean) {
             PlayerOwnsTeam = true
-            currentActiveTab = "mainMenu"
-            $(".activeTab").removeClass("activeTab")
-            $(`#${currentActiveTab}`).addClass("activeTab")
-            $(".tabs").fadeIn(250)
+            showTab("mainMenu")
+            $(".top-nav").fadeIn(250); $(".multiplayerMenu").removeClass("no-tabs")
             $(".nearbyPlayersParent").fadeIn(250)
-            $(".management").fadeIn(250)
             $("#startJob").fadeIn(250)
             startJobBtnExist = true
         } else {
             PlayerOwnsTeam = false
-            $(".tabsSlider").scrollLeft(0)
-            currentActiveTab = "mainMenu"
-            $(".activeTab").removeClass("activeTab")
-            $(`#${currentActiveTab}`).addClass("activeTab")
-            $(".tabs").fadeOut(250)
+            showTab("mainMenu")
+            $(".top-nav").fadeOut(250); $(".multiplayerMenu").addClass("no-tabs")
             $(".nearbyPlayersParent").fadeOut(250)
-            $(".management").fadeOut(250)
             $("#startJob").fadeOut(250)
             startJobBtnExist = false
         }
     } else if (action == "DeletePlayer") {
         scriptIntialized = false
-        DeletePlayer(`#myTeamPlayerId${event.data.id}`)
-        DeletePlayer(`#manageMyTeamPlayerId${event.data.id}`)
-        DeletePlayer(`#manageRewardPlayerId${event.data.id}`)
+        DeletePlayer(`#myTeamPlayerId${data.id}`)
+        DeletePlayer(`#manageMyTeamPlayerId${data.id}`)
+        DeletePlayer(`#manageRewardPlayerId${data.id}`)
     } else if (action == "OpenWorkMenu") {
-        if (startJobBtnExist) {
-            $("#startJob").fadeIn(250)
-        }
+        if (startJobBtnExist) $("#startJob").fadeIn(250)
         $("#counter").fadeOut(250)
-        $(".header .bgText").text("GARBAGE LOBBY")
-        $(".header .text").text("GARBAGE LOBBY")
-        $("#inviteScreen").fadeOut(250)
-        $("#warningScreen").fadeOut(250)
-        $("#tutorialScreen").fadeOut(250)
+        showTab(currentActiveTab)
+        $(".tutorialScreen").stop(true, true).hide()
+        $(".multiplayerMenu").stop(true, true).removeClass("dialog-open")
         $(".mainScreen").fadeIn(250)
         $(".multiplayerMenu").fadeIn(250)
+        playOpening()
     } else if (action == "hideCloakroom") {
         $("#cloakroom").css("display", "none")
     } else if (action == "openWarning") {
         showWarning()
     } else if (action == "ShowInviteBox") {
-        showInvitation(event.data.name)
+        showInvitation(data.name)
     } else if (action == "showTutorial") {
         tutorialActive = true
-        showTutorial(event.data.customText)
+        showTutorial(data.customText)
     } else if (action == "Init") {
         scriptIntialized = true
-        myId = event.data.myId
+        myId = data.myId
         $(".myTeam").empty()
         $(".manageMyTeam").empty()
         $(".teamRewards").empty()
-        SetHost(event.data.name, event.data.myId, 100)
-        $(".tabs").fadeOut(250)
-        $(".tabsSlider").scrollLeft(0)
-        $(".management").fadeOut(250)
+        SetHost(data.name, data.myId, 100)
+        $(".top-nav").fadeOut(250); $(".multiplayerMenu").addClass("no-tabs")
+        showTab("mainMenu")
         $("#startJob").fadeIn(250)
         startJobBtnExist = true
     } else if (action == "showMyTeamTab") {
@@ -398,112 +367,79 @@ window.addEventListener('message', function (event) {
     } else if (action == "hideMyTeamTab") {
         $(".myTeamParent").fadeOut(250)
     } else if (action == "showCounter") {
-        $("#counterValue").text(`Collected garbage: ${0}%`)
+        setCounter(0)
         $("#counter").fadeIn(250)
         counterActive = true
     } else if (action == "hideCounter") {
         $("#counter").fadeOut(250)
         counterActive = false
     } else if (action == "updateCounter") {
-        $("#counterValue").text(`Collected garbage: ${event.data.value.toString()}%`)
+        setCounter(data.value)
     } else if (action == "hideNearbyPlayersTab") {
         $(".nearbyPlayersParent").fadeOut(250)
     } else if (action == "showNearbyPlayersTab") {
         $(".nearbyPlayersParent").fadeIn(250)
     } else if (action == "addNewNearbyPlayer") {
-        AddNearbyPlayer(event.data.name, event.data.id)
+        AddNearbyPlayer(data.name, data.id)
     } else if (action == "DeleteNearbyPlayer") {
-        DeletePlayer(`#nearbyPlayerId${event.data.id}`)
+        DeletePlayer(`#nearbyPlayerId${data.id}`)
     } else if (action == "updateMyReward") {
-        $(".salaryPercent").text(event.data.reward + "%")
+        $(".salaryPercent").text(data.reward + "%")
     } else if (action == "showNotification") {
-        ShowNotification(event.data.type, event.data.msg)
+        ShowNotification(data.type, data.msg)
     } else if (action == "hideManageRewards") {
-        $(".manageReward").fadeOut(100) 
-        $("#cashPercentage").fadeOut(100) 
+        $(".manageReward").fadeOut(100)
+        $("#cashPercentage").fadeOut(100)
     } else if (action == "updateHostRewards") {
-        $(".teamRewards input").attr("lastVal", event.data.value)
-        $(".teamRewards input").attr("value", event.data.value)
+        $(".teamRewards input").attr("lastVal", data.value)
+        $(".teamRewards input").attr("value", data.value)
+        $(".teamRewards input").val(data.value)
     } else if (action == "setProgressBarAlign") {
-        var $counter = $("#counter")
+        const $counter = $("#counter")
+        $counter.css({ top: "auto", bottom: "auto", left: "auto", right: "auto", margin: "", transform: "" })
 
-        $counter.css({
-            top: '',
-            bottom: '',
-            left: '',
-            right: '',
-            margin: ''
-        })
-    
-        var position = event.data.offset
-        switch (event.data.align) { 
-            case 'top-left':
-                $counter.css({
-                    top: position,
-                    left: position
-                })
+        const position = data.offset
+        switch (data.align) {
+            case "top-left":
+                $counter.css({ top: position, left: position })
                 break
-            case 'top-center':
-                $counter.css({
-                    top: position,
-                    left: '50%',
-                    transform: 'translateX(-50%)'
-                })
+            case "top-center":
+                $counter.css({ top: position, left: "50%", transform: "translateX(-50%)" })
                 break
-            case 'top-right':
-                $counter.css({
-                    top: position,
-                    right: position
-                })
+            case "top-right":
+                $counter.css({ top: position, right: position })
                 break
-            case 'bottom-left':
-                $counter.css({
-                    bottom: position,
-                    left: position
-                })
+            case "bottom-left":
+                $counter.css({ bottom: position, left: position })
                 break
-            case 'bottom-center':
-                $counter.css({
-                    bottom: position,
-                    left: '50%',
-                    transform: 'translateX(-50%)'
-                })
+            case "bottom-center":
+                $counter.css({ bottom: position, left: "50%", transform: "translateX(-50%)" })
                 break
-            case 'bottom-right':
-                $counter.css({
-                    bottom: position,
-                    right: position
-                })
+            case "bottom-right":
+                $counter.css({ bottom: position, right: position })
                 break
             default:
         }
     }
 })
 
-$(document).keyup(function(e) {
-    if (e.keyCode === 27) {
-        closeHUD()
-    }
+$(document).keyup(function (e) {
+    if (e.keyCode === 27) closeHUD()
 })
 
 function closeHUD() {
-    if (showingInvite) {
-        reactInvite(false)
-    }
+    if (showingInvite) reactInvite(false)
+
     $(".mainScreen").fadeOut(250)
-    $(".multiplayerMenu").fadeOut(250)
-    $("#inviteScreen").fadeOut(250)
-    $("#warningScreen").fadeOut(250)
-    $("#tutorialScreen").fadeOut(250)
-    $.post(`https://${GetParentResourceName()}/menuClosed`)
+    closeDialogs()
+    post("menuClosed")
 
-    if (tutorialActive) { 
+    if (tutorialActive) {
         tutorialActive = false
-        $.post(`https://${GetParentResourceName()}/tutorialClosed`)
+        post("tutorialClosed")
     }
 
-    if (counterActive)
-        $("#counter").fadeIn(250)
+    if (counterActive) $("#counter").fadeIn(250)
 }
 
-$.post(`https://${GetParentResourceName()}/nuiLoaded`)
+post("nuiLoaded")

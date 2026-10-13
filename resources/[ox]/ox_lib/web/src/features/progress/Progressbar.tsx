@@ -1,5 +1,5 @@
 import React from 'react';
-import { Box, createStyles, Group, Text, useMantineTheme } from '@mantine/core';
+import { Box, createStyles, useMantineTheme } from '@mantine/core';
 import tinycolor from 'tinycolor2';
 import { useNuiEvent } from '../../hooks/useNuiEvent';
 import { fetchNui } from '../../utils/fetchNui';
@@ -7,11 +7,15 @@ import { useLocales } from '../../providers/LocaleProvider';
 import ScaleFade from '../../transitions/ScaleFade';
 import type { ProgressbarProps } from '../../typings';
 
-// Figma "Progress / Linear": a dark glass bar — uppercase label left, percent
-// right, and a 3px fill line flush along the bottom edge. The cancel hint
-// (only when the resource passed canCancel, with whatever key the player has
-// 'cancelprogress' bound to — see resource/interface/client/progress.lua)
-// sits under the bar.
+// No panel at all: an italic uppercase label with the cancel hint on the
+// right ("[X] AVBRYT", only when the resource passed canCancel, using whatever
+// key 'cancelprogress' is bound to — see resource/interface/client/progress.lua),
+// and a thick bar underneath.
+const WIDTH = 440;
+const BAR_HEIGHT = 8;
+
+const textShadow = '0 1px 2px rgba(0, 0, 0, 0.8), 0 0 6px rgba(0, 0, 0, 0.45)';
+
 const useStyles = createStyles((theme, params: { accent: string }) => ({
   wrapper: {
     width: '100%',
@@ -21,71 +25,68 @@ const useStyles = createStyles((theme, params: { accent: string }) => ({
     position: 'absolute',
   },
   container: {
-    width: 380,
+    width: WIDTH,
   },
-  panel: {
-    backgroundColor: theme.other.hudGlass,
-    borderRadius: theme.other.radius.md,
-    overflow: 'hidden',
-    boxShadow: theme.other.shadowToast,
-  },
-  row: {
-    padding: '14px 16px 13px',
+  header: {
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 16,
+    marginBottom: 6,
   },
   label: {
-    fontFamily: theme.other.fontFamily,
-    fontSize: 14,
-    lineHeight: '18px',
+    fontFamily: theme.other.fontFamilyCondensed,
+    fontStyle: 'italic',
     fontWeight: 700,
+    fontSize: 17,
+    lineHeight: '20px',
+    letterSpacing: '0.02em',
     textTransform: 'uppercase',
-    letterSpacing: '0.03em',
     color: theme.other.text,
+    textShadow,
     minWidth: 0,
     whiteSpace: 'nowrap',
     overflow: 'hidden',
     textOverflow: 'ellipsis',
   },
-  value: {
-    fontFamily: theme.other.fontFamily,
-    fontSize: 14,
-    lineHeight: '18px',
-    fontWeight: 700,
-    letterSpacing: '0.03em',
-    fontVariantNumeric: 'tabular-nums',
-    color: params.accent,
+  cancel: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: 6,
     flexShrink: 0,
+    fontFamily: theme.other.fontFamilyCondensed,
+    fontStyle: 'italic',
+    fontWeight: 700,
+    fontSize: 17,
+    lineHeight: '20px',
+    textTransform: 'uppercase',
+    color: theme.other.text,
+    textShadow,
+  },
+  key: {
+    minWidth: 22,
+    padding: '0 5px',
+    borderRadius: 2,
+    backgroundColor: theme.other.text,
+    color: theme.other.bg,
+    fontStyle: 'normal',
+    fontSize: 14,
+    lineHeight: '19px',
+    textAlign: 'center',
+    textShadow: 'none',
   },
   track: {
-    height: 3,
-    backgroundColor: theme.other.border,
+    height: BAR_HEIGHT,
+    borderRadius: 2,
+    backgroundColor: 'rgba(8, 12, 18, 0.7)',
+    overflow: 'hidden',
   },
   fill: {
     height: '100%',
+    borderRadius: 2,
     backgroundColor: params.accent,
   },
-  cancelHint: {
-    fontFamily: theme.other.fontFamily,
-    marginTop: 8,
-    fontSize: 12,
-    fontWeight: 600,
-    textAlign: 'center',
-    color: theme.other.textMuted,
-    textShadow: '0 1px 2px rgba(0, 0, 0, 0.9)',
-  },
-  cancelKey: {
-    color: theme.other.danger,
-    fontWeight: 800,
-  },
-  cancelWord: {
-    color: theme.other.danger,
-    fontWeight: 800,
-  },
 }));
-
-// The **word** markers pick out the "cancel"/"avbryte" word so it can be
-// colored separately from the surrounding sentence — see locales/en.json and
-// locales/no.json for the actual translated templates.
-const DEFAULT_CANCEL_HINT = 'Press %s to **cancel**';
 
 const Progressbar: React.FC = () => {
   const theme = useMantineTheme();
@@ -115,16 +116,13 @@ const Progressbar: React.FC = () => {
 
     const startTime = Date.now();
 
-    // requestAnimationFrame instead of a fixed setInterval tick — the bar
-    // was visibly stepping/jumping every 100ms rather than sliding smoothly,
-    // since a discrete width change with no interpolation between ticks
-    // reads as lag. This updates every frame the browser actually paints.
+    // requestAnimationFrame so the fill slides every painted frame instead of
+    // stepping on a fixed interval.
     const step = () => {
       if (runId.current !== thisRun) return;
 
       const elapsed = Date.now() - startTime;
-      const nextPercent = Math.min(100, (elapsed / data.duration) * 100);
-      setPercent(nextPercent);
+      setPercent(Math.min(100, (elapsed / data.duration) * 100));
 
       if (elapsed >= data.duration) {
         setVisible(false);
@@ -137,36 +135,25 @@ const Progressbar: React.FC = () => {
     frame.current = requestAnimationFrame(step);
   });
 
-  const [beforeKey, afterKeyRaw] = (locale.progress_cancel_hint || DEFAULT_CANCEL_HINT).split('%s');
-  const [afterKey, cancelWord, afterWord] = afterKeyRaw.split('**');
-
   return (
-    <>
-      <Box className={classes.wrapper}>
-        <ScaleFade visible={visible} onExitComplete={() => fetchNui('progressComplete')}>
-          <Box className={classes.container}>
-            <Box className={classes.panel}>
-              <Group className={classes.row} position="apart" noWrap spacing={12}>
-                <Text className={classes.label}>{label}</Text>
-                <Text className={classes.value}>{Math.floor(percent)}%</Text>
-              </Group>
-              <Box className={classes.track}>
-                <Box className={classes.fill} style={{ width: `${percent}%` }} />
-              </Box>
-            </Box>
+    <Box className={classes.wrapper}>
+      <ScaleFade visible={visible} onExitComplete={() => fetchNui('progressComplete')}>
+        <Box className={classes.container}>
+          <Box className={classes.header}>
+            <span className={classes.label}>{label}</span>
             {canCancel && (
-              <Text className={classes.cancelHint}>
-                {beforeKey}
-                <span className={classes.cancelKey}>{cancelKeyLabel}</span>
-                {afterKey}
-                <span className={classes.cancelWord}>{cancelWord}</span>
-                {afterWord}
-              </Text>
+              <span className={classes.cancel}>
+                <span className={classes.key}>{cancelKeyLabel}</span>
+                {locale.ui.cancel}
+              </span>
             )}
           </Box>
-        </ScaleFade>
-      </Box>
-    </>
+          <Box className={classes.track}>
+            <Box className={classes.fill} style={{ width: `${percent}%` }} />
+          </Box>
+        </Box>
+      </ScaleFade>
+    </Box>
   );
 };
 

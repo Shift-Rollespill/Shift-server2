@@ -8,6 +8,7 @@ version '2.1.9'
 
 client_scripts {
     '@PolyZone/client.lua',
+    '@PolyZone/ComboZone.lua',
     'client/fuel_cl.lua',
     'client/electric_cl.lua',
     'client/station_cl.lua',

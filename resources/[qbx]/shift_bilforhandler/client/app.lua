@@ -76,26 +76,32 @@ RegisterNUICallback('setWaypoint', function(data, cb)
     local dealer = myDealer()
     local cfg = dealer and Config.Dealerships[dealer]
     if not cfg then return end
-    local target = data.to == 'pickup' and cfg.import.pickup or data.to == 'delivery' and cfg.import.delivery or data.to == 'store' and cfg.import.store or nil
+    local pos = ImportTruckPos and ImportTruckPos()
+    local target = data.to == 'trailer' and cfg.import.trailer or data.to == 'park' and cfg.import.park
+        or data.to == 'truck' and pos or nil
     if target then
         SetNewWaypoint(target.x, target.y)
         lib.notify({ type = 'inform', title = cfg.short, description = 'GPS er satt.' })
     end
 end)
 
--- Avstand til neste mål i importoppdraget (fra lastebilen hvis den finnes, ellers fra spilleren).
+-- Avstand til neste mål i importoppdraget (fra lastebilen, ellers fra spilleren).
 RegisterNUICallback('distance', function(_, cb)
     local view = ImportView and ImportView()
     local dealer = myDealer()
     local cfg = dealer and Config.Dealerships[dealer]
     if not view or not cfg then return cb({}) end
     local truck = view.truck and NetworkDoesNetworkIdExist(view.truck) and NetToVeh(view.truck) or 0
-    local from = truck ~= 0 and GetEntityCoords(truck) or GetEntityCoords(cache.ped)
-    local to = view.stage == 'truck' and (truck ~= 0 and GetEntityCoords(truck) or cfg.import.truckSpawn.xyz)
-        or view.stage == 'pickup' and cfg.import.pickup.xyz
-        or view.stage == 'return' and cfg.import.delivery
-        or cfg.import.store
-    if view.stage == 'truck' then from = GetEntityCoords(cache.ped) end
+    local pos = ImportTruckPos and ImportTruckPos()
+    local from = truck ~= 0 and GetEntityCoords(truck) or pos and vec3(pos.x, pos.y, pos.z) or GetEntityCoords(cache.ped)
+    local to
+    if view.stage == 'truck' then
+        from, to = GetEntityCoords(cache.ped), truck ~= 0 and GetEntityCoords(truck) or cfg.import.truckSpawn.xyz
+    elseif view.stage == 'pickup' then
+        to = cfg.import.trailer.xyz
+    else
+        to = cfg.import.park.xyz
+    end
     cb({ meters = #(from - to) })
 end)
 

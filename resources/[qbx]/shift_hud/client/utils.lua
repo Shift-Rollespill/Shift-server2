@@ -200,9 +200,9 @@ local function GetZoneLabel(coords)
     return zoneNames[zoneCode]
 end
 
-function GetStreet()
-    local playerPed = cache.ped
-    local coords = GetEntityCoords(playerPed)
+---@param coords? vector3 spillerposisjon hvis kalleren allerede har den
+function GetStreet(coords)
+    coords = coords or GetEntityCoords(cache.ped)
 
     local streetHash, crossingRoadHash = GetStreetNameAtCoord(coords.x, coords.y, coords.z)
     local streetName = string.upper(GetStreetNameFromHashKey(streetHash))
@@ -226,19 +226,92 @@ local METERS_PER_MILE = 1609.344
 -- Below this distance the waypoint arrow isn't worth showing (you're basically there).
 local WAYPOINT_MIN_DISTANCE = 15.0
 
+-- Pil langs GPS-ruten. Alt regnes ut fra selve streken (ikke hvordan bilen
+-- peker akkurat nå), så rattbevegelser ikke får pila til å hoppe.
+local SAMPLE_START, SAMPLE_STEP, LOOK_AHEAD = 5.0, 10.0, 130.0
+local WINDOW = 3            -- 3 punkter = 30 m strekning
+local TURN_ANGLE = 45.0     -- så mye streken må svinge før pila viser sving
+local BACK_ANGLE = 120.0    -- bilen peker motsatt vei av ruten = snu
+local SWITCH_MS = 700       -- ny pil må være stabil så lenge før den vises
+local HOLD_MS = 1500        -- og den vises minst så lenge
+
+local lastArrow, lastSwitch = 'up', 0
+local candidate, candidateSince = nil, 0
+
+local function signedAngle(ax, ay, bx, by)
+    return math.deg(math.atan(ax * by - ay * bx, ax * bx + ay * by))
+end
+
+local function dir(a, b)
+    local x, y = b.x - a.x, b.y - a.y
+    local l = math.sqrt(x * x + y * y)
+    if l < 1.0 then return nil end
+    return x / l, y / l
+end
+
+local function rawArrow()
+    local pts = {}
+    for d = SAMPLE_START, LOOK_AHEAD + SAMPLE_STEP * WINDOW, SAMPLE_STEP do
+        local ok, pos = GetPosAlongGpsTypeRoute(true, d, 0)
+        if not ok or not pos or (pos.x == 0.0 and pos.y == 0.0) then break end
+        pts[#pts + 1] = pos
+    end
+    if #pts < WINDOW + 1 then return nil end
+
+    -- Retningen ruten har der du er nå (5 m -> 25 m).
+    local bx, by = dir(pts[1], pts[3])
+    if not bx then return nil end
+
+    -- Kjører du motsatt vei av ruten?
+    local entity = cache.vehicle or cache.ped
+    if GetEntitySpeed(entity) > 3.0 then
+        local fwd = GetEntityForwardVector(entity)
+        if math.abs(signedAngle(fwd.x, fwd.y, bx, by)) > BACK_ANGLE then return 'down' end
+    end
+
+    -- Første sted foran der streken svinger mer enn TURN_ANGLE.
+    for i = 2, #pts - WINDOW do
+        local x, y = dir(pts[i], pts[i + WINDOW])
+        if x then
+            local angle = signedAngle(bx, by, x, y)
+            if math.abs(angle) > TURN_ANGLE then return angle > 0 and 'left' or 'right' end
+        end
+    end
+    return 'up'
+end
+
+function RouteArrow()
+    local wanted = rawArrow()
+    local now = GetGameTimer()
+    if not wanted or wanted == lastArrow then
+        candidate = nil
+        return lastArrow
+    end
+    if wanted ~= candidate then
+        candidate, candidateSince = wanted, now
+    elseif now - candidateSince >= SWITCH_MS and now - lastSwitch >= HOLD_MS then
+        lastArrow, lastSwitch, candidate = wanted, now, nil
+    end
+    return lastArrow
+end
+
 --- Distance + direction to the active GPS waypoint, pre-formatted for the HUD
 --- (nil if no route is set, or the player is already right on top of it).
-function GetWaypointRoute()
+---@param playerCoords? vector3 spillerposisjon hvis kalleren allerede har den
+function GetWaypointRoute(playerCoords)
     if not IsWaypointActive() then return nil end
 
     local waypointBlip = GetFirstBlipInfoId(WAYPOINT_BLIP_SPRITE)
     if not DoesBlipExist(waypointBlip) then return nil end
 
     local waypointCoords = GetBlipInfoIdCoord(waypointBlip)
-    local playerCoords = GetEntityCoords(cache.ped)
-    local distanceMeters = #(playerCoords - waypointCoords)
+    playerCoords = playerCoords or GetEntityCoords(cache.ped)
+    local straight = #(playerCoords - waypointCoords)
+    if straight <= WAYPOINT_MIN_DISTANCE then return nil end
 
-    if distanceMeters <= WAYPOINT_MIN_DISTANCE then return nil end
+    -- Avstanden langs GPS-streken (veien), ikke i luftlinje.
+    local distanceMeters = GetGpsBlipRouteLength()
+    if not distanceMeters or distanceMeters <= 0 then distanceMeters = straight end
 
     local distance, unit
     if config.useMPH then
@@ -247,28 +320,8 @@ function GetWaypointRoute()
         distance, unit = Round(distanceMeters / 1000, 2), 'km'
     end
 
-    -- Which way to point the waypoint arrow, relative to where the player is facing.
-    local dx = waypointCoords.x - playerCoords.x
-    local dy = waypointCoords.y - playerCoords.y
-    if distanceMeters > 0 then
-        dx = dx / distanceMeters
-        dy = dy / distanceMeters
-    end
-
-    local rad = math.rad(GetEntityHeading(cache.ped))
-    local dotForward = (dx * -math.sin(rad)) + (dy * math.cos(rad))
-    local dotRight = (dx * math.cos(rad)) + (dy * math.sin(rad))
-
-    local direction = 'up'
-    if dotForward > 0.6 then
-        direction = 'up'
-    elseif dotForward < -0.3 then
-        direction = 'down'
-    elseif dotRight > 0.4 then
-        direction = 'right'
-    else
-        direction = 'left'
-    end
+    -- Pila følger selve GPS-streken (se RouteArrow over).
+    local direction = RouteArrow()
 
     return { distance = distance, unit = unit, direction = direction }
 end
@@ -312,6 +365,56 @@ local mapPrimed = false
 local mapWarming = false
 local layoutDirty = true
 local SATNAV_HIDE_INTERVAL = 1000
+
+-- Valgfrie tiltak mot at blips og GPS-linjen havner utenfor kartsirkelen. Begge
+-- er AV som standard (config.mapClip), og kan byttes live med /kartlab:
+--  circleRect: 'minimap'-komponenten far sirkelens kvadratiske rekt i stedet for
+--              det brede (stage-aspekt) rektet. Blips og rute klippes av
+--              komponentens rekt, ikke av masken, sa de kan ikke lenger ligge i
+--              sidefeltene. Pris: blip-ikonene blir smalere (136/191).
+--  mask1g:     bytter ogsa ut radarmask1g (som radarmasksm). Andre sirkelkart
+--              gjor det samme.
+--  circleWidth: bredden pa 'minimap'-komponenten med circleRect, som ganger
+--              sirkelens bredde: 1.0 = kvadratisk (klipper best, kartet presses mest),
+--              191/136 = det brede originalrektet (ingen presse, ingen klipping).
+--              Alt imellom er en avveining mellom de to.
+local mapClip = {
+    circleRect = type(config.mapClip) == 'table' and config.mapClip.circleRect == true,
+    mask1g = type(config.mapClip) == 'table' and config.mapClip.mask1g == true,
+    circleWidth = 1.0,
+}
+
+local function clampCircleWidth(value)
+    value = tonumber(value) or 1.0
+    return math.max(1.0, math.min(value, MINIMAP_STAGE_ASPECT))
+end
+mapClip.circleWidth = clampCircleWidth(type(config.mapClip) == 'table' and config.mapClip.circleWidth)
+local mask1gApplied = false
+
+local function applyMask1g()
+    if mapClip.mask1g and not mask1gApplied then
+        AddReplaceTexture('platform:/textures/graphics', 'radarmask1g',
+            'circlemap', 'radarmasksm')
+        mask1gApplied = true
+    elseif not mapClip.mask1g and mask1gApplied then
+        RemoveReplaceTexture('platform:/textures/graphics', 'radarmask1g')
+        mask1gApplied = false
+    end
+end
+
+function GetMapClip()
+    return mapClip
+end
+
+function SetMapClip(options)
+    if type(options) ~= 'table' then return mapClip end
+    if options.circleRect ~= nil then mapClip.circleRect = options.circleRect == true end
+    if options.mask1g ~= nil then mapClip.mask1g = options.mask1g == true end
+    if options.circleWidth ~= nil then mapClip.circleWidth = clampCircleWidth(options.circleWidth) end
+    if mapReady then applyMask1g() end
+    layoutDirty = true
+    return mapClip
+end
 local MAP_TILE_DICTS = {
     'minimap_0_0', 'minimap_0_1', 'minimap_1_0',
     'minimap_1_1', 'minimap_2_0', 'minimap_2_1',
@@ -362,7 +465,15 @@ local function DrawMapFrame()
     local x = left - safeInset
     local y = top - safeInset
     local w, h = width, height
-    SetMinimapComponentPosition('minimap', 'L', 'T', x, y, w, h)
+    if mapClip.circleRect then
+        -- Rute og blips klippes av denne rekten. Bredde = sirkelen x circleWidth,
+        -- sentrert pa sirkelen (1.0 = kvadratisk, 191/136 = som det brede originalrektet).
+        local circleW = frame.width * mapClip.circleWidth
+        SetMinimapComponentPosition('minimap', 'L', 'T',
+            frame.left + (frame.width - circleW) / 2 - safeInset, y, circleW, h)
+    else
+        SetMinimapComponentPosition('minimap', 'L', 'T', x, y, w, h)
+    end
     SetMinimapComponentPosition('minimap_mask', 'L', 'T', x, y, w, h)
     SetMinimapComponentPosition('minimap_blur', 'L', 'T', x, y, w, h)
     DisplayRadar(visible)
@@ -437,6 +548,7 @@ function SetupMinimap()
         'circlemap', 'radarmasksm')
     AddReplaceTexture('platform:/textures/graphics', 'radarmasklg',
         'circlemap', 'radarmasklg')
+    applyMask1g()
     SetMinimapClipType(1)
     minimap = RequestScaleformMovie('minimap')
     while not HasScaleformMovieLoaded(minimap) do Wait(0) end

@@ -15,8 +15,4 @@ files {
 data_file 'FIVEM_LOVES_YOU_341B23A2F0E0F131' 'popgroups.ymt'
 data_file 'POPSCHED_FILE' 'popcycle.dat'
 
-client_scripts {
-    'client.lua',
-}
-
 lua54 'yes'

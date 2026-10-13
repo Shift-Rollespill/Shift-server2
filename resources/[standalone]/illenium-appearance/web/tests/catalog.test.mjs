@@ -18,8 +18,9 @@ test("Q/E wraps through permitted sections, skips unavailable surgery in clothin
     props: true,
     tattoos: true,
   });
-  assert.deepEqual(sections, ["apparel", "tattoos"]);
+  assert.deepEqual(sections, ["apparel", "other", "tattoos"]);
   assert.equal(cycleTab("apparel", -1, sections), "tattoos");
+  assert.equal(cycleTab("apparel", 1, sections), "other");
   assert.equal(cycleTab("tattoos", 1, sections), "apparel");
 });
 test("blacklists, disabled slots and tracker restriction are respected", () => {

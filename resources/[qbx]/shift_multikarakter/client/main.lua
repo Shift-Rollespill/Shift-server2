@@ -2,9 +2,10 @@ local previewCam
 local currentLocationIndex = 1
 local currentCharacters = {}
 local standToken = 0
-local clockOverrideActive = false
-local weatherOverrideActive = false
+local atmosphereActive = false
+local atmosphereToken = 0
 local freezeEnforceActive = false
+local freezeToken = 0
 -- World point the preview/customization ped must stay at. SetPlayerModel
 -- (and spawnmanager) can dump the live player ped at 0,0,0; this is the
 -- coords we re-assert against while character-select is open.
@@ -35,70 +36,109 @@ local function claimCharacterSelectFocus()
 end
 
 
--- NetworkOverrideClockTime doesn't reliably "stick" against the game's own
--- continuously-ticking synced clock if only called once -- kept alive every
--- frame here, mirroring the SetUseHiDof pattern below, for as long as
--- character-select is active.
-CreateThread(function()
-    while true do
-        if clockOverrideActive then
-            NetworkOverrideClockTime(Config.PreviewClockHour, 0, 0)
-            Wait(0)
-        else
-            -- Idle between character-select sessions (this thread lives for the
-            -- whole client session, not just one character-select - it has to
-            -- be ready for the next character switch, so it can't just exit).
-            Wait(500)
+-- Ytelse: ingen tråder lever når ressursen ikke er i bruk. Alt under startes
+-- når karaktervalget åpnes og avslutter seg selv når spilleren har spawnet.
+
+local function useRenewedWeather()
+    return GetResourceState('Renewed_Weathersync') == 'started'
+end
+
+local function applyPreviewClockWeather()
+    NetworkOverrideClockTime(Config.PreviewClockHour, 0, 0)
+    SetWeatherTypeNowPersist(Config.PreviewWeather)
+end
+
+-- Fast klokke/vær under karaktervalg. Renewed_Weathersync har sin egen
+-- av-knapp (syncWeather=false, samme mønster som nolag_properties bruker):
+-- da slutter den å overstyre tid/vær, og vi trenger bare sette dem én gang
+-- i stedet for hver frame. Uten Renewed holdes de med en 1s-tråd.
+local function startPreviewAtmosphere()
+    if atmosphereActive then return end
+    atmosphereActive = true
+    atmosphereToken = atmosphereToken + 1
+    local myToken = atmosphereToken
+
+    if useRenewedWeather() then
+        LocalPlayer.state.playerWeather = Config.PreviewWeather
+        LocalPlayer.state.syncWeather = false
+        NetworkOverrideClockMillisecondsPerGameMinute(99999999)
+        applyPreviewClockWeather()
+        -- Renewed setter 21:00 i sin egen syncWeather-handler; sett vår time etterpå.
+        SetTimeout(250, function()
+            if myToken == atmosphereToken and atmosphereActive then applyPreviewClockWeather() end
+        end)
+        return
+    end
+
+    CreateThread(function()
+        while myToken == atmosphereToken and atmosphereActive do
+            applyPreviewClockWeather()
+            Wait(1000)
         end
+    end)
+end
+
+local function restoreWorldAtmosphere()
+    if not atmosphereActive then return end
+    atmosphereActive = false
+    atmosphereToken = atmosphereToken + 1
+
+    if useRenewedWeather() then
+        -- Renewed sin handler legger tilbake servertid og -vær selv.
+        LocalPlayer.state.syncWeather = true
+        return
+    end
+
+    NetworkClearClockTimeOverride()
+    ClearOverrideWeather()
+    ClearWeatherTypePersist()
+end
+
+-- Renewed sin egen oppstartstråd setter syncWeather=true etter
+-- NetworkIsSessionStarted, og kan lande etter at karaktervalget allerede har
+-- slått den av. Hendelsesstyrt vakt i stedet for polling.
+AddStateBagChangeHandler('syncWeather', ('player:%s'):format(cache.serverId), function(_, _, value)
+    if value and atmosphereActive and useRenewedWeather() then
+        SetTimeout(0, function()
+            if not atmosphereActive then return end
+            LocalPlayer.state.syncWeather = false
+            SetTimeout(250, function()
+                if atmosphereActive then applyPreviewClockWeather() end
+            end)
+        end)
     end
 end)
 
--- Same reasoning as the clock thread -- weather can drift/get re-synced
--- from the server otherwise. Active for the whole character-select +
--- appearance-customization experience, cleared in doSpawn() right before
--- the player actually appears in the world.
-CreateThread(function()
-    while true do
-        if weatherOverrideActive then
-            SetWeatherTypePersist(Config.PreviewWeather)
-            SetWeatherTypeNow(Config.PreviewWeather)
-            Wait(0)
-        else
-            Wait(500)
-        end
-    end
-end)
+-- Holder preview-peden fast. Var en per-frame-tråd som levde hele økten;
+-- nå en 250ms-vakt som bare finnes mens karaktervalget er åpent. Hvert
+-- modellbytte fryser peden selv, så dette er bare et sikkerhetsnett mot at
+-- SetPlayerModel / auto-spawn dumper peden på 0,0,0.
+local function setFreezeEnforce(active)
+    if freezeEnforceActive == active then return end
+    freezeEnforceActive = active
+    freezeToken = freezeToken + 1
+    if not active then return end
 
--- FreezeEntityPosition only fully holds if reasserted continuously -- a
--- one-time freeze call (round 10) stopped the ped visibly spinning/falling,
--- but didn't stop a slow positional creep over time (e.g. from whatever the
--- "stand" scenario animations do internally), which becomes visible now
--- that the camera itself no longer tracks the ped (round 12) to compensate
--- for it. Re-applied every frame instead, for as long as the ped is meant
--- to be standing still in the preview.
-CreateThread(function()
-    while true do
-        if freezeEnforceActive then
+    local myToken = freezeToken
+    CreateThread(function()
+        while myToken == freezeToken do
             local ped = PlayerPedId()
-            if DoesEntityExist(ped) then
+            if ped ~= 0 and DoesEntityExist(ped) then
                 FreezeEntityPosition(ped, true)
-                -- SetPlayerModel / auto-spawn leave the new ped at world
-                -- origin. Snap back if we drifted far from the preview spot
-                -- (stands only micro-move, never tens of metres).
-                if previewAnchor then
+                local anchor = previewAnchor
+                if anchor then
                     local pos = GetEntityCoords(ped)
-                    if #(pos - vec3(previewAnchor.x, previewAnchor.y, previewAnchor.z)) > 8.0 then
-                        SetEntityCoordsNoOffset(ped, previewAnchor.x, previewAnchor.y, previewAnchor.z, false, false, false)
-                        SetEntityHeading(ped, previewAnchor.w or 0.0)
+                    local dx, dy, dz = pos.x - anchor.x, pos.y - anchor.y, pos.z - anchor.z
+                    if dx * dx + dy * dy + dz * dz > 64.0 then
+                        SetEntityCoordsNoOffset(ped, anchor.x, anchor.y, anchor.z, false, false, false)
+                        SetEntityHeading(ped, anchor.w or 0.0)
                     end
                 end
             end
-            Wait(0)
-        else
-            Wait(500)
+            Wait(250)
         end
-    end
-end)
+    end)
+end
 
 local function getPlayerPed()
     local deadline = GetGameTimer() + 1000
@@ -143,17 +183,29 @@ end
 -- here used to hang the Spill click forever (player stuck on the selector).
 -- Uses setPedAppearance, not setPlayerAppearance -- the preview already put
 -- the right model on, and setPlayerAppearance may swap the ped mid-spawn.
-local function applySavedAppearance(timeoutMs)
-    local appearance, answered = nil, false
-    local ok = pcall(lib.callback, 'illenium-appearance:server:getAppearance', false, function(result)
-        appearance, answered = result, true
-    end)
-    if not ok then return end
+--
+-- Hentes én gang per spawn (fetchSavedAppearance) og legges på igjen fra
+-- cachen etter at spawnmanager er ferdig -- ingen ny server-rundtur.
+local savedAppearance
 
-    local deadline = GetGameTimer() + (timeoutMs or 2000)
-    while not answered and GetGameTimer() < deadline do Wait(0) end
-    if type(appearance) ~= 'table' then return end
+local function fetchSavedAppearance(timeoutMs)
+    local p, settled = promise.new(), false
+    local function settle(value)
+        if settled then return end
+        settled = true
+        p:resolve(value)
+    end
 
+    local ok = pcall(lib.callback, 'illenium-appearance:server:getAppearance', false, settle)
+    if not ok then return nil end
+    SetTimeout(timeoutMs or 2000, settle)
+
+    local appearance = Citizen.Await(p)
+    return type(appearance) == 'table' and appearance or nil
+end
+
+local function applySavedAppearance(appearance)
+    if not appearance then return end
     pcall(function()
         exports['illenium-appearance']:setPedAppearance(PlayerPedId(), appearance)
     end)
@@ -563,7 +615,7 @@ local function walkPedIntoPreview(token)
     local dist = Config.PreviewWalkInDistance or 2.9
     local start = vector3(stand.x - forward.x * dist, stand.y - forward.y * dist, stand.z)
 
-    freezeEnforceActive = false
+    setFreezeEnforce(false)
     local ped = getPlayerPed()
     ClearPedTasksImmediately(ped)
     SetEntityCoordsNoOffset(ped, start.x, start.y, start.z, false, false, false)
@@ -587,7 +639,7 @@ local function walkPedIntoPreview(token)
 
     ClearPedTasksImmediately(getPlayerPed())
     snapPedToStand(stand)
-    freezeEnforceActive = true
+    setFreezeEnforce(true)
     startStandLoop()
     if previewCam then pointCameraAtPed(previewCam) end
 end
@@ -680,12 +732,10 @@ local function openCharacterSelect()
 
     -- Locked to a fixed hour/weather so every location/preview looks the
     -- same regardless of the server's real time-of-day/weather, instead of
-    -- sometimes landing in near-total darkness or rain. The background
-    -- threads above keep reapplying these every frame; both cleared in
-    -- doSpawn() before the player actually appears in the world.
-    clockOverrideActive = true
-    weatherOverrideActive = true
-    freezeEnforceActive = true
+    -- sometimes landing in near-total darkness or rain. Cleared in doSpawn()
+    -- once the spawn intro is over.
+    startPreviewAtmosphere()
+    setFreezeEnforce(true)
 
     -- Clothing changes made while playing are saved to playerskins, but this
     -- cache lived for the whole client session -- logging out to character
@@ -876,21 +926,37 @@ local function lockForCinematic()
     return ped
 end
 
+-- Kalles hver frame under cinematicen, så holdt så slankt som mulig:
+-- streamingfokus og fade-sjekk trenger ikke 60 oppdateringer i sekundet,
+-- og FOV settes bare når den faktisk endres. (Fokuset frigjøres fortsatt i
+-- endCinematic()/doSpawn(), uendret.)
+local camFov
+local nextCamSlowTick = 0
+
 local function applyCamPose(cam, pos, lookAt, fov)
     SetCamCoord(cam, pos.x, pos.y, pos.z)
     PointCamAtCoord(cam, lookAt.x, lookAt.y, lookAt.z)
-    if fov then SetCamFov(cam, fov) end
-    SetFocusPosAndVel(lookAt.x, lookAt.y, lookAt.z, 0.0, 0.0, 0.0)
+    if fov and fov ~= camFov then
+        SetCamFov(cam, fov)
+        camFov = fov
+    end
+    local now = GetGameTimer()
+    if now >= nextCamSlowTick then
+        nextCamSlowTick = now + 100
+        SetFocusPosAndVel(lookAt.x, lookAt.y, lookAt.z, 0.0, 0.0, 0.0)
+        if IsScreenFadedOut() then DoScreenFadeIn(0) end
+    end
 end
 
+-- RenderScriptCams/SetCamActive hver frame var den tyngste delen av
+-- flyoveren. Nå bare når noe faktisk har tatt fra oss kameraet.
 local function holdScriptCam(cam)
     DisableAllControlActions(0)
     HideHudAndRadarThisFrame()
-    if cam and DoesCamExist(cam) then
+    if GetRenderingCam() ~= cam and cam and DoesCamExist(cam) then
         SetCamActive(cam, true)
         RenderScriptCams(true, false, 0, true, true)
     end
-    if IsScreenFadedOut() then DoScreenFadeIn(0) end
 end
 
 -- Existing character (Spill): pitch to a top-down shot directly over the
@@ -913,7 +979,9 @@ local function runExistingFlyoverIntro(spawnCoords, startCamPos, startLookAt, st
     SetCamUseShallowDofMode(spawnCam, false)
     SetCamCoord(spawnCam, startCamPos.x, startCamPos.y, startCamPos.z)
     PointCamAtCoord(spawnCam, startLookAt.x, startLookAt.y, startLookAt.z)
-    SetCamFov(spawnCam, startFov or fly.StartFov or 40.0)
+    camFov = startFov or fly.StartFov or 40.0
+    nextCamSlowTick = 0
+    SetCamFov(spawnCam, camFov)
     SetCamActive(spawnCam, true)
     RenderScriptCams(true, false, 0, true, true)
     destroyPreviewCam(true)
@@ -965,10 +1033,11 @@ local function runExistingFlyoverIntro(spawnCoords, startCamPos, startLookAt, st
             end)
             local deadline = GetGameTimer() + 8000
             while not spawnDone and GetGameTimer() < deadline do
-                Wait(0)
+                Wait(50)
             end
-            -- Re-assert the saved outfit once the ped is at its real spawn.
-            applySavedAppearance()
+            -- Re-assert the saved outfit once the ped is at its real spawn
+            -- (from the copy playCharacter already fetched -- no new request).
+            applySavedAppearance(savedAppearance)
             local live = PlayerPedId()
             ClearPedTasksImmediately(live)
             SetEntityCoordsNoOffset(live, spawnCoords.x, spawnCoords.y, spawnCoords.z, false, false, false)
@@ -1023,11 +1092,16 @@ local function runExistingFlyoverIntro(spawnCoords, startCamPos, startLookAt, st
     -- 3) One continuous arc across to directly above the last location --
     -- no stop/hover halfway across the map. ArcBulge bows the path upward
     -- at the midpoint so it reads as a curve, not a flat straight line.
+    local nextCollisionRequest = 0
     tickCam(travelMs(highPos, destHigh), function(t)
         local pos = lerpVec3(highPos, destHigh, t)
         pos = pos + vector3(0.0, 0.0, math.sin(t * math.pi) * arcBulge)
         local look = lerpVec3(overLook, destLook, t)
-        RequestCollisionAtCoord(dest.x, dest.y, dest.z)
+        local now = GetGameTimer()
+        if now >= nextCollisionRequest then
+            nextCollisionRequest = now + 500
+            RequestCollisionAtCoord(dest.x, dest.y, dest.z)
+        end
         return pos, look, lerp(cruiseFov, endFov, t * 0.45)
     end, easeInOutCubic)
 
@@ -1154,14 +1228,6 @@ local function runNewCharacterWalkIntro(destCoords)
     endCinematic(spawnCam, intro.ReturnToGameplayMs or 1700)
 end
 
-local function restoreWorldAtmosphere()
-    clockOverrideActive = false
-    weatherOverrideActive = false
-    NetworkClearClockTimeOverride()
-    ClearOverrideWeather()
-    ClearWeatherTypePersist()
-end
-
 ---@param citizenId string
 ---@param overrideSpawnCoords? vector4 used for the brand-new-character flow (Config.NewCharacterSpawnCoords); existing characters spawn at last saved position
 local function doSpawn(citizenId, overrideSpawnCoords)
@@ -1192,7 +1258,7 @@ local function doSpawn(citizenId, overrideSpawnCoords)
     SetNuiFocusKeepInput(false)
     SendNUIMessage({ action = 'close' })
     stopStandLoop()
-    freezeEnforceActive = false
+    setFreezeEnforce(false)
     previewAnchor = nil
     saveLastCharacterKvp(citizenId)
 
@@ -1228,7 +1294,7 @@ local function doSpawn(citizenId, overrideSpawnCoords)
         end)
 
         local spawnDeadline = GetGameTimer() + 8000
-        while not spawnDone and GetGameTimer() < spawnDeadline do Wait(0) end
+        while not spawnDone and GetGameTimer() < spawnDeadline do Wait(50) end
 
         ClearPedTasksImmediately(PlayerPedId())
         FreezeEntityPosition(PlayerPedId(), true)
@@ -1247,6 +1313,12 @@ local function doSpawn(citizenId, overrideSpawnCoords)
             DisplayHud(true)
         end
     end
+
+    -- waitForScene()/placePedAt() pin the streaming focus to a fixed point.
+    -- Only endCinematic() released it, so the no-intro branch above left the
+    -- world streaming around the spawn point instead of around the player.
+    ClearFocus()
+    if IsNewLoadSceneActive() then NewLoadSceneStop() end
 
     restoreWorldAtmosphere()
 
@@ -1458,7 +1530,11 @@ RegisterNUICallback('playCharacter', function(data, cb)
     lib.callback.await('qbx_core:server:loadCharacter', false, data.citizenid)
     -- Saved outfit is fetched in parallel, never delaying the spawn start
     -- (the preview ped already wears it; this only corrects a stale one).
-    CreateThread(function() applySavedAppearance(3000) end)
+    savedAppearance = nil
+    CreateThread(function()
+        savedAppearance = fetchSavedAppearance(3000)
+        applySavedAppearance(savedAppearance)
+    end)
     doSpawn(data.citizenid)
     spawnInProgress = false
 end)
@@ -1471,7 +1547,7 @@ end)
 CreateThread(function()
     pcall(function() exports.spawnmanager:setAutoSpawn(false) end)
     while true do
-        Wait(0)
+        Wait(100)
         if NetworkIsSessionStarted() then
             pcall(function() exports.spawnmanager:setAutoSpawn(false) end)
             TriggerEvent('shift_loading:charSelectProgress', 0.92)

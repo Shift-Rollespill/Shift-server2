@@ -1,0 +1,919 @@
+@charset "UTF-8";
+/* ===========================================================================
+   Shift-tema for shift_garages
+   ---------------------------------------------------------------------------
+   shift_garages er en escrow-beskyttet JG-ressurs: web/dist er en ferdig
+   bygget React/Bootstrap-bundle uten kildekode. Derfor ligger temaet i et eget
+   stilark som lastes ETTER bundelen fra web/dist/index.html, og som overstyrer
+   Bootstraps egne CSS-variabler i stedet for å endre bundelen. Det betyr at en
+   oppdatering av ressursen kan legges rett oppå uten at designet går tapt --
+   bare index.html må få lenka til denne fila tilbake.
+
+   Designet følger det samme språket som
+   resources/[standalone]/illenium-appearance (web/src/style.css) og
+   resources/[standalone]/shift_loading (html/index.html):
+
+     * Paletten er serverens delte designsystem i
+       resources/[ox]/ox_lib/web/src/theme/tokens.ts. Token-navnet står i
+       kommentaren bak hver linje under :root. Endres paletten der, skal den
+       endres her også.
+     * Én skrift overalt: Barlow Condensed, i to snitt. BoldItalic er
+       display-stilen -- kursiv, i versaler, sperret -- og brukes på
+       overskrifter, knapper, etiketter, merkelapper og tall. SemiBold stående
+       er tekstsnittet, for alt som er løpende tekst: skjemafelt, avsnitt,
+       tabellinnhold og tomme tilstander. Dette er nøyaktig samme oppdeling som
+       illenium-appearance gjør med sine Appearance / AppearanceText.
+     * Null hjørneradius. Flatene er mørke; cyan er reservert primærhandlingen
+       og valgt tilstand.
+     * Alt måles i rem, og rotstørrelsen følger skjermen (samme clamp()-formel
+       som shift_loading), slik at grensesnittet er like stort i forhold til
+       skjermen på 1080p, 1440p og 4K.
+   =========================================================================== */
+
+/* ── Skrifter ──
+   Begge snittene er Barlow Condensed, OFL-lisensiert (se fonts/OFL.txt) og de
+   samme filene illenium-appearance bruker. De ligger lokalt, så de rendrer likt
+   uten nett. Ingen andre skrifter brukes -- bundelen henter Plus Jakarta Sans
+   fra Google Fonts, men den overstyres bort under. */
+@font-face {
+  font-family: "Shift Display";
+  src: url("/web/dist/fonts/BarlowCondensed-BoldItalic.ttf") format("truetype");
+  font-weight: 700 900;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Shift Text";
+  src: url("/web/dist/fonts/BarlowCondensed-SemiBold.ttf") format("truetype");
+  font-weight: 400 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* ── Skalering ──
+   0.833vw = 16px ved 1920px bredde, 1.48vh = 16px ved 1080px høyde. min() av
+   de to gjør at en ultrabred skjerm ikke får et grensesnitt skalert som om den
+   var 4K, og clamp() holder det lesbart på små skjermer uten å bli enormt på
+   svære. Bootstrap måler nesten alt i rem, så hele menyen følger med.
+   Identisk formel som shift_loading bruker. */
+html {
+  font-size: clamp(12px, min(0.833vw, 1.48vh), 34px);
+}
+
+:root {
+  /* Palett -- ox_lib tokens.ts. Token-navnet står bak hver linje. */
+  --shift-ink: #080c12;                         /* bg */
+  --shift-panel: rgba(8, 12, 18, 0.94);         /* panel */
+  --shift-panel-solid: #0c1119;                 /* panelSolid */
+  --shift-glass: rgba(8, 12, 18, 0.92);         /* hudGlass */
+  --shift-overlay: rgba(8, 12, 18, 0.78);       /* overlay */
+  --shift-border: rgba(55, 58, 64, 0.8);        /* border */
+  --shift-hairline: rgba(255, 255, 255, 0.08);  /* borderSubtle */
+
+  --shift-accent: #00b4c8;                      /* accent */
+  --shift-accent-deep: #00818f;                 /* accentDeep */
+  --shift-accent-soft: rgba(0, 180, 200, 0.14); /* accentSoft */
+  --shift-accent-bright: #19d7ec;               /* hover -- lysere enn accent */
+
+  --shift-success: #00a379;                     /* success */
+  --shift-success-soft: rgba(0, 163, 121, 0.14);
+  --shift-danger: #ff004e;                      /* danger */
+  --shift-danger-soft: rgba(255, 0, 78, 0.14);
+  --shift-warning: #e8a93d;                     /* warning */
+  --shift-warning-soft: rgba(232, 169, 61, 0.14);
+  --shift-info: #2284d9;                        /* info */
+
+  --shift-text: #ffffff;                        /* text */
+  --shift-muted: rgba(255, 255, 255, 0.6);      /* textMuted */
+
+  /* To snitt av samme skrift -- ingen tredje font noe sted. */
+  --shift-display: "Shift Display", "Barlow Condensed", "Arial Narrow", sans-serif;
+  --shift-body: "Shift Text", "Barlow Condensed", "Arial Narrow", sans-serif;
+
+  --shift-hair: 0.0625rem;
+  --shift-notch: 0.6rem; /* hjørnehakket, samme idé som spilleren i shift_loading */
+
+  /* Bootstrap-variablene remappet til paletten over. Alt under arver herfra,
+     så komponenter vi ikke treffer eksplisitt følger likevel designet. */
+  --bs-border-radius: 0;
+  --bs-border-radius-sm: 0;
+  --bs-border-radius-lg: 0;
+  --bs-border-radius-xl: 0;
+  --bs-border-radius-xxl: 0;
+  --bs-border-radius-2xl: 0;
+  --bs-border-radius-pill: 0;
+  --bs-border-width: var(--shift-hair);
+  --bs-font-sans-serif: var(--shift-body);
+}
+
+[data-bs-theme="dark"],
+:root {
+  --bs-body-bg: var(--shift-ink);
+  --bs-body-bg-rgb: 8, 12, 18;
+  --bs-body-color: rgba(255, 255, 255, 0.88);
+  --bs-body-color-rgb: 255, 255, 255;
+  --bs-body-font-family: var(--shift-body);
+  --bs-emphasis-color: var(--shift-text);
+  --bs-secondary-color: var(--shift-muted);
+  --bs-secondary-bg: rgba(255, 255, 255, 0.08);
+  --bs-tertiary-color: rgba(255, 255, 255, 0.45);
+  --bs-tertiary-bg: rgba(255, 255, 255, 0.05);
+  --bs-border-color: var(--shift-border);
+  --bs-border-color-translucent: var(--shift-hairline);
+  --bs-heading-color: var(--shift-text);
+
+  --bs-primary: var(--shift-accent);
+  --bs-primary-rgb: 0, 180, 200;
+  --bs-success: var(--shift-success);
+  --bs-success-rgb: 0, 163, 121;
+  --bs-danger: var(--shift-danger);
+  --bs-danger-rgb: 255, 0, 78;
+  --bs-warning: var(--shift-warning);
+  --bs-warning-rgb: 232, 169, 61;
+  --bs-info: var(--shift-info);
+  --bs-info-rgb: 34, 132, 217;
+  --bs-dark-rgb: 8, 12, 18;
+  --bs-black-rgb: 4, 6, 10;
+
+  --bs-link-color: var(--shift-accent);
+  --bs-link-color-rgb: 0, 180, 200;
+  --bs-link-hover-color: var(--shift-accent-bright);
+
+  --bs-primary-text-emphasis: var(--shift-accent);
+  --bs-success-text-emphasis: var(--shift-success);
+  --bs-danger-text-emphasis: var(--shift-danger);
+  --bs-warning-text-emphasis: var(--shift-warning);
+  --bs-info-text-emphasis: var(--shift-info);
+}
+
+/* Bundelen tvinger Plus Jakarta Sans på html/body med !important -- derfor
+   samme våpen her. Alt som ikke er display-stil arver tekstsnittet herfra, så
+   også elementer bundelen ikke gir noen klasse (for eksempel meldingen når
+   garasjen er tom) lander på riktig skrift.
+   Bakgrunnen må fortsatt være gjennomsiktig: NUI-laget ligger oppå spillet,
+   og bundelen setter den selv til none. */
+html,
+body {
+  font-family: var(--shift-body) !important;
+  color: var(--bs-body-color);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Display-stilen. */
+.modal-header,
+.modal-title,
+.btn,
+.badge,
+.form-label,
+.accordion-button,
+.modal-footer,
+.table thead th,
+.input-group-text,
+.alert,
+.card-header,
+h1, h2, h3, h4, h5, h6,
+.h1, .h2, .h3, .h4, .h5, .h6 {
+  font-family: var(--shift-display);
+  font-style: italic;
+  font-weight: 700;
+}
+
+/* ── Modal: rammeverket for hele menyen ──
+   Mørkt panel, null radius, hårstrek rundt, og en cyan strek langs overkanten
+   -- samme grep som modalen i illenium-appearance
+   (border-top: calc(5 * var(--unit)) solid var(--cyan)).
+   Venstrekanten er bevisst ikke brukt her: den tilhører radene i lista, der den
+   markerer åpen rad slik kortene i shift_loading markerer seg. */
+.modal {
+  --bs-modal-bg: var(--shift-panel);
+  --bs-modal-color: var(--bs-body-color);
+  --bs-modal-border-color: var(--shift-border);
+  --bs-modal-border-width: var(--shift-hair);
+  --bs-modal-border-radius: 0;
+  --bs-modal-inner-border-radius: 0;
+  --bs-modal-box-shadow: 0 1.4rem 3.5rem rgba(0, 0, 0, 0.55);
+  --bs-modal-width: 31.25rem;
+  --bs-modal-padding: 1.15rem 1.25rem;
+  --bs-modal-header-padding: 0.85rem 1.25rem;
+  --bs-modal-header-border-color: var(--shift-hairline);
+  --bs-modal-footer-border-color: var(--shift-hairline);
+  --bs-modal-footer-gap: 0.5rem;
+}
+/* Breddene er de samme som Bootstraps egne, men i rem, så de skalerer med
+   resten: 50rem = 800px ved 1080p. */
+.modal-lg { --bs-modal-width: 50rem; }
+.modal-xl { --bs-modal-width: 71.25rem; }
+.modal-sm { --bs-modal-width: 21.875rem; }
+
+.modal-content {
+  position: relative;
+  border-radius: 0 !important;
+  border: var(--shift-hair) solid var(--shift-border);
+  background: var(--shift-panel);
+  box-shadow: var(--bs-modal-box-shadow);
+}
+/* Aksentstreken langs overkanten. Ligger utenpå hårstreken, så den leses som
+   en kant og ikke som et element inni panelet. */
+.modal-content::before {
+  content: "";
+  position: absolute;
+  left: calc(var(--shift-hair) * -1);
+  right: calc(var(--shift-hair) * -1);
+  top: calc(var(--shift-hair) * -1);
+  height: 0.1875rem;
+  background: var(--shift-accent);
+  z-index: 2;
+  pointer-events: none;
+}
+
+/* Tittelstilen settes på .modal-header og ikke bare på .modal-title: noen av de
+   mindre dialogene (for eksempel bekreftelsen før et avdrag) legger teksten
+   rett i headeren uten å pakke den i .modal-title. */
+.modal-header {
+  border-radius: 0 !important;
+  border-bottom: var(--shift-hair) solid var(--shift-hairline);
+  background: rgba(255, 255, 255, 0.025);
+  align-items: center;
+  font-size: 1.3rem;
+  letter-spacing: 0.045em;
+  text-transform: uppercase;
+  line-height: 1.1;
+  color: var(--shift-text);
+}
+.modal-title {
+  font-size: inherit;
+  line-height: inherit;
+  color: inherit;
+  display: flex;
+  align-items: center;
+}
+/* Kjøretøytype-ikonet foran garasjenavnet: cyan, ikke grått. Det er menyens
+   eneste anker til hvilken type garasje man står i. */
+.modal-title > .text-muted {
+  color: var(--shift-accent) !important;
+  font-size: 1.1rem;
+  padding-left: 0 !important;
+}
+.modal-footer {
+  border-radius: 0 !important;
+  border-top: var(--shift-hair) solid var(--shift-hairline);
+  background: rgba(0, 0, 0, 0.25);
+  font-size: 0.8rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--shift-muted) !important;
+}
+
+/* Lukkeknappen: firkantet treffsone, lysner på hover. */
+.btn-close {
+  --bs-btn-close-opacity: 0.55;
+  --bs-btn-close-hover-opacity: 1;
+  --bs-btn-close-focus-shadow: none;
+  border-radius: 0;
+  width: 1.9rem;
+  height: 1.9rem;
+  padding: 0;
+  background-size: 0.7rem;
+  background-position: center;
+  transition: background-color 0.16s ease, opacity 0.16s ease;
+}
+.btn-close:hover { background-color: rgba(255, 255, 255, 0.1); }
+
+/* Bakteppet er av i spillet på de store menyene (backdrop={false}), men der det
+   brukes skal det være paletten. */
+.modal-backdrop { --bs-backdrop-bg: var(--shift-overlay); --bs-backdrop-opacity: 1; }
+
+/* ── Søkeraden ──
+   Fast øverst i lista. backdrop-filter er bevisst unngått: det rendrer som en
+   synlig boks-artefakt i denne serverens CEF (se merknaden i
+   resources/[qbx]/shift_hud/web/src/theme/nativeTokens.ts). Solid flate i
+   stedet. */
+.search-bar {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  /* Helt ugjennomsiktig: raden er sticky, og med en halvgjennomsiktig flate
+     skinte kjøretøyradene gjennom når lista scrollet under den. panelSolid er
+     tokenet for nettopp dette. */
+  background: var(--shift-panel-solid);
+  border-bottom: var(--shift-hair) solid var(--shift-hairline);
+  /* Skygge nedover så kanten leses som at lista går under raden -- samme grep
+     som statusstripa i shift_loading (box-shadow: 0 -1.25rem 3.4rem ...). */
+  box-shadow: 0 0.6rem 1.1rem rgba(0, 0, 0, 0.45);
+  gap: 0.75rem;
+  align-items: center;
+}
+/* Skillestreken mellom søkefeltet og "gå inn"-knappen -- bundelen legger en tom
+   .border der; gjør den til en ren hårstrek. */
+.search-bar > .border {
+  width: var(--shift-hair);
+  align-self: stretch;
+  border: 0 !important;
+  background: var(--shift-hairline);
+  flex: none;
+}
+
+/* ── Skjemafelt ── */
+.form-control,
+.form-select {
+  background-color: rgba(0, 0, 0, 0.35);
+  border: var(--shift-hair) solid var(--shift-border);
+  border-radius: 0;
+  color: var(--shift-text);
+  font-family: var(--shift-body);
+  font-size: 0.95rem;
+  padding: 0.5rem 0.75rem;
+  transition: border-color 0.16s ease, background-color 0.16s ease;
+}
+.form-control::placeholder { color: rgba(255, 255, 255, 0.35); }
+.form-control:focus,
+.form-select:focus {
+  background-color: rgba(0, 0, 0, 0.5);
+  border-color: var(--shift-accent);
+  box-shadow: none;
+  color: var(--shift-text);
+}
+.form-control:disabled,
+.form-control[readonly] {
+  background-color: rgba(255, 255, 255, 0.04);
+  color: var(--shift-muted);
+}
+.form-select {
+  --bs-form-select-bg-img: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%2300b4c8' stroke-linecap='square' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e");
+}
+.form-select option { background: var(--shift-panel-solid); color: var(--shift-text); }
+
+.form-label {
+  font-size: 0.8rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--shift-muted);
+  margin-bottom: 0.3rem;
+}
+
+.input-group-text {
+  background: rgba(255, 255, 255, 0.05);
+  border: var(--shift-hair) solid var(--shift-border);
+  border-radius: 0;
+  color: var(--shift-muted);
+  font-size: 0.85rem;
+  padding: 0.5rem 0.7rem;
+}
+
+/* Avkryssingsboksen: firkantet, cyan når den er på. Radioknapper og brytere
+   beholder sin egen form -- en firkantet radioknapp leses som en
+   avkryssingsboks, og da er det ikke lenger tydelig at valget er enten-eller. */
+.form-check-input {
+  border-radius: 0 !important;
+  background-color: rgba(0, 0, 0, 0.35);
+  border: var(--shift-hair) solid var(--shift-border);
+  width: 1rem;
+  height: 1rem;
+  margin-top: 0.2rem;
+}
+.form-check-input[type="radio"] { border-radius: 50% !important; }
+.form-switch .form-check-input { border-radius: 2em !important; }
+.form-check-input:checked {
+  background-color: var(--shift-accent);
+  border-color: var(--shift-accent);
+}
+.form-check-input:focus { border-color: var(--shift-accent); box-shadow: none; }
+.form-check-label { font-size: 0.95rem; color: var(--bs-body-color); }
+
+/* Navneredigering i radoverskriften. */
+.edit-vehicle-name-input {
+  border: var(--shift-hair) solid var(--shift-accent) !important;
+  border-radius: 0 !important;
+  background: rgba(0, 0, 0, 0.45) !important;
+  font-family: var(--shift-display);
+  font-style: italic;
+  font-weight: 700;
+  font-size: 1rem;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  padding: 0.25rem 0.5rem !important;
+  width: 20rem !important;
+}
+
+/* ── Knapper ──
+   Cyan er primærhandlingen. Sekundært er en dempet flate med hårstrek. Alle i
+   display-stilen: kursiv, versaler, sperret. */
+.btn {
+  --bs-btn-border-radius: 0;
+  --bs-btn-padding-x: 0.95rem;
+  --bs-btn-padding-y: 0.45rem;
+  --bs-btn-font-size: 0.875rem;
+  --bs-btn-border-width: var(--shift-hair);
+  --bs-btn-focus-box-shadow: none;
+  letter-spacing: 0.085em;
+  text-transform: uppercase;
+  border-radius: 0 !important;
+  transition: background-color 0.16s ease, color 0.16s ease,
+    border-color 0.16s ease;
+}
+.btn:focus-visible { outline: 2px solid var(--shift-accent); outline-offset: 1px; }
+.btn-sm { --bs-btn-font-size: 0.78rem; --bs-btn-padding-x: 0.7rem; --bs-btn-padding-y: 0.3rem; }
+.btn-lg { --bs-btn-font-size: 1rem; }
+
+.btn-primary {
+  --bs-btn-color: var(--shift-ink);
+  --bs-btn-bg: var(--shift-accent);
+  --bs-btn-border-color: var(--shift-accent);
+  --bs-btn-hover-color: var(--shift-ink);
+  --bs-btn-hover-bg: var(--shift-accent-bright);
+  --bs-btn-hover-border-color: var(--shift-accent-bright);
+  --bs-btn-active-color: var(--shift-ink);
+  --bs-btn-active-bg: var(--shift-accent-deep);
+  --bs-btn-active-border-color: var(--shift-accent-deep);
+  --bs-btn-disabled-color: rgba(255, 255, 255, 0.45);
+  --bs-btn-disabled-bg: rgba(255, 255, 255, 0.06);
+  --bs-btn-disabled-border-color: var(--shift-hairline);
+}
+.btn-secondary,
+.btn-dark,
+.btn-light,
+.btn-outline-secondary {
+  --bs-btn-color: var(--shift-text);
+  --bs-btn-bg: rgba(255, 255, 255, 0.06);
+  --bs-btn-border-color: var(--shift-border);
+  --bs-btn-hover-color: var(--shift-text);
+  --bs-btn-hover-bg: rgba(255, 255, 255, 0.13);
+  --bs-btn-hover-border-color: rgba(255, 255, 255, 0.28);
+  --bs-btn-active-color: var(--shift-ink);
+  --bs-btn-active-bg: var(--shift-text);
+  --bs-btn-active-border-color: var(--shift-text);
+  --bs-btn-disabled-color: rgba(255, 255, 255, 0.35);
+  --bs-btn-disabled-bg: rgba(255, 255, 255, 0.04);
+  --bs-btn-disabled-border-color: var(--shift-hairline);
+}
+.btn-danger {
+  --bs-btn-color: var(--shift-text);
+  --bs-btn-bg: var(--shift-danger);
+  --bs-btn-border-color: var(--shift-danger);
+  --bs-btn-hover-bg: #d60042;
+  --bs-btn-hover-border-color: #d60042;
+  --bs-btn-disabled-color: rgba(255, 255, 255, 0.5);
+  --bs-btn-disabled-bg: var(--shift-danger-soft);
+  --bs-btn-disabled-border-color: rgba(255, 0, 78, 0.45);
+}
+.btn-success {
+  --bs-btn-color: var(--shift-ink);
+  --bs-btn-bg: var(--shift-success);
+  --bs-btn-border-color: var(--shift-success);
+  --bs-btn-hover-bg: #00c491;
+  --bs-btn-hover-border-color: #00c491;
+}
+.btn-outline-primary {
+  --bs-btn-color: var(--shift-accent);
+  --bs-btn-border-color: rgba(0, 180, 200, 0.55);
+  --bs-btn-bg: transparent;
+  --bs-btn-hover-color: var(--shift-ink);
+  --bs-btn-hover-bg: var(--shift-accent);
+  --bs-btn-hover-border-color: var(--shift-accent);
+  --bs-btn-active-color: var(--shift-ink);
+  --bs-btn-active-bg: var(--shift-accent);
+  --bs-btn-active-border-color: var(--shift-accent);
+}
+.btn-outline-danger {
+  --bs-btn-color: var(--shift-danger);
+  --bs-btn-border-color: rgba(255, 0, 78, 0.55);
+  --bs-btn-hover-color: var(--shift-text);
+  --bs-btn-hover-bg: var(--shift-danger);
+  --bs-btn-hover-border-color: var(--shift-danger);
+}
+/* Slett-knappen i garasjetabellen er en liten radhandling som gjentas på hver
+   rad. Fylt rødt der ville ropt like høyt som selve bekreftelsen -- den store
+   .btn-danger i bekreftelsesdialogen beholder full flate. */
+.btn-sm.btn-danger {
+  --bs-btn-color: var(--shift-danger);
+  --bs-btn-bg: transparent;
+  --bs-btn-border-color: rgba(255, 0, 78, 0.45);
+  --bs-btn-hover-color: var(--shift-text);
+  --bs-btn-hover-bg: var(--shift-danger);
+  --bs-btn-hover-border-color: var(--shift-danger);
+}
+/* Blyant-/hakeknappen ved kjøretøynavnet. */
+.btn-link {
+  --bs-btn-color: var(--shift-muted);
+  --bs-btn-hover-color: var(--shift-accent);
+  --bs-btn-border-color: transparent;
+  text-decoration: none;
+  padding: 0 0.4rem;
+}
+.edit-vehicle-name { transition: opacity 0.16s ease; }
+/* Mens navnet redigeres bytter bundelen blyanten ut med et hakeikon og fjerner
+   .edit-vehicle-name fra knappen. Da er den en bekreftelse og skal ha aksent. */
+.vehicle-acc-header .btn-link:not(.edit-vehicle-name) { --bs-btn-color: var(--shift-accent); }
+
+/* ── Merkelapper ──
+   Firkantede, sperrede og i versaler. */
+.badge {
+  --bs-badge-border-radius: 0;
+  --bs-badge-padding-x: 0.5em;
+  --bs-badge-padding-y: 0.35em;
+  --bs-badge-font-size: 0.72rem;
+  border-radius: 0 !important;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  line-height: 1;
+  vertical-align: middle;
+}
+/* bg="primary" brukes bare på "står i denne garasjen"-merket, og det gjentas på
+   hver eneste rad. Fylt cyan der ville slått ut primærknappene -- i
+   illenium-appearance og shift_loading er full aksent reservert handlingen og
+   valgt tilstand. Derfor dempet flate (accentSoft) med cyan tekst. */
+.badge.bg-primary {
+  background-color: var(--shift-accent-soft) !important;
+  color: var(--shift-accent) !important;
+  border: var(--shift-hair) solid rgba(0, 180, 200, 0.35);
+}
+.badge.bg-primary.text-white { color: var(--shift-accent) !important; }
+.badge.bg-success { background-color: var(--shift-success) !important; color: var(--shift-ink) !important; }
+.badge.bg-danger { background-color: var(--shift-danger) !important; color: var(--shift-text) !important; }
+.badge.bg-warning { background-color: var(--shift-warning) !important; color: var(--shift-ink) !important; }
+/* Prislappene var hvite bokser med svart tekst -- lyse flater som stjal
+   blikket fra selve handlingen. Nå en dempet mørk chip med hvit tekst. Flaten
+   er gjennomskinnelig, så knappefargen tones gjennom og chipen leser som en
+   del av knappen. Holdt likt med shift_mechanic. */
+.badge.bg-white {
+  background: rgba(8, 12, 18, 0.55) !important;
+  border: var(--shift-hair) solid rgba(255, 255, 255, 0.22);
+}
+.badge.bg-white,
+.badge.bg-white.text-primary,
+.badge.bg-white.text-dark { color: var(--shift-text) !important; }
+/* bg="none" brukes for kilometerstand, service- og finansmerker: ingen flate,
+   bare farget tekst med hårstrek rundt. */
+.badge.bg-none {
+  background: transparent !important;
+  border: var(--shift-hair) solid var(--shift-hairline);
+  padding-left: 0.45em;
+  padding-right: 0.45em;
+}
+.badge.text-muted { color: var(--shift-muted) !important; }
+.badge.text-success { color: var(--shift-success) !important; border-color: rgba(0, 163, 121, 0.4); }
+.badge.text-danger { color: var(--shift-danger) !important; border-color: rgba(255, 0, 78, 0.4); }
+/* Skiltet skal leses som et registreringsskilt, så det beholder gul tekst på
+   svart -- men med hårstrek rundt og sifre med fast bredde. */
+.badge.bg-black {
+  background: rgba(0, 0, 0, 0.75) !important;
+  border: var(--shift-hair) solid rgba(232, 169, 61, 0.35);
+  font-family: var(--shift-body);
+  font-style: normal;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  font-variant-numeric: tabular-nums;
+  padding: 0.3em 0.55em;
+}
+/* Vannmerket i bunnen: byttet til servernavnet, og dempet så det ikke slåss med
+   innholdet. Teksten "JG Scripts" er hardkodet i bundelen, så den skrives om
+   her i stedet -- font-size: 0 skjuler originalteksten, og ::after setter inn
+   vår egen. Dermed holder bundelen seg urørt, slik resten av temaet også gjør.
+   bg="secondary" + text="dark" brukes bare av dette merket, så selektoren
+   treffer ikke noe annet. (Vannmerket kan også skrus helt av med
+   Config.HideWatermark i config/config.lua.) */
+.badge.bg-secondary.text-dark {
+  background: transparent !important;
+  color: rgba(255, 255, 255, 0.34) !important;
+  border: var(--shift-hair) solid var(--shift-hairline);
+  font-size: 0;
+  /* Luft må settes i rem og ikke i em: .badge måler --bs-badge-padding i em, og
+     med font-size: 0 på elementet kollapser den luften til null. Da ville
+     teksten klistret seg inntil rammen. */
+  padding: 0.38rem 0.75rem !important;
+}
+.badge.bg-secondary.text-dark::after {
+  content: "Shift";
+  font-size: 0.85rem;
+  letter-spacing: 0.16em;
+  /* letter-spacing legger også luft etter siste bokstav; dyttes tilbake så
+     ordet står optisk midt i rammen. */
+  margin-right: -0.16em;
+}
+
+/* ── Kjøretøylista (trekkspillet) ──
+   Hver rad er en flate med hårstrek under. Åpen rad får cyan kantstrek til
+   venstre og en anelse lysere flate -- samme logikk som kortene i
+   shift_loading, der aksenten markerer det aktive. */
+.accordion {
+  --bs-accordion-bg: transparent;
+  --bs-accordion-color: var(--bs-body-color);
+  --bs-accordion-border-color: var(--shift-hairline);
+  --bs-accordion-border-radius: 0;
+  --bs-accordion-inner-border-radius: 0;
+  --bs-accordion-btn-padding-x: 1.25rem;
+  --bs-accordion-btn-padding-y: 0.7rem;
+  --bs-accordion-btn-color: var(--bs-body-color);
+  --bs-accordion-btn-bg: transparent;
+  --bs-accordion-btn-focus-box-shadow: none;
+  --bs-accordion-active-color: var(--shift-text);
+  --bs-accordion-active-bg: rgba(255, 255, 255, 0.05);
+  --bs-accordion-body-padding-x: 1.25rem;
+  --bs-accordion-body-padding-y: 1rem;
+  --bs-accordion-btn-icon: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='rgba(255,255,255,0.45)' stroke-width='2' stroke-linecap='square'%3e%3cpath d='m2 5 6 6 6-6'/%3e%3c/svg%3e");
+  --bs-accordion-btn-active-icon: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%2300b4c8' stroke-width='2' stroke-linecap='square'%3e%3cpath d='m2 5 6 6 6-6'/%3e%3c/svg%3e");
+  --bs-accordion-btn-icon-width: 0.85rem;
+}
+.accordion-item {
+  border: 0 !important;
+  border-bottom: var(--shift-hair) solid var(--shift-hairline) !important;
+  background: transparent;
+}
+.accordion-item:last-of-type { border-bottom: 0 !important; }
+
+.accordion-button {
+  position: relative;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  transition: background-color 0.16s ease;
+}
+.accordion-button:hover { background-color: rgba(255, 255, 255, 0.04); }
+.accordion-button:not(.collapsed) {
+  background-color: var(--bs-accordion-active-bg) !important;
+  color: var(--shift-text) !important;
+}
+/* Aksentstreken på åpen rad. */
+.accordion-button:not(.collapsed)::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 0.1875rem;
+  background: var(--shift-accent);
+}
+.accordion-body {
+  background: rgba(0, 0, 0, 0.22);
+  border-left: 0.1875rem solid var(--shift-accent);
+}
+
+/* Meldingen når garasjen er tom. Bundelen gir den ingen annen klasse enn
+   "p-3 text-center", som bare finnes her, så selektoren treffer ikke noe annet.
+   Får samme behandling som .empty-message i illenium-appearance: egen flate,
+   luft rundt, og dempet tekst. */
+.p-3.text-center {
+  background: rgba(0, 0, 0, 0.25);
+  margin: 1rem 1.25rem;
+  padding: 1.6rem 1rem !important;
+  border: var(--shift-hair) solid var(--shift-hairline);
+  color: var(--shift-muted);
+  font-size: 1rem;
+  letter-spacing: 0.04em;
+}
+
+/* Kjøretøynavnet. */
+.vehicle-acc-header h6 {
+  font-family: var(--shift-display);
+  font-style: italic;
+  font-weight: 700;
+  font-size: 1.05rem;
+  letter-spacing: 0.035em;
+  text-transform: uppercase;
+  color: var(--shift-text);
+}
+
+/* Miniatyrbildet av bilen: samme fliseflate som illenium-appearance bruker
+   (.tile), med hjørnehakket fra spilleren i shift_loading (.np-bar).
+   Lysningen bak bilen må være en inset-skygge og ikke en radial-gradient:
+   bundelen setter selve bildet som inline background-image, og en gradient her
+   ville blitt overskrevet i samme øyeblikk bildet lastes. */
+.garage-row-image {
+  width: 5.4rem;
+  height: 3.4rem;
+  margin-right: 0.75rem;
+  background-color: var(--shift-panel-solid);
+  border: var(--shift-hair) solid var(--shift-border);
+  box-shadow: inset 0 0 1.4rem rgba(121, 137, 146, 0.26);
+  clip-path: polygon(
+    0 0,
+    calc(100% - var(--shift-notch)) 0,
+    100% var(--shift-notch),
+    100% 100%,
+    0 100%
+  );
+}
+
+/* ── Tilstandsmålerne (drivstoff / motor / karosseri) ──
+   .w-25 brukes bare på disse etikettene, så selektoren treffer ikke annen
+   dempet tekst. */
+.w-25.text-muted {
+  font-family: var(--shift-display);
+  font-style: italic;
+  font-weight: 700;
+  font-size: 0.8rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--shift-muted) !important;
+  width: 20% !important;
+}
+.progress,
+.progress-stacked {
+  --bs-progress-height: 0.95rem;
+  --bs-progress-bg: rgba(255, 255, 255, 0.07);
+  --bs-progress-border-radius: 0;
+  --bs-progress-box-shadow: none;
+  --bs-progress-font-size: 0.68rem;
+  border-radius: 0;
+  margin: 0.2rem 0;
+}
+.progress-bar {
+  font-family: var(--shift-display);
+  font-style: italic;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--shift-ink);
+  overflow: visible;
+  white-space: nowrap;
+  transition: width 0.35s ease-out;
+}
+/* Samme cyan→mint-overgang som illenium-appearance bruker på primærelementet
+   sitt (.cost) og shift_loading på fremdriftsstreken (.pbar-fill). Bundelen
+   bytter selv til bg-danger under 25 %, og da skal den være rød alene. */
+.progress-bar.bg-primary {
+  background: linear-gradient(100deg, var(--shift-accent), var(--shift-success)) !important;
+}
+.progress-bar.bg-danger {
+  background: var(--shift-danger) !important;
+  color: var(--shift-text);
+}
+.progress-bar.bg-success { background: var(--shift-success) !important; }
+
+/* ── Kort: finansboksen og beslagsinformasjonen ── */
+.card {
+  --bs-card-bg: rgba(0, 0, 0, 0.3);
+  --bs-card-border-color: var(--shift-hairline);
+  --bs-card-border-radius: 0;
+  --bs-card-inner-border-radius: 0;
+  --bs-card-cap-bg: rgba(255, 255, 255, 0.04);
+  --bs-card-spacer-x: 1rem;
+  --bs-card-spacer-y: 0.9rem;
+  border-radius: 0;
+}
+.card-header {
+  border-radius: 0 !important;
+  font-size: 0.85rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  border-bottom: var(--shift-hair) solid var(--shift-hairline);
+}
+.card.border-danger {
+  border-color: rgba(255, 0, 78, 0.45) !important;
+  border-left: 0.1875rem solid var(--shift-danger) !important;
+}
+.card.border-danger .card-header.bg-danger {
+  background: var(--shift-danger-soft) !important;
+  color: var(--shift-danger) !important;
+}
+.card h4,
+.card .h4 { font-size: 1.15rem; color: var(--shift-text); letter-spacing: 0.03em; }
+.card small {
+  font-family: var(--shift-body);
+  font-style: normal;
+  font-weight: 500;
+  font-size: 0.82rem;
+  letter-spacing: 0.05em;
+  color: var(--shift-muted);
+}
+.white { color: var(--shift-text); }
+
+/* Nedbetalingsstripa under finansboksen. */
+.finance-progress-bar { background: rgba(255, 255, 255, 0.1); height: 0.25rem; }
+.finance-progress-bar-inner { height: 0.25rem; }
+.finance-progress-bar-inner.bg-success {
+  background: linear-gradient(100deg, var(--shift-accent), var(--shift-success)) !important;
+}
+.finance-progress-bar .point {
+  background-color: var(--shift-panel-solid);
+  border: var(--shift-hair) solid var(--shift-border);
+  border-radius: 0;
+  width: 1rem;
+  height: 1rem;
+  margin-top: -0.375rem;
+}
+.finance-progress-bar .point i { font-size: 1rem; top: -0.07rem; left: -0.07rem; color: var(--shift-muted); }
+.finance-container { height: 1.25rem; }
+
+/* ── Varsler ──
+   Dempet flate med farget kantstrek til venstre, som .error i
+   illenium-appearance. Teksten står i tekstsnittet og ikke i versaler:
+   varslene er hele setninger, og versaler gjør dem tunge å lese. Holdt likt
+   med shift_mechanic. */
+.alert {
+  --bs-alert-border-radius: 0;
+  border-radius: 0;
+  border: 0;
+  border-left: 0.1875rem solid currentColor;
+  font-family: var(--shift-body);
+  font-style: normal;
+  font-weight: 400;
+  font-size: 0.95rem;
+  line-height: 1.45;
+  letter-spacing: 0.01em;
+  padding: 0.6rem 0.9rem;
+}
+.alert-danger { background: var(--shift-danger-soft); color: var(--shift-danger); --bs-alert-color: var(--shift-danger); }
+.alert-success { background: var(--shift-success-soft); color: var(--shift-success); --bs-alert-color: var(--shift-success); }
+.alert-warning { background: var(--shift-warning-soft); color: var(--shift-warning); --bs-alert-color: var(--shift-warning); }
+
+/* ── Tabellen i privatgarasje-administrasjonen ── */
+.table {
+  --bs-table-bg: transparent;
+  --bs-table-color: var(--bs-body-color);
+  --bs-table-border-color: var(--shift-hairline);
+  --bs-table-hover-bg: rgba(255, 255, 255, 0.05);
+  --bs-table-hover-color: var(--shift-text);
+  --bs-table-striped-bg: rgba(255, 255, 255, 0.025);
+  font-size: 0.95rem;
+}
+.table thead th {
+  font-size: 0.78rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--shift-muted);
+  border-bottom: var(--shift-hair) solid var(--shift-border);
+  padding: 0.6rem 0.75rem;
+}
+.table tbody td { padding: 0.6rem 0.75rem; vertical-align: middle; }
+
+/* ── Tekstfarger ── */
+.text-muted, .text-body-secondary { color: var(--shift-muted) !important; }
+.text-primary { color: var(--shift-accent) !important; }
+.text-success { color: var(--shift-success) !important; }
+.text-danger { color: var(--shift-danger) !important; }
+.text-warning { color: var(--shift-warning) !important; }
+.text-white { color: var(--shift-text) !important; }
+.modal-body p { font-size: 0.95rem; margin-bottom: 0.5rem; }
+.modal-body p:last-child { margin-bottom: 0; }
+
+/* Tall skal ikke danse når de teller opp eller ned. */
+.badge, .progress-bar, .finance-container, .card h4, .card .h4 {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── Rullefelt ──
+   Smalt og firkantet, som i illenium-appearance. Bundelen setter 15px med
+   radius -- overstyres her. */
+::-webkit-scrollbar { width: 0.45rem; height: 0.45rem; border-radius: 0; }
+::-webkit-scrollbar-track,
+::-webkit-scrollbar-track-piece { background-color: rgba(255, 255, 255, 0.04); }
+::-webkit-scrollbar-thumb {
+  background-color: rgba(255, 255, 255, 0.28);
+  border: 0;
+  border-radius: 0;
+  height: auto;
+}
+::-webkit-scrollbar-thumb:hover { background-color: var(--shift-accent); }
+::-webkit-scrollbar-corner { background-color: transparent; }
+
+/* ── De to småpanelene som ikke går gjennom portal ──
+   Dekor/ekstrautstyr-panelet nede til venstre og kjøretøykortet i garasje-
+   interiøret rendres rett inni .jg-container, og bundelen gir dem plassering og
+   bredde i faste piksler via inline-stil. Da ville de blitt stående igjen i
+   1080p-størrelse mens resten av menyen vokser på 1440p og 4K. Her måles de om
+   til rem slik at de følger samme skalering som alt annet.
+   Inline-stil slår vanlige regler, så !important er nødvendig. */
+.jg-container > .modal.show[style*="bottom"] {
+  width: 18.75rem !important;   /* 300px ved 1080p */
+  left: 1.25rem !important;     /* 20px  ved 1080p */
+  bottom: 1.25rem !important;
+}
+.jg-container > .modal.show[style*="top: 30px"] {
+  top: 1.875rem !important;     /* 30px ved 1080p */
+}
+
+/* ── Åpning ──
+   Rolig innglidning nedenfra, som panelene i shift_loading (fade-up).
+   illenium-appearance gjør det samme fra sidene. */
+@keyframes shift-garage-in {
+  from { opacity: 0; transform: translateY(0.9rem); }
+  to { opacity: 1; transform: none; }
+}
+.modal.show .modal-content {
+  animation: shift-garage-in 0.32s cubic-bezier(0.2, 0.8, 0.25, 1) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .modal.show .modal-content { animation-duration: 1ms; }
+  .progress-bar, .btn, .accordion-button { transition: none; }
+}
+
+
+/* ── Leiebil (shift_bilutleie) ──
+   shift-rental.js setter .shift-rental på skiltmerket når skiltet er et
+   leiebilskilt. «Leiebil» tegnes inne i skiltmerket med ::after (ingen nye
+   elementer i Reacts tre), skilt fra skiltnummeret med en hårstrek, i
+   Escalera-gult med en liten nøkkel. */
+.badge.bg-black.shift-rental {
+  border-color: rgba(232, 223, 37, 0.45);
+}
+.badge.bg-black.shift-rental::after {
+  content: "Leiebil";
+  display: inline-block;
+  margin-left: 0.6em;
+  padding-left: 1.75em;
+  border-left: var(--shift-hair) solid rgba(232, 223, 37, 0.45);
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23e8df25' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='8' cy='15' r='4'/%3E%3Cpath d='m11 12 9-9M17 6l3 3M15 8l2 2'/%3E%3C/svg%3E") no-repeat 0.55em center / 0.95em;
+  color: #e8df25;
+  font-family: var(--shift-display);
+  font-style: italic;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+}

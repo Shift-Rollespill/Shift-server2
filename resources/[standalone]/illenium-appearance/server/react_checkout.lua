@@ -81,6 +81,7 @@ lib.callback.register('illenium-appearance:server:checkoutReactShop',function(so
     if not session or session.expires<os.time() then return {ok=false,error='session'} end
     if session.busy then return {ok=false,error='busy'} end
     if not validAppearance(appearance) then return {ok=false,error='appearance'} end
+    if ProtectCivilianClothes then appearance=ProtectCivilianClothes(source,appearance) end -- job clothes are never saved as normal clothes
     local citizenID=Framework.GetPlayerID(source)
     if not citizenID then return {ok=false,error='player'} end
     if outfitName~=nil and outfitName~='' then

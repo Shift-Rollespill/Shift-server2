@@ -18,7 +18,7 @@ Config.BlockBagsRespawning = true
 Config.BagRespawnTime = 10 * 60 * 1000
 
 Config.JobVehicleModel = "trash"                -- Model of the company car
-Config.VehicleBackBone = "seat_dside_r1"        -- Bone used only when Config.UseTarget = true. 3D text is displayed on the coordinates of this bone telling us to put the bag in the trunk
+Config.VehicleBackBone = "brakelight_l"         -- Shift: var "seat_dside_r1" (lå høyt oppe på bilen). Bone used only when Config.UseTarget = true. 3D text is displayed on the coordinates of this bone telling us to put the bag in the trunk
 Config.VehicleBackBoneCenter = "brakelight_l"   -- Bone used only when Config.UseTarget = true. On the cords of this bone, a player walks up to throw the bag
 Config.PenaltyAmount = 1000                      -- Penalty that is levied when a player finishes work without a company vehicle
 Config.DeleteVehicleWithPenalty = false         -- Delete Vehicle even if its not company veh
@@ -28,7 +28,7 @@ Config.EnableVehicleCrewMembersTeleporting = true   -- If its true, then the scr
 Config.JobCooldown = 120 * 60 -- 10 * 60            -- 0 minutes cooldown between making jobs (in brackets there's example for 10 minutes)
 Config.GiveKeysToAllLobby = true                -- Set to false if you want to give keys only for group creator while starting job
 Config.ProgressBarOffset = "25px"                   -- Value in px of counter offset on screen
-Config.ProgressBarAlign = "bottom-right"            -- Align of the progressbar
+Config.ProgressBarAlign = "top-center"              -- Align of the progressbar (Shift: var bottom-right, lå over speedometeret)
 -- ^ Options: top-left, top-center, top-right, bottom-left, bottom-center, bottom-right
 
 Config.EnableBins = true                        -- if set to false, user's want be able to pick trash from trashbins
@@ -86,16 +86,17 @@ Config.Blips = { -- Here you can configure Company blip.
 }
 
 Config.MarkerSettings = {   -- used only when Config.UseTarget = true. Colors of the marker. Active = when player stands inside the marker.
+    -- Shift: blå (accent #00b4c8) i stedet for grønn
     Active = {
-        r = 89,
-        g = 198,
-        b = 100,
+        r = 0,
+        g = 180,
+        b = 200,
         a = 200,
     },
     UnActive = {
-        r = 34,
-        g = 117,
-        b = 42,
+        r = 0,
+        g = 180,
+        b = 200,
         a = 200,
     }
 }

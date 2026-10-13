@@ -114,11 +114,55 @@ RegisterNUICallback("appearance_remove_clothes", function(clothes, cb)
     client.removeClothes(clothes)
 end)
 
+-- v5: the tattoo tab shows the body without clothes. Only the ped changes; the clothes in
+-- the editor data stay as they are and are put back when the tab is left or on save.
+local undressed = false
+local function dress(appearance)
+    if not undressed or type(appearance) ~= 'table' then return end
+    undressed = false
+    client.setPedComponents(PlayerPedId(), appearance.components)
+    client.setPedProps(PlayerPedId(), appearance.props)
+end
+
+RegisterNUICallback("appearance_undress", function(data, cb)
+    if not client.getConfig() or type(data) ~= 'table' then cb(0) return end
+    if not data.undress then
+        dress(data)
+        cb(1)
+        return
+    end
+    local ped = PlayerPedId()
+    local gender = client.getPedDecorationType()
+    for _, kind in ipairs({ "head", "body", "bottom" }) do
+        for _, component in ipairs(constants.DATA_CLOTHES[kind].components[gender]) do
+            SetPedComponentVariation(ped, component[1], component[2], 0, 0)
+        end
+    end
+    SetPedComponentVariation(ped, 7, 0, 0, 0) -- scarf and chains
+    SetPedComponentVariation(ped, 9, 0, 0, 0) -- body armour
+    for _, propId in ipairs(constants.PED_PROPS_IDS) do ClearPedProp(ped, propId) end
+    undressed = true
+    cb(1)
+end)
+
 RegisterNUICallback("appearance_save", function(data, cb)
     if type(data) ~= 'table' then cb({ok=false,error='appearance'}) return end
     local appearance = data.appearance or data
     local config = client.getConfig()
     if not config then cb({ok=false,error='session'}) return end
+    -- v5 job wardrobe: «Lagre» stores the job outfit only, never the character's clothes.
+    if config.jobWardrobe then
+        local clothes = { model = appearance.model, components = appearance.components, props = appearance.props }
+        local success, result = pcall(lib.callback.await, 'illenium-appearance:server:saveJobOutfit', false, config.jobWardrobe, clothes, config.civilianClothes)
+        if not success or type(result) ~= 'table' or not result.ok then
+            cb(success and type(result) == 'table' and result or {ok=false,error='save'})
+            return
+        end
+        dress(appearance)
+        client.exitPlayerCustomization(appearance)
+        cb({ok=true})
+        return
+    end
     if config.reactCheckout then
         local success,result=pcall(lib.callback.await,'illenium-appearance:server:checkoutReactShop',false,appearance,data.outfitName)
         if not success or type(result) ~= 'table' or not result.ok then
@@ -127,6 +171,7 @@ RegisterNUICallback("appearance_save", function(data, cb)
         end
         config.reactCheckoutPersisted=true
     end
+    dress(appearance)
     client.wearClothes(appearance, "head")
     client.wearClothes(appearance, "body")
     client.wearClothes(appearance, "bottom")
@@ -138,6 +183,7 @@ RegisterNUICallback("appearance_exit", function(_, cb)
     local config=client.getConfig()
     if not config or config.enableExit==false then cb({ok=false,error='exitDisabled'}) return end
     cb(1)
+    undressed = false -- the original appearance is put back as a whole
     TriggerServerEvent('illenium-appearance:server:cancelReactShop')
     client.exitPlayerCustomization()
 end)

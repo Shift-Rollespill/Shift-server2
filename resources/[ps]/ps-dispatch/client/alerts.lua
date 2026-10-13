@@ -234,6 +234,30 @@ local function StoreRobbery(camId)
 end
 exports('StoreRobbery', StoreRobbery)
 
+--- Minibankran (shift_minibankran). opened = true når panelet er brutt av
+--- og sedlene faller ut, false når noen bare har begynt å bryte.
+--- @param opened boolean
+local function AtmRobbery(opened)
+    local coords = GetEntityCoords(cache.ped)
+
+    local dispatchData = {
+        message = locale(opened and 'atmrobbery' or 'atmtamper'),
+        codeName = 'atmrobbery',
+        code = '10-90',
+        icon = 'fas fa-money-bill-wave',
+        priority = opened and 1 or 2,
+        information = opened and 'Minibank er brutt opp, sedler i gaten.' or 'Noen bryter på en minibank.',
+        coords = coords,
+        gender = GetPlayerGender(),
+        street = GetStreetAndZone(coords),
+        alertTime = 10,
+        jobs = { 'leo' }
+    }
+
+    TriggerServerEvent('ps-dispatch:server:notify', dispatchData)
+end
+exports('AtmRobbery', AtmRobbery)
+
 local function FleecaBankRobbery(camId)
     local coords = GetEntityCoords(cache.ped)
 

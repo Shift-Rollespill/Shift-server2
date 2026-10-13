@@ -14,5 +14,7 @@
     "cannot_lock": "Kan ikke låse døren",
     "create_modify_lock": "Opprett en dørlås, eller endre en eksisterende",
     "add_door_textui": "Opprett ny dør \nInterager med [LMB] \nAvbryt med [RMB]",
-    "command_closest": "Åpne UI direkte til nærmeste dørlås"
+    "command_closest": "Åpne UI direkte til nærmeste dørlås",
+    "prompt_locked": "Låst",
+    "prompt_unlocked": "Ulåst"
 }

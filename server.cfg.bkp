@@ -14,7 +14,7 @@ add_unsafe_child_process_permission luxu_admin
 
 setr cl_customCrosshair false
 ## You MAY edit the following:
-sv_licenseKey "cfxk_WOS33bAvfFbwyTYvN8yc_35eN4C"
+sv_licenseKey "cfxk_EklL8J1dnUwQXCH7Emrw_105rPn"
 sv_hostname "Shift Rollespill"
 sets sv_projectName "Shift Rollespill"
 sets sv_projectDesc "Bli med i dag!"
@@ -79,7 +79,7 @@ set qbx:acknowledge "true"
 setr qbx:motd "Velkommen til Shift Rollespill"
 
 # illenium-appearance locale config
-setr illenium-appearance:locale "en"
+setr illenium-appearance:locale "nb"
 
 # Renewed-Weathersync config
 setr weather_disablecd true
@@ -123,9 +123,13 @@ ensure screenshot-basic
 ensure uz_AutoShot
 add_ace group.admin command.shotmaker allow
 add_ace group.admin command.wardrobe allow
+add_ace group.admin command.bilkjopfoto allow
+add_ace group.admin command.verkstedfoto allow
+add_ace group.admin command.fruitos allow
+add_ace group.admin command.forhandler allow
+add_ace group.admin shift.duicreator allow
 ensure illenium-appearance
 ensure [qbx]
-ensure [weave]
 ensure [standalone]
 ensure [voice]
 
@@ -153,7 +157,7 @@ ensure [0r]
 ensure [utility]
 ensure [klær]
 ensure [assets]
-ensure [mlo]
+#ensure [mlo]
 ensure [biler]
 
 # Grant access to admins
@@ -187,13 +191,12 @@ add_principal identifier.fivem:8408976 group.admin
 add_principal identifier.fivem:14751833 group.admin
 add_principal identifier.discord:688101212750610487 group.admin
 
-add_ace resource.rcore_whiteboard command.add_ace allow
-add_ace resource.rcore_whiteboard command.add_principal allow
-add_ace resource.rcore_whiteboard command.remove_ace allow
-add_ace resource.rcore_whiteboard command.remove_principal allow
-
 add_ace group.admin command.clearchat allow
 
+# Midlertidig - se resources/[standalone]/shift_fps_watchdog
+add_ace group.admin shift_fps_watchdog.admin allow
+add_ace resource.shift_fps_watchdog command.profiler allow
+add_ace resource.shift_fps_watchdog command.saveJSON allow
 
 exec permissions.cfg
 
@@ -241,3 +244,5 @@ set ox:logger "fivemerr"
 set fivemerr:key "a8cd85be1a57f79f0581f3927c202f7f"
 # Logging via ox_lib (0: Disable, 1: Standard, 2: Include AddItem/RemoveItem, and all shop purchases)
 set inventory:loglevel 2
+
+setr illenium-appearance:uiLocale "nb"

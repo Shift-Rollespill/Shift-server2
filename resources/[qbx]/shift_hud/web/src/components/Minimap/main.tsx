@@ -1,4 +1,4 @@
-import { CSSProperties, useRef } from 'react';
+import { CSSProperties, memo, useEffect, useRef } from 'react';
 import { useNuiEvent } from '../../hooks/useNuiEvent';
 import { compassStore, minimapStore } from '../../stores/stats';
 import { CompassStore, MinimapStore } from '../../typings/stats';
@@ -22,16 +22,29 @@ const ROUTE_PATHS = {
   right: 'M4 19v-7a5 5 0 0 1 5-5h10M13 2l6 5-6 5',
 };
 
-// Heading changes far more often than street, route and minimap geometry.
-// Isolate that subscription so camera movement only rerenders the small
-// compass rose instead of the complete map HUD subtree.
-const CompassRose = () => {
-  const heading = compassStore((state) => state.heading);
-  const angle = useRef(heading || 0);
-  angle.current += (((heading || 0) - angle.current + 540) % 360 + 360) % 360 - 180;
+// Heading changes up to 30 times a second, far more often than anything else
+// in the HUD. The rose is therefore rendered ONCE and the heading is written
+// straight to a CSS variable from a store subscription: camera movement costs
+// one style update instead of a React render (and rebuilding 12 style objects)
+// per message. Visuals are unchanged -- same markup, same CSS transitions.
+const CompassRose = memo(() => {
+  const root = useRef<HTMLDivElement>(null);
+  const angle = useRef(compassStore.getState().heading || 0);
+
+  useEffect(() => {
+    const apply = (heading: number) => {
+      // Unwrap so the rotation always takes the short way round (359 -> 1).
+      angle.current += (((heading || 0) - angle.current + 540) % 360 + 360) % 360 - 180;
+      root.current?.style.setProperty('--heading', `${angle.current}deg`);
+    };
+    apply(compassStore.getState().heading);
+    return compassStore.subscribe((state, previous) => {
+      if (state.heading !== previous.heading) apply(state.heading);
+    });
+  }, []);
 
   return (
-    <div className="map-hud__compass" style={{ '--heading': `${angle.current}deg` } as CSSProperties}>
+    <div ref={root} className="map-hud__compass" style={{ '--heading': `${angle.current}deg` } as CSSProperties}>
       {DIRECTIONS.map(({ label, degrees }) => (
         <span className={`map-hud__direction${label === 'N' ? ' map-hud__direction--north' : ''}`}
           key={label} style={onRing(degrees, 47)}>
@@ -47,7 +60,7 @@ const CompassRose = () => {
       ))}
     </div>
   );
-};
+});
 
 export const MapHud = () => {
   const { visibility, scale, top, left, width, height } = minimapStore();

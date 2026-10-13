@@ -477,6 +477,10 @@ function client.adjustAppearanceCamera(input)
     else
         x,y=math.max(-100,math.min(100,x)),math.max(-200,math.min(200,y))
         if input.mode=='zoom' then orbitTarget.distance=math.max(0.7,math.min(4.0,orbitTarget.distance+y*0.003))
+        elseif input.mode=='drag' then
+            -- v5: sideways turns around the character, up/down moves along the body.
+            orbitTarget.yaw=orbitTarget.yaw-x*0.007
+            orbitTarget.z=math.max(-1.0,math.min(0.85,orbitTarget.z+y*0.004))
         elseif input.mode=='rotate' then
             orbitTarget.yaw=orbitTarget.yaw-x*0.007
             orbitTarget.pitch=math.max(-0.65,math.min(0.65,orbitTarget.pitch+y*0.005))
@@ -579,6 +583,11 @@ end
 local callback
 function client.startPlayerCustomization(cb, conf)
     if config then return false end
+    -- v5: clothing menus stay closed while job clothes are worn (client/wardrobes.lua).
+    if conf and not conf.jobWardrobe and (conf.components or conf.props or conf.outfitsMenu)
+        and BlockedByJobClothes and BlockedByJobClothes() then
+        return false
+    end
     repeat Wait(0) until IsScreenFadedIn() and not IsPlayerTeleportActive() and not IsPlayerSwitchInProgress()
 
     playerAppearance = client.getPedAppearance(PlayerPedId())

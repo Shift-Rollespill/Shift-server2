@@ -202,7 +202,7 @@ return {
             --              id = '1',
             --              icon = 'walkie-talkie',
             --              label = 'TG 1',
-            --              event = 'mm_radio:client:radioListUpdate1',
+            --              event = 'shift_radio:client:radioListUpdate1',
             --          },
             --      },
             --  },

@@ -2,6 +2,12 @@ Config = {}
 
 Config.Debug = false
 Config.ReactDirectEntry = true -- Open the React editor directly from clothing shops and /pedmenu.
+-- v5 interface (DESIGN.md): open hints, wardrobes, job outfits, outfit menu.
+-- Stays false until the new web/react-dist is built; then set true together
+-- with Config.UseTarget = false.
+Config.NewInterface = true
+Config.MaxOutfits = 8 -- saved outfits per character and model (existing outfits are never removed)
+Config.ClothingSwapDuration = 5000 -- ms, «Bytt til jobbklær / sivile klær»
 
 Config.ClothingCost = 0
 Config.BarberCost = 0
@@ -15,7 +21,7 @@ Config.RCoreTattoosCompatibility = false
 
 Config.AsynchronousLoading = false -- Change this to false if you want the NUI data to load before displaying the appearance UI
 
-Config.UseTarget = true
+Config.UseTarget = false -- v5: places open with E/G and the open hint (client/hints.lua), not ox_target
 
 Config.TextUIOptions = {
     position = "left-center"
@@ -155,21 +161,21 @@ Config.TargetConfig = {
         model = "s_m_m_doctor_01",
         scenario = "WORLD_HUMAN_STAND_MOBILE",
         icon = "fas fa-scalpel",
-        label = "Open Surgeon",
+        label = "Plastisk kirurg",
         distance = 3
     },
     ["clothingroom"] = {
         model = "mp_g_m_pros_01",
         scenario = "WORLD_HUMAN_STAND_MOBILE",
         icon = "fas fa-sign-in-alt",
-        label = "Open Job / Gang Clothes Menu",
+        label = "Jobb- og gjengantrekk",
         distance = 3
     },
     ["playeroutfitroom"] = {
         model = "mp_g_m_pros_01",
         scenario = "WORLD_HUMAN_STAND_MOBILE",
         icon = "fas fa-sign-in-alt",
-        label = "Open Outfits Menu",
+        label = "Antrekk",
         distance = 3
     },
 }
@@ -557,6 +563,25 @@ Config.Stores = {
     }
 }
 
+
+-- Wardrobes (v5). type = "job": locked to one job, only usable on duty; E customises
+-- the job outfit, G swaps between job and civilian clothes. type = "regular": not
+-- locked; E opens the wardrobe (Klær og Annet), G the saved outfits.
+Config.Wardrobes = {
+    { type = "job", job = "police", coords = vector3(467.96, -1002.54, 29.69) },     -- 1 MRPD
+    { type = "regular", coords = vector3(-1022.49, -1359.73, 9.46) },                 -- 2
+    { type = "regular", coords = vector3(-429.9, 6156.05, 31.48) },                   -- 3 Paleto
+    { type = "job", job = "police", coords = vector3(-554.32, -632.53, 33.08) },     -- 4 Politistasjon Oslo
+    { type = "job", job = "ambulance", coords = vector3(-347.19, -589.18, 32.77) },  -- 5 Pillbox
+    { type = "regular", coords = vector3(107.93, -1304.72, 27.79) },                  -- 6 Vanilla Unicorn
+    { type = "regular", coords = vector3(153.11, -3014.25, 6.04) },                   -- 7
+    { type = "regular", coords = vector3(-1179.81, -894.05, 12.8) },                  -- 8 Burger Shot
+    { type = "job", job = "mechanic", coords = vector3(538.76, -167.73, 53.51) },    -- 9 Auto bodyshop
+    { type = "job", job = "mechanic2", coords = vector3(1165.03, 2636.68, 36.81) },  -- 10 Harmony
+    { type = "job", job = "ambulance", coords = vector3(1107.84, 2729.91, 38.71) },  -- 11 Route 68 sykehus
+    { type = "job", job = "police", coords = vector3(1067.92, 2734.36, 37.66) },     -- 12 Hønefoss politistasjon
+}
+Config.WardrobeRadius = 1.5
 
 Config.ClothingRooms = {
     -- Sample clothing room config

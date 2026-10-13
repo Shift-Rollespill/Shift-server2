@@ -32,13 +32,23 @@ end
 
 exports('SetDensity', setDensity)
 
+-- "ThisFrame"-nativene må kalles hver frame, så tråden må gå per frame.
+-- Ytelse: nativene caches som lokale, og en multiplikator på 1.0 (spillets
+-- standard) hoppes over i stedet for å settes til det den allerede er.
 CreateThread(function()
+    local setParked = SetParkedVehicleDensityMultiplierThisFrame
+    local setVehicle = SetVehicleDensityMultiplierThisFrame
+    local setRandom = SetRandomVehicleDensityMultiplierThisFrame
+    local setPeds = SetPedDensityMultiplierThisFrame
+    local setScenario = SetScenarioPedDensityMultiplierThisFrame
+    local wait = Wait
     while true do
-        SetParkedVehicleDensityMultiplierThisFrame(density.parked)
-        SetVehicleDensityMultiplierThisFrame(density.vehicle)
-        SetRandomVehicleDensityMultiplierThisFrame(density.randomvehicles)
-        SetPedDensityMultiplierThisFrame(density.peds)
-        SetScenarioPedDensityMultiplierThisFrame(density.scenario, density.scenario) -- Walking NPC Density
-        Wait(0)
+        local d = density
+        if d.parked ~= 1.0 then setParked(d.parked) end
+        if d.vehicle ~= 1.0 then setVehicle(d.vehicle) end
+        if d.randomvehicles ~= 1.0 then setRandom(d.randomvehicles) end
+        if d.peds ~= 1.0 then setPeds(d.peds) end
+        if d.scenario ~= 1.0 then setScenario(d.scenario, d.scenario) end -- Walking NPC Density
+        wait(0)
     end
 end)

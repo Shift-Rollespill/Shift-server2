@@ -100,6 +100,24 @@ end
 ---@param list OxTargetOption[]
 ---@return OxTargetOption[]
 local function collapseOptions(list)
+    -- `promptGroup`: only one option per group is ever shown (the first
+    -- visible one), e.g. the vehicle doors never appear together as E and G.
+    local groupSeen, deduped
+    for i = 1, #list do
+        local group = list[i].promptGroup
+        if group then
+            groupSeen = groupSeen or {}
+            if groupSeen[group] then
+                deduped = deduped or table.move(list, 1, i - 1, 1, {})
+                goto continue
+            end
+            groupSeen[group] = true
+        end
+        if deduped then deduped[#deduped + 1] = list[i] end
+        ::continue::
+    end
+    list = deduped or list
+
     local exclusive, exclusivePriority
 
     for i = 1, #list do
@@ -114,7 +132,37 @@ local function collapseOptions(list)
         end
     end
 
-    if exclusive then return { exclusive } end
+    if exclusive then
+        -- `stackWithExclusive` options (e.g. 17mov_GarbageCollector's "kast
+        -- søppel") are kept next to the exclusive winner instead of being
+        -- dropped: higher targetPriority goes before it, lower after.
+        local before, after = {}, {}
+
+        for i = 1, #list do
+            local option = list[i]
+
+            if option ~= exclusive and option.stackWithExclusive then
+                if (option.targetPriority or 0) > exclusivePriority then
+                    before[#before + 1] = option
+                else
+                    after[#after + 1] = option
+                end
+            end
+        end
+
+        if not before[1] and not after[1] then return { exclusive } end
+
+        local byPriority = function(a, b) return (a.targetPriority or 0) > (b.targetPriority or 0) end
+        table.sort(before, byPriority)
+        table.sort(after, byPriority)
+
+        local result = {}
+        for i = 1, #before do result[#result + 1] = before[i] end
+        result[#result + 1] = exclusive
+        for i = 1, #after do result[#result + 1] = after[i] end
+
+        return result
+    end
 
     local sorted = {}
 
@@ -146,11 +194,11 @@ local MARKER_DISTANCE = 5.0
 -- frame.
 local MARKER_SCAN_INTERVAL = 150
 
--- World-space prompts do not need to be rebuilt at the render framerate.
--- Keeping the projection at 30 Hz is visually smooth, while the idle delay
--- prevents this resource waking the NUI/Lua runtimes every frame when there
--- is nothing close enough to draw.
-local MARKER_UPDATE_INTERVAL = 33
+-- World-space prompts are re-projected every rendered frame while something
+-- is in range. At 30 Hz the screen position lagged behind the camera, so the
+-- prompt visibly drifted/swam when turning. The idle delay still prevents
+-- per-frame work when nothing is close enough to draw.
+local MARKER_UPDATE_INTERVAL = 0
 local MARKER_IDLE_INTERVAL = 250
 
 ---@param option OxTargetOption
@@ -259,10 +307,70 @@ local function getLabels(options)
     local labels = {}
 
     for i = 1, #options do
-        labels[i] = options[i].label
+        local label = options[i].label
+        labels[i] = (type(label) == 'string' or type(label) == 'number') and label or ''
     end
 
     return labels
+end
+
+-- Optional fixed key per option (`promptKey = 'G'`). Options without one
+-- get the remaining keys in the NUI's default order.
+---@param options OxTargetOption[]
+---@return (string|false)[]
+local function getKeys(options)
+    local keys = {}
+
+    for i = 1, #options do
+        local key = options[i].promptKey
+        keys[i] = type(key) == 'string' and key or false
+    end
+
+    return keys
+end
+
+-- Options can hold functions (canInteract, onSelect, anchorCoords...), which
+-- json.encode rejects ("type 'function' is not supported by JSON") and which
+-- killed the targeting loop. Copy without them before sending to the NUI.
+local function jsonSafe(value, seen)
+    if type(value) ~= 'table' then
+        local t = type(value)
+        return (t == 'function' or t == 'userdata' or t == 'thread') and nil or value
+    end
+
+    seen = seen or {}
+    if seen[value] then return nil end
+    seen[value] = true
+
+    local copy = {}
+
+    for k, v in pairs(value) do
+        local kt = type(k)
+
+        if kt == 'string' or kt == 'number' then
+            local safe = jsonSafe(v, seen)
+            if safe ~= nil then copy[k] = safe end
+        end
+    end
+
+    seen[value] = nil
+    return copy
+end
+
+local warnedEncode = {}
+
+-- json.encode that never throws: on failure (a function somewhere in the
+-- payload) it encodes a function-free copy and warns once per call site.
+local function safeEncode(payload, tag, opts)
+    local ok, result = pcall(json.encode, payload, opts)
+    if ok then return result end
+
+    if not warnedEncode[tag] then
+        warnedEncode[tag] = true
+        lib.print.warn(('json.encode failed for %s (%s) - sending a sanitised copy'):format(tag, result))
+    end
+
+    return json.encode(jsonSafe(payload), opts)
 end
 
 -- Always-on NUI marker updates ("vises hele tiden" - shows all the time,
@@ -275,6 +383,103 @@ local hasNearbyMarkers = false
 -- actually saw next to that key.
 ---@type table<string, { kind: string, options: OxTargetOption[], coords: vector3, entity?: number, distance?: number, zone?: number, resource?: string }>
 local sentMarkers = {}
+
+-- World-locked rendering. The ring and the "[E] label" prompt used to be
+-- positioned by the NUI from screen coords sent by this thread, which always
+-- trails the game camera by a few frames - the prompt visibly slid sideways
+-- while turning the camera. They are now drawn in-game every frame with
+-- SetDrawOrigin (locked to the world point), using DUI textures so the HTML
+-- look and font are kept. The NUI still does proximity/keys/selection; it
+-- reports which marker is showing its prompt via the 'activeMarker' callback.
+local WORLD_TXD = 'ox_target_v2'
+local PROMPT_DUI_W, PROMPT_DUI_H = 1024, 512
+-- prompt.html renders at 2x; it is drawn at PROMPT_DRAW_SCALE for sharpness.
+local PROMPT_DRAW_SCALE = 0.5
+-- Centre of the first key-cap in texture px ((6px pad + 15px half key) * 2).
+local PROMPT_ANCHOR_X, PROMPT_ANCHOR_Y = 42, 42
+local RING_DUI_SIZE = 64
+
+local promptDui, ringDui, worldTexturesReady
+local activePromptId, activePromptRows
+local activePromptSeq = 0
+
+local function ensureWorldTextures()
+    if worldTexturesReady then return true end
+
+    if not promptDui then
+        local base = ('https://cfx-nui-%s/web/v2/'):format(cache.resource)
+        -- Cache-buster: the DUI otherwise kept serving an old prompt.html/css.
+        local v = '?v=' .. GetGameTimer()
+        promptDui = CreateDui(base .. 'prompt.html' .. v, PROMPT_DUI_W, PROMPT_DUI_H)
+        ringDui = CreateDui(base .. 'ring.html' .. v, RING_DUI_SIZE, RING_DUI_SIZE)
+    end
+
+    if not IsDuiAvailable(promptDui) or not IsDuiAvailable(ringDui) then return false end
+
+    local txd = CreateRuntimeTxd(WORLD_TXD)
+    CreateRuntimeTextureFromDuiHandle(txd, 'prompt', GetDuiHandle(promptDui))
+    CreateRuntimeTextureFromDuiHandle(txd, 'ring', GetDuiHandle(ringDui))
+    worldTexturesReady = true
+
+    if activePromptRows then
+        SendDuiMessage(promptDui, safeEncode({ rows = activePromptRows }, 'prompt'))
+    end
+
+    return true
+end
+
+AddEventHandler('onResourceStop', function(resource)
+    if resource ~= cache.resource then return end
+    if promptDui then DestroyDui(promptDui) end
+    if ringDui then DestroyDui(ringDui) end
+end)
+
+---@param data { id?: string, rows?: { key: string, label: string }[] }
+RegisterNUICallback('activeMarker', function(data, cb)
+    cb(1)
+
+    -- Ignore reports that arrive after a newer one (async round-trips).
+    local seq = type(data) == 'table' and tonumber(data.seq)
+    if seq then
+        if seq <= activePromptSeq then return end
+        activePromptSeq = seq
+    end
+
+    activePromptId = type(data) == 'table' and type(data.id) == 'string' and data.id or nil
+    activePromptRows = activePromptId and type(data.rows) == 'table' and data.rows or nil
+
+    if activePromptRows and worldTexturesReady then
+        SendDuiMessage(promptDui, safeEncode({ rows = activePromptRows }, 'prompt'))
+    end
+end)
+
+---@param id string
+---@param coords vector3
+---@param promptOnly boolean
+local function drawWorldMarker(id, coords, promptOnly, screenW, screenH)
+    local showPrompt = id == activePromptId and activePromptRows ~= nil and state.isActive()
+    if promptOnly and not showPrompt then return end
+    if not ensureWorldTextures() then return end
+
+    SetDrawOrigin(coords.x, coords.y, coords.z, 0)
+
+    if showPrompt then
+        -- Sprite is drawn centred on the origin; shift it so the first
+        -- key-cap's centre sits exactly on the world point.
+        local k = PROMPT_DRAW_SCALE
+        DrawSprite(WORLD_TXD, 'prompt',
+            (PROMPT_DUI_W * 0.5 - PROMPT_ANCHOR_X) * k / screenW,
+            (PROMPT_DUI_H * 0.5 - PROMPT_ANCHOR_Y) * k / screenH,
+            PROMPT_DUI_W * k / screenW, PROMPT_DUI_H * k / screenH,
+            0.0, 255, 255, 255, 255)
+    else
+        DrawSprite(WORLD_TXD, 'ring', 0.0, 0.0,
+            RING_DUI_SIZE / screenW, RING_DUI_SIZE / screenH,
+            0.0, 255, 255, 255, 255)
+    end
+
+    ClearDrawOrigin()
+end
 
 CreateThread(function()
     local nearby = {}
@@ -314,6 +519,7 @@ CreateThread(function()
         local nuiMarkers = {}
         local markerData = {}
         local n = 0
+        local screenW, screenH = GetActiveScreenResolution()
 
         for i = 1, #nearby do
             local marker = nearby[i]
@@ -338,6 +544,7 @@ CreateThread(function()
                     x = sx,
                     y = sy,
                     labels = getLabels(marker.options),
+                    keys = getKeys(marker.options),
                     -- Opt-in per-option: no ring/marker ever shown, just the
                     -- "E <label>" prompt directly once in range and the
                     -- player is holding the target key - set via a plain
@@ -347,6 +554,8 @@ CreateThread(function()
                     -- field, same as `groups`/`items`/`distance`).
                     promptOnly = marker.options[1].promptOnly == true,
                 }
+
+                drawWorldMarker(id, coords, nuiMarkers[n].promptOnly, screenW, screenH)
 
                 markerData[id] = {
                     kind = marker.kind,
@@ -377,8 +586,11 @@ CreateThread(function()
                     x = sx,
                     y = sy,
                     labels = getLabels(targetOptions),
+                    keys = getKeys(targetOptions),
                     promptOnly = true,
                 }
+
+                drawWorldMarker(id, coords, true, screenW, screenH)
 
                 markerData[id] = {
                     kind = 'target',
@@ -396,7 +608,7 @@ CreateThread(function()
         markersWereVisible = hasNearbyMarkers
 
         if hasNearbyMarkers then
-            SendNuiMessage(json.encode({ event = 'markers', markers = nuiMarkers }))
+            SendNuiMessage(safeEncode({ event = 'markers', markers = nuiMarkers }, 'markers'))
         elseif wasVisible then
             SendNuiMessage('{"event":"markers","markers":[]}')
         end
@@ -742,11 +954,11 @@ local function startTargeting()
                         })
                 end
 
-                SendNuiMessage(json.encode({
+                SendNuiMessage(safeEncode({
                     event = 'setTarget',
-                    options = options,
-                    zones = zones,
-                }, { sort_keys = true }))
+                    options = jsonSafe(options),
+                    zones = jsonSafe(zones),
+                }, 'setTarget', { sort_keys = true }))
             end
 
             menuChanged = false

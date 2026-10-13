@@ -114,14 +114,28 @@ html[data-brand="r68"] .vcard b { font-family: "Alfa Slab One"; font-weight: 400
 .total .right span { color: var(--muted); font-size: 12px; font-weight: 600; }
 
 /* ------------------------------------------------------------- Importoppdrag */
-.mission { flex: 1; position: relative; border-radius: 18px; overflow: hidden; background: #0E1014; min-height: 0; }
-html[data-brand="r68"] .mission { background: #120E0B; }
-.mission svg.map { position: absolute; inset: 0; width: 100%; height: 100%; }
-.float { position: absolute; background: rgba(20, 22, 27, .94); border: 1px solid rgba(255, 255, 255, .08); border-radius: 16px; box-shadow: 0 10px 30px rgba(0, 0, 0, .5); }
-html[data-brand="r68"] .float { background: rgba(28, 21, 17, .95); }
-.route { left: 16px; top: 16px; width: 290px; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
-.route .to { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 700; }
-.route .to .ic { color: var(--dim); }
+/* Ingen tegnet kart: lastebilen og målet vises på kartet i spillet (blips). */
+.mission { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 300px; grid-template-rows: 1fr auto; gap: 12px; }
+.m-route { grid-row: 1; grid-column: 1; padding: 18px 20px; display: flex; flex-direction: column; gap: 12px; min-height: 0; }
+.m-route .top { display: flex; align-items: flex-start; gap: 16px; }
+.m-route .to { font-family: var(--title); font-weight: var(--title-weight); letter-spacing: var(--title-spacing); font-size: 24px; line-height: 1.15; margin-top: 4px; }
+.m-route .dist { margin-left: auto; text-align: right; flex: none; }
+.m-route .dist .num { display: block; font-size: 30px; line-height: 1; }
+.m-route .dist small { font-size: 11px; color: var(--muted); }
+.m-route .steps { margin-top: 4px; flex: 1; min-height: 0; overflow: hidden; gap: 11px; }
+.m-route .mapnote { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 12px; background: var(--s0); font-size: 12px; color: var(--soft); }
+.m-route .mapnote .ic { color: var(--acc); flex: none; }
+.m-cargo { grid-row: 1; grid-column: 2; padding: 14px; display: flex; flex-direction: column; gap: 10px; min-height: 0; overflow: hidden; }
+.m-cargo .hd { display: flex; align-items: center; }
+.m-cargo .hd b { flex: 1; font-size: 14px; }
+.m-cargo .hd span { font-size: 11px; color: var(--muted); font-weight: 600; }
+.m-cargo .list { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8px; overflow: hidden; }
+.m-bar { grid-row: 2; grid-column: 1 / span 2; padding: 10px 12px; display: flex; align-items: center; gap: 12px; }
+.m-bar .clock small { display: block; font-size: 9.5px; letter-spacing: .12em; color: var(--dim); font-weight: 600; }
+.m-bar .clock .num { font-size: 24px; }
+.m-bar .btn { height: 40px; padding: 0 16px; }
+.m-bar .warn { margin-left: auto; display: flex; align-items: center; gap: 8px; font-size: 11.5px; color: var(--soft); font-weight: 500; }
+.m-bar .warn::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--warn); }
 .bar { height: 6px; border-radius: 3px; background: rgba(255, 255, 255, .08); overflow: hidden; }
 .bar i { display: block; height: 100%; border-radius: 3px; background: var(--acc); }
 .eta { display: flex; font-size: 12px; font-weight: 600; }
@@ -137,25 +151,16 @@ html[data-brand="r68"] .float { background: rgba(28, 21, 17, .95); }
 .step small { font-size: 11px; color: var(--dim); }
 .step.now small { color: var(--acc-soft); }
 .step.todo b { color: var(--dim); }
-.cargo { right: 16px; top: 16px; width: 250px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
-.cargo .hd { display: flex; align-items: center; }
-.cargo .hd b { flex: 1; font-size: 14px; }
-.cargo .hd span { font-size: 11px; color: var(--muted); font-weight: 600; }
 .cargo-row { display: flex; align-items: center; gap: 10px; font-size: 12.5px; font-weight: 600; }
 .cargo-row .thumb { background: var(--s2); }
 .cargo-row span { margin-left: auto; font-size: 11px; font-weight: 400; color: var(--dim); }
 .cargo-row span.ok { color: var(--ok); }
+.cargo-row span.acc { color: var(--acc-soft); }
 .gauges { display: flex; gap: 10px; }
 .gauge { flex: 1; background: var(--s0); border-radius: 12px; padding: 10px; display: flex; flex-direction: column; align-items: center; gap: 4px; }
 .gauge small { font-size: 11px; color: var(--muted); font-weight: 500; }
 .gauge .g { position: relative; width: 58px; height: 52px; }
 .gauge .g b { position: absolute; left: 0; right: 0; top: 19px; text-align: center; font-family: var(--num); font-size: 14px; }
-.actions { left: 16px; bottom: 16px; padding: 12px; display: flex; align-items: center; gap: 14px; }
-.actions .clock small { display: block; font-size: 9.5px; letter-spacing: .12em; color: var(--dim); font-weight: 600; }
-.actions .clock .num { font-size: 24px; }
-.actions .btn { height: 40px; padding: 0 16px; }
-.warnchip { right: 16px; bottom: 16px; padding: 9px 12px; border-radius: 12px; display: flex; align-items: center; gap: 8px; font-size: 11.5px; color: var(--soft); font-weight: 500; }
-.warnchip::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--warn); }
 
 /* ------------------------------------------------------------- Lager */
 .table { flex: 1; display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
@@ -314,3 +319,8 @@ html[data-brand="pdm"] .plate { background: #F4F5F7; color: #0B0C0F; }
 .olog small { font-size: 11px; color: var(--dim); }
 .olog .amt { font-family: var(--num); font-weight: 700; font-size: 12px; white-space: nowrap; }
 .muted { color: var(--dim); font-size: 12px; }
+
+/* Runde 3: flere utstillingsplasser (scroll) og status på importbilene */
+.plates.many { grid-auto-rows: 200px; overflow-y: auto; padding-right: 4px; }
+.cargo-row span.bad { color: var(--bad); }
+.panel .search input { width: 100%; }

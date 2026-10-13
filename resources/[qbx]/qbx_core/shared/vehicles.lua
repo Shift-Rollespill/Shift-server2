@@ -8254,15 +8254,6 @@ return {
         type = 'automobile',
         hash = `euros`,
     },
-    f620s = {
-        name = 'F620s',
-        brand = 'Ocelot',
-        model = 'f620s',
-        price = 100000,
-        category = 'super',
-        type = 'automobile',
-        hash = `f620s`,
-    },
     f620s2 = {
         name = 'F620s2',
         brand = 'Ocelot',
@@ -8416,15 +8407,6 @@ return {
         type = 'automobile',
         hash = `spritzer`,
     },
-    spritzerdtm = {
-        name = 'SPRITZERDTM',
-        brand = 'Benefac',
-        model = 'spritzerdtm',
-        price = 100000,
-        category = 'super',
-        type = 'automobile',
-        hash = `spritzerdtm`,
-    },
     spritzer = {
         name = 'SPRITZER',
         brand = 'Benefac',
@@ -8433,15 +8415,6 @@ return {
         category = 'super',
         type = 'automobile',
         hash = `spritzer`,
-    },
-    spritzerdtm = {
-        name = 'SPRITZERDTM',
-        brand = 'Benefac',
-        model = 'spritzerdtm',
-        price = 100000,
-        category = 'super',
-        type = 'automobile',
-        hash = `spritzerdtm`,
     },
     streiter2 = {
         name = 'STREITER',
@@ -9065,15 +9038,6 @@ return {
         category = 'super',
         type = 'automobile',
         hash = `hycrh7`,
-    },
-    hycrh72 = {
-        name = 'hycrh72',
-        brand = 'Annis',
-        model = 'hycrh72',
-        price = 100000,
-        category = 'super',
-        type = 'automobile',
-        hash = `hycrh72`,
     },
     schlagenstr = {
         name = 'SCHLAGENSTR',

@@ -22,7 +22,7 @@ Config.DontPayRewardWithoutVehicle = false      -- Set to true if you want to do
 Config.JobCooldown = 1 * 20 -- 10 * 60            -- 0 minutes cooldown between making jobs (in brackets there's example for 10 minutes)
 Config.GiveKeysToAllLobby = true                -- Set to false if you want to give keys only for group creator while starting job
 Config.ProgressBarOffset = "25px"                   -- Value in px of counter offset on screen
-Config.ProgressBarAlign = "bottom-right"            -- Align of the progressbar
+Config.ProgressBarAlign = "top-center"              -- Align of the progressbar (Shift: var bottom-right, lå over speedometeret)
 
 -- ^ Options: top-left, top-center, top-right, bottom-left, bottom-center, bottom-right
 
@@ -54,15 +54,15 @@ Config.Blips = { -- Here you can configure Company blip.
 
 Config.MarkerSettings = {   -- used only when Config.UseTarget = false. Colors of the marker. Active = when player stands inside the marker.
     Active = {
-        r = 13, 
-        g = 227,
-        b = 255,
+        r = 0, 
+        g = 180,
+        b = 200,
         a = 200,
     },
     UnActive = {
-        r = 13,
-        g = 106,
-        b = 255,
+        r = 0,
+        g = 180,
+        b = 200,
         a = 200,
     }
 }
@@ -72,8 +72,8 @@ Config.WindowMarkerSetting = {
     -- 
     -- Here you can configure marker that is displaying on platform to clean window
     -- 
-    unActiveColor = {163, 21, 21, 150},
-    acviteColor = {255, 153, 20, 150},
+    unActiveColor = {0, 180, 200, 150},     -- Shift: blå (#00b4c8), var rød
+    acviteColor = {0, 180, 200, 150},       -- Shift: blå (#00b4c8), var oransje
     scale = {0.3, 0.3, 0.3},
     type = 2
 }

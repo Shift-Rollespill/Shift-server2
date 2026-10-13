@@ -4,6 +4,7 @@ export const tabs = [
   "overlays",
   "hair",
   "apparel",
+  "other",
   "tattoos",
 ];
 export const components = {
@@ -57,6 +58,36 @@ export const overlayKeys = [
   "chestHair",
   "bodyBlemishes",
 ];
+// v5: "Klær" (arms right under the top) and "Annet" (accessory, watch and other things that are not clothes).
+export const clothingRows = [
+  "hats",
+  "masks",
+  "jackets",
+  "shirts",
+  "upperBody",
+  "bodyArmor",
+  "lowerBody",
+  "shoes",
+];
+export const otherRows = [
+  "glasses",
+  "ear",
+  "scarfAndChains",
+  "watches",
+  "bracelets",
+  "bags",
+  "decals",
+];
+export const rowsForTab = (tab) =>
+  tab === "apparel" ? clothingRows : tab === "other" ? otherRows : [];
+// Same camera targets the old "open subcategory" step used, per slot.
+export function cameraArea(key) {
+  if (["hats", "glasses", "ear", "masks"].includes(key)) return "head";
+  if (key === "shoes") return "feet";
+  if (["watches", "bracelets", "upperBody"].includes(key)) return "hands";
+  if (key === "lowerBody") return "bottom";
+  return "body";
+}
 export const zones = [
   "ZONE_HEAD",
   "ZONE_TORSO",
@@ -74,6 +105,7 @@ export function availableTabs(c) {
         overlays: c.headOverlays,
         hair: c.headOverlays,
         apparel: c.components || c.props,
+        other: c.components || c.props,
         tattoos: c.tattoos,
       })[t],
   );

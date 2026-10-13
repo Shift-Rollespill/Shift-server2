@@ -133,6 +133,7 @@ end
 RegisterNetEvent("illenium-appearance:client:loadJobOutfit", LoadJobOutfit)
 
 RegisterNetEvent("illenium-appearance:client:openOutfitMenu", function()
+    if Config.NewInterface then OpenOutfitsMenu() return end
     OpenMenu(nil, "outfit")
 end)
 

@@ -388,6 +388,16 @@ Config.Blips = {
         offset = false,
         flash = false
     },
+    ['atmrobbery'] = {
+        radius = 0,
+        sprite = 108,
+        color = 1,
+        scale = 1.2,
+        length = 2,
+        sound = 'robberysound',
+        offset = false,
+        flash = false
+    },
     ['bankrobbery'] = {
         radius = 0,
         sprite = 500,

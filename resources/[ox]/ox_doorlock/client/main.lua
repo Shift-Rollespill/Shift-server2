@@ -284,11 +284,139 @@ local function useClosestDoor()
     end
 end
 
+-- "[E] LÅST / ULÅST" prompt (same look as ox_target) shown on every door
+-- within Config.PromptDistance - no ring, no targeting. Press E within the
+-- door's own maxDistance to use it. Reuses ox_target's prompt.html via DUI.
+local PROMPT_TXD = 'ox_doorlock_prompt'
+local PROMPT_DUI_W, PROMPT_DUI_H = 1024, 512
+local PROMPT_DRAW_SCALE = 0.5
+local PROMPT_ANCHOR_X, PROMPT_ANCHOR_Y = 42, 42
+
+-- One DUI per state, so several doors can show different labels at once.
+local promptDuis = {}
+local promptLabels = {}
+local promptTexturesReady
+local nextPromptResend = 0
+
+local function ensurePromptTextures()
+    if promptTexturesReady then return true end
+    if GetResourceState('ox_target') ~= 'started' then return false end
+
+    if not promptDuis[0] then
+        local url = 'https://cfx-nui-ox_target/web/v2/prompt.html?v=' .. GetGameTimer()
+        promptDuis[0] = CreateDui(url, PROMPT_DUI_W, PROMPT_DUI_H)
+        promptDuis[1] = CreateDui(url, PROMPT_DUI_W, PROMPT_DUI_H)
+    end
+
+    if not IsDuiAvailable(promptDuis[0]) or not IsDuiAvailable(promptDuis[1]) then return false end
+
+    local txd = CreateRuntimeTxd(PROMPT_TXD)
+    CreateRuntimeTextureFromDuiHandle(txd, 'state0', GetDuiHandle(promptDuis[0]))
+    CreateRuntimeTextureFromDuiHandle(txd, 'state1', GetDuiHandle(promptDuis[1]))
+    promptTexturesReady = true
+
+    return true
+end
+
+-- The labels never change, but are resent now and then in case the DUI page
+-- wasn't listening yet the first time.
+local function refreshPromptLabels()
+    local now = GetGameTimer()
+    if now < nextPromptResend then return end
+    nextPromptResend = now + 2000
+
+    for state = 0, 1 do
+        SendDuiMessage(promptDuis[state], json.encode({ rows = { { key = 'E', label = promptLabels[state] } } }))
+    end
+end
+
+AddEventHandler('onResourceStop', function(resource)
+    if resource ~= cache.resource then return end
+    if promptDuis[0] then DestroyDui(promptDuis[0]) end
+    if promptDuis[1] then DestroyDui(promptDuis[1]) end
+end)
+
+-- Centre of a door leaf (same height as its origin) in the leaf's own local
+-- space, cached per model - so the prompt follows the door as it swings.
+local modelCentres = {}
+
+local function getLeafEntity(leaf)
+    local entity = leaf.entity
+
+    -- The door object can be recreated by the game; look it up again if the
+    -- stored handle is gone.
+    if not entity or not DoesEntityExist(entity) then
+        entity = GetClosestObjectOfType(leaf.coords.x, leaf.coords.y, leaf.coords.z, 1.5, leaf.model, false, false, false)
+        if entity == 0 then return end
+        leaf.entity = entity
+    end
+
+    return entity
+end
+
+local function getLeafCentre(leaf)
+    if not leaf.model or not IsModelValid(leaf.model) then return end
+
+    local entity = getLeafEntity(leaf)
+    if not entity then return end
+
+    local centre = modelCentres[leaf.model]
+
+    if not centre then
+        local min, max = GetModelDimensions(leaf.model)
+        centre = vec3((min.x + max.x) * 0.5, (min.y + max.y) * 0.5, 0.0)
+        modelCentres[leaf.model] = centre
+    end
+
+    return GetOffsetFromEntityInWorldCoords(entity, centre.x, centre.y, centre.z)
+end
+
+local function getPromptCoords(door)
+    local double = door.doors
+
+    if double then
+        -- Follow the leaf that is open the most; both closed -> between them.
+        local r1 = math.abs(DoorSystemGetOpenRatio(double[1].hash))
+        local r2 = math.abs(DoorSystemGetOpenRatio(double[2].hash))
+        local a = getLeafCentre(double[1])
+        local b = getLeafCentre(double[2])
+
+        if a and b then
+            if math.max(r1, r2) < 0.05 then return (a + b) * 0.5 end
+            return r1 >= r2 and a or b
+        end
+
+        return a or b or door.coords
+    end
+
+    -- Single doors: door.coords is the closed-door centre, door.hash/model/
+    -- entity describe the leaf. The original coords are needed for lookup.
+    local c = getLeafCentre({ entity = door.entity, model = door.model, coords = door.coords })
+    return c or door.coords
+end
+
+local function drawPrompt(door, screenW, screenH)
+    local k = PROMPT_DRAW_SCALE
+    local coords = getPromptCoords(door)
+
+    SetDrawOrigin(coords.x, coords.y, coords.z, 0)
+    DrawSprite(PROMPT_TXD, door.state == 1 and 'state1' or 'state0',
+        (PROMPT_DUI_W * 0.5 - PROMPT_ANCHOR_X) * k / screenW,
+        (PROMPT_DUI_H * 0.5 - PROMPT_ANCHOR_Y) * k / screenH,
+        PROMPT_DUI_W * k / screenW, PROMPT_DUI_H * k / screenH,
+        0.0, 255, 255, 255, 255)
+    ClearDrawOrigin()
+end
+
 CreateThread(function()
     local lockDoor = locale('lock_door')
     local unlockDoor = locale('unlock_door')
+    promptLabels[0] = locale('prompt_unlocked')
+    promptLabels[1] = locale('prompt_locked')
     local showUI
     local drawSprite = Config.DrawSprite
+    local targetStyle = Config.TargetStyle
+    local promptDistance = Config.PromptDistance or 3.0
 
     if drawSprite then
         local sprite1 = drawSprite[0]?[1]
@@ -311,16 +439,32 @@ CreateThread(function()
         local num = #nearbyDoors
 
         if num > 0 then
-            local ratio = drawSprite and GetAspectRatio(true)
             for i = 1, num do
                 local door = nearbyDoors[i]
 
-                if door.distance < door.maxDistance then
-                    if door.distance < (ClosestDoor?.distance or 10) then
-                        ClosestDoor = door
-                    end
+                if door.distance < door.maxDistance and door.distance < (ClosestDoor?.distance or 10) then
+                    ClosestDoor = door
+                end
+            end
 
-                    if drawSprite and not door.hideUi then
+            local usePrompt = targetStyle and ensurePromptTextures()
+            local ratio = drawSprite and not usePrompt and GetAspectRatio(true)
+            local screenW, screenH
+
+            if usePrompt then
+                refreshPromptLabels()
+                screenW, screenH = GetActiveScreenResolution()
+            end
+
+            for i = 1, num do
+                local door = nearbyDoors[i]
+
+                if not door.hideUi then
+                    if usePrompt then
+                        if door.distance < math.max(promptDistance, door.maxDistance) then
+                            drawPrompt(door, screenW, screenH)
+                        end
+                    elseif drawSprite and door.distance < door.maxDistance then
                         local sprite = drawSprite[door.state]
 
                         if sprite then

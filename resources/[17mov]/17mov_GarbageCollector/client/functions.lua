@@ -148,10 +148,74 @@ function DrawText3Ds(x, y, z, text)
     DrawRect(_x, _y + 0.0125, 0.030 + factor, 0.03, 0, 0, 0, 150)
 end
 
+-- Shift: hjelpeteksten ("Trykk E for å avslutte arbeidet" osv.) vises med
+-- ox_lib sin textUI i stedet for GTA sin hjelpeboks oppe til venstre.
+-- Scriptet kaller denne hver frame mens du står i markøren; når kallene
+-- stopper, skjules teksten igjen automatisk.
+local HelpInputKeys = {
+    INPUT_CONTEXT = "E",
+    INPUT_PICKUP = "E",
+    INPUT_DETONATE = "G",
+    INPUT_VEH_HEADLIGHT = "H",
+    INPUT_ENTER = "F",
+    INPUT_FRONTEND_ACCEPT = "Enter",
+}
+
+local helpText, helpLastCall = nil, 0
+
+local function FormatHelpText(msg)
+    msg = tostring(msg or "")
+    msg = msg:gsub("~(INPUT_[%w_]+)~", function(input)
+        return "[" .. (HelpInputKeys[input] or "E") .. "]"
+    end)
+    msg = msg:gsub("~[%a]~", "")   -- fargekoder som ~y~ / ~s~
+    msg = msg:gsub("%s+", " ")
+    msg = (msg:gsub("^%s+", ""):gsub("%s+$", ""))
+
+    -- Samme oppsett som garasjen: "[E] Åpne garasje". Tasten først,
+    -- "Trykk ... for å" og punktum fjernes, første bokstav stor.
+    local key, rest = msg:match("^[Tt]rykk (%b[]) for å (.+)$")
+    if not key then
+        key = msg:match("(%b[])")
+        rest = key and (msg:gsub("%s*%b[]%s*", " ", 1):gsub("^%s+", "")) or msg
+    end
+    rest = rest:gsub("%.$", "")
+    rest = rest:gsub("^%l", string.upper):gsub("^ø", "Ø"):gsub("^å", "Å"):gsub("^æ", "Æ")
+    return key and (key .. " " .. rest) or rest
+end
+
 function ShowHelpNotification(msg)
-    BeginTextCommandDisplayHelp('STRING')
-    AddTextComponentSubstringPlayerName(msg)
-    EndTextCommandDisplayHelp(0, false, true, -1)
+    local text = FormatHelpText(msg)
+
+    -- Tom tekst (scriptet "tømmer" hjelpeteksten når jobben avsluttes):
+    -- skjul boksen i stedet for å vise en tom ox_lib-boks.
+    if text == "" or text == "[E]" then
+        if helpText then
+            helpText = nil
+            exports.ox_lib:hideTextUI()
+        end
+        return
+    end
+
+    helpLastCall = GetGameTimer()
+
+    if text ~= helpText then
+        local first = helpText == nil
+        helpText = text
+        exports.ox_lib:showTextUI(text, { position = "left-center" })
+
+        if first then
+            CreateThread(function()
+                while helpText and GetGameTimer() - helpLastCall < 250 do
+                    Wait(100)
+                end
+                if helpText then
+                    helpText = nil
+                    exports.ox_lib:hideTextUI()
+                end
+            end)
+        end
+    end
 end
 
 function ChangeClothes(type)
@@ -257,3 +321,10 @@ end
 for k,v in pairs(Config.Clothes.female) do
     table.insert(Config.realClothes.female, {component_id = componentIdTranslation[k], drawable = v.clotheId, texture = v.variation})
 end
+-- Shift: ikke la en hjelpetekst henge igjen hvis ressursen stoppes/restartes.
+AddEventHandler('onResourceStop', function(resource)
+    if resource == GetCurrentResourceName() and helpText then
+        helpText = nil
+        exports.ox_lib:hideTextUI()
+    end
+end)

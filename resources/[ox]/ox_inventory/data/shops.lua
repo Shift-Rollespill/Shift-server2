@@ -110,7 +110,6 @@ local shops = {
 		{ name = 'diving_fill', price = 5000 },
 		{ name = 'diving_gear', price = 1250 },
 		{ name = 'plastic_bag', price = 1250 },
-		{ name = 'kq_outfitbag', price = 1500 },
 		{ name = 'trowel', price = 100 },
 		{ name = 'fertilizer', price = 129 },
 		{ name = 'water_can', price = 79 },
@@ -137,7 +136,7 @@ local shops = {
 },
 
 	MechanicParts = {
-		name = 'Mekanikkutstyr - Auto Bodyshop',
+		name = 'Mekanikkutstyr',
 		groups = { ['mechanic'] = 0 },
 		society = 'mechanic',
 		businessPay = true,
@@ -172,24 +171,24 @@ local shops = {
 			{ name = 'repair_kit', price = 450 },
 			{ name = 'mechanic_tablet', price = 3000 },
 		},
-		locations = {
-			vec3(545.052, -178.279, 53.877),
+				locations = {
+			vec3(550.085, -180.202, 55.714),
 		},
 		targets = {
 			{
-				loc = vec3(545.052, -178.279, 53.877),
+				loc = vec3(550.085, -180.202, 54.014),
 				length = 1.2,
 				width = 1.2,
-				heading = 0.0,
-				minZ = 52.8,
-				maxZ = 55.0,
+				heading = 279.868,
+				minZ = 55.2,
+				maxZ = 56.2,
 				distance = 20
 			},
 		}
 	},
 
 	Mechanic2Parts = {
-		name = 'Mekanikkutstyr - Auto Repairs',
+		name = 'Mekanikkutstyr',
 		groups = { ['mechanic2'] = 0 },
 		society = 'mechanic2',
 		businessPay = true,
@@ -224,17 +223,17 @@ local shops = {
 			{ name = 'repair_kit', price = 450 },
 			{ name = 'mechanic_tablet', price = 3000 },
 		},
-		locations = {
-			vec3(1175.22, 2635.43, 37.83),
+				locations = {
+			vec3(1183.255, 2635.041, 39.053),
 		},
 		targets = {
 			{
-				loc = vec3(1175.22, 2635.43, 37.83),
-				length = 0.4,
-				width = 1.4,
-				heading = 180.81,
-				minZ = 34.63,
-				maxZ = 38.63,
+				loc = vec3(1183.255, 2635.041, 37.353),
+				length = 1.2,
+				width = 1.2,
+				heading = 179.688,
+				minZ = 37.35,
+				maxZ = 38.35,
 				distance = 20
 			},
 		}

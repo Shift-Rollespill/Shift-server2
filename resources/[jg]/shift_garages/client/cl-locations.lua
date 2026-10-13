@@ -201,21 +201,20 @@ AddEventHandler("onResourceStop", function(resourceName)
   end
 end)
 
+-- Ytelse: avstanden regnes nå i Lua (kvadrert, samme 3D-avstand) i stedet for en native per garasje
+-- hver gang, og blipsene sjekkes hvert 2. sekund i stedet for hvert 1,5.
 CreateThread(function()
+  local showSq = BLIP_SHOW_DISTANCE * BLIP_SHOW_DISTANCE
   while true do
-    Wait(1500)
+    Wait(2000)
 
     local ped = cache.ped or PlayerPedId()
     local pCoords = GetEntityCoords(ped)
 
     for _, data in pairs(garageBlips) do
-      local dist = GetDistanceBetweenCoords(
-        pCoords.x, pCoords.y, pCoords.z,
-        data.coords.x, data.coords.y, data.coords.z,
-        true
-      )
+      local dx, dy, dz = pCoords.x - data.coords.x, pCoords.y - data.coords.y, pCoords.z - data.coords.z
 
-      if dist <= BLIP_SHOW_DISTANCE then
+      if dx * dx + dy * dy + dz * dz <= showSq then
         if not data.blip then
           data.blip = createBlip(
             data.name,

@@ -8,6 +8,13 @@ Config.Notify = false
 ---Create a persistent notification while in-range of a door, prompting to lock/unlock.
 Config.DrawTextUI = false
 
+---Use the same ring and "[E] LABEL" prompt look as ox_target (no targeting needed - just press E).
+---Falls back to Config.DrawSprite below if ox_target is not started.
+Config.TargetStyle = true
+
+---Distance (metres) at which the ring shows on a door. The E prompt shows within the door's own maxDistance.
+Config.RingDistance = 3.0
+
 ---Set the properties used by [DrawSprite](https://docs.fivem.net/natives/?_0xE7FFAE5EBF23D890).
 Config.DrawSprite = {
     -- Unlocked

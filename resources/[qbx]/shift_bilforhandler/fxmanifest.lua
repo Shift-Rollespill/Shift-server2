@@ -18,6 +18,7 @@ shared_scripts {
 }
 
 client_scripts {
+    'client/blips.lua',
     'client/app.lua',
     'client/offers.lua',
     'client/import.lua',

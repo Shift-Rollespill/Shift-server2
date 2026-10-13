@@ -45,7 +45,9 @@ end
 
 -- Callback(s)
 
-lib.callback.register("illenium-appearance:server:generateOutfitCode", function(_, outfitID)
+lib.callback.register("illenium-appearance:server:generateOutfitCode", function(source, outfitID)
+    local outfit = Database.PlayerOutfits.GetByID(outfitID)
+    if not outfit or outfit.citizenid ~= Framework.GetPlayerID(source) then return end -- only your own outfits
     local existingOutfitCode = Database.PlayerOutfitCodes.GetByOutfitID(outfitID)
     if not existingOutfitCode then
         local code = GenerateUniqueCode()
@@ -61,18 +63,31 @@ end)
 
 lib.callback.register("illenium-appearance:server:importOutfitCode", function(source, outfitName, outfitCode)
     local citizenID = Framework.GetPlayerID(source)
+    if not citizenID or type(outfitCode) ~= "string" then return nil, "invalid" end
     local existingOutfitCode = Database.PlayerOutfitCodes.GetByCode(outfitCode)
     if not existingOutfitCode then
-        return nil
+        return nil, "invalid"
     end
 
     local playerOutfit = Database.PlayerOutfits.GetByID(existingOutfitCode.outfitid)
     if not playerOutfit then
-        return
+        return nil, "invalid"
     end
 
-    if playerOutfit.citizenid == citizenID then return end -- Validation when someone tried to duplicate own outfit
-    if Database.PlayerOutfits.GetByOutfit(outfitName, citizenID) then return end -- Validation duplicate outfit name, if validate on local id, someone can "spam error" server-sided
+    if playerOutfit.citizenid == citizenID then return nil, "own" end -- Validation when someone tried to duplicate own outfit
+    if Database.PlayerOutfits.CountByModel(citizenID, playerOutfit.model) >= Config.MaxOutfits then return nil, "full" end
+    if outfitName == nil then -- v5 menu: keep the original name, numbered if it is taken
+        local base = tostring(playerOutfit.outfitname):sub(1, 46)
+        outfitName = base
+        local n = 2
+        while Database.PlayerOutfits.GetByOutfitModel(outfitName, citizenID, playerOutfit.model) and n < 100 do
+            outfitName = base .. " " .. n
+            n = n + 1
+        end
+    end
+    if type(outfitName) ~= "string" or #outfitName < 1 or #outfitName > 50 then return nil, "name" end
+    if Database.PlayerOutfits.GetByOutfit(outfitName, citizenID) then return nil, "duplicate" end -- Validation duplicate outfit name, if validate on local id, someone can "spam error" server-sided
+    if outfitCache[citizenID] == nil then getOutfitsForPlayer(citizenID) end
 
     local id = Database.PlayerOutfits.Add(citizenID, outfitName, playerOutfit.model, playerOutfit.components, playerOutfit.props)
 
@@ -165,6 +180,7 @@ RegisterServerEvent("illenium-appearance:server:saveAppearance", function(appear
     local src = source
     local citizenID = Framework.GetPlayerID(src)
     if appearance ~= nil then
+        if ProtectCivilianClothes then appearance = ProtectCivilianClothes(src, appearance) end -- job clothes are never saved as normal clothes
         Framework.SaveAppearance(appearance, citizenID)
     end
 end)
@@ -196,6 +212,7 @@ RegisterNetEvent("illenium-appearance:server:saveOutfit", function(name, model, 
         getOutfitsForPlayer(citizenID)
     end
     if model and components and props then
+        if Database.PlayerOutfits.CountByModel(citizenID, model) >= Config.MaxOutfits then return end
         local id = Database.PlayerOutfits.Add(citizenID, name, model, json.encode(components), json.encode(props))
         if not id then
             return
@@ -271,15 +288,62 @@ end)
 RegisterNetEvent("illenium-appearance:server:deleteOutfit", function(id)
     local src = source
     local citizenID = Framework.GetPlayerID(src)
+    local outfit = Database.PlayerOutfits.GetByID(id)
+    if not outfit or outfit.citizenid ~= citizenID then return end -- only your own outfits
     Database.PlayerOutfitCodes.DeleteByOutfitID(id)
     Database.PlayerOutfits.DeleteByID(id)
 
-    for k, v in ipairs(outfitCache[citizenID]) do
+    for k, v in ipairs(outfitCache[citizenID] or {}) do
         if v.id == id then
             table.remove(outfitCache[citizenID], k)
             break
         end
     end
+end)
+
+-- v5 outfit menu: same storage as before, with a result the menu can show.
+local function cleanName(name)
+    if type(name) ~= "string" then return nil end
+    name = name:match("^%s*(.-)%s*$")
+    if #name < 1 or #name > 50 then return nil end -- player_outfits.outfitname is varchar(50)
+    return name
+end
+
+lib.callback.register("illenium-appearance:server:saveOutfitV5", function(source, name, model, components, props)
+    local citizenID = Framework.GetPlayerID(source)
+    name = cleanName(name)
+    if not citizenID then return { ok = false, error = "player" } end
+    if not name then return { ok = false, error = "name" } end
+    if type(model) ~= "string" or type(components) ~= "table" or type(props) ~= "table" then return { ok = false, error = "appearance" } end
+    if Database.PlayerOutfits.CountByModel(citizenID, model) >= Config.MaxOutfits then return { ok = false, error = "full" } end
+    if Database.PlayerOutfits.GetByOutfitModel(name, citizenID, model) then return { ok = false, error = "duplicate" } end
+    local id = Database.PlayerOutfits.Add(citizenID, name, model, json.encode(components), json.encode(props))
+    if not id then return { ok = false, error = "save" } end
+    getOutfitsForPlayer(citizenID)
+    return { ok = true, id = id }
+end)
+
+lib.callback.register("illenium-appearance:server:renameOutfit", function(source, id, name)
+    local citizenID = Framework.GetPlayerID(source)
+    local outfit = type(id) == "number" and Database.PlayerOutfits.GetByID(id)
+    name = cleanName(name)
+    if not outfit or outfit.citizenid ~= citizenID then return { ok = false, error = "owner" } end
+    if not name then return { ok = false, error = "name" } end
+    local taken = Database.PlayerOutfits.GetByOutfitModel(name, citizenID, outfit.model)
+    if taken and taken.id ~= id then return { ok = false, error = "duplicate" } end
+    if not Database.PlayerOutfits.Rename(id, citizenID, name) then return { ok = false, error = "save" } end
+    getOutfitsForPlayer(citizenID)
+    return { ok = true }
+end)
+
+lib.callback.register("illenium-appearance:server:deleteOutfitV5", function(source, id)
+    local citizenID = Framework.GetPlayerID(source)
+    local outfit = type(id) == "number" and Database.PlayerOutfits.GetByID(id)
+    if not outfit or outfit.citizenid ~= citizenID then return { ok = false, error = "owner" } end
+    Database.PlayerOutfitCodes.DeleteByOutfitID(id)
+    Database.PlayerOutfits.DeleteByID(id)
+    getOutfitsForPlayer(citizenID)
+    return { ok = true }
 end)
 
 RegisterNetEvent("illenium-appearance:server:resetOutfitCache", function()

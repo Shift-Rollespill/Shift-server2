@@ -34,6 +34,13 @@ exports.ox_lib:registerRadial({ -- EMS menu
 	id = 'ems_menu',
 	items = {
 		{
+			label = 'Legg pasient i seng',
+			icon = 'bed',
+			onSelect = function()
+				TriggerEvent('wasabi_ambulance:shiftPlacePatient')
+			end
+		},
+		{
 			label = 'Diagnose',
 			icon = 'stethoscope',
 			onSelect = function()

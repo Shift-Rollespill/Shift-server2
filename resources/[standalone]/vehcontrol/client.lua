@@ -6,7 +6,17 @@ local windowState4 = true
 
 Citizen.CreateThread(function()
     while true do
-		Citizen.Wait(0)
+		-- Ytelse: var Wait(0) hele tiden. Til fots 500ms; i bil 100ms (hold-F-sjekken
+		-- venter selv 150ms på holdet); per frame bare for forsetepassasjeren når
+		-- DisableSeatShuffle er på.
+		local pedNow = PlayerPedId()
+		if not IsPedInAnyVehicle(pedNow, false) then
+			Citizen.Wait(500)
+		elseif not DisableSeatShuffle or GetPedInVehicleSeat(GetVehiclePedIsIn(pedNow, false), 0) ~= pedNow then
+			Citizen.Wait(100)
+		else
+			Citizen.Wait(0)
+		end
 
 		local playerPed = PlayerPedId()
 		local inVehicle = IsPedInAnyVehicle(playerPed, false)

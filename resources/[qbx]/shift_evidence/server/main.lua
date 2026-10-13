@@ -2223,7 +2223,9 @@ end)
 local function CheckSync(checksrc) -- this function checks for the current sync
     checksrc = tonumber(checksrc)
 
-    if Config.AuthorizedJobs.LEO.Check(checksrc) or Config.AuthorizedJobs.LEO.Check(checksrc) or Config.AuthorizedJobs.LEO.Check(checksrc) then return true else return nil end
+    -- Ytelse: var samme LEO.Check tre ganger på rad (hver henter hele spillerobjektet
+    -- via QBCore-bridgen), for hver ikke-politi hver runde.
+    if Config.AuthorizedJobs.LEO.Check(checksrc) then return true else return nil end
 end
 
 CreateThread(function()

@@ -66,6 +66,11 @@ end)
 ---@param plate string
 ---@return boolean allowTransfer
 lib.callback.register("jg-advancedgarages:client:transfer-vehicle-verification", function(fromPlayerSrc, toPlayerSrc, plate)
+  -- Leiebiler (shift_bilutleie) kan ikke gis bort til andre spillere.
+  if GetResourceState("shift_bilutleie") == "started" and exports.shift_bilutleie:IsRentalPlate(plate) then
+    Framework.Client.Notify("Leiebiler kan ikke overføres til andre.", "error")
+    return false
+  end
   return true
 end)
 

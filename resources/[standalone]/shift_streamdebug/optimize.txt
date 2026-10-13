@@ -1,0 +1,30 @@
+=== /optimize: tyngste scripts (estimat, ikke målt tid) ===
+
+KLIENT (belaster hver spillers FPS):
+ 1.   1954  nass_carplay                  2 løkker/frame  - NUI-meldinger / server-kall i en rask løkke; State bags / exports leses per frame
+ 2.   1763  sander-test                   3 løkker/frame  - Løkke som kjører hver frame uansett avstand; NUI-meldinger / server-kall i en rask løkke
+ 3.   1282  bob74_ipl                     0 løkker/frame  - Tunge søke-natives kjøres ofte
+ 4.    825  scully_emotemenu              5 løkker/frame  - Løkke som kjører hver frame uansett avstand; NUI-meldinger / server-kall i en rask løkke
+ 5.    600  ultra-keypackhack             1 løkker/frame  - NUI-meldinger / server-kall i en rask løkke
+ 6.    533  shift_drugs                   2 løkker/frame  - Løkke som kjører hver frame uansett avstand; NUI-meldinger / server-kall i en rask løkke
+ 7.    525  ox_lib                        3 løkker/frame  - NUI-meldinger / server-kall i en rask løkke; Tegning (Draw*) uten avstandsgrense
+ 8.    487  shift_evidence                5 løkker/frame  - Løkke som kjører hver frame uansett avstand; NUI-meldinger / server-kall i en rask løkke
+ 9.    486  shift_drugsales               1 løkker/frame  - Løkke som kjører hver frame uansett avstand; Tunge søke-natives kjøres ofte
+10.    408  utility_lib                   10 løkker/frame  - Løkke som kjører hver frame uansett avstand; Tegning (Draw*) uten avstandsgrense
+11.    397  shift_police                  3 løkker/frame  - Tunge søke-natives kjøres ofte
+12.    386  wasabi_ambulance              4 løkker/frame  - NUI-meldinger / server-kall i en rask løkke; PlayerPedId()/GetEntityCoords gjentas i løkke
+13.    381  shift_properties              2 løkker/frame  - NUI-meldinger / server-kall i en rask løkke
+14.    360  ox_inventory                  2 løkker/frame  - NUI-meldinger / server-kall i en rask løkke
+15.    324  safecracker                   3 løkker/frame  - Tegning (Draw*) uten avstandsgrense
+
+SERVER:
+ 1.    100  shift_properties              0 løkker/frame  - Databasekall i løkke (server)
+ 2.     46  shift_evidence                0 løkker/frame  - mange tunge kall
+ 3.     15  gg_busjob                     0 løkker/frame  - mange tunge kall
+ 4.     15  shift_stress                  0 løkker/frame  - mange tunge kall
+ 5.     10  shift_idcard                  0 løkker/frame  - mange tunge kall
+ 6.      5  shift_drugs                   0 løkker/frame  - mange tunge kall
+ 7.      4  shift_smallresources          0 løkker/frame  - mange tunge kall
+ 8.      3  shift_moneywash               0 løkker/frame  - mange tunge kall
+
+Detaljer og lettvekts-kode for en ressurs:  /optimize <ressursnavn>

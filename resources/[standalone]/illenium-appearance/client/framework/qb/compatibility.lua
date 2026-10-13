@@ -17,6 +17,7 @@ RegisterNetEvent("qb-clothing:client:openMenu", function()
 end)
 
 RegisterNetEvent("qb-clothing:client:openOutfitMenu", function()
+    if Config.NewInterface then OpenOutfitsMenu() return end
     OpenMenu(nil, "outfit")
 end)
 

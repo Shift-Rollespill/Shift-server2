@@ -19,7 +19,11 @@ files {
     'stream/fruitos/shift_monitor.ytyp',
     'stream/fruitos/shift_monitor_on.ytyp',
     'stream/fruitos/shift_monitor_li.ytyp',
-    'stream/fruitos/shift_monitor_li_on.ytyp'
+    'stream/fruitos/shift_monitor_li_on.ytyp',
+    -- Katalogskjermene i shift_bilforhandler (egne kopier av shift_monitor_li, så
+    -- katalogen aldri vises på FruitOS-PC-ene eller andre skjermer). Én per forhandler.
+    'stream/bilforhandler/shift_monitor_li_kat.ytyp',
+    'stream/bilforhandler/shift_monitor_pdm_kat.ytyp'
 }
 
 data_file 'DLC_ITYP_REQUEST' 'shift_monitor_01.ytyp'
@@ -28,3 +32,5 @@ data_file 'DLC_ITYP_REQUEST' 'shift_monitor.ytyp'
 data_file 'DLC_ITYP_REQUEST' 'shift_monitor_on.ytyp'
 data_file 'DLC_ITYP_REQUEST' 'shift_monitor_li.ytyp'
 data_file 'DLC_ITYP_REQUEST' 'shift_monitor_li_on.ytyp'
+data_file 'DLC_ITYP_REQUEST' 'shift_monitor_li_kat.ytyp'
+data_file 'DLC_ITYP_REQUEST' 'shift_monitor_pdm_kat.ytyp'

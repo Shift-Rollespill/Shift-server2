@@ -203,10 +203,11 @@ end)
 CreateThread(function()
     while true do
         local sleep = 1000
-        local vehicle = GetEntityAttachedTo(cache.ped)
-        local drawPos = GetOffsetFromEntityInWorldCoords(vehicle, 0, -5.5, 0)
-        local vehHeading = GetEntityHeading(vehicle)
-        if DoesCamExist(cam) then
+        -- Ytelse: kjøretøyoppslagene gjøres bare når bagasjerom-kameraet finnes.
+        if cam and DoesCamExist(cam) then
+            local vehicle = GetEntityAttachedTo(cache.ped)
+            local drawPos = GetOffsetFromEntityInWorldCoords(vehicle, 0, -5.5, 0)
+            local vehHeading = GetEntityHeading(vehicle)
             sleep = 0
             SetCamRot(cam, -2.5, 0.0, vehHeading, 0.0)
             SetCamCoord(cam, drawPos.x, drawPos.y, drawPos.z + 2)

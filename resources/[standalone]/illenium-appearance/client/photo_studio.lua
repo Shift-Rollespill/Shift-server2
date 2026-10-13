@@ -1,14 +1,14 @@
 RegisterCommand('appearancephotos', function()
     if client.getConfig() then
-        lib.notify({description='Close the appearance editor before opening the studio.',type='error'})
+        lib.notify({description='Lukk karakterskaperen før du åpner studioet.',type='error'})
         return
     end
     if not lib.callback.await('illenium-appearance:server:canCapturePhotos', false) then
-        lib.notify({description='Missing developer permission: command.shotmaker',type='error'})
+        lib.notify({description='Mangler utviklertilgang: command.shotmaker',type='error'})
         return
     end
     if GetResourceState('uz_AutoShot') ~= 'started' then
-        lib.notify({description='Start screenshot-basic and uz_AutoShot first.',type='error'})
+        lib.notify({description='Start screenshot-basic og uz_AutoShot først.',type='error'})
         return
     end
     lib.registerContext({id='appearance_photo_studio',title='Appearance photo studio',options={

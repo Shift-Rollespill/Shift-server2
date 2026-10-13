@@ -1,3 +1,20 @@
+# v5 – Karakterskaper (gjeldende)
+
+Grensesnittet følger `DESIGN.md` og Figma-filen DgsPnJAG5xk2JUsTT7mz5D (rammene merket v5,
+Antrekk, Lagre, Venter og Åpne-hint). Teksten under denne seksjonen beskriver den forrige
+React-versjonen og gjelder bare der den ikke sier imot dette.
+
+- Sju kategorier: Ansikt og kropp, Ansiktsjusteringer, Detaljer, Hår, Klær, Annet, Tatoveringer.
+- `Config.NewInterface` slår på åpne-hint, garderober (`Config.Wardrobes`), jobbantrekk,
+  antrekksmenyen og sperren «Bytt til sivile klær først». `Config.UseTarget = false`:
+  butikkene åpnes med E/G og hintet, ikke ox_target.
+- Jobbantrekk og sivile klær lagres i karakterens metadata (`jobOutfits`, `civilianClothes`).
+- Antrekk: maks `Config.MaxOutfits` (8) per karakter og modell; eksisterende antrekk slettes aldri.
+- Exports: `openOutfits()`, `showHint(type)`, `hideHint()`.
+- Forhåndsvisning: `npm run dev -- --port 5177`, åpne `/?preview&shop=ped|new|clothing|job|barber|tattoo|surgeon|outfits`,
+  `&hint=clothing|wardrobe|barber|tattoo|surgeon|jobCivil|jobWorking`, `&slow=ms`, `&hang`, `&outfits=n`.
+- Tilbakerulling: se `ROLLBACK-v5.md`.
+
 # React-grensesnitt for illenium-appearance
 
 Engelsk er standard. React-kilden ligger i `web/src`, og den ferdigbygde NUI-en ligger i `web/react-dist`. Ressursens `fxmanifest.lua` peker på den nye UI-en. Den opprinnelige standard-UI-en i `web/dist` er beholdt.
@@ -15,7 +32,7 @@ restart illenium-appearance
 
 Åpne appearance som før. UI-en respekterer hvilke deler butikken eller karakterskaperen tillater. Q/E hopper over utilgjengelige faner. Tastehintene Q/E er ikke knapper og kan ikke klikkes. Hovedfanene kan også velges direkte. Piltastene flytter fokus, Enter velger, Escape går tilbake og Tab åpner bekreftelse. Ny karakter med `enableExit = false` kan ikke forkastes.
 
-Hold midtknappen (rullehjulet) og dra for å flytte kameraet. Hold høyre museknapp og dra for å rotere kameraet rundt karakteren. Rull for å zoome. Venstreklikk på karakteren for å fokusere på treffpunktet; klikk på bakgrunnen ignoreres. Karakteren står stille. Valg av kategori flytter kameraet mykt til ansikt, overkropp, ben, hender eller føtter. Kameraavstanden begrenses rundt kroppen, og vegger/gulv kontrolleres med kollisjonstester.
+Dra med musen (hvilken som helst knapp): sideveis snur kameraet rundt karakteren, opp/ned flytter det langs kroppen. Rull for å zoome. Klikk alene gjør ingenting. Karakteren står stille. Valg av kategori flytter kameraet mykt til ansikt, overkropp, ben, hender eller føtter. Kameraavstanden begrenses rundt kroppen, og vegger/gulv kontrolleres med kollisjonstester.
 
 Klesbutikken og `/pedmenu` åpner React-editoren direkte med `Config.ReactDirectEntry = true`. Sett dette til `false` dersom den gamle mellomliggende menyen for blant annet import og sletting av antrekk skal vises først. Eksisterende garderober og antrekkshendelser er beholdt. `/pedmenu` følger serverens eksisterende kommandorettigheter, også når en administrator åpner menyen for en annen spiller.
 

@@ -66,10 +66,16 @@ end
 
 -------------------------------------------------------------------------------
 
+-- Ytelse: kjørte UpdateCamera hver frame selv uten aktiv freecam. Nå per
+-- frame bare mens freecam faktisk er på, ellers en sjekk hvert 250ms.
 Citizen.CreateThread(function ()
   while true do
-    Citizen.Wait(0)
-    UpdateCamera()
+    if IsFreecamActive() then
+      UpdateCamera()
+      Citizen.Wait(0)
+    else
+      Citizen.Wait(250)
+    end
   end
 end)
 

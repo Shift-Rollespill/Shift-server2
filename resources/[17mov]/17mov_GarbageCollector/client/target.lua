@@ -55,14 +55,73 @@ function AddModelsToTarget(models)
     })
 end
 
+-- ===========================================================================
+-- Shift: kaste søppel i bilen med [G]
+-- Valget vises i samme prompt og på samme punkt som "[E] Bagasjerom"
+-- (ox_inventory), som "[G] Kast søppel i bilen" over den. Det krever
+-- `stackWithExclusive` / `promptKey` i ox_target (client/main.lua og
+-- web/v2/main.js). Selve innkastet håndteres som før av
+-- "multiplayerGarbage:PutIn" i den låste delen av scriptet.
+-- ===========================================================================
+local CarriedBag = nil
+local BagHooksUsed = false
+
+-- Kalles av scriptet når en pose plukkes opp / slippes (se client/functions.lua)
+local _OnBagPickup = OnBagPickup
+function OnBagPickup(entity)
+    BagHooksUsed = true
+    CarriedBag = entity
+    if _OnBagPickup then _OnBagPickup(entity) end
+end
+
+local _OnBagDetach = OnBagDetach
+function OnBagDetach(entity)
+    BagHooksUsed = true
+    CarriedBag = nil
+    if _OnBagDetach then _OnBagDetach(entity) end
+end
+
+local function IsCarryingBag()
+    if not BagHooksUsed then return true end -- fallback hvis scriptet ikke bruker hookene
+    if CarriedBag and DoesEntityExist(CarriedBag) and IsEntityAttached(CarriedBag) then
+        return true
+    end
+    CarriedBag = nil
+    return false
+end
+
+-- Nøyaktig samme punkt som ox_inventory bruker for "Bagasjerom"
+-- (getTrunkTargetCoords i ox_inventory/modules/inventory/client.lua).
+local function GetTrunkPromptCoords(vehicle)
+    local min, max = GetModelDimensions(GetEntityModel(vehicle))
+
+    local plateLight = GetEntityBoneIndexByName(vehicle, 'platelight')
+    if plateLight ~= -1 then
+        local plateCoords = GetEntityBonePosition_2(vehicle, plateLight)
+        local plateLocal = GetOffsetFromEntityGivenWorldCoords(vehicle, plateCoords.x, plateCoords.y, plateCoords.z)
+        if plateLocal.y <= min.y + 1.0 then return plateCoords end
+    end
+
+    return GetOffsetFromEntityInWorldCoords(vehicle, 0.0, min.y - 0.05, min.z + (max.z - min.z) * 0.42)
+end
+
 function AddJobVehicleToTargetSystem(vehicle)
     local options = {
         {
             name = "multiplayerGarbage:putin",
             event = "multiplayerGarbage:PutIn",
             icon = "fa-solid fa-trash-can",
-            label = "Put the garbage in",
-            distance = 2,
+            label = "Kast søppel i bilen",
+            distance = 4.0,
+            promptKey = "G",
+            stackWithExclusive = true,  -- vises sammen med "Bagasjerom" i stedet for å bli skjult
+            targetPriority = 20,        -- over "Bagasjerom" (10), så prompten står på samme punkt
+            anchorCoords = GetTrunkPromptCoords,
+            canInteract = function(entity)
+                if not OnDuty or not IsCarryingBag() then return false end
+                local rear = GetTrunkPromptCoords(entity)
+                return #(GetEntityCoords(PlayerPedId()).xy - rear.xy) < 3.0
+            end,
         },
     }
 
@@ -79,4 +138,13 @@ function DeleteEntityFromTarget(entity)
     else
         exports.ox_target:removeLocalEntity(entity)
     end
+end
+
+-- Shift: blå omriss (accent #00b4c8) rundt søppelbøtter/poser i stedet for grønt.
+-- Den låste delen av scriptet setter selv en grønn farge, så nativen
+-- overstyres for denne ressursen: uansett hvilken farge scriptet ber om,
+-- blir omrisset blått. (target.lua lastes før client.lua, se fxmanifest.)
+local _SetEntityDrawOutlineColor = SetEntityDrawOutlineColor
+SetEntityDrawOutlineColor = function(r, g, b, a)
+    return _SetEntityDrawOutlineColor(0, 180, 200, a or 255)
 end

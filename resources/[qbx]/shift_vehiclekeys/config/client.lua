@@ -182,9 +182,10 @@ return {
             model = {}
         },
         lockpick = {
-            default = {
-                dict = 'veh@break_in@0h@p_m_one@',
-                clip = 'low_force_entry_ds'
+            default = { -- same as the "/e picklock" emote
+                dict = 'missheistfbisetup1',
+                clip = 'hassle_intro_loop_f',
+                flag = 49, -- loop + upper body + can move
             },
             class = {},
             model = {}

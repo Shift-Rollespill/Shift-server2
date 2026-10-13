@@ -40,16 +40,7 @@ local function onStoreEnter(data)
             name = store.type,
             index = index
         }
-        local prefix = Config.UseRadialMenu and "" or "[E] "
-        if currentZone.name == "clothing" then
-            lib.showTextUI(prefix .. "Clothing Store", Config.TextUIOptions)
-        elseif currentZone.name == "barber" then
-            lib.showTextUI(prefix .. string.format(_L("textUI.barber"), Config.BarberCost), Config.TextUIOptions)
-        elseif currentZone.name == "tattoo" then
-            lib.showTextUI(prefix .. string.format(_L("textUI.tattoo"), Config.TattooCost), Config.TextUIOptions)
-        elseif currentZone.name == "surgeon" then
-            lib.showTextUI(prefix .. string.format(_L("textUI.surgeon"), Config.SurgeonCost), Config.TextUIOptions)
-        end
+        -- The open hint (client/hints.lua) is shown from ZonesLoop while inside.
         Radial.AddOption(currentZone)
     end
 end
@@ -92,6 +83,7 @@ local function onZoneExit()
     currentZone = nil
     Radial.RemoveOption()
     lib.hideTextUI()
+    HideOpenHint()
 end
 
 local function SetupZone(store, onEnter, onExit)
@@ -147,8 +139,16 @@ local function ZonesLoop()
     while true do
         local sleep = 1000
         if currentZone then
-            sleep = 5
-            if IsControlJustReleased(0, 38) then
+            -- Every frame inside a zone, so a key release is never missed.
+            sleep = 0
+            local isStore = currentZone.name == "clothing" or currentZone.name == "barber"
+                or currentZone.name == "tattoo" or currentZone.name == "surgeon"
+            if isStore then ShowOpenHint(currentZone.name) end
+            if isStore and not OpenHintActive() then
+                -- hint hidden (editor, menu, vehicle …): keys do nothing here
+            elseif currentZone.name == "clothing" and IsControlJustReleased(0, 47) then
+                TriggerEvent("illenium-appearance:client:openOutfitMenu")
+            elseif IsControlJustReleased(0, 38) then
                 if currentZone.name == "clothingRoom" then
                     local clothingRoom = Config.ClothingRooms[currentZone.index]
                     local outfits = GetPlayerJobOutfits(clothingRoom.job)

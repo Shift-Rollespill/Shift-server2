@@ -514,7 +514,7 @@ local function syncZones(spots)
             end
             local ok, id = pcall(function()
                 return exports.ox_target:addSphereZone({
-                    coords = spot.point, radius = 0.35, debug = false, options = options,
+                    coords = spot.point, radius = 0.6, debug = false, options = options,
                     -- Markøren kommer bare nær delen, eller når man ser rett på den.
                     markerDistance = Config.Markers.distance, markerAim = Config.Markers.aim
                 })

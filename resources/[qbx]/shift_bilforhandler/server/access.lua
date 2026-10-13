@@ -52,6 +52,7 @@ function Access.employees(dealer)
     return out
 end
 
+--- Verktøyene (/forskjerm, /forshowroom …). Config.RequireAdmin = false slipper alle til.
 function Access.isAdmin(src)
-    return src == 0 or IsPlayerAceAllowed(src, Config.AdminAce)
+    return src == 0 or Config.RequireAdmin == false or IsPlayerAceAllowed(src, Config.AdminAce)
 end

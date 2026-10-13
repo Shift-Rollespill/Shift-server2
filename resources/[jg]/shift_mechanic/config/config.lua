@@ -51,7 +51,7 @@ Config.NitrousBottleDuration = 10 -- [in seconds] How long a nitrous tank lasts
 Config.NitrousBottleCooldown = 5 -- [in seconds] How long until player can start using the next bottle
 Config.NitrousPurgeDrainRate = 0.1 -- purging drains bottle only 10% as fast as actually boosting - set to 1 to drain at the same rate
 Config.NitrousExchange = {
-  enabled = true,
+  enabled = false, -- Deaktivert: nitro-bytte er fjernet fra Auto Bodyshop.
   sellPrice = 1200, -- Cash paid for one empty bottle.
   refillPrice = 2600, -- Cash cost to exchange one empty bottle for one filled bottle.
   locations = {
@@ -223,19 +223,19 @@ Config.MechanicLocations = {
     commission = 10,
     locations = {
       {
-        coords = vector3(1180.202, 2639.327, 37.191),
-        size = 6.5,
+        coords = vector3(1185.166, 2639.211, 37.227),
+        size = 4.5,
         showBlip = true,
       },
       {
-        coords = vector3(1185.252, 2639.348, 37.191),
-        size = 3.0,
+        coords = vector3(1180.154, 2639.261, 37.226),
+        size = 4.5,
         showBlip = false,
         employeeOnly = false,
       },
       {
-        coords = vector3(1174.983, 2639.283, 37.191),
-        size = 3.0,
+        coords = vector3(1175.011, 2639.233, 37.227),
+        size = 4.5,
         showBlip = false,
         employeeOnly = false,
       }

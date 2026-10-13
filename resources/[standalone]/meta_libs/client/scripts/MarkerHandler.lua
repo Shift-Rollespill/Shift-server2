@@ -57,6 +57,11 @@ end
 
 Citizen.CreateThread(function()
   while true do
+    -- Ytelse: ingen markører registrert -> ingen per-frame-arbeid.
+    while next(markers) == nil do
+      chunk = {}
+      Wait(500)
+    end
     local timeNow = GetGameTimer()
     local timer = math.ceil(math.max(1,math.min(10,#markers))*100)
     if (not lastChunk or (timeNow - lastChunk > timer)) then

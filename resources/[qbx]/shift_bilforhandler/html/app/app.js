@@ -151,67 +151,55 @@
     }
 
     // ------------------------------------------------------------ Importoppdrag
-    var STEPS = [["truck", "Hent lastebilen", "I bakgården"], ["pickup", "Hent lasset", "Kjør inn i markeringen"], ["return", "Kjør tilbake", "Leveringssonen ved butikken"], ["unload", "Last av bilene", "«Last av» på hengeren"], ["store", "Inn på lager", "Kjør bilene inn i lagersonen"]];
+    // Stegene: lastebilen ved butikken -> havna -> koble på hengeren -> hjem til
+    // leveringssonen -> senk rampen (bilene rulles av) -> inn på lager.
+    var STEPS = [["truck", "Hent lastebilen", "Ved butikken"], ["pickup", "Kjør til havna", "Hengeren står klar med bilene"], ["hook", "Koble på hengeren", "Rygg inn til den"],
+        ["transport", "Kjør tilbake", "Til parkeringen ved butikken"], ["park", "Rygg inn og parker", "Feltet blir grønt: trykk E"]];
     function stageIndex(o) {
-        if (o.stage === "unload") return o.cargo === 0 ? 4 : 3;
-        return ["truck", "pickup", "return"].indexOf(o.stage);
+        if (o.stage === "truck") return 0;
+        if (o.stage === "pickup") return o.trailerReady ? 2 : 1;
+        // Nær parkeringen: siste steg (feltet vises på bakken der).
+        return S.distance != null && S.distance < 70 ? 4 : 3;
     }
     function secondsLeft() {
         var o = S.state.order; if (!o) return 0;
         return Math.max(0, Math.floor(o.secondsLeft - (Date.now() - S.receivedAt) / 1000));
     }
     function clock(s) { return Math.floor(s / 60) + ":" + ("0" + (s % 60)).slice(-2); }
-    function mapSvg(o) {
-        var roads = "", seed = 7;
-        function rnd() { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
-        for (var i = 0; i < 24; i++) { var x = Math.round(rnd() * 980); roads += '<path d="M' + x + ' -10 L' + (x + Math.round((rnd() - 0.5) * 160)) + ' 560" stroke="#1A1D24" stroke-width="' + (rnd() > 0.7 ? 6 : 3) + '"/>'; }
-        for (var j = 0; j < 16; j++) { var y = Math.round(rnd() * 540); roads += '<path d="M-10 ' + y + " L990 " + (y + Math.round((rnd() - 0.5) * 120)) + '" stroke="#1A1D24" stroke-width="' + (rnd() > 0.7 ? 6 : 3) + '"/>'; }
-        var back = o.stage === "return" || o.stage === "unload";
-        var from = back ? "HAVNA" : S.state.short.toUpperCase(), to = back ? S.state.short.toUpperCase() : "HAVNA";
-        var t = { truck: 0.02, pickup: 0.45, "return": 0.5, unload: 0.98 }[o.stage] || 0;
-        return '<svg class="map" viewBox="0 0 980 540" preserveAspectRatio="xMidYMid slice"><rect width="980" height="540" fill="#0E1014"/>' + roads +
-            '<path d="M580 560 C620 470 720 430 840 440 S980 470 990 460 V560Z" fill="#0A1522"/>' +
-            '<path id="rt" d="M470 120 C530 170 590 210 620 280 S690 370 770 390 S870 395 905 420" stroke="var(--acc)" stroke-opacity=".18" stroke-width="10" fill="none" stroke-linecap="round"/>' +
-            '<path d="M470 120 C530 170 590 210 620 280 S690 370 770 390 S870 395 905 420" stroke="var(--acc)" stroke-width="4" fill="none" stroke-linecap="round" stroke-dasharray="2 9"/>' +
-            '<circle cx="470" cy="120" r="8" fill="#0B0C0F" stroke="#F4F5F7" stroke-width="3"/>' +
-            '<g transform="translate(892 386)"><path d="M13 34s-13-11-13-20a13 13 0 0 1 26 0c0 9-13 20-13 20z" fill="#FFB547"/><circle cx="13" cy="13" r="5" fill="#0B0C0F"/></g>' +
-            '<rect x="436" y="134" width="68" height="18" rx="9" fill="#0B0C0F" stroke="rgba(255,255,255,.25)"/><text x="470" y="147" text-anchor="middle" font-family="Inter" font-size="10" font-weight="700" fill="#F4F5F7">' + esc(from) + "</text>" +
-            '<rect x="866" y="438" width="78" height="18" rx="9" fill="#0B0C0F" stroke="rgba(255,181,71,.5)"/><text x="905" y="451" text-anchor="middle" font-family="Inter" font-size="10" font-weight="700" fill="#FFB547">' + esc(to) + "</text>" +
-            '<g id="marker" data-t="' + (back ? 1 - t : t) + '"><circle r="22" fill="var(--acc)" fill-opacity=".2"/><circle r="12" fill="var(--acc)" stroke="#fff" stroke-width="2.5"/></g></svg>';
-    }
+    var CAR_STATUS = { waiting: ["ved havna", ""], loaded: ["på hengeren", "acc"], stored: ["på lager", "ok"], lost: ["tapt", "bad"] };
     function missionPage() {
         var o = S.state.order, idx = stageIndex(o);
         var steps = STEPS.map(function (s, i) {
             var st = i < idx ? "done" : i === idx ? "now" : "todo";
-            return '<div class="step ' + st + '"><i>' + (st === "done" ? icon("check", 12, 3) : "") + "</i><div><b>" + s[1] + "</b><small>" + (s[0] === "unload" && st !== "todo" ? o.unloaded + " av " + o.models.length + " lastet av" : s[0] === "store" && st !== "todo" ? o.stored + " av " + o.unloaded + " på lager" : s[2]) + "</small></div></div>";
+            var sub = st === "done" ? "Ferdig" : s[2];
+            return '<div class="step ' + st + '"><i>' + (st === "done" ? icon("check", 12, 3) : "") + "</i><div><b>" + s[1] + "</b><small>" + sub + "</small></div></div>";
         }).join("");
-        var progress = { truck: 5, pickup: 38, "return": 70, unload: 92 }[o.stage] || 0;
-        var toText = { truck: "Lastebilen i bakgården", pickup: "Havna, Elysian Island", "return": "Leveringssonen", unload: "Last av ved butikken" }[o.stage];
-        var cargo = o.models.map(function (m, i) {
-            var status = o.stage === "truck" || o.stage === "pickup" ? "venter" : i < o.unloaded ? "lastet av" : "på hengeren";
-            return '<div class="cargo-row"><div class="shot thumb">' + img(m.model, m.image) + "</div>" + esc(m.name) + '<span class="' + (i < o.unloaded ? "ok" : "") + '">' + status + "</span></div>";
+        var progress = [5, 30, 50, 72, 92][idx] || 0;
+        var toText = ["Lastebilen ved butikken", "Hengeren ved havna", "Hengeren ved havna", "Parkeringen ved butikken", "Rygg hengeren inn i feltet"][idx];
+        var gpsTo = ["", "trailer", "trailer", "park", "park"][idx];
+        var cargo = o.cars.map(function (c) {
+            var st = CAR_STATUS[c.status] || ["", ""];
+            return '<div class="cargo-row"><div class="shot thumb">' + img(c.model, c.image) + "</div>" + esc(c.name) + '<span class="' + st[1] + '">' + st[0] + "</span></div>";
         }).join("");
-        var gpsTo = { truck: "", pickup: "pickup", "return": "delivery", unload: "store" }[o.stage];
         var s = secondsLeft();
-        return head("Importoppdrag", "#" + o.id + " · " + o.models.length + " biler · bestilt av " + o.owner, '<span class="pill status" style="background:rgba(255,181,71,.12);color:var(--warn)">' + esc(o.stageLabel || "") + "</span>") +
-            '<div class="mission">' + mapSvg(o) +
-            '<div class="float route"><span class="label">Rute</span><div class="to">' + esc(toText) + '</div><div class="bar"><i style="width:' + progress + '%"></i></div>' +
-            '<div class="eta" id="eta">' + (S.distance != null ? (S.distance >= 1000 ? (S.distance / 1000).toFixed(1).replace(".", ",") + " km" : Math.round(S.distance) + " m") + " unna" : "Beregner …") + "<span>" + kr(o.cost) + "</span></div>" +
-            '<div class="divider"></div><div class="steps">' + steps + "</div></div>" +
-            '<div class="float cargo"><div class="hd"><b>Lasset</b><span>' + o.unloaded + " / " + o.models.length + " lastet av</span></div>" + cargo +
+        var dist = S.distance != null ? (S.distance >= 1000 ? (S.distance / 1000).toFixed(1).replace(".", ",") + " km" : Math.round(S.distance) + " m") : "…";
+        var chips = '<span class="pill status" style="background:rgba(255,181,71,.12);color:var(--warn)">' + esc(o.stageLabel || "") + "</span>";
+        return head("Importoppdrag", "#" + o.id + " · " + o.total + " biler · " + kr(o.cost) + " · bestilt av " + o.owner, chips) +
+            '<div class="mission">' +
+            '<div class="card m-route"><div class="top"><div><span class="label">Neste mål</span><div class="to">' + esc(toText) + "</div></div>" +
+            '<div class="dist"><span class="num" id="eta">' + dist + "</span><small>unna</small></div></div>" +
+            '<div class="bar"><i style="width:' + progress + '%"></i></div>' +
+            '<div class="steps">' + steps + "</div>" +
+            '<div class="mapnote">' + icon("nav", 16) + "Lastebilen og målet vises på kartet (blipene følger lastebilen for alle ansatte).</div></div>" +
+            '<div class="card m-cargo"><div class="hd"><b>Lasset</b><span>' + o.stored + " / " + o.total + ' på lager</span></div><div class="list">' + cargo + "</div>" +
             '<div class="divider"></div><div class="gauges"><div class="gauge"><div class="g">' + arc(58, o.truckHealth, o.truckHealth > 40 ? "var(--ok)" : "var(--bad)", 225, 270, 6) + "<b>" + o.truckHealth + '%</b></div><small>Lastebil</small></div>' +
             '<div class="gauge"><div class="g">' + arc(58, o.trailerHealth, o.trailerHealth > 40 ? "var(--ok)" : "var(--bad)", 225, 270, 6) + "<b>" + o.trailerHealth + "%</b></div><small>Henger</small></div></div></div>" +
-            '<div class="float actions"><div class="g" style="width:52px;height:52px" data-ring>' + arc(52, s / (S.state.rules.minutes * 60) * 100, "var(--warn)", 0, 360, 5) + '</div><div class="clock"><small>TID IGJEN</small><span class="num" data-countdown>' + clock(s) + "</span></div>" +
+            '<div class="card m-bar"><div class="g" style="width:52px;height:52px" data-ring>' + arc(52, s / (S.state.rules.minutes * 60) * 100, "var(--warn)", 0, 360, 5) + '</div><div class="clock"><small>TID IGJEN</small><span class="num" data-countdown>' + clock(s) + "</span></div>" +
             (gpsTo ? '<button class="btn primary" data-act="gps" data-to="' + gpsTo + '">' + icon("nav", 14) + "Sett GPS</button>" : "") +
-            '<button class="btn danger" data-act="cancel">' + icon("x", 14) + (S.confirmCancel ? "Trykk igjen" : "Avbryt") + "</button></div>" +
-            '<div class="float warnchip">Forlatt i 2 min eller ødelagt = lasset er tapt</div>' +
+            '<button class="btn" data-act="gps" data-to="truck">' + icon("truck", 14) + "Finn lastebilen</button>" +
+            '<button class="btn danger" data-act="cancel">' + icon("x", 14) + (S.confirmCancel ? "Trykk igjen" : "Avbryt") + "</button>" +
+            '<span class="warn">Ødelagt eller forlatt i 2 min = bilene som ikke er på lager, er tapt</span></div>' +
             "</div>";
-    }
-    function placeMarker() {
-        var path = main.querySelector("#rt"), marker = main.querySelector("#marker");
-        if (!path || !marker) return;
-        var p = path.getPointAtLength(path.getTotalLength() * Number(marker.getAttribute("data-t")));
-        marker.setAttribute("transform", "translate(" + p.x + " " + p.y + ")");
     }
 
     // ------------------------------------------------------------ Lager
@@ -297,34 +285,38 @@
     }
 
     // ------------------------------------------------------------ Showroom
+    function picksHtml() {
+        var q = (S.sq || "").trim().toLowerCase();
+        var counts = {};
+        (S.state.stock || []).forEach(function (x) { counts[x.model] = (counts[x.model] || 0) + x.count; });
+        var list = (S.state.catalogue || []).filter(function (v) { return !q || (v.name + " " + (v.brand || "")).toLowerCase().indexOf(q) !== -1; });
+        if (!list.length) return '<span class="muted">Ingen biler passer søket.</span>';
+        return list.map(function (v) {
+            var sel = v.model === S.pickModel;
+            return '<button class="pick' + (sel ? " sel" : "") + '" data-act="pick" data-model="' + esc(v.model) + '"><div class="shot thumb">' + img(v.model, v.image) + "</div><div><b>" + esc(v.name) + "</b><small>" + esc(catLabel(v.category)) + (counts[v.model] ? " · " + counts[v.model] + " på lager" : "") + "</small></div>" + (sel ? icon("check", 15, 2.5) : "") + "</button>";
+        }).join("");
+    }
     function showroomPage() {
         var slots = S.state.showroom || [];
-        var slot = slots[S.slot - 1] || slots[0];
-        if (!slot) return head("Showroom", "Ingen utstillingsplasser er satt opp.", "");
+        var slot = slots.filter(function (s) { return s.slot === S.slot; })[0] || slots[0];
+        if (!slot) return head("Showroom", "Ingen utstillingsplasser er satt opp. Legg til med /forshowroom plasser.", "");
+        S.slot = slot.slot;
         if (S.pickModel == null) S.pickModel = slot.model;
         if (S.pickColor == null) S.pickColor = slot.color;
         var rotates = slot.rotates;
-        var cards = slots.map(function (s) {
-            return '<button class="plate-card' + (s.slot === slot.slot ? " sel" : "") + '" data-act="slot" data-id="' + s.slot + '"><span class="no">' + s.slot + '</span><span class="nm"><b>' + esc(s.name) + "</b><small>" + (s.rotates ? "Dreieskive" : "Utstilling") + '</small></span><span class="ring"></span><span class="pic">' + img(s.model, s.image) + "</span></button>";
+        var cards = slots.map(function (s, i) {
+            return '<button class="plate-card' + (s.slot === slot.slot ? " sel" : "") + '" data-act="slot" data-id="' + s.slot + '"><span class="no">' + (i + 1) + '</span><span class="nm"><b>' + esc(s.name) + "</b><small>" + (s.rotates ? "Dreieskive" : "Utstilling") + (s.extra ? " · ekstra" : "") + '</small></span><span class="ring"></span><span class="pic">' + (s.model ? img(s.model, s.image) : "") + "</span></button>";
         }).join("");
-        var models = {};
-        (S.state.stock || []).forEach(function (x) {
-            var m = models[x.model] || (models[x.model] = { model: x.model, name: x.name, image: x.image, count: 0 });
-            m.count += x.count;
-        });
-        var picks = Object.keys(models).map(function (k) {
-            var m = models[k], sel = m.model === S.pickModel;
-            return '<button class="pick' + (sel ? " sel" : "") + '" data-act="pick" data-model="' + esc(m.model) + '"><div class="shot thumb">' + img(m.model, m.image) + "</div><div><b>" + esc(m.name) + "</b><small>" + m.count + " på lager</small></div>" + (sel ? icon("check", 15, 2.5) : "") + "</button>";
-        }).join("");
+        var no = slots.indexOf(slot) + 1;
         var swatches = COLORS.map(function (c) { return '<button class="swatch' + (c[0] === S.pickColor ? " on" : "") + '" style="background:' + c[1] + '" title="' + c[2] + '" data-act="color" data-id="' + c[0] + '"></button>'; }).join("");
         var changed = S.pickModel !== slot.model || S.pickColor !== slot.color;
-        return head("Showroom", "Velg bilene som står utstilt. Katalogskjermene står ved siden av.", '<span class="pill">' + icon("monitor", 14) + "Bare til visning</span>") +
-            '<div class="row"><div class="plates">' + cards + "</div>" +
-            '<div class="card panel"><h2 style="display:flex;align-items:center;gap:10px"><span class="no" style="width:28px;height:28px;border-radius:9px;background:var(--acc);color:var(--acc-ink);display:flex;align-items:center;justify-content:center;font:700 13px Inter">' + slot.slot + "</span>" + (rotates ? "Dreieskive " : "Plass ") + slot.slot + "</h2>" +
-            '<span class="label">Velg fra lageret</span><div class="scroll" style="display:flex;flex-direction:column;gap:6px;max-height:210px">' + (picks || '<span class="muted">Ingen biler på lager.</span>') + "</div>" +
+        return head("Showroom", "Velg bilene som står utstilt. Alle biler i sortimentet kan stilles ut.", '<span class="pill">' + icon("monitor", 14) + "Bare til visning</span>") +
+            '<div class="row"><div class="plates scroll' + (slots.length > 4 ? " many" : "") + '">' + cards + "</div>" +
+            '<div class="card panel"><h2 style="display:flex;align-items:center;gap:10px"><span class="no" style="width:28px;height:28px;border-radius:9px;background:var(--acc);color:var(--acc-ink);display:flex;align-items:center;justify-content:center;font:700 13px Inter">' + no + "</span>" + (rotates ? "Dreieskive " : "Plass ") + no + "</h2>" +
+            '<label class="search" style="width:auto">' + icon("search", 14) + '<input id="sq" placeholder="Søk i sortimentet" value="' + esc(S.sq || "") + '"></label>' +
+            '<div class="scroll" id="picks" style="display:flex;flex-direction:column;gap:6px;flex:1;min-height:0">' + picksHtml() + "</div>" +
             '<span class="label">Farge</span><div class="swatches">' + swatches + "</div>" +
-            '<div class="spacer"></div><div class="hint">Utstillingsbilen trekkes ikke fra lageret.</div>' +
-            '<button class="btn primary" data-act="setShowroom"' + (!changed || S.busy || !models[S.pickModel] ? " disabled" : "") + ">" + icon("swap", 15) + "Sett på " + (rotates ? "skive " : "plass ") + slot.slot + "</button></div></div>";
+            '<button class="btn primary" data-act="setShowroom"' + (!changed || S.busy || !S.pickModel ? " disabled" : "") + ">" + icon("swap", 15) + "Sett på " + (rotates ? "skive " : "plass ") + no + "</button></div></div>";
     }
 
     // ------------------------------------------------------------ Oversikt
@@ -373,10 +365,9 @@
             b.classList.toggle("active", b.getAttribute("data-page") === S.page);
             if (b.hasAttribute("data-boss")) b.hidden = !S.state.me.isBoss;
         });
-        var q = document.getElementById("q"), focused = q && document.activeElement === q, caret = q && q.selectionStart;
+        var active = document.activeElement, fid = active && (active.id === "q" || active.id === "sq") ? active.id : null, caret = fid && active.selectionStart;
         main.innerHTML = PAGES[S.page]();
-        if (focused) { var nq = document.getElementById("q"); if (nq) { nq.focus(); nq.setSelectionRange(caret, caret); } }
-        placeMarker();
+        if (fid) { var nq = document.getElementById(fid); if (nq) { nq.focus(); nq.setSelectionRange(caret, caret); } }
     }
     function renderPart(id, html) { var el = document.getElementById(id); if (el) el.innerHTML = html; }
     function applyBrand() {
@@ -443,6 +434,7 @@
 
     main.addEventListener("input", function (e) {
         if (e.target.id === "q") { S.q = e.target.value; renderPart("grid", gridHtml()); }
+        if (e.target.id === "sq") { S.sq = e.target.value; renderPart("picks", picksHtml()); }
     });
 
     function busy(p) {

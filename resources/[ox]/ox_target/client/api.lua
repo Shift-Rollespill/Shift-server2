@@ -168,6 +168,13 @@ local function addTarget(target, options, resource)
             if option.onSelect then
                 option.onSelect = msgpack.unpack(msgpack.pack(option.onSelect))
             end
+
+            -- Same for the v2 prompt anchor: a raw function here made the
+            -- 'setTarget' json.encode fail ("type 'function' is not supported
+            -- by JSON") while aiming at a vehicle.
+            if type(option.anchorCoords) == 'function' then
+                option.anchorCoords = msgpack.unpack(msgpack.pack(option.anchorCoords))
+            end
         end
 
         num += 1

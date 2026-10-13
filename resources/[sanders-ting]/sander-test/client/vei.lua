@@ -394,9 +394,18 @@ end
 -- Går langs de tegnede linjene og døper gate-bitene i nærheten av
 -- spilleren (gate-data er bare pålitelig lastet nær spilleren).
 ----------------------------------------------------------------------------
+-- Ytelse: gjennomgangen kaller GetStreetNameAtCoord for hvert prøvepunkt innen
+-- 300 m. Står du stille gir det samme svar hver gang, så den kjøres nå bare
+-- når du har flyttet deg 75 m, veilisten er endret, eller det er gått 30 s.
+local roadScanX, roadScanY, roadScanCount, roadScanAt, roadScanRef = nil, nil, -1, 0, nil
 CreateThread(function()
     while true do
         local pc = GetEntityCoords(PlayerPedId())
+        local now = GetGameTimer()
+        local dx = roadScanX and pc.x - roadScanX or 0
+        local dy = roadScanY and pc.y - roadScanY or 0
+        if not roadScanX or dx * dx + dy * dy > 5625.0 or #Roads ~= roadScanCount or Roads ~= roadScanRef or now - roadScanAt > 30000 then
+        roadScanX, roadScanY, roadScanCount, roadScanAt, roadScanRef = pc.x, pc.y, #Roads, now, Roads
         for _, road in ipairs(Roads) do
             local pts = road.points or {}
             for i = 1, #pts - 1 do
@@ -417,6 +426,7 @@ CreateThread(function()
                     end
                 end
             end
+        end
         end
         Wait(2000)
     end

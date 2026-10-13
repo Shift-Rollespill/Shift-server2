@@ -1,0 +1,162 @@
+/* Mål hentet fra referansebildet, uttrykt som andel av barhøyden (H = 3.3vh):
+   badge 0.53H, tekst 0.38H, elementluft 0.55H per side, skillestrek 0.44H. */
+
+/* Samme Barlow Condensed som shift_hud bruker (der heter de "Map Condensed"
+   og "Barlow Condensed Native"). Pakket med ressursen, så vi slipper å håpe
+   på at spilleren har en smal font installert. */
+@font-face {
+    font-family: 'Shift Condensed';
+    src: url('BarlowCondensed-BoldItalic.ttf') format('truetype');
+    font-weight: 700;
+    font-style: italic;
+}
+
+@font-face {
+    font-family: 'Shift Condensed';
+    src: url('BarlowCondensed-SemiBold.ttf') format('truetype');
+    font-weight: 600;
+    font-style: normal;
+}
+
+:root {
+    /* Settes fra Config.Animation i config.lua. */
+    --enter-time: 550ms;
+    --exit-time: 300ms;
+    --hud-gap: 16.5vw;
+    --hud-slide: 550ms;
+    /* Samme kurve som speedometeret i shift_hud: rask start, myk landing. */
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    /* Avstand fra høyrekanten når speedometeret ikke er framme, målt i
+       referansebildet (baren slutter 2,4 % fra kanten). */
+    --edge: 2.4vw;
+    /* Størrelse på hele baren; 1 = samme som referansebildet. */
+    --s: 0.8;
+}
+
+html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: transparent;
+    user-select: none;
+    font-family: 'Shift Condensed', 'Bahnschrift Condensed', Bahnschrift, 'Arial Narrow', Arial, sans-serif;
+    font-stretch: condensed;
+}
+
+/* To lag med hver sin bevegelse:
+   - #wrap flytter seg sidelengs. Den sitter i høyre hjørne, og når
+     speedometeret i shift_hud glir inn får den .hud og glir like langt inn
+     mot midten, i samme tempo og med samme kurve som speedometeret.
+   - #bar glir opp nedenfra og toner inn når du setter deg inn (.show), og
+     ned igjen når den skjules. */
+#wrap {
+    position: absolute;
+    right: var(--edge);
+    bottom: 3.4vh;
+    transform: translate3d(0, 0, 0);
+    pointer-events: none;
+    will-change: transform;
+    transition: transform var(--hud-slide) var(--ease);
+}
+
+#wrap.hud {
+    transform: translate3d(calc(-1 * var(--hud-gap)), 0, 0);
+}
+
+/* followHud = false: baren står fast midt på skjermen. */
+#wrap.center {
+    right: auto;
+    left: 50%;
+    transform: translate3d(-50%, 0, 0);
+}
+
+/* Når baren er skjult flyttes den uten animasjon, så den dukker opp på
+   riktig plass i stedet for å gli dit mens den kommer inn. */
+#wrap.instant {
+    transition: none;
+}
+
+#bar {
+    transform: translate3d(0, 160%, 0);
+    opacity: 0;
+    will-change: transform, opacity;
+    transition:
+        transform var(--exit-time) cubic-bezier(0.4, 0, 1, 1),
+        opacity var(--exit-time) ease;
+}
+
+#wrap.show #bar {
+    transform: translate3d(0, 0, 0);
+    opacity: 1;
+    transition:
+        transform var(--enter-time) var(--ease),
+        opacity calc(var(--enter-time) * 0.6) ease-out;
+}
+
+/* Mål tatt fra referansebildet (2553x1439), uttrykt i vh så baren skalerer
+   likt med speedometeret på alle oppløsninger:
+   bar 58 px = 4.03vh, tastefelt 30 px = 2.08vh, tekst (versalhøyde 17 px)
+   = 1.68vh, luft mellom tast og tekst 11 px = 0.76vh, mellom elementene
+   69 px = 4.8vh, kantluft 29/22 px = 2.0/1.55vh.
+   Alt ganges med --s (Config.Scale), så hele baren kan gjøres mindre/større. */
+#bar {
+    display: flex;
+    align-items: center;
+    height: max(calc(24px * var(--s)), calc(4.03vh * var(--s)));
+    padding: 0 max(calc(8px * var(--s)), calc(1.55vh * var(--s))) 0 max(calc(10px * var(--s)), calc(2vh * var(--s)));
+    box-sizing: border-box;
+    border-radius: 0;
+    /* Grått glass: slipper gjennom ca. en tredjedel av bakgrunnen. */
+    background: linear-gradient(180deg, rgba(28, 28, 34, 0.66) 0%, rgba(36, 36, 44, 0.66) 100%);
+    box-shadow: 0 calc(0.3vh * var(--s)) calc(1vh * var(--s)) rgba(0, 0, 0, 0.3);
+    overflow: hidden;
+}
+
+.item {
+    display: flex;
+    align-items: center;
+    gap: max(calc(4px * var(--s)), calc(0.76vh * var(--s)));
+    padding: 0 max(calc(8px * var(--s)), calc(2.33vh * var(--s)));
+}
+
+.item:first-child { padding-left: 0; }
+.item:last-child { padding-right: 0; }
+
+/* Fylt hvit boks med mørk bokstav. */
+.key {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: max(calc(13px * var(--s)), calc(2.08vh * var(--s)));
+    height: max(calc(13px * var(--s)), calc(2.08vh * var(--s)));
+    padding: 0 max(calc(2px * var(--s)), calc(0.35vh * var(--s)));
+    box-sizing: border-box;
+    border-radius: 1px;
+    background: #fafcfe;
+    color: #17181c;
+    font-size: max(calc(9px * var(--s)), calc(1.5vh * var(--s)));
+    font-weight: 600;
+    line-height: 1;
+}
+
+.label {
+    font-size: max(calc(10px * var(--s)), calc(1.68vh * var(--s)));
+    font-weight: 700;
+    font-style: italic;
+    letter-spacing: 0;
+    line-height: 1;
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: #f2f2f4;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+}
+
+.sep {
+    flex: none;
+    width: max(calc(1px * var(--s)), calc(0.1vh * var(--s)));
+    height: max(calc(10px * var(--s)), calc(1.5vh * var(--s)));
+    background: rgba(255, 255, 255, 0.24);
+    transform: skewX(-28deg);
+}

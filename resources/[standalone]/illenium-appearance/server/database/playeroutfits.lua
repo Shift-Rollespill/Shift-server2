@@ -34,3 +34,15 @@ end
 function Database.PlayerOutfits.DeleteByID(id)
     MySQL.query.await("DELETE FROM player_outfits WHERE id = ?", {id})
 end
+
+function Database.PlayerOutfits.CountByModel(citizenid, model)
+    return MySQL.scalar.await("SELECT COUNT(*) FROM player_outfits WHERE citizenid = ? AND model = ?", {citizenid, model}) or 0
+end
+
+function Database.PlayerOutfits.GetByOutfitModel(name, citizenid, model) -- the unique key is (citizenid, outfitname, model)
+    return MySQL.single.await("SELECT * FROM player_outfits WHERE outfitname = ? AND citizenid = ? AND model = ?", {name, citizenid, model})
+end
+
+function Database.PlayerOutfits.Rename(outfitID, citizenid, name)
+    return MySQL.update.await("UPDATE player_outfits SET outfitname = ? WHERE id = ? AND citizenid = ?", {name, outfitID, citizenid})
+end

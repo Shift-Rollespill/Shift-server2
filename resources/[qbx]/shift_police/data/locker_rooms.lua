@@ -5,9 +5,7 @@ local menus = {}
 menus["lspd"] = {
     title = "Locker room",
     groups = {"lspd"},
-    locations = {
-        vec3(458.14, -990.82, 30.69)
-    },
+    locations = {}, -- MRPD (458.14, -990.82): replaced by the illenium-appearance job wardrobe
     options = {
         {
             title = "Patrol uniform (long sleeve)",

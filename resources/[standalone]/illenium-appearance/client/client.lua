@@ -128,13 +128,14 @@ end
 local openingReactShop = false
 function OpenShop(config, isPedMenu, shopType)
     if client.getConfig() or openingReactShop then return end
+    if (config.components or config.props) and BlockedByJobClothes() then return end
     openingReactShop = true
     lib.callback("illenium-appearance:server:beginReactShop", false, function(result)
         openingReactShop = false
         if not result or not result.ok then
             lib.notify({
-                title = "Cannot Enter Shop",
-                description = result and result.error == 'funds' and ('Not enough cash. Need $' .. result.cost) or 'The appearance shop is unavailable. Please try again.',
+                title = "Kan ikke åpne butikken",
+                description = result and result.error == 'funds' and ('Du har ikke nok kontanter. Det koster $' .. result.cost .. '.') or 'Butikken er ikke tilgjengelig akkurat nå. Prøv igjen.',
                 type = "error",
                 position = Config.NotifyOptions.position
             })
@@ -734,6 +735,7 @@ RegisterNetEvent("illenium-appearance:client:reloadSkin", function(bypassChecks)
 
     reloadSkinTimer = GetGameTimer()
     BackupPlayerStats()
+    if Config.NewInterface then TriggerServerEvent("illenium-appearance:server:clearCivilianClothes") end
 
     lib.callback("illenium-appearance:server:getAppearance", false, function(appearance)
         if not appearance then

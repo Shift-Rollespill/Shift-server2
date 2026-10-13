@@ -23,8 +23,10 @@ end)
 -- Draw interior portals
 CreateThread(function()
     while true do
-        if Client.interiorId > 0 then
-            if Client.portalPoly or Client.portalLines or Client.portalCorners or Client.portalInfos then
+        -- Ytelse: gikk per frame så fort man var inne i et hvilket som helst
+        -- interiør, også med all portalvisning av. Nå bare når noe skal tegnes.
+        if Client.interiorId > 0 and (Client.portalPoly or Client.portalLines or Client.portalCorners or Client.portalInfos) then
+            do
                 local ix, iy, iz = GetInteriorPosition(Client.interiorId)
                 local rotX, rotY, rotZ, rotW = GetInteriorRotation(Client.interiorId)
                 local interiorPosition = vec3(ix, iy, iz)

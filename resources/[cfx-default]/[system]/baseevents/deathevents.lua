@@ -4,7 +4,8 @@ Citizen.CreateThread(function()
 	local diedAt
 
     while true do
-        Wait(0)
+        -- Ytelse: var Wait(0) (hver frame). Dødsfall oppdages innen 250ms.
+        Wait(250)
 
         local player = PlayerId()
 

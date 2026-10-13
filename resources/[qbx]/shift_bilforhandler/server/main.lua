@@ -119,7 +119,7 @@ lib.callback.register('shift_bilforhandler:getOverview', function(src, range)
         commission = totals.commission or 0,
         tradeins = totals.tradeins or 0,
         perDay = perDay,
-        goal = { target = cfg.weeklyGoal or 20, sold = weekSold, dayOfWeek = tonumber(os.date('%u')) },
+        goal = { target = cfg.weeklyGoal or 20, sold = weekSold, dayOfWeek = (tonumber(os.date('%w')) + 6) % 7 + 1 }, -- 1 = mandag (%u finnes ikke i Windows-Lua)
         sellers = sellers,
         recent = recent,
         orders = orders,
@@ -137,12 +137,13 @@ RegisterNetEvent('shift_bilforhandler:imageMissing', function(model)
     if type(model) == 'string' and Config.vehicles[model] and not VehicleImage(model) then missingImages[model] = true end
 end)
 
--- /forhandlerfoto          -> biler appen har meldt uten bilde
--- /forhandlerfoto <modell> -> én bil
+-- /forhandlerfoto                    -> biler appen har meldt uten bilde
+-- /forhandlerfoto <modell> [modell …] -> de bilene (også biler som ikke er i katalogen)
 RegisterCommand('forhandlerfoto', function(src, args)
+    if not Access.isAdmin(src) then return end
     local models = {}
     if args[1] then
-        models[1] = args[1]:lower()
+        for _, a in ipairs(args) do models[#models + 1] = a:lower() end
     else
         for model in pairs(missingImages) do
             if not VehicleImage(model) then models[#models + 1] = model end

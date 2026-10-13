@@ -5,6 +5,7 @@ local radioChecks = {}
 --- @param radioChannel number the channel they're trying to join
 --- @return boolean if the user can join the channel
 function canJoinChannel(source, radioChannel)
+	if GetResourceState('shift_radio') ~= 'started' or not exports['shift_radio']:canUseRadio(source, radioChannel) then return false end
 	if radioChecks[radioChannel] then
 		return radioChecks[radioChannel](source)
 	end

@@ -66,22 +66,7 @@
     ],
     "carWeight": 8,
     "vanWeight": 1,
-    "commonModels": [
-        "rhinehart",
-        "gbstarlight",
-        "nscout",
-        "sultan",
-        "odyssey",
-        "hela",
-        "hela2",
-        "raidenz",
-        "d7club8",
-        "taranis",
-        "rebla",
-        "gbesurfer",
-        "sentinel5",
-        "gbirisz"
-    ],
+    "commonModels": [],
     "customChance": 50,
     "excludeZones": [
         "ARMY",

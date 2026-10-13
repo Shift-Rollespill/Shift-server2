@@ -427,6 +427,20 @@ RegisterNetEvent('shift_fruitos:undoReplace', function(machineId)
     TriggerClientEvent('ox_lib:notify', src, { type = 'success', description = 'Erstattingen er angret. Den opprinnelige propen er tilbake.' })
 end)
 
+-- Andre ressurser (f.eks. katalogskjermene i shift_bilforhandler) kan skjule en
+-- prop for alle via samme system: data = { model, x, y, z, radius? }.
+-- Spilleren må stå innen 25 m. Returnerer id-en, eller nil.
+exports('HideProp', function(src, data) return addRemoved(src, data) end)
+
+exports('UnhideProp', function(id)
+    id = tonumber(id)
+    if not id or not removed[id] then return false end
+    MySQL.update.await('DELETE FROM shift_fruitos_removed WHERE id = ?', { id })
+    removed[id] = nil
+    syncRemoved()
+    return true
+end)
+
 -- Henter tilbake den nærmeste fjernede propen innen 10 m.
 RegisterNetEvent('shift_fruitos:restoreProp', function()
     local src = source

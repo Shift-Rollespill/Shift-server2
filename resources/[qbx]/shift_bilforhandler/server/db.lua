@@ -79,6 +79,24 @@ CreateThread(function()
             PRIMARY KEY (`id`)
         )
     ]])
+    -- Katalogskjermer av typen «erstatt»: egen prop på plassen til en skjult prop.
+    MySQL.query.await('ALTER TABLE `shift_bilforhandler_kiosks` ADD COLUMN IF NOT EXISTS `kind` VARCHAR(10) NOT NULL DEFAULT \'tekstur\'')
+    MySQL.query.await('ALTER TABLE `shift_bilforhandler_kiosks` ADD COLUMN IF NOT EXISTS `heading` FLOAT NOT NULL DEFAULT 0')
+    MySQL.query.await('ALTER TABLE `shift_bilforhandler_kiosks` ADD COLUMN IF NOT EXISTS `base_x` FLOAT NULL')
+    MySQL.query.await('ALTER TABLE `shift_bilforhandler_kiosks` ADD COLUMN IF NOT EXISTS `base_y` FLOAT NULL')
+    MySQL.query.await('ALTER TABLE `shift_bilforhandler_kiosks` ADD COLUMN IF NOT EXISTS `base_z` FLOAT NULL')
+    MySQL.query.await('ALTER TABLE `shift_bilforhandler_kiosks` ADD COLUMN IF NOT EXISTS `hide_id` INT NULL')
+    -- Ekstra utstillingsplasser (/forshowroom plasser). slot = 100 + id.
+    MySQL.query.await([[
+        CREATE TABLE IF NOT EXISTS `shift_bilforhandler_spots` (
+            `id` INT NOT NULL AUTO_INCREMENT,
+            `dealer` VARCHAR(50) NOT NULL,
+            `x` FLOAT NOT NULL, `y` FLOAT NOT NULL, `z` FLOAT NOT NULL, `h` FLOAT NOT NULL,
+            `rotate` FLOAT NULL,
+            `created_by` VARCHAR(50) NULL,
+            PRIMARY KEY (`id`)
+        )
+    ]])
     -- Import-oppdrag som var i gang da serveren stoppet, kan ikke fortsette.
     MySQL.update.await("UPDATE `shift_bilforhandler_orders` SET `status` = 'failed', `finished_at` = NOW() WHERE `status` = 'active'")
     DB.ready = true

@@ -1,0 +1,139 @@
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap");
+
+body {
+  margin: 0;
+  overflow: hidden;
+  user-select: none;
+  font-family: "Inter", sans-serif;
+}
+
+/* "Retikkel" - the player's own aim point, fixed at true screen center.
+   Only shown while holding the target key ("visible" event, same gating as
+   markers used to be pre-Round 35). Plain white dot, small, no color
+   states at all any more. */
+#reticle-dot {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: white;
+  filter: drop-shadow(0 0 2px rgba(0, 0, 0, 0.85));
+  z-index: 3;
+  opacity: 0;
+  transition: opacity 100ms ease;
+}
+
+#reticle-dot.visible {
+  opacity: 1;
+}
+
+/* "Markør" - back to NUI-rendered ring+dot (native DrawMarker/DrawSprite
+   was tried and reverted - see client/main.lua). Sent continuously by a
+   Lua thread that runs regardless of state.isActive() ("vises hele
+   tiden") - each marker is created the instant it's in range and stays
+   visible until it's out of range, independent of holding the target key.
+   Only the "E <label>" swap (.near) requires targeting mode to actually be
+   on - see main.js's targetingActive. */
+#markers {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+}
+
+.marker {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+}
+
+.marker-ring {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.92);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.65));
+  opacity: 1;
+  transform: translate(-50%, -50%);
+  transition: opacity 120ms ease;
+}
+
+.marker.near .marker-ring {
+  opacity: 0;
+}
+
+.marker-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: white;
+}
+
+/* One ".prompt-row" ([key] label) per option, stacked - E, G, H, J, K. */
+.marker-prompt {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+  transform: translate(-50%, -50%);
+  opacity: 0;
+  transition: opacity 140ms ease;
+  pointer-events: none;
+}
+
+.prompt-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.marker-prompt.near {
+  opacity: 1;
+}
+
+.key-cap {
+  width: 26px;
+  height: 26px;
+  border-radius: 5px;
+  background: white;
+  border: 2px solid #0d0d0d;
+  color: #0d0d0d;
+  font-family: "Inter", sans-serif;
+  font-weight: 800;
+  font-size: 17px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+/* Outline via layered text-shadow, not -webkit-text-stroke + paint-order -
+   the latter rendered as solid black text in a live in-game test (this
+   server's CEF build most likely doesn't honor paint-order, so the thick
+   stroke painted over the fill instead of behind it). text-shadow doesn't
+   depend on paint-order support at all. */
+.prompt-label {
+  margin: 0;
+  color: white;
+  font-size: 13px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  text-shadow: -1px -1px 0 #0d0d0d, 1px -1px 0 #0d0d0d, -1px 1px 0 #0d0d0d, 1px 1px 0 #0d0d0d;
+}

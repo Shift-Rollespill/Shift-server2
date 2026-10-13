@@ -5,7 +5,7 @@
 Config = {}
 
 -- Localisation
-Config.Locale = "en"
+Config.Locale = "no" -- locales/no.lua
 Config.NumberAndDateFormat = "nb-NO"
 Config.Currency = "NOK"
 

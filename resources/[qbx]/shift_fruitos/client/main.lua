@@ -1327,6 +1327,12 @@ local function aimRemove(prompt)
     return result
 end
 
+-- For andre ressurser: sikt på en prop (også faste MLO-props) og få tilbake
+-- { entity?, model, x, y, z, heading?, name? }, eller nil ved avbryt.
+exports('AimProp', function(prompt) return aimRemove(prompt) end)
+-- Midten av bunnen på propen (samme regning som /fruitos erstatt bruker).
+exports('PropBaseCenter', function(target) return propBaseCenter(target) end)
+
 local function requireAdmin()
     if isAdmin then return true end
     lib.notify({ type = 'error', description = 'Du mangler tilgang til FruitOS-admin.' })

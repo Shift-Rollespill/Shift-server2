@@ -1,18 +1,18 @@
--- Katalogskjermene: DUI på skjermteksturen til propene i butikkene. Katalogen er
--- bare til å se på. «Se katalog» (ox_target) setter kameraet foran skjermen, og
--- man blar med piltastene / WASD / musehjulet.
+-- Katalogskjermene: DUI på skjermteksturen til katalogpropene (egne props i
+-- shift_props, én per forhandler). Propene settes ut lokalt der en annen prop er
+-- skjult (skjulingen gjøres av FruitOS for alle spillere).
+-- «Se katalog» (ox_target) zoomer inn til skjermen fyller bildet, og den brukes som
+-- en tablet: musa peker (pekeren tegnes i DUI-en), venstreklikk trykker, hjulet
+-- scroller. Piltastene / WASD virker også. Backspace / høyreklikk går ut.
 
 local resourceName = GetCurrentResourceName()
 local kiosks = {}          -- fra serveren
-local screens = {}         -- [propModel] = { dui, txdName, prop, dealer }
-local zones = {}
+local screens = {}         -- [propKey] = { dui, prop, dealer }
+local objects = {}         -- [kioskId] = entity (katalogpropen)
 local browsing = nil
 
 local function propFor(kiosk)
-    if Config.KioskProps[kiosk.model] then return kiosk.model, Config.KioskProps[kiosk.model] end
-    local cfg = Config.Dealerships[kiosk.dealer]
-    local model = cfg and cfg.kiosks and cfg.kiosks[1]
-    return model, model and Config.KioskProps[model]
+    return kiosk.model, Config.KioskProps[kiosk.model]
 end
 
 local function duiUrl(prop, extra)
@@ -44,64 +44,116 @@ end
 local function loadCatalogue(screen)
     CreateThread(function()
         local data = lib.callback.await('shift_bilforhandler:kioskCatalogue', false, screen.dealer)
-        if not data or not screens[screen.model] then return end
+        if not data or screens[screen.key] ~= screen then return end
         for _, v in ipairs(data.vehicles) do v.stats = stats(v.model) end
         data.idleSeconds = Config.Kiosk.idleSeconds
-        data.imageUrl = Config.ImageUrl
-        screen.catalogue = data
         -- DUI-en trenger litt tid på å laste; meldingen er trygg å sende flere ganger.
         for _, wait in ipairs({ 600, 1500, 3000 }) do
             Wait(wait)
-            send(screens[screen.model], { action = 'catalogue', payload = data })
+            if screens[screen.key] ~= screen then return end
+            send(screen, { action = 'catalogue', payload = data })
         end
     end)
 end
 
-local function createScreen(model, prop, dealer, extra)
-    local name = 'shift_bf_' .. model
+local function createScreen(key, prop, dealer, extra)
+    local name = 'shift_bf_' .. key
     local dui = CreateDui(duiUrl(prop, extra), prop.width, prop.height)
     local txd = CreateRuntimeTxd(name)
     CreateRuntimeTextureFromDuiHandle(txd, 'dui', GetDuiHandle(dui))
+    RequestStreamedTextureDict(prop.txd, false)
     AddReplaceTexture(prop.txd, prop.txn, name, 'dui')
-    local screen = { model = model, dui = dui, prop = prop, dealer = dealer }
-    screens[model] = screen
+    local screen = { key = key, dui = dui, prop = prop, dealer = dealer }
+    screens[key] = screen
+    -- Egne props: ordboken er ikke nødvendigvis lastet før propen strømmes inn.
+    CreateThread(function()
+        local deadline = GetGameTimer() + 5000
+        while screens[key] == screen and not HasStreamedTextureDictLoaded(prop.txd) and GetGameTimer() < deadline do Wait(100) end
+        if screens[key] == screen then AddReplaceTexture(prop.txd, prop.txn, name, 'dui') end
+    end)
     return screen
 end
 
-local function destroyScreen(model)
-    local screen = screens[model]
+local function destroyScreen(key)
+    local screen = screens[key]
     if not screen then return end
+    screens[key] = nil
     RemoveReplaceTexture(screen.prop.txd, screen.prop.txn)
     DestroyDui(screen.dui)
-    screens[model] = nil
 end
 
--- Lager/fjerner DUI etter avstand til skjermene.
+-- ---------------------------------------------------------------------------
+-- Erstatningspropene (lokale objekter)
+-- ---------------------------------------------------------------------------
+--- Setter propen slik at midten av bunnen står på base (som FruitOS gjør).
+local function placeOnBase(entity, model, base, heading)
+    local min, max = GetModelDimensions(model)
+    SetEntityHeading(entity, heading)
+    SetEntityCoordsNoOffset(entity, base.x, base.y, base.z, false, false, false)
+    local p = GetOffsetFromEntityInWorldCoords(entity, -(min.x + max.x) / 2, -(min.y + max.y) / 2, -min.z)
+    SetEntityCoordsNoOffset(entity, p.x, p.y, p.z, false, false, false)
+end
+KioskPlaceOnBase = placeOnBase
+
+local function spawnObject(k, prop)
+    local model = joaat(prop.model)
+    if not IsModelInCdimage(model) or not lib.requestModel(model, 10000) then return end
+    if objects[k.id] then return end
+    local entity = CreateObjectNoOffset(model, k.base.x, k.base.y, k.base.z, false, false, false)
+    placeOnBase(entity, model, k.base, k.heading or 0.0)
+    FreezeEntityPosition(entity, true)
+    SetModelAsNoLongerNeeded(model)
+    objects[k.id] = entity
+    exports.ox_target:addLocalEntity(entity, {
+        {
+            name = 'shift_bilforhandler_kiosk',
+            icon = 'fa-solid fa-tablet-screen-button',
+            label = 'Se katalog',
+            distance = Config.Kiosk.useDistance,
+            onSelect = function() StartKioskBrowsing(k.id) end,
+        },
+    })
+end
+
+local function removeObject(id)
+    local e = objects[id]
+    if e and DoesEntityExist(e) then
+        exports.ox_target:removeLocalEntity(e, 'shift_bilforhandler_kiosk')
+        DeleteEntity(e)
+    end
+    objects[id] = nil
+end
+
+-- Lager/fjerner DUI og erstatningsprops etter avstand.
 CreateThread(function()
     while true do
         local pos = GetEntityCoords(cache.ped)
-        local wanted = {}
+        local wanted, keep = {}, {}
         for _, k in ipairs(kiosks) do
-            local model, prop = propFor(k)
+            local key, prop = propFor(k)
             if prop then
                 local d = #(pos - k.coords)
-                if d < Config.Kiosk.loadDistance or (screens[model] and d < Config.Kiosk.loadDistance + 10.0) then
-                    wanted[model] = wanted[model] or { prop = prop, dealer = k.dealer }
+                if k.base then
+                    if d < Config.Kiosk.spawnDistance then keep[k.id] = true if not objects[k.id] then spawnObject(k, prop) end end
+                end
+                if d < Config.Kiosk.loadDistance or (screens[key] and d < Config.Kiosk.loadDistance + 10.0) then
+                    wanted[key] = wanted[key] or { prop = prop, dealer = k.dealer }
                 end
             end
         end
-        for model, w in pairs(wanted) do
-            if not screens[model] then loadCatalogue(createScreen(model, w.prop, w.dealer)) end
+        for id in pairs(objects) do if not keep[id] then removeObject(id) end end
+        for key, w in pairs(wanted) do
+            if not screens[key] then loadCatalogue(createScreen(key, w.prop, w.dealer)) end
         end
-        for model, screen in pairs(screens) do
-            if not wanted[model] and not screen.test and browsing == nil then destroyScreen(model) end
+        for key, screen in pairs(screens) do
+            if not wanted[key] and not screen.test and not (browsing and browsing.key == key) then destroyScreen(key) end
         end
         Wait(1500)
     end
 end)
 
 -- ---------------------------------------------------------------------------
--- Bla i katalogen
+-- Bla i katalogen (som en tablet)
 -- ---------------------------------------------------------------------------
 local CONTROLS = {
     prev = { 34, 174 }, next = { 35, 175 }, up = { 32, 172 }, down = { 33, 173 },
@@ -112,77 +164,129 @@ local function pressed(list)
     return false
 end
 
+--- Midtpunktet og retningen skjermflaten vender (modellen vender mot −Y og heller bakover).
+local function screenFrame(entity, s)
+    local center = GetOffsetFromEntityInWorldCoords(entity, s.center.x, s.center.y, s.center.z)
+    local n = GetOffsetFromEntityInWorldCoords(entity, 0.0, -1.0, 0.0) - GetEntityCoords(entity)
+    local t = math.rad(s.tilt or 0.0)
+    n = n * math.cos(t) + vec3(0.0, 0.0, math.sin(t))
+    return center, n / #n
+end
+
 local function stopBrowsing()
     if not browsing then return end
     local b = browsing
     browsing = nil
-    send(screens[b.model], { action = 'browse', on = false })
+    send(screens[b.key], { action = 'browse', on = false })
     RenderScriptCams(false, true, 500, true, true)
     DestroyCam(b.cam, false)
     FreezeEntityPosition(cache.ped, false)
+    pcall(function() exports.ox_target:disableTargeting(false) end)
 end
 
-local function startBrowsing(kiosk)
+function StartKioskBrowsing(id)
     if browsing then return end
-    local model = propFor(kiosk)
-    local screen = screens[model]
-    if not screen then return end
-    local n = kiosk.normal
-    local camPos = kiosk.coords + n * Config.Kiosk.cameraDistance
-    local cam = CreateCamWithParams('DEFAULT_SCRIPTED_CAMERA', camPos.x, camPos.y, camPos.z, 0.0, 0.0, 0.0, 50.0, false, 0)
-    PointCamAtCoord(cam, kiosk.coords.x, kiosk.coords.y, kiosk.coords.z)
+    local kiosk
+    for _, k in ipairs(kiosks) do if k.id == id then kiosk = k break end end
+    local entity = objects[id]
+    if not kiosk or not entity or not DoesEntityExist(entity) then return end
+    local key, prop = propFor(kiosk)
+    local screen = screens[key]
+    if not screen or not prop or not prop.screen then return end
+
+    -- Kameraet står vinkelrett foran skjermen, så langt unna at hele flaten er i bildet.
+    local s = prop.screen
+    local center, normal = screenFrame(entity, s)
+    local fov = Config.Kiosk.fov or 40.0
+    local tanV = math.tan(math.rad(fov) / 2)
+    local tanH = tanV * GetAspectRatio(false)
+    local dist = math.max((s.height / 2) / tanV, (s.width / 2) / tanH) * (Config.Kiosk.margin or 1.1)
+    local camPos = center + normal * dist
+    local cam = CreateCam('DEFAULT_SCRIPTED_CAMERA', true)
+    SetCamCoord(cam, camPos.x, camPos.y, camPos.z)
+    PointCamAtCoord(cam, center.x, center.y, center.z)
+    SetCamFov(cam, fov)
+    SetCamDofStrength(cam, 0.0)
+    SetCamUseShallowDofMode(cam, false)
+    SetCamNearDof(cam, 0.0)
+    SetCamFarDof(cam, 1000.0)
+    SetCamMotionBlurStrength(cam, 0.0)
     SetCamActive(cam, true)
     RenderScriptCams(true, true, 650, true, true)
     FreezeEntityPosition(cache.ped, true)
-    browsing = { model = model, cam = cam }
+    pcall(function() exports.ox_target:disableTargeting(true) end)
+    browsing = { key = key, cam = cam }
     send(screen, { action = 'browse', on = true })
+
+    -- Et punkt på spillskjermen (0–1) → punkt på skjermflaten (0–1). Kameraet ser rett
+    -- på flaten, så det er en ren skalering rundt midten.
+    local kx, ky = tanH * dist / s.width, tanV * dist / s.height
+    local uv = prop.uv or { 0.0, 0.0, 1.0, 1.0 }
+    local function moveTo(u, v)
+        u = math.max(0.0, math.min(1.0, u))
+        v = math.max(0.0, math.min(1.0, v))
+        local x = (uv[1] + u * (uv[3] - uv[1])) * (prop.width - 1)
+        local y = (uv[2] + v * (uv[4] - uv[2])) * (prop.height - 1)
+        SendDuiMouseMove(screen.dui, math.floor(x), math.floor(y))
+    end
+
     CreateThread(function()
-        while browsing do
+        local c = { u = 0.5, v = 0.5 }
+        local sens = Config.Kiosk.cursorSensitivity or 0.085
+        local aspect = s.width / s.height
+        moveTo(c.u, c.v)
+        while browsing and browsing.cam == cam do
             DisableAllControlActions(0)
             EnableControlAction(0, 245, true) -- chat
             EnableControlAction(0, 249, true) -- push to talk
             HideHudAndRadarThisFrame()
+            SetEntityLocallyInvisible(cache.ped)
+
+            -- Spillets musepeker (INPUT_CURSOR_X/Y) følger Windows-musa; faller tilbake
+            -- til bevegelse (INPUT_LOOK) hvis den ikke rapporteres (som i FruitOS).
+            local cx, cy = GetDisabledControlNormal(0, 239), GetDisabledControlNormal(0, 240)
+            if c.lastX and (cx ~= c.lastX or cy ~= c.lastY) then c.absolute = true end
+            c.lastX, c.lastY = cx, cy
+            local moved = false
+            if c.absolute then
+                local u, v = 0.5 + (cx * 2.0 - 1.0) * kx, 0.5 + (cy * 2.0 - 1.0) * ky
+                if u ~= c.u or v ~= c.v then c.u, c.v, moved = u, v, true end
+            else
+                local dx, dy = GetDisabledControlNormal(0, 1), GetDisabledControlNormal(0, 2)
+                if dx ~= 0.0 or dy ~= 0.0 then
+                    c.u = math.max(0.0, math.min(1.0, c.u + dx * sens))
+                    c.v = math.max(0.0, math.min(1.0, c.v + dy * sens * aspect))
+                    moved = true
+                end
+            end
+            if moved then moveTo(c.u, c.v) end
+            if IsDisabledControlJustPressed(0, 24) then SendDuiMouseDown(screen.dui, 'left')
+            elseif IsDisabledControlJustReleased(0, 24) then SendDuiMouseUp(screen.dui, 'left') end
+            if IsDisabledControlJustPressed(0, 241) then SendDuiMouseWheel(screen.dui, 120, 0)
+            elseif IsDisabledControlJustPressed(0, 242) then SendDuiMouseWheel(screen.dui, -120, 0) end
+
             if pressed(CONTROLS.exit) then stopBrowsing() break end
-            if pressed(CONTROLS.prev) or IsDisabledControlJustPressed(0, 241) then send(screen, { action = 'nav', dir = 'prev' }) end
-            if pressed(CONTROLS.next) or IsDisabledControlJustPressed(0, 242) then send(screen, { action = 'nav', dir = 'next' }) end
+            if pressed(CONTROLS.prev) then send(screen, { action = 'nav', dir = 'prev' }) end
+            if pressed(CONTROLS.next) then send(screen, { action = 'nav', dir = 'next' }) end
             if pressed(CONTROLS.up) then send(screen, { action = 'nav', dir = 'up' }) end
             if pressed(CONTROLS.down) then send(screen, { action = 'nav', dir = 'down' }) end
-            if #(GetEntityCoords(cache.ped) - kiosk.coords) > 4.0 then stopBrowsing() break end
+            if not DoesEntityExist(entity) or #(GetEntityCoords(cache.ped) - GetEntityCoords(entity)) > 4.0 then stopBrowsing() break end
             Wait(0)
         end
     end)
 end
 
-local function buildZones()
-    for _, id in ipairs(zones) do exports.ox_target:removeZone(id) end
-    zones = {}
-    for _, k in ipairs(kiosks) do
-        zones[#zones + 1] = exports.ox_target:addSphereZone({
-            coords = k.coords,
-            radius = 0.45,
-            debug = Config.Debug,
-            options = {
-                {
-                    name = 'shift_bilforhandler_kiosk',
-                    icon = 'fa-solid fa-book-open',
-                    label = 'Se katalog',
-                    distance = Config.Kiosk.useDistance,
-                    onSelect = function() startBrowsing(k) end,
-                },
-            },
-        })
-    end
-end
-
 RegisterNetEvent('shift_bilforhandler:kiosks', function(list)
     kiosks = list or {}
-    buildZones()
+    -- Fjern erstatningsprops for skjermer som er slettet.
+    local ids = {}
+    for _, k in ipairs(kiosks) do ids[k.id] = true end
+    for id in pairs(objects) do if not ids[id] then removeObject(id) end end
 end)
 
 CreateThread(function()
     Wait(3000)
     kiosks = lib.callback.await('shift_bilforhandler:getKiosks', false) or {}
-    buildZones()
 end)
 
 -- Lageret endrer seg: hent katalogen på nytt for skjermene som vises.
@@ -191,7 +295,7 @@ RegisterNetEvent('shift_bilforhandler:changed', function()
 end)
 
 -- ---------------------------------------------------------------------------
--- Admin: test en skjermtekstur (rutenett med tall, så man ser utsnittet)
+-- Test en skjermtekstur (rutenett med tall, så man ser utsnittet)
 -- ---------------------------------------------------------------------------
 function KioskTestTexture(txd, txn, width, height, seconds)
     local key = 'test_' .. txd .. '_' .. txn
@@ -206,6 +310,6 @@ function KioskList() return kiosks end
 AddEventHandler('onResourceStop', function(res)
     if res ~= resourceName then return end
     stopBrowsing()
-    for model in pairs(screens) do destroyScreen(model) end
-    for _, id in ipairs(zones) do exports.ox_target:removeZone(id) end
+    for key in pairs(screens) do destroyScreen(key) end
+    for id in pairs(objects) do removeObject(id) end
 end)

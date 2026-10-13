@@ -810,9 +810,6 @@ Config.Locations = {
 
         Vehicles = {                                   -- Vehicle Garage
             Enabled = true,                            -- Enable? False if you have you're own way for medics to obtain vehicles.
-            
-        Vehicles = {                                   -- Vehicle Garage
-            Enabled = true,                            -- Enable? False if you have you're own way for medics to obtain vehicles.
             Zone = {
                 coords = vec3(351.93, -588.14, 74.16), -- Area to prompt vehicle garage
                 range = 5.5,                           -- Range it will prompt from coords above
@@ -907,7 +904,7 @@ Config.Locations = {
             }
         },
     },
-},
+
 
     route68 = {
         RespawnPoint = { -- When player dies and bleeds out; they will revive at nearest hospital; Define the coords of this hospital here.
@@ -1252,9 +1249,6 @@ Config.Locations = {
 
         Vehicles = {                                   -- Vehicle Garage
             Enabled = false,                            -- Enable? False if you have you're own way for medics to obtain vehicles.
-            
-        Vehicles = {                                   -- Vehicle Garage
-            Enabled = false,                            -- Enable? False if you have you're own way for medics to obtain vehicles.
             Zone = {
                 coords = vec3(351.93, -588.14, 74.16), -- Area to prompt vehicle garage
                 range = 5.5,                           -- Range it will prompt from coords above
@@ -1349,7 +1343,6 @@ Config.Locations = {
             }
         },
     },
-}
 }
 
 --[[ IMPORTANT THIS COULD BREAK SOMETHING ]]

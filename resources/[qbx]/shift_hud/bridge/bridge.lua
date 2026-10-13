@@ -13,4 +13,6 @@ Bridge.GetPlayerData = Bridge.GetPlayerData or function()
     return {}
 end
 
+Bridge.RefreshPlayerData = Bridge.RefreshPlayerData or function() end
+
 return Bridge

@@ -1,0 +1,66 @@
+STREAM-DIAGNOSE  2026-10-12 18:08
+Hendelser: 5   Utvalg (baseline): 0
+Av hendelsene: 3 automatiske, 1 meldt av spillere (/reloadtexture rapport), 1 via /reloadtexture.  Utløsere: kø-stuck x3, probe-treg x1, kollisjon-stuck x1, manuell x1, reload x1
+NB: Bare 5 hendelse(r). Sikkerheten er lav, tallene under er nedskalert (x0.85). Samle flere for en trygg konklusjon.
+
+=== MULIGE ÅRSAKER (sterkest bevis først) ===
+1. [68%] LOKAL FLASKEHALS: kart/MLO/kollisjon på bestemte steder
+     - Område rundt (213, -823): 3 hendelser, snitt kø 196, kollisjon ikke lastet i 2, fast kø i 0.
+     - Område rundt (-42, -1112): 2 hendelser, snitt kø 30, kollisjon ikke lastet i 0, fast kø i 0.
+     - Fast kø (nøyaktig samme antall over tid) og/eller kollisjon som ikke laster betyr at noe på STEDET ikke lar seg laste (korrupt/duplisert kart- eller kollisjonsfil), ikke at minnet er fullt.
+     TILTAK: A/B-test: stopp kart-ressursene som dekker stedet (MLO-er, vanilla-overstyringer) og se om køen forsvinner. Sjekk ressurser som overstyrer samme vanilla-ymap/ybn.
+2. [63%] STRØMMEKØEN TØMMES IKKE
+     - Streaming-forespørsler ved hendelse (median): 193
+     - En kø som blir stående høy betyr ofte at en korrupt/for stor fil sitter fast, eller at fokus er feil.
+     TILTAK: Se overstore/polstrede filer i audit-rapporten og lokale klientlogger (F8) for "failed to load".
+3. [34%] KOLLISJON LASTER IKKE RUNDT SPILLEREN
+     - 1 hendelser. Typisk tegn på feil strømmefokus eller kollisjon som ikke blir forespurt.
+     TILTAK: Se statiske funn for loadscene/fokus og multikarakter/spawn-flyten.
+4. [29%] RELOAD-RESULTATER
+     - /reloadtexture brukt 1 ganger: køen ble bedre i 0, load scene rakk ikke å bli ferdig i 1.
+     - Load scene blir ikke ferdig selv når motoren tvinges: strømmeminnet er sannsynligvis fullt, ikke bare fastlåst.
+     TILTAK: Sammenlign med minnebelastning og fokus-funn.
+5. [25%] MODELLER LASTER TREGT/FEILER (strømmingen er mettet)
+     - Test-last (liten vanilla-modell) var treg/tidsavbrudd i 1 hendelser. Median blant de som lastet: 0 ms.
+     TILTAK: Samme tiltak som minnebelastning. Hvis ClearFocus hjelper er det fokus; ellers er det mettet minne.
+6. [21%] MANGE RESSURSER STARTES/STOPPES RETT FØR HENDELSER
+     - 43 start/stopp-hendelser i tidslinjene.
+     TILTAK: Hot-restart av ressurser med stream-filer kan etterlate lastede modeller. Restart serveren i stedet.
+7. [17%] SCRIPTS LAR ENTITETER LIGGE IGJEN (liten påvirkning hvis modellene er vanilla)
+     - Median 83 script-opprettede entiteter ligger langt unna spilleren ved hendelse.
+     -   cdn-fuel: snitt 40 langt unna (40 totalt)
+     -   shift_drugs: snitt 12 langt unna (12 totalt)
+     -   shift_moneywash: snitt 4 langt unna (4 totalt)
+     -   shift_r68robbery: snitt 3 langt unna (3 totalt)
+     -   sander-test: snitt 3 langt unna (3 totalt)
+     TILTAK: Sørg for at scriptene i listen sletter modellene/entitetene sine (DeleteEntity) når de ikke trengs.
+8. [12%] MANGE TUNGE IPL-ER ER AKTIVE
+     - Aktive tunge IPL-er: cargoship (4), des_farmhouse (4), farm (4), hei_carrier (4), hei_yacht_heist (4), lr_cs6_08_grave_closed (4), m24_1_legacyfixes (4), xm_siloentranceclosed_x17 (4)
+     TILTAK: Skru av IPL-er dere ikke bruker i bob74_ipl/client.lua.
+9. [0%] FOR MYE TUNGE MODELLER I NÆRHETEN (strømmeminne fullt)
+     - Median estimert last ved hendelse: 1 MB (normalt ellers: ukjent).
+     -   tung modell i nærheten: prop_dumpster_02a (17mov_GarbageCollector)
+     -   tung modell i nærheten: prop_dumpster_02b (17mov_GarbageCollector)
+     -   tung modell i nærheten: fm_lsc_car_exp_02_model (cfx-fm-pdm-ph)
+     -   tung modell i nærheten: fm_lsc_shutter_01 (cfx-fm-pdm-ph)
+     -   tung modell i nærheten: prop_vend_snak_01 (cfx-mxc-vendingmachines)
+     -   tung modell i nærheten: prop_vend_soda_02 (cfx-mxc-vendingmachines)
+     - Mest last per ressurs (snitt per hendelse): 17mov_GarbageCollector 1MB, cfx-mxc-vendingmachines 0MB, cfx-fm-pdm-ph 0MB
+     TILTAK: Fjern/krymp de øverste ressursene. Kjør tools/stream-audit/audit.py for størrelser og overstore filer.
+10. [0%] STRØMMEFOKUS SITTER FAST (script setter fokus og rydder ikke)
+     - ClearFocus()-eksperiment: 0 av 2 hendelser ble friske umiddelbart etterpå.
+     - Median tid fra innlogging til hendelse: 167 s.
+     TILTAK: Se statiske funn "fokus-ubalanse/fokus-lekkasje" (multikarakter, uz_AutoShot m.fl.). Sørg for at alle veier ender i ClearFocus().
+
+=== STATISKE FUNN I KODEN (fra audit.py; mulige årsaker, ikke bevis) ===
+  [MIDDELS] bob74_ipl ipl: Laster 64 IPL-er, derav tunge: des_farmhouse, farm, farm_lod, farm_props, farmint, h4_ch2_mansion_final, lr_cs6_08_grave_closed, m23_2_hei_yacht_collision_fixes, m24_1_legacyfixes, m24_1_pizzasigns, m24_2_legacy_fixes, m24_2_mp2024_02_additions. Hver aktiv IPL holder kartdata/tekstur i minnet permanent.
+  [MIDDELS] bob74_ipl modell-lekkasje: 6 forespørsler mot 0 frigjøringer (modell).
+  [MIDDELS] cfx-fm-mapdata, wxmaps_commons replace_level_meta: 2 ressurser bruker replace_level_meta 'gta5'. Kun én kan gjelde; de andre sin innholdsliste overstyres. Bør være en eneste, oppdatert kopi.
+  [MIDDELS] mt_lib modell-lekkasje: 2 forespørsler mot 0 frigjøringer (modell).
+  [MIDDELS] ox_doorlock teksturordbok-lekkasje: 2 forespørsler mot 0 frigjøringer (teksturordbok).
+  [MIDDELS] shift_evidence modell-lekkasje: 2 forespørsler mot 0 frigjøringer (modell).
+  [MIDDELS] shift_hud teksturordbok-lekkasje: 2 forespørsler mot 0 frigjøringer (teksturordbok).
+  [MIDDELS] shift_multikarakter fokus-ubalanse: 5 SetFocus* mot 3 ClearFocus. Funksjoner som setter fokus uten å rydde selv (sjekk at ALLE veier etterpå ender i ClearFocus): waitForScene ([qbx]/shift_multikarakter/client/main.lua:216), warmStream ([qbx]/shift_multikarakter/client/main.lua:237), placePedAt ([qbx]/shift_multikarakter/client/main.lua:247), applyCamPose ([qbx]/shift_multikarakter/client/main.lua:936), followWalkCamera ([qbx]/shift_multikarakter/client/main.lua:1157)
+  [MIDDELS] spawnmanager loadscene-lekkasje: 1 NewLoadSceneStart mot 0 NewLoadSceneStop. En aktiv load scene holder strømming låst på et punkt.
+  [MIDDELS] utk_fingerprint teksturordbok-lekkasje: 13 forespørsler mot 0 frigjøringer (teksturordbok).
+  [MIDDELS] uz_AutoShot fokus-ubalanse: 2 SetFocus* mot 1 ClearFocus. Funksjoner som setter fokus uten å rydde selv (sjekk at ALLE veier etterpå ender i ClearFocus): ForceHighQuality ([standalone]/uz_AutoShot/client/client.lua:463)

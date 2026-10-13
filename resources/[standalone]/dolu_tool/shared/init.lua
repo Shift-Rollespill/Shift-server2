@@ -81,7 +81,8 @@ elseif lib.context == 'client' then
         Client.version = lib.callback.await('dolu_tool:getVersion', false)
 
         while true do
-            Wait(150)
+            -- Ytelse: 150ms bare mens menyen er åpen (portal-/interiørvisning).
+            Wait(Client.isMenuOpen and 150 or 1000)
             Client.interiorId = GetInteriorFromEntity(cache.ped)
         end
     end)

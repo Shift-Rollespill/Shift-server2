@@ -1,10 +1,10 @@
-@import url("https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap");
 
 body {
   margin: 0;
   overflow: hidden;
   user-select: none;
-  font-family: "Inter", sans-serif;
+  font-family: "Plus Jakarta Sans", sans-serif;
 }
 
 /* "Retikkel" - the player's own aim point, fixed at true screen center.
@@ -37,7 +37,10 @@ body {
    visible until it's out of range, independent of holding the target key.
    Only the "E <label>" swap (.near) requires targeting mode to actually be
    on - see main.js's targetingActive. */
+/* Rings and prompts are now drawn in-game (world-locked) by client/main.lua
+   from prompt.html / ring.html; this layer only keeps proximity state. */
 #markers {
+  display: none;
   position: absolute;
   top: 0;
   left: 0;
@@ -90,7 +93,10 @@ body {
   flex-direction: column;
   align-items: flex-start;
   gap: 5px;
-  transform: translate(-50%, -50%);
+  /* Anchor the first [E] key-cap's centre exactly on the world point (where
+     the ring sits), instead of centring the whole box - centring made the
+     prompt jump sideways/down whenever the ring swapped to the prompt. */
+  transform: translate(-13px, -13px);
   opacity: 0;
   transition: opacity 140ms ease;
   pointer-events: none;
@@ -113,7 +119,7 @@ body {
   background: white;
   border: 2px solid #0d0d0d;
   color: #0d0d0d;
-  font-family: "Inter", sans-serif;
+  font-family: "Plus Jakarta Sans", sans-serif;
   font-weight: 800;
   font-size: 17px;
   display: flex;

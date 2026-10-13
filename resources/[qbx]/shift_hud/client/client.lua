@@ -95,11 +95,15 @@ function HideGTAHudComponents()
     end
 end
 
+-- HideHudComponentThisFrame is frame-scoped and must run every frame. Ytelse:
+-- samme komponent-IDer som GTA_HUD_COMPONENTS, men utrullet med lokale
+-- referanser (ingen tabelloppslag/loop per frame).
 CreateThread(function()
+    local hide, wait = HideHudComponentThisFrame, Wait
     while true do
-        HideGTAHudComponents()
-        -- HideHudComponentThisFrame is frame-scoped and must run every frame.
-        Wait(0)
+        hide(1) hide(2) hide(3) hide(4) hide(6) hide(7)
+        hide(9) hide(13) hide(19) hide(20) hide(21) hide(22)
+        wait(0)
     end
 end)
 
@@ -138,8 +142,64 @@ local function updatePlayerHud(data)
     end
 end
 
+-- Rekkefølgen når du setter deg inn: shift_vehiclehints glir opp nedenfra,
+-- står stille en liten stund, og så kommer speedometeret. Speedometeret
+-- åpnes derfor tidligst vehicleHudEnterDelay ms etter at du satte deg inn,
+-- og vehicleHudOpenDelay ms etter at motoren startet. Akkurat når det åpnes
+-- sendes 'shift_hud:vehicleHudVisible', så vehiclehints flytter seg samtidig.
+-- Tilstanden kan også hentes med exports.shift_hud:isVehicleHudVisible().
+local VEHICLE_HUD_ENTER_DELAY = config.vehicleHudEnterDelay or 0
+local VEHICLE_HUD_OPEN_DELAY = config.vehicleHudOpenDelay or 0
+local vehicleEnteredAt = 0
+local vehicleHudAnnounced = false
+local vehicleHudOpening = false
+local vehicleHudOpenToken = 0
+
+local function announceVehicleHud(state)
+    if vehicleHudAnnounced == state then return end
+    vehicleHudAnnounced = state
+    TriggerEvent('shift_hud:vehicleHudVisible', state)
+end
+
+local function openVehicleHud()
+    vehicleHudOpening = false
+    cachedVehicleStats.open = true
+    announceVehicleHud(true)
+    sendNUIMessage('UPDATE_VEHICLE', { open = true })
+end
+
 local function updateVehicleHud(data)
     if data.open and hudState.spawnHidden then data.open = false end
+
+    if data.open == true and not cachedVehicleStats.open then
+        local now = GetGameTimer()
+        local openAt = math.max(now + VEHICLE_HUD_OPEN_DELAY, vehicleEnteredAt + VEHICLE_HUD_ENTER_DELAY)
+
+        if openAt > now then
+            -- Holder igjen åpningen; resten av dataene sendes som vanlig.
+            data.open = nil
+
+            if not vehicleHudOpening then
+                vehicleHudOpening = true
+                vehicleHudOpenToken = vehicleHudOpenToken + 1
+                local token = vehicleHudOpenToken
+
+                SetTimeout(openAt - now, function()
+                    if token ~= vehicleHudOpenToken then return end
+                    openVehicleHud()
+                end)
+            end
+        else
+            data.open = nil
+            openVehicleHud()
+        end
+    elseif data.open == false then
+        -- Avbryter en åpning som ikke har skjedd ennå.
+        vehicleHudOpening = false
+        vehicleHudOpenToken = vehicleHudOpenToken + 1
+        announceVehicleHud(false)
+    end
+
     local changes = nil
 
     for key, value in pairs(data) do
@@ -156,6 +216,9 @@ local function updateVehicleHud(data)
     end
 end
 
+local lastRouteSyncAt = 0
+local ROUTE_RESYNC_INTERVAL = 1000
+
 local function updateCompass(data)
     if data.open and hudState.spawnHidden then data.open = false end
     if hudState.hudDisabled then
@@ -170,7 +233,24 @@ local function updateCompass(data)
         end
     end
     if shouldUpdate then
+        lastRouteSyncAt = GetGameTimer()
         sendNUIMessage("UPDATE_COMPASS", cachedRoute)
+    end
+end
+
+-- Ytelse: kompass-rosen oppdateres opptil 30 ganger i sekundet. Før ble hele
+-- rute-tabellen (gate, sone, rute ...) sendt til NUI hver gang. Nå sendes
+-- bare `heading`, og hele tabellen sendes fortsatt på nytt minst hvert
+-- sekund, slik at NUI rettes opp av seg selv hvis en melding gikk tapt (f.eks.
+-- før React var ferdig lastet) - samme selvhelbredelse som før, bare sjeldnere.
+local function updateCompassHeading(heading)
+    cachedRoute.heading = heading
+    local now = GetGameTimer()
+    if now - lastRouteSyncAt >= ROUTE_RESYNC_INTERVAL then
+        lastRouteSyncAt = now
+        sendNUIMessage("UPDATE_COMPASS", cachedRoute)
+    else
+        sendNUIMessage("UPDATE_COMPASS", { heading = heading })
     end
 end
 
@@ -248,24 +328,30 @@ local function hudOff()
 end
 
 local function getPlayerStats()
-    local stamina = 100 - GetPlayerSprintStaminaRemaining(cache.playerId)
-    local oxygen = IsPedSwimmingUnderWater(cache.ped) and (GetPlayerUnderwaterTimeRemaining(cache.playerId) * 10) or 100
-    local playerMode = IsEntityInWater(cache.ped) and 'water' or 'land'
     local playerData = bridge.GetPlayerData()
 
     if not playerData or not playerData.metadata then
         return nil
     end
 
+    -- Ytelse: stamina og oksygen leses bare for modusen som faktisk gjelder.
+    local ped, playerId = cache.ped, cache.playerId
+    local stamina
+    if IsEntityInWater(ped) then
+        stamina = IsPedSwimmingUnderWater(ped) and (GetPlayerUnderwaterTimeRemaining(playerId) * 10) or 100
+    else
+        stamina = 100 - GetPlayerSprintStaminaRemaining(playerId)
+    end
+
     return {
-        health = math.max(0, math.ceil(GetEntityHealth(cache.ped) - 100)),
-        armor = math.ceil(GetPedArmour(cache.ped)),
+        health = math.max(0, math.ceil(GetEntityHealth(ped) - 100)),
+        armor = math.ceil(GetPedArmour(ped)),
         thirst = playerData.metadata.thirst or 100,
         hunger = playerData.metadata.hunger or 100,
         stress = LocalPlayer.state.stress or 0,
         voice = playerState.proximity.distance or 0,
-        talking = GetPlayerVoiceMethod(cache.playerId),
-        stamina = playerMode == 'land' and stamina or oxygen,
+        talking = GetPlayerVoiceMethod(playerId),
+        stamina = stamina,
     }
 end
 
@@ -291,22 +377,38 @@ local function updatePlayerStats()
     })
 end
 
+-- Ytelse: klasse, elektrisk-sjekk og state bag-handtak endrer seg ikke mens du
+-- sitter i samme kjoretoy, så de slås opp en gang per kjoretoy.
+local vehicleInfo = {}
+
+local function getVehicleInfo(vehicle)
+    if vehicleInfo.handle ~= vehicle then
+        vehicleInfo.handle = vehicle
+        vehicleInfo.isHelicopter = GetVehicleClass(vehicle) == HELICOPTER_VEHICLE_CLASS
+        local vehicleModel = string.lower(GetDisplayNameFromVehicleModel(GetEntityModel(vehicle)))
+        vehicleInfo.isElectric = ELECTRIC_VEHICLE_MODELS[vehicleModel] or false
+        vehicleInfo.state = Entity(vehicle).state
+    end
+    return vehicleInfo
+end
+
 local function getVehicleStats()
     if not cache.vehicle then return nil end
 
     local vehicle = cache.vehicle
-    local plate = GetVehicleNumberPlateText(vehicle)
+    local info = getVehicleInfo(vehicle)
     local highGear = GetVehicleHighGear(vehicle)
     local currentGear = GetVehicleCurrentGear(vehicle)
     local engineState = GetIsVehicleEngineRunning(vehicle)
-    local isHelicopter = GetVehicleClass(vehicle) == HELICOPTER_VEHICLE_CLASS
+    local isHelicopter = info.isHelicopter
+    local rawSpeed = GetEntitySpeed(vehicle)
 
     local gearString = "N"
     if not engineState then
         gearString = ""
-    elseif currentGear == 0 and GetEntitySpeed(vehicle) > 0 then
+    elseif currentGear == 0 and rawSpeed > 0 then
         gearString = "R"
-    elseif currentGear == 1 and GetEntitySpeed(vehicle) < 0.1 and engineState then
+    elseif currentGear == 1 and rawSpeed < 0.1 and engineState then
         gearString = "N"
     elseif currentGear == 1 then
         gearString = "1"
@@ -314,11 +416,11 @@ local function getVehicleStats()
         gearString = tostring(math.floor(currentGear))
     end
 
-    local speed = math.floor(GetEntitySpeed(vehicle) * SPEED_MULTIPLIER)
+    local speed = math.floor(rawSpeed * SPEED_MULTIPLIER)
     local rpm = math.ceil(CovertRPM(GetVehicleCurrentRpm(vehicle)))
     local fuel = math.ceil(GetVehicleFuelLevel(vehicle))
     local engineHealth = math.ceil(GetVehicleEngineHealth(vehicle) / 10)
-    local nos = Entity(cache.vehicle).state.nitrous
+    local nos = info.state.nitrous
     local pitch = isHelicopter and GetEntityPitch(vehicle) or 0
     local roll = isHelicopter and GetEntityRoll(vehicle) or 0
     local altitude = isHelicopter and GetEntityHeightAboveGround(vehicle) or 0
@@ -331,8 +433,7 @@ local function getVehicleStats()
     local lockStatus = GetVehicleDoorLockStatus(vehicle)
     local locked = lockStatus ~= nil and lockStatus >= 2
 
-    local vehicleModel = string.lower(GetDisplayNameFromVehicleModel(GetEntityModel(vehicle)))
-    local isElectric = ELECTRIC_VEHICLE_MODELS[vehicleModel] or false
+    local isElectric = info.isElectric
 
     return {
         isHelicopter = isHelicopter,
@@ -388,20 +489,43 @@ local function updateVehicleStats()
     return stats.isHelicopter, stats.speed
 end
 
+-- Ytelse: gate- og sonenavn (inkludert sander-test sitt polygonsok) slås bare
+-- opp pa nytt når du har flyttet deg 5 m eller det har gått 3 s - ikke ved
+-- hvert kall (4-10 ganger i sekundet). Hele feltsettet sendes som for, så
+-- NUI far samme data; waypoint-badgen oppdateres hvert 250. ms.
+local ROUTE_MOVE_THRESHOLD_SQ = 5.0 * 5.0
+local ROUTE_MAX_AGE = 3000
+local WAYPOINT_INTERVAL = 250
+local routeStreet, routeX, routeY, routeAt = nil, 0.0, 0.0, 0
+local routeWaypoint, waypointAt = nil, 0
+
 function UpdateRoute()
     if not shouldShowCompass() or IsPauseMenuActive() then
         updateCompass({ open = false })
         return
     end
 
-    local route = GetStreet()
-    local waypointRoute = GetWaypointRoute()
+    local coords = GetEntityCoords(cache.ped)
+    local now = GetGameTimer()
+
+    local dx, dy = coords.x - routeX, coords.y - routeY
+    if not routeStreet or dx * dx + dy * dy > ROUTE_MOVE_THRESHOLD_SQ or now - routeAt > ROUTE_MAX_AGE then
+        routeStreet = GetStreet(coords)
+        routeX, routeY, routeAt = coords.x, coords.y, now
+    end
+
+    if now - waypointAt >= WAYPOINT_INTERVAL then
+        routeWaypoint = GetWaypointRoute(coords)
+        waypointAt = now
+    end
+
+    local route, waypointRoute = routeStreet, routeWaypoint
 
     updateCompass({
         open = true,
         currentStreet = route.streetName,
         nextStreet = route.nextNearestStreet,
-        direction = route.heading,
+        direction = GetCamCardinalDirection(),
         zone = route.zone,
         routeActive = waypointRoute ~= nil,
         routeDistance = waypointRoute and waypointRoute.distance or 0,
@@ -432,6 +556,7 @@ local function handleVehicleLoop()
             -- old bigmap-mode square map's wide zoomed-out view. The small
             -- round map uses SetupMinimap's own baseline zoom instead.
             SetBlipAlpha(GetNorthRadarBlip(), 0)
+            vehicleInfo.handle = nil -- les kjoretoyinfo pa nytt ved hver motorstart
             local nextRouteUpdate = GetGameTimer() + VEHICLE_UPDATE_INTERVAL
 
             while GetIsVehicleEngineRunning(cache.vehicle) do
@@ -464,7 +589,9 @@ local function handleVehicleLoop()
         end
 
         ::continue::
-        Wait(500)
+        -- 100 ms (var 500) så speedometeret og vehiclehints reagerer raskt
+        -- når motoren startes.
+        Wait(100)
     end
 
     vehicleData.isHelicopter = false
@@ -532,6 +659,9 @@ end
 
 local function initializeHud()
     Wait(500)
+
+    bridge.RefreshPlayerData()
+    routeStreet, waypointAt = nil, 0
 
     local hudSettings = LoadHudSettings()
 
@@ -612,7 +742,7 @@ CreateThread(function()
 
             if difference >= COMPASS_HEADING_DEADBAND then
                 lastHeading = heading
-                updateCompass({ heading = heading })
+                updateCompassHeading(heading)
             end
 
             Wait(COMPASS_HEADING_INTERVAL)
@@ -625,6 +755,7 @@ end)
 
 lib.onCache('vehicle', function(vehicle)
     if not vehicle then return end
+    vehicleEnteredAt = GetGameTimer()
     Wait(250)
     handleVehicleLoop()
 end)
@@ -655,6 +786,9 @@ AddEventHandler('onResourceStart', function(resource)
    end
 end)
 
+exports('isVehicleHudVisible', function()
+    return vehicleHudAnnounced
+end)
 exports('getHudState', function()
     return hudState
 end)

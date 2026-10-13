@@ -133,9 +133,11 @@ local function resetPlayerCam(fullReset)
         SetFollowPedCamViewMode(lastCam)
     end
 
-    local playerCam = getPlayerCam()
-    while playerCam ~= lastCam do
-        Wait(1)
+    -- Var `while playerCam ~= lastCam do Wait(1) end` uten å lese kameraet på
+    -- nytt: ble kameraet aldri likt, spant tråden hver frame for alltid.
+    local deadline = GetGameTimer() + 1000
+    while getPlayerCam() ~= lastCam and GetGameTimer() < deadline do
+        Wait(0)
     end
 
     if fullReset then
@@ -215,7 +217,9 @@ local function vehicleLoop()
             end
 
             wasAiming = isAiming
-            Wait(1)
+            -- Ytelse: uten våpen som tvinger FPP og uten tvunget fører/passasjer-FPP
+            -- er det ingenting å gjøre per frame.
+            Wait((FPPVehicleWeapon or forceDriver or forcePassenger) and 0 or 250)
         end
     end)
 end

@@ -1,0 +1,2 @@
+-- Built-in vehicle door, bonnet, and boot targets are disabled. Resources
+-- register only the vehicle interactions they need.

@@ -210,7 +210,7 @@ Config.Mods.Colours = {
   { name = "Sekundaer", paintTypeKey = "paintType2", colourKey = "color2" },
   { name = "Pearlescent", colourIdKey = "pearlescentColor" },
   { name = "Dashbord", colourIdKey = "dashboardColor" },
-  { name = "InteriÃ¸r", colourIdKey = "interiorColor" },
+  { name = "Interiør", colourIdKey = "interiorColor" },
   { name = "Felger", colourIdKey = "wheelColor" },
 }
 

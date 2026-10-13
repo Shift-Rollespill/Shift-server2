@@ -1119,6 +1119,16 @@ return {
     description = "Hvis du ikke vasker disse, kan du ikke bruke dem. Og du lukter vondt",
 },
 
+-- Fra minibankran (shift_minibankran). Bruker black_money-bildet inntil et
+-- eget rolled_cash.png legges i ox_inventory/web/images.
+['rolled_cash'] = {
+    label = 'Rullede sedler',
+    weight = 8,
+    stack = true,
+    description = 'En bunt sedler rett ut av en minibank. Noen kommer til å lete etter dem.',
+    client = { image = 'black_money.png' },
+},
+
 ['cleaner_key'] = {
     label = 'Vaskenøkkel',
     weight = 50,
@@ -1430,12 +1440,12 @@ return {
         {
             label = 'Åpne tilbehørslomme',
             action = function(slot)
-                TriggerEvent('mm_radio:client:accessories', slot)
+                TriggerEvent('shift_radio:client:accessories', slot)
             end
         }
     },
     client = {
-        event = 'mm_radio:client:use'
+        event = 'shift_radio:client:use'
     }
 },
 
@@ -1452,7 +1462,7 @@ return {
     weight = 10000,
     allowArmed = true,
     client = {
-        event = 'mm_radio:client:usejammer'
+        event = 'shift_radio:client:usejammer'
     }
 },
 
@@ -1462,7 +1472,7 @@ return {
     stack = true,
     allowArmed = true,
     client = {
-        event = 'mm_radio:client:recharge'
+        event = 'shift_radio:client:recharge'
     }
 },
 
@@ -2339,6 +2349,18 @@ return {
         description = "Tjeneste-ID og adgangskort for helsevesenet. Gjelder kun sammen med et gyldig register i shift_accesscard.",
         client = {image = 'helse_adgangskort.png'}
     },
+    ['tjeneste_gps'] = {
+        label = 'Tjeneste-GPS',
+        weight = 250,
+        stack = false,
+        close = true,
+        -- consume = 0 er pakrevd: uten den setter ox_inventory automatisk consume = 1
+        -- for items med server.export, og GPS-en ville blitt brukt opp ved hver bruk.
+        consume = 0,
+        description = "GPS-enhet for kommunikasjon av posisjon mellom tjenestepersonell.",
+        server = {export = 'shift_dutygps.useGpsItem'},
+        client = {image = 'tjeneste_gps.png'}
+    },
     ['driver_license'] = {
         label = 'Førerkort',
         weight = 0,
@@ -2843,21 +2865,6 @@ return {
         export = "tgg-banking.UseCardOnAtm"
     }
 },
-
--- kq scripts
-
-    ["kq_outfitbag"] = {
-        label = "Klesbag",
-        weight = 4,
-        stack = true,
-        close = true,
-        consume = 0,
-        server = {
-            export = 'kq_outfitbag2.UseBag',
-        },
-    },
-
-
 
 -- shift_CATCAFE
 ["bmochi"] = { label = "Blå Mochi", weight = 200, stack = true, close = true, description = "",

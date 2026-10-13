@@ -5,7 +5,6 @@ local currentSeat = 0
 
 Citizen.CreateThread(function()
 	while true do
-		Citizen.Wait(0)
 
 		local ped = PlayerPedId()
 
@@ -44,7 +43,8 @@ Citizen.CreateThread(function()
 				currentSeat = 0
 			end
 		end
-		Citizen.Wait(50)
+		-- Ytelse: var Wait(0) + Wait(50). Innstigning tar over 1s, 200ms holder.
+		Citizen.Wait(200)
 	end
 end)
 

@@ -19,10 +19,10 @@ files { 'nui/*', 'nui/**/*' }
 data_file 'DLC_ITYP_REQUEST' 'stream/wasabi_stretcher.ytyp'
 
 client_scripts { 'game/client/*.lua' }
-server_scripts { '@mysql-async/lib/MySQL.lua', 'game/configuration/logs.lua', 'game/configuration/weapons.lua', 'game/server/*.lua' }
-shared_scripts { 'game/configuration/config.lua', 'game/configuration/locales/*.lua', 'game/data.lua', '@wasabi_bridge/import.lua' }
+server_scripts { '@oxmysql/lib/MySQL.lua', 'game/configuration/logs.lua', 'game/configuration/weapons.lua', 'game/server/*.lua' }
+shared_scripts { '@ox_lib/init.lua', 'game/configuration/config.lua', 'game/configuration/shift_hospitals.lua', 'game/configuration/locales/*.lua', 'game/data.lua', '@wasabi_bridge/import.lua' }
 
-dependencies { 'wasabi_bridge' }
+dependencies { 'wasabi_bridge', 'ox_lib', 'oxmysql', 'ox_target', 'ox_inventory', 'qbx_core' }
 
 provides { 'esx_ambulancejob', 'qb-ambulancejob' }
 

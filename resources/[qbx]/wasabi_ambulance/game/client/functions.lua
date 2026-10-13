@@ -130,6 +130,10 @@ getClosestHospital = function(coords)
 end
 
 StartRPDeath = function()
+	if Config.ShiftHospitals and not (Config.CheckIfJailed.enabled and isPlayerInJail()) then
+		ShiftRequestCheckIn(getClosestHospital(GetEntityCoords(wsb.cache.ped)), true)
+		return
+	end
 	DoScreenFadeOut(800)
 	while not IsScreenFadedOut() do
 		Wait(100)
@@ -1711,6 +1715,10 @@ function ClearPatientSymptoms(restoreVitals)
 end
 
 function AttemptCheckIn(hospital, standaloneID, onBleedout, bedsFull, setDeath)
+    if Config.ShiftHospitals.Hospitals[hospital] and not ShiftHospitalAdmission then
+        ShiftRequestCheckIn(hospital, onBleedout == true)
+        return
+    end
 	local progressUI
 	if Config.ProgressCircle then progressUI = 'progressCircle' else progressUI = 'progressBar' end
 	local isStandalone = hospital == 'standalone'
@@ -1730,7 +1738,7 @@ function AttemptCheckIn(hospital, standaloneID, onBleedout, bedsFull, setDeath)
 	-- Voluntary check-in (not an automatic bleedout/no-bed retry): player fills out
 	-- the check-in form with a notepad prop before anything else happens, and can
 	-- still cancel out with nothing committed yet (no bed taken, no charge).
-	if not isStandalone and not onBleedout and not bedsFull then
+	if not isStandalone and not onBleedout and not bedsFull and not ShiftHospitalAdmission then
 		if not wsb.progressUI({
 				duration = 3000,
 				label = Strings.checkingin_progress,
@@ -1769,6 +1777,7 @@ function AttemptCheckIn(hospital, standaloneID, onBleedout, bedsFull, setDeath)
 		end
 		local foundBed = wsb.awaitServerCallback('wasabi_ambulance:requestBed', hospital)
 		if not foundBed then
+			if ShiftHospitalAdmission then return end
 			AttemptCheckIn(hospital, standaloneID, onBleedout, true)
 			return
 		end
@@ -1815,9 +1824,9 @@ function AttemptCheckIn(hospital, standaloneID, onBleedout, bedsFull, setDeath)
 		SetCamRot(IsCheckedIn.cam, -45.0, 0.0, heading, 2)
 		TriggerEvent('wasabi_bridge:notify', Strings.checkin_hospital, Strings.checkin_hospital_desc, 'success')
 		HideDeathNui()
-		ClearPatientSymptoms(true)
+		ClearPatientSymptoms(not ShiftHospitalAdmission)
 		DoScreenFadeIn(1200)
-		while not IsScreenFadedIn do Wait(100) end
+		while not IsScreenFadedIn() do Wait(100) end
 		if Config.ChargeForRevive and Config.ChargeForRevive.enabled and onBleedout then
 			TriggerServerEvent('wasabi_ambulance:chargeForRevive', checkIn.PayHospital)
 		end
@@ -1836,6 +1845,15 @@ function AttemptCheckIn(hospital, standaloneID, onBleedout, bedsFull, setDeath)
 				},
 				color = Config.UIColor
 			}, progressUI) then
+			if ShiftHospitalAdmission and not lib.callback.await('wasabi_ambulance:shiftComplete', false) then
+				inProcess = false
+				RenderScriptCams(false, true, 200, true, true)
+				DestroyCam(IsCheckedIn.cam, false)
+				FreezeEntityPosition(wsb.cache.ped, false)
+				ClearPedTasks(wsb.cache.ped)
+				IsCheckedIn = false
+				return
+			end
 			inProcess = false
 			wsb.stream.animDict('switch@franklin@bed')
 			FreezeEntityPosition(wsb.cache.ped, false)
@@ -1848,8 +1866,7 @@ function AttemptCheckIn(hospital, standaloneID, onBleedout, bedsFull, setDeath)
 			ClearPedTasks(wsb.cache.ped)
 			RenderScriptCams(false, true, 200, true, true)
 			DestroyCam(IsCheckedIn.cam, false)
-			local health = GetEntityHealth(wsb.cache.ped)
-			if health < 200 then SetEntityHealth(wsb.cache.ped, 200) end
+			SetEntityHealth(wsb.cache.ped, GetEntityMaxHealth(wsb.cache.ped))
 			if wsb.framework == 'esx' then
 				TriggerServerEvent('esx:onPlayerSpawn')
 				TriggerEvent('esx:onPlayerSpawn')

@@ -157,7 +157,9 @@ end
 
 local showing = false
 
-CreateThread(function()
+-- Ytelse: med useTarget (ox_target) gjorde denne loopen ingenting nyttig, men
+-- regnet avstand til alle etasjer hver frame. Startes nå bare for 3D-tekst-modus.
+if not config.useTarget then CreateThread(function()
     while true do
         Wait(0)
 
@@ -183,5 +185,5 @@ CreateThread(function()
             end
         end
     end
-end)
+end) end
 

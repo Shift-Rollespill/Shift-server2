@@ -88,6 +88,9 @@ end)
 
 wsb.registerCallback('wasabi_ambulance:requestBed', function(source, cb, hospital)
     local src = source
+    if Config.ShiftHospitals.Hospitals[hospital] then
+        return cb(ShiftReservedBed and ShiftReservedBed(src, hospital) or false)
+    end
     if not HospitalBeds[hospital] then return cb(false) end
     for _, bedData in pairs(HospitalBeds[hospital]) do
         if not bedData.inUse then
@@ -107,10 +110,12 @@ end)
 
 RegisterNetEvent('wasabi_ambulance:setBedInUse', function(hospital)
     local src = source
+    if Config.ShiftHospitals.Hospitals[hospital] then return end -- Shift frigjør reservasjonen.
     if not HospitalBeds[hospital] then return end
     for _, bedData in pairs(HospitalBeds[hospital]) do
         if bedData.inUse == src then
             bedData.inUse = false
+            GlobalState.HospitalBeds = HospitalBeds
             return true
         end
     end
@@ -189,6 +194,11 @@ end
 
 RegisterNetEvent('wasabi_ambulance:setDeathStatus', function(isDead, sql, characterSwitch)
     local src = source
+    if characterSwitch and ShiftResetCharacter then ShiftResetCharacter(src) end
+    if ShiftDeathStarted then
+        if isDead and not ShiftDeathStarted[src] then ShiftDeathStarted[src] = GetGameTimer() end
+        if not isDead then ShiftDeathStarted[src] = nil end
+    end
     deadPlayers[src] = isDead
     Player(src).state:set('dead', isDead, true)
     Player(src).state:set('isDead', isDead, true) -- ESX Compatibility
@@ -510,6 +520,7 @@ RegisterServerEvent('wasabi_ambulance:tryRevive', function(hospital, index)
     end
     reviveTimer[tostring(src)] = GetGameTimer()
 
+    if not Config.Locations[hospital] then return end
     local hospitalData = Config.Locations[hospital].CheckIn
 
     local coords = nil
@@ -683,10 +694,7 @@ RegisterNetEvent('wasabi_ambulance:saveOutfit', function(outfit)
     Outfits[identifier] = outfit
 end)
 
-RegisterNetEvent('wasabi_ambulance:hospitalBedSync', function(beds)
-    HospitalBeds = beds
-    GlobalState.HospitalBeds = beds
-end)
+-- Senger styres bare av serveren. Klienter kan ikke erstatte hele sengelisten.
 
 wsb.registerCallback('wasabi_ambulance:requestCivilianOutfit', function(source, cb)
     local src = source

@@ -1,6 +1,5 @@
 import { memo, type CSSProperties } from 'react';
 import layers from './figmaLayers.json';
-import { useTransitionedValue } from '../../utils/useTransitionedValue';
 import './gauge.css';
 
 // Exact Figma exports, positioned inside the original 604 × 445 frame.
@@ -43,8 +42,10 @@ const LinearRpm = memo(({ litCount, isElectric, rpm }: { litCount: number; isEle
 ), (previous, next) => previous.litCount === next.litCount && previous.isElectric === next.isElectric);
 
 const SpeedReadout = memo(({ speed, linear }: { speed: number; linear: boolean }) => {
-  const displayedSpeed = useTransitionedValue(speed, 100);
-  const speedText = String(Math.round(clamp(displayedSpeed, 9999))).padStart(3, '0');
+  // The speed arrives every 100 ms. It used to be tweened over those same 100 ms with a
+  // requestAnimationFrame loop calling setState every frame (a React render at 60 Hz for
+  // the whole time the vehicle HUD was open); the digits now simply follow the data.
+  const speedText = String(Math.round(clamp(speed, 9999))).padStart(3, '0');
   const leadingZeros = speedText.match(/^0+(?=\d)/)?.[0].length ?? 0;
   return <span className="shift-gauge-speed" data-digits={speedText.length}>
     {speedText.split('').map((digit, index) => <span key={index} className={index < leadingZeros || (linear && Number(speedText) === 0) ? 'shift-gauge-leading-zero' : undefined}>{digit}</span>)}
@@ -104,7 +105,9 @@ function FigmaVehicleHudView({ speed, speedUnit, gear, rpm, fuel, seatbeltOn, lo
 // Ignore sensor noise that cannot change anything visible. In particular,
 // idle RPM can fluctuate several times per second while remaining on the same
 // gauge segment; rebuilding all masked SVG layers for that is wasted work.
-export const FigmaVehicleHud = memo(FigmaVehicleHudView, (previous, next) => {
+// Shared with Vehicle/main.tsx, which uses it to subscribe to the store so that a
+// vehicle message that changes nothing visible does not even re-render the wrapper.
+export const figmaVehicleHudPropsEqual = (previous: FigmaVehicleHudProps, next: FigmaVehicleHudProps) => {
   const rpmSegment = (value: number) => Math.round(clamp(value) / 100 * segments.length);
 
   return previous.layout === next.layout
@@ -117,4 +120,6 @@ export const FigmaVehicleHud = memo(FigmaVehicleHudView, (previous, next) => {
     && previous.locked === next.locked
     && Math.round(clamp(previous.engineHealth ?? 100)) === Math.round(clamp(next.engineHealth ?? 100))
     && previous.isElectric === next.isElectric;
-});
+};
+
+export const FigmaVehicleHud = memo(FigmaVehicleHudView, figmaVehicleHudPropsEqual);

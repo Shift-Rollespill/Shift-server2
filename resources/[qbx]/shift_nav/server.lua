@@ -424,6 +424,54 @@ exports('DistributeExternalTax', function(amount, sourceJob)
     return distributedTax
 end)
 
+-- Sykehuskvitteringer utbetales sammen med bokføringen i én transaksjon.
+-- Ingen nettverkshendelse: bare andre serverressurser kan bruke eksporten.
+local hospitalReceiptLocks = {}
+exports('DistributeHospitalReceipt', function(receiptId)
+    receiptId = tonumber(receiptId)
+    if not receiptId or receiptId % 1 ~= 0 or hospitalReceiptLocks[receiptId] then return false end
+    hospitalReceiptLocks[receiptId] = true
+    local ok, result = pcall(function()
+        local receipt = MySQL.single.await('SELECT id, paid, distributed FROM shift_hospital_receipts WHERE id = ?', { receiptId })
+        if not receipt or receipt.distributed > 0 or receipt.paid <= 0 then return false end
+        local distribution = Config.Tax and Config.Tax.distribution
+        if not distribution or distribution.enabled ~= true or #(distribution.accounts or {}) == 0 then return false end
+        local percentSum = 0
+        for _, account in ipairs(distribution.accounts) do
+            local percent = tonumber(account.percent)
+            if not percent or percent < 0 then return false end
+            percentSum = percentSum + percent
+        end
+        if math.abs(percentSum - 100) > 0.001 then return false end
+        local queries, used = {
+            { query = 'UPDATE shift_hospital_receipts SET distributed = -paid WHERE id = ? AND distributed = 0', values = { receiptId } }
+        }, 0
+        for index, account in ipairs(distribution.accounts) do
+            local amount = index == #distribution.accounts and receipt.paid - used
+                or math.floor(receipt.paid * account.percent / 100)
+            if amount > 0 then
+                local destination = createSocietyAccount(account.job, account.label)
+                if not destination or not destination.iban then return false end
+                queries[#queries + 1] = { query = [[UPDATE tgg_banking_accounts SET balance = balance + ? WHERE iban = ?
+                    AND EXISTS (SELECT 1 FROM shift_hospital_receipts WHERE id = ? AND distributed = -paid)]],
+                    values = { amount, destination.iban, receiptId } }
+                queries[#queries + 1] = { query = [[INSERT INTO tgg_banking_transactions
+                    (toIban, fromIban, cardId, playerId, transactionType, amount, description)
+                    SELECT ?, NULL, NULL, ?, 'custom', ?, ? FROM shift_hospital_receipts
+                    WHERE id = ? AND distributed = -paid]],
+                    values = { destination.iban, 'shift_nav', amount, ('Sykehusinnsjekking – kvittering #%s'):format(receiptId), receiptId } }
+                used = used + amount
+            end
+        end
+        queries[#queries + 1] = { query = 'UPDATE shift_hospital_receipts SET distributed = paid WHERE id = ? AND distributed = -paid', values = { receiptId } }
+        if not MySQL.transaction.await(queries) then return false end
+        TriggerClientEvent('shift_banking:client:refresh', -1)
+        return true
+    end)
+    hospitalReceiptLocks[receiptId] = nil
+    return ok and result == true
+end)
+
 exports('SendPaycheckLog', function(message)
     sendWebhookLog(message)
 end)

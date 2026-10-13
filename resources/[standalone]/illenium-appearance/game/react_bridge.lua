@@ -94,6 +94,55 @@ RegisterNUICallback('appearance_preview_outfit', function(id, cb)
     cb(false)
 end)
 
+-- v5 saved-outfit menu. Same storage and callbacks as before, with results the menu can show.
+local function outfitList()
+    return lib.callback.await('illenium-appearance:server:getOutfits', false) or {}
+end
+local function outfitSession()
+    local config = client.getConfig()
+    return config and config.outfitsMenu
+end
+
+RegisterNUICallback('appearance_outfits_save', function(data, cb)
+    if not outfitSession() or type(data) ~= 'table' then cb({ok=false,error='session'}) return end
+    local ped = PlayerPedId()
+    local result = lib.callback.await('illenium-appearance:server:saveOutfitV5', false, data.name, client.getPedModel(ped), client.getPedComponents(ped), client.getPedProps(ped))
+    if type(result) == 'table' and result.ok then result.outfits = outfitList() end
+    cb(result or {ok=false,error='save'})
+end)
+
+RegisterNUICallback('appearance_outfits_rename', function(data, cb)
+    if not outfitSession() or type(data) ~= 'table' then cb({ok=false,error='session'}) return end
+    local result = lib.callback.await('illenium-appearance:server:renameOutfit', false, data.id, data.name)
+    if type(result) == 'table' and result.ok then result.outfits = outfitList() end
+    cb(result or {ok=false,error='save'})
+end)
+
+RegisterNUICallback('appearance_outfits_delete', function(data, cb)
+    if not outfitSession() or type(data) ~= 'table' then cb({ok=false,error='session'}) return end
+    local result = lib.callback.await('illenium-appearance:server:deleteOutfitV5', false, data.id)
+    if type(result) == 'table' and result.ok then result.outfits = outfitList() end
+    cb(result or {ok=false,error='save'})
+end)
+
+RegisterNUICallback('appearance_outfits_code', function(data, cb)
+    if not outfitSession() or type(data) ~= 'table' then cb({ok=false}) return end
+    local code = lib.callback.await('illenium-appearance:server:generateOutfitCode', false, data.id)
+    cb(code and {ok=true,code=code} or {ok=false})
+end)
+
+RegisterNUICallback('appearance_outfits_copy', function(data, cb)
+    if outfitSession() and type(data) == 'table' and type(data.code) == 'string' and #data.code < 64 then lib.setClipboard(data.code) end
+    cb(1)
+end)
+
+RegisterNUICallback('appearance_outfits_import', function(data, cb)
+    if not outfitSession() or type(data) ~= 'table' or type(data.code) ~= 'string' then cb({ok=false,error='invalid'}) return end
+    local code = data.code:gsub('%s', ''):sub(1, 64)
+    local ok, err = lib.callback.await('illenium-appearance:server:importOutfitCode', false, nil, code)
+    if ok then cb({ok=true,outfits=outfitList()}) else cb({ok=false,error=err or 'invalid'}) end
+end)
+
 RegisterNUICallback('appearance_camera_input', function(data, cb)
     if client.getConfig() and type(data) == 'table' then client.adjustAppearanceCamera(data) end
     cb(1)

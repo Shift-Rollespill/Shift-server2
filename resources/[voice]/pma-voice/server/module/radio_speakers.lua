@@ -1,4 +1,4 @@
--- Receive-only endpoints derived by mm_radio from server inventory and proximity.
+-- Receive-only endpoints derived by shift_radio from server inventory and proximity.
 local routes, previousTargets, previousAudio = {}, {}, {}
 local function stable(value)
     local ids, rows = {}, {}
@@ -32,7 +32,7 @@ function refreshRadioSpeakerRoutes()
     end
 end
 exports('setRadioSpeakerRoutes',function(value)
-    if GetInvokingResource() ~= 'mm_radio' then return false end
+    if GetInvokingResource() ~= 'shift_radio' then return false end
     routes = value or {}
     refreshRadioSpeakerRoutes()
     return true
@@ -43,5 +43,5 @@ AddEventHandler('playerDropped',function()
     refreshRadioSpeakerRoutes()
 end)
 AddEventHandler('onResourceStop',function(resource)
-    if resource == 'mm_radio' then routes={}; refreshRadioSpeakerRoutes() end
+    if resource == 'shift_radio' then routes={}; refreshRadioSpeakerRoutes() end
 end)

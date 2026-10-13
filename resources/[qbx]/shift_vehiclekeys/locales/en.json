@@ -29,6 +29,7 @@
   "notify": {
     "carjack_failed": "Bilkapring mislyktes!",
     "failed_lockedpick": "Du klarte ikke å låse opp.",
+    "lockpick_failed": "Du klarte ikke å finne nøklene.",
     "failed_keys": "Du finner ikke nøklene og blir frustrert.",
     "fpid": "Fyll inn spiller-ID og skiltargumenter",
     "gave_keys": "Du gir over nøklene.",

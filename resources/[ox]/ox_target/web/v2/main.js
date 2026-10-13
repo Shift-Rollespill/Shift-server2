@@ -35,19 +35,40 @@ function createMarker(id, promptOnly) {
   container.appendChild(el);
   container.appendChild(promptEl);
 
-  const marker = { el, promptEl, labels: [], labelsKey: null, x: 0, y: 0, isNear: false, promptOnly };
+  const marker = { el, promptEl, labels: [], keys: [], labelsKey: null, x: 0, y: 0, isNear: false, promptOnly };
   markers.set(id, marker);
   return marker;
 }
 
 // One "[key] label" row per option. Only rebuilt when the labels actually
 // change, not on every position update.
-function setLabels(marker, labels) {
+// Options may ask for a fixed key (Lua `promptKey`); the rest take the
+// remaining keys in PROMPT_KEYS order.
+function resolveKeys(count, fixed) {
+  const keys = [];
+  const used = new Set();
+  for (let i = 0; i < count; i++) {
+    const k = fixed && typeof fixed[i] === "string" ? fixed[i].toUpperCase() : null;
+    if (k && PROMPT_KEYS.includes(k) && !used.has(k)) { keys[i] = k; used.add(k); }
+  }
+  let next = 0;
+  for (let i = 0; i < count; i++) {
+    if (keys[i]) continue;
+    while (used.has(PROMPT_KEYS[next])) next++;
+    keys[i] = PROMPT_KEYS[next];
+    used.add(PROMPT_KEYS[next]);
+  }
+  return keys;
+}
+
+function setLabels(marker, labels, fixedKeys) {
   const list = (labels || []).slice(0, PROMPT_KEYS.length);
-  const key = list.join("\n");
+  const keys = resolveKeys(list.length, fixedKeys);
+  const key = list.map((l, i) => keys[i] + ":" + l).join("\n");
   if (key === marker.labelsKey) return;
 
   marker.labels = list;
+  marker.keys = keys;
   marker.labelsKey = key;
   marker.promptEl.replaceChildren(
     ...list.map((label, index) => {
@@ -56,7 +77,7 @@ function setLabels(marker, labels) {
 
       const keyCap = document.createElement("span");
       keyCap.className = "key-cap";
-      keyCap.textContent = PROMPT_KEYS[index];
+      keyCap.textContent = keys[index];
 
       const labelEl = document.createElement("p");
       labelEl.className = "prompt-label";
@@ -86,7 +107,11 @@ function refreshAllProximity() {
   if (targetingActive) {
     for (const [id, marker] of markers) {
       const dist = Math.hypot(marker.x - center.x, marker.y - center.y);
-      if (!marker.promptOnly && dist > NEAR_RADIUS) continue;
+      // Hysteresis: the marker already showing its prompt keeps it until the
+      // aim moves clearly away, so small camera movements don't flip it back
+      // and forth between ring and prompt.
+      const radius = id === activeMarkerId ? NEAR_RADIUS * 2 : NEAR_RADIUS;
+      if (!marker.promptOnly && dist > radius) continue;
 
       // A raycast-only vehicle action takes priority over nearby world rings.
       const score = dist + (marker.promptOnly ? -window.innerWidth : 0);
@@ -98,6 +123,7 @@ function refreshAllProximity() {
   }
 
   activeMarkerId = bestId;
+  reportActiveMarker();
 
   for (const [id, marker] of markers) {
     const near = id === bestId;
@@ -110,16 +136,41 @@ function refreshAllProximity() {
   }
 }
 
+// The ring/prompt visuals are drawn in-game by client/main.lua (locked to
+// the world point); tell it which marker shows its prompt and with which
+// rows. Only sent when that actually changes.
+let lastReportedKey = null;
+// NUI callbacks are async and can arrive out of order; Lua keeps only the
+// newest report, so a stale "nothing active" can't hide a current prompt.
+let reportSeq = 0;
+
+function reportActiveMarker() {
+  const marker = activeMarkerId ? markers.get(activeMarkerId) : null;
+  const key = marker ? activeMarkerId + "|" + marker.labelsKey : "";
+  if (key === lastReportedKey) return;
+  lastReportedKey = key;
+
+  fetchNui(
+    "activeMarker",
+    marker
+      ? { seq: ++reportSeq, id: activeMarkerId, rows: marker.labels.map((label, i) => ({ key: marker.keys[i], label })) }
+      : { seq: ++reportSeq }
+  ).catch(() => {});
+}
+
 function nearestNearMarkerId() {
   return targetingActive ? activeMarkerId : null;
 }
 
-function confirmNearest(index) {
+function confirmNearest(pressedKey) {
   const id = nearestNearMarkerId();
   if (!id) return;
 
   const marker = markers.get(id);
-  if (!marker || index >= marker.labels.length) return;
+  if (!marker) return;
+
+  const index = marker.keys.indexOf(pressedKey);
+  if (index === -1 || index >= marker.labels.length) return;
 
   // Lua option lists are 1-based.
   fetchNui("selectMarker", { id, index: index + 1 });
@@ -139,7 +190,7 @@ function syncMarkers(list) {
     marker.el.style.transform = `translate(${marker.x}px, ${marker.y}px)`;
     marker.promptEl.style.left = `${marker.x}px`;
     marker.promptEl.style.top = `${marker.y}px`;
-    setLabels(marker, data.labels);
+    setLabels(marker, data.labels, data.keys);
   }
 
   for (const id of [...markers.keys()]) {
@@ -152,10 +203,10 @@ function syncMarkers(list) {
 window.addEventListener("keydown", (event) => {
   if (event.repeat || typeof event.key !== "string") return;
 
-  const index = PROMPT_KEYS.indexOf(event.key.toUpperCase());
-  if (index === -1) return;
+  const pressed = event.key.toUpperCase();
+  if (!PROMPT_KEYS.includes(pressed)) return;
 
-  confirmNearest(index);
+  confirmNearest(pressed);
 });
 
 window.addEventListener("resize", refreshAllProximity);

@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <style>
+      /* Barlow Condensed (SIL OFL) bundled locally - Google Fonts did not
+         load reliably inside the in-game DUI texture. */
+      @font-face { font-family: "PromptFont"; font-weight: 500; font-style: normal; src: url("fonts/barlow-condensed-latin-500-normal.woff2") format("woff2"); }
+      @font-face { font-family: "PromptFont"; font-weight: 600; font-style: italic; src: url("fonts/barlow-condensed-latin-600-italic.woff2") format("woff2"); }
+      @font-face { font-family: "PromptFont"; font-weight: 700; font-style: italic; src: url("fonts/barlow-condensed-latin-700-italic.woff2") format("woff2"); }
+
+      html, body { margin: 0; background: transparent; overflow: hidden; }
+
+      /* Rendered at 2x (zoom) and drawn at half size in-game for sharper
+         text. 6px pad keeps the key-cap shadow inside the texture; the first
+         key-cap's centre is at (6 + 15) * 2 = 42 texture px -
+         PROMPT_ANCHOR_X/Y in client/main.lua. */
+      #prompt {
+        zoom: 2;
+        position: absolute;
+        top: 6px;
+        left: 6px;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 8px;
+      }
+
+      .prompt-row { display: flex; align-items: center; gap: 9px; }
+
+      .key-cap {
+        width: 30px;
+        height: 30px;
+        box-sizing: border-box;
+        border-radius: 4px;
+        background: linear-gradient(180deg, #ffffff 0%, #f0f0f0 100%);
+        border: 2px solid #bdbdbd;
+        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+        color: #1e1e1e;
+        font-family: "PromptFont", sans-serif;
+        font-weight: 500;
+        font-style: normal;
+        font-size: 23px;
+        line-height: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+      }
+
+      .prompt-label {
+        margin: 0;
+        padding-right: 4px; /* room for the italic overhang */
+        color: #ffffff;
+        font-family: "PromptFont", sans-serif;
+        font-weight: 700;
+        font-style: italic;
+        font-size: 27px;
+        line-height: 1;
+        letter-spacing: 0.005em;
+        text-transform: uppercase;
+        white-space: nowrap;
+        text-shadow: 0 1px 3px rgba(0, 0, 0, 0.4), 0 0 8px rgba(0, 0, 0, 0.15);
+      }
+    </style>
+  </head>
+  <body>
+    <div id="prompt"></div>
+    <script>
+      const root = document.getElementById("prompt");
+      window.addEventListener("message", (event) => {
+        const rows = (event.data && event.data.rows) || [];
+        root.replaceChildren(...rows.map((r) => {
+          const row = document.createElement("div");
+          row.className = "prompt-row";
+          const key = document.createElement("span");
+          key.className = "key-cap";
+          key.textContent = r.key;
+          const label = document.createElement("p");
+          label.className = "prompt-label";
+          label.textContent = r.label;
+          row.append(key, label);
+          return row;
+        }));
+      });
+    </script>
+  </body>
+</html>

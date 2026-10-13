@@ -264,28 +264,34 @@ else
 	end)
 end
 
+-- Ytelse: var én PolyZone med egen onPlayerInOut-tråd per stasjon (30 tråder som
+-- hver leste spillerposisjonen hvert 500ms). Nå én ComboZone med én tråd;
+-- hvilken stasjon det gjelder står i sonens data.
 CreateThread(function()
 	for station_id = 1, #Config.GasStations, 1 do
 		Stations[station_id] = PolyZone:Create(Config.GasStations[station_id].zones, {
 			name = "CDN_FUEL_GAS_STATION_"..station_id,
 			minZ = Config.GasStations[station_id].minz,
 			maxZ = Config.GasStations[station_id].maxz,
-			debugPoly = Config.PolyDebug
+			debugPoly = Config.PolyDebug,
+			data = { station_id = station_id }
 		})
-		Stations[station_id]:onPlayerInOut(function(isPointInside)
-			if isPointInside then
-				inGasStation = true
-				CurrentLocation = station_id
-				if Config.FuelDebug then print("New Location: "..station_id) end
-				if Config.PlayerOwnedGasStationsEnabled then
-					TriggerEvent('cdn-fuel:stations:updatelocation', station_id)
-				end
-			else
-				TriggerEvent('cdn-fuel:stations:updatelocation', nil)
-				inGasStation = false
-			end
-		end)
 	end
+	local stationCombo = ComboZone:Create(Stations, { name = "CDN_FUEL_GAS_STATIONS", debugPoly = Config.PolyDebug })
+	stationCombo:onPlayerInOut(function(isPointInside, _, zone)
+		local station_id = zone and zone.data and zone.data.station_id
+		if isPointInside and station_id then
+			inGasStation = true
+			CurrentLocation = station_id
+			if Config.FuelDebug then print("New Location: "..station_id) end
+			if Config.PlayerOwnedGasStationsEnabled then
+				TriggerEvent('cdn-fuel:stations:updatelocation', station_id)
+			end
+		else
+			TriggerEvent('cdn-fuel:stations:updatelocation', nil)
+			inGasStation = false
+		end
+	end)
 end)
 
 CreateThread(function()

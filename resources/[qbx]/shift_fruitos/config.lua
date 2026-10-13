@@ -114,39 +114,20 @@ Config.Props = {
         camera = { axis = 'auto', fov = 40.0, margin = 1.55 }
     },
 
+    -- PC-skjerm 3 (shift_monitor_li.yft i shift_props/stream/fruitos), kopi av
+    -- prop_monitor_li. Skjermteksturen prop_life_screen_01 lå innebygd i .yft-en
+    -- (kunne ikke byttes); 2026-09-30 er den gjort om til ekstern referanse, så
+    -- den hentes fra shift_monitor_li.ytd (backup av originalene i scratchpad).
+    -- Skjermflaten målt i modellen: 0,472 × 0,316 m, heller ca. 5° bakover.
+    -- Bilforhandlerens katalogskjermer bruker en egen kopi (shift_monitor_li_kat).
     monitor_li = {
-        label = 'PC-skjerm (Lifeinvader)',
+        label = 'PC-skjerm 3',
         model = 'shift_monitor_li',
         txd = 'shift_monitor_li',
         txn = 'prop_life_screen_01',
         activeModel = 'shift_monitor_li_on',
-        -- Modellen er basert på prop_monitor_li og kan beholde den opprinnelige
-        -- teksturordboken i shaderen selv om YTD-en har fått nytt navn.
-        txdAliases = { 'shift_monitor_li', 'shift_monitor_li_on', 'prop_monitor_li' },
+        screen = { width = 0.472, height = 0.316, center = vec3(-0.002, -0.065, 0.312), tilt = 5.0 },
         resW = 1920,
-        resH = 1080,
-        camera = { axis = 'auto', fov = 40.0, margin = 1.55 }
-    },
-
-    fm_lsc_car_monitor_prop = {
-        label = 'Bilforhandler-skjerm (LSC)',
-        model = 'fm_lsc_car_monitor_prop',
-        txd = 'fm_lsc_textures',
-        txn = 'fm_lsc_logo',
-        resW = 1024,
-        resH = 1024,
-        uv = { 0.0, 0.0, 1.0, 1.0 },
-        camera = { axis = 'auto', fov = 40.0, margin = 1.55 }
-    },
-
-    kiiya_dealer_prop_infostand = {
-        label = 'Bilforhandler-infostand',
-        model = 'kiiya_dealer_prop_infostand',
-        txd = 'kiiya_deal_extratxd',
-        txn = 't_details',
-        resW = 1024,
-        resH = 1024,
-        uv = { 0.0, 0.0, 1.0, 1.0 },
         camera = { axis = 'auto', fov = 40.0, margin = 1.55 }
     },
 
