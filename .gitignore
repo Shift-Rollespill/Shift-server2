@@ -23,3 +23,5 @@ _chatgpt_pedmenu_prompt.md
 
 # Python
 __pycache__/
+# Instans-spesifikke hemmeligheter (se instans.example.cfg)
+instans.cfg
