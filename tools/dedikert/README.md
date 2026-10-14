@@ -16,7 +16,7 @@
 4. **Import** (på den dedikerte):
    `powershell -ExecutionPolicy Bypass -File .\db-import.ps1 -DumpFile C:\Shift\migrering\<fil>.sql -AppUser shift`
 5. **Test** prod-serveren med noen admins mot prøvedumpen.
-6. **Bytte**: stopp FXServer på VPS-en → ny dump → `db-import.ps1 ... -Force` → start på den dedikerte.
+6. **Bytte**: følg sjekklista i [BYTTEDAG.md](BYTTEDAG.md).
 
 ## Mappeoppsett
 ```
