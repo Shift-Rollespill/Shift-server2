@@ -6,21 +6,28 @@
 
   Trygt å kjøre flere ganger: alle Shift-regler slettes og lages på nytt.
 
-  Låst ute (feil IP i $AdminIPs)? Åpne "Konsoll" i Gigahost-panelet og kjør:
+  Låst ute (feil IP i $RdpIPs)? Åpne "Konsoll" i Gigahost-panelet og kjør:
     Get-NetFirewallRule -Group Shift | Remove-NetFirewallRule
     Enable-NetFirewallRule -Group '@FirewallAPI.dll,-28752'
 #>
 
-# Offentlige IP-er som skal slippe til på RDP, txAdmin og dev-serveren.
-# Finn din egen på https://ifconfig.me. Tom liste = åpent for alle (kun passordbeskyttet).
+# Offentlige IP-er som skal slippe til på dev-serveren (30121).
+# Finn din egen på https://ifconfig.me. Tom liste = åpent for alle.
 $AdminIPs = @(
-    # '84.212.0.10'   # Kennet hjemme
+    '88.89.149.16'    # Sander
+    '51.174.66.145'   # Oliver
+)
+
+# IP-er som skal slippe til på RDP. Tom liste = åpent for alle (kun passord + kontosperre).
+# IP-lås på RDP er utsatt: fyll inn først når alle har faste IP-er, ellers låser dere dere ute.
+$RdpIPs = @(
 )
 
 $Group    = 'Shift'
 $RdpGroup = '@FirewallAPI.dll,-28752'   # Windows sin innebygde "Eksternt skrivebord"-gruppe (språkuavhengig)
 
 $Admin = if ($AdminIPs.Count) { $AdminIPs } else { 'Any' }
+$Rdp   = if ($RdpIPs.Count)   { $RdpIPs }   else { 'Any' }
 
 function Add-Rule($Name, $Protocol, $Port, $Remote = 'Any', $Action = 'Allow') {
     New-NetFirewallRule -Group $Group -DisplayName "Shift - $Name" -Direction Inbound -Action $Action `
@@ -43,8 +50,8 @@ Add-Rule 'FiveM dev UDP 30121' UDP 30121 $Admin
 # Database (3307) og txAdmin (40120/40121) styres av tilgang.ps1 (lokal nettside), ikke herfra.
 
 # RDP. Den innebygde regelen slipper inn alle, så den slås av når vi har en IP-liste.
-Add-Rule 'RDP 3389' TCP 3389 $Admin
-if ($AdminIPs.Count) {
+Add-Rule 'RDP 3389' TCP 3389 $Rdp
+if ($RdpIPs.Count) {
     Disable-NetFirewallRule -Group $RdpGroup -ErrorAction SilentlyContinue
 }
 
@@ -59,5 +66,11 @@ Get-NetFirewallRule -Group $Group | Sort-Object DisplayName | ForEach-Object {
 }
 if (-not $AdminIPs.Count) {
     Write-Host ''
-    Write-Host 'OBS: $AdminIPs er tom, så RDP, txAdmin og dev er åpne for alle. Legg inn IP-ene og kjør skriptet på nytt.' -ForegroundColor Yellow
+    Write-Host 'OBS: $AdminIPs er tom, så dev-serveren er åpen for alle.' -ForegroundColor Yellow
 }
+if (-not $RdpIPs.Count) {
+    Write-Host 'OBS: $RdpIPs er tom, så RDP er åpen for alle (kontosperre etter 10 feil passord).' -ForegroundColor Yellow
+}
+Write-Host ''
+Write-Host 'Kontosperre:'
+net accounts | Select-String 'Lockout'
