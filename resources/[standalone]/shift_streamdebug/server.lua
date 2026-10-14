@@ -50,8 +50,9 @@ RegisterNetEvent('shift_streamdebug:sample', function(s)
     local src = source
     if not sane(s) then return end
     local t = os.time()
-    if lastFrom[src] and t - lastFrom[src].sample < 50 then return end
     lastFrom[src] = lastFrom[src] or {}
+    -- lastFrom[src] kan finnes fra en hendelse (incident) uten at .sample er satt ennå
+    if lastFrom[src].sample and t - lastFrom[src].sample < 50 then return end
     lastFrom[src].sample = t
     baseline[#baseline + 1] = {
         estMB = tonumber(s.estMB) or 0, probeMs = tonumber(s.probeMs), reqs = tonumber(s.reqs) or 0, fps = tonumber(s.fps) or 0,
