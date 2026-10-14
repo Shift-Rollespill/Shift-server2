@@ -1,7 +1,7 @@
 ﻿<#
   Leser inn en dump fra db-eksport.ps1 på den dedikerte serveren.
   Kjør som administrator:
-    powershell -ExecutionPolicy Bypass -File .\db-import.ps1 -DumpFile G:\migrering\qbox_24f80a_2026-10-13_1800.sql
+    powershell -ExecutionPolicy Bypass -File .\db-import.ps1 -DumpFile C:\Shift\migrering\qbox_24f80a_2026-10-13_1800.sql
 
   -Database qbox_dev    leser inn i en annen database (f.eks. kopi til dev-serveren)
   -AppUser shift        lager en egen MariaDB-bruker for FXServer, så server.cfg slipper å bruke root
