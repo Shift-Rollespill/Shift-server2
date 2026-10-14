@@ -12,11 +12,19 @@ param(
     [string]$Database   = 'qbox_24f80a',
     [string]$RootUser   = 'root',
     [int]$Port          = 3307,
-    [string]$MariaDbBin = 'C:\Program Files\MariaDB 12.2\bin',
+    [string]$MariaDbBin,
     [string]$AppUser,
     [switch]$Force
 )
 $ErrorActionPreference = 'Stop'
+
+# Finn nyeste MariaDB-installasjon (12.2 på VPS-en, 13.0 på den dedikerte) hvis ingen sti er oppgitt.
+if (-not $MariaDbBin) {
+    $MariaDbBin = Get-ChildItem 'C:\Program Files\MariaDB *\bin' -Directory -ErrorAction SilentlyContinue |
+        Sort-Object { [version]($_.Parent.Name -replace '^MariaDB ', '') } -Descending |
+        Select-Object -First 1 -ExpandProperty FullName
+    if (-not $MariaDbBin) { throw 'Fant ikke MariaDB under C:\Program Files. Oppgi -MariaDbBin.' }
+}
 $mariadb = Join-Path $MariaDbBin 'mariadb.exe'
 
 $DumpFile = (Resolve-Path $DumpFile).Path

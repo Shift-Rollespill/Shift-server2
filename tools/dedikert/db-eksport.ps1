@@ -9,9 +9,17 @@
 param(
     [string]$ServerCfg  = (Join-Path $PSScriptRoot '..\..\server.cfg'),
     [string]$OutDir     = (Join-Path $env:USERPROFILE 'Desktop\shift-migrering'),
-    [string]$MariaDbBin = 'C:\Program Files\MariaDB 12.2\bin'
+    [string]$MariaDbBin
 )
 $ErrorActionPreference = 'Stop'
+
+# Finn nyeste MariaDB-installasjon (12.2 på VPS-en, 13.0 på den dedikerte) hvis ingen sti er oppgitt.
+if (-not $MariaDbBin) {
+    $MariaDbBin = Get-ChildItem 'C:\Program Files\MariaDB *\bin' -Directory -ErrorAction SilentlyContinue |
+        Sort-Object { [version]($_.Parent.Name -replace '^MariaDB ', '') } -Descending |
+        Select-Object -First 1 -ExpandProperty FullName
+    if (-not $MariaDbBin) { throw 'Fant ikke MariaDB under C:\Program Files. Oppgi -MariaDbBin.' }
+}
 
 $hit = Select-String -Path $ServerCfg -Pattern '^\s*set\s+mysql_connection_string\s+"([^"]+)"' | Select-Object -First 1
 if (-not $hit) { throw "Fant ikke mysql_connection_string i $ServerCfg" }
