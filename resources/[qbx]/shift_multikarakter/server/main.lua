@@ -52,6 +52,36 @@ RegisterNetEvent('shift_multikarakter:server:clearPreviewBucket', function()
     SetPlayerRoutingBucket(src, Config.Buckets.DefaultBucket)
 end)
 
+-- Bekreftet lagring av utseendet. illenium-appearance:server:saveAppearance er
+-- en fire-and-forget-event: 2026-10-18 hadde 5 av 22 nye karakterer på prod
+-- spilt uten at en eneste playerskins-rad ble skrevet (ingen SQL-feil i loggen,
+-- eventen kom bare aldri fram), og de spawnet i standardklær ved neste innlogging.
+-- Samme SQL som illenium sin Framework.SaveAppearance, men i én transaksjon og
+-- med svar tilbake, så klienten kan prøve igjen.
+local freemodeModels = { mp_m_freemode_01 = true, mp_f_freemode_01 = true }
+
+lib.callback.register('shift_multikarakter:server:saveAppearance', function(source, appearance)
+    local player = exports.qbx_core:GetPlayer(source)
+    if not player then return false end
+    if type(appearance) ~= 'table' or type(appearance.components) ~= 'table' then return false end
+    if not freemodeModels[appearance.model] then return false end
+
+    local encoded = json.encode(appearance)
+    if #encoded > 262144 then return false end
+
+    local citizenid = player.PlayerData.citizenid
+    local ok = MySQL.transaction.await({
+        { query = 'UPDATE playerskins SET active = 0 WHERE citizenid = ?', values = { citizenid } },
+        { query = 'DELETE FROM playerskins WHERE citizenid = ? AND model = ?', values = { citizenid, appearance.model } },
+        { query = 'INSERT INTO playerskins (citizenid, model, skin, active) VALUES (?, ?, ?, 1)', values = { citizenid, appearance.model, encoded } },
+    })
+    if not ok then
+        print(('[shift_multikarakter] kunne ikke lagre utseendet til %s'):format(citizenid))
+        return false
+    end
+    return true
+end)
+
 -- Testing/staff utility: flags the player's CURRENT character to be deleted
 -- automatically when they disconnect, so test characters don't have to be
 -- cleaned up by hand. Flag is captured up front (citizenid resolved right
