@@ -70,11 +70,22 @@ lib.callback.register('shift_multikarakter:server:saveAppearance', function(sour
     if #encoded > 262144 then return false end
 
     local citizenid = player.PlayerData.citizenid
-    local ok = MySQL.transaction.await({
+    -- exports.oxmysql directly, not the @oxmysql/lib/MySQL.lua global: a
+    -- manifest change only takes effect after `refresh`, and a restart without
+    -- it left MySQL nil on dev (2026-10-18).
+    local p, settled = promise.new(), false
+    local function settle(value)
+        if settled then return end
+        settled = true
+        p:resolve(value)
+    end
+    exports.oxmysql:transaction({
         { query = 'UPDATE playerskins SET active = 0 WHERE citizenid = ?', values = { citizenid } },
         { query = 'DELETE FROM playerskins WHERE citizenid = ? AND model = ?', values = { citizenid, appearance.model } },
         { query = 'INSERT INTO playerskins (citizenid, model, skin, active) VALUES (?, ?, ?, 1)', values = { citizenid, appearance.model, encoded } },
-    })
+    }, nil, settle)
+    SetTimeout(10000, function() settle(false) end)
+    local ok = Citizen.Await(p)
     if not ok then
         print(('[shift_multikarakter] kunne ikke lagre utseendet til %s'):format(citizenid))
         return false
