@@ -34,11 +34,14 @@ local function onStoreEnter(data)
     local index = lookupZoneIndexFromID(Zones.Store, data.id)
     local store = Config.Stores[index]
 
-    local jobName = (store.job and client.job.name) or (store.gang and client.gang.name)
+    if not store then return end
+
+    local jobName = (store.job and client.job and client.job.name) or (store.gang and client.gang and client.gang.name)
     if jobName == (store.job or store.gang) then
         currentZone = {
             name = store.type,
-            index = index
+            index = index,
+            id = data.id
         }
         -- The open hint (client/hints.lua) is shown from ZonesLoop while inside.
         Radial.AddOption(currentZone)
@@ -54,7 +57,8 @@ local function onClothingRoomEnter(data)
         if CheckDuty() or clothingRoom.gang then
             currentZone = {
                 name = "clothingRoom",
-                index = index
+                index = index,
+                id = data.id
             }
             local prefix = Config.UseRadialMenu and "" or "[E] "
             lib.showTextUI(prefix .. _L("textUI.clothingRoom"), Config.TextUIOptions)
@@ -71,7 +75,8 @@ local function onPlayerOutfitRoomEnter(data)
     if isAllowed then
         currentZone = {
             name = "playerOutfitRoom",
-            index = index
+            index = index,
+            id = data.id
         }
         local prefix = Config.UseRadialMenu and "" or "[E] "
         lib.showTextUI(prefix .. _L("textUI.playerOutfitRoom"), Config.TextUIOptions)
@@ -79,11 +84,40 @@ local function onPlayerOutfitRoomEnter(data)
     end
 end
 
-local function onZoneExit()
+local function onZoneExit(data)
+    -- Zones can touch or overlap: when walking from one straight into the next,
+    -- the old zone's exit may fire after the new zone's enter. Only clear the
+    -- place we are actually leaving, otherwise the hint (and E/G) vanish.
+    if currentZone and data and currentZone.id and currentZone.id ~= data.id then return end
     currentZone = nil
     Radial.RemoveOption()
     lib.hideTextUI()
     HideOpenHint()
+end
+
+-- Shops: the hint must show as soon as the player walks into the shop, not only
+-- when standing on the old 4x4 m marker spot. Every stock shop in Config.Stores
+-- has a `points` polygon that covers the whole shop, so use that when it is
+-- valid (at least 3 points around the shop's own coords). Set
+-- `wholeShopZone = false` on a store to keep the small box.
+local shopTypes = { clothing = true, barber = true, tattoo = true, surgeon = true }
+
+local function pointInPolygon(p, points)
+    local inside, j = false, #points
+    for i = 1, #points do
+        local a, b = points[i], points[j]
+        if ((a.y > p.y) ~= (b.y > p.y)) and (p.x < (b.x - a.x) * (p.y - a.y) / (b.y - a.y) + a.x) then
+            inside = not inside
+        end
+        j = i
+    end
+    return inside
+end
+
+local function useWholeShop(store)
+    if not shopTypes[store.type] or store.wholeShopZone == false then return false end
+    local points = store.points
+    return type(points) == "table" and #points >= 3 and store.coords ~= nil and pointInPolygon(store.coords, points)
 end
 
 local function SetupZone(store, onEnter, onExit)
@@ -91,9 +125,10 @@ local function SetupZone(store, onEnter, onExit)
         return {}
     end
 
-    if Config.UseRadialMenu or store.usePoly then
+    if Config.UseRadialMenu or store.usePoly or useWholeShop(store) then
         return lib.zones.poly({
             points = store.points,
+            thickness = store.thickness or 6.0,
             debug = Config.Debug,
             onEnter = onEnter,
             onExit = onExit

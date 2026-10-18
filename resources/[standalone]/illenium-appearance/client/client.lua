@@ -125,17 +125,31 @@ function InitializeCharacter(gender, onSubmit, onCancel)
     end, config)
 end
 
+-- Time the shop request started; a server answer that never arrives must not
+-- lock the shops for the rest of the session.
 local openingReactShop = false
 function OpenShop(config, isPedMenu, shopType)
-    if client.getConfig() or openingReactShop then return end
+    if client.getConfig() then return end
+    if openingReactShop and GetGameTimer() - openingReactShop < 10000 then return end
     if (config.components or config.props) and BlockedByJobClothes() then return end
-    openingReactShop = true
+    openingReactShop = GetGameTimer()
     lib.callback("illenium-appearance:server:beginReactShop", false, function(result)
         openingReactShop = false
         if not result or not result.ok then
+            local reasons = {
+                shopDistance = "Du står for langt unna butikken.",
+                permission = "Du har ikke tilgang til denne butikken.",
+                busy = "Et kjøp holder fortsatt på. Vent litt.",
+                player = "Karakteren er ikke ferdig lastet.",
+                appearance = "Fant ikke det lagrede utseendet ditt.",
+            }
+            local reason = result and result.error == 'funds' and ('Du har ikke nok kontanter. Det koster $' .. result.cost .. '.')
+                or result and reasons[result.error]
+                or ('Butikken er ikke tilgjengelig akkurat nå. Prøv igjen. (%s)'):format(result and result.error or 'ingen svar')
+            print(("[illenium-appearance] beginReactShop %s: %s"):format(shopType, result and result.error or "no answer"))
             lib.notify({
                 title = "Kan ikke åpne butikken",
-                description = result and result.error == 'funds' and ('Du har ikke nok kontanter. Det koster $' .. result.cost .. '.') or 'Butikken er ikke tilgjengelig akkurat nå. Prøv igjen.',
+                description = reason,
                 type = "error",
                 position = Config.NotifyOptions.position
             })

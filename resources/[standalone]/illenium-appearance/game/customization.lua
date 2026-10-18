@@ -667,11 +667,16 @@ function client.exitPlayerCustomization(appearance)
         payload = {}
     }))
 
-    if not appearance then
-        client.setPlayerAppearance(getAppearance())
-    else
-        client.setPedTattoos(PlayerPedId(), appearance.tattoos)
-    end
+    -- An error here must not leave the editor state behind: a non-nil config
+    -- blocks every shop, wardrobe and open hint until the player relogs.
+    local restored, err = pcall(function()
+        if not appearance then
+            client.setPlayerAppearance(getAppearance())
+        else
+            client.setPedTattoos(PlayerPedId(), appearance.tattoos)
+        end
+    end)
+    if not restored then print(("^1[illenium-appearance] restore failed: %s^7"):format(err)) end
 
     local ped = livePed()
     if ped then
@@ -684,10 +689,9 @@ function client.exitPlayerCustomization(appearance)
     ClearFocus()
     RestorePlayerStats()
 
-    if callback then
-        callback(appearance)
-    end
-
+    -- Clear the session before the caller's callback, so an error in it (or a
+    -- new session it opens) can never leave the old config in place.
+    local cb = callback
     callback = nil
     config = nil
     playerAppearance = nil
@@ -696,6 +700,10 @@ function client.exitPlayerCustomization(appearance)
     currentCamera = nil
     reverseCamera = nil
 
+    if cb then
+        local ok, cbErr = pcall(cb, appearance)
+        if not ok then print(("^1[illenium-appearance] exit callback failed: %s^7"):format(cbErr)) end
+    end
 end
 
 AddEventHandler("onResourceStop", function(resource)
