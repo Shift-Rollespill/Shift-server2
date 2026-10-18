@@ -833,3 +833,10 @@ html.fruitos .laptop__base { display: none; }
 html.fruitos .laptop__screen { height: 100%; aspect-ratio: auto; border-radius: 0; box-shadow: none; }
 .fruitos-blocked { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; height: 100%; color: var(--text-dim); font-size: 15px; text-align: center; }
 .fruitos-blocked strong { color: var(--text); font-size: 20px; }
+
+/* Betalingsproblemer / konkurs (sv_economy.lua) øverst på dashboardet. */
+.eco-banner { display: flex; flex-direction: column; gap: 4px; margin-bottom: 14px; padding: 12px 14px; border: 1px solid; font-size: 12.5px; }
+.eco-banner strong { font-family: 'Barlow Condensed', sans-serif; font-style: italic; font-weight: 800; text-transform: uppercase; font-size: 16px; letter-spacing: .02em; }
+.eco-banner--warning { background: var(--warning-soft); border-color: rgba(232, 169, 61, 0.4); color: var(--warning); }
+.eco-banner--danger { background: var(--danger-soft); border-color: rgba(255, 0, 78, 0.4); color: var(--danger); }
+.eco-banner span { color: var(--text); }

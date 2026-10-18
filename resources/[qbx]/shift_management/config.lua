@@ -75,6 +75,40 @@ Config.BossSections = {
 
 Config.SocietyPayment = 'bank' -- hvilken personlig konto Society Actions trekker fra / betaler til
 
+-- Bedriftsøkonomi (server/sv_economy.lua). qbx_core betaler lønn hvert money.paycheckTimeout
+-- minutt (config/server.lua) med beløpet fra gradens `payment` i shared/jobs.lua, og trekker
+-- det fra bedriftskontoen her.
+Config.Economy = {
+    -- Offentlige etater: lønn trekkes fra egen konto (skatten fra shift_nav går inn der).
+    -- Er kontoen tom, dekker staten lønna, så disse kan aldri gå konkurs.
+    publicJobs = { police = true, ambulance = true, unemployed = true },
+
+    -- Startkapital. Gis automatisk én gang når en bedrift får sin første konto, og brukes av
+    -- /startkapital og /gjenapne. Jobber som ikke står her får `default`.
+    startCapital = {
+        default = 150000,
+        pizzathis = 150000,
+        kebab = 150000,
+        lawyer = 150000,
+        realestate = 200000,
+        bergning = 200000,
+        mechanic = 250000,
+        mechanic2 = 250000,
+        cardealer = 1000000, -- må kunne importere biler (60 % av katalogpris)
+        cardealer3 = 1000000,
+        postman = 50000,
+    },
+
+    -- Hard konkurs: klarer ikke bedriften lønna, får den `graceHours` timer (ekte tid) på seg
+    -- til å ha nok penger på konto igjen. Ellers slås den konkurs: alle ansatte sies opp,
+    -- ansettelser stoppes og en admin må gjenåpne den med /gjenapne.
+    bankruptcy = {
+        enabled = true,
+        graceHours = 48,
+        checkMinutes = 5, -- hvor ofte fristen sjekkes
+    },
+}
+
 Config.GangMenus = {
 
     -- -- Politi gjenger

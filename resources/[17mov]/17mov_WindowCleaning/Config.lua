@@ -101,7 +101,7 @@ FinishJob = {
 
 Config.SpawnPoint = vec4(-1231.34, -1225.93, 6.9, 73.52)  -- Company car spawn point
 
-Config.Price = 450           -- Means $5 per one window, so the full reward depends on current location
+Config.Price = 60            -- Shift: var 450. Means $5 per one window, so the full reward depends on current location
 
 Config.EnableCloakroom = true                                 -- if false, then you can't see the Cloakroom button under Work Menu
 Config.Clothes = {

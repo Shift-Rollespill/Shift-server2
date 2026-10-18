@@ -28,20 +28,9 @@ local function pay(player)
     local payment = GetJob(job.name).grades[job.grade.level].payment or job.payment
     if payment <= 0 then return end
     if not GetJob(job.name).offDutyPay and not job.onduty then return end
-    if not config.money.paycheckSociety then
-        config.sendPaycheck(player, payment)
-        return
-    end
-    local account = config.getSocietyAccount(job.name)
-    if not account then -- Checks if player is employed by a society
-        config.sendPaycheck(player, payment)
-        return
-    end
-    if account < payment then -- Checks if company has enough money to pay society
-        Notify(player.PlayerData.source, locale('error.company_too_poor'), 'error')
-        return
-    end
-    config.removeSocietyMoney(job.name, payment)
+    -- Shift: payFromSociety trekker lønna atomisk fra bedriftskontoen og varsler selv når
+    -- bedriften ikke har råd (shift_management/server/sv_economy.lua).
+    if config.money.paycheckSociety and not config.payFromSociety(player, job.name, payment) then return end
     config.sendPaycheck(player, payment)
 end
 

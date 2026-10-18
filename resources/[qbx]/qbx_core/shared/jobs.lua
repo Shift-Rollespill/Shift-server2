@@ -1,5 +1,8 @@
 ---Job names must be lower case (top level table key)
 ---@type table<string, Job>
+-- Shift: payment er brutto lønn per lønning (qbx_core config money.paycheckTimeout = 30 min).
+-- Lønna trekkes fra bedriftskontoen (shift_management/server/sv_economy.lua). Private bedrifter
+-- har defaultDuty = false: bare de som stempler inn får lønn, ellers tømmer AFK-ansatte kontoen.
 return {
     ['unemployed'] = {
         label = 'NAV',
@@ -8,7 +11,7 @@ return {
         grades = {
             [0] = {
                 name = 'Arbeidsledig',
-                payment = 500
+                payment = 400
             },
         },
     },
@@ -20,75 +23,75 @@ return {
         grades = {
             [0] = {
                 name = 'PHS-student',
-                payment = 1250
+                payment = 1100
             },
 			[1] = {
                 name = 'Politibetjent 1',
-                payment = 1700
+                payment = 1300
             },
 			[2] = {
                 name = 'Politibetjent 2',
-                payment = 2250
+                payment = 1400
             },
 			[3] = {
                 name = 'Politibetjent 3',
-                payment = 2700
+                payment = 1500
             },
             [4] = {
                 name = 'Politiførstebetjent',
-                payment = 3000
+                payment = 1650
             },
             [5] = {
                 name = 'Politioverbetjent',
-                payment = 3250
+                payment = 1800
             },
             [6] = {
                 name = 'Politistasjonssjef',
                 isboss = true,
-                payment = 3500
+                payment = 2000
             },
             [7] = {
                 name = 'Politifullmektig',
-                payment = 3800
+                payment = 1900
             },
             [8] = {
                 name = 'Politiadvokat',
-                payment = 2750
+                payment = 2050
             },
             [9] = {
                 name = 'Politiinspektør',
                 isboss = true,
-                payment = 4000
+                payment = 2200
             },
             [10] = {
                 name = 'Driftsenhetsleder',
                 bankAuth = false,
                 isboss = true,
-                payment = 4200
+                payment = 2350
             },
             [11] = {
                 name = 'Visepolitimester',
                 bankAuth = false,
                 isboss = true,
-                payment = 4500
+                payment = 2500
             },
             [12] = {
                 name = 'Politimester',
                 bankAuth = false,
                 isboss = true,
-                payment = 5100
+                payment = 2700
             },
             [13] = {
                 name = 'Ass. politidirektør',
                 isboss = true,
                 bankAuth = false,
-                payment = 5350
+                payment = 2850
             },
             [14] = {
                 name = 'Politidirektør',
                 isboss = true,
                 bankAuth = false,
-                payment = 5600
+                payment = 3000
             },
         },
     },
@@ -100,41 +103,41 @@ return {
 		grades = {
             [0] = {
                 name = 'Student',
-                payment = 1200
+                payment = 1100
             },
 			[1] = {
                 name = 'Lærling',
-                payment = 1750
+                payment = 1250
             },
             [2] = {
                 name = 'Ambulansearbeider',
-                payment = 2750
+                payment = 1400
             },
             [3] = {
                 name = 'Paramedic',
-                payment = 3000
+                payment = 1550
             },
             [4] = {
                 name = 'Legestudent',
-                payment = 3200
+                payment = 1600
             },
             [5] = {
                 name = 'Lege',
-                payment = 3400
+                payment = 1800
             },
             [6] = {
                 name = 'Overlege',
-                payment = 3750
+                payment = 2050
             },
             [7] = {
                 name = 'Avdelingsleder',
-                payment = 4000,
+                payment = 2250,
                 bankAuth = false,
                 isboss = true
             },
             [8] = {
                 name = 'Helseinspektør',
-                payment = 4250,
+                payment = 2450,
                 isboss = true,
                 bankAuth = false,
             },
@@ -142,13 +145,13 @@ return {
                 name = 'Ass. helsedirektør',
                 isboss = true,
                 bankAuth = false,
-                payment = 4500
+                payment = 2700
             },
             [10] = {
                 name = 'Helsedirektør',
                 bankAuth = false,
                 isboss = true,
-                payment = 5000
+                payment = 3000
             },
         },
 	},
@@ -191,306 +194,306 @@ return {
 	},]]
     ['pizzathis'] = {
 		label = 'Pizzathis',
-		defaultDuty = true,
+		defaultDuty = false,
         offDutyPay = false,
 		grades = {
             [0] = { 
                 name = 'Lærling',
-                payment = 1050 
+                payment = 900 
             },
 			[1] = { 
                 name = 'Selger',
-                payment = 1350
+                payment = 1000
             },
 			[2] = { 
                 name = 'Dagligleder',
                 isboss = true,
-                payment = 1750 
+                payment = 1200 
             },
 			[3] = { 
                 name = 'Butikksjef',
                 isboss = true,
                 bankAuth = false,
-                payment = 2700 
+                payment = 1500 
             },
             [4] = { 
                 name = 'Eier',
                 isboss = true,
                 bankAuth = false,
-                payment = 3200 
+                payment = 1800 
             },
         },
 	},
     ['kebab'] = {
 		label = 'Amir Kebab',
-		defaultDuty = true,
+		defaultDuty = false,
         offDutyPay = false,
 		grades = {
             [0] = { 
                 name = 'Lærling',
-                payment = 1050 
+                payment = 900 
             },
 			[1] = { 
                 name = 'Selger',
-                payment = 1350
+                payment = 1000
             },
 			[2] = { 
                 name = 'Dagligleder',
                 isboss = true,
-                payment = 1750 
+                payment = 1200 
             },
 			[3] = { 
                 name = 'Butikksjef',
                 isboss = true,
                 bankAuth = false,
-                payment = 2700 
+                payment = 1500 
             },
             [4] = { 
                 name = 'Eier',
                 isboss = true,
                 bankAuth = false,
-                payment = 3200 
+                payment = 1800 
             },
         },
 	},
 
     ['realestate'] = {
 		label = 'Dynasty 8',
-		defaultDuty = true,
+		defaultDuty = false,
 		offDutyPay = false,
 		grades = {
             [0] = {
                 name = 'Lærling',
-                payment = 1500
+                payment = 950
             },
 			[1] = {
                 name = 'Selger',
-                payment = 1800
+                payment = 1050
             },
 			[2] = {
                 name = 'Salgsleder',
-                payment = 2250
+                payment = 1250
             },
 			[3] = {
                 name = 'Eiendomsmegler',
-                payment = 2700
+                payment = 1450
             },
 			[4] = {
                 name = 'Daglig leder',
                 bankAuth = false,
 				isboss = true,
-                payment = 3000
+                payment = 1750
             },
             [5] = {
                 name = 'Sjef',
                 bankAuth = false,
 				isboss = true,
-                payment = 3800
+                payment = 2100
                  },
         },
 	},
     ['cardealer'] = {
         label = 'PDM',
-        defaultDuty = true,
+        defaultDuty = false,
         offDutyPay = false,
         grades = {
             [0] = {
                 name = 'Lærling',
-                payment = 1450
+                payment = 900
             },
             [1] = {
                 name = 'Ansatt',
-                payment = 1900
+                payment = 1050
             },
             [2] = {
                 name = 'Erfaren bilselger',
-                payment = 2370
+                payment = 1250
             },
             [3] = {
                 name = 'Daglig leder',
                 isboss = true,
                 bankAuth = false,
-                payment = 2950
+                payment = 1650
             },
             [4] = {
                 name = 'Eier',
                 isboss = true,
                 bankAuth = false,
-                payment = 3500
+                payment = 2000
             },
         },
     },
         ['cardealer3'] = {
         label = 'Route 68 Auto Sales',
-        defaultDuty = true,
+        defaultDuty = false,
         offDutyPay = false,
         grades = {
             [0] = {
                 name = 'Lærling',
-                payment = 1450
+                payment = 900
             },
             [1] = {
                 name = 'Ansatt',
-                payment = 1900
+                payment = 1050
             },
             [2] = {
                 name = 'Erfaren bilselger',
-                payment = 2370
+                payment = 1250
             },
             [3] = {
                 name = 'Daglig leder',
                 isboss = true,
                 bankAuth = false,
-                payment = 2950
+                payment = 1650
             },
             [4] = {
                 name = 'Eier',
                 isboss = true,
                 bankAuth = false,
-                payment = 3500
+                payment = 2000
             },
         },
     },
     ['mechanic'] = {
         label = 'Auto bodyshop',
         type = 'bodyshop',
-		defaultDuty = true,
+		defaultDuty = false,
 		offDutyPay = false,
 		grades = {
             [0] = {
                 name = 'Lærling',
-                payment = 1575
+                payment = 1000
             },
 			[1] = {
                 name = 'Mekaniker',
-                payment = 2250
+                payment = 1250
             },
 			[2] = {
                 name = 'Erfaren mekaniker',
-                payment = 2800
+                payment = 1500
             },
 			[3] = {
                 name = 'Daglig leder',
                 isboss = true,
                 bankAuth = false,
-                payment = 3600
+                payment = 1850
             },
 			[4] = {
                 name = 'Eier',
 				isboss = true,
                 bankAuth = false,
-                payment = 4000
+                payment = 2200
             },
         },
 	},
     ['mechanic2'] = {
         label = 'Auto Repairs',
         type = 'auto',
-		defaultDuty = true,
+		defaultDuty = false,
 		offDutyPay = false,
 		grades = {
             [0] = {
                 name = 'Lærling',
-                payment = 1575
+                payment = 1000
             },
 			[1] = {
                 name = 'Mekaniker',
-                payment = 2250
+                payment = 1250
             },
 			[2] = {
                 name = 'Erfaren mekaniker',
-                payment = 2800
+                payment = 1500
             },
 			[3] = {
                 name = 'Daglig leder',
                 isboss = true,
                 bankAuth = false,
-                payment = 3600
+                payment = 1850
             },
 			[4] = {
                 name = 'Eier',
 				isboss = true,
                 bankAuth = false,
-                payment = 4000
+                payment = 2200
             },
         },
 	},
         ['postman'] = {
         label = 'Postman',
-        defaultDuty = true,
+        defaultDuty = false,
         offDutyPay = false,
         grades = {
             [0] = {
                 name = 'Postman',
-                payment = 1000
+                payment = 700
             },
         },
     },
 
         ['lawyer'] = {
 		label = 'Paragrafen Advokatbyrå',
-		defaultDuty = true,
+		defaultDuty = false,
 		offDutyPay = false,
 		grades = {
             [0] = {
                 name = 'Lærling',
-                payment = 1250
+                payment = 950
             },
             [1] = {
                 name = 'Advokat',
-                payment = 1800
+                payment = 1200
             },
             [2] = {
                 name = 'Advokatfullmektig',
-                payment = 2250
+                payment = 1400
             },
             [3] = {
                 name = 'Daglig leder',
                 isboss = true,
                 bankAuth = false,
-                payment = 2700
+                payment = 1800
             },
             [4] = {
                 name = 'Eier',
                 isboss = true,
                 bankAuth = false,
-                payment = 3900
+                payment = 2200
             },
         },
 	},
         ['bergning'] = {
         label = 'Trygg Berging',
         type = 'bergning',
-		defaultDuty = true,
+		defaultDuty = false,
 		offDutyPay = false,
 		grades = {
             [0] = {
                 name = 'Lærling',
-                payment = 1575
+                payment = 1000
             },
 			[1] = {
                 name = 'Ansatt',
-                payment = 2250
+                payment = 1150
             },
 			[2] = {
                 name = 'Erfaren ansatt',
-                payment = 2850
+                payment = 1350
             },
             [3] = {
                 name = 'Driftsleder',
-                payment = 3270
+                payment = 1550
             },
 			[4] = {
                 name = 'Daglig leder',
                 isboss = true,
                 bankAuth = false,
-                payment = 3400
+                payment = 1800
             },
 			[5] = {
                 name = 'Eier',
 				isboss = true,
                 bankAuth = false,
-                payment = 4000
+                payment = 2150
             },
         },
 	},
