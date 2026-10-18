@@ -188,20 +188,45 @@ end
 -- cachen etter at spawnmanager er ferdig -- ingen ny server-rundtur.
 local savedAppearance
 
+-- Andre returverdi: om serveren faktisk svarte. nil + true = karakteren har
+-- ingen lagrede klær; nil + false = timeout, ingenting er kjent.
 local function fetchSavedAppearance(timeoutMs)
     local p, settled = promise.new(), false
-    local function settle(value)
+    local function settle(value, answered)
         if settled then return end
         settled = true
-        p:resolve(value)
+        p:resolve({ value = value, answered = answered })
     end
 
-    local ok = pcall(lib.callback, 'illenium-appearance:server:getAppearance', false, settle)
-    if not ok then return nil end
-    SetTimeout(timeoutMs or 2000, settle)
+    local ok = pcall(lib.callback, 'illenium-appearance:server:getAppearance', false, function(appearance)
+        settle(appearance, true)
+    end)
+    if not ok then return nil, false end
+    SetTimeout(timeoutMs or 2000, function() settle(nil, false) end)
 
-    local appearance = Citizen.Await(p)
-    return type(appearance) == 'table' and appearance or nil
+    local result = Citizen.Await(p)
+    return type(result.value) == 'table' and result.value or nil, result.answered
+end
+
+-- Lagrer utseendet og venter på at serveren bekrefter at playerskins-raden
+-- er skrevet (se shift_multikarakter:server:saveAppearance). Prøver tre
+-- ganger før den faller tilbake på illenium sin egen fire-and-forget-event.
+local function saveAppearanceConfirmed(appearance)
+    if not appearance then return false end
+    for attempt = 1, 3 do
+        local p, settled = promise.new(), false
+        local function settle(value)
+            if settled then return end
+            settled = true
+            p:resolve(value)
+        end
+        pcall(lib.callback, 'shift_multikarakter:server:saveAppearance', false, settle, appearance)
+        SetTimeout(5000, function() settle(false) end)
+        if Citizen.Await(p) == true then return true end
+        Wait(500 * attempt)
+    end
+    TriggerServerEvent('illenium-appearance:server:saveAppearance', appearance)
+    return false
 end
 
 local function applySavedAppearance(appearance)
@@ -1396,6 +1421,39 @@ RegisterNUICallback('previewGender', function(data, cb)
     cb('ok')
 end)
 
+-- Gender/model is already locked in (our own Mann/Kvinne toggle, or the
+-- saved model) -- ped = false hides illenium-appearance's own model dropdown.
+local function appearanceEditorConfig()
+    return {
+        ped = false,
+        headBlend = true,
+        faceFeatures = true,
+        headOverlays = true,
+        components = true,
+        componentConfig = { masks = true, upperBody = true, lowerBody = true, bags = true, shoes = true, scarfAndChains = true, bodyArmor = true, shirts = true, decals = true, jackets = true },
+        props = true,
+        propConfig = { hats = true, glasses = true, ear = true, watches = true, bracelets = true },
+        tattoos = true,
+        enableExit = false,
+    }
+end
+
+-- An existing character with no playerskins row at all would otherwise
+-- spawn in default clothes on every login, and nothing ever saves them.
+-- Same rule as qbx_core's own reference flow (qb-clothes:client:CreateFirstCharacter):
+-- let the player make their look once, then save it.
+local function openMissingAppearanceEditor()
+    lib.notify({
+        title = 'Fant ingen lagrede klær',
+        description = 'Velg utseendet til karakteren din. Det lagres når du trykker lagre.',
+        type = 'inform',
+        duration = 8000
+    })
+    exports['illenium-appearance']:startPlayerCustomization(function(appearance)
+        saveAppearanceConfirmed(appearance)
+    end, appearanceEditorConfig())
+end
+
 RegisterNUICallback('createCharacter', function(data, cb)
     if not data or not data.firstname or not data.lastname or not data.birthdate or not data.gender then
         cb('error')
@@ -1465,26 +1523,14 @@ RegisterNUICallback('createCharacter', function(data, cb)
     -- the entire customization step, only cleared inside doSpawn() once
     -- the player is genuinely about to appear in the world.
     exports['illenium-appearance']:startPlayerCustomization(function(appearance)
-        if appearance then
-            TriggerServerEvent('illenium-appearance:server:saveAppearance', appearance)
+        -- Awaited: the old fire-and-forget event sometimes never landed, and
+        -- the character then spawned in default clothes on every later login.
+        if appearance and not saveAppearanceConfirmed(appearance) then
+            print('[shift_multikarakter] utseendet ble ikke bekreftet lagret, brukte illenium sin event som reserve')
         end
         -- Brand-new characters have no last world position yet.
         doSpawn(result.citizenid, Config.NewCharacterSpawnCoords)
-    end, {
-        -- Gender/model was already locked in via our own Mann/Kvinne toggle
-        -- on the create screen -- ped = false hides illenium-appearance's
-        -- own model dropdown so it can't be changed again in here.
-        ped = false,
-        headBlend = true,
-        faceFeatures = true,
-        headOverlays = true,
-        components = true,
-        componentConfig = { masks = true, upperBody = true, lowerBody = true, bags = true, shoes = true, scarfAndChains = true, bodyArmor = true, shirts = true, decals = true, jackets = true },
-        props = true,
-        propConfig = { hats = true, glasses = true, ear = true, watches = true, bracelets = true },
-        tattoos = true,
-        enableExit = false,
-    })
+    end, appearanceEditorConfig())
 end)
 
 RegisterNUICallback('deleteCharacter', function(data, cb)
@@ -1531,12 +1577,22 @@ RegisterNUICallback('playCharacter', function(data, cb)
     -- Saved outfit is fetched in parallel, never delaying the spawn start
     -- (the preview ped already wears it; this only corrects a stale one).
     savedAppearance = nil
+    local appearanceFetched, appearanceMissing = false, false
     CreateThread(function()
-        savedAppearance = fetchSavedAppearance(3000)
+        local answered
+        savedAppearance, answered = fetchSavedAppearance(3000)
+        appearanceMissing = answered and not savedAppearance
+        appearanceFetched = true
         applySavedAppearance(savedAppearance)
     end)
     doSpawn(data.citizenid)
     spawnInProgress = false
+
+    local fetchDeadline = GetGameTimer() + 4000
+    while not appearanceFetched and GetGameTimer() < fetchDeadline do Wait(50) end
+    -- Only when the server really answered "no saved skin" -- a timeout
+    -- must never force the editor on someone whose clothes do exist.
+    if appearanceMissing then openMissingAppearanceEditor() end
 end)
 
 RegisterNetEvent('qbx_core:client:playerLoggedOut', function()
