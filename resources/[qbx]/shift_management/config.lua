@@ -85,18 +85,17 @@ Config.Economy = {
 
     -- Startkapital. Gis automatisk én gang når en bedrift får sin første konto, og brukes av
     -- /startkapital og /gjenapne. Jobber som ikke står her får `default`.
-    startCapital = {
-        default = 150000,
-        pizzathis = 150000,
-        kebab = 150000,
-        lawyer = 150000,
-        realestate = 200000,
-        bergning = 200000,
-        mechanic = 250000,
-        mechanic2 = 250000,
-        cardealer = 1000000, -- må kunne importere biler (60 % av katalogpris)
-        cardealer3 = 1000000,
-        postman = 50000,
+    startCapital = { -- forslaget + 40 % (2026-10-18)
+        default = 210000,
+        pizzathis = 210000,
+        kebab = 210000,
+        lawyer = 210000,
+        realestate = 280000,
+        bergning = 280000,
+        mechanic = 350000,
+        mechanic2 = 350000,
+        cardealer = 1400000, -- må kunne importere biler (60 % av katalogpris)
+        cardealer3 = 1400000,
     },
 
     -- Hard konkurs: klarer ikke bedriften lønna, får den `graceHours` timer (ekte tid) på seg

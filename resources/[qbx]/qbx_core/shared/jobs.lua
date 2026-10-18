@@ -418,18 +418,6 @@ return {
             },
         },
 	},
-        ['postman'] = {
-        label = 'Postman',
-        defaultDuty = false,
-        offDutyPay = false,
-        grades = {
-            [0] = {
-                name = 'Postman',
-                payment = 700
-            },
-        },
-    },
-
         ['lawyer'] = {
 		label = 'Paragrafen Advokatbyrå',
 		defaultDuty = false,
