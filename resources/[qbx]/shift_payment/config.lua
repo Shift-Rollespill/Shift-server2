@@ -91,7 +91,9 @@ Config.Businesses = {
     -- =====================================================
     --  AMIR KEBAB
     -- =====================================================
-    amirkebab = {
+    -- Nøkkelen må være jobbnavnet i qbx_core/shared/jobs.lua (pengene går til bedriftskontoen
+    -- med samme navn). Het før 'amirkebab'; server.lua flytter gamle data ved oppstart.
+    kebab = {
         label   = "Amir Kebab",
         address = "Vespucci Beach, Los Santos",
         phone   = "99 88 77 66",
@@ -101,7 +103,7 @@ Config.Businesses = {
         menuPosition = {
             vector3(-1266.44, -1198.46, 5.49),
         },
-        jobs = { "amirkebab" },
+        jobs = { "kebab" },
         menus = {
             -- KEBAB
             { item = "doner_kebab_pita", label = "Pita Kebab", price = 340, category = "KEBAB" },

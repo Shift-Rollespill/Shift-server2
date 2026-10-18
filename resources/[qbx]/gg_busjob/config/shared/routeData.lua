@@ -8,7 +8,7 @@ cfg.routeData = {
         level = 1,
         seats_required = 6, 
         rewards = {
-            money = 605,
+            money = 365, -- Shift: var 605
             experience = 450,
         },
         stops = {
@@ -87,7 +87,7 @@ cfg.routeData = {
         level = 1,
         seats_required = 6, 
         rewards = {
-            money = 600,
+            money = 360, -- Shift: var 600
             experience = 500,
         },
         stops = {
@@ -166,7 +166,7 @@ cfg.routeData = {
         level = 2,
         seats_required = 6, 
         rewards = {
-            money = 800,
+            money = 480, -- Shift: var 800
             experience = 475,
         },
         stops = {
@@ -245,7 +245,7 @@ cfg.routeData = {
         level = 3,
         seats_required = 6, 
         rewards = {
-            money = 1000,
+            money = 600, -- Shift: var 1000
             experience = 475,
         },
         stops = {
@@ -324,7 +324,7 @@ cfg.routeData = {
         level = 4,
         seats_required = 8, 
         rewards = {
-            money = 1250,
+            money = 750, -- Shift: var 1250
             experience = 550,
         },
         stops = {
@@ -403,7 +403,7 @@ cfg.routeData = {
         level = 4,
         seats_required = 8, 
         rewards = {
-            money = 1200,
+            money = 720, -- Shift: var 1200
             experience = 650,
         },
         stops = {
@@ -482,7 +482,7 @@ cfg.routeData = {
         level = 5,
         seats_required = 8, 
         rewards = {
-            money = 1550,
+            money = 930, -- Shift: var 1550
             experience = 675,
         },
         stops = {
@@ -560,7 +560,7 @@ cfg.routeData = {
         level = 5,
         seats_required = 8, 
         rewards = {
-            money = 1600,
+            money = 960, -- Shift: var 1600
             experience = 750,
         },
         stops = {
@@ -639,7 +639,7 @@ cfg.routeData = {
         level = 6,
         seats_required = 12, 
         rewards = {
-            money = 1650,
+            money = 990, -- Shift: var 1650
             experience = 800,
         },
         stops = {
@@ -717,7 +717,7 @@ cfg.routeData = {
         level = 7,
         seats_required = 12, 
         rewards = {
-            money = 1980,
+            money = 1190, -- Shift: var 1980
             experience = 775,
         },
         stops = {
@@ -796,7 +796,7 @@ cfg.routeData = {
         level = 8,
         seats_required = 14, 
         rewards = {
-            money = 2100,
+            money = 1260, -- Shift: var 2100
             experience = 600,
         },
         stops = {
@@ -875,7 +875,7 @@ cfg.routeData = {
         level = 8,
         seats_required = 14, 
         rewards = {
-            money = 2525,
+            money = 1515, -- Shift: var 2525
             experience = 1000,
         },
         stops = {
@@ -954,7 +954,7 @@ cfg.routeData = {
         level = 9,
         seats_required = 14, 
         rewards = {
-            money = 2900,
+            money = 1740, -- Shift: var 2900
             experience = 1200,
         },
         stops = {
@@ -1033,7 +1033,7 @@ cfg.routeData = {
         level = 10,
         seats_required = 8, 
         rewards = {
-            money = 3175,
+            money = 1905, -- Shift: var 3175
             experience = 1650,
         },
         stops = {
@@ -1112,7 +1112,7 @@ cfg.routeData = {
         level = 10,
         seats_required = 8, 
         rewards = {
-            money = 3200,
+            money = 1920, -- Shift: var 3200
             experience = 1600,
         },
         stops = {

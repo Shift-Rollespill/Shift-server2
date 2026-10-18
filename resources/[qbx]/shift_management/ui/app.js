@@ -463,12 +463,23 @@
     const chart = data.chart || [];
     const maxVal = Math.max(1, ...chart.map((d) => Math.max(d.deposits, d.withdrawals)));
 
+    const eco = data.economy || {};
+    const ecoBanner = eco.status === 'bankrupt'
+      ? '<div class="eco-banner eco-banner--danger"><strong>Konkurs</strong><span>Bedriften er slått konkurs. Kontoen er frosset og ingen kan ansettes før staten (admin) gjenåpner den.</span></div>'
+      : eco.status === 'insolvent'
+        ? `<div class="eco-banner eco-banner--warning"><strong>Betalingsproblemer</strong><span>Bedriften har ikke penger til lønn. Sett inn minst ${money(eco.payroll)} innen ${eco.hoursLeft} timer, ellers blir den slått konkurs.</span></div>`
+        : '';
+    const paySub = eco.public
+      ? 'Staten dekker lønn når kontoen er tom'
+      : `Lønn per ${eco.payEvery || 30} min: ${money(eco.payroll)}`;
+
     el.content.innerHTML = `
+      ${ecoBanner}
       <div class="stat-grid">
         <div class="stat-card"><div class="label">Totalt ansatte</div><div class="value">${data.totalEmployees}</div><div class="sub">Alle ansatte i bedriften</div></div>
         <div class="stat-card"><div class="label">Totalt grader</div><div class="value">${data.totalRanks}</div><div class="sub">Definerte stillingsgrader</div></div>
         <div class="stat-card"><div class="label">Jobbsøknader</div><div class="value">${data.pendingApplications}</div><div class="sub">Venter på behandling</div></div>
-        <div class="stat-card"><div class="label">Bedriftssaldo</div><div class="value">${money(data.balance)}</div><div class="sub">Tilgjengelige midler</div></div>
+        <div class="stat-card"><div class="label">Bedriftssaldo</div><div class="value">${money(data.balance)}</div><div class="sub">${esc(paySub)}</div></div>
       </div>
 
       <div class="grid-2">
@@ -1624,6 +1635,7 @@
     const MOCK = {
       getDashboard: () => ({
         totalEmployees: 6, totalRanks: 3, pendingApplications: 2, balance: 59990,
+        economy: { public: false, status: 'insolvent', hoursLeft: 31, payroll: 7400, payEvery: 30 },
         employees: [
           { name: 'Mrr Groot', online: true, grade: { name: 'Sergeant' } },
           { name: 'Dark Joe', online: false, grade: { name: 'Officer' } },

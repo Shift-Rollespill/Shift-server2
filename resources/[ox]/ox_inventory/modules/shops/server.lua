@@ -77,6 +77,14 @@ local function addBusinessBalance(job, amount)
 	]], { amount, account.iban }) or 0) > 0
 end
 
+---Konkursrammede bedrifter (shift_management/server/sv_economy.lua) får ikke skatteandel;
+---andelen deres forsvinner ut av økonomien i stedet for å gå til de andre.
+local function isBankrupt(job)
+	if GetResourceState('shift_management') ~= 'started' then return false end
+	local ok, bankrupt = pcall(function() return exports.shift_management:IsBankrupt(job) end)
+	return ok and bankrupt == true
+end
+
 ---Splits `amount` across ShopTax.distribution by percentage (last entry absorbs the
 ---rounding remainder) and deposits each share into that job's business account.
 ---@param amount number
@@ -84,14 +92,15 @@ local function distributeShopTax(amount)
 	if not ShopTax.enabled or amount <= 0 then return end
 
 	local accounts = ShopTax.distribution or {}
-	local used = 0
+	local allocated = 0
 
 	for index, account in ipairs(accounts) do
-		local share = index == #accounts and (amount - used)
+		local share = index == #accounts and (amount - allocated)
 			or math.floor(amount * ((tonumber(account.percent) or 0) / 100))
+		allocated += share
 
-		if share > 0 and addBusinessBalance(account.job, share) then
-			used += share
+		if share > 0 and not isBankrupt(account.job) then
+			addBusinessBalance(account.job, share)
 		end
 	end
 end

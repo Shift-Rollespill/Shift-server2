@@ -67,9 +67,57 @@ MySQL.query([[
     )
 ]])
 
+-- Bedrifter som har byttet nøkkel i Config.Businesses (gammel -> ny jobb). Flyttingen er
+-- idempotent: når det gamle navnet ikke finnes i noen tabell lenger, gjør den ingenting.
+local RENAMED_BUSINESSES = {
+    amirkebab = 'kebab', -- terminalen var satt opp for en jobb som ikke finnes i jobs.lua
+}
+
+local function businessAccount(job)
+    return MySQL.single.await([[
+        SELECT iban, balance FROM tgg_banking_accounts
+        WHERE type = 'business' AND closed = 0 AND (ownerId IN (?, ?, ?) OR name = ?)
+        ORDER BY balance DESC, createdAt ASC LIMIT 1
+    ]], { job, 'society_' .. job, 'society:' .. job, job })
+end
+
+local function migrateRenamedBusinesses()
+    for old, new in pairs(RENAMED_BUSINESSES) do
+        local queries = {
+            { query = 'UPDATE shift_payment_products SET job = ? WHERE job = ?', values = { new, old } },
+            { query = 'UPDATE shift_payment_orders SET job = ? WHERE job = ?', values = { new, old } },
+            -- settings har job som nøkkel og coupons (job, code) unik: behold den nye ved kollisjon.
+            { query = 'UPDATE IGNORE shift_payment_settings SET job = ? WHERE job = ?', values = { new, old } },
+            { query = 'DELETE FROM shift_payment_settings WHERE job = ?', values = { old } },
+            { query = 'UPDATE IGNORE shift_payment_coupons SET job = ? WHERE job = ?', values = { new, old } },
+            { query = 'DELETE FROM shift_payment_coupons WHERE job = ?', values = { old } },
+        }
+
+        -- Pengene på den gamle bedriftskontoen flyttes til den nye jobbens konto.
+        local from, to = businessAccount(old), businessAccount(new)
+        if from and to and from.iban ~= to.iban then
+            local amount = math.floor(tonumber(from.balance) or 0)
+            queries[#queries + 1] = { query = 'UPDATE tgg_banking_accounts SET balance = balance + ? WHERE iban = ?', values = { amount, to.iban } }
+            queries[#queries + 1] = { query = 'UPDATE tgg_banking_accounts SET balance = 0, closed = 1 WHERE iban = ?', values = { from.iban } }
+            if amount > 0 then
+                queries[#queries + 1] = { query = [[INSERT INTO tgg_banking_transactions (toIban, fromIban, cardId, playerId, transactionType, amount, description)
+                    VALUES (?, ?, NULL, 'shift_payment', 'custom', ?, ?)]], values = { to.iban, from.iban, amount, ('Flyttet fra gammel konto (%s)'):format(old) } }
+            end
+        elseif from and not to then
+            queries[#queries + 1] = { query = 'UPDATE tgg_banking_accounts SET ownerId = ? WHERE iban = ?', values = { new, from.iban } }
+        end
+
+        if not MySQL.transaction.await(queries) then
+            print(('^1[shift_payment] Kunne ikke flytte %s til %s^0'):format(old, new))
+        end
+    end
+end
+
 -- Seed produkter fra config (kun hvis tabellen er tom for den bedriften)
 CreateThread(function()
     Wait(2000)
+    -- Må skje før seedingen, ellers får den nye jobben en ny meny i tillegg til den gamle.
+    migrateRenamedBusinesses()
     for job, biz in pairs(Config.Businesses) do
         local existing = MySQL.query.await('SELECT COUNT(*) as cnt FROM shift_payment_products WHERE job = ?', { job })
         if existing and existing[1] and existing[1].cnt == 0 then

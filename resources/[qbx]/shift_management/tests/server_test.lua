@@ -15,12 +15,13 @@ local function byCid(cid) for _,p in pairs(players) do if p.PlayerData.citizenid
 local core={Functions={GetPlayer=function(src) return players[src] end, GetPlayerByCitizenId=byCid,GetOfflinePlayerByCitizenId=byCid,CreateCallback=function(name,fn) callbacks[name]=fn end,GetPlayers=function() local ids={} for src in pairs(players) do if type(src)=='number' then ids[#ids+1]=src end end return ids end}}
 local grades={} for i=0,10 do grades[i]={name='Grade '..i} end
 local jobChanges=0
-local qbx={GetCoreObject=function() return core end,GetJob=function() return {grades=grades} end,GetPlayer=function(_,src)return players[src]end,GetPlayerByCitizenId=function(_,cid)return byCid(cid)end,GetOfflinePlayer=function(_,cid)return byCid(cid)end,SetJob=function(_,cid,job,grade) jobChanges=jobChanges+1 local p=byCid(cid) p.PlayerData.job.name=job p.PlayerData.job.grade.level=grade return true end,SetJobDuty=function()end,RemovePlayerFromJob=function(_,cid) byCid(cid).PlayerData.job.name='unemployed' return true end,SetPlayerPrimaryJob=function() return true end}
+local qbx={GetCoreObject=function() return core end,GetJob=function() return {grades=grades} end,GetPlayer=function(_,src)return players[src]end,GetPlayerByCitizenId=function(_,cid)return byCid(cid)end,GetOfflinePlayer=function(_,cid)return byCid(cid)end,SetJob=function(_,cid,job,grade) jobChanges=jobChanges+1 local p=byCid(cid) p.PlayerData.job.name=job p.PlayerData.job.grade.level=grade return true end,SetJobDuty=function()end,RemovePlayerFromJob=function(_,cid) byCid(cid).PlayerData.job.name='unemployed' return true end,SetPlayerPrimaryJob=function() return true end,GetJobs=function() return {} end,GetGroupMembers=function() return {} end}
 local bankSuccess=false
 exports=setmetatable({['qb-core']=qbx,qbx_core=qbx,ox_inventory={RegisterStash=function()end,registerHook=function()end},['Renewed-Banking']={getAccountMoney=function()return 100000 end,addAccountMoney=function()return bankSuccess end,removeAccountMoney=function()return bankSuccess end}}, {__call=function(_,name,fn) exported[name]=fn end})
 promise={new=function() return {resolve=function(self,value)self.value=value self.resolved=true end} end}
 Citizen={Await=function(p) assert(p.resolved,'unresolved promise') return p.value end}
 CreateThread=function()end
+RegisterCommand=function()end
 RegisterNetEvent=function(name,fn) events[name]=fn end
 AddEventHandler=RegisterNetEvent
 RegisterServerEvent=RegisterNetEvent
@@ -34,7 +35,10 @@ GetEntityCoords=function()return setmetatable({v=0},vecmt)end
 json={encode=function(v)return v end,decode=function(v)if v=='broken' then error('json')end return v end}
 Config={BossSections={'dashboard','employees','transactions','accesscard','settings','manage_access'},DutyTracking={enabled=true},Dashboard={chartDays=7},SocietyPayment='bank'}
 MySQL={ready=function(fn)fn()end,query={await=function()return {}end},single={await=function(_,args)return stored[args[1]..':'..args[2]]end},update={await=function(_,args)stored[args[1]..':'..args[2]]={sections=args[3]} return 1 end}}
+local function callable(fn) return setmetatable({await=fn},{__call=function(_,...)return fn(...)end}) end
+MySQL.insert=callable(function() return 0 end) -- ingen bedriftskonto: innskudd og uttak feiler
 dofile('resources/[qbx]/shift_management/server/sv_permissions.lua')
+dofile('resources/[qbx]/shift_management/server/sv_economy.lua')
 dofile('resources/[qbx]/shift_management/server/sv_boss.lua')
 local director=player(1,'director','police',10,true)
 local delegate=player(2,'delegate','police',6,false)

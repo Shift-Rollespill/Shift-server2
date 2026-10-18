@@ -180,6 +180,9 @@ local function hireEmployee(src, recruit, grade)
         or #(GetEntityCoords(ped)-GetEntityCoords(targetPed)) > 10.0 then
         return {ok=false, message='Personen må være i nærheten (maks 10 meter).'}
     end
+    if IsBusinessBankrupt(actor.PlayerData.job.name) then
+        return {ok=false, message='Bedriften er konkurs og kan ikke ansette. Den må gjenåpnes av staten (admin).'}
+    end
     local newEmployment = target.PlayerData.job.name ~= actor.PlayerData.job.name
     local previousSections = target.PlayerData.job.name == actor.PlayerData.job.name and GetAllowedBossSections(target.PlayerData.citizenid, actor.PlayerData.job.name) or {}
     if not exports.qbx_core:SetJob(target.PlayerData.citizenid, actor.PlayerData.job.name, grade) then
@@ -223,27 +226,9 @@ end)
 
 -- ØKONOMI / DASHBOARD ---------------------------------------------------
 
---- Finner IBAN til en bedriftskonto (samme oppslagsmønster som shift_nav bruker for skattefordeling)
---- @param jobname string
---- @return string|nil
-local function resolveSocietyIban(jobname)
-    local row = MySQL.single.await([[
-        SELECT iban FROM tgg_banking_accounts
-        WHERE type = 'business' AND closed = 0
-          AND (ownerId IN (?, ?, ?) OR name = ?)
-        ORDER BY balance DESC, createdAt ASC
-        LIMIT 1
-    ]], { jobname, 'society_' .. jobname, 'society:' .. jobname, jobname })
-
-    return row and row.iban or nil
-end
-
-local function getSocietyBalance(jobname)
-    local ok, balance = pcall(function()
-        return exports['Renewed-Banking']:getAccountMoney(jobname)
-    end)
-    return ok and tonumber(balance) or 0
-end
+-- Bedriftskontoen leses og skrives via Society (sv_economy.lua), rett i tgg_banking_accounts.
+local resolveSocietyIban = Society.iban
+local getSocietyBalance = Society.balance
 
 local function getPendingApplicationCount(jobname)
     local ok, row = pcall(function()
@@ -313,6 +298,7 @@ QBCore.Functions.CreateCallback('shift_management:server:getDashboard', function
             totalRanks = totalRanks,
             pendingApplications = getPendingApplicationCount(jobname),
             balance = getSocietyBalance(jobname),
+            economy = GetEconomyInfo(jobname),
             employeesOnline = online,
             employees = employees,
             chart = chart,
@@ -389,11 +375,8 @@ QBCore.Functions.CreateCallback('shift_management:server:depositSociety', functi
     end
 
     local jobname = Player.PlayerData.job.name
-    local ok, changed = pcall(function()
-        return exports['Renewed-Banking']:addAccountMoney(jobname, amount)
-    end)
-
-    if not ok or changed ~= true then
+    local name = ('%s %s'):format(Player.PlayerData.charinfo.firstname, Player.PlayerData.charinfo.lastname)
+    if not Society.add(jobname, amount, ('Innskudd: %s'):format(name)) then
         Player.Functions.AddMoney(account, amount, 'shift_management-deposit-refund')
         cb({ ok = false, message = 'Kunne ikke sette inn penger.' })
         return
@@ -417,23 +400,20 @@ QBCore.Functions.CreateCallback('shift_management:server:withdrawSociety', funct
     end
 
     local jobname = Player.PlayerData.job.name
-    if getSocietyBalance(jobname) < amount then
-        cb({ ok = false, message = 'Bedriften har ikke nok penger.' })
+    if IsBusinessBankrupt(jobname) then
+        cb({ ok = false, message = 'Bedriften er konkurs. Kontoen er frosset.' })
         return
     end
 
-    local ok, changed = pcall(function()
-        return exports['Renewed-Banking']:removeAccountMoney(jobname, amount)
-    end)
-
-    if not ok or changed ~= true then
-        cb({ ok = false, message = 'Kunne ikke ta ut penger.' })
+    local name = ('%s %s'):format(Player.PlayerData.charinfo.firstname, Player.PlayerData.charinfo.lastname)
+    if not Society.remove(jobname, amount, ('Uttak: %s'):format(name)) then
+        cb({ ok = false, message = 'Bedriften har ikke nok penger.' })
         return
     end
 
     local account = Config.SocietyPayment or 'bank'
     if not Player.Functions.AddMoney(account, amount, 'shift_management-withdraw') then
-        exports['Renewed-Banking']:addAccountMoney(jobname, amount)
+        Society.add(jobname, amount, 'Uttak feilet (tilbakeført)')
         cb({ok=false, message='Utbetalingen feilet.'})
         return
     end
@@ -467,22 +447,19 @@ QBCore.Functions.CreateCallback('shift_management:server:giveBonus', function(so
         return
     end
 
-    if getSocietyBalance(jobname) < amount then
+    if IsBusinessBankrupt(jobname) then
+        cb({ ok = false, message = 'Bedriften er konkurs. Kontoen er frosset.' })
+        return
+    end
+
+    local employeeName = ('%s %s'):format(Employee.PlayerData.charinfo.firstname, Employee.PlayerData.charinfo.lastname)
+    if not Society.remove(jobname, amount, ('Bonus: %s'):format(employeeName)) then
         cb({ ok = false, message = 'Bedriften har ikke nok penger.' })
         return
     end
 
-    local ok, changed = pcall(function()
-        return exports['Renewed-Banking']:removeAccountMoney(jobname, amount)
-    end)
-
-    if not ok or changed ~= true then
-        cb({ ok = false, message = 'Kunne ikke gi bonus.' })
-        return
-    end
-
     if not Employee.Functions.AddMoney('bank', amount, 'shift_management-bonus') then
-        exports['Renewed-Banking']:addAccountMoney(jobname, amount)
+        Society.add(jobname, amount, 'Bonus feilet (tilbakeført)')
         cb({ok=false, message='Bonus kunne ikke utbetales.'})
         return
     end
