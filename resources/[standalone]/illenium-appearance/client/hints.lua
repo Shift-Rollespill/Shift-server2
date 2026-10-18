@@ -61,6 +61,8 @@ end)
 -- (and E/G) is missing. No request = no zone/wardrobe sees the player there;
 -- a request but blocked = one of the reasons below; shown but not visible = NUI.
 RegisterCommand("klesdiag", function()
+    -- Admin only (set from the admin ACE by shift_adminace).
+    if not LocalPlayer.state.shiftAdmin then return end
     local ped = cache.ped
     local age = requestedAt > 0 and GetGameTimer() - requestedAt or nil
     local function yes(v) return v and "^1JA^7" or "nei" end
