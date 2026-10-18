@@ -7,7 +7,7 @@ return {
         ---@type Money
         moneyTypes = { cash = 0, bank = 0, crypto = 0 }, -- type = startamount - Add or remove money types for your server (for ex. blackmoney = 0), remember once added it will not be removed from the database!
         dontAllowMinus = { 'cash', 'crypto' }, -- Money that is not allowed going in minus
-        paycheckTimeout = 1, -- The time in minutes that it will give the paycheck
+        paycheckTimeout = 30, -- The time in minutes that it will give the paycheck (Shift: payment i jobs.lua er per 30 min)
         paycheckSociety = true -- If true paycheck will come from the society account that the player is employed at
     },
 
@@ -120,14 +120,18 @@ return {
         return exports.shift_vehiclekeys:GiveKeys(src, vehicle)
     end,
 
-    getSocietyAccount = function(society)
-        if type(society) ~= 'string' or society == '' then return 0 end
-        return exports['shift_banking']:GetSocietyAccountMoney(society)
-    end,
-
-    removeSocietyMoney = function(society, amount)
+    ---Shift: trekker lønna fra bedriftskontoen (shift_management/server/sv_economy.lua).
+    ---Offentlige etater dekkes av staten når kontoen er tom; private bedrifter kan gå konkurs.
+    ---@return boolean paid true hvis lønna skal utbetales
+    payFromSociety = function(player, society, amount)
         if type(society) ~= 'string' or society == '' then return false end
-        return exports['shift_banking']:RemoveSocietyMoney(society, amount)
+        local data = player.PlayerData
+        local name = data.charinfo and ('%s %s'):format(data.charinfo.firstname or '', data.charinfo.lastname or '') or nil
+        local ok, paid = pcall(function()
+            return exports.shift_management:PayWage(society, amount, data.source, name)
+        end)
+        if not ok then lib.print.error(('payFromSociety: %s'):format(paid)) end
+        return ok and paid == true
     end,
 
     ---Paycheck function
