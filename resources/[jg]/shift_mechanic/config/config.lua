@@ -379,7 +379,7 @@ Config.DebugZones = false
 -- Learn more: https://docs.jgscripts.com/mechanic/debug-and-event-logging
 Config.Logs = {
   LOG = {
-    enabled = true,
+    enabled = false, -- debug-utskrift (Utils.DebugPrint) av
     destinations = { "console" }
   },
   EVENT = {
