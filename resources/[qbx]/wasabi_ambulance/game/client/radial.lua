@@ -48,45 +48,48 @@ exports.ox_lib:registerRadial({ -- EMS menu
 			end
 		},
 		{
-			label = 'Revive',
+			label = 'Gjenoppliv',
 			icon = 'heartbeat',
 			onSelect = function()
 				TriggerEvent('wasabi_ambulance:reviveTarget')
 			end
 		},
 		{
-			label = 'Heal',
+			label = 'Behandle',
 			icon = 'band-aid',
 			onSelect = function()
 				TriggerEvent('wasabi_ambulance:healTarget')
 			end
 		},
 		{
-			label = 'Sedate',
+			label = 'Seder',
 			icon = 'suitcase-medical',
 			onSelect = function()
 				TriggerEvent('wasabi_ambulance:useSedative')
 			end
 		},
 		{
-			label = 'In/Out Vehicle',
+			label = 'Inn/ut av kjøretøy',
 			icon = 'door-open',
 			onSelect = function()
 				TriggerEvent('wasabi_ambulance:placeInVehicle')
 			end
 		},
 		{
-			label = 'Bill Patient',
-			icon = 'file-invoice-dollar',
-			onSelect = function()
-				TriggerEvent('wasabi_ambulance:billPatient')
-			end
-		},
-		{
-			label = 'Dispatch',
+			label = 'Nødsignaler',
 			icon = 'user-injured',
 			onSelect = function()
 				TriggerEvent('wasabi_ambulance:dispatchMenu')
+			end
+		},
+		{
+			label = 'Panikk knapp',
+			icon = 'bell',
+			onSelect = function()
+				ExecuteCommand('meg *Trykker på Panikk-knapp*')
+				if GetResourceState('ps-dispatch') == 'started' then
+					exports['ps-dispatch']:EmsDown()
+				end
 			end
 		},
 	}

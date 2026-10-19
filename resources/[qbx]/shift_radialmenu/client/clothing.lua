@@ -783,8 +783,13 @@ function ResetClothing(anim)
 	if type(anim) == "table" then
 		anim = true
 	end
+	local restored = false
+	for _, v in pairs(LastEquipped) do
+		if v then restored = true break end
+	end
+	if not restored then LastEquipped = {} return false end
 	local e = drawables.Top.Emote
-	if anim then TaskPlayAnim(cache.ped, e.Dict, e.Anim, 3.0, 3.0, 3000, e.Move, 0, false, false, false) end
+	if anim then lib.playAnim(cache.ped, e.Dict, e.Anim, 3.0, 3.0, 3000, e.Move, 0, false, false, false) end
 	for _, v in pairs(LastEquipped) do
 		if v then
 			if v.Drawable then SetPedComponentVariation(cache.ped, v.Id, v.Drawable, v.Texture, 0)
@@ -792,6 +797,7 @@ function ResetClothing(anim)
 		end
 	end
 	LastEquipped = {}
+	return true
 end
 
 RegisterNetEvent('qb-radialmenu:ResetClothing', ResetClothing)
