@@ -1,5 +1,6 @@
 QBCore = exports['qb-core']:GetCoreObject()
-PlayerData = {}
+-- Shift: standardform så job/charinfo/metadata aldri er nil før spilleren er lastet
+PlayerData = { charinfo = {}, metadata = {}, job = {} }
 inHuntingZone, inNoDispatchZone = false, false
 local huntingZones, nodispatchZones, huntingBlips = {} , {}, {}
 
@@ -93,6 +94,9 @@ end
 
 local function setupDispatch()
     local playerInfo = QBCore.Functions.GetPlayerData()
+    -- Shift: ikke lastet enda (karaktervalg / ressurs-restart) – OnPlayerLoaded kjører oss igjen
+    if not playerInfo or not playerInfo.job or not playerInfo.charinfo then return end
+    playerInfo.metadata = playerInfo.metadata or {}
     local locales = lib.getLocales()
     PlayerData = {
         charinfo = {
@@ -127,6 +131,7 @@ end
 ---@param data string | table -- The player job or an array of jobs to check against
 ---@return boolean -- Returns true if the job is valid
 local function isJobValid(data)
+    if not PlayerData.job or not PlayerData.job.name then return false end
     local jobType = PlayerData.job.type
     local jobName = PlayerData.job.name
 
