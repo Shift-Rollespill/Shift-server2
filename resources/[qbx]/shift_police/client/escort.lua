@@ -153,6 +153,28 @@ exports.ox_target:addGlobalVehicle({
     }
 })
 
+-- Radialmeny: slipper den du eskorterer, ellers eskorter nærmeste person i håndjern/nede.
+exports('escortClosest', function()
+    if cache.vehicle or playerState.invBusy then return end
+
+    for _, player in ipairs(lib.getNearbyPlayers(GetEntityCoords(cache.ped), 3.0, false)) do
+        if IsEntityAttachedToEntity(player.ped, cache.ped) then
+            return StopEscortPlayer(GetPlayerServerId(player.id))
+        end
+    end
+
+    local playerId, ped = lib.getClosestPlayer(GetEntityCoords(cache.ped), 1.5, false)
+    if not playerId then
+        return lib.notify({ type = 'error', description = 'Du er ikke i nærheten av noen' })
+    end
+
+    if not isPedRestrainedOrDead(ped) then
+        return lib.notify({ type = 'error', description = 'Personen må være i håndjern eller nede' })
+    end
+
+    escortPlayer(ped, playerId)
+end)
+
 local isEscorted = playerState.isEscorted
 local AttachEntityToEntity = AttachEntityToEntity
 local IsPedWalking = IsPedWalking

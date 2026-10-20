@@ -17,14 +17,6 @@ return {
                     event = 'qb-trunk:client:GetIn'
                 },
                 {
-                    id = 'handsup',
-                    icon = 'people-robbery',
-                    label = 'Ta opp hender',
-                    onSelect = function()
-                        ExecuteCommand('e handsup')
-                    end
-                },
-                {
                     id = 'emotes',
                     label = 'Animasjoner',
                     icon = 'face-grin-squint-tears',
@@ -32,6 +24,29 @@ return {
                         ExecuteCommand('em')
                     end
                 },
+            },
+        },
+        {
+            id = 'escort',
+            icon = 'user-group',
+            label = 'Eskorter',
+            onSelect = function()
+                exports.shift_police:escortClosest()
+            end
+        },
+        {
+            id = 'quickEmotes',
+            icon = 'bolt',
+            label = 'Raske emotes',
+            items = {
+                { id = 'qeWave', icon = 'hand', label = 'Vinke', command = 'e', args = 'wave' },
+                { id = 'qeThumbsup', icon = 'thumbs-up', label = 'Tommel opp', command = 'e', args = 'thumbsup' },
+                { id = 'qePoint', icon = 'hand-point-right', label = 'Peke', command = 'e', args = 'point' },
+                { id = 'qeCrossarms', icon = 'user', label = 'Kryss armene', command = 'e', args = 'crossarms' },
+                { id = 'qeFacepalm', icon = 'face-flushed', label = 'Facepalm', command = 'e', args = 'facepalm' },
+                { id = 'qeShrug', icon = 'question', label = 'Trekke på skuldrene', command = 'e', args = 'shrug' },
+                { id = 'qeSalute', icon = 'person-military-pointing', label = 'Honnør', command = 'e', args = 'salute' },
+                { id = 'qeCancel', icon = 'xmark', label = 'Stopp', command = 'e', args = 'c' },
             },
         },
         {
@@ -203,6 +218,20 @@ return {
         },
     },
 
+    -- Egne knapper rett på hovedmenyen (ikke under «Jobb») mens man er på vakt.
+    jobTopItems = {
+        police = {
+            {
+                id = 'policeSearch',
+                icon = 'magnifying-glass',
+                label = 'Søk',
+                onSelect = function()
+                    exports.shift_police:searchClosest()
+                end
+            },
+        },
+    },
+
     -- Helse (ambulance) har egen «EMS»-meny fra wasabi_ambulance (game/client/radial.lua).
     jobItems = {
         police = {
@@ -226,112 +255,109 @@ return {
 
     gangItems = {},
 
-    -- vehicleDoors = {
-    --     id = 'vehicleDoors',
-    --     icon = 'car-side',
-    --     label = 'Kjøretøy Dører',
-    --     items = {
-    --         {
-    --             id = 'door0',
-    --             icon = 'car-side',
-    --             label = 'Fører Dør',
-    --             event = 'qb-radialmenu:client:openDoor',
-    --             args = 0,
-    --         },
-    --         {
-    --             id = 'door1',
-    --             icon = 'car-side',
-    --             label = 'Passasjer Dør',
-    --             event = 'qb-radialmenu:client:openDoor',
-    --             args = 1,
-    --         },
-    --         {
-    --             id = 'door2',
-    --             icon = 'car-side',
-    --             label = 'Venstre bakdør',
-    --             event = 'qb-radialmenu:client:openDoor',
-    --             args = 2,
-    --         },
-    --         {
-    --             id = 'door3',
-    --             icon = 'car-side',
-    --             label = 'Høyre bakdør',
-    --             event = 'qb-radialmenu:client:openDoor',
-    --             args = 3,
-    --         },
-    --         {
-    --             id = 'door4',
-    --             icon = 'car-side',
-    --             label = 'Panser',
-    --             event = 'qb-radialmenu:client:openDoor',
-    --             args = 4,
-    --         },
-    --         {
-    --             id = 'door5',
-    --             icon = 'car-side',
-    --             label = 'Bagasjerom',
-    --             event = 'qb-radialmenu:client:openDoor',
-    --             args = 5,
-    --         },
-    --     },
-    -- },
-
-    -- vehicleWindows = {
-    --     id = 'vehicleWindows',
-    --     icon = 'car-side',
-    --     label = 'Kjøretøy Vinduer',
-    --     items = {
-    --         {
-    --             id = 'window0',
-    --             icon = 'car-side',
-    --             label = 'Fører vindu',
-    --             event = 'qbx_radialmenu:client:toggleWindows',
-    --             args = 0,
-    --         },
-    --         {
-    --             id = 'window1',
-    --             icon = 'car-side',
-    --             label = 'Passasjer vindu',
-    --             event = 'qbx_radialmenu:client:toggleWindows',
-    --             args = 1,
-    --         },
-    --         {
-    --             id = 'window2',
-    --             icon = 'car-side',
-    --             label = 'Ventre bakvindu',
-    --             event = 'qbx_radialmenu:client:toggleWindows',
-    --             args = 2,
-    --         },
-    --         {
-    --             id = 'window3',
-    --             icon = 'car-side',
-    --             label = 'Høyre bakvindu',
-    --             event = 'qbx_radialmenu:client:toggleWindows',
-    --             args = 3,
-    --         },
-    --     },
-    -- },
-
-    vehMenu = {
-        id = 'vehMenu',
-        icon = 'car',
-        label = 'Kjøretøy Meny',
-        event = 'vehcontrol:openExternal',
+    -- Kjøretøymenyen vises bare når du sitter i et kjøretøy (se setupVehicleMenu i client/main.lua).
+    vehicleDoors = {
+        id = 'vehicleDoors',
+        icon = 'car-side',
+        label = 'Dører',
+        items = {
+            {
+                id = 'door0',
+                icon = 'car-side',
+                label = 'Fører',
+                event = 'qb-radialmenu:client:openDoor',
+                args = 0,
+                keepOpen = true,
+            },
+            {
+                id = 'door1',
+                icon = 'car-side',
+                label = 'Passasjer',
+                event = 'qb-radialmenu:client:openDoor',
+                args = 1,
+                keepOpen = true,
+            },
+            {
+                id = 'door2',
+                icon = 'car-side',
+                label = 'Bak venstre',
+                event = 'qb-radialmenu:client:openDoor',
+                args = 2,
+                keepOpen = true,
+            },
+            {
+                id = 'door3',
+                icon = 'car-side',
+                label = 'Bak høyre',
+                event = 'qb-radialmenu:client:openDoor',
+                args = 3,
+                keepOpen = true,
+            },
+            {
+                id = 'door4',
+                icon = 'car-rear',
+                label = 'Panser',
+                event = 'qb-radialmenu:client:openDoor',
+                args = 4,
+                keepOpen = true,
+            },
+            {
+                id = 'door5',
+                icon = 'box-open',
+                label = 'Bagasjerom',
+                event = 'qb-radialmenu:client:openDoor',
+                args = 5,
+                keepOpen = true,
+            },
+        },
     },
 
-       vehmusikk = {
+    vehicleWindows = {
+        id = 'vehicleWindows',
+        icon = 'window-maximize',
+        label = 'Vinduer',
+        items = {
+            {
+                id = 'window0',
+                icon = 'window-maximize',
+                label = 'Fører',
+                event = 'qbx_radialmenu:client:toggleWindows',
+                args = 0,
+                keepOpen = true,
+            },
+            {
+                id = 'window1',
+                icon = 'window-maximize',
+                label = 'Passasjer',
+                event = 'qbx_radialmenu:client:toggleWindows',
+                args = 1,
+                keepOpen = true,
+            },
+            {
+                id = 'window2',
+                icon = 'window-maximize',
+                label = 'Bak venstre',
+                event = 'qbx_radialmenu:client:toggleWindows',
+                args = 2,
+                keepOpen = true,
+            },
+            {
+                id = 'window3',
+                icon = 'window-maximize',
+                label = 'Bak høyre',
+                event = 'qbx_radialmenu:client:toggleWindows',
+                args = 3,
+                keepOpen = true,
+            },
+        },
+    },
+
+    vehmusikk = {
         id = 'vehmusikk',
         icon = 'music',
         label = 'Carplay',
         event = 'shift_carplay:carplay',
     },
-
-    -- vehicleSeats = {
-    --     id = 'vehicleSeats',
-    --     icon = 'chair',
-    --     label = 'Kjøretøy Seter',
-    --     menu = 'vehicleSeatsMenu'
-    -- },
 
     vehicleExtras = {
         id = 'vehicleExtras',

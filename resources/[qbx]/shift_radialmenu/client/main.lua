@@ -1,53 +1,6 @@
 local config = require 'config.client'
 
 -----------------------
-------- Events --------
------------------------
-
--- if config.vehicleSeats then
---     lib.onCache('vehicle', function(vehicle)
---         if vehicle then
---             setupVehicleMenu(true)
---             local vehicleSeats = {}
---             local veh = vehicle
---             local amountOfSeats = GetVehicleModelNumberOfSeats(GetEntityModel(veh))
-
---             local seatTable = {
---                 [1] = locale('options.driver_seat'),
---                 [2] = locale('options.passenger_seat'),
---                 [3] = locale('options.rear_left_seat'),
---                 [4] = locale('options.rear_right_seat')
---             }
-
-            -- for i = 1, amountOfSeats do
-            --     vehicleSeats[#vehicleSeats + 1] = {
-            --         id = 'vehicleSeat' .. i,
-            --         label = seatTable[i] or locale('options.other_seats'),
-            --         icon = 'caret-up',
-            --         onSelect = function()
-            --             if cache.vehicle then
-            --                 TriggerEvent('radialmenu:client:ChangeSeat', i,
-            --                     seatTable[i] or locale('options.other_seats'))
-            --             else
-            --                 exports.qbx_core:Notify(locale('error.not_in_vehicle'), 'error')
-            --             end
-            --             lib.hideRadial()
-            --         end
-            --     }
-            -- end
-
-        --     lib.registerRadial({
-        --         id = 'vehicleSeatsMenu',
-        --         items = vehicleSeats
-        --     })
-        -- else
-            -- setupVehicleMenu(false)
---         end
---     end)
-
--- end
-
------------------------
 ------ Functions ------
 -----------------------
 
@@ -101,37 +54,49 @@ local function convert(tbl)
     }
 end
 
-function setupVehicleMenu(seat)
-    local vehicleMenu = {
-        id = 'vehicle',
-        label = locale('options.vehicle'),
-        icon = 'car',
-        menu = 'vehicleMenu'
+local seatLabels = {
+    [-1] = locale('options.driver_seat'),
+    [0] = locale('options.passenger_seat'),
+    [1] = locale('options.rear_left_seat'),
+    [2] = locale('options.rear_right_seat'),
+}
+
+local function setupVehicleMenu(vehicle)
+    lib.removeRadialItem('vehicle')
+    if not vehicle or vehicle == 0 then return end
+
+    local seatItems = {}
+    for seat = -1, GetVehicleModelNumberOfSeats(GetEntityModel(vehicle)) - 2 do
+        local label = seatLabels[seat] or locale('options.other_seats')
+        seatItems[#seatItems + 1] = {
+            id = 'vehicleSeat' .. seat,
+            label = label,
+            icon = 'chair',
+            onSelect = function()
+                TriggerEvent('radialmenu:client:ChangeSeat', seat + 2, label)
+            end
+        }
+    end
+
+    lib.registerRadial({
+        id = 'vehicleSeatsMenu',
+        items = seatItems
+    })
+
+    local vehicleItems = {
+        convert(config.vehicleDoors),
+        convert(config.vehicleWindows),
+        {
+            id = 'vehicleSeats',
+            label = 'Bytt sete',
+            icon = 'chair',
+            menu = 'vehicleSeatsMenu'
+        },
+        convert(config.vehmusikk),
     }
-
-    local vehicleItems = {{
-        id = 'vehicle-flip',
-        label = locale('options.flip'),
-        icon = 'car-burst',
-        onSelect = function()
-            TriggerEvent('radialmenu:flipVehicle')
-            lib.hideRadial()
-        end
-    }}
-
-    -- vehicleItems[#vehicleItems + 1] = convert(config.vehicleDoors)
-
-    -- vehicleItems[#vehicleItems + 1] = convert(config.vehicleWindows)
-    vehicleItems[#vehicleItems + 1] = convert(config.vehMenu)
-
-    vehicleItems[#vehicleItems + 1] = convert(config.vehmusikk)
 
     if config.enableExtraMenu then
         vehicleItems[#vehicleItems + 1] = convert(config.vehicleExtras)
-    end
-
-    if config.vehicleSeats and seat then
-        vehicleItems[#vehicleItems + 1] = config.vehicleSeats
     end
 
     lib.registerRadial({
@@ -139,11 +104,45 @@ function setupVehicleMenu(seat)
         items = vehicleItems
     })
 
-    lib.addRadialItem(vehicleMenu)
+    lib.addRadialItem({
+        id = 'vehicle',
+        label = locale('options.vehicle'),
+        icon = 'car',
+        menu = 'vehicleMenu'
+    })
+end
+
+lib.onCache('vehicle', function(vehicle)
+    if not LocalPlayer.state.isLoggedIn then return end
+    setupVehicleMenu(vehicle)
+end)
+
+local function setupJobItems(jobName, onDuty)
+    lib.removeRadialItem('jobInteractions')
+    for _, items in pairs(config.jobTopItems) do
+        for _, v in ipairs(items) do
+            lib.removeRadialItem(v.id)
+        end
+    end
+
+    if not onDuty then return end
+
+    for _, v in ipairs(config.jobTopItems[jobName] or {}) do
+        lib.addRadialItem(convert(v))
+    end
+
+    if config.jobItems[jobName] then
+        lib.addRadialItem(convert({
+            id = 'jobInteractions',
+            label = locale('general.job_radial'),
+            icon = 'briefcase',
+            items = config.jobItems[jobName]
+        }))
+    end
 end
 
 local function setupRadialMenu()
-    setupVehicleMenu()
+    setupVehicleMenu(cache.vehicle)
 
     for _, v in pairs(config.menuItems) do
         lib.addRadialItem(convert(v))
@@ -158,16 +157,7 @@ local function setupRadialMenu()
         }))
     end
 
-    if not config.jobItems[QBX.PlayerData.job.name] or not QBX.PlayerData.job.onduty then
-        return
-    end
-
-    lib.addRadialItem(convert({
-        id = 'jobInteractions',
-        label = locale('general.job_radial'),
-        icon = 'briefcase',
-        items = config.jobItems[QBX.PlayerData.job.name]
-    }))
+    setupJobItems(QBX.PlayerData.job.name, QBX.PlayerData.job.onduty)
 end
 
 local function isPolice()
@@ -377,15 +367,7 @@ RegisterNetEvent('QBCore:Client:OnJobUpdate', function(job)
 end)
 
 RegisterNetEvent('QBCore:Client:SetDuty', function(onDuty)
-    lib.removeRadialItem('jobInteractions')
-    if onDuty and config.jobItems[QBX.PlayerData.job.name] then
-        lib.addRadialItem(convert({
-            id = 'jobInteractions',
-            label = locale('general.job_radial'),
-            icon = 'briefcase',
-            items = config.jobItems[QBX.PlayerData.job.name]
-        }))
-    end
+    setupJobItems(QBX.PlayerData.job.name, onDuty)
 end)
 
 RegisterNetEvent('QBCore:Client:OnGangUpdate', function(gang)
