@@ -58,7 +58,14 @@ Queries.Users.FetchProfile = [[
         user.lbtablet_bloodtype AS bloodType,
         user.lbtablet_fingerprint AS fingerprint,
         user.lbtablet_job_grade_name AS jobGrade,
-        user.lbtablet_job_label AS job
+        user.lbtablet_job_label AS job,
+        -- shift_telefon: nyeste telefon personen eier (samme oppslag som shift_telefon/server/bank.lua)
+        (
+            SELECT phone.number FROM telefon_phones phone
+            WHERE phone.first_owner = user.citizenid {USERS_COLLATE}
+            ORDER BY phone.last_used DESC
+            LIMIT 1
+        ) AS phoneNumber
 
     FROM players user
 

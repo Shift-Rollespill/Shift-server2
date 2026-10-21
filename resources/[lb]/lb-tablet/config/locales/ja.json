@@ -10,8 +10,8 @@
     "M": "分",
     "S": "秒",
     "APP_NAMES": {
-        "Police": "警察",
-        "Ambulance": "救急",
+        "Police": "Politi",
+        "Ambulance": "Ambulanse",
         "Registration": "登録",
         "Notes": "メモ",
         "Browser": "ブラウザ",
@@ -415,1006 +415,1016 @@
             }
         },
         "MDT": {
-            "CANCEL": "キャンセル",
-            "CLOSE": "閉じる",
-            "BACK": "戻る",
-            "EDIT": "編集",
-            "DELETE": "削除",
-            "REMOVE": "削除",
-            "SAVE": "保存",
-            "CREATE": "作成",
-            "OK": "確認",
-            "ADD": "追加",
-            "NEW": "新規",
-            "PROCEED": "続行",
-            "YES": "はい",
-            "NO": "いいえ",
-            "ALL": "すべて",
-            "ADD_TAB": "タブを追加",
-            "SEARCH": "検索",
-            "SEARCH_FOR": "始めるには、{query} を検索してください",
-            "NO_RESULTS_FOR": "'{query}' の結果が見つかりませんでした",
-            "CLEAR_HISTORY": "履歴をクリア",
+            "CANCEL": "Avbryt",
+            "CLOSE": "Lukk",
+            "BACK": "Tilbake",
+            "EDIT": "Rediger",
+            "DELETE": "Slett",
+            "REMOVE": "Fjern",
+            "SAVE": "Lagre",
+            "CREATE": "Opprett",
+            "OK": "OK",
+            "ADD": "Legg til",
+            "NEW": "Ny",
+            "PROCEED": "Fortsett",
+            "YES": "Ja",
+            "NO": "Nei",
+            "ALL": "Alle",
+            "ADD_TAB": "Legg til fane",
+            "SEARCH": "Søk",
+            "SEARCH_FOR": "Søk etter {query} for å komme i gang",
+            "NO_RESULTS_FOR": "Ingen resultater for '{query}'",
+            "CLEAR_HISTORY": "Tøm historikk",
             "EXPORT": {
-                "TITLE": "エクスポート",
-                "DESCRIPTION": "レポートをアイテムにエクスポートします",
-                "VIEW": "表示",
-                "EXPORT_TO_ITEM": "アイテムにエクスポート",
-                "SUCCESS": "レポートは正常にエクスポートされました",
-                "SUCCESS_DESCRIPTION": "レポートはアイテムにエクスポートされました"
+                "TITLE": "Eksporter",
+                "DESCRIPTION": "Eksporter rapporten til et element",
+                "VIEW": "Vis",
+                "EXPORT_TO_ITEM": "Eksporter til element",
+                "SUCCESS": "Rapport eksportert",
+                "SUCCESS_DESCRIPTION": "Rapporten har blitt eksportert til elementet"
             },
             "HOME": {
-                "TITLE": "ホーム"
+                "TITLE": "Hjem"
             },
             "BULLETIN": {
-                "TITLE": "掲示板",
-                "SEARCH": "掲示板を検索",
-                "BULLETIN_BOARD": "掲示板",
-                "SEARCH_PLACEHOLDER": "掲示板を検索",
-                "SEARCH_FOR": "始めるには、{query} を検索してください",
-                "NO_RESULTS_FOR": "'{query}' の結果が見つかりませんでした",
-                "NEW_BULLETIN": "新しい掲示",
-                "PIN": "ピン",
-                "UNPIN": "固定を解除",
+                "TITLE": "Oppslagstavle",
+                "SEARCH": "Søk i oppslagstavle",
+                "BULLETIN_BOARD": "Oppslagstavle",
+                "SEARCH_PLACEHOLDER": "Søk i oppslagstavle",
+                "SEARCH_FOR": "Søk etter {query} for å komme i gang",
+                "NO_RESULTS_FOR": "Ingen resultater for '{query}'",
+                "NEW_BULLETIN": "Nytt oppslag",
+                "PIN": "Fest",
+                "UNPIN": "Løsne",
                 "DELETE_BULLETIN": {
-                    "TITLE": "掲示を削除",
-                    "DESCRIPTION": "この掲示を削除してもよろしいですか？"
+                    "TITLE": "Slett oppslag",
+                    "DESCRIPTION": "Er du sikker på at du vil slette dette oppslaget?"
                 }
             },
             "DISPATCH": {
-                "TITLE": "ディスパッチ",
-                "SEARCH_ALARMS": "通報を検索",
-                "SHOW_EMPLOYEES": "従業員を表示",
-                "SHOW_ALARMS": "通報を表示",
-                "SHOW_POPUPS": "ポップアップを表示",
-                "OPTIONS": "オプション",
-                "OFFICERS": "警察官",
-                "ALARMS": "通報",
-                "MAP": "地図",
-                "LIST": "一覧",
-                "RESPOND": "応答",
-                "RESPONDED": "応答済み",
-                "COLLAPSE": "折りたたむ",
-                "EXPAND": "展開",
-                "DISMISS": "非表示",
-                "VIEW_IN_TABLET": "タブレットで表示",
-                "SET_WAYPOINT": "目的地に設定",
-                "LOS_SANTOS": "ロスサントス",
-                "CAYO_PERICO": "カヨ・ペリコ",
-                "OLD_NOTIFICATION": "{count} 件の古い通知",
-                "OLD_NOTIFICATIONS": "{count} 件の古い通知",
-                "NEW_NOTIFICATION": "{count} 件の新しい通知",
-                "NEW_NOTIFICATIONS": "新しい通知 {count} 件",
+                "TITLE": "Dispatch",
+                "SEARCH_ALARMS": "Søk i alarmer",
+                "SHOW_EMPLOYEES": "Vis ansatte",
+                "SHOW_ALARMS": "Vis alarmer",
+                "SHOW_POPUPS": "Vis popup-varsler",
+                "OPTIONS": "Valg",
+                "OFFICERS": "Tjenestemenn",
+                "ALARMS": "Alarmer",
+                "MAP": "Kart",
+                "LIST": "Liste",
+                "RESPOND": "Svar",
+                "RESPONDED": "Svart",
+                "COLLAPSE": "Skjul",
+                "EXPAND": "Utvid",
+                "DISMISS": "Avvis",
+                "VIEW_IN_TABLET": "Vis i nettbrett",
+                "SET_WAYPOINT": "Sett veipunkt",
+                "LOS_SANTOS": "Los Santos",
+                "CAYO_PERICO": "Cayo Perico",
+                "OLD_NOTIFICATION": "{count} gammelt varsel",
+                "OLD_NOTIFICATIONS": "{count} gamle varsler",
+                "NEW_NOTIFICATION": "{count} nytt varsel",
+                "NEW_NOTIFICATIONS": "{count} nye varsler",
                 "PRIORITY_LEVELS": {
-                    "HIGH": "高",
-                    "MEDIUM": "中",
-                    "LOW": "低"
+                    "HIGH": "Høy",
+                    "MEDIUM": "Middels",
+                    "LOW": "Lav"
                 },
-                "PRIORITY": "優先度",
-                "TIME": "時刻",
-                "CODE": "コード",
-                "LOCATION": "場所",
-                "RESPONDERS": "対応者",
-                "ACTIONS": "操作",
-                "NONE": "なし",
-                "REMOVE": "削除",
-                "REMOVE_ALL": "すべて削除",
-                "VIEW": "表示",
-                "CREATE_DISPATCH": "ディスパッチの作成",
+                "PRIORITY": "Prioritet",
+                "TIME": "Tid",
+                "CODE": "Kode",
+                "LOCATION": "Posisjon",
+                "RESPONDERS": "Respondenter",
+                "ACTIONS": "Handlinger",
+                "NONE": "Ingen",
+                "REMOVE": "Fjern",
+                "REMOVE_ALL": "Fjern alle",
+                "VIEW": "Vis",
+                "CREATE_DISPATCH": "Opprett dispatch",
                 "CREATE_DISPATCH_MODAL": {
-                    "TITLE": "ディスパッチの作成",
-                    "TITLE_LABEL": "タイトル",
-                    "TITLE_PLACEHOLDER": "ディスパッチのタイトル",
-                    "CODE_LABEL": "コード",
+                    "TITLE": "Opprett dispatch",
+                    "TITLE_LABEL": "Tittel",
+                    "TITLE_PLACEHOLDER": "Dispatch-tittel",
+                    "CODE_LABEL": "Kode",
                     "CODE_PLACEHOLDER": "00-99",
-                    "PRIORITY_LABEL": "優先度",
-                    "DESCRIPTION_LABEL": "説明",
-                    "DESCRIPTION_PLACEHOLDER": "ディスパッチの説明",
-                    "LOCATION_LABEL": "場所",
-                    "LOCATION_PLACEHOLDER": "地名",
-                    "FIELDS_LABEL": "項目",
-                    "FIELD_NUMBER": "項目 {number}",
-                    "ICON_LABEL": "アイコン",
-                    "ICON_PLACEHOLDER": "アイコン",
-                    "LABEL_LABEL": "ラベル",
-                    "LABEL_PLACEHOLDER": "項目名",
-                    "VALUE_LABEL": "値",
-                    "VALUE_PLACEHOLDER": "項目の値"
+                    "PRIORITY_LABEL": "Prioritet",
+                    "DESCRIPTION_LABEL": "Beskrivelse",
+                    "DESCRIPTION_PLACEHOLDER": "Dispatch-beskrivelse",
+                    "LOCATION_LABEL": "Posisjon",
+                    "LOCATION_PLACEHOLDER": "Stedsnavn",
+                    "FIELDS_LABEL": "Felt",
+                    "FIELD_NUMBER": "Felt {number}",
+                    "ICON_LABEL": "Ikon",
+                    "ICON_PLACEHOLDER": "Ikon",
+                    "LABEL_LABEL": "Etikett",
+                    "LABEL_PLACEHOLDER": "Feltetikett",
+                    "VALUE_LABEL": "Verdi",
+                    "VALUE_PLACEHOLDER": "Feltverdi"
                 },
-                "JUST_NOW": "たった今",
-                "MINUTES_AGO": "{minutes}分前",
-                "HOURS_AGO": "{hours} 時間前",
+                "JUST_NOW": "Akkurat nå",
+                "MINUTES_AGO": "{minutes}m siden",
+                "HOURS_AGO": "{hours}t siden",
                 "REMOVE_ALARM": {
-                    "TITLE": "通報を削除",
-                    "DESCRIPTION": "この通報を削除してもよろしいですか？（全職員のディスパッチから削除されます）",
-                    "CANCEL": "キャンセル",
-                    "REMOVE": "削除"
+                    "TITLE": "Fjern alarm",
+                    "DESCRIPTION": "Er du sikker på at du vil fjerne alarmen? (Dette vil fjerne dispatchen for alle ansatte)",
+                    "CANCEL": "Avbryt",
+                    "REMOVE": "Fjern"
                 },
                 "REMOVE_ALL_ALARMS": {
-                    "TITLE": "すべての通報を削除",
-                    "DESCRIPTION": "すべての通報を削除してもよろしいですか？（全職員のディスパッチから削除されます）"
+                    "TITLE": "Fjern alle alarmer",
+                    "DESCRIPTION": "Er du sikker på at du vil fjerne alle alarmer? (Dette vil fjerne dispatchen for alle ansatte)"
                 },
-                "REMOVE_FOR_YOURSELF": "自分の画面から削除",
-                "REMOVE_FOR_EVERYONE": "全員の画面から削除"
+                "REMOVE_FOR_YOURSELF": "Fjern for deg selv",
+                "REMOVE_FOR_EVERYONE": "Fjern for alle",
+                "SEARCH_HISTORY": "Søk i dispatch-historikk",
+                "HISTORY": "Historikk",
+                "DISPATCH_TITLE": "Tittel",
+                "NO_HISTORY": "Ingen dispatcher funnet"
             },
             "UNITS": {
-                "TITLE": "部隊",
-                "SEARCH_UNITS": "部隊を検索",
-                "ACTIVE_UNITS": "活動中の部隊",
-                "AVALIABLE_OFFICERS": "対応可能な警察官",
-                "SEARCH_OFFICERS": "警察官を検索",
-                "DROP_OFFICER": "ここに警察官を移動",
-                "DROP_OFFICER_AVAILABLE": "ここに警察官を移動して対応可能にする",
-                "OFFICER": "警察官",
-                "OFFICERS": "警察官",
-                "NO_UNITS": "部隊を追加して開始してください",
+                "TITLE": "Enheter",
+                "SEARCH_UNITS": "Søk etter enheter",
+                "ACTIVE_UNITS": "Aktive enheter",
+                "AVALIABLE_OFFICERS": "Tilgjengelige tjenestemenn",
+                "SEARCH_OFFICERS": "Søk etter tjenestemenn",
+                "DROP_OFFICER": "Slipp tjenestemann her",
+                "DROP_OFFICER_AVAILABLE": "Slipp tjenestemann her for å gjøre tilgjengelig",
+                "OFFICER": "Tjenestemann",
+                "OFFICERS": "Tjenestemenn",
+                "NO_UNITS": "Legg til en enhet for å komme i gang",
                 "ADD_UNIT": {
-                    "TITLE": "部隊を追加",
-                    "DESCRIPTION": "新しい部隊を作成します",
-                    "PLACEHOLDER": "部隊名"
+                    "TITLE": "Legg til enhet",
+                    "DESCRIPTION": "Opprett en ny enhet",
+                    "PLACEHOLDER": "Enhetsnavn"
                 },
                 "RENAME_UNIT": {
-                    "TITLE": "部隊名を変更",
-                    "DESCRIPTION": "部隊名を変更します",
-                    "PLACEHOLDER": "部隊名"
+                    "TITLE": "Gi enhet nytt navn",
+                    "DESCRIPTION": "Gi enheten et nytt navn",
+                    "PLACEHOLDER": "Enhetsnavn"
                 },
                 "DELETE_UNIT": {
-                    "TITLE": "部隊を削除",
-                    "DESCRIPTION": "この部隊を削除してもよろしいですか？"
+                    "TITLE": "Slett enhet",
+                    "DESCRIPTION": "Er du sikker på at du vil slette denne enheten?"
                 }
             },
             "PROFILES": {
-                "TITLE": "プロフィール",
-                "PERSON": "人物",
-                "SEARCH": "プロフィールを検索",
-                "REMOVE_AVATAR": "アバターを削除",
-                "IDENTIFIER": "識別番号",
-                "FINGERPRINT": "指紋",
-                "DOB": "生年月日",
-                "PHONE_NR": "電話番号",
-                "GENDER": "性別",
-                "JOB": "職業",
-                "MALE": "男性",
-                "MALE_FULL": "男性",
-                "FEMALE": "女性",
-                "FEMALE_FULL": "女性",
-                "NOTES": "メモ",
-                "NOTES_PLACEHOLDER": "ここにメモを入力してください...",
+                "TITLE": "Profil",
+                "PERSON": "Person",
+                "SEARCH": "Søk i profiler",
+                "REMOVE_AVATAR": "Fjern avatar",
+                "IDENTIFIER": "ID-nummer",
+                "FINGERPRINT": "Fingeravtrykk",
+                "DOB": "Fødselsdato",
+                "PHONE_NR": "Tlf.nr",
+                "GENDER": "Kjønn",
+                "JOB": "Yrke",
+                "MALE": "Mann",
+                "MALE_FULL": "Mann (M)",
+                "FEMALE": "Kvinne",
+                "FEMALE_FULL": "Kvinne (K)",
+                "NOTES": "Notater",
+                "NOTES_PLACEHOLDER": "Skriv notater her...",
                 "LICENSES": {
-                    "TITLE": "ライセンス",
-                    "ADD_LICENSE": "ライセンスの追加",
-                    "ADD": "追加",
-                    "NO_LICENSES": "ライセンスがありません",
-                    "POINTS": "ポイント",
-                    "POINTS_LABEL": "{current}/{limit} ポイント",
-                    "CHANGE_POINTS": "ポイントを変更",
-                    "CHANGE_POINTS_TITLE": "ポイントを設定",
-                    "CHANGE_POINTS_DESCRIPTION": "{license} のポイント (0–{limit})",
-                    "CHANGE_POINTS_PLACEHOLDER": "ポイント",
-                    "NO_LICENSES_AVAILABLE": "追加できるライセンスがありません",
+                    "TITLE": "Lisenser",
+                    "ADD_LICENSE": "Legg til lisens",
+                    "ADD": "Legg til",
+                    "NO_LICENSES": "Ingen lisenser",
+                    "POINTS": "pkt",
+                    "POINTS_LABEL": "{current}/{limit} pkt",
+                    "CHANGE_POINTS": "Endre poeng",
+                    "CHANGE_POINTS_TITLE": "Sett poeng",
+                    "CHANGE_POINTS_DESCRIPTION": "Poeng for {license} (0–{limit})",
+                    "CHANGE_POINTS_PLACEHOLDER": "Poeng",
+                    "NO_LICENSES_AVAILABLE": "Ingen tilgjengelige lisenser å legge til",
                     "REVOKE_LICENSE": {
-                        "TITLE": "ライセンスを取り消します",
-                        "DESCRIPTION": "ライセンス {license} を取り消してもよろしいですか?",
-                        "CANCEL": "キャンセル",
-                        "REVOKE": "取り消し"
+                        "TITLE": "Inndra lisens",
+                        "DESCRIPTION": "Er du sikker på at du vil inndra lisensen {license}?",
+                        "CANCEL": "Avbryt",
+                        "REVOKE": "Inndra"
                     }
                 },
                 "ADD_AVATAR": {
-                    "TITLE": "アバターを追加",
-                    "SET_PHOTO": "写真を設定",
-                    "PASTE_URL": "リンクを貼り付けてください",
-                    "PASTE_URL_DESCRIPTION": "画像へのリンクを入力してください",
-                    "PASTE_URL_PLACEHOLDER": "画像リンク",
-                    "INVALID_URL": "無効なリンク",
-                    "INVALID_URL_DESCRIPTION": "入力したリンクは有効な画像リンクではありません",
-                    "OK": "確認"
+                    "TITLE": "Legg til avatar",
+                    "SET_PHOTO": "Sett bilde",
+                    "PASTE_URL": "Lim inn URL",
+                    "PASTE_URL_DESCRIPTION": "Skriv inn en URL til et bilde",
+                    "PASTE_URL_PLACEHOLDER": "Bilde-URL",
+                    "INVALID_URL": "Ugyldig URL",
+                    "INVALID_URL_DESCRIPTION": "URL-en du tastet inn er ikke en gyldig bilde-URL",
+                    "OK": "OK"
                 },
-                "VEHICLES": "車両",
-                "PROPERTIES": "物件",
-                "REPORTS": "報告書",
-                "WEAPONS": "武器",
-                "INVOLVED": "関係者",
-                "CHARGES": "容疑",
-                "NO_CHARGES": "容疑なし",
+                "VEHICLES": "Kjøretøy",
+                "PROPERTIES": "Eiendommer",
+                "REPORTS": "Rapporter",
+                "WEAPONS": "Våpen",
+                "INVOLVED": "Involvert",
+                "CHARGES": "Siktelser",
+                "NO_CHARGES": "Ingen siktelser",
                 "PUNISHMENT": {
                     "SHARED": {
-                        "OFFENCES_LABEL": "違反",
-                        "OFFENCES_HINT": "削除する項目をタップしてください",
-                        "ADD_OFFENCE": "{catalogName} を追加",
-                        "CANCEL": "キャンセル",
-                        "SUCCESS_TITLE": "成功",
-                        "ERROR_TITLE": "エラー",
-                        "OK": "確認"
+                        "OFFENCES_LABEL": "Lovbrudd",
+                        "OFFENCES_HINT": "trykk for å fjerne",
+                        "ADD_OFFENCE": "Legg til {catalogName}",
+                        "CANCEL": "Avbryt",
+                        "SUCCESS_TITLE": "Vellykket",
+                        "ERROR_TITLE": "Feil",
+                        "OK": "OK"
                     },
                     "FINE": {
-                        "DEFAULT_ACTION": "罰金",
-                        "DEFAULT_ACTION_LOWER": "罰金",
+                        "DEFAULT_ACTION": "Bot",
+                        "DEFAULT_ACTION_LOWER": "bot",
                         "BUTTON": "{action}",
                         "TITLE": "{action} {name}",
-                        "SEND": "{action} を送信",
-                        "AMOUNT_LABEL": "金額",
-                        "AMOUNT_HINT": "計算された合計を上書きします",
-                        "TOTAL_LABEL": "合計{actionLower}",
-                        "DESCRIPTION_LABEL": "説明",
-                        "DESCRIPTION_PLACEHOLDER": "{actionLower} の理由",
-                        "SUCCESS_DESCRIPTION": "{action} が {name} に送信されました",
-                        "ERROR_DESCRIPTION": "{actionLower} を {name} に送信できませんでした"
+                        "SEND": "Send {action}",
+                        "AMOUNT_LABEL": "Beløp",
+                        "AMOUNT_HINT": "overstyr beregnet total",
+                        "TOTAL_LABEL": "Total {actionLower}",
+                        "DESCRIPTION_LABEL": "Beskrivelse",
+                        "DESCRIPTION_PLACEHOLDER": "Årsak til {actionLower}",
+                        "SUCCESS_DESCRIPTION": "{action} sendt til {name}",
+                        "ERROR_DESCRIPTION": "Klarte ikke sende {actionLower} til {name}"
                     },
                     "JAIL": {
-                        "DEFAULT_ACTION": "収監",
+                        "DEFAULT_ACTION": "Fengsling",
                         "BUTTON": "{action}",
                         "TITLE": "{action} {name}",
-                        "SEND": "{action}する",
-                        "SENTENCE_LABEL": "刑期（月）",
-                        "SENTENCE_HINT": "計算された合計を上書きします",
-                        "TOTAL_LABEL": "合計刑期",
-                        "TOTAL_SUFFIX": "か月",
-                        "REASON_LABEL": "理由",
-                        "REASON_PLACEHOLDER": "収監理由",
-                        "SUCCESS_DESCRIPTION": "{name}を{sentence}か月間収監しました",
-                        "ERROR_DESCRIPTION": "{name}を収監できませんでした"
+                        "SEND": "Send til {action}",
+                        "SENTENCE_LABEL": "Dom (måneder)",
+                        "SENTENCE_HINT": "overstyr beregnet total",
+                        "TOTAL_LABEL": "Total dom",
+                        "TOTAL_SUFFIX": "måneder",
+                        "REASON_LABEL": "Årsak",
+                        "REASON_PLACEHOLDER": "Årsak til dommen",
+                        "SUCCESS_DESCRIPTION": "Fengslet {name} i {sentence} måneder",
+                        "ERROR_DESCRIPTION": "Klarte ikke fengsle {name}"
                     }
                 }
             },
             "VEHICLES": {
-                "TITLE": "車両",
-                "VEHICLE": "車両",
-                "SEARCH": "車両を検索",
-                "REMOVE_PICTURE": "画像を削除",
-                "DETAILS": "詳細",
-                "VEHICLES": "車両",
-                "NO_VEHICLES": "車両なし",
-                "VEHICLES_INVOLVED": "関係車両",
-                "NO_VEHICLES_INVOLVED": "関係車両なし",
+                "TITLE": "Kjøretøy",
+                "VEHICLE": "Kjøretøy",
+                "SEARCH": "Søk etter kjøretøy",
+                "REMOVE_PICTURE": "Fjern bilde",
+                "DETAILS": "Detaljer",
+                "VEHICLES": "Kjøretøy",
+                "NO_VEHICLES": "Ingen kjøretøy",
+                "VEHICLES_INVOLVED": "Involverte kjøretøy",
+                "NO_VEHICLES_INVOLVED": "Ingen involverte kjøretøy",
                 "ADD_PHOTO": {
-                    "TITLE": "写真を追加",
-                    "SELECT_PHOTO": "写真を選択してください",
-                    "PASTE_URL": "リンクを貼り付けてください",
-                    "PASTE_URL_DESCRIPTION": "画像へのリンクを入力してください",
-                    "PASTE_URL_PLACEHOLDER": "画像リンク",
-                    "INVALID_URL": "無効なリンク",
-                    "INVALID_URL_DESCRIPTION": "入力したリンクは有効な画像リンクではありません",
-                    "OK": "確認"
+                    "TITLE": "Legg til bilde",
+                    "SELECT_PHOTO": "Velg bilde",
+                    "PASTE_URL": "Lim inn URL",
+                    "PASTE_URL_DESCRIPTION": "Skriv inn en URL til et bilde",
+                    "PASTE_URL_PLACEHOLDER": "Bilde-URL",
+                    "INVALID_URL": "Ugyldig URL",
+                    "INVALID_URL_DESCRIPTION": "URL-en du tastet inn er ikke en gyldig bilde-URL",
+                    "OK": "OK"
                 },
-                "MODEL": "モデル",
-                "PLATE": "ナンバープレート",
-                "COLOR": "色",
-                "LOCATION": "場所",
-                "OWNER": "所有者",
-                "NOTES": "メモ",
-                "NOTES_PLACEHOLDER": "ここにメモを入力してください...",
-                "SET_WAYPOINT": "目的地に設定",
-                "OPEN_IN_MAPS": "マップで開く",
-                "WAYPOINT_SET": "目的地を設定しました",
-                "WAYPOINT_SET_DESCRIPTION": "ウェイポイントが車両の位置に設定されました"
+                "MODEL": "Modell",
+                "PLATE": "Kjennemerke",
+                "COLOR": "Farge",
+                "LOCATION": "Posisjon",
+                "OWNER": "Eier",
+                "NOTES": "Notater",
+                "NOTES_PLACEHOLDER": "Skriv notater her...",
+                "SET_WAYPOINT": "Sett veipunkt",
+                "OPEN_IN_MAPS": "Åpne i Kart",
+                "WAYPOINT_SET": "Veipunkt satt",
+                "WAYPOINT_SET_DESCRIPTION": "Veipunktet er satt til kjøretøyets posisjon"
             },
             "PROPERTIES": {
-                "TITLE": "物件",
-                "PROPERTY": "物件",
-                "SEARCH": "物件を検索",
-                "NO_PROPERTIES": "物件なし",
-                "REMOVE_PICTURE": "画像を削除",
-                "DETAILS": "詳細",
+                "TITLE": "Eiendommer",
+                "PROPERTY": "Eiendom",
+                "SEARCH": "Søk etter eiendommer",
+                "NO_PROPERTIES": "Ingen eiendommer",
+                "REMOVE_PICTURE": "Fjern bilde",
+                "DETAILS": "Detaljer",
                 "ADD_PHOTO": {
-                    "TITLE": "写真を追加",
-                    "SELECT_PHOTO": "写真を選択してください",
-                    "PASTE_URL": "リンクを貼り付けてください",
-                    "PASTE_URL_DESCRIPTION": "画像へのリンクを入力してください",
-                    "PASTE_URL_PLACEHOLDER": "画像リンク",
-                    "INVALID_URL": "無効なリンク",
-                    "INVALID_URL_DESCRIPTION": "入力したリンクは有効な画像リンクではありません",
-                    "OK": "確認"
+                    "TITLE": "Legg til bilde",
+                    "SELECT_PHOTO": "Velg bilde",
+                    "PASTE_URL": "Lim inn URL",
+                    "PASTE_URL_DESCRIPTION": "Skriv inn en URL til et bilde",
+                    "PASTE_URL_PLACEHOLDER": "Bilde-URL",
+                    "INVALID_URL": "Ugyldig URL",
+                    "INVALID_URL_DESCRIPTION": "URL-en du tastet inn er ikke en gyldig bilde-URL",
+                    "OK": "OK"
                 },
-                "LABEL": "ラベル",
-                "ADDRESS": "住所",
-                "OWNER": "所有者",
-                "LOCATION": "場所",
-                "OPEN_IN_MAPS": "マップで開く",
-                "NOTES": "メモ",
-                "NOTES_PLACEHOLDER": "ここにメモを入力してください..."
+                "LABEL": "Etikett",
+                "ADDRESS": "Adresse",
+                "OWNER": "Eier",
+                "LOCATION": "Posisjon",
+                "OPEN_IN_MAPS": "Åpne i Kart",
+                "NOTES": "Notater",
+                "NOTES_PLACEHOLDER": "Skriv notater her..."
             },
             "WEAPONS": {
-                "TITLE": "武器",
-                "WEAPON": "武器",
-                "SEARCH": "武器を検索",
-                "NO_WEAPONS": "武器なし",
-                "WEAPONS_INVOLVED": "関与する武器",
-                "NO_WEAPONS_INVOLVED": "関係する武器なし",
-                "REMOVE_PICTURE": "画像を削除",
-                "DETAILS": "詳細",
+                "TITLE": "Våpen",
+                "WEAPON": "Våpen",
+                "SEARCH": "Søk etter våpen",
+                "NO_WEAPONS": "Ingen våpen",
+                "WEAPONS_INVOLVED": "Involverte våpen",
+                "NO_WEAPONS_INVOLVED": "Ingen involverte våpen",
+                "REMOVE_PICTURE": "Fjern bilde",
+                "DETAILS": "Detaljer",
                 "ADD_PHOTO": {
-                    "TITLE": "写真を追加",
-                    "SELECT_PHOTO": "写真を選択してください",
-                    "PASTE_URL": "リンクを貼り付けてください",
-                    "PASTE_URL_DESCRIPTION": "画像へのリンクを入力してください",
-                    "PASTE_URL_PLACEHOLDER": "画像リンク",
-                    "INVALID_URL": "無効なリンク",
-                    "INVALID_URL_DESCRIPTION": "入力したリンクは有効な画像リンクではありません",
-                    "OK": "確認"
+                    "TITLE": "Legg til bilde",
+                    "SELECT_PHOTO": "Velg bilde",
+                    "PASTE_URL": "Lim inn URL",
+                    "PASTE_URL_DESCRIPTION": "Skriv inn en URL til et bilde",
+                    "PASTE_URL_PLACEHOLDER": "Bilde-URL",
+                    "INVALID_URL": "Ugyldig URL",
+                    "INVALID_URL_DESCRIPTION": "URL-en du tastet inn er ikke en gyldig bilde-URL",
+                    "OK": "OK"
                 },
-                "MODEL_MAKE": "モデル",
-                "SERIAL_NUMBER": "シリアル番号",
-                "NOTES": "メモ",
-                "NOTES_PLACEHOLDER": "ここにメモを入力してください...",
-                "UNREGISTERED": "未登録",
-                "OWNER": "所有者",
-                "SELECT_MODEL": "モデルを選択してください",
-                "SELECT_OWNER": "所有者を選択してください",
+                "MODEL_MAKE": "Modell",
+                "SERIAL_NUMBER": "Serienr",
+                "NOTES": "Notater",
+                "NOTES_PLACEHOLDER": "Skriv notater her...",
+                "UNREGISTERED": "Uregistrert",
+                "OWNER": "Eier",
+                "SELECT_MODEL": "Velg modell",
+                "SELECT_OWNER": "Velg eier",
                 "REMOVE_OWNER": {
-                    "TITLE": "所有者を削除",
-                    "DESCRIPTION": "{name} を所有者から削除してもよろしいですか?"
+                    "TITLE": "Fjern eier",
+                    "DESCRIPTION": "Er du sikker på at du vil fjerne {name} som eier?"
                 },
                 "DELETE_WEAPON": {
-                    "TITLE": "武器を削除",
-                    "DESCRIPTION": "この武器を削除してもよろしいですか?"
-                }
+                    "TITLE": "Slett våpen",
+                    "DESCRIPTION": "Er du sikker på at du vil slette dette våpenet?"
+                },
+                "REQUIRED": "Påkrevd"
             },
             "REPORTS": {
-                "TITLE": "報告書",
-                "REPORT": "報告書",
-                "SEARCH": "報告書を検索",
-                "SEARCH_TYPE": "{type} を検索",
-                "RECENT_REPORTS": "最近の報告書",
-                "NO_REPORTS": "報告書なし",
-                "LINKED_REPORTS": "関連報告書",
-                "NO_LINKED_REPORTS": "関連報告書なし",
-                "NO_PERSONS_INVOLVED": "関係者はいません",
-                "NO_TYPE_INVOLVED": "{type}なし",
-                "VIEW_PROFILE": "プロフィールを見る",
-                "FOOTER": "{author} - {type}番号: {id}",
+                "TITLE": "Rapporter",
+                "REPORT": "Rapport",
+                "SEARCH": "Søk i rapporter",
+                "SEARCH_TYPE": "Søk etter {type}",
+                "RECENT_REPORTS": "Nylige rapporter",
+                "NO_REPORTS": "Ingen rapporter",
+                "LINKED_REPORTS": "Tilknyttede rapporter",
+                "NO_LINKED_REPORTS": "Ingen tilknyttede rapporter",
+                "NO_PERSONS_INVOLVED": "Ingen involverte personer",
+                "NO_TYPE_INVOLVED": "Ingen {type}",
+                "VIEW_PROFILE": "Vis profil",
+                "FOOTER": "{author} - {type} ID: {id}",
                 "FOOTER_TIMESTAMP": "{timestamp} - {author}",
-                "NEW_REPORT_TITLE": "新しいレポート",
-                "NEW_REPORT_TITLE_TEMPLATE": "新しい {type}",
-                "TYPE": "種類",
-                "DESCRIPTION": "説明",
-                "DESCRIPTION_PLACEHOLDER": "説明を入力してください...",
-                "GALLERY": "ギャラリー",
-                "NO_ATTACHMENTS": "添付ファイルなし",
-                "HIGH_PRIORITY": "高優先度",
-                "MEDIUM_PRIORITY": "中優先度",
-                "LOW_PRIORITY": "優先度が低い",
-                "SELECT_TARGET": "対象を選択",
-                "SELECT_TARGET_TYPE": "対象の種類を選択",
-                "SELECT_VEHICLE": "車両を選択してください",
-                "NO_TARGET_SELECTED": "対象が選択されていません",
-                "NO_VEHICLE_SELECTED": "車両が選択されていません",
-                "SELECT_PERSON": "人を選択してください",
-                "NO_PERSON_SELECTED": "人物が選択されていません",
-                "SELECT_PROPERTY": "物件を選択",
-                "NO_PROPERTY_SELECTED": "物件が選択されていません",
-                "SELECT_WEAPON": "武器を選択してください",
-                "NO_WEAPON_SELECTED": "武器が選択されていません",
-                "CHARGES": "容疑",
-                "CHARGES_AMOUNT": "容疑: {amount}",
-                "FINE": "罰金",
-                "SENTENCE": "刑期",
-                "ACTIVE": "有効",
-                "INACTIVE": "無効",
-                "CLOSED": "終了",
-                "SET_LOCATION": "場所を設定",
-                "ADD_LOCATION": "場所を追加",
-                "USE_CURRENT_LOCATION": "現在の場所を使用",
-                "ADD_CURRENT_LOCATION": "現在地を追加",
-                "NO_LOCATION_SET": "場所が設定されていません",
+                "NEW_REPORT_TITLE": "Ny rapport",
+                "NEW_REPORT_TITLE_TEMPLATE": "Ny {type}",
+                "TYPE": "Type",
+                "DESCRIPTION": "Beskrivelse",
+                "DESCRIPTION_PLACEHOLDER": "Skriv inn en beskrivelse...",
+                "GALLERY": "Galleri",
+                "NO_ATTACHMENTS": "Ingen vedlegg",
+                "HIGH_PRIORITY": "Høy prioritet",
+                "MEDIUM_PRIORITY": "Middels prioritet",
+                "LOW_PRIORITY": "Lav prioritet",
+                "SELECT_TARGET": "Velg mål",
+                "SELECT_TARGET_TYPE": "Velg måltype",
+                "SELECT_VEHICLE": "Velg kjøretøy",
+                "NO_TARGET_SELECTED": "Ingen mål valgt",
+                "NO_VEHICLE_SELECTED": "Ingen kjøretøy valgt",
+                "SELECT_PERSON": "Velg person",
+                "NO_PERSON_SELECTED": "Ingen person valgt",
+                "SELECT_PROPERTY": "Velg eiendom",
+                "NO_PROPERTY_SELECTED": "Ingen eiendom valgt",
+                "SELECT_WEAPON": "Velg våpen",
+                "NO_WEAPON_SELECTED": "Ingen våpen valgt",
+                "CHARGES": "Siktelser",
+                "CHARGES_AMOUNT": "Siktelser: {amount}",
+                "FINE": "Bot",
+                "SENTENCE": "Dom",
+                "ACTIVE": "Aktiv",
+                "INACTIVE": "Inaktiv",
+                "CLOSED": "Lukket",
+                "SET_LOCATION": "Sett posisjon",
+                "ADD_LOCATION": "Legg til posisjon",
+                "USE_CURRENT_LOCATION": "Bruk gjeldende posisjon",
+                "ADD_CURRENT_LOCATION": "Legg til gjeldende posisjon",
+                "NO_LOCATION_SET": "Ingen posisjon satt",
                 "REMOVE_LOCATION": {
-                    "TITLE": "場所を削除",
-                    "DESCRIPTION": "この場所を削除してもよろしいですか?"
+                    "TITLE": "Fjern posisjon",
+                    "DESCRIPTION": "Er du sikker på at du vil fjerne denne posisjonen?"
                 },
                 "REMOVE_TARGET": {
-                    "TITLE": "対象を削除",
-                    "DESCRIPTION": "この対象を削除してもよろしいですか？"
+                    "TITLE": "Fjern mål",
+                    "DESCRIPTION": "Er du sikker på at du vil fjerne målet?"
                 },
                 "REMOVE_PERSON": {
-                    "TITLE": "個人を削除",
-                    "DESCRIPTION": "この人物を報告書から削除してもよろしいですか？"
+                    "TITLE": "Fjern person",
+                    "DESCRIPTION": "Er du sikker på at du vil fjerne denne personen fra rapporten?"
                 },
                 "REMOVE_VEHICLE": {
-                    "TITLE": "車両を削除する",
-                    "DESCRIPTION": "この車両を報告書から削除してもよろしいですか？"
+                    "TITLE": "Fjern kjøretøy",
+                    "DESCRIPTION": "Er du sikker på at du vil fjerne kjøretøyet?"
                 },
                 "REMOVE_WEAPON": {
-                    "TITLE": "武器を削除",
-                    "DESCRIPTION": "この武器を報告書から削除してもよろしいですか？"
+                    "TITLE": "Fjern våpen",
+                    "DESCRIPTION": "Er du sikker på at du vil fjerne våpenet?"
                 },
                 "REMOVE_REPORT": {
-                    "TITLE": "報告書を削除",
-                    "DESCRIPTION": "この報告書を削除してもよろしいですか？"
+                    "TITLE": "Fjern rapport",
+                    "DESCRIPTION": "Er du sikker på at du vil fjerne rapporten?"
                 },
-                "OFFICERS_INVOLVED": "関与した警察官",
-                "NO_OFFICERS_INVOLVED": "関与した警察官なし",
+                "OFFICERS_INVOLVED": "Involverte tjenestemenn",
+                "NO_OFFICERS_INVOLVED": "Ingen involverte tjenestemenn",
                 "REMOVE_OFFICER": {
-                    "TITLE": "警察官を削除",
-                    "DESCRIPTION": "{name}を報告書から削除してもよろしいですか？"
+                    "TITLE": "Fjern tjenestemann",
+                    "DESCRIPTION": "Er du sikker på at du vil fjerne {name}?"
                 },
-                "CIVILLIANS_INVOLVED": "関与した市民",
-                "NO_CIVILLIANS_INVOLVED": "関与した市民なし",
+                "CIVILLIANS_INVOLVED": "Involverte sivile",
+                "NO_CIVILLIANS_INVOLVED": "Ingen involverte sivile",
                 "REMOVE_CIVILIAN": {
-                    "TITLE": "民間人を削除",
-                    "DESCRIPTION": "{name}を報告書から削除してもよろしいですか？"
+                    "TITLE": "Fjern sivil",
+                    "DESCRIPTION": "Er du sikker på at du vil fjerne {name}?"
                 },
                 "REMOVE_CRIMINAL": {
-                    "TITLE": "犯罪者を削除します",
-                    "DESCRIPTION": "{name}を報告書から削除してもよろしいですか？"
+                    "TITLE": "Fjern kriminell",
+                    "DESCRIPTION": "Er du sikker på at du vil fjerne {name}?"
                 },
-                "CRIMINALS_INVOLVED": "関与した犯罪者",
-                "NO_CRIMINALS_INVOLVED": "関与した犯罪者なし",
+                "CRIMINALS_INVOLVED": "Involverte kriminelle",
+                "NO_CRIMINALS_INVOLVED": "Ingen involverte kriminelle",
                 "REMOVE_SUSPECT": {
-                    "TITLE": "容疑者の削除",
-                    "DESCRIPTION": "{name}を報告書から削除してもよろしいですか？"
+                    "TITLE": "Fjern mistenkt",
+                    "DESCRIPTION": "Er du sikker på at du vil fjerne {name}?"
                 },
                 "VISIBILITY": {
-                    "TITLE": "可視性",
-                    "PUBLIC": "公開",
-                    "PRIVATE": "非公開"
+                    "TITLE": "Synlighet",
+                    "PUBLIC": "Offentlig",
+                    "PRIVATE": "Privat"
                 },
                 "REMOVE_USER": {
-                    "TITLE": "ユーザーを削除",
-                    "DESCRIPTION": "このレポートから {name} を削除してもよろしいですか?"
+                    "TITLE": "Fjern bruker",
+                    "DESCRIPTION": "Er du sikker på at du vil fjerne {name} fra denne rapporten?"
                 },
-                "ADD_USER": "ユーザーを追加",
-                "SHARED_WITH": "共有先",
-                "NO_SHARED_USERS": "このレポートにアクセスできるユーザーはいません",
+                "ADD_USER": "Legg til bruker",
+                "SHARED_WITH": "Delt med",
+                "NO_SHARED_USERS": "Ingen brukere har tilgang til denne rapporten",
                 "SEND_FINE": {
-                    "TITLE": "罰金を送信",
-                    "DESCRIPTION": "{name}に{fine}の罰金を送りますか？"
+                    "TITLE": "Send bot",
+                    "DESCRIPTION": "Vil du sende {fine} bot til {name}?"
                 },
                 "JAIL_PLAYER": {
-                    "TITLE": "対象者を収監",
-                    "DESCRIPTION": "{name}を{sentence}か月間収監しますか？"
+                    "TITLE": "Fengsle spiller",
+                    "DESCRIPTION": "Vil du sende {name} i fengsel i {sentence} måneder?"
                 },
                 "DELETE_REPORT": {
-                    "TITLE": "報告書を削除",
-                    "DESCRIPTION": "この報告書を削除してもよろしいですか？"
+                    "TITLE": "Slett rapport",
+                    "DESCRIPTION": "Er du sikker på at du vil slette denne rapporten?"
                 },
                 "TYPES": {
-                    "CASE": "事件",
-                    "REPORT": "報告書",
-                    "WARRANT": "令状"
+                    "CASE": "Sak",
+                    "REPORT": "Rapport",
+                    "WARRANT": "Arrestordre"
                 },
                 "ERROR": {
-                    "TITLE": "エラー",
-                    "NO_TYPE": "レポートの種類を選択する必要があります",
-                    "TITLE_LENGTH": "タイトルは 3 文字以上である必要があります",
-                    "DESCRIPTION_LENGTH": "説明は 10 文字以上である必要があります"
+                    "TITLE": "Feil",
+                    "NO_TYPE": "Du må velge en rapporttype",
+                    "TITLE_LENGTH": "Tittelen må være minst 3 tegn lang",
+                    "DESCRIPTION_LENGTH": "Beskrivelsen må være minst 10 tegn lang"
                 }
             },
             "EVIDENCE": {
-                "TITLE": "証拠",
-                "OPEN_STASH": "隠し場所を開く"
+                "TITLE": "Bevis",
+                "OPEN_STASH": "Åpne lager"
             },
             "CATALOG": {
-                "TITLE": "カタログ",
-                "SEARCH": "カタログを検索",
-                "SEARCH_TYPE": "{type} を検索",
-                "MONTHS": "{amount} か月",
-                "FINE": "罰金 {amount}",
-                "SELECT_SEVERITY": "重大度を選択してください",
+                "TITLE": "Katalog",
+                "SEARCH": "Søk i katalog",
+                "SEARCH_TYPE": "Søk etter {type}",
+                "MONTHS": "{amount} måneder",
+                "FINE": "{amount} bot",
+                "SELECT_SEVERITY": "Velg alvorlighetsgrad",
                 "SEVERITIES": {
-                    "INFRACTION": "違反",
-                    "MISDEMEANOR": "軽犯罪",
-                    "FELONY": "重罪",
-                    "PARTS": "パーツ",
-                    "LABOR": "作業",
-                    "SERVICE": "サービス"
+                    "INFRACTION": "Forseelse",
+                    "MISDEMEANOR": "Lovbrudd",
+                    "FELONY": "Grovt lovbrudd",
+                    "PARTS": "Deler",
+                    "LABOR": "Arbeid",
+                    "SERVICE": "Tjeneste"
                 },
-                "NO_ITEMS_FOUND": "アイテムが見つかりませんでした",
+                "NO_ITEMS_FOUND": "Ingen elementer funnet",
                 "ADD_ITEM": {
-                    "TITLE": "{type} を追加",
-                    "DESCRIPTION": "新しいアイテムを作成する",
-                    "PLACEHOLDER": "項目名を入力してください",
-                    "DESCRIPTION_PLACEHOLDER": "説明を入力してください..."
+                    "TITLE": "Legg til {type}",
+                    "DESCRIPTION": "Opprett et nytt element",
+                    "PLACEHOLDER": "Skriv inn elementtittelen",
+                    "DESCRIPTION_PLACEHOLDER": "Skriv inn en beskrivelse..."
                 },
                 "EDIT_ITEM": {
-                    "TITLE": "項目を編集",
-                    "DESCRIPTION": "アイテムの詳細を編集します"
+                    "TITLE": "Rediger element",
+                    "DESCRIPTION": "Rediger elementdetaljene"
                 },
                 "DELETE_ITEM": {
-                    "TITLE": "項目を削除",
-                    "DESCRIPTION": "この項目を削除してもよろしいですか?"
+                    "TITLE": "Slett element",
+                    "DESCRIPTION": "Er du sikker på at du vil slette dette elementet?"
                 },
                 "SET_JAILTIME": {
-                    "TITLE": "推奨刑期",
-                    "DESCRIPTION": "この項目の推奨刑期を設定します",
-                    "PLACEHOLDER": "推奨刑期（月単位、罰金のみの場合は0）"
+                    "TITLE": "Anbefalt fengselsstraff",
+                    "DESCRIPTION": "Sett anbefalt fengselsstraff for elementet",
+                    "PLACEHOLDER": "Anbefalt fengselsstraff (i måneder) (0 for kun bot)"
                 },
                 "SET_FINE": {
-                    "TITLE": "推奨罰金",
-                    "DESCRIPTION": "アイテムの推奨罰金を設定します",
-                    "PLACEHOLDER": "推奨罰金額（収監のみの場合は0）"
+                    "TITLE": "Anbefalt bot",
+                    "DESCRIPTION": "Sett anbefalt bot for elementet",
+                    "PLACEHOLDER": "Anbefalt botbeløp (0 for kun fengsel)"
                 },
                 "ADD_CATEGORY": {
-                    "TITLE": "カテゴリを追加",
-                    "DESCRIPTION": "カタログリストに新しいカテゴリーを追加",
-                    "PLACEHOLDER": "カテゴリ名を入力してください"
+                    "TITLE": "Legg til kategori",
+                    "DESCRIPTION": "Legg til en ny kategori i kataloglisten",
+                    "PLACEHOLDER": "Skriv inn kategorinavn"
                 },
                 "EDIT_CATEGORY": {
-                    "TITLE": "カテゴリを編集",
-                    "DESCRIPTION": "カテゴリの詳細を編集します",
-                    "PLACEHOLDER": "新しいカテゴリ名を入力してください"
+                    "TITLE": "Rediger kategori",
+                    "DESCRIPTION": "Rediger kategoridetaljer",
+                    "PLACEHOLDER": "Skriv inn nytt kategorinavn"
                 },
                 "DELETE_CATEGORY": {
-                    "TITLE": "カテゴリを削除",
-                    "DESCRIPTION": "このカテゴリを削除してもよろしいですか?"
+                    "TITLE": "Slett kategori",
+                    "DESCRIPTION": "Er du sikker på at du vil slette denne kategorien?"
                 }
             },
             "EMPLOYEES": {
-                "TITLE": "職員",
-                "SEARCH": "従業員を検索"
+                "TITLE": "Ansatte",
+                "SEARCH": "Søk etter ansatte"
             },
             "CHAT": {
-                "TITLE": "チャット",
-                "SEARCH": "チャットを検索",
-                "PLACEHOLDER": "メッセージを送信...",
-                "JOINED_CHATS": "チャットに参加しました",
-                "PUBLIC_CHATS": "公開チャット",
-                "JOINED": "参加しました",
-                "PUBLIC": "公開",
-                "PRIVATE_CHATS": "プライベートチャット",
-                "ROOM_ID": "ルーム番号: {id}",
-                "TOGGLE_PRIVATE": "非公開に切り替え",
-                "CHANGE_AVATAR": "アバターの変更",
-                "SET_AVATAR": "アバターを設定する",
-                "REMOVE_AVATAR": "アバターを削除",
-                "MANAGE": "管理",
-                "REPLY": "返信",
-                "REPLYING_TO": "返信する",
-                "ATTACHMENT": "添付ファイル",
+                "TITLE": "Chat",
+                "SEARCH": "Søk i chatter",
+                "PLACEHOLDER": "Send en melding...",
+                "JOINED_CHATS": "Deltatte chatter",
+                "PUBLIC_CHATS": "Offentlige chatter",
+                "JOINED": "Deltatt",
+                "PUBLIC": "Offentlig",
+                "PRIVATE_CHATS": "Private chatter",
+                "ROOM_ID": "Rom-ID: {id}",
+                "TOGGLE_PRIVATE": "Bytt privat",
+                "CHANGE_AVATAR": "Bytt avatar",
+                "SET_AVATAR": "Sett avatar",
+                "REMOVE_AVATAR": "Fjern avatar",
+                "MANAGE": "Administrer",
+                "REPLY": "Svar",
+                "REPLYING_TO": "Svarer til",
+                "ATTACHMENT": "Vedlegg",
                 "LEAVE": {
-                    "TITLE": "離れる",
-                    "DESCRIPTION": "チャットルームから退出してもよろしいですか?"
+                    "TITLE": "Forlat",
+                    "DESCRIPTION": "Er du sikker på at du vil forlate chatrommet?"
                 },
                 "KICK": {
-                    "TITLE": "キック",
-                    "DESCRIPTION": "{name} をチャットルームから追い出してもよろしいですか?"
+                    "TITLE": "Kast ut",
+                    "DESCRIPTION": "Er du sikker på at du vil kaste {name} ut av chatrommet?"
                 },
                 "DELETE": {
-                    "TITLE": "削除",
-                    "DESCRIPTION": "チャットルームを削除してもよろしいですか?"
+                    "TITLE": "Slett",
+                    "DESCRIPTION": "Er du sikker på at du vil slette chatrommet?"
                 },
                 "CREATE_CHATROOM": {
-                    "TITLE": "チャットルームを作成する",
-                    "DESCRIPTION": "チャットルームの名前を入力してください",
-                    "PLACEHOLDER": "チャットルーム名",
-                    "CREATE": "作成",
-                    "SET_VISIBILITY": "可視性の設定",
-                    "PUBLIC": "公開",
-                    "PRIVATE": "非公開"
+                    "TITLE": "Opprett chatrom",
+                    "DESCRIPTION": "Skriv inn et navn for chatrommet",
+                    "PLACEHOLDER": "Chatromnavn",
+                    "CREATE": "Opprett",
+                    "SET_VISIBILITY": "Sett synlighet",
+                    "PUBLIC": "Offentlig",
+                    "PRIVATE": "Privat"
                 },
                 "JOIN_CHAT": {
-                    "TITLE": "チャットに参加する",
-                    "DESCRIPTION": "{channel} に参加してもよろしいですか?",
-                    "JOIN": "参加する"
+                    "TITLE": "Bli med i chat",
+                    "DESCRIPTION": "Er du sikker på at du vil bli med i {channel}?",
+                    "JOIN": "Bli med"
                 },
                 "ERROR": {
-                    "TITLE": "エラー",
-                    "FAILED_JOIN": "チャットルームに参加できませんでした",
-                    "FAILED_INVITE": "{name} をチャットルームに招待できませんでした",
-                    "FAILED_SET_AVATAR": "チャットルームのアバターを設定できませんでした",
-                    "FAILED_REMOVE_AVATAR": "チャットルームのアバターを削除できませんでした",
-                    "FAILED_GET_MEMBERS": "チャットルームのメンバーを取得できませんでした",
-                    "FAILED_KICK": "{name} をチャットルームからキックできませんでした",
-                    "FAILED_LEAVE": "チャットルームから退出できませんでした",
-                    "FAILED_DELETE": "チャットルームの削除に失敗しました"
+                    "TITLE": "Feil",
+                    "FAILED_JOIN": "Klarte ikke bli med i chatrommet",
+                    "FAILED_INVITE": "Klarte ikke invitere {name} til chatrommet",
+                    "FAILED_SET_AVATAR": "Klarte ikke sette chatromavatar",
+                    "FAILED_REMOVE_AVATAR": "Klarte ikke fjerne chatromavatar",
+                    "FAILED_GET_MEMBERS": "Klarte ikke hente chatrommedlemmer",
+                    "FAILED_KICK": "Klarte ikke kaste {name} ut av chatrommet",
+                    "FAILED_LEAVE": "Klarte ikke forlate chatrommet",
+                    "FAILED_DELETE": "Klarte ikke slette chatrommet"
                 },
                 "SUCCESS": {
-                    "TITLE": "成功",
-                    "INVITED": "{name} をチャットルームに招待しました",
-                    "KICKED": "{name} をチャットルームから追い出しました"
+                    "TITLE": "Vellykket",
+                    "INVITED": "Du har invitert {name} til chatrommet",
+                    "KICKED": "Du har kastet {name} ut av chatrommet"
                 }
             },
             "PHONE": {
-                "TITLE": "電話",
+                "TITLE": "Telefon",
                 "TRIANGULATE": {
-                    "TITLE": "三角測量",
-                    "DESCRIPTION": "三角測量したい電話番号を入力してください",
-                    "PLACEHOLDER": "電話番号",
+                    "TITLE": "Triangulering",
+                    "DESCRIPTION": "Skriv inn telefonnummeret du vil triangulere",
+                    "PLACEHOLDER": "Telefonnummer",
                     "SUCCESS": {
-                        "TITLE": "三角測量成功",
-                        "DESCRIPTION": "あなたが三角測量しようとしている電話番号は、その地域の携帯電話の基地局に登録されています。場所は地図でご確認ください。"
+                        "TITLE": "Triangulering vellykket",
+                        "DESCRIPTION": "Telefonnummeret du prøver å triangulere er registrert på en basestasjon i området. Sjekk kartet for posisjon."
                     },
                     "FAILED": {
-                        "TITLE": "三角測量に失敗しました",
-                        "DESCRIPTION": "三角測量しようとしている電話番号は、その地域のどの携帯電話基地局にも登録されていません。"
+                        "TITLE": "Triangulering mislyktes",
+                        "DESCRIPTION": "Telefonnummeret du prøver å triangulere er ikke registrert på noen basestasjon i området."
                     }
                 },
                 "CALLS": {
-                    "TITLE": "電話",
-                    "CALL_HISTORY": "通話履歴",
-                    "CALL_STATUS": "通話ステータス",
-                    "SEARCH": "通話の検索",
-                    "NO_CALLER_ID": "発信者番号通知なし",
-                    "UNKNOWN": "不明",
-                    "INCOMING": "着信中",
-                    "OUTGOING": "発信",
-                    "IN_CALL": "通話中",
-                    "NOT_IN_CALL": "通話中ではありません",
-                    "SUBSCRIBED": "登録済み",
-                    "NOT_SUBSCRIBED": "未登録",
-                    "YES": "はい",
-                    "NO": "いいえ",
-                    "GET_NOTIFIED": "通知を受け取る",
-                    "LISTEN_TO_CALL": "通話を聞く",
-                    "LISTEN_TO_CALL_DESCRIPTION": "この通話を聞いてもよろしいですか?",
-                    "STOP_LISTENING": "聞くのをやめる",
-                    "STOP_LISTENING_DESCRIPTION": "この通話を聞くのをやめてもよろしいですか?",
-                    "SUBSCRIBE_TO_CALLS": "通話に登録",
-                    "SUBSCRIBE_TO_CALLS_DESCRIPTION": "この通話に登録してもよろしいですか？",
-                    "UNSUBSCRIBE_FROM_CALLS": "通話の登録を解除",
-                    "UNSUBSCRIBE_FROM_CALLS_DESCRIPTION": "この通話の登録を解除してもよろしいですか？",
-                    "FOOTER": "{name}より",
+                    "TITLE": "Anrop",
+                    "CALL_HISTORY": "Anropslogg",
+                    "CALL_STATUS": "Anropsstatus",
+                    "SEARCH": "Søk i anrop",
+                    "NO_CALLER_ID": "Ukjent nummer",
+                    "UNKNOWN": "Ukjent",
+                    "INCOMING": "Innkommende",
+                    "OUTGOING": "Utgående",
+                    "IN_CALL": "I samtale",
+                    "NOT_IN_CALL": "Ikke i samtale",
+                    "SUBSCRIBED": "Abonnert",
+                    "NOT_SUBSCRIBED": "Ikke abonnert",
+                    "YES": "Ja",
+                    "NO": "Nei",
+                    "GET_NOTIFIED": "Få varsel",
+                    "LISTEN_TO_CALL": "Avlytt samtale",
+                    "LISTEN_TO_CALL_DESCRIPTION": "Er du sikker på at du vil avlytte denne samtalen?",
+                    "STOP_LISTENING": "Stopp avlytting",
+                    "STOP_LISTENING_DESCRIPTION": "Er du sikker på at du vil stoppe avlyttingen?",
+                    "SUBSCRIBE_TO_CALLS": "Abonner på anrop",
+                    "SUBSCRIBE_TO_CALLS_DESCRIPTION": "Er du sikker på at du vil abonnere på anrop?",
+                    "UNSUBSCRIBE_FROM_CALLS": "Avslutt abonnement",
+                    "UNSUBSCRIBE_FROM_CALLS_DESCRIPTION": "Er du sikker på at du vil avslutte abonnementet?",
+                    "FOOTER": "av {name}",
                     "WIRETAP_PHONENUMBER": {
-                        "TITLE": "盗聴電話番号",
-                        "DESCRIPTION": "盗聴したい電話番号を入力してください",
-                        "PLACEHOLDER": "電話番号"
+                        "TITLE": "Avlytt telefonnummer",
+                        "DESCRIPTION": "Skriv inn telefonnummeret du vil avlytte",
+                        "PLACEHOLDER": "Telefonnummer"
                     },
                     "REMOVE_WIRETAP": {
-                        "TITLE": "盗聴器を削除",
-                        "DESCRIPTION": "電話番号 {phoneNumber} から盗聴を削除してもよろしいですか?"
+                        "TITLE": "Fjern avlytting",
+                        "DESCRIPTION": "Er du sikker på at du vil fjerne avlyttingen fra telefonnummer {phoneNumber}?"
                     },
                     "CALL_ENDED": {
-                        "TITLE": "通話が終了しました",
-                        "DESCRIPTION": "盗聴した通話は終了しました。"
+                        "TITLE": "Samtale avsluttet",
+                        "DESCRIPTION": "Samtalen du avlyttet er avsluttet."
                     }
                 },
                 "MESSAGES": {
-                    "TITLE": "メッセージ",
-                    "SEARCH": "メッセージを検索",
-                    "SEARCH_CONVERSATIONS": "会話を検索",
-                    "MESSAGE_HISTORY": "メッセージ履歴",
-                    "CONVERSATIONS": "会話",
-                    "CREATED_BY": "{name} によって作成されました",
-                    "SUBSCRIBED": "登録済み",
-                    "NOT_SUBSCRIBED": "未登録",
-                    "RECEIVED": "受信済み",
-                    "READ": "既読",
-                    "DELIVERED": "配信済み",
-                    "SENT": "送信済み",
-                    "NO_MESSAGES_FOUND": "この会話にはメッセージが見つかりませんでした。",
-                    "CHOOSE_CONVERSATION": "メッセージを確認するには、左側から会話を選択します。",
-                    "NO_MESSAGE_CONTENT": "メッセージ内容がありません",
+                    "TITLE": "Meldinger",
+                    "SEARCH": "Søk i meldinger",
+                    "SEARCH_CONVERSATIONS": "Søk i samtaler",
+                    "MESSAGE_HISTORY": "Meldingslogg",
+                    "CONVERSATIONS": "Samtaler",
+                    "CREATED_BY": "Opprettet av {name}",
+                    "SUBSCRIBED": "Abonnert",
+                    "NOT_SUBSCRIBED": "Ikke abonnert",
+                    "RECEIVED": "Mottatt",
+                    "READ": "Lest",
+                    "DELIVERED": "Levert",
+                    "SENT": "Sendt",
+                    "NO_MESSAGES_FOUND": "Ingen meldinger funnet i denne samtalen.",
+                    "CHOOSE_CONVERSATION": "Velg en samtale til venstre for å se meldingene.",
+                    "NO_MESSAGE_CONTENT": "Ingen meldingsinnhold",
                     "WIRETAP": {
-                        "TITLE": "盗聴",
-                        "DESCRIPTION": "メッセージを盗聴したい電話番号を入力します。",
-                        "PLACEHOLDER": "電話番号"
+                        "TITLE": "Avlytt",
+                        "DESCRIPTION": "Skriv inn telefonnummeret du vil avlytte for meldinger.",
+                        "PLACEHOLDER": "Telefonnummer"
                     },
                     "REMOVE_WIRETAP": {
-                        "TITLE": "盗聴器を削除",
-                        "DESCRIPTION": "電話番号 {phoneNumber} から盗聴を削除してもよろしいですか?"
+                        "TITLE": "Fjern avlytting",
+                        "DESCRIPTION": "Er du sikker på at du vil fjerne avlyttingen fra telefonnummer {phoneNumber}?"
                     },
                     "EMBED": {
-                        "MISSED_CALL_IN": "{number} からの不在着信",
-                        "MISSED_CALL_OUT": "不在着信（発信）",
-                        "SENT_LOCATION": "{name} さんが位置情報を共有しました — 地図をタップしてウェイポイントを設定します",
-                        "SENT_LOCATION_SELF": "共有位置 — 地図をタップしてウェイポイントを設定します",
-                        "PAY_REQUESTED": "がリクエストされました"
+                        "MISSED_CALL_IN": "Ubesvart anrop fra {number}",
+                        "MISSED_CALL_OUT": "Ubesvart anrop (utgående)",
+                        "SENT_LOCATION": "{name} delte sin posisjon — trykk på kartet for å sette veipunkt",
+                        "SENT_LOCATION_SELF": "Delt posisjon — trykk på kartet for å sette veipunkt",
+                        "PAY_REQUESTED": "forespurte"
                     }
                 },
                 "UNLOCK": {
-                    "TITLE": "ロック解除",
-                    "NO_PHONES": "在庫に電話がありません",
-                    "SEARCH": "電話を検索",
-                    "SELECT_PHONE": "電話を選択してください",
-                    "PHONE": "電話",
-                    "PROCESSED": "処理済み",
-                    "PROCESSING": "処理中",
-                    "LOCKED": "ロックされました",
-                    "PROCESS_PHONE": "電話を処理",
-                    "PHONE_PROCESSED": "電話が処理されました",
-                    "REMAINING_TIME": "残り時間: {time}",
-                    "PROCESSING_PHONE": "{phone} を処理しています...",
-                    "ATTEMPTS": "試行回数: {attempts}/{maxAttempts}",
+                    "TITLE": "Lås opp",
+                    "NO_PHONES": "Det er ingen telefoner i beholdningen din",
+                    "SEARCH": "Søk etter telefon",
+                    "SELECT_PHONE": "Velg telefon",
+                    "PHONE": "Telefon",
+                    "PROCESSED": "Behandlet",
+                    "PROCESSING": "Behandler",
+                    "LOCKED": "Låst",
+                    "PROCESS_PHONE": "Behandle telefon",
+                    "PHONE_PROCESSED": "Telefon behandlet",
+                    "REMAINING_TIME": "Gjenstående: {time}",
+                    "PROCESSING_PHONE": "Behandler {phone}...",
+                    "ATTEMPTS": "Forsøk: {attempts}/{maxAttempts}",
                     "RESET_PIN": {
-                        "TITLE": "暗証番号をリセット",
-                        "SUCCESS": "電話の暗証番号をリセットしました。"
+                        "TITLE": "Tilbakestill PIN",
+                        "SUCCESS": "PIN-koden for telefonen ble tilbakestilt."
                     },
                     "SUCCESS": {
-                        "TITLE": "電話が処理されました",
-                        "DESCRIPTION": "電話は正常に処理されました。"
+                        "TITLE": "Telefon behandlet",
+                        "DESCRIPTION": "Telefonen ble behandlet."
                     },
                     "FAILED": {
-                        "TITLE": "電話処理が失敗しました",
-                        "DESCRIPTION": "電話を処理できませんでした。もう一度試してください。"
+                        "TITLE": "Telefonbehandling mislyktes",
+                        "DESCRIPTION": "Telefonen kunne ikke behandles. Prøv igjen."
                     }
                 }
             },
             "JAIL": {
-                "TITLE": "収監",
-                "SEARCH": "収監者を検索",
-                "JAILED_PERSON": "収監者",
-                "JAILED_BY": "収監した人",
-                "JAILED_BY_NAME": "{name}により収監",
-                "REMAINING_TIME": "残り時間",
-                "REMAINING_TIME_DATE": "残り時間 {time} ({date})",
-                "ORIGINAL_SENTENCE": "元の刑期",
-                "RELEASE_DATE": "釈放日",
-                "DESCRIPTION": "説明",
-                "DESCRIPTION_PLACEHOLDER": "説明を入力してください...",
-                "RELEASED": "釈放済み",
-                "LESS_THAN_MINUTE": "1 分未満",
-                "UNJAIL": "釈放",
-                "PROFILE": "プロフィール",
-                "JAILED_AT": "収監日時",
-                "LINKED_CASE": "関連事件",
-                "NO_LINKED_CASE": "関連事件なし",
+                "TITLE": "Fengsel",
+                "SEARCH": "Søk etter fanger",
+                "JAILED_PERSON": "Innsatt",
+                "JAILED_BY": "Fengslet av",
+                "JAILED_BY_NAME": "Fengslet av {name}",
+                "REMAINING_TIME": "Gjenstående tid",
+                "REMAINING_TIME_DATE": "Gjenstående tid {time} ({date})",
+                "ORIGINAL_SENTENCE": "Opprinnelig dom",
+                "RELEASE_DATE": "Løslatelsesdato",
+                "DESCRIPTION": "Beskrivelse",
+                "DESCRIPTION_PLACEHOLDER": "Skriv inn en beskrivelse...",
+                "RELEASED": "Løslatt",
+                "LESS_THAN_MINUTE": "Under ett minutt",
+                "UNJAIL": "Løslat",
+                "PROFILE": "Profil",
+                "JAILED_AT": "Fengslet kl.",
+                "LINKED_CASE": "Tilknyttet sak",
+                "NO_LINKED_CASE": "Ingen tilknyttet sak",
                 "REMOVE_LINKED_CASE": {
-                    "TITLE": "関連事件を削除",
-                    "DESCRIPTION": "関連事件を削除してもよろしいですか？"
+                    "TITLE": "Fjern tilknyttet sak",
+                    "DESCRIPTION": "Er du sikker på at du vil fjerne den tilknyttede saken?"
                 },
                 "JAIL_PERSON": {
-                    "TITLE": "収監",
-                    "DESCRIPTION": "{name}を収監するため、以下の詳細を入力してください",
-                    "SENTENCE_PLACEHOLDER": "刑期（分単位）",
-                    "REASON_PLACEHOLDER": "理由",
-                    "JAIL_WITH_CASE": "関連事件ありで収監",
-                    "JAIL_WITHOUT_CASE": "関連事件なしで収監",
-                    "PROCEED": "続行"
+                    "TITLE": "Fengsling",
+                    "DESCRIPTION": "Fyll inn detaljene nedenfor for å fengsel {name}",
+                    "SENTENCE_PLACEHOLDER": "Dom (i minutter)",
+                    "REASON_PLACEHOLDER": "Årsak",
+                    "JAIL_WITH_CASE": "Fengsle med tilknyttet sak",
+                    "JAIL_WITHOUT_CASE": "Fengsle uten tilknyttet sak",
+                    "PROCEED": "Fortsett"
                 },
                 "UNJAIL_PERSON": {
-                    "TITLE": "釈放",
-                    "DESCRIPTION": "{name} を釈放してもよろしいですか?",
-                    "PROCEED": "続行"
+                    "TITLE": "Løslat",
+                    "DESCRIPTION": "Er du sikker på at du vil løslate {name}?",
+                    "PROCEED": "Fortsett"
                 },
                 "ERROR": {
-                    "TITLE": "エラー",
-                    "MISSING_DETAILS": "刑期と理由を入力してください"
+                    "TITLE": "Feil",
+                    "MISSING_DETAILS": "Du må angi dom og årsak"
                 }
             },
             "LOGS": {
-                "TITLE": "操作履歴",
-                "SEARCH": "ログの検索",
-                "FILTER": "フィルター",
-                "CREATED": "作成されました",
-                "UPDATED": "更新されました",
-                "DELETED": "削除されました",
-                "LOG_ID": "ログ番号",
-                "TYPE": "種類",
-                "ACTION": "操作",
-                "TIMESTAMP": "日時",
-                "DESCRIPTION": "説明",
-                "VIEW_FOOTER": "{type} ({id}) を表示",
+                "TITLE": "Logg",
+                "SEARCH": "Søk i logg",
+                "FILTER": "Filter",
+                "CREATED": "Opprettet",
+                "UPDATED": "Oppdatert",
+                "DELETED": "Slettet",
+                "LOG_ID": "ID",
+                "TYPE": "Type",
+                "ACTION": "Handling",
+                "TIMESTAMP": "Tidsstempel",
+                "DESCRIPTION": "Beskrivelse",
+                "VIEW_FOOTER": "Vis {type} ({id})",
                 "TAG_TYPES": {
-                    "PROFILE": "プロフィール",
-                    "VEHICLE": "車両",
-                    "REPORT": "レポート",
-                    "WARRANT": "令状",
-                    "INCIDENT": "事件"
+                    "PROFILE": "profil",
+                    "VEHICLE": "kjøretøy",
+                    "REPORT": "rapport",
+                    "WARRANT": "arrestordre",
+                    "INCIDENT": "sak"
                 },
                 "CREATE": {
                     "CATALOG": {
                         "CATEGORY": {
-                            "TITLE": "カタログカテゴリを作成しました",
-                            "DESCRIPTION": "カタログ カテゴリ「{name}」を作成しました"
+                            "TITLE": "Opprettet en katalogkategori",
+                            "DESCRIPTION": "Opprettet katalogkategorien \"{name}\""
                         },
                         "ITEM": {
-                            "TITLE": "カタログアイテムを作成しました",
-                            "DESCRIPTION": "カテゴリ「{name}」にカタログアイテム「{category}」を作成しました"
+                            "TITLE": "Opprettet et katalogelement",
+                            "DESCRIPTION": "Opprettet katalogelementet \"{name}\" i kategorien \"{category}\""
                         }
                     },
                     "BULLETIN": {
-                        "TITLE": "速報を作成しました",
-                        "DESCRIPTION": "会報「{title}」を作成しました"
+                        "TITLE": "Opprettet et oppslag",
+                        "DESCRIPTION": "Opprettet oppslaget \"{title}\""
                     },
                     "TAG": {
-                        "TITLE": "タグを作成しました",
-                        "DESCRIPTION": "タグ「{name}」を作成しました"
+                        "TITLE": "Opprettet en tagg",
+                        "DESCRIPTION": "Opprettet taggen \"{name}\""
                     },
                     "JAIL": {
-                        "TITLE": "対象者を収監しました",
-                        "DESCRIPTION": "{name}を{sentence}分間収監しました"
+                        "TITLE": "Fengslet en person",
+                        "DESCRIPTION": "Fengslet {name} i {sentence} minutter"
                     },
                     "TRIANGULATE": {
-                        "TITLE": "電話番号を三角測量しました",
-                        "DESCRIPTION": "電話番号 {phoneNumber} を三角測量しました"
+                        "TITLE": "Triangulerte et telefonnummer",
+                        "DESCRIPTION": "Triangulerte telefonnummeret {phoneNumber}"
                     },
                     "WIRETAP": {
-                        "TITLE": "電話番号を盗聴しました",
-                        "DESCRIPTION": "電話番号 {phoneNumber} を盗聴しました"
+                        "TITLE": "Avlyttet et telefonnummer",
+                        "DESCRIPTION": "Avlyttet telefonnummeret {phoneNumber}"
                     },
                     "UNLOCK": {
-                        "TITLE": "ロック解除のために電話をキューに入れました",
-                        "DESCRIPTION": "電話番号 {phoneNumber} をロック解除のためにキューに入れました"
+                        "TITLE": "La telefon i kø for opplåsing",
+                        "DESCRIPTION": "La telefonnummeret {phoneNumber} i kø for opplåsing"
                     },
                     "REPORT": {
-                        "TITLE": "{tab} を作成しました",
-                        "DESCRIPTION": "{tab}「{title}」を作成しました"
+                        "TITLE": "Opprettet en {tab}",
+                        "DESCRIPTION": "Opprettet {tab} \"{title}\""
                     },
                     "LICENSE": {
-                        "TITLE": "ライセンスを追加しました",
-                        "DESCRIPTION": "ライセンス {license} を {name} に与えました"
+                        "TITLE": "La til en lisens",
+                        "DESCRIPTION": "Ga lisensen {license} til {name}"
                     },
                     "WEAPON": {
-                        "TITLE": "武器を登録しました",
-                        "DESCRIPTION": "シリアル番号 {model} で {serialNumber} を登録しました"
+                        "TITLE": "Registrerte et våpen",
+                        "DESCRIPTION": "Registrerte en {model} med serienummer {serialNumber}"
                     }
                 },
                 "UPDATE": {
                     "CATALOG": {
                         "CATEGORY": {
-                            "TITLE": "カタログカテゴリを更新しました",
-                            "DESCRIPTION": "カタログ カテゴリ「{oldName}」の名前を「{newName}」に変更しました"
+                            "TITLE": "Oppdaterte en katalogkategori",
+                            "DESCRIPTION": "Ga nytt navn til katalogkategorien \"{oldName}\" til \"{newName}\""
                         },
                         "ITEM": {
-                            "TITLE": "カタログアイテムを更新しました",
-                            "DESCRIPTION": "カタログアイテム「{name}」を更新しました"
+                            "TITLE": "Oppdaterte et katalogelement",
+                            "DESCRIPTION": "Oppdaterte katalogelementet \"{name}\""
                         }
                     },
                     "BULLETIN": {
-                        "TITLE": "速報を更新しました",
-                        "DESCRIPTION": "速報「{title}」を更新しました"
+                        "TITLE": "Oppdaterte et oppslag",
+                        "DESCRIPTION": "Oppdaterte oppslaget \"{title}\""
                     },
                     "JAIL": {
-                        "TITLE": "懲役刑を更新しました",
-                        "DESCRIPTION": "{name} の懲役刑を更新しました"
+                        "TITLE": "Oppdaterte en fengselsdom",
+                        "DESCRIPTION": "Oppdaterte {name}s fengselsdom"
                     },
                     "REPORT": {
-                        "TITLE": "{tab} を更新しました",
-                        "DESCRIPTION": "{tab}「{title}」を更新しました"
+                        "TITLE": "Oppdaterte en {tab}",
+                        "DESCRIPTION": "Oppdaterte {tab} \"{title}\""
                     },
                     "USER": {
-                        "TITLE": "プロフィールを更新しました",
-                        "DESCRIPTION": "{name} のプロフィールを更新しました"
+                        "TITLE": "Oppdaterte en profil",
+                        "DESCRIPTION": "Oppdaterte {name}s profil"
                     },
                     "VEHICLE": {
-                        "TITLE": "車両を更新しました",
-                        "DESCRIPTION": "ナンバープレート {plate} の車両を更新しました"
+                        "TITLE": "Oppdaterte et kjøretøy",
+                        "DESCRIPTION": "Oppdaterte kjøretøyet med kjennemerke {plate}"
                     },
                     "PROPERTY": {
-                        "TITLE": "物件を更新しました",
-                        "DESCRIPTION": "物件 {label} を更新しました"
+                        "TITLE": "Oppdaterte en eiendom",
+                        "DESCRIPTION": "Oppdaterte eiendommen {label}"
                     },
                     "WEAPON": {
-                        "TITLE": "武器を更新しました",
-                        "DESCRIPTION": "シリアル番号 {serialNumber} の武器を更新しました"
+                        "TITLE": "Oppdaterte et våpen",
+                        "DESCRIPTION": "Oppdaterte våpenet med serienummer {serialNumber}"
                     }
                 },
                 "DELETE": {
                     "CATALOG": {
                         "CATEGORY": {
-                            "TITLE": "カタログ カテゴリを削除しました",
-                            "DESCRIPTION": "カタログ カテゴリ「{name}」を削除しました"
+                            "TITLE": "Slettet en katalogkategori",
+                            "DESCRIPTION": "Slettet katalogkategorien \"{name}\""
                         },
                         "ITEM": {
-                            "TITLE": "カタログアイテムを削除しました",
-                            "DESCRIPTION": "カタログアイテム「{name}」を削除しました"
+                            "TITLE": "Slettet et katalogelement",
+                            "DESCRIPTION": "Slettet katalogelementet \"{name}\""
                         }
                     },
                     "BULLETIN": {
-                        "TITLE": "お知らせを削除しました",
-                        "DESCRIPTION": "速報「{title}」を削除しました"
+                        "TITLE": "Slettet et oppslag",
+                        "DESCRIPTION": "Slettet oppslaget \"{title}\""
                     },
                     "TAG": {
-                        "TITLE": "タグを削除しました",
-                        "DESCRIPTION": "タグ「{name}」を削除しました"
+                        "TITLE": "Slettet en tagg",
+                        "DESCRIPTION": "Slettet taggen \"{name}\""
                     },
                     "JAIL": {
-                        "TITLE": "懲役刑を削除しました",
-                        "DESCRIPTION": "{name} の懲役刑を削除しました"
+                        "TITLE": "Slettet en fengselsdom",
+                        "DESCRIPTION": "Slettet {name}s fengselsdom"
                     },
                     "WIRETAP": {
-                        "TITLE": "盗聴器を削除しました",
-                        "DESCRIPTION": "電話番号 {phoneNumber} の盗聴を削除しました"
+                        "TITLE": "Slettet en avlytting",
+                        "DESCRIPTION": "Slettet avlyttingen på telefonnummer {phoneNumber}"
                     },
                     "REPORT": {
-                        "TITLE": "{tab} を削除しました",
-                        "DESCRIPTION": "{tab}「{title}」を削除しました"
+                        "TITLE": "Slettet en {tab}",
+                        "DESCRIPTION": "Slettet {tab} \"{title}\""
                     },
                     "LICENSE": {
-                        "TITLE": "ライセンスを削除しました",
-                        "DESCRIPTION": "ライセンス {license} を {name} から削除しました"
+                        "TITLE": "Fjernet en lisens",
+                        "DESCRIPTION": "Fjernet lisensen {license} fra {name}"
                     },
                     "WEAPON": {
-                        "TITLE": "武器を削除しました",
-                        "DESCRIPTION": "シリアル番号 {serialNumber} の武器を削除しました"
+                        "TITLE": "Slettet et våpen",
+                        "DESCRIPTION": "Slettet våpenet med serienummer {serialNumber}"
                     }
                 }
             },
             "TAGS": {
-                "TITLE": "タグ",
-                "ADD": "追加",
-                "NO_TAGS": "タグなし",
-                "ADD_TAG": "タグを追加",
+                "TITLE": "Tagger",
+                "ADD": "Legg til",
+                "NO_TAGS": "Ingen tagger",
+                "ADD_TAG": "Legg til tagg",
                 "CREATE_TAG": {
-                    "TITLE": "タグの作成",
-                    "DESCRIPTION": "タグ名を入力してください",
-                    "PLACEHOLDER": "タグ名",
-                    "CANCEL": "キャンセル",
-                    "NEXT": "次へ",
-                    "SELECT_COLOR": "カラーを選択してください"
+                    "TITLE": "Opprett tagg",
+                    "DESCRIPTION": "Skriv inn et taggnavn",
+                    "PLACEHOLDER": "Taggnavn",
+                    "CANCEL": "Avbryt",
+                    "NEXT": "Neste",
+                    "SELECT_COLOR": "Velg en farge"
                 },
                 "DELETE_TAG": {
-                    "TITLE": "タグを削除",
-                    "DESCRIPTION": "このタグを削除してもよろしいですか?",
-                    "CANCEL": "キャンセル",
-                    "DELETE": "削除"
+                    "TITLE": "Slett tagg",
+                    "DESCRIPTION": "Er du sikker på at du vil slette denne taggen?",
+                    "CANCEL": "Avbryt",
+                    "DELETE": "Slett"
                 },
                 "REMOVE_TAG": {
-                    "TITLE": "タグを削除",
-                    "DESCRIPTION": "タグ「{tag}」を削除してもよろしいですか?",
-                    "CANCEL": "キャンセル",
-                    "REMOVE": "削除"
+                    "TITLE": "Fjern tagg",
+                    "DESCRIPTION": "Er du sikker på at du vil fjerne taggen '{tag}'?",
+                    "CANCEL": "Avbryt",
+                    "REMOVE": "Fjern"
                 },
                 "COLORS": {
-                    "GREY": "グレー",
-                    "BLUE": "ブルー",
-                    "GREEN": "グリーン",
-                    "RED": "レッド",
-                    "ORANGE": "オレンジ",
-                    "YELLOW": "イエロー",
-                    "PINK": "ピンク",
-                    "PURPLE": "パープル",
-                    "BROWN": "ブラウン",
-                    "NAVY": "ネイビー",
-                    "CYAN": "シアン"
+                    "GREY": "Grå",
+                    "BLUE": "Blå",
+                    "GREEN": "Grønn",
+                    "RED": "Rød",
+                    "ORANGE": "Oransje",
+                    "YELLOW": "Gul",
+                    "PINK": "Rosa",
+                    "PURPLE": "Lilla",
+                    "BROWN": "Brun",
+                    "NAVY": "Marineblå",
+                    "CYAN": "Cyan"
                 },
                 "ERROR": {
-                    "TITLE": "エラー",
-                    "DESCRIPTION": "タグの作成中にエラーが発生しました。",
-                    "TITLE_EXISTS": "同じタイトルのタグがすでに存在します",
-                    "OK": "確認"
+                    "TITLE": "Feil",
+                    "DESCRIPTION": "En feil oppstod under opprettingen av taggen.",
+                    "TITLE_EXISTS": "En tagg med samme tittel finnes allerede",
+                    "OK": "OK"
                 }
             },
             "MISC": {
-                "TABLET": "タブレット",
-                "PHONE": "電話",
-                "SOON": "もうすぐ",
-                "UNKNOWN": "不明",
-                "MINUTES": "{minutes}分",
-                "HOURS": "{hours} 時間",
-                "DAYS": "{days}日",
-                "FORMATTED_DATE": "{year}年{month}月{day}日 {hours}:{minutes}",
-                "CHANGE_AVATAR": "アバターの変更",
-                "REMOVE_AVATAR": "アバターを削除",
-                "SET_CALLSIGN": "コールサインの設定",
-                "SET_WAYPOINT": "目的地に設定",
-                "SET_WAYPOINT_DESCRIPTION": "このウェイポイントを設定してもよろしいですか?",
-                "WAYPOINT_SET": "ウェイポイントセット",
-                "WAYPOINT_SET_DESCRIPTION": "ウェイポイントがその場所に設定されました",
+                "TABLET": "Nettbrett",
+                "PHONE": "Telefon",
+                "SOON": "Snart",
+                "UNKNOWN": "Ukjent",
+                "MINUTES": "{minutes}m",
+                "HOURS": "{hours}t",
+                "DAYS": "{days}d",
+                "FORMATTED_DATE": "{day} {month} {year} kl. {hours}:{minutes}",
+                "CHANGE_AVATAR": "Bytt avatar",
+                "REMOVE_AVATAR": "Fjern avatar",
+                "SET_CALLSIGN": "Sett kallesignal",
+                "SET_WAYPOINT": "Sett veipunkt",
+                "SET_WAYPOINT_DESCRIPTION": "Er du sikker på at du vil sette dette veipunktet?",
+                "WAYPOINT_SET": "Veipunkt satt",
+                "WAYPOINT_SET_DESCRIPTION": "Veipunktet er satt til posisjonen",
                 "CALLSIGN": {
-                    "TITLE": "コールサイン",
-                    "DESCRIPTION": "コールサインを入力してください",
-                    "CANCEL": "キャンセル",
-                    "PROCEED": "続行",
+                    "TITLE": "Kallesignal",
+                    "DESCRIPTION": "Skriv inn et kallesignal",
+                    "CANCEL": "Avbryt",
+                    "PROCEED": "Fortsett",
                     "ERROR": {
-                        "TITLE": "エラー",
-                        "DESCRIPTION": "入力したコールサインは、必要な形式 ({format}) に従っていません。もう一度試してください。"
+                        "TITLE": "Feil",
+                        "DESCRIPTION": "Kallesignalet du tastet inn følger ikke påkrevd format ({format}). Prøv igjen."
                     }
                 }
             },
             "FILTERS": {
-                "TITLE": "フィルター",
-                "ALL": "すべて",
-                "UNKNOWN": "不明",
-                "WEAPONS_INVOLVED": "関与する武器",
-                "VEHICLES_INVOLVED": "関係車両",
-                "PROPERTIES_INVOLVED": "関係する物件",
-                "PERSONS_INVOLVED": "関係者",
-                "OFFICERS_INVOLVED": "関与した警察官",
-                "TARGET": "対象",
-                "PROFILE": "プロフィール",
-                "VEHICLE": "車両",
-                "WEAPON": "武器",
-                "PROPERTY": "物件",
-                "YES": "はい",
-                "NO": "いいえ",
+                "TITLE": "Filtre",
+                "ALL": "Alle",
+                "UNKNOWN": "Ukjent",
+                "WEAPONS_INVOLVED": "Involverte våpen",
+                "VEHICLES_INVOLVED": "Involverte kjøretøy",
+                "PROPERTIES_INVOLVED": "Involverte eiendommer",
+                "PERSONS_INVOLVED": "Involverte personer",
+                "OFFICERS_INVOLVED": "Involverte tjenestemenn",
+                "TARGET": "Mål",
+                "PROFILE": "Profil",
+                "VEHICLE": "Kjøretøy",
+                "WEAPON": "Våpen",
+                "PROPERTY": "Eiendom",
+                "YES": "Ja",
+                "NO": "Nei",
                 "WARRANTS": {
-                    "ACTIVE": "有効",
-                    "CLOSED": "終了",
-                    "INACTIVE": "無効",
-                    "PRIORITY": "優先度",
-                    "ACTIVE_WARRANT": "有効な令状"
+                    "ACTIVE": "Aktiv",
+                    "CLOSED": "Lukket",
+                    "INACTIVE": "Inaktiv",
+                    "PRIORITY": "Prioritet",
+                    "ACTIVE_WARRANT": "Aktiv arrestordre"
                 },
                 "DISPATCH": {
                     "PRIORITY": {
-                        "LOW": "低",
-                        "MEDIUM": "中",
-                        "HIGH": "高"
+                        "LOW": "Lav",
+                        "MEDIUM": "Middels",
+                        "HIGH": "Høy"
                     }
                 },
                 "LOGS": {
-                    "EMPLOYEE": "従業員",
-                    "TYPE": "種類",
-                    "TAB": "タブ"
+                    "EMPLOYEE": "Ansatt",
+                    "TYPE": "Type",
+                    "TAB": "Fane"
                 }
+            },
+            "IFRAME": {
+                "FAILED_LOAD": "Kunne ikke laste siden",
+                "FAILED_LOAD_DESCRIPTION": "Siden kunne ikke vises. Den kan være utilgjengelig eller blokkert fra innebygging.",
+                "RETRY": "Prøv igjen"
             }
         },
         "BROWSER": {
@@ -1675,320 +1685,320 @@
         },
         "BASE_DISPATCH": {
             "VEHICLE_CLASSES": {
-                "0": "コンパクトカー",
-                "1": "セダン",
-                "2": "スポーツ用多目的車",
-                "3": "クーペ",
-                "4": "マッスルカー",
-                "5": "スポーツクラシック",
-                "6": "スポーツカー",
-                "7": "スーパーカー",
-                "8": "オートバイ",
-                "9": "オフロード車",
-                "10": "産業車両",
-                "11": "ユーティリティ車両",
-                "12": "バン",
-                "13": "自転車",
-                "14": "ボート",
-                "15": "ヘリコプター",
-                "16": "飛行機",
-                "17": "サービス車両",
-                "18": "緊急車両",
-                "19": "軍用車両",
-                "20": "商用車両",
-                "21": "電車",
-                "22": "オープンホイールカー"
+                "0": "kompakt",
+                "1": "sedan",
+                "2": "SUV",
+                "3": "coupé",
+                "4": "muskelbil",
+                "5": "sportsbil (klassisk)",
+                "6": "sportsbil",
+                "7": "superbil",
+                "8": "motorsykkel",
+                "9": "terrengkjøretøy",
+                "10": "industrikjøretøy",
+                "11": "nyttekjøretøy",
+                "12": "varebil",
+                "13": "sykkel",
+                "14": "båt",
+                "15": "helikopter",
+                "16": "fly",
+                "17": "servicekjøretøy",
+                "18": "utrykningskjøretøy",
+                "19": "militærkjøretøy",
+                "20": "lastebil",
+                "21": "tog",
+                "22": "formel-bil"
             },
             "VEHICLE_DATA": {
-                "BODY_TYPE": "ボディタイプ",
-                "MANUFACTURER": "メーカー",
-                "MODEL": "モデル",
-                "COLOR": "色",
-                "PLATE": "ナンバープレート"
+                "BODY_TYPE": "Karosseritype",
+                "MANUFACTURER": "Produsent",
+                "MODEL": "Modell",
+                "COLOR": "Farge",
+                "PLATE": "Kjennemerke"
             },
             "VEHICLE_THEFT": {
                 "CODE": "10-31",
-                "TITLE": "車両盗難 - {plate}",
-                "DESCRIPTION": "{gender_lower}が、ナンバープレート{plate}の{color_lower}の{class} {manufacturer} {model}を盗んでいるのが目撃されました。"
+                "TITLE": "Kjøretøytyveri - {plate}",
+                "DESCRIPTION": "En {gender_lower} er sett stjele en {color_lower} {class} {manufacturer} {model} med kjennemerke {plate}."
             },
             "VEHICLE_JACKING": {
                 "CODE": "10-31",
-                "TITLE": "カージャック - {plate}",
-                "DESCRIPTION": "{gender_lower}が、ナンバープレート{plate}の{color_lower}の{class} {manufacturer} {model}をジャックしているのが目撃されました。"
+                "TITLE": "Bilran - {plate}",
+                "DESCRIPTION": "En {gender_lower} er sett rane en {color_lower} {class} {manufacturer} {model} med kjennemerke {plate}."
             },
             "WEAPON_TYPES": {
-                "DIGISCANNER": "デジスキャナー",
-                "FIREEXTINGUISHER": "消火器",
-                "HACKINGDEVICE": "ハッキングデバイス",
-                "HEAVY": "重火器",
-                "MELEE": "近接武器",
-                "METALDETECTOR": "金属探知機",
-                "MG": "マシンガン",
-                "NIGHTVISION": "暗視ゴーグル",
-                "PARACHUTE": "パラシュート",
-                "PETROLCAN": "ガソリン缶",
-                "PISTOL": "ピストル",
-                "RIFLE": "ライフル",
-                "SHOTGUN": "ショットガン",
-                "SMG": "短機関銃",
-                "SNIPER": "スナイパー",
-                "STUNGUN": "スタンガン",
-                "THROWN": "投擲武器",
-                "TRANQILIZER": "麻酔銃",
-                "UNARMED": "素手",
-                "UNKNOWN": "銃器"
+                "DIGISCANNER": "Digitalskanner",
+                "FIREEXTINGUISHER": "Brannslukker",
+                "HACKINGDEVICE": "Hackingsenhet",
+                "HEAVY": "Tungt",
+                "MELEE": "Nærkamp",
+                "METALDETECTOR": "Metalldetektor",
+                "MG": "Maskingevær",
+                "NIGHTVISION": "Nattesyn",
+                "PARACHUTE": "Fallskjerm",
+                "PETROLCAN": "Bensinkanne",
+                "PISTOL": "Pistol",
+                "RIFLE": "Rifle",
+                "SHOTGUN": "Hagle",
+                "SMG": "SMG",
+                "SNIPER": "Snikskytterrifle",
+                "STUNGUN": "Strømvåpen",
+                "THROWN": "Kastet",
+                "TRANQILIZER": "Bedøvelsespistol",
+                "UNARMED": "Ubevæpnet",
+                "UNKNOWN": "Skytevåpen"
             },
             "GUNSHOT": {
                 "CODE": "10-31",
-                "TITLE": "銃声 - {location}",
-                "DESCRIPTION": "{gender_lower}が{location}で{weapon_type_lower}を発砲しているのが目撃されました。"
+                "TITLE": "Skyting - {location}",
+                "DESCRIPTION": "En {gender_lower} er sett skyte med {weapon_type_lower} ved {location}."
             },
             "EXPLOSION": {
-                "TITLE": "爆発",
-                "DESCRIPTION": "{location}で爆発音が聞こえました。",
+                "TITLE": "Eksplosjon",
+                "DESCRIPTION": "En eksplosjon er hørt ved {location}.",
                 "CODE": "10-31"
             },
             "ARMED": {
-                "TITLE": "武装した{gender}",
-                "DESCRIPTION": "{gender_lower}が{location}で{weapon_type_lower}で武装しているのが目撃されました。",
+                "TITLE": "Bevæpnet {gender}",
+                "DESCRIPTION": "En {gender_lower} er sett bevæpnet med {weapon_type_lower} ved {location}.",
                 "CODE": "10-31"
             }
         },
         "MDT": {
-            "EVIDENCE_LABEL": "証拠 - {label} {id}"
+            "EVIDENCE_LABEL": "Bevis - {label} {id}"
         },
         "MDT_NOTIFICATIONS": {
             "NEW_CHAT_CHANNEL": {
-                "TITLE": "新しいチャット",
-                "CONTENT": "新しいチャンネル「{channel}」が作成されました。"
+                "TITLE": "Ny chat",
+                "CONTENT": "En ny kanal '{channel}' er opprettet."
             },
             "NEW_CHAT_MESSAGE": {
-                "TITLE": "{channel} の新しいメッセージ",
+                "TITLE": "Ny melding i {channel}",
                 "CONTENT": "{name}: {message}",
-                "ATTACHMENT": "添付ファイル"
+                "ATTACHMENT": "vedlegg"
             },
             "CHAT_INVITE": {
-                "TITLE": "チャットへの招待",
-                "CONTENT": "「{channel}」に招待されました"
+                "TITLE": "Chatinvitasjon",
+                "CONTENT": "Du er invitert til å bli med i '{channel}'"
             },
             "CHAT_REACTION": {
-                "TITLE": "{name} があなたのメッセージに反応しました",
-                "CONTENT": "{name} が {reaction} のあなたのメッセージに {channel} で反応しました"
+                "TITLE": "{name} reagerte på meldingen din",
+                "CONTENT": "{name} reagerte med {reaction} på meldingen din i {channel}"
             },
             "NEW_BULLETIN": {
-                "TITLE": "新しい掲示",
+                "TITLE": "Nytt oppslag",
                 "CONTENT": "{title}"
             },
             "NEW_CATALOG_CATEGORY": {
-                "TITLE": "新しい {catalog_name} カテゴリ",
+                "TITLE": "Ny {catalog_name}-kategori",
                 "CONTENT": "{name}"
             },
             "NEW_CATALOG_ITEM": {
-                "TITLE": "{category} の新しいアイテム",
+                "TITLE": "Nytt element i {category}",
                 "CONTENT": "{name}"
             },
             "NEW_WEAPON": {
-                "TITLE": "新しい武器が登録されました",
-                "CONTENT": "シリアル番号 {model} の {serialNumber} が登録されました。"
+                "TITLE": "Nytt våpen registrert",
+                "CONTENT": "{model} med serienummer {serialNumber} er registrert."
             },
             "NEW_REPORT": {
-                "TITLE": "新しい {report_name}",
+                "TITLE": "Ny {report_name}",
                 "CONTENT": "{title}"
             },
             "CANT_FINE_YOURSELF": {
-                "TITLE": "罰金処理に失敗しました",
-                "CONTENT": "自分自身に罰金を科すことはできません。"
+                "TITLE": "Kunne ikke bøtelegge",
+                "CONTENT": "Du kan ikke bøtelegge deg selv."
             },
             "CANT_JAIL_YOURSELF": {
-                "TITLE": "収監できませんでした",
-                "CONTENT": "自分自身を収監することはできません。"
+                "TITLE": "Kunne ikke fengsle",
+                "CONTENT": "Du kan ikke fengsle deg selv."
             },
             "WIRETAP": {
-                "TITLE": "通話盗聴",
-                "CONTENT": "盗聴された電話番号 {number} は通話中です。"
+                "TITLE": "Avlyttet samtale",
+                "CONTENT": "Det avlyttede telefonnummeret {number} er i en samtale."
             }
         }
     },
     "MDT": {
         "Police": {
             "TABS": {
-                "HOME": "ホーム",
-                "BULLETIN": "掲示板",
-                "DISPATCH": "ディスパッチ",
-                "UNITS": "部隊",
-                "USERS": "プロフィール",
-                "VEHICLES": "車両",
-                "PROPERTIES": "物件",
-                "WEAPONS": "武器",
-                "REPORTS": "報告書",
-                "CASES": "事件",
-                "WARRANTS": "令状",
-                "CATALOG": "違反",
-                "EMPLOYEES": "職員",
-                "CHAT": "チャット",
-                "PHONE": "電話",
-                "JAIL": "収監",
-                "LOGS": "操作履歴"
+                "HOME": "Hjem",
+                "BULLETIN": "Oppslagstavle",
+                "DISPATCH": "Dispatch",
+                "UNITS": "Enheter",
+                "USERS": "Profiler",
+                "VEHICLES": "Kjøretøy",
+                "PROPERTIES": "Eiendommer",
+                "WEAPONS": "Våpen",
+                "REPORTS": "Rapporter",
+                "CASES": "Saker",
+                "WARRANTS": "Arrestordrer",
+                "CATALOG": "Lovbrudd",
+                "EMPLOYEES": "Ansatte",
+                "CHAT": "Chat",
+                "PHONE": "Telefon",
+                "JAIL": "Fengsel",
+                "LOGS": "Logg"
             },
             "FIELDS": {
-                "PROFILE": "プロフィール情報",
-                "NOTES": "メモ",
-                "TAGS": "タグ",
-                "LICENSES": "ライセンス",
-                "VEHICLES": "関係車両",
-                "PROPERTIES": "物件",
-                "WEAPONS": "関与する武器",
-                "REPORTS": "関連報告書",
-                "CASES": "関連事件",
-                "WARRANTS": "令状",
-                "CHARGES": "容疑",
-                "VEHICLE": "車両情報",
-                "PROPERTY": "物件情報",
-                "WEAPON": "武器情報",
-                "TYPE": "種類",
-                "GALLERY": "ギャラリー",
-                "DESCRIPTION": "説明",
-                "OFFICERS": "関与した警察官",
-                "CIVILIANS": "民間人の関与",
-                "SUSPECTS": "関与した容疑者",
-                "LINKED_WARRANTS": "関連令状",
-                "EVIDENCE": "証拠",
-                "STASH": "隠し場所",
-                "CRIMINALS": "関与した犯罪者",
-                "TARGET": "対象",
-                "STATUS": "ステータス",
-                "PRIORITY": "優先度",
-                "LINKED_REPORTS": "関連報告書",
-                "CASE": "関連事件"
+                "PROFILE": "Profilinformasjon",
+                "NOTES": "Notater",
+                "TAGS": "Tagger",
+                "LICENSES": "Lisenser",
+                "VEHICLES": "Involverte kjøretøy",
+                "PROPERTIES": "Eiendommer",
+                "WEAPONS": "Involverte våpen",
+                "REPORTS": "Tilknyttede rapporter",
+                "CASES": "Tilknyttede saker",
+                "WARRANTS": "Arrestordrer",
+                "CHARGES": "Siktelser",
+                "VEHICLE": "Kjøretøyinformasjon",
+                "PROPERTY": "Eiendomsinformasjon",
+                "WEAPON": "Våpeninformasjon",
+                "TYPE": "Type",
+                "GALLERY": "Galleri",
+                "DESCRIPTION": "Beskrivelse",
+                "OFFICERS": "Involverte tjenestemenn",
+                "CIVILIANS": "Involverte sivile",
+                "SUSPECTS": "Involverte mistenkte",
+                "LINKED_WARRANTS": "Tilknyttede arrestordrer",
+                "EVIDENCE": "Bevis",
+                "STASH": "Lager",
+                "CRIMINALS": "Involverte kriminelle",
+                "TARGET": "Mål",
+                "STATUS": "Status",
+                "PRIORITY": "Prioritet",
+                "LINKED_REPORTS": "Tilknyttede rapporter",
+                "CASE": "Tilknyttet sak"
             },
             "STATUSES": {
-                "AVAILABLE": "対応可能",
-                "BUSY": "対応中"
+                "AVAILABLE": "Tilgjengelig",
+                "BUSY": "Opptatt"
             },
             "OPTIONS": {
-                "PROFILE.ACTIVEWARRANT.TRUE": "はい",
-                "PROFILE.ACTIVEWARRANT.FALSE": "いいえ",
-                "VEHICLE.ACTIVEWARRANT.TRUE": "はい",
-                "VEHICLE.ACTIVEWARRANT.FALSE": "いいえ",
-                "TYPE.ASSAULT": "暴行",
-                "TYPE.ROBBERY": "強盗",
-                "TYPE.BURGLARY": "住居侵入",
-                "TYPE.THEFT": "盗難",
-                "TYPE.FRAUD": "詐欺",
-                "TYPE.HOMICIDE": "殺人",
-                "TYPE.KIDNAPPING": "誘拐",
-                "TYPE.ARSON": "放火",
-                "TYPE.VANDALISM": "破壊行為",
-                "TYPE.DRUG_OFFENSE": "薬物犯罪",
-                "TYPE.TRAFFIC_VIOLATION": "交通違反",
-                "TYPE.DOMESTIC_VIOLENCE": "家庭内暴力",
-                "TYPE.CYBERCRIME": "サイバー犯罪",
-                "TYPE.WEAPONS_VIOLATION": "武器違反",
-                "TYPE.PUBLIC_DISTURBANCE": "公共妨害",
-                "TYPE.TRESPASSING": "不法侵入",
-                "TYPE.HARASSMENT": "ハラスメント",
-                "TYPE.MISSING_PERSON": "行方不明者",
-                "TYPE.EXTORTION": "恐喝",
-                "TYPE.IDENTITY_THEFT": "個人情報の盗難",
-                "TYPE.INTERROGATION": "尋問",
-                "TYPE.OTHER": "その他",
-                "TYPE.ARREST_WARRANT": "逮捕状",
-                "TYPE.SEARCH_WARRANT": "捜索令状",
-                "TYPE.BENCH_WARRANT": "出廷令状",
-                "TYPE.EXTRADITION_WARRANT": "引き渡し令状",
-                "TYPE.PROBATION_VIOLATION_WARRANT": "保護観察違反令状",
-                "TYPE.MATERIAL_WITNESS_WARRANT": "重要証人令状",
-                "TYPE.EXECUTION_WARRANT": "執行令状",
-                "TYPE.PAROLE_VIOLATION_WARRANT": "仮釈放違反令状",
-                "STATUS.ACTIVE": "有効",
-                "STATUS.SERVED": "執行済み",
-                "STATUS.EXPIRED": "期限切れ",
-                "STATUS.CANCELLED": "取消済み",
-                "PRIORITY.LOW": "低",
-                "PRIORITY.MEDIUM": "中",
-                "PRIORITY.HIGH": "高"
+                "PROFILE.ACTIVEWARRANT.TRUE": "Ja",
+                "PROFILE.ACTIVEWARRANT.FALSE": "Nei",
+                "VEHICLE.ACTIVEWARRANT.TRUE": "Ja",
+                "VEHICLE.ACTIVEWARRANT.FALSE": "Nei",
+                "TYPE.ASSAULT": "Overfall",
+                "TYPE.ROBBERY": "Ran",
+                "TYPE.BURGLARY": "Innbrudd",
+                "TYPE.THEFT": "Tyveri",
+                "TYPE.FRAUD": "Svindel",
+                "TYPE.HOMICIDE": "Drap",
+                "TYPE.KIDNAPPING": "Kidnapping",
+                "TYPE.ARSON": "Brannstiftelse",
+                "TYPE.VANDALISM": "Hærverk",
+                "TYPE.DRUG_OFFENSE": "Narkotikaforbrytelse",
+                "TYPE.TRAFFIC_VIOLATION": "Trafikkovertredelse",
+                "TYPE.DOMESTIC_VIOLENCE": "Familievold",
+                "TYPE.CYBERCRIME": "Nettkriminalitet",
+                "TYPE.WEAPONS_VIOLATION": "Våpenovertredelse",
+                "TYPE.PUBLIC_DISTURBANCE": "Ordensforstyrrelser",
+                "TYPE.TRESPASSING": "Ulovlig inntrengning",
+                "TYPE.HARASSMENT": "Trakassering",
+                "TYPE.MISSING_PERSON": "Savnet person",
+                "TYPE.EXTORTION": "Utpressing",
+                "TYPE.IDENTITY_THEFT": "Identitetstyveri",
+                "TYPE.INTERROGATION": "Avhør",
+                "TYPE.OTHER": "Annet",
+                "TYPE.ARREST_WARRANT": "Arrestordre",
+                "TYPE.SEARCH_WARRANT": "Ransakingsordre",
+                "TYPE.BENCH_WARRANT": "Rettskjennelse",
+                "TYPE.EXTRADITION_WARRANT": "Utleveringsordre",
+                "TYPE.PROBATION_VIOLATION_WARRANT": "Prøveløslatelsesovertredelse",
+                "TYPE.MATERIAL_WITNESS_WARRANT": "Vitneordre",
+                "TYPE.EXECUTION_WARRANT": "Fullbyrdelsesordre",
+                "TYPE.PAROLE_VIOLATION_WARRANT": "Betinget løslatelse - overtredelse",
+                "STATUS.ACTIVE": "Aktiv",
+                "STATUS.SERVED": "Utstedt",
+                "STATUS.EXPIRED": "Utløpt",
+                "STATUS.CANCELLED": "Kansellert",
+                "PRIORITY.LOW": "Lav",
+                "PRIORITY.MEDIUM": "Middels",
+                "PRIORITY.HIGH": "Høy"
             },
             "ENTITY_FIELDS": {
-                "PROFILE.DOB": "生年月日",
-                "PROFILE.PHONENUMBER": "電話番号",
-                "PROFILE.GENDER": "性別",
-                "PROFILE.JOB": "職業",
-                "PROFILE.IDENTIFIER": "識別番号",
-                "PROFILE.FINGERPRINT": "指紋",
-                "PROFILE.ACTIVEWARRANT": "有効な令状",
-                "VEHICLE.MODEL": "モデル",
-                "VEHICLE.PLATE": "ナンバープレート",
-                "VEHICLE.COLOR": "色",
-                "VEHICLE.OWNER": "所有者",
-                "VEHICLE.ACTIVEWARRANT": "有効な令状",
-                "PROPERTY.LABEL": "ラベル",
-                "PROPERTY.OWNER": "所有者",
-                "PROPERTY.ADDRESS": "住所",
-                "WEAPON.MODEL": "モデル",
-                "WEAPON.SERIALNUMBER": "シリアル番号",
-                "WEAPON.OWNER": "所有者"
+                "PROFILE.DOB": "Fødselsdato",
+                "PROFILE.PHONENUMBER": "Telefonnummer",
+                "PROFILE.GENDER": "Kjønn",
+                "PROFILE.JOB": "Yrke",
+                "PROFILE.IDENTIFIER": "ID-nummer",
+                "PROFILE.FINGERPRINT": "Fingeravtrykk",
+                "PROFILE.ACTIVEWARRANT": "Aktiv arrestordre",
+                "VEHICLE.MODEL": "Modell",
+                "VEHICLE.PLATE": "Kjennemerke",
+                "VEHICLE.COLOR": "Farge",
+                "VEHICLE.OWNER": "Eier",
+                "VEHICLE.ACTIVEWARRANT": "Aktiv arrestordre",
+                "PROPERTY.LABEL": "Etikett",
+                "PROPERTY.OWNER": "Eier",
+                "PROPERTY.ADDRESS": "Adresse",
+                "WEAPON.MODEL": "Modell",
+                "WEAPON.SERIALNUMBER": "Serienummer",
+                "WEAPON.OWNER": "Eier"
             }
         },
         "Ambulance": {
             "TABS": {
-                "HOME": "ホーム",
-                "BULLETIN": "掲示板",
-                "DISPATCH": "ディスパッチ",
-                "UNITS": "部隊",
-                "USERS": "患者記録",
-                "REPORTS": "医療報告書",
-                "CATALOG": "症状",
-                "EMPLOYEES": "職員",
-                "CHAT": "チャット",
-                "LOGS": "操作履歴"
+                "HOME": "Hjem",
+                "BULLETIN": "Oppslagstavle",
+                "DISPATCH": "Dispatch",
+                "UNITS": "Enheter",
+                "USERS": "Journaler",
+                "REPORTS": "Rapporter",
+                "CATALOG": "Tilstander",
+                "EMPLOYEES": "Ansatte",
+                "CHAT": "Chat",
+                "LOGS": "Logg"
             },
             "FIELDS": {
-                "PROFILE": "患者情報",
-                "TAGS": "タグ",
-                "DIAGNOSES_CONDITIONS": "診断・症状",
-                "NOTES": "メモ",
-                "REPORTS": "医療報告書",
-                "TARGET": "患者",
-                "TYPE": "種類",
-                "DESCRIPTION": "医療報告書",
-                "GALLERY": "ギャラリー",
-                "INJURIES_CONDITIONS": "けが・症状",
-                "DOCTORS": "関与した医師"
+                "PROFILE": "Pasientinformasjon",
+                "TAGS": "Tagger",
+                "DIAGNOSES_CONDITIONS": "Diagnoser / Tilstander",
+                "NOTES": "Notater",
+                "REPORTS": "Medisinske rapporter",
+                "TARGET": "Pasient",
+                "TYPE": "Type",
+                "DESCRIPTION": "Rapportdetaljer",
+                "GALLERY": "Galleri",
+                "INJURIES_CONDITIONS": "Skader / Tilstander",
+                "DOCTORS": "Involverte leger"
             },
             "STATUSES": {
-                "AVAILABLE": "対応可能",
-                "BUSY": "対応中",
-                "AT_STATION": "署内",
-                "ON_CALL": "出動中"
+                "AVAILABLE": "Tilgjengelig",
+                "BUSY": "Opptatt",
+                "AT_STATION": "På stasjonen",
+                "ON_CALL": "På vakt"
             },
             "OPTIONS": {
-                "TYPE.INJURY": "怪我",
-                "TYPE.ILLNESS": "病気",
-                "TYPE.VEHICLE_ACCIDENT": "交通事故",
-                "TYPE.OVERDOSE": "薬物過剰摂取",
-                "TYPE.CARDIAC_ARREST": "心停止",
-                "TYPE.STROKE": "脳卒中",
-                "TYPE.RESPIRATORY_DISTRESS": "呼吸困難",
-                "TYPE.BURN_INJURY": "熱傷",
-                "TYPE.FALL_INJURY": "転倒による怪我",
-                "TYPE.DROWNING": "溺水",
-                "TYPE.POISONING": "中毒",
-                "TYPE.SEIZURE": "発作",
-                "TYPE.TRAUMA": "外傷",
-                "TYPE.ALLERGIC_REACTION": "アレルギー反応",
-                "TYPE.SHOCK": "ショック",
-                "TYPE.HEATSTROKE": "熱中症",
-                "TYPE.HYPOTHERMIA": "低体温症",
-                "TYPE.LABOR_AND_DELIVERY": "分娩",
-                "TYPE.MENTAL_HEALTH_CRISIS": "精神科救急",
-                "TYPE.OTHER": "その他"
+                "TYPE.INJURY": "Skade",
+                "TYPE.ILLNESS": "Sykdom",
+                "TYPE.VEHICLE_ACCIDENT": "Trafikkulykke",
+                "TYPE.OVERDOSE": "Overdose",
+                "TYPE.CARDIAC_ARREST": "Hjertestans",
+                "TYPE.STROKE": "Hjerneslag",
+                "TYPE.RESPIRATORY_DISTRESS": "Pusteproblemer",
+                "TYPE.BURN_INJURY": "Brannskade",
+                "TYPE.FALL_INJURY": "Fallskade",
+                "TYPE.DROWNING": "Drukning",
+                "TYPE.POISONING": "Forgiftning",
+                "TYPE.SEIZURE": "Kramper",
+                "TYPE.TRAUMA": "Traume",
+                "TYPE.ALLERGIC_REACTION": "Allergisk reaksjon",
+                "TYPE.SHOCK": "Sjokk",
+                "TYPE.HEATSTROKE": "Heteslag",
+                "TYPE.HYPOTHERMIA": "Hypotermi",
+                "TYPE.LABOR_AND_DELIVERY": "Fødsel",
+                "TYPE.MENTAL_HEALTH_CRISIS": "Psykisk krise",
+                "TYPE.OTHER": "Annet"
             },
             "ENTITY_FIELDS": {
-                "PROFILE.DOB": "生年月日",
-                "PROFILE.PHONENUMBER": "電話番号",
-                "PROFILE.GENDER": "性別",
-                "PROFILE.HEIGHT": "身長",
-                "PROFILE.BLOODTYPE": "血液型"
+                "PROFILE.DOB": "Fødselsdato",
+                "PROFILE.PHONENUMBER": "Telefonnummer",
+                "PROFILE.GENDER": "Kjønn",
+                "PROFILE.HEIGHT": "Høyde",
+                "PROFILE.BLOODTYPE": "Blodtype"
             }
         },
         "Fire": {

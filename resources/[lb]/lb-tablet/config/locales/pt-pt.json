@@ -10,8 +10,8 @@
     "M": "m",
     "S": "s",
     "APP_NAMES": {
-        "Police": "Polícia",
-        "Ambulance": "Ambulância",
+        "Police": "Politi",
+        "Ambulance": "Ambulanse",
         "Registration": "Cadastro",
         "Notes": "Notas",
         "Browser": "Navegador",
@@ -415,1007 +415,1016 @@
             }
         },
         "MDT": {
-            "CANCEL": "Cancelar",
-            "CLOSE": "Fechar",
-            "BACK": "Voltar",
-            "EDIT": "Editar",
-            "DELETE": "Excluir",
-            "REMOVE": "Remover",
-            "SAVE": "Salvar",
-            "CREATE": "Criar",
+            "CANCEL": "Avbryt",
+            "CLOSE": "Lukk",
+            "BACK": "Tilbake",
+            "EDIT": "Rediger",
+            "DELETE": "Slett",
+            "REMOVE": "Fjern",
+            "SAVE": "Lagre",
+            "CREATE": "Opprett",
             "OK": "OK",
-            "ADD": "Adicionar",
-            "NEW": "Novo",
-            "PROCEED": "Confirmar",
-            "YES": "Sim",
-            "NO": "Não",
-            "ALL": "Todos",
-            "ADD_TAB": "Adicionar guia",
-            "SEARCH": "Procurar",
-            "SEARCH_FOR": "Pesquise {query} para começar",
-            "NO_RESULTS_FOR": "Nenhum resultado encontrado para '{query}'",
-            "CLEAR_HISTORY": "Limpar histórico",
+            "ADD": "Legg til",
+            "NEW": "Ny",
+            "PROCEED": "Fortsett",
+            "YES": "Ja",
+            "NO": "Nei",
+            "ALL": "Alle",
+            "ADD_TAB": "Legg til fane",
+            "SEARCH": "Søk",
+            "SEARCH_FOR": "Søk etter {query} for å komme i gang",
+            "NO_RESULTS_FOR": "Ingen resultater for '{query}'",
+            "CLEAR_HISTORY": "Tøm historikk",
             "EXPORT": {
-                "TITLE": "Exportar",
-                "DESCRIPTION": "Exportar o relatório para um item",
-                "VIEW": "Visualizar",
-                "EXPORT_TO_ITEM": "Exportar para item",
-                "SUCCESS": "Relatório exportado com sucesso",
-                "SUCCESS_DESCRIPTION": "O relatório foi exportado para o item"
+                "TITLE": "Eksporter",
+                "DESCRIPTION": "Eksporter rapporten til et element",
+                "VIEW": "Vis",
+                "EXPORT_TO_ITEM": "Eksporter til element",
+                "SUCCESS": "Rapport eksportert",
+                "SUCCESS_DESCRIPTION": "Rapporten har blitt eksportert til elementet"
             },
             "HOME": {
-                "TITLE": "Início"
+                "TITLE": "Hjem"
             },
             "BULLETIN": {
-                "TITLE": "Boletim",
-                "SEARCH": "Boletim de pesquisa",
-                "BULLETIN_BOARD": "Quadro de avisos",
-                "SEARCH_PLACEHOLDER": "Boletim de pesquisa",
-                "SEARCH_FOR": "Pesquise {query} para começar",
-                "NO_RESULTS_FOR": "Nenhum resultado encontrado para '{query}'",
-                "NEW_BULLETIN": "Novo Boletim",
-                "PIN": "Alfinete",
-                "UNPIN": "Liberar",
+                "TITLE": "Oppslagstavle",
+                "SEARCH": "Søk i oppslagstavle",
+                "BULLETIN_BOARD": "Oppslagstavle",
+                "SEARCH_PLACEHOLDER": "Søk i oppslagstavle",
+                "SEARCH_FOR": "Søk etter {query} for å komme i gang",
+                "NO_RESULTS_FOR": "Ingen resultater for '{query}'",
+                "NEW_BULLETIN": "Nytt oppslag",
+                "PIN": "Fest",
+                "UNPIN": "Løsne",
                 "DELETE_BULLETIN": {
-                    "TITLE": "Excluir boletim",
-                    "DESCRIPTION": "Tem certeza de que deseja excluir esta postagem do boletim?"
+                    "TITLE": "Slett oppslag",
+                    "DESCRIPTION": "Er du sikker på at du vil slette dette oppslaget?"
                 }
             },
             "DISPATCH": {
-                "TITLE": "DISPATCH",
-                "SEARCH_ALARMS": "Pesquisar alarmes",
-                "SHOW_EMPLOYEES": "Mostrar funcionários",
-                "SHOW_ALARMS": "Mostrar alarmes",
-                "SHOW_POPUPS": "Mostrar pop-ups",
-                "OPTIONS": "Opções",
-                "OFFICERS": "Oficiais",
-                "ALARMS": "Alarmes",
-                "MAP": "Mapa",
-                "LIST": "Lista",
-                "RESPOND": "Responder",
-                "RESPONDED": "Respondeu",
-                "COLLAPSE": "Colapso",
-                "EXPAND": "Expandir",
-                "DISMISS": "Liberar",
-                "VIEW_IN_TABLET": "Ver no tablet",
-                "SET_WAYPOINT": "Definir ponto de referência",
+                "TITLE": "Dispatch",
+                "SEARCH_ALARMS": "Søk i alarmer",
+                "SHOW_EMPLOYEES": "Vis ansatte",
+                "SHOW_ALARMS": "Vis alarmer",
+                "SHOW_POPUPS": "Vis popup-varsler",
+                "OPTIONS": "Valg",
+                "OFFICERS": "Tjenestemenn",
+                "ALARMS": "Alarmer",
+                "MAP": "Kart",
+                "LIST": "Liste",
+                "RESPOND": "Svar",
+                "RESPONDED": "Svart",
+                "COLLAPSE": "Skjul",
+                "EXPAND": "Utvid",
+                "DISMISS": "Avvis",
+                "VIEW_IN_TABLET": "Vis i nettbrett",
+                "SET_WAYPOINT": "Sett veipunkt",
                 "LOS_SANTOS": "Los Santos",
                 "CAYO_PERICO": "Cayo Perico",
-                "OLD_NOTIFICATION": "{count} notificação antiga",
-                "OLD_NOTIFICATIONS": "{count} notificações antigas",
-                "NEW_NOTIFICATION": "{count} nova notificação",
-                "NEW_NOTIFICATIONS": "{count} novas notificações",
+                "OLD_NOTIFICATION": "{count} gammelt varsel",
+                "OLD_NOTIFICATIONS": "{count} gamle varsler",
+                "NEW_NOTIFICATION": "{count} nytt varsel",
+                "NEW_NOTIFICATIONS": "{count} nye varsler",
                 "PRIORITY_LEVELS": {
-                    "HIGH": "Alto",
-                    "MEDIUM": "Médio",
-                    "LOW": "Baixo"
+                    "HIGH": "Høy",
+                    "MEDIUM": "Middels",
+                    "LOW": "Lav"
                 },
-                "PRIORITY": "Prioridade",
-                "TIME": "Tempo",
-                "CODE": "Código",
-                "LOCATION": "Localização",
-                "RESPONDERS": "Respondentes",
-                "ACTIONS": "Ações",
-                "NONE": "Nenhum",
-                "REMOVE": "Remover",
-                "REMOVE_ALL": "Remover tudo",
-                "VIEW": "Visualizar",
-                "CREATE_DISPATCH": "Criar despacho",
+                "PRIORITY": "Prioritet",
+                "TIME": "Tid",
+                "CODE": "Kode",
+                "LOCATION": "Posisjon",
+                "RESPONDERS": "Respondenter",
+                "ACTIONS": "Handlinger",
+                "NONE": "Ingen",
+                "REMOVE": "Fjern",
+                "REMOVE_ALL": "Fjern alle",
+                "VIEW": "Vis",
+                "CREATE_DISPATCH": "Opprett dispatch",
                 "CREATE_DISPATCH_MODAL": {
-                    "TITLE": "Criar despacho",
-                    "TITLE_LABEL": "Título",
-                    "TITLE_PLACEHOLDER": "Título do despacho",
-                    "CODE_LABEL": "Código",
+                    "TITLE": "Opprett dispatch",
+                    "TITLE_LABEL": "Tittel",
+                    "TITLE_PLACEHOLDER": "Dispatch-tittel",
+                    "CODE_LABEL": "Kode",
                     "CODE_PLACEHOLDER": "00-99",
-                    "PRIORITY_LABEL": "Prioridade",
-                    "DESCRIPTION_LABEL": "Descrição",
-                    "DESCRIPTION_PLACEHOLDER": "Descrição do despacho",
-                    "LOCATION_LABEL": "Localização",
-                    "LOCATION_PLACEHOLDER": "Nome do local",
-                    "FIELDS_LABEL": "Campos",
-                    "FIELD_NUMBER": "Campo {number}",
-                    "ICON_LABEL": "Ícone",
-                    "ICON_PLACEHOLDER": "Ícone",
-                    "LABEL_LABEL": "Rótulo",
-                    "LABEL_PLACEHOLDER": "Etiqueta do campo",
-                    "VALUE_LABEL": "Valor",
-                    "VALUE_PLACEHOLDER": "Valor do campo"
+                    "PRIORITY_LABEL": "Prioritet",
+                    "DESCRIPTION_LABEL": "Beskrivelse",
+                    "DESCRIPTION_PLACEHOLDER": "Dispatch-beskrivelse",
+                    "LOCATION_LABEL": "Posisjon",
+                    "LOCATION_PLACEHOLDER": "Stedsnavn",
+                    "FIELDS_LABEL": "Felt",
+                    "FIELD_NUMBER": "Felt {number}",
+                    "ICON_LABEL": "Ikon",
+                    "ICON_PLACEHOLDER": "Ikon",
+                    "LABEL_LABEL": "Etikett",
+                    "LABEL_PLACEHOLDER": "Feltetikett",
+                    "VALUE_LABEL": "Verdi",
+                    "VALUE_PLACEHOLDER": "Feltverdi"
                 },
-                "JUST_NOW": "Agora mesmo",
-                "MINUTES_AGO": "{minutes}m atrás",
-                "HOURS_AGO": "{hours}h atrás",
+                "JUST_NOW": "Akkurat nå",
+                "MINUTES_AGO": "{minutes}m siden",
+                "HOURS_AGO": "{hours}t siden",
                 "REMOVE_ALARM": {
-                    "TITLE": "Remover alarme",
-                    "DESCRIPTION": "Tem certeza de que deseja remover o alarme? (Isso removerá o despacho para todos os funcionários)",
-                    "CANCEL": "Cancelar",
-                    "REMOVE": "Remover"
+                    "TITLE": "Fjern alarm",
+                    "DESCRIPTION": "Er du sikker på at du vil fjerne alarmen? (Dette vil fjerne dispatchen for alle ansatte)",
+                    "CANCEL": "Avbryt",
+                    "REMOVE": "Fjern"
                 },
                 "REMOVE_ALL_ALARMS": {
-                    "TITLE": "Remover todos os alarmes",
-                    "DESCRIPTION": "Tem certeza de que deseja remover todos os alarmes? (Isso removerá o despacho para todos os funcionários)"
+                    "TITLE": "Fjern alle alarmer",
+                    "DESCRIPTION": "Er du sikker på at du vil fjerne alle alarmer? (Dette vil fjerne dispatchen for alle ansatte)"
                 },
-                "REMOVE_FOR_YOURSELF": "Remova você mesmo",
-                "REMOVE_FOR_EVERYONE": "Remover para todos"
+                "REMOVE_FOR_YOURSELF": "Fjern for deg selv",
+                "REMOVE_FOR_EVERYONE": "Fjern for alle",
+                "SEARCH_HISTORY": "Søk i dispatch-historikk",
+                "HISTORY": "Historikk",
+                "DISPATCH_TITLE": "Tittel",
+                "NO_HISTORY": "Ingen dispatcher funnet"
             },
             "UNITS": {
-                "TITLE": "Unidades",
-                "SEARCH_UNITS": "Unidades de pesquisa",
-                "ACTIVE_UNITS": "Unidades Ativas",
-                "AVALIABLE_OFFICERS": "Oficiais Disponíveis",
-                "SEARCH_OFFICERS": "Oficiais de busca",
-                "DROP_OFFICER": "Solte o oficial aqui",
-                "DROP_OFFICER_AVAILABLE": "Deixe o oficial aqui para disponibilizar",
-                "OFFICER": "Oficial",
-                "OFFICERS": "Oficiais",
-                "NO_UNITS": "Adicione uma unidade para começar",
+                "TITLE": "Enheter",
+                "SEARCH_UNITS": "Søk etter enheter",
+                "ACTIVE_UNITS": "Aktive enheter",
+                "AVALIABLE_OFFICERS": "Tilgjengelige tjenestemenn",
+                "SEARCH_OFFICERS": "Søk etter tjenestemenn",
+                "DROP_OFFICER": "Slipp tjenestemann her",
+                "DROP_OFFICER_AVAILABLE": "Slipp tjenestemann her for å gjøre tilgjengelig",
+                "OFFICER": "Tjenestemann",
+                "OFFICERS": "Tjenestemenn",
+                "NO_UNITS": "Legg til en enhet for å komme i gang",
                 "ADD_UNIT": {
-                    "TITLE": "Adicionar unidade",
-                    "DESCRIPTION": "Crie uma nova unidade",
-                    "PLACEHOLDER": "Nome da Unidade"
+                    "TITLE": "Legg til enhet",
+                    "DESCRIPTION": "Opprett en ny enhet",
+                    "PLACEHOLDER": "Enhetsnavn"
                 },
                 "RENAME_UNIT": {
-                    "TITLE": "Renomear unidade",
-                    "DESCRIPTION": "Renomeie a unidade",
-                    "PLACEHOLDER": "Nome da Unidade"
+                    "TITLE": "Gi enhet nytt navn",
+                    "DESCRIPTION": "Gi enheten et nytt navn",
+                    "PLACEHOLDER": "Enhetsnavn"
                 },
                 "DELETE_UNIT": {
-                    "TITLE": "Excluir unidade",
-                    "DESCRIPTION": "Tem certeza de que deseja excluir esta unidade?"
+                    "TITLE": "Slett enhet",
+                    "DESCRIPTION": "Er du sikker på at du vil slette denne enheten?"
                 }
             },
             "PROFILES": {
-                "TITLE": "Perfil",
-                "PERSON": "Pessoa",
-                "SEARCH": "Pesquisar perfis",
-                "REMOVE_AVATAR": "Remover avatar",
-                "IDENTIFIER": "Identificador",
-                "FINGERPRINT": "Impressão digital",
-                "DOB": "DOB",
-                "PHONE_NR": "Número de telefone",
-                "GENDER": "Gênero",
-                "JOB": "Trabalho",
-                "MALE": "Macho",
-                "MALE_FULL": "Masculino (M)",
-                "FEMALE": "Fêmea",
-                "FEMALE_FULL": "Feminino (F)",
-                "NOTES": "Notas",
-                "NOTES_PLACEHOLDER": "Insira notas aqui...",
+                "TITLE": "Profil",
+                "PERSON": "Person",
+                "SEARCH": "Søk i profiler",
+                "REMOVE_AVATAR": "Fjern avatar",
+                "IDENTIFIER": "ID-nummer",
+                "FINGERPRINT": "Fingeravtrykk",
+                "DOB": "Fødselsdato",
+                "PHONE_NR": "Tlf.nr",
+                "GENDER": "Kjønn",
+                "JOB": "Yrke",
+                "MALE": "Mann",
+                "MALE_FULL": "Mann (M)",
+                "FEMALE": "Kvinne",
+                "FEMALE_FULL": "Kvinne (K)",
+                "NOTES": "Notater",
+                "NOTES_PLACEHOLDER": "Skriv notater her...",
                 "LICENSES": {
-                    "TITLE": "Licenças",
-                    "ADD_LICENSE": "Adicionar licença",
-                    "ADD": "Adicionar",
-                    "NO_LICENSES": "Sem licenças",
-                    "POINTS": "pts",
-                    "POINTS_LABEL": "{current}/{limit} pontos",
-                    "CHANGE_POINTS": "Alterar pontos",
-                    "CHANGE_POINTS_TITLE": "Definir pontos",
-                    "CHANGE_POINTS_DESCRIPTION": "Pontos para {license} (0–{limit})",
-                    "CHANGE_POINTS_PLACEHOLDER": "Pontos",
-                    "NO_LICENSES_AVAILABLE": "Não existem licenças disponíveis para adicionar.",
+                    "TITLE": "Lisenser",
+                    "ADD_LICENSE": "Legg til lisens",
+                    "ADD": "Legg til",
+                    "NO_LICENSES": "Ingen lisenser",
+                    "POINTS": "pkt",
+                    "POINTS_LABEL": "{current}/{limit} pkt",
+                    "CHANGE_POINTS": "Endre poeng",
+                    "CHANGE_POINTS_TITLE": "Sett poeng",
+                    "CHANGE_POINTS_DESCRIPTION": "Poeng for {license} (0–{limit})",
+                    "CHANGE_POINTS_PLACEHOLDER": "Poeng",
+                    "NO_LICENSES_AVAILABLE": "Ingen tilgjengelige lisenser å legge til",
                     "REVOKE_LICENSE": {
-                        "TITLE": "Revogar licença",
-                        "DESCRIPTION": "Tem certeza de que deseja revogar a licença {license}?",
-                        "CANCEL": "Cancelar",
-                        "REVOKE": "Revogar"
+                        "TITLE": "Inndra lisens",
+                        "DESCRIPTION": "Er du sikker på at du vil inndra lisensen {license}?",
+                        "CANCEL": "Avbryt",
+                        "REVOKE": "Inndra"
                     }
                 },
                 "ADD_AVATAR": {
-                    "TITLE": "Adicionar avatar",
-                    "SET_PHOTO": "Definir foto",
-                    "PASTE_URL": "Colar URL",
-                    "PASTE_URL_DESCRIPTION": "Insira um URL para uma imagem",
-                    "PASTE_URL_PLACEHOLDER": "URL da imagem",
-                    "INVALID_URL": "URL inválido",
-                    "INVALID_URL_DESCRIPTION": "O URL inserido não é um URL de imagem válido",
+                    "TITLE": "Legg til avatar",
+                    "SET_PHOTO": "Sett bilde",
+                    "PASTE_URL": "Lim inn URL",
+                    "PASTE_URL_DESCRIPTION": "Skriv inn en URL til et bilde",
+                    "PASTE_URL_PLACEHOLDER": "Bilde-URL",
+                    "INVALID_URL": "Ugyldig URL",
+                    "INVALID_URL_DESCRIPTION": "URL-en du tastet inn er ikke en gyldig bilde-URL",
                     "OK": "OK"
                 },
-                "VEHICLES": "Veículos",
-                "PROPERTIES": "Propriedades",
-                "REPORTS": "Relatórios",
-                "WEAPONS": "Armas",
-                "INVOLVED": "Envolvido",
-                "CHARGES": "Encargos",
-                "NO_CHARGES": "Sem cobranças",
+                "VEHICLES": "Kjøretøy",
+                "PROPERTIES": "Eiendommer",
+                "REPORTS": "Rapporter",
+                "WEAPONS": "Våpen",
+                "INVOLVED": "Involvert",
+                "CHARGES": "Siktelser",
+                "NO_CHARGES": "Ingen siktelser",
                 "PUNISHMENT": {
                     "SHARED": {
-                        "OFFENCES_LABEL": "Infrações",
-                        "OFFENCES_HINT": "toque numa para remover",
-                        "ADD_OFFENCE": "Adicionar {catalogName}",
-                        "CANCEL": "Cancelar",
-                        "SUCCESS_TITLE": "Sucesso",
-                        "ERROR_TITLE": "Erro",
+                        "OFFENCES_LABEL": "Lovbrudd",
+                        "OFFENCES_HINT": "trykk for å fjerne",
+                        "ADD_OFFENCE": "Legg til {catalogName}",
+                        "CANCEL": "Avbryt",
+                        "SUCCESS_TITLE": "Vellykket",
+                        "ERROR_TITLE": "Feil",
                         "OK": "OK"
                     },
                     "FINE": {
-                        "DEFAULT_ACTION": "Multa",
-                        "DEFAULT_ACTION_LOWER": "multa",
+                        "DEFAULT_ACTION": "Bot",
+                        "DEFAULT_ACTION_LOWER": "bot",
                         "BUTTON": "{action}",
                         "TITLE": "{action} {name}",
-                        "SEND": "Enviar {action}",
-                        "AMOUNT_LABEL": "Valor",
-                        "AMOUNT_HINT": "substituir total calculado",
-                        "TOTAL_LABEL": "Total da {actionLower}",
-                        "DESCRIPTION_LABEL": "Descrição",
-                        "DESCRIPTION_PLACEHOLDER": "Motivo da {actionLower}",
-                        "SUCCESS_DESCRIPTION": "{action} enviada a {name}",
-                        "ERROR_DESCRIPTION": "Falha ao enviar {actionLower} a {name}"
+                        "SEND": "Send {action}",
+                        "AMOUNT_LABEL": "Beløp",
+                        "AMOUNT_HINT": "overstyr beregnet total",
+                        "TOTAL_LABEL": "Total {actionLower}",
+                        "DESCRIPTION_LABEL": "Beskrivelse",
+                        "DESCRIPTION_PLACEHOLDER": "Årsak til {actionLower}",
+                        "SUCCESS_DESCRIPTION": "{action} sendt til {name}",
+                        "ERROR_DESCRIPTION": "Klarte ikke sende {actionLower} til {name}"
                     },
                     "JAIL": {
-                        "DEFAULT_ACTION": "Prisão",
+                        "DEFAULT_ACTION": "Fengsling",
                         "BUTTON": "{action}",
                         "TITLE": "{action} {name}",
-                        "SEND": "Enviar para a {action}",
-                        "SENTENCE_LABEL": "Sentença (meses)",
-                        "SENTENCE_HINT": "substituir total calculado",
-                        "TOTAL_LABEL": "Sentença total",
-                        "TOTAL_SUFFIX": "meses",
-                        "REASON_LABEL": "Motivo",
-                        "REASON_PLACEHOLDER": "Motivo da sentença",
-                        "SUCCESS_DESCRIPTION": "{name} preso por {sentence} meses",
-                        "ERROR_DESCRIPTION": "Falha ao prender {name}"
+                        "SEND": "Send til {action}",
+                        "SENTENCE_LABEL": "Dom (måneder)",
+                        "SENTENCE_HINT": "overstyr beregnet total",
+                        "TOTAL_LABEL": "Total dom",
+                        "TOTAL_SUFFIX": "måneder",
+                        "REASON_LABEL": "Årsak",
+                        "REASON_PLACEHOLDER": "Årsak til dommen",
+                        "SUCCESS_DESCRIPTION": "Fengslet {name} i {sentence} måneder",
+                        "ERROR_DESCRIPTION": "Klarte ikke fengsle {name}"
                     }
                 }
             },
             "VEHICLES": {
-                "TITLE": "Veículos",
-                "VEHICLE": "Veículo",
-                "SEARCH": "Pesquisar veículos",
-                "REMOVE_PICTURE": "Remover imagem",
-                "DETAILS": "Detalhes",
-                "VEHICLES": "Veículos",
-                "NO_VEHICLES": "Sem veículos",
-                "VEHICLES_INVOLVED": "Veículos envolvidos",
-                "NO_VEHICLES_INVOLVED": "Nenhum veículo envolvido",
+                "TITLE": "Kjøretøy",
+                "VEHICLE": "Kjøretøy",
+                "SEARCH": "Søk etter kjøretøy",
+                "REMOVE_PICTURE": "Fjern bilde",
+                "DETAILS": "Detaljer",
+                "VEHICLES": "Kjøretøy",
+                "NO_VEHICLES": "Ingen kjøretøy",
+                "VEHICLES_INVOLVED": "Involverte kjøretøy",
+                "NO_VEHICLES_INVOLVED": "Ingen involverte kjøretøy",
                 "ADD_PHOTO": {
-                    "TITLE": "Adicionar foto",
-                    "SELECT_PHOTO": "Selecione a foto",
-                    "PASTE_URL": "Colar URL",
-                    "PASTE_URL_DESCRIPTION": "Insira um URL para uma imagem",
-                    "PASTE_URL_PLACEHOLDER": "URL da imagem",
-                    "INVALID_URL": "URL inválido",
-                    "INVALID_URL_DESCRIPTION": "O URL inserido não é um URL de imagem válido",
+                    "TITLE": "Legg til bilde",
+                    "SELECT_PHOTO": "Velg bilde",
+                    "PASTE_URL": "Lim inn URL",
+                    "PASTE_URL_DESCRIPTION": "Skriv inn en URL til et bilde",
+                    "PASTE_URL_PLACEHOLDER": "Bilde-URL",
+                    "INVALID_URL": "Ugyldig URL",
+                    "INVALID_URL_DESCRIPTION": "URL-en du tastet inn er ikke en gyldig bilde-URL",
                     "OK": "OK"
                 },
-                "MODEL": "Modelo",
-                "PLATE": "Placa",
-                "COLOR": "Cor",
-                "LOCATION": "Localização",
-                "OWNER": "Proprietário",
-                "NOTES": "Notas",
-                "NOTES_PLACEHOLDER": "Insira notas aqui...",
-                "SET_WAYPOINT": "Definir ponto de referência",
-                "OPEN_IN_MAPS": "Abrir no Mapas",
-                "WAYPOINT_SET": "Conjunto de pontos de referência",
-                "WAYPOINT_SET_DESCRIPTION": "O waypoint foi definido para a localização do veículo"
+                "MODEL": "Modell",
+                "PLATE": "Kjennemerke",
+                "COLOR": "Farge",
+                "LOCATION": "Posisjon",
+                "OWNER": "Eier",
+                "NOTES": "Notater",
+                "NOTES_PLACEHOLDER": "Skriv notater her...",
+                "SET_WAYPOINT": "Sett veipunkt",
+                "OPEN_IN_MAPS": "Åpne i Kart",
+                "WAYPOINT_SET": "Veipunkt satt",
+                "WAYPOINT_SET_DESCRIPTION": "Veipunktet er satt til kjøretøyets posisjon"
             },
             "PROPERTIES": {
-                "TITLE": "Propriedades",
-                "PROPERTY": "Propriedade",
-                "SEARCH": "Pesquisar propriedades",
-                "NO_PROPERTIES": "Sem propriedades",
-                "REMOVE_PICTURE": "Remover imagem",
-                "DETAILS": "Detalhes",
+                "TITLE": "Eiendommer",
+                "PROPERTY": "Eiendom",
+                "SEARCH": "Søk etter eiendommer",
+                "NO_PROPERTIES": "Ingen eiendommer",
+                "REMOVE_PICTURE": "Fjern bilde",
+                "DETAILS": "Detaljer",
                 "ADD_PHOTO": {
-                    "TITLE": "Adicionar foto",
-                    "SELECT_PHOTO": "Selecione a foto",
-                    "PASTE_URL": "Colar URL",
-                    "PASTE_URL_DESCRIPTION": "Insira um URL para uma imagem",
-                    "PASTE_URL_PLACEHOLDER": "URL da imagem",
-                    "INVALID_URL": "URL inválido",
-                    "INVALID_URL_DESCRIPTION": "O URL inserido não é um URL de imagem válido",
+                    "TITLE": "Legg til bilde",
+                    "SELECT_PHOTO": "Velg bilde",
+                    "PASTE_URL": "Lim inn URL",
+                    "PASTE_URL_DESCRIPTION": "Skriv inn en URL til et bilde",
+                    "PASTE_URL_PLACEHOLDER": "Bilde-URL",
+                    "INVALID_URL": "Ugyldig URL",
+                    "INVALID_URL_DESCRIPTION": "URL-en du tastet inn er ikke en gyldig bilde-URL",
                     "OK": "OK"
                 },
-                "LABEL": "Rótulo",
-                "ADDRESS": "Endereço",
-                "OWNER": "Proprietário",
-                "LOCATION": "Localização",
-                "OPEN_IN_MAPS": "Abrir no Mapas",
-                "NOTES": "Notas",
-                "NOTES_PLACEHOLDER": "Insira notas aqui..."
+                "LABEL": "Etikett",
+                "ADDRESS": "Adresse",
+                "OWNER": "Eier",
+                "LOCATION": "Posisjon",
+                "OPEN_IN_MAPS": "Åpne i Kart",
+                "NOTES": "Notater",
+                "NOTES_PLACEHOLDER": "Skriv notater her..."
             },
             "WEAPONS": {
-                "TITLE": "Armas",
-                "WEAPON": "Arma",
-                "SEARCH": "Pesquisar armas",
-                "NO_WEAPONS": "Sem armas",
-                "WEAPONS_INVOLVED": "Armas envolvidas",
-                "NO_WEAPONS_INVOLVED": "Nenhuma arma envolvida",
-                "REMOVE_PICTURE": "Remover imagem",
-                "DETAILS": "Detalhes",
+                "TITLE": "Våpen",
+                "WEAPON": "Våpen",
+                "SEARCH": "Søk etter våpen",
+                "NO_WEAPONS": "Ingen våpen",
+                "WEAPONS_INVOLVED": "Involverte våpen",
+                "NO_WEAPONS_INVOLVED": "Ingen involverte våpen",
+                "REMOVE_PICTURE": "Fjern bilde",
+                "DETAILS": "Detaljer",
                 "ADD_PHOTO": {
-                    "TITLE": "Adicionar foto",
-                    "SELECT_PHOTO": "Selecione a foto",
-                    "PASTE_URL": "Colar URL",
-                    "PASTE_URL_DESCRIPTION": "Insira um URL para uma imagem",
-                    "PASTE_URL_PLACEHOLDER": "URL da imagem",
-                    "INVALID_URL": "URL inválido",
-                    "INVALID_URL_DESCRIPTION": "O URL inserido não é um URL de imagem válido",
+                    "TITLE": "Legg til bilde",
+                    "SELECT_PHOTO": "Velg bilde",
+                    "PASTE_URL": "Lim inn URL",
+                    "PASTE_URL_DESCRIPTION": "Skriv inn en URL til et bilde",
+                    "PASTE_URL_PLACEHOLDER": "Bilde-URL",
+                    "INVALID_URL": "Ugyldig URL",
+                    "INVALID_URL_DESCRIPTION": "URL-en du tastet inn er ikke en gyldig bilde-URL",
                     "OK": "OK"
                 },
-                "MODEL_MAKE": "Modelo",
-                "SERIAL_NUMBER": "Número de série",
-                "NOTES": "Notas",
-                "NOTES_PLACEHOLDER": "Insira notas aqui...",
-                "UNREGISTERED": "Não registrado",
-                "OWNER": "Proprietário",
-                "SELECT_MODEL": "Selecione o modelo",
-                "SELECT_OWNER": "Selecione o proprietário",
+                "MODEL_MAKE": "Modell",
+                "SERIAL_NUMBER": "Serienr",
+                "NOTES": "Notater",
+                "NOTES_PLACEHOLDER": "Skriv notater her...",
+                "UNREGISTERED": "Uregistrert",
+                "OWNER": "Eier",
+                "SELECT_MODEL": "Velg modell",
+                "SELECT_OWNER": "Velg eier",
                 "REMOVE_OWNER": {
-                    "TITLE": "Remover proprietário",
-                    "DESCRIPTION": "Tem certeza de que deseja remover {name} como proprietário?"
+                    "TITLE": "Fjern eier",
+                    "DESCRIPTION": "Er du sikker på at du vil fjerne {name} som eier?"
                 },
                 "DELETE_WEAPON": {
-                    "TITLE": "Excluir arma",
-                    "DESCRIPTION": "Tem certeza de que deseja excluir esta arma?"
-                }
+                    "TITLE": "Slett våpen",
+                    "DESCRIPTION": "Er du sikker på at du vil slette dette våpenet?"
+                },
+                "REQUIRED": "Påkrevd"
             },
             "REPORTS": {
-                "TITLE": "Relatórios",
-                "REPORT": "Relatório",
-                "SEARCH": "Relatórios de pesquisa",
-                "SEARCH_TYPE": "Pesquisar {type}",
-                "RECENT_REPORTS": "Relatórios recentes",
-                "NO_REPORTS": "Sem relatórios",
-                "LINKED_REPORTS": "Relatórios vinculados",
-                "NO_LINKED_REPORTS": "Nenhum relatório vinculado",
-                "NO_PERSONS_INVOLVED": "Nenhuma pessoa envolvida",
-                "NO_TYPE_INVOLVED": "Não {type}",
-                "VIEW_PROFILE": "Ver perfil",
+                "TITLE": "Rapporter",
+                "REPORT": "Rapport",
+                "SEARCH": "Søk i rapporter",
+                "SEARCH_TYPE": "Søk etter {type}",
+                "RECENT_REPORTS": "Nylige rapporter",
+                "NO_REPORTS": "Ingen rapporter",
+                "LINKED_REPORTS": "Tilknyttede rapporter",
+                "NO_LINKED_REPORTS": "Ingen tilknyttede rapporter",
+                "NO_PERSONS_INVOLVED": "Ingen involverte personer",
+                "NO_TYPE_INVOLVED": "Ingen {type}",
+                "VIEW_PROFILE": "Vis profil",
                 "FOOTER": "{author} - {type} ID: {id}",
                 "FOOTER_TIMESTAMP": "{timestamp} - {author}",
-                "NEW_REPORT_TITLE": "Novo relatório",
-                "NEW_REPORT_TITLE_TEMPLATE": "Novo {type}",
-                "TYPE": "Tipo",
-                "DESCRIPTION": "Descrição",
-                "DESCRIPTION_PLACEHOLDER": "Insira uma descrição...",
-                "GALLERY": "Galeria",
-                "NO_ATTACHMENTS": "Sem anexos",
-                "HIGH_PRIORITY": "Alta prioridade",
-                "MEDIUM_PRIORITY": "Prioridade Média",
-                "LOW_PRIORITY": "Baixa prioridade",
-                "SELECT_TARGET": "Selecione o alvo",
-                "SELECT_TARGET_TYPE": "Selecione o tipo de destino",
-                "SELECT_VEHICLE": "Selecione o veículo",
-                "NO_TARGET_SELECTED": "Nenhum alvo selecionado",
-                "NO_VEHICLE_SELECTED": "Nenhum veículo selecionado",
-                "SELECT_PERSON": "Selecione Pessoa",
-                "NO_PERSON_SELECTED": "Nenhuma pessoa selecionada",
-                "SELECT_PROPERTY": "Selecione a propriedade",
-                "NO_PROPERTY_SELECTED": "Nenhuma propriedade selecionada",
-                "SELECT_WEAPON": "Selecione a arma",
-                "NO_WEAPON_SELECTED": "Nenhuma arma selecionada",
-                "CHARGES": "Encargos",
-                "CHARGES_AMOUNT": "Encargos: {amount}",
-                "FINE": "Multa",
-                "SENTENCE": "Sentença",
-                "ACTIVE": "Ativo",
-                "INACTIVE": "Inativo",
-                "CLOSED": "Fechado",
-                "SET_LOCATION": "Definir localização",
-                "ADD_LOCATION": "Adicionar local",
-                "USE_CURRENT_LOCATION": "Usar localização atual",
-                "ADD_CURRENT_LOCATION": "Adicionar localização atual",
-                "NO_LOCATION_SET": "Nenhum local definido",
+                "NEW_REPORT_TITLE": "Ny rapport",
+                "NEW_REPORT_TITLE_TEMPLATE": "Ny {type}",
+                "TYPE": "Type",
+                "DESCRIPTION": "Beskrivelse",
+                "DESCRIPTION_PLACEHOLDER": "Skriv inn en beskrivelse...",
+                "GALLERY": "Galleri",
+                "NO_ATTACHMENTS": "Ingen vedlegg",
+                "HIGH_PRIORITY": "Høy prioritet",
+                "MEDIUM_PRIORITY": "Middels prioritet",
+                "LOW_PRIORITY": "Lav prioritet",
+                "SELECT_TARGET": "Velg mål",
+                "SELECT_TARGET_TYPE": "Velg måltype",
+                "SELECT_VEHICLE": "Velg kjøretøy",
+                "NO_TARGET_SELECTED": "Ingen mål valgt",
+                "NO_VEHICLE_SELECTED": "Ingen kjøretøy valgt",
+                "SELECT_PERSON": "Velg person",
+                "NO_PERSON_SELECTED": "Ingen person valgt",
+                "SELECT_PROPERTY": "Velg eiendom",
+                "NO_PROPERTY_SELECTED": "Ingen eiendom valgt",
+                "SELECT_WEAPON": "Velg våpen",
+                "NO_WEAPON_SELECTED": "Ingen våpen valgt",
+                "CHARGES": "Siktelser",
+                "CHARGES_AMOUNT": "Siktelser: {amount}",
+                "FINE": "Bot",
+                "SENTENCE": "Dom",
+                "ACTIVE": "Aktiv",
+                "INACTIVE": "Inaktiv",
+                "CLOSED": "Lukket",
+                "SET_LOCATION": "Sett posisjon",
+                "ADD_LOCATION": "Legg til posisjon",
+                "USE_CURRENT_LOCATION": "Bruk gjeldende posisjon",
+                "ADD_CURRENT_LOCATION": "Legg til gjeldende posisjon",
+                "NO_LOCATION_SET": "Ingen posisjon satt",
                 "REMOVE_LOCATION": {
-                    "TITLE": "Remover localização",
-                    "DESCRIPTION": "Tem certeza de que deseja remover este local?"
+                    "TITLE": "Fjern posisjon",
+                    "DESCRIPTION": "Er du sikker på at du vil fjerne denne posisjonen?"
                 },
                 "REMOVE_TARGET": {
-                    "TITLE": "Remover alvo",
-                    "DESCRIPTION": "Tem certeza de que deseja remover o alvo?"
+                    "TITLE": "Fjern mål",
+                    "DESCRIPTION": "Er du sikker på at du vil fjerne målet?"
                 },
                 "REMOVE_PERSON": {
-                    "TITLE": "Remover pessoa",
-                    "DESCRIPTION": "Tem certeza de que deseja remover esta pessoa do relatório?"
+                    "TITLE": "Fjern person",
+                    "DESCRIPTION": "Er du sikker på at du vil fjerne denne personen fra rapporten?"
                 },
                 "REMOVE_VEHICLE": {
-                    "TITLE": "Remover veículo",
-                    "DESCRIPTION": "Tem certeza de que deseja remover o veículo?"
+                    "TITLE": "Fjern kjøretøy",
+                    "DESCRIPTION": "Er du sikker på at du vil fjerne kjøretøyet?"
                 },
                 "REMOVE_WEAPON": {
-                    "TITLE": "Remover Arma",
-                    "DESCRIPTION": "Tem certeza de que deseja remover a arma?"
+                    "TITLE": "Fjern våpen",
+                    "DESCRIPTION": "Er du sikker på at du vil fjerne våpenet?"
                 },
                 "REMOVE_REPORT": {
-                    "TITLE": "Remover relatório",
-                    "DESCRIPTION": "Tem certeza de que deseja remover o relatório?"
+                    "TITLE": "Fjern rapport",
+                    "DESCRIPTION": "Er du sikker på at du vil fjerne rapporten?"
                 },
-                "OFFICERS_INVOLVED": "Oficiais envolvidos",
-                "NO_OFFICERS_INVOLVED": "Nenhum oficial envolvido",
+                "OFFICERS_INVOLVED": "Involverte tjenestemenn",
+                "NO_OFFICERS_INVOLVED": "Ingen involverte tjenestemenn",
                 "REMOVE_OFFICER": {
-                    "TITLE": "Remover Oficial",
-                    "DESCRIPTION": "Tem certeza de que deseja remover {name}?"
+                    "TITLE": "Fjern tjenestemann",
+                    "DESCRIPTION": "Er du sikker på at du vil fjerne {name}?"
                 },
-                "CIVILLIANS_INVOLVED": "Civis Envolvidos",
-                "NO_CIVILLIANS_INVOLVED": "Nenhum civil envolvido",
+                "CIVILLIANS_INVOLVED": "Involverte sivile",
+                "NO_CIVILLIANS_INVOLVED": "Ingen involverte sivile",
                 "REMOVE_CIVILIAN": {
-                    "TITLE": "Remover Civil",
-                    "DESCRIPTION": "Tem certeza de que deseja remover {name}?"
+                    "TITLE": "Fjern sivil",
+                    "DESCRIPTION": "Er du sikker på at du vil fjerne {name}?"
                 },
                 "REMOVE_CRIMINAL": {
-                    "TITLE": "Remover criminoso",
-                    "DESCRIPTION": "Tem certeza de que deseja remover {name}?"
+                    "TITLE": "Fjern kriminell",
+                    "DESCRIPTION": "Er du sikker på at du vil fjerne {name}?"
                 },
-                "CRIMINALS_INVOLVED": "Criminosos Envolvidos",
-                "NO_CRIMINALS_INVOLVED": "Nenhum criminoso envolvido",
+                "CRIMINALS_INVOLVED": "Involverte kriminelle",
+                "NO_CRIMINALS_INVOLVED": "Ingen involverte kriminelle",
                 "REMOVE_SUSPECT": {
-                    "TITLE": "Remover suspeito",
-                    "DESCRIPTION": "Tem certeza de que deseja remover {name}?"
+                    "TITLE": "Fjern mistenkt",
+                    "DESCRIPTION": "Er du sikker på at du vil fjerne {name}?"
                 },
                 "VISIBILITY": {
-                    "TITLE": "Visibilidade",
-                    "PUBLIC": "Público",
-                    "PRIVATE": "Privado"
+                    "TITLE": "Synlighet",
+                    "PUBLIC": "Offentlig",
+                    "PRIVATE": "Privat"
                 },
                 "REMOVE_USER": {
-                    "TITLE": "Remover usuário",
-                    "DESCRIPTION": "Tem certeza de que deseja remover {name} deste relatório?"
+                    "TITLE": "Fjern bruker",
+                    "DESCRIPTION": "Er du sikker på at du vil fjerne {name} fra denne rapporten?"
                 },
-                "ADD_USER": "Adicionar usuário",
-                "SHARED_WITH": "Compartilhado com",
-                "NO_SHARED_USERS": "Nenhum usuário tem acesso a este relatório",
+                "ADD_USER": "Legg til bruker",
+                "SHARED_WITH": "Delt med",
+                "NO_SHARED_USERS": "Ingen brukere har tilgang til denne rapporten",
                 "SEND_FINE": {
-                    "TITLE": "Enviar multa",
-                    "DESCRIPTION": "Deseja enviar multa de {fine} para {name}?"
+                    "TITLE": "Send bot",
+                    "DESCRIPTION": "Vil du sende {fine} bot til {name}?"
                 },
                 "JAIL_PLAYER": {
-                    "TITLE": "Enviar para prisão",
-                    "DESCRIPTION": "Você quer mandar {name} para a prisão por {sentence} meses?"
+                    "TITLE": "Fengsle spiller",
+                    "DESCRIPTION": "Vil du sende {name} i fengsel i {sentence} måneder?"
                 },
                 "DELETE_REPORT": {
-                    "TITLE": "Excluir relatório",
-                    "DESCRIPTION": "Tem certeza de que deseja excluir este relatório?"
+                    "TITLE": "Slett rapport",
+                    "DESCRIPTION": "Er du sikker på at du vil slette denne rapporten?"
                 },
                 "TYPES": {
-                    "CASE": "Caso",
-                    "REPORT": "Relatório",
-                    "WARRANT": "Mandado"
+                    "CASE": "Sak",
+                    "REPORT": "Rapport",
+                    "WARRANT": "Arrestordre"
                 },
                 "ERROR": {
-                    "TITLE": "Erro",
-                    "NO_TYPE": "Você deve selecionar um tipo de relatório",
-                    "TITLE_LENGTH": "O título deve ter pelo menos 3 caracteres",
-                    "DESCRIPTION_LENGTH": "A descrição deve ter pelo menos 10 caracteres"
+                    "TITLE": "Feil",
+                    "NO_TYPE": "Du må velge en rapporttype",
+                    "TITLE_LENGTH": "Tittelen må være minst 3 tegn lang",
+                    "DESCRIPTION_LENGTH": "Beskrivelsen må være minst 10 tegn lang"
                 }
             },
             "EVIDENCE": {
-                "TITLE": "Evidência",
-                "OPEN_STASH": "Abrir Baú de Evidências"
+                "TITLE": "Bevis",
+                "OPEN_STASH": "Åpne lager"
             },
             "CATALOG": {
-                "TITLE": "Catálogo",
-                "SEARCH": "Catálogo de pesquisa",
-                "SEARCH_TYPE": "Pesquisar {type}",
-                "MONTHS": "{amount} Meses",
-                "FINE": "{amount} Multa",
-                "SELECT_SEVERITY": "Selecione a gravidade",
+                "TITLE": "Katalog",
+                "SEARCH": "Søk i katalog",
+                "SEARCH_TYPE": "Søk etter {type}",
+                "MONTHS": "{amount} måneder",
+                "FINE": "{amount} bot",
+                "SELECT_SEVERITY": "Velg alvorlighetsgrad",
                 "SEVERITIES": {
-                    "INFRACTION": "Infração",
-                    "MISDEMEANOR": "Contravenção",
-                    "FELONY": "Crime",
-                    "PARTS": "Peças",
-                    "LABOR": "Mão de Obra",
-                    "SERVICE": "Serviço"
+                    "INFRACTION": "Forseelse",
+                    "MISDEMEANOR": "Lovbrudd",
+                    "FELONY": "Grovt lovbrudd",
+                    "PARTS": "Deler",
+                    "LABOR": "Arbeid",
+                    "SERVICE": "Tjeneste"
                 },
-                "NO_ITEMS_FOUND": "Nenhum item encontrado",
+                "NO_ITEMS_FOUND": "Ingen elementer funnet",
                 "ADD_ITEM": {
-                    "TITLE": "Adicionar {type}",
-                    "DESCRIPTION": "Crie um novo item",
-                    "PLACEHOLDER": "Insira o título do item",
-                    "DESCRIPTION_PLACEHOLDER": "Insira uma descrição..."
+                    "TITLE": "Legg til {type}",
+                    "DESCRIPTION": "Opprett et nytt element",
+                    "PLACEHOLDER": "Skriv inn elementtittelen",
+                    "DESCRIPTION_PLACEHOLDER": "Skriv inn en beskrivelse..."
                 },
                 "EDIT_ITEM": {
-                    "TITLE": "Editar item",
-                    "DESCRIPTION": "Edite os detalhes do item"
+                    "TITLE": "Rediger element",
+                    "DESCRIPTION": "Rediger elementdetaljene"
                 },
                 "DELETE_ITEM": {
-                    "TITLE": "Excluir item",
-                    "DESCRIPTION": "Tem certeza de que deseja excluir este item?"
+                    "TITLE": "Slett element",
+                    "DESCRIPTION": "Er du sikker på at du vil slette dette elementet?"
                 },
                 "SET_JAILTIME": {
-                    "TITLE": "Tempo de prisão recomendado",
-                    "DESCRIPTION": "Defina o tempo de prisão recomendado para o item",
-                    "PLACEHOLDER": "Tempo de prisão recomendado (em meses) (0 apenas para multa)"
+                    "TITLE": "Anbefalt fengselsstraff",
+                    "DESCRIPTION": "Sett anbefalt fengselsstraff for elementet",
+                    "PLACEHOLDER": "Anbefalt fengselsstraff (i måneder) (0 for kun bot)"
                 },
                 "SET_FINE": {
-                    "TITLE": "Multa recomendada",
-                    "DESCRIPTION": "Defina a multa recomendada para o item",
-                    "PLACEHOLDER": "Valor de multa recomendado (0 apenas para pena de prisão)"
+                    "TITLE": "Anbefalt bot",
+                    "DESCRIPTION": "Sett anbefalt bot for elementet",
+                    "PLACEHOLDER": "Anbefalt botbeløp (0 for kun fengsel)"
                 },
                 "ADD_CATEGORY": {
-                    "TITLE": "Adicionar categoria",
-                    "DESCRIPTION": "Adicione uma nova categoria à lista do catálogo",
-                    "PLACEHOLDER": "Digite o nome da categoria"
+                    "TITLE": "Legg til kategori",
+                    "DESCRIPTION": "Legg til en ny kategori i kataloglisten",
+                    "PLACEHOLDER": "Skriv inn kategorinavn"
                 },
                 "EDIT_CATEGORY": {
-                    "TITLE": "Editar categoria",
-                    "DESCRIPTION": "Edite os detalhes da categoria",
-                    "PLACEHOLDER": "Digite o novo nome da categoria"
+                    "TITLE": "Rediger kategori",
+                    "DESCRIPTION": "Rediger kategoridetaljer",
+                    "PLACEHOLDER": "Skriv inn nytt kategorinavn"
                 },
                 "DELETE_CATEGORY": {
-                    "TITLE": "Excluir categoria",
-                    "DESCRIPTION": "Tem certeza de que deseja excluir esta categoria?"
+                    "TITLE": "Slett kategori",
+                    "DESCRIPTION": "Er du sikker på at du vil slette denne kategorien?"
                 }
             },
             "EMPLOYEES": {
-                "TITLE": "Funcionários",
-                "SEARCH": "Pesquisar funcionários"
+                "TITLE": "Ansatte",
+                "SEARCH": "Søk etter ansatte"
             },
             "CHAT": {
-                "TITLE": "Bater papo",
-                "SEARCH": "Pesquisar bate-papos",
-                "PLACEHOLDER": "Envie uma mensagem...",
-                "JOINED_CHATS": "Bate-papos participados",
-                "PUBLIC_CHATS": "Bate-papos públicos",
-                "JOINED": "Ingressou",
-                "PUBLIC": "Público",
-                "PRIVATE_CHATS": "Bate-papos privados",
-                "ROOM_ID": "ID do quarto: {id}",
-                "TOGGLE_PRIVATE": "Alternar privado",
-                "CHANGE_AVATAR": "Alterar avatar",
-                "SET_AVATAR": "Definir avatar",
-                "REMOVE_AVATAR": "Remover avatar",
-                "MANAGE": "Gerenciar",
-                "REPLY": "Responder",
-                "REPLYING_TO": "Respondendo a",
-                "ATTACHMENT": "Anexo",
+                "TITLE": "Chat",
+                "SEARCH": "Søk i chatter",
+                "PLACEHOLDER": "Send en melding...",
+                "JOINED_CHATS": "Deltatte chatter",
+                "PUBLIC_CHATS": "Offentlige chatter",
+                "JOINED": "Deltatt",
+                "PUBLIC": "Offentlig",
+                "PRIVATE_CHATS": "Private chatter",
+                "ROOM_ID": "Rom-ID: {id}",
+                "TOGGLE_PRIVATE": "Bytt privat",
+                "CHANGE_AVATAR": "Bytt avatar",
+                "SET_AVATAR": "Sett avatar",
+                "REMOVE_AVATAR": "Fjern avatar",
+                "MANAGE": "Administrer",
+                "REPLY": "Svar",
+                "REPLYING_TO": "Svarer til",
+                "ATTACHMENT": "Vedlegg",
                 "LEAVE": {
-                    "TITLE": "Deixar",
-                    "DESCRIPTION": "Tem certeza de que deseja sair da sala de chat?"
+                    "TITLE": "Forlat",
+                    "DESCRIPTION": "Er du sikker på at du vil forlate chatrommet?"
                 },
                 "KICK": {
-                    "TITLE": "Chute",
-                    "DESCRIPTION": "Tem certeza de que deseja expulsar {name} da sala de chat?"
+                    "TITLE": "Kast ut",
+                    "DESCRIPTION": "Er du sikker på at du vil kaste {name} ut av chatrommet?"
                 },
                 "DELETE": {
-                    "TITLE": "Excluir",
-                    "DESCRIPTION": "Tem certeza de que deseja excluir a sala de chat?"
+                    "TITLE": "Slett",
+                    "DESCRIPTION": "Er du sikker på at du vil slette chatrommet?"
                 },
                 "CREATE_CHATROOM": {
-                    "TITLE": "Criar sala de bate-papo",
-                    "DESCRIPTION": "Digite um nome para a sala de chat",
-                    "PLACEHOLDER": "Nome da sala de bate-papo",
-                    "CREATE": "Criar",
-                    "SET_VISIBILITY": "Definir visibilidade",
-                    "PUBLIC": "Público",
-                    "PRIVATE": "Privado"
+                    "TITLE": "Opprett chatrom",
+                    "DESCRIPTION": "Skriv inn et navn for chatrommet",
+                    "PLACEHOLDER": "Chatromnavn",
+                    "CREATE": "Opprett",
+                    "SET_VISIBILITY": "Sett synlighet",
+                    "PUBLIC": "Offentlig",
+                    "PRIVATE": "Privat"
                 },
                 "JOIN_CHAT": {
-                    "TITLE": "Junte-se ao bate-papo",
-                    "DESCRIPTION": "Tem certeza de que deseja ingressar em {channel}?",
-                    "JOIN": "Juntar"
+                    "TITLE": "Bli med i chat",
+                    "DESCRIPTION": "Er du sikker på at du vil bli med i {channel}?",
+                    "JOIN": "Bli med"
                 },
                 "ERROR": {
-                    "TITLE": "Erro",
-                    "FAILED_JOIN": "Falha ao entrar na sala de chat",
-                    "FAILED_INVITE": "Falha ao convidar {name} para a sala de chat",
-                    "FAILED_SET_AVATAR": "Falha ao definir o avatar da sala de chat",
-                    "FAILED_REMOVE_AVATAR": "Falha ao remover o avatar da sala de chat",
-                    "FAILED_GET_MEMBERS": "Falha ao obter membros da sala de chat",
-                    "FAILED_KICK": "Falha ao expulsar {name} da sala de chat",
-                    "FAILED_LEAVE": "Falha ao sair da sala de chat",
-                    "FAILED_DELETE": "Falha ao excluir a sala de chat"
+                    "TITLE": "Feil",
+                    "FAILED_JOIN": "Klarte ikke bli med i chatrommet",
+                    "FAILED_INVITE": "Klarte ikke invitere {name} til chatrommet",
+                    "FAILED_SET_AVATAR": "Klarte ikke sette chatromavatar",
+                    "FAILED_REMOVE_AVATAR": "Klarte ikke fjerne chatromavatar",
+                    "FAILED_GET_MEMBERS": "Klarte ikke hente chatrommedlemmer",
+                    "FAILED_KICK": "Klarte ikke kaste {name} ut av chatrommet",
+                    "FAILED_LEAVE": "Klarte ikke forlate chatrommet",
+                    "FAILED_DELETE": "Klarte ikke slette chatrommet"
                 },
                 "SUCCESS": {
-                    "TITLE": "Sucesso",
-                    "INVITED": "Você convidou {name} para a sala de chat",
-                    "KICKED": "Você expulsou {name} da sala de chat"
+                    "TITLE": "Vellykket",
+                    "INVITED": "Du har invitert {name} til chatrommet",
+                    "KICKED": "Du har kastet {name} ut av chatrommet"
                 }
             },
             "PHONE": {
-                "TITLE": "Telefone",
+                "TITLE": "Telefon",
                 "TRIANGULATE": {
-                    "TITLE": "Triangular",
-                    "DESCRIPTION": "Digite o número de telefone que deseja triangular",
-                    "PLACEHOLDER": "Número de telefone",
+                    "TITLE": "Triangulering",
+                    "DESCRIPTION": "Skriv inn telefonnummeret du vil triangulere",
+                    "PLACEHOLDER": "Telefonnummer",
                     "SUCCESS": {
-                        "TITLE": "Sucesso na triangulação",
-                        "DESCRIPTION": "O número de telefone que você está tentando triangular está registrado em uma torre de celular da região. Confira no mapa a localização."
+                        "TITLE": "Triangulering vellykket",
+                        "DESCRIPTION": "Telefonnummeret du prøver å triangulere er registrert på en basestasjon i området. Sjekk kartet for posisjon."
                     },
                     "FAILED": {
-                        "TITLE": "Falha na triangulação",
-                        "DESCRIPTION": "O número de telefone que você está tentando triangular não está registrado em nenhuma torre de celular da região."
+                        "TITLE": "Triangulering mislyktes",
+                        "DESCRIPTION": "Telefonnummeret du prøver å triangulere er ikke registrert på noen basestasjon i området."
                     }
                 },
                 "CALLS": {
-                    "TITLE": "Chamadas",
-                    "CALL_HISTORY": "Histórico de chamadas",
-                    "CALL_STATUS": "Status da chamada",
-                    "SEARCH": "Pesquisar chamadas",
-                    "NO_CALLER_ID": "Sem identificador de chamadas",
-                    "UNKNOWN": "Desconhecido",
-                    "INCOMING": "Entrada",
-                    "OUTGOING": "Extrovertido",
-                    "IN_CALL": "Em chamada",
-                    "NOT_IN_CALL": "Não está na chamada",
-                    "SUBSCRIBED": "Inscrito",
-                    "NOT_SUBSCRIBED": "Não inscrito",
-                    "YES": "Sim",
-                    "NO": "Não",
-                    "GET_NOTIFIED": "Seja notificado",
-                    "LISTEN_TO_CALL": "Ouça a chamada",
-                    "LISTEN_TO_CALL_DESCRIPTION": "Tem certeza de que deseja ouvir esta chamada?",
-                    "STOP_LISTENING": "Pare de ouvir",
-                    "STOP_LISTENING_DESCRIPTION": "Tem certeza de que deseja parar de ouvir esta chamada?",
-                    "SUBSCRIBE_TO_CALLS": "Inscrever-se em chamadas",
-                    "SUBSCRIBE_TO_CALLS_DESCRIPTION": "Tem certeza de que deseja assinar chamadas?",
-                    "UNSUBSCRIBE_FROM_CALLS": "Cancelar inscrição de chamadas",
-                    "UNSUBSCRIBE_FROM_CALLS_DESCRIPTION": "Tem certeza de que deseja cancelar a inscrição nas chamadas?",
-                    "FOOTER": "por {name}",
+                    "TITLE": "Anrop",
+                    "CALL_HISTORY": "Anropslogg",
+                    "CALL_STATUS": "Anropsstatus",
+                    "SEARCH": "Søk i anrop",
+                    "NO_CALLER_ID": "Ukjent nummer",
+                    "UNKNOWN": "Ukjent",
+                    "INCOMING": "Innkommende",
+                    "OUTGOING": "Utgående",
+                    "IN_CALL": "I samtale",
+                    "NOT_IN_CALL": "Ikke i samtale",
+                    "SUBSCRIBED": "Abonnert",
+                    "NOT_SUBSCRIBED": "Ikke abonnert",
+                    "YES": "Ja",
+                    "NO": "Nei",
+                    "GET_NOTIFIED": "Få varsel",
+                    "LISTEN_TO_CALL": "Avlytt samtale",
+                    "LISTEN_TO_CALL_DESCRIPTION": "Er du sikker på at du vil avlytte denne samtalen?",
+                    "STOP_LISTENING": "Stopp avlytting",
+                    "STOP_LISTENING_DESCRIPTION": "Er du sikker på at du vil stoppe avlyttingen?",
+                    "SUBSCRIBE_TO_CALLS": "Abonner på anrop",
+                    "SUBSCRIBE_TO_CALLS_DESCRIPTION": "Er du sikker på at du vil abonnere på anrop?",
+                    "UNSUBSCRIBE_FROM_CALLS": "Avslutt abonnement",
+                    "UNSUBSCRIBE_FROM_CALLS_DESCRIPTION": "Er du sikker på at du vil avslutte abonnementet?",
+                    "FOOTER": "av {name}",
                     "WIRETAP_PHONENUMBER": {
-                        "TITLE": "Número de telefone de escuta telefônica",
-                        "DESCRIPTION": "Digite o número de telefone que você deseja escutar",
-                        "PLACEHOLDER": "Número de telefone"
+                        "TITLE": "Avlytt telefonnummer",
+                        "DESCRIPTION": "Skriv inn telefonnummeret du vil avlytte",
+                        "PLACEHOLDER": "Telefonnummer"
                     },
                     "REMOVE_WIRETAP": {
-                        "TITLE": "Remover escuta telefônica",
-                        "DESCRIPTION": "Tem certeza de que deseja remover a escuta telefônica do número de telefone {phoneNumber}?"
+                        "TITLE": "Fjern avlytting",
+                        "DESCRIPTION": "Er du sikker på at du vil fjerne avlyttingen fra telefonnummer {phoneNumber}?"
                     },
                     "CALL_ENDED": {
-                        "TITLE": "Chamada encerrada",
-                        "DESCRIPTION": "A chamada que você gravou terminou."
+                        "TITLE": "Samtale avsluttet",
+                        "DESCRIPTION": "Samtalen du avlyttet er avsluttet."
                     }
                 },
                 "MESSAGES": {
-                    "TITLE": "Mensagens",
-                    "SEARCH": "Pesquisar mensagens",
-                    "SEARCH_CONVERSATIONS": "Pesquisar conversas",
-                    "MESSAGE_HISTORY": "Histórico de mensagens",
-                    "CONVERSATIONS": "Conversas",
-                    "CREATED_BY": "Criado por {name}",
-                    "SUBSCRIBED": "Inscrito",
-                    "NOT_SUBSCRIBED": "Não inscrito",
-                    "RECEIVED": "Recebido",
-                    "READ": "Ler",
-                    "DELIVERED": "Entregue",
-                    "SENT": "Enviado",
-                    "NO_MESSAGES_FOUND": "Nenhuma mensagem encontrada nesta conversa.",
-                    "CHOOSE_CONVERSATION": "Escolha uma conversa à esquerda para inspecionar as mensagens.",
-                    "NO_MESSAGE_CONTENT": "Nenhum conteúdo da mensagem",
+                    "TITLE": "Meldinger",
+                    "SEARCH": "Søk i meldinger",
+                    "SEARCH_CONVERSATIONS": "Søk i samtaler",
+                    "MESSAGE_HISTORY": "Meldingslogg",
+                    "CONVERSATIONS": "Samtaler",
+                    "CREATED_BY": "Opprettet av {name}",
+                    "SUBSCRIBED": "Abonnert",
+                    "NOT_SUBSCRIBED": "Ikke abonnert",
+                    "RECEIVED": "Mottatt",
+                    "READ": "Lest",
+                    "DELIVERED": "Levert",
+                    "SENT": "Sendt",
+                    "NO_MESSAGES_FOUND": "Ingen meldinger funnet i denne samtalen.",
+                    "CHOOSE_CONVERSATION": "Velg en samtale til venstre for å se meldingene.",
+                    "NO_MESSAGE_CONTENT": "Ingen meldingsinnhold",
                     "WIRETAP": {
-                        "TITLE": "Escuta telefônica",
-                        "DESCRIPTION": "Digite o número de telefone para o qual deseja escutar mensagens.",
-                        "PLACEHOLDER": "Número de telefone"
+                        "TITLE": "Avlytt",
+                        "DESCRIPTION": "Skriv inn telefonnummeret du vil avlytte for meldinger.",
+                        "PLACEHOLDER": "Telefonnummer"
                     },
                     "REMOVE_WIRETAP": {
-                        "TITLE": "Remover escuta telefônica",
-                        "DESCRIPTION": "Tem certeza de que deseja remover a escuta telefônica do número de telefone {phoneNumber}?"
+                        "TITLE": "Fjern avlytting",
+                        "DESCRIPTION": "Er du sikker på at du vil fjerne avlyttingen fra telefonnummer {phoneNumber}?"
                     },
                     "EMBED": {
-                        "MISSED_CALL_IN": "Chamada perdida de {number}",
-                        "MISSED_CALL_OUT": "Chamada perdida (realizada)",
-                        "SENT_LOCATION": "{name} compartilhou sua localização – toque no mapa para definir um ponto de referência",
-                        "SENT_LOCATION_SELF": "Localização compartilhada — toque no mapa para definir um ponto de referência",
-                        "PAY_REQUESTED": "solicitado"
+                        "MISSED_CALL_IN": "Ubesvart anrop fra {number}",
+                        "MISSED_CALL_OUT": "Ubesvart anrop (utgående)",
+                        "SENT_LOCATION": "{name} delte sin posisjon — trykk på kartet for å sette veipunkt",
+                        "SENT_LOCATION_SELF": "Delt posisjon — trykk på kartet for å sette veipunkt",
+                        "PAY_REQUESTED": "forespurte"
                     }
                 },
                 "UNLOCK": {
-                    "TITLE": "Desbloquear",
-                    "NO_PHONES": "Não há telefones em seu inventário",
-                    "SEARCH": "Procure um telefone",
-                    "SELECT_PHONE": "Selecione um telefone",
-                    "PHONE": "Telefone",
-                    "PROCESSED": "Processado",
-                    "PROCESSING": "Processamento",
-                    "LOCKED": "Bloqueado",
-                    "PROCESS_PHONE": "Telefone de processo",
-                    "PHONE_PROCESSED": "Telefone processado",
-                    "REMAINING_TIME": "Restante: {time}",
-                    "PROCESSING_PHONE": "Processando {phone}...",
-                    "ATTEMPTS": "Tentativas: {attempts}/{maxAttempts}",
+                    "TITLE": "Lås opp",
+                    "NO_PHONES": "Det er ingen telefoner i beholdningen din",
+                    "SEARCH": "Søk etter telefon",
+                    "SELECT_PHONE": "Velg telefon",
+                    "PHONE": "Telefon",
+                    "PROCESSED": "Behandlet",
+                    "PROCESSING": "Behandler",
+                    "LOCKED": "Låst",
+                    "PROCESS_PHONE": "Behandle telefon",
+                    "PHONE_PROCESSED": "Telefon behandlet",
+                    "REMAINING_TIME": "Gjenstående: {time}",
+                    "PROCESSING_PHONE": "Behandler {phone}...",
+                    "ATTEMPTS": "Forsøk: {attempts}/{maxAttempts}",
                     "RESET_PIN": {
-                        "TITLE": "Redefinir PIN",
-                        "SUCCESS": "Redefina o PIN do telefone com sucesso."
+                        "TITLE": "Tilbakestill PIN",
+                        "SUCCESS": "PIN-koden for telefonen ble tilbakestilt."
                     },
                     "SUCCESS": {
-                        "TITLE": "Telefone processado",
-                        "DESCRIPTION": "O telefone foi processado com sucesso."
+                        "TITLE": "Telefon behandlet",
+                        "DESCRIPTION": "Telefonen ble behandlet."
                     },
                     "FAILED": {
-                        "TITLE": "Falha no processamento do telefone",
-                        "DESCRIPTION": "O telefone não pôde ser processado. Por favor, tente novamente."
+                        "TITLE": "Telefonbehandling mislyktes",
+                        "DESCRIPTION": "Telefonen kunne ikke behandles. Prøv igjen."
                     }
                 }
             },
             "JAIL": {
-                "TITLE": "Prisão",
-                "SEARCH": "Procurar preso",
-                "JAILED_PERSON": "Pessoa encarcerada",
-                "JAILED_BY": "Preso por",
-                "JAILED_BY_NAME": "Preso por {name}",
-                "REMAINING_TIME": "Tempo restante",
-                "REMAINING_TIME_DATE": "Tempo restante {time} ({date})",
-                "ORIGINAL_SENTENCE": "Tempo Original",
-                "RELEASE_DATE": "Data de lançamento",
-                "DESCRIPTION": "Descrição",
-                "DESCRIPTION_PLACEHOLDER": "Insira uma descrição...",
-                "RELEASED": "Lançado",
-                "LESS_THAN_MINUTE": "Menos de um minuto",
-                "UNJAIL": "Soltar",
-                "PROFILE": "Perfil",
-                "JAILED_AT": "Preso em",
-                "LINKED_CASE": "Caso vinculado",
-                "NO_LINKED_CASE": "Nenhum caso vinculado",
+                "TITLE": "Fengsel",
+                "SEARCH": "Søk etter fanger",
+                "JAILED_PERSON": "Innsatt",
+                "JAILED_BY": "Fengslet av",
+                "JAILED_BY_NAME": "Fengslet av {name}",
+                "REMAINING_TIME": "Gjenstående tid",
+                "REMAINING_TIME_DATE": "Gjenstående tid {time} ({date})",
+                "ORIGINAL_SENTENCE": "Opprinnelig dom",
+                "RELEASE_DATE": "Løslatelsesdato",
+                "DESCRIPTION": "Beskrivelse",
+                "DESCRIPTION_PLACEHOLDER": "Skriv inn en beskrivelse...",
+                "RELEASED": "Løslatt",
+                "LESS_THAN_MINUTE": "Under ett minutt",
+                "UNJAIL": "Løslat",
+                "PROFILE": "Profil",
+                "JAILED_AT": "Fengslet kl.",
+                "LINKED_CASE": "Tilknyttet sak",
+                "NO_LINKED_CASE": "Ingen tilknyttet sak",
                 "REMOVE_LINKED_CASE": {
-                    "TITLE": "Remover caso vinculado",
-                    "DESCRIPTION": "Tem certeza de que deseja remover o caso vinculado?"
+                    "TITLE": "Fjern tilknyttet sak",
+                    "DESCRIPTION": "Er du sikker på at du vil fjerne den tilknyttede saken?"
                 },
                 "JAIL_PERSON": {
-                    "TITLE": "Prisão",
-                    "DESCRIPTION": "Preencha os detalhes abaixo para prender {name}",
-                    "SENTENCE_PLACEHOLDER": "Tempo (em minutos)",
-                    "REASON_PLACEHOLDER": "Razão",
-                    "JAIL_WITH_CASE": "Prisão com caso vinculado",
-                    "JAIL_WITHOUT_CASE": "Prisão sem caso vinculado",
-                    "PROCEED": "Confirmar"
+                    "TITLE": "Fengsling",
+                    "DESCRIPTION": "Fyll inn detaljene nedenfor for å fengsel {name}",
+                    "SENTENCE_PLACEHOLDER": "Dom (i minutter)",
+                    "REASON_PLACEHOLDER": "Årsak",
+                    "JAIL_WITH_CASE": "Fengsle med tilknyttet sak",
+                    "JAIL_WITHOUT_CASE": "Fengsle uten tilknyttet sak",
+                    "PROCEED": "Fortsett"
                 },
                 "UNJAIL_PERSON": {
-                    "TITLE": "Soltar",
-                    "DESCRIPTION": "Tem certeza de que deseja liberar {name}?",
-                    "PROCEED": "Confirmar"
+                    "TITLE": "Løslat",
+                    "DESCRIPTION": "Er du sikker på at du vil løslate {name}?",
+                    "PROCEED": "Fortsett"
                 },
                 "ERROR": {
-                    "TITLE": "Erro",
-                    "MISSING_DETAILS": "Deves inserir um motivo"
+                    "TITLE": "Feil",
+                    "MISSING_DETAILS": "Du må angi dom og årsak"
                 }
             },
             "LOGS": {
-                "TITLE": "Registros",
-                "SEARCH": "Registros de pesquisa",
-                "FILTER": "Filtro",
-                "CREATED": "Criado",
-                "UPDATED": "Atualizado",
-                "DELETED": "Excluído",
+                "TITLE": "Logg",
+                "SEARCH": "Søk i logg",
+                "FILTER": "Filter",
+                "CREATED": "Opprettet",
+                "UPDATED": "Oppdatert",
+                "DELETED": "Slettet",
                 "LOG_ID": "ID",
-                "TYPE": "Tipo",
-                "ACTION": "Ação",
-                "TIMESTAMP": "Carimbo de data e hora",
-                "DESCRIPTION": "Descrição",
-                "VIEW_FOOTER": "Visualizar {type} ({id})",
+                "TYPE": "Type",
+                "ACTION": "Handling",
+                "TIMESTAMP": "Tidsstempel",
+                "DESCRIPTION": "Beskrivelse",
+                "VIEW_FOOTER": "Vis {type} ({id})",
                 "TAG_TYPES": {
-                    "PROFILE": "perfil",
-                    "VEHICLE": "veículo",
-                    "REPORT": "relatório",
-                    "WARRANT": "mandado",
-                    "INCIDENT": "caso"
+                    "PROFILE": "profil",
+                    "VEHICLE": "kjøretøy",
+                    "REPORT": "rapport",
+                    "WARRANT": "arrestordre",
+                    "INCIDENT": "sak"
                 },
                 "CREATE": {
                     "CATALOG": {
                         "CATEGORY": {
-                            "TITLE": "Criou uma categoria de catálogo",
-                            "DESCRIPTION": "Criou a categoria de catálogo \"{name}\""
+                            "TITLE": "Opprettet en katalogkategori",
+                            "DESCRIPTION": "Opprettet katalogkategorien \"{name}\""
                         },
                         "ITEM": {
-                            "TITLE": "Criou um item de catálogo",
-                            "DESCRIPTION": "Criado o item de catálogo \"{name}\" na categoria \"{category}\""
+                            "TITLE": "Opprettet et katalogelement",
+                            "DESCRIPTION": "Opprettet katalogelementet \"{name}\" i kategorien \"{category}\""
                         }
                     },
                     "BULLETIN": {
-                        "TITLE": "Criou um boletim",
-                        "DESCRIPTION": "Criado o boletim \"{title}\""
+                        "TITLE": "Opprettet et oppslag",
+                        "DESCRIPTION": "Opprettet oppslaget \"{title}\""
                     },
                     "TAG": {
-                        "TITLE": "Criou uma etiqueta",
-                        "DESCRIPTION": "Criou a tag \"{name}\""
+                        "TITLE": "Opprettet en tagg",
+                        "DESCRIPTION": "Opprettet taggen \"{name}\""
                     },
                     "JAIL": {
-                        "TITLE": "Preso uma pessoa",
-                        "DESCRIPTION": "{name} preso por {sentence} minutos"
+                        "TITLE": "Fengslet en person",
+                        "DESCRIPTION": "Fengslet {name} i {sentence} minutter"
                     },
                     "TRIANGULATE": {
-                        "TITLE": "Triangulou um número de telefone",
-                        "DESCRIPTION": "Triangulou o número de telefone {phoneNumber}"
+                        "TITLE": "Triangulerte et telefonnummer",
+                        "DESCRIPTION": "Triangulerte telefonnummeret {phoneNumber}"
                     },
                     "WIRETAP": {
-                        "TITLE": "Grampeou um número de telefone",
-                        "DESCRIPTION": "Grampeou o número de telefone {phoneNumber}"
+                        "TITLE": "Avlyttet et telefonnummer",
+                        "DESCRIPTION": "Avlyttet telefonnummeret {phoneNumber}"
                     },
                     "UNLOCK": {
-                        "TITLE": "Colocou um telefone na fila para desbloquear",
-                        "DESCRIPTION": "Coloquei o número de telefone {phoneNumber} na fila para desbloqueio"
+                        "TITLE": "La telefon i kø for opplåsing",
+                        "DESCRIPTION": "La telefonnummeret {phoneNumber} i kø for opplåsing"
                     },
                     "REPORT": {
-                        "TITLE": "Criou um {tab}",
-                        "DESCRIPTION": "Criado o {tab} \"{title}\""
+                        "TITLE": "Opprettet en {tab}",
+                        "DESCRIPTION": "Opprettet {tab} \"{title}\""
                     },
                     "LICENSE": {
-                        "TITLE": "Adicionada uma licença",
-                        "DESCRIPTION": "Deu a licença {license} para {name}"
+                        "TITLE": "La til en lisens",
+                        "DESCRIPTION": "Ga lisensen {license} til {name}"
                     },
                     "WEAPON": {
-                        "TITLE": "Registrou uma arma",
-                        "DESCRIPTION": "Registrado um {model} com o número de série {serialNumber}"
+                        "TITLE": "Registrerte et våpen",
+                        "DESCRIPTION": "Registrerte en {model} med serienummer {serialNumber}"
                     }
                 },
                 "UPDATE": {
                     "CATALOG": {
                         "CATEGORY": {
-                            "TITLE": "Atualizou uma categoria de catálogo",
-                            "DESCRIPTION": "A categoria do catálogo \"{oldName}\" foi renomeada para \"{newName}\""
+                            "TITLE": "Oppdaterte en katalogkategori",
+                            "DESCRIPTION": "Ga nytt navn til katalogkategorien \"{oldName}\" til \"{newName}\""
                         },
                         "ITEM": {
-                            "TITLE": "Atualizou um item de catálogo",
-                            "DESCRIPTION": "Atualizado o item de catálogo \"{name}\""
+                            "TITLE": "Oppdaterte et katalogelement",
+                            "DESCRIPTION": "Oppdaterte katalogelementet \"{name}\""
                         }
                     },
                     "BULLETIN": {
-                        "TITLE": "Atualizado um boletim",
-                        "DESCRIPTION": "Atualizado o boletim \"{title}\""
+                        "TITLE": "Oppdaterte et oppslag",
+                        "DESCRIPTION": "Oppdaterte oppslaget \"{title}\""
                     },
                     "JAIL": {
-                        "TITLE": "Atualizou uma sentença de prisão",
-                        "DESCRIPTION": "Pena de prisão de {name} atualizada"
+                        "TITLE": "Oppdaterte en fengselsdom",
+                        "DESCRIPTION": "Oppdaterte {name}s fengselsdom"
                     },
                     "REPORT": {
-                        "TITLE": "Atualizado um {tab}",
-                        "DESCRIPTION": "Atualizado o {tab} \"{title}\""
+                        "TITLE": "Oppdaterte en {tab}",
+                        "DESCRIPTION": "Oppdaterte {tab} \"{title}\""
                     },
                     "USER": {
-                        "TITLE": "Atualizou um perfil",
-                        "DESCRIPTION": "Perfil de {name} atualizado"
+                        "TITLE": "Oppdaterte en profil",
+                        "DESCRIPTION": "Oppdaterte {name}s profil"
                     },
                     "VEHICLE": {
-                        "TITLE": "Atualizou um veículo",
-                        "DESCRIPTION": "Atualizado o veículo com placa {plate}"
+                        "TITLE": "Oppdaterte et kjøretøy",
+                        "DESCRIPTION": "Oppdaterte kjøretøyet med kjennemerke {plate}"
                     },
                     "PROPERTY": {
-                        "TITLE": "Atualizou uma propriedade",
-                        "DESCRIPTION": "Atualizada a propriedade {label}"
+                        "TITLE": "Oppdaterte en eiendom",
+                        "DESCRIPTION": "Oppdaterte eiendommen {label}"
                     },
                     "WEAPON": {
-                        "TITLE": "Atualizou uma arma",
-                        "DESCRIPTION": "Atualizada a arma com o número de série {serialNumber}"
+                        "TITLE": "Oppdaterte et våpen",
+                        "DESCRIPTION": "Oppdaterte våpenet med serienummer {serialNumber}"
                     }
                 },
                 "DELETE": {
                     "CATALOG": {
                         "CATEGORY": {
-                            "TITLE": "Excluiu uma categoria de catálogo",
-                            "DESCRIPTION": "Excluída a categoria do catálogo \"{name}\""
+                            "TITLE": "Slettet en katalogkategori",
+                            "DESCRIPTION": "Slettet katalogkategorien \"{name}\""
                         },
                         "ITEM": {
-                            "TITLE": "Excluiu um item de catálogo",
-                            "DESCRIPTION": "Excluiu o item de catálogo \"{name}\""
+                            "TITLE": "Slettet et katalogelement",
+                            "DESCRIPTION": "Slettet katalogelementet \"{name}\""
                         }
                     },
                     "BULLETIN": {
-                        "TITLE": "Excluiu um boletim",
-                        "DESCRIPTION": "Excluiu o boletim \"{title}\""
+                        "TITLE": "Slettet et oppslag",
+                        "DESCRIPTION": "Slettet oppslaget \"{title}\""
                     },
                     "TAG": {
-                        "TITLE": "Excluiu uma tag",
-                        "DESCRIPTION": "Excluiu a tag \"{name}\""
+                        "TITLE": "Slettet en tagg",
+                        "DESCRIPTION": "Slettet taggen \"{name}\""
                     },
                     "JAIL": {
-                        "TITLE": "Excluiu uma sentença de prisão",
-                        "DESCRIPTION": "A sentença de prisão de {name} foi excluída"
+                        "TITLE": "Slettet en fengselsdom",
+                        "DESCRIPTION": "Slettet {name}s fengselsdom"
                     },
                     "WIRETAP": {
-                        "TITLE": "Excluiu uma escuta telefônica",
-                        "DESCRIPTION": "Excluiu a escuta telefônica no número de telefone {phoneNumber}"
+                        "TITLE": "Slettet en avlytting",
+                        "DESCRIPTION": "Slettet avlyttingen på telefonnummer {phoneNumber}"
                     },
                     "REPORT": {
-                        "TITLE": "Excluiu um {tab}",
-                        "DESCRIPTION": "Excluiu o {tab} \"{title}\""
+                        "TITLE": "Slettet en {tab}",
+                        "DESCRIPTION": "Slettet {tab} \"{title}\""
                     },
                     "LICENSE": {
-                        "TITLE": "Removida uma licença",
-                        "DESCRIPTION": "A licença {license} foi removida de {name}"
+                        "TITLE": "Fjernet en lisens",
+                        "DESCRIPTION": "Fjernet lisensen {license} fra {name}"
                     },
                     "WEAPON": {
-                        "TITLE": "Excluiu uma arma",
-                        "DESCRIPTION": "Excluiu a arma com o número de série {serialNumber}"
+                        "TITLE": "Slettet et våpen",
+                        "DESCRIPTION": "Slettet våpenet med serienummer {serialNumber}"
                     }
                 }
             },
             "TAGS": {
-                "TITLE": "Etiquetas",
-                "ADD": "Adicionar",
-                "NO_TAGS": "Sem tags",
-                "ADD_TAG": "Adicionar etiqueta",
+                "TITLE": "Tagger",
+                "ADD": "Legg til",
+                "NO_TAGS": "Ingen tagger",
+                "ADD_TAG": "Legg til tagg",
                 "CREATE_TAG": {
-                    "TITLE": "Criar etiqueta",
-                    "DESCRIPTION": "Insira um nome de tag",
-                    "PLACEHOLDER": "Nome da etiqueta",
-                    "CANCEL": "Cancelar",
-                    "NEXT": "Próximo",
-                    "SELECT_COLOR": "Selecione uma cor"
+                    "TITLE": "Opprett tagg",
+                    "DESCRIPTION": "Skriv inn et taggnavn",
+                    "PLACEHOLDER": "Taggnavn",
+                    "CANCEL": "Avbryt",
+                    "NEXT": "Neste",
+                    "SELECT_COLOR": "Velg en farge"
                 },
                 "DELETE_TAG": {
-                    "TITLE": "Excluir etiqueta",
-                    "DESCRIPTION": "Tem certeza de que deseja excluir esta tag?",
-                    "CANCEL": "Cancelar",
-                    "DELETE": "Excluir"
+                    "TITLE": "Slett tagg",
+                    "DESCRIPTION": "Er du sikker på at du vil slette denne taggen?",
+                    "CANCEL": "Avbryt",
+                    "DELETE": "Slett"
                 },
                 "REMOVE_TAG": {
-                    "TITLE": "Remover etiqueta",
-                    "DESCRIPTION": "Tem certeza de que deseja remover a tag '{tag}'?",
-                    "CANCEL": "Cancelar",
-                    "REMOVE": "Remover"
+                    "TITLE": "Fjern tagg",
+                    "DESCRIPTION": "Er du sikker på at du vil fjerne taggen '{tag}'?",
+                    "CANCEL": "Avbryt",
+                    "REMOVE": "Fjern"
                 },
                 "COLORS": {
-                    "GREY": "Cinza",
-                    "BLUE": "Azul",
-                    "GREEN": "Verde",
-                    "RED": "Vermelho",
-                    "ORANGE": "Laranja",
-                    "YELLOW": "Amarelo",
+                    "GREY": "Grå",
+                    "BLUE": "Blå",
+                    "GREEN": "Grønn",
+                    "RED": "Rød",
+                    "ORANGE": "Oransje",
+                    "YELLOW": "Gul",
                     "PINK": "Rosa",
-                    "PURPLE": "Roxo",
-                    "BROWN": "Marrom",
-                    "NAVY": "Marinha",
-                    "CYAN": "Ciano"
+                    "PURPLE": "Lilla",
+                    "BROWN": "Brun",
+                    "NAVY": "Marineblå",
+                    "CYAN": "Cyan"
                 },
                 "ERROR": {
-                    "TITLE": "Erro",
-                    "DESCRIPTION": "Ocorreu um erro ao criar a tag.",
-                    "TITLE_EXISTS": "Já existe uma tag com o mesmo título",
+                    "TITLE": "Feil",
+                    "DESCRIPTION": "En feil oppstod under opprettingen av taggen.",
+                    "TITLE_EXISTS": "En tagg med samme tittel finnes allerede",
                     "OK": "OK"
                 }
             },
             "MISC": {
-                "TABLET": "Comprimido",
-                "PHONE": "Telefone",
-                "SOON": "Breve",
-                "UNKNOWN": "Desconhecido",
+                "TABLET": "Nettbrett",
+                "PHONE": "Telefon",
+                "SOON": "Snart",
+                "UNKNOWN": "Ukjent",
                 "MINUTES": "{minutes}m",
-                "HOURS": "{hours}h",
+                "HOURS": "{hours}t",
                 "DAYS": "{days}d",
-                "FORMATTED_DATE": "{day} {month} {year} às {hours}:{minutes}",
-                "CHANGE_AVATAR": "Alterar avatar",
-                "REMOVE_AVATAR": "Remover avatar",
-                "SET_CALLSIGN": "Definir indicativo",
-                "SET_WAYPOINT": "Definir ponto de referência",
-                "SET_WAYPOINT_DESCRIPTION": "Tem certeza de que deseja definir este waypoint?",
-                "WAYPOINT_SET": "Conjunto de pontos de referência",
-                "NO_RESULTS": "Nenhum caso encontrado",
-                "WAYPOINT_SET_DESCRIPTION": "O waypoint foi definido para o local",
+                "FORMATTED_DATE": "{day} {month} {year} kl. {hours}:{minutes}",
+                "CHANGE_AVATAR": "Bytt avatar",
+                "REMOVE_AVATAR": "Fjern avatar",
+                "SET_CALLSIGN": "Sett kallesignal",
+                "SET_WAYPOINT": "Sett veipunkt",
+                "SET_WAYPOINT_DESCRIPTION": "Er du sikker på at du vil sette dette veipunktet?",
+                "WAYPOINT_SET": "Veipunkt satt",
+                "WAYPOINT_SET_DESCRIPTION": "Veipunktet er satt til posisjonen",
                 "CALLSIGN": {
-                    "TITLE": "Indicativo",
-                    "DESCRIPTION": "Digite um indicativo",
-                    "CANCEL": "Cancelar",
-                    "PROCEED": "Confirmar",
+                    "TITLE": "Kallesignal",
+                    "DESCRIPTION": "Skriv inn et kallesignal",
+                    "CANCEL": "Avbryt",
+                    "PROCEED": "Fortsett",
                     "ERROR": {
-                        "TITLE": "Erro",
-                        "DESCRIPTION": "O indicativo que você digitou não segue o formato exigido ({format}). Por favor, tente novamente."
+                        "TITLE": "Feil",
+                        "DESCRIPTION": "Kallesignalet du tastet inn følger ikke påkrevd format ({format}). Prøv igjen."
                     }
                 }
             },
             "FILTERS": {
-                "TITLE": "Filtros",
-                "ALL": "Todos",
-                "UNKNOWN": "Desconhecido",
-                "WEAPONS_INVOLVED": "Armas envolvidas",
-                "VEHICLES_INVOLVED": "Veículos envolvidos",
-                "PROPERTIES_INVOLVED": "Propriedades envolvidas",
-                "PERSONS_INVOLVED": "Pessoas envolvidas",
-                "OFFICERS_INVOLVED": "Oficiais envolvidos",
-                "TARGET": "Alvo",
-                "PROFILE": "Perfil",
-                "VEHICLE": "Veículo",
-                "WEAPON": "Arma",
-                "PROPERTY": "Propriedade",
-                "YES": "Sim",
-                "NO": "Não",
+                "TITLE": "Filtre",
+                "ALL": "Alle",
+                "UNKNOWN": "Ukjent",
+                "WEAPONS_INVOLVED": "Involverte våpen",
+                "VEHICLES_INVOLVED": "Involverte kjøretøy",
+                "PROPERTIES_INVOLVED": "Involverte eiendommer",
+                "PERSONS_INVOLVED": "Involverte personer",
+                "OFFICERS_INVOLVED": "Involverte tjenestemenn",
+                "TARGET": "Mål",
+                "PROFILE": "Profil",
+                "VEHICLE": "Kjøretøy",
+                "WEAPON": "Våpen",
+                "PROPERTY": "Eiendom",
+                "YES": "Ja",
+                "NO": "Nei",
                 "WARRANTS": {
-                    "ACTIVE": "Ativo",
-                    "CLOSED": "Fechado",
-                    "INACTIVE": "Inativo",
-                    "PRIORITY": "Prioridade",
-                    "ACTIVE_WARRANT": "Mandato Ativo"
+                    "ACTIVE": "Aktiv",
+                    "CLOSED": "Lukket",
+                    "INACTIVE": "Inaktiv",
+                    "PRIORITY": "Prioritet",
+                    "ACTIVE_WARRANT": "Aktiv arrestordre"
                 },
                 "DISPATCH": {
                     "PRIORITY": {
-                        "LOW": "Baixo",
-                        "MEDIUM": "Médio",
-                        "HIGH": "Alto"
+                        "LOW": "Lav",
+                        "MEDIUM": "Middels",
+                        "HIGH": "Høy"
                     }
                 },
                 "LOGS": {
-                    "EMPLOYEE": "Funcionário",
-                    "TYPE": "Tipo",
-                    "TAB": "Guia"
+                    "EMPLOYEE": "Ansatt",
+                    "TYPE": "Type",
+                    "TAB": "Fane"
                 }
+            },
+            "IFRAME": {
+                "FAILED_LOAD": "Kunne ikke laste siden",
+                "FAILED_LOAD_DESCRIPTION": "Siden kunne ikke vises. Den kan være utilgjengelig eller blokkert fra innebygging.",
+                "RETRY": "Prøv igjen"
             }
         },
         "BROWSER": {
@@ -1676,320 +1685,320 @@
         },
         "BASE_DISPATCH": {
             "VEHICLE_CLASSES": {
-                "0": "compactar",
-                "1": "sedã",
+                "0": "kompakt",
+                "1": "sedan",
                 "2": "SUV",
-                "3": "cupê",
-                "4": "carro musculoso",
-                "5": "clássico do esporte",
-                "6": "carro esportivo",
-                "7": "supercarro",
-                "8": "motocicleta",
-                "9": "veículo fora de estrada",
-                "10": "veículo industrial",
-                "11": "veículo utilitário",
-                "12": "van",
-                "13": "bicicleta",
-                "14": "barco",
-                "15": "helicóptero",
-                "16": "avião",
-                "17": "veículo de serviço",
-                "18": "veículo de emergência",
-                "19": "veículo militar",
-                "20": "veículo comercial",
-                "21": "trem",
-                "22": "carro de roda aberta"
+                "3": "coupé",
+                "4": "muskelbil",
+                "5": "sportsbil (klassisk)",
+                "6": "sportsbil",
+                "7": "superbil",
+                "8": "motorsykkel",
+                "9": "terrengkjøretøy",
+                "10": "industrikjøretøy",
+                "11": "nyttekjøretøy",
+                "12": "varebil",
+                "13": "sykkel",
+                "14": "båt",
+                "15": "helikopter",
+                "16": "fly",
+                "17": "servicekjøretøy",
+                "18": "utrykningskjøretøy",
+                "19": "militærkjøretøy",
+                "20": "lastebil",
+                "21": "tog",
+                "22": "formel-bil"
             },
             "VEHICLE_DATA": {
-                "BODY_TYPE": "Tipo de corpo",
-                "MANUFACTURER": "Fabricante",
-                "MODEL": "Modelo",
-                "COLOR": "Cor",
-                "PLATE": "Placa"
+                "BODY_TYPE": "Karosseritype",
+                "MANUFACTURER": "Produsent",
+                "MODEL": "Modell",
+                "COLOR": "Farge",
+                "PLATE": "Kjennemerke"
             },
             "VEHICLE_THEFT": {
                 "CODE": "10-31",
-                "TITLE": "Roubo de veículos - {plate}",
-                "DESCRIPTION": "Um {gender_lower} foi visto roubando um {color_lower} {class} {manufacturer} {model} com a placa {plate}."
+                "TITLE": "Kjøretøytyveri - {plate}",
+                "DESCRIPTION": "En {gender_lower} er sett stjele en {color_lower} {class} {manufacturer} {model} med kjennemerke {plate}."
             },
             "VEHICLE_JACKING": {
                 "CODE": "10-31",
-                "TITLE": "Elevação de carro - {plate}",
-                "DESCRIPTION": "Um {gender_lower} foi visto roubando um {color_lower} {class} {manufacturer} {model} com a placa {plate}."
+                "TITLE": "Bilran - {plate}",
+                "DESCRIPTION": "En {gender_lower} er sett rane en {color_lower} {class} {manufacturer} {model} med kjennemerke {plate}."
             },
             "WEAPON_TYPES": {
-                "DIGISCANNER": "Digiscanner",
-                "FIREEXTINGUISHER": "Extintor de incêndio",
-                "HACKINGDEVICE": "Dispositivo de hacking",
-                "HEAVY": "Pesado",
-                "MELEE": "Corpo a corpo",
-                "METALDETECTOR": "Detector de metais",
-                "MG": "Metralhadora",
-                "NIGHTVISION": "Visão Noturna",
-                "PARACHUTE": "Pára-quedas",
-                "PETROLCAN": "Lata de gasolina",
-                "PISTOL": "Pistola",
+                "DIGISCANNER": "Digitalskanner",
+                "FIREEXTINGUISHER": "Brannslukker",
+                "HACKINGDEVICE": "Hackingsenhet",
+                "HEAVY": "Tungt",
+                "MELEE": "Nærkamp",
+                "METALDETECTOR": "Metalldetektor",
+                "MG": "Maskingevær",
+                "NIGHTVISION": "Nattesyn",
+                "PARACHUTE": "Fallskjerm",
+                "PETROLCAN": "Bensinkanne",
+                "PISTOL": "Pistol",
                 "RIFLE": "Rifle",
-                "SHOTGUN": "Espingarda",
+                "SHOTGUN": "Hagle",
                 "SMG": "SMG",
-                "SNIPER": "Atirador",
-                "STUNGUN": "Arma de choque",
-                "THROWN": "Jogado",
-                "TRANQILIZER": "Tranquilizante",
-                "UNARMED": "Desarmado",
-                "UNKNOWN": "Arma de fogo"
+                "SNIPER": "Snikskytterrifle",
+                "STUNGUN": "Strømvåpen",
+                "THROWN": "Kastet",
+                "TRANQILIZER": "Bedøvelsespistol",
+                "UNARMED": "Ubevæpnet",
+                "UNKNOWN": "Skytevåpen"
             },
             "GUNSHOT": {
                 "CODE": "10-31",
-                "TITLE": "Tiro - {location}",
-                "DESCRIPTION": "Um {gender_lower} foi visto atirando em um {weapon_type_lower} em {location}."
+                "TITLE": "Skyting - {location}",
+                "DESCRIPTION": "En {gender_lower} er sett skyte med {weapon_type_lower} ved {location}."
             },
             "EXPLOSION": {
-                "TITLE": "Explosão",
-                "DESCRIPTION": "Uma explosão foi ouvida em {location}.",
+                "TITLE": "Eksplosjon",
+                "DESCRIPTION": "En eksplosjon er hørt ved {location}.",
                 "CODE": "10-31"
             },
             "ARMED": {
-                "TITLE": "Armado {gender}",
-                "DESCRIPTION": "Um {gender_lower} foi visto armado com um {weapon_type_lower} em {location}.",
+                "TITLE": "Bevæpnet {gender}",
+                "DESCRIPTION": "En {gender_lower} er sett bevæpnet med {weapon_type_lower} ved {location}.",
                 "CODE": "10-31"
             }
         },
         "MDT": {
-            "EVIDENCE_LABEL": "Evidência - {label} {id}"
+            "EVIDENCE_LABEL": "Bevis - {label} {id}"
         },
         "MDT_NOTIFICATIONS": {
             "NEW_CHAT_CHANNEL": {
-                "TITLE": "Novo bate-papo",
-                "CONTENT": "Um novo canal '{channel}' foi criado."
+                "TITLE": "Ny chat",
+                "CONTENT": "En ny kanal '{channel}' er opprettet."
             },
             "NEW_CHAT_MESSAGE": {
-                "TITLE": "Nova mensagem em {channel}",
+                "TITLE": "Ny melding i {channel}",
                 "CONTENT": "{name}: {message}",
-                "ATTACHMENT": "anexo"
+                "ATTACHMENT": "vedlegg"
             },
             "CHAT_INVITE": {
-                "TITLE": "Convite para bate-papo",
-                "CONTENT": "Você foi convidado para participar de '{channel}'"
+                "TITLE": "Chatinvitasjon",
+                "CONTENT": "Du er invitert til å bli med i '{channel}'"
             },
             "CHAT_REACTION": {
-                "TITLE": "{name} reagiu à sua mensagem",
-                "CONTENT": "{name} reagiu com {reaction} à sua mensagem em {channel}"
+                "TITLE": "{name} reagerte på meldingen din",
+                "CONTENT": "{name} reagerte med {reaction} på meldingen din i {channel}"
             },
             "NEW_BULLETIN": {
-                "TITLE": "Novo Boletim",
+                "TITLE": "Nytt oppslag",
                 "CONTENT": "{title}"
             },
             "NEW_CATALOG_CATEGORY": {
-                "TITLE": "Nova categoria {catalog_name}",
+                "TITLE": "Ny {catalog_name}-kategori",
                 "CONTENT": "{name}"
             },
             "NEW_CATALOG_ITEM": {
-                "TITLE": "Novo item em {category}",
+                "TITLE": "Nytt element i {category}",
                 "CONTENT": "{name}"
             },
             "NEW_WEAPON": {
-                "TITLE": "Nova arma registrada",
-                "CONTENT": "{model} com número de série {serialNumber} foi registrado."
+                "TITLE": "Nytt våpen registrert",
+                "CONTENT": "{model} med serienummer {serialNumber} er registrert."
             },
             "NEW_REPORT": {
-                "TITLE": "Novo {report_name}",
+                "TITLE": "Ny {report_name}",
                 "CONTENT": "{title}"
             },
             "CANT_FINE_YOURSELF": {
-                "TITLE": "Falha ao multar",
-                "CONTENT": "Você não pode se multar."
+                "TITLE": "Kunne ikke bøtelegge",
+                "CONTENT": "Du kan ikke bøtelegge deg selv."
             },
             "CANT_JAIL_YOURSELF": {
-                "TITLE": "Falha na prisão",
-                "CONTENT": "Você não pode se prender."
+                "TITLE": "Kunne ikke fengsle",
+                "CONTENT": "Du kan ikke fengsle deg selv."
             },
             "WIRETAP": {
-                "TITLE": "Chamada escutada",
-                "CONTENT": "O número de telefone grampeado {number} está em uma chamada."
+                "TITLE": "Avlyttet samtale",
+                "CONTENT": "Det avlyttede telefonnummeret {number} er i en samtale."
             }
         }
     },
     "MDT": {
         "Police": {
             "TABS": {
-                "HOME": "Início",
-                "BULLETIN": "Boletim",
+                "HOME": "Hjem",
+                "BULLETIN": "Oppslagstavle",
                 "DISPATCH": "Dispatch",
-                "UNITS": "Unidades",
-                "USERS": "Perfis",
-                "VEHICLES": "Veículos",
-                "PROPERTIES": "Propriedades",
-                "WEAPONS": "Armas",
-                "REPORTS": "Relatórios",
-                "CASES": "Casos",
-                "WARRANTS": "Mandatos",
-                "CATALOG": "Infrações",
-                "EMPLOYEES": "Funcionários",
-                "CHAT": "Bater papo",
-                "PHONE": "Telefone",
-                "JAIL": "Prisão",
-                "LOGS": "Registros"
+                "UNITS": "Enheter",
+                "USERS": "Profiler",
+                "VEHICLES": "Kjøretøy",
+                "PROPERTIES": "Eiendommer",
+                "WEAPONS": "Våpen",
+                "REPORTS": "Rapporter",
+                "CASES": "Saker",
+                "WARRANTS": "Arrestordrer",
+                "CATALOG": "Lovbrudd",
+                "EMPLOYEES": "Ansatte",
+                "CHAT": "Chat",
+                "PHONE": "Telefon",
+                "JAIL": "Fengsel",
+                "LOGS": "Logg"
             },
             "FIELDS": {
-                "PROFILE": "Informações do perfil",
-                "NOTES": "Notas",
-                "TAGS": "Etiquetas",
-                "LICENSES": "Licenças",
-                "VEHICLES": "Veículos envolvidos",
-                "PROPERTIES": "Propriedades",
-                "WEAPONS": "Armas envolvidas",
-                "REPORTS": "Relatórios vinculados",
-                "CASES": "Casos vinculados",
-                "WARRANTS": "Mandatos",
-                "CHARGES": "Encargos",
-                "VEHICLE": "Informações do veículo",
-                "PROPERTY": "Informações sobre propriedade",
-                "WEAPON": "Informações sobre armas",
-                "TYPE": "Tipo",
-                "GALLERY": "Galeria",
-                "DESCRIPTION": "Descrição",
-                "OFFICERS": "Oficiais envolvidos",
-                "CIVILIANS": "Civis Envolvidos",
-                "SUSPECTS": "Suspeitos Envolvidos",
-                "LINKED_WARRANTS": "Mandatos Vinculados",
-                "EVIDENCE": "Evidência",
-                "STASH": "Baú de Evidências",
-                "CRIMINALS": "Criminosos Envolvidos",
-                "TARGET": "Alvo",
+                "PROFILE": "Profilinformasjon",
+                "NOTES": "Notater",
+                "TAGS": "Tagger",
+                "LICENSES": "Lisenser",
+                "VEHICLES": "Involverte kjøretøy",
+                "PROPERTIES": "Eiendommer",
+                "WEAPONS": "Involverte våpen",
+                "REPORTS": "Tilknyttede rapporter",
+                "CASES": "Tilknyttede saker",
+                "WARRANTS": "Arrestordrer",
+                "CHARGES": "Siktelser",
+                "VEHICLE": "Kjøretøyinformasjon",
+                "PROPERTY": "Eiendomsinformasjon",
+                "WEAPON": "Våpeninformasjon",
+                "TYPE": "Type",
+                "GALLERY": "Galleri",
+                "DESCRIPTION": "Beskrivelse",
+                "OFFICERS": "Involverte tjenestemenn",
+                "CIVILIANS": "Involverte sivile",
+                "SUSPECTS": "Involverte mistenkte",
+                "LINKED_WARRANTS": "Tilknyttede arrestordrer",
+                "EVIDENCE": "Bevis",
+                "STASH": "Lager",
+                "CRIMINALS": "Involverte kriminelle",
+                "TARGET": "Mål",
                 "STATUS": "Status",
-                "PRIORITY": "Prioridade",
-                "LINKED_REPORTS": "Relatórios vinculados",
-                "CASE": "Caso vinculado"
+                "PRIORITY": "Prioritet",
+                "LINKED_REPORTS": "Tilknyttede rapporter",
+                "CASE": "Tilknyttet sak"
             },
             "STATUSES": {
-                "AVAILABLE": "Disponível",
-                "BUSY": "Ocupado"
+                "AVAILABLE": "Tilgjengelig",
+                "BUSY": "Opptatt"
             },
             "OPTIONS": {
-                "PROFILE.ACTIVEWARRANT.TRUE": "Sim",
-                "PROFILE.ACTIVEWARRANT.FALSE": "Não",
-                "VEHICLE.ACTIVEWARRANT.TRUE": "Sim",
-                "VEHICLE.ACTIVEWARRANT.FALSE": "Não",
-                "TYPE.ASSAULT": "Assalto",
-                "TYPE.ROBBERY": "Roubo",
-                "TYPE.BURGLARY": "Roubo",
-                "TYPE.THEFT": "Roubo",
-                "TYPE.FRAUD": "Fraude",
-                "TYPE.HOMICIDE": "Homicídio",
-                "TYPE.KIDNAPPING": "Sequestro",
-                "TYPE.ARSON": "Incêndio criminoso",
-                "TYPE.VANDALISM": "Vandalismo",
-                "TYPE.DRUG_OFFENSE": "Crime de Drogas",
-                "TYPE.TRAFFIC_VIOLATION": "Violação de trânsito",
-                "TYPE.DOMESTIC_VIOLENCE": "Violência Doméstica",
-                "TYPE.CYBERCRIME": "Crime cibernético",
-                "TYPE.WEAPONS_VIOLATION": "Violação de armas",
-                "TYPE.PUBLIC_DISTURBANCE": "Perturbação Pública",
-                "TYPE.TRESPASSING": "Invasão",
-                "TYPE.HARASSMENT": "Assédio",
-                "TYPE.MISSING_PERSON": "Pessoa desaparecida",
-                "TYPE.EXTORTION": "Extorsão",
-                "TYPE.IDENTITY_THEFT": "Roubo de identidade",
-                "TYPE.INTERROGATION": "Interrogatório",
-                "TYPE.OTHER": "Outro",
-                "TYPE.ARREST_WARRANT": "Mandado de prisão",
-                "TYPE.SEARCH_WARRANT": "Mandado de busca",
-                "TYPE.BENCH_WARRANT": "Mandado de banco",
-                "TYPE.EXTRADITION_WARRANT": "Mandado de Extradição",
-                "TYPE.PROBATION_VIOLATION_WARRANT": "Mandado de violação de liberdade condicional",
-                "TYPE.MATERIAL_WITNESS_WARRANT": "Mandado de testemunha material",
-                "TYPE.EXECUTION_WARRANT": "Mandado de Execução",
-                "TYPE.PAROLE_VIOLATION_WARRANT": "Mandado de violação de liberdade condicional",
-                "STATUS.ACTIVE": "Ativo",
-                "STATUS.SERVED": "Servido",
-                "STATUS.EXPIRED": "Expirado",
-                "STATUS.CANCELLED": "Cancelado",
-                "PRIORITY.LOW": "Baixo",
-                "PRIORITY.MEDIUM": "Médio",
-                "PRIORITY.HIGH": "Alto"
+                "PROFILE.ACTIVEWARRANT.TRUE": "Ja",
+                "PROFILE.ACTIVEWARRANT.FALSE": "Nei",
+                "VEHICLE.ACTIVEWARRANT.TRUE": "Ja",
+                "VEHICLE.ACTIVEWARRANT.FALSE": "Nei",
+                "TYPE.ASSAULT": "Overfall",
+                "TYPE.ROBBERY": "Ran",
+                "TYPE.BURGLARY": "Innbrudd",
+                "TYPE.THEFT": "Tyveri",
+                "TYPE.FRAUD": "Svindel",
+                "TYPE.HOMICIDE": "Drap",
+                "TYPE.KIDNAPPING": "Kidnapping",
+                "TYPE.ARSON": "Brannstiftelse",
+                "TYPE.VANDALISM": "Hærverk",
+                "TYPE.DRUG_OFFENSE": "Narkotikaforbrytelse",
+                "TYPE.TRAFFIC_VIOLATION": "Trafikkovertredelse",
+                "TYPE.DOMESTIC_VIOLENCE": "Familievold",
+                "TYPE.CYBERCRIME": "Nettkriminalitet",
+                "TYPE.WEAPONS_VIOLATION": "Våpenovertredelse",
+                "TYPE.PUBLIC_DISTURBANCE": "Ordensforstyrrelser",
+                "TYPE.TRESPASSING": "Ulovlig inntrengning",
+                "TYPE.HARASSMENT": "Trakassering",
+                "TYPE.MISSING_PERSON": "Savnet person",
+                "TYPE.EXTORTION": "Utpressing",
+                "TYPE.IDENTITY_THEFT": "Identitetstyveri",
+                "TYPE.INTERROGATION": "Avhør",
+                "TYPE.OTHER": "Annet",
+                "TYPE.ARREST_WARRANT": "Arrestordre",
+                "TYPE.SEARCH_WARRANT": "Ransakingsordre",
+                "TYPE.BENCH_WARRANT": "Rettskjennelse",
+                "TYPE.EXTRADITION_WARRANT": "Utleveringsordre",
+                "TYPE.PROBATION_VIOLATION_WARRANT": "Prøveløslatelsesovertredelse",
+                "TYPE.MATERIAL_WITNESS_WARRANT": "Vitneordre",
+                "TYPE.EXECUTION_WARRANT": "Fullbyrdelsesordre",
+                "TYPE.PAROLE_VIOLATION_WARRANT": "Betinget løslatelse - overtredelse",
+                "STATUS.ACTIVE": "Aktiv",
+                "STATUS.SERVED": "Utstedt",
+                "STATUS.EXPIRED": "Utløpt",
+                "STATUS.CANCELLED": "Kansellert",
+                "PRIORITY.LOW": "Lav",
+                "PRIORITY.MEDIUM": "Middels",
+                "PRIORITY.HIGH": "Høy"
             },
             "ENTITY_FIELDS": {
-                "PROFILE.DOB": "Data de nascimento",
-                "PROFILE.PHONENUMBER": "Número de telefone",
-                "PROFILE.GENDER": "Gênero",
-                "PROFILE.JOB": "Trabalho",
-                "PROFILE.IDENTIFIER": "Identificador",
-                "PROFILE.FINGERPRINT": "Impressão digital",
-                "PROFILE.ACTIVEWARRANT": "Mandato Ativo",
-                "VEHICLE.MODEL": "Modelo",
-                "VEHICLE.PLATE": "Placa",
-                "VEHICLE.COLOR": "Cor",
-                "VEHICLE.OWNER": "Proprietário",
-                "VEHICLE.ACTIVEWARRANT": "Mandato Ativo",
-                "PROPERTY.LABEL": "Rótulo",
-                "PROPERTY.OWNER": "Proprietário",
-                "PROPERTY.ADDRESS": "Endereço",
-                "WEAPON.MODEL": "Modelo",
-                "WEAPON.SERIALNUMBER": "Número de série",
-                "WEAPON.OWNER": "Proprietário"
+                "PROFILE.DOB": "Fødselsdato",
+                "PROFILE.PHONENUMBER": "Telefonnummer",
+                "PROFILE.GENDER": "Kjønn",
+                "PROFILE.JOB": "Yrke",
+                "PROFILE.IDENTIFIER": "ID-nummer",
+                "PROFILE.FINGERPRINT": "Fingeravtrykk",
+                "PROFILE.ACTIVEWARRANT": "Aktiv arrestordre",
+                "VEHICLE.MODEL": "Modell",
+                "VEHICLE.PLATE": "Kjennemerke",
+                "VEHICLE.COLOR": "Farge",
+                "VEHICLE.OWNER": "Eier",
+                "VEHICLE.ACTIVEWARRANT": "Aktiv arrestordre",
+                "PROPERTY.LABEL": "Etikett",
+                "PROPERTY.OWNER": "Eier",
+                "PROPERTY.ADDRESS": "Adresse",
+                "WEAPON.MODEL": "Modell",
+                "WEAPON.SERIALNUMBER": "Serienummer",
+                "WEAPON.OWNER": "Eier"
             }
         },
         "Ambulance": {
             "TABS": {
-                "HOME": "Início",
-                "BULLETIN": "Boletim",
+                "HOME": "Hjem",
+                "BULLETIN": "Oppslagstavle",
                 "DISPATCH": "Dispatch",
-                "UNITS": "Unidades",
-                "USERS": "Diários",
-                "REPORTS": "Relatórios",
-                "CATALOG": "Condições",
-                "EMPLOYEES": "Funcionários",
-                "CHAT": "Bater papo",
-                "LOGS": "Registros"
+                "UNITS": "Enheter",
+                "USERS": "Journaler",
+                "REPORTS": "Rapporter",
+                "CATALOG": "Tilstander",
+                "EMPLOYEES": "Ansatte",
+                "CHAT": "Chat",
+                "LOGS": "Logg"
             },
             "FIELDS": {
-                "PROFILE": "Informações do paciente",
-                "TAGS": "Etiquetas",
-                "DIAGNOSES_CONDITIONS": "Diagnósticos / Condições",
-                "NOTES": "Notas",
-                "REPORTS": "Relatórios Médicos",
-                "TARGET": "Paciente",
-                "TYPE": "Tipo",
-                "DESCRIPTION": "Detalhes do relatório",
-                "GALLERY": "Galeria",
-                "INJURIES_CONDITIONS": "Lesões / Condições",
-                "DOCTORS": "Médicos Envolvidos"
+                "PROFILE": "Pasientinformasjon",
+                "TAGS": "Tagger",
+                "DIAGNOSES_CONDITIONS": "Diagnoser / Tilstander",
+                "NOTES": "Notater",
+                "REPORTS": "Medisinske rapporter",
+                "TARGET": "Pasient",
+                "TYPE": "Type",
+                "DESCRIPTION": "Rapportdetaljer",
+                "GALLERY": "Galleri",
+                "INJURIES_CONDITIONS": "Skader / Tilstander",
+                "DOCTORS": "Involverte leger"
             },
             "STATUSES": {
-                "AVAILABLE": "Disponível",
-                "BUSY": "Ocupado",
-                "AT_STATION": "Na estação",
-                "ON_CALL": "De plantão"
+                "AVAILABLE": "Tilgjengelig",
+                "BUSY": "Opptatt",
+                "AT_STATION": "På stasjonen",
+                "ON_CALL": "På vakt"
             },
             "OPTIONS": {
-                "TYPE.INJURY": "Ferida",
-                "TYPE.ILLNESS": "Doença",
-                "TYPE.VEHICLE_ACCIDENT": "Acidente de veículo",
+                "TYPE.INJURY": "Skade",
+                "TYPE.ILLNESS": "Sykdom",
+                "TYPE.VEHICLE_ACCIDENT": "Trafikkulykke",
                 "TYPE.OVERDOSE": "Overdose",
-                "TYPE.CARDIAC_ARREST": "Parada cardíaca",
-                "TYPE.STROKE": "AVC",
-                "TYPE.RESPIRATORY_DISTRESS": "Dificuldade Respiratória",
-                "TYPE.BURN_INJURY": "Lesão por Queimadura",
-                "TYPE.FALL_INJURY": "Lesão de Queda",
-                "TYPE.DROWNING": "Afogamento",
-                "TYPE.POISONING": "Envenenamento",
-                "TYPE.SEIZURE": "Convulsão",
-                "TYPE.TRAUMA": "Trauma",
-                "TYPE.ALLERGIC_REACTION": "Reação alérgica",
-                "TYPE.SHOCK": "Choque",
-                "TYPE.HEATSTROKE": "Insolação",
-                "TYPE.HYPOTHERMIA": "Hipotermia",
-                "TYPE.LABOR_AND_DELIVERY": "Trabalho e Entrega",
-                "TYPE.MENTAL_HEALTH_CRISIS": "Crise de saúde mental",
-                "TYPE.OTHER": "Outro"
+                "TYPE.CARDIAC_ARREST": "Hjertestans",
+                "TYPE.STROKE": "Hjerneslag",
+                "TYPE.RESPIRATORY_DISTRESS": "Pusteproblemer",
+                "TYPE.BURN_INJURY": "Brannskade",
+                "TYPE.FALL_INJURY": "Fallskade",
+                "TYPE.DROWNING": "Drukning",
+                "TYPE.POISONING": "Forgiftning",
+                "TYPE.SEIZURE": "Kramper",
+                "TYPE.TRAUMA": "Traume",
+                "TYPE.ALLERGIC_REACTION": "Allergisk reaksjon",
+                "TYPE.SHOCK": "Sjokk",
+                "TYPE.HEATSTROKE": "Heteslag",
+                "TYPE.HYPOTHERMIA": "Hypotermi",
+                "TYPE.LABOR_AND_DELIVERY": "Fødsel",
+                "TYPE.MENTAL_HEALTH_CRISIS": "Psykisk krise",
+                "TYPE.OTHER": "Annet"
             },
             "ENTITY_FIELDS": {
-                "PROFILE.DOB": "Data de nascimento",
-                "PROFILE.PHONENUMBER": "Número de telefone",
-                "PROFILE.GENDER": "Gênero",
-                "PROFILE.HEIGHT": "Altura",
-                "PROFILE.BLOODTYPE": "Tipo sanguíneo"
+                "PROFILE.DOB": "Fødselsdato",
+                "PROFILE.PHONENUMBER": "Telefonnummer",
+                "PROFILE.GENDER": "Kjønn",
+                "PROFILE.HEIGHT": "Høyde",
+                "PROFILE.BLOODTYPE": "Blodtype"
             }
         },
         "Fire": {
