@@ -535,7 +535,11 @@
                     "DESCRIPTION": "Er du sikker på at du vil fjerne alle alarmer? (Dette vil fjerne dispatchen for alle ansatte)"
                 },
                 "REMOVE_FOR_YOURSELF": "Fjern for deg selv",
-                "REMOVE_FOR_EVERYONE": "Fjern for alle"
+                "REMOVE_FOR_EVERYONE": "Fjern for alle",
+                "SEARCH_HISTORY": "Søk i dispatch-historikk",
+                "HISTORY": "Historikk",
+                "DISPATCH_TITLE": "Tittel",
+                "NO_HISTORY": "Ingen dispatcher funnet"
             },
             "UNITS": {
                 "TITLE": "Enheter",
@@ -747,7 +751,8 @@
                 "DELETE_WEAPON": {
                     "TITLE": "Slett våpen",
                     "DESCRIPTION": "Er du sikker på at du vil slette dette våpenet?"
-                }
+                },
+                "REQUIRED": "Påkrevd"
             },
             "REPORTS": {
                 "TITLE": "Rapporter",
@@ -1415,6 +1420,11 @@
                     "TYPE": "Type",
                     "TAB": "Fane"
                 }
+            },
+            "IFRAME": {
+                "FAILED_LOAD": "Kunne ikke laste siden",
+                "FAILED_LOAD_DESCRIPTION": "Siden kunne ikke vises. Den kan være utilgjengelig eller blokkert fra innebygging.",
+                "RETRY": "Prøv igjen"
             }
         },
         "BROWSER": {

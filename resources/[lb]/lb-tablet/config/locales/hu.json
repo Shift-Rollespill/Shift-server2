@@ -10,8 +10,8 @@
     "M": "p",
     "S": "m",
     "APP_NAMES": {
-        "Police": "Robotzsaru",
-        "Ambulance": "Mentőszolgálat",
+        "Police": "Politi",
+        "Ambulance": "Ambulanse",
         "Registration": "Regisztráció",
         "Notes": "Jegyzetek",
         "Browser": "Böngésző",
@@ -415,1009 +415,1016 @@
             }
         },
         "MDT": {
-            "CANCEL": "Mégse",
-            "CLOSE": "Bezárás",
-            "BACK": "Vissza",
-            "EDIT": "Szerkesztés",
-            "DELETE": "Törlés",
-            "REMOVE": "Eltávolítás",
-            "SAVE": "Mentés",
-            "CREATE": "Létrehozás",
+            "CANCEL": "Avbryt",
+            "CLOSE": "Lukk",
+            "BACK": "Tilbake",
+            "EDIT": "Rediger",
+            "DELETE": "Slett",
+            "REMOVE": "Fjern",
+            "SAVE": "Lagre",
+            "CREATE": "Opprett",
             "OK": "OK",
-            "ADD": "Hozzáadás",
-            "NEW": "Új",
-            "PROCEED": "Folytatás",
-            "YES": "Igen",
-            "NO": "Nem",
-            "ALL": "Összes",
-            "ADD_TAB": "Lap hozzáadása",
-            "SEARCH": "Keresés",
-            "SEARCH_FOR": "Keress rá a(z) {query} kifejezésre a kezdéshez",
-            "NO_RESULTS_FOR": "Nincs találat erre: '{query}'",
-            "CLEAR_HISTORY": "Előzmények törlése",
+            "ADD": "Legg til",
+            "NEW": "Ny",
+            "PROCEED": "Fortsett",
+            "YES": "Ja",
+            "NO": "Nei",
+            "ALL": "Alle",
+            "ADD_TAB": "Legg til fane",
+            "SEARCH": "Søk",
+            "SEARCH_FOR": "Søk etter {query} for å komme i gang",
+            "NO_RESULTS_FOR": "Ingen resultater for '{query}'",
+            "CLEAR_HISTORY": "Tøm historikk",
             "EXPORT": {
-                "TITLE": "Exportálás",
-                "DESCRIPTION": "Jelentés exportálása tárgyhoz",
-                "VIEW": "Megtekintés",
-                "EXPORT_TO_ITEM": "Exportálás tárgyhoz",
-                "SUCCESS": "Jelentés sikeresen exportálva",
-                "SUCCESS_DESCRIPTION": "A jelentés exportálva lett a tárgyhoz"
+                "TITLE": "Eksporter",
+                "DESCRIPTION": "Eksporter rapporten til et element",
+                "VIEW": "Vis",
+                "EXPORT_TO_ITEM": "Eksporter til element",
+                "SUCCESS": "Rapport eksportert",
+                "SUCCESS_DESCRIPTION": "Rapporten har blitt eksportert til elementet"
             },
             "HOME": {
-                "TITLE": "Főoldal"
+                "TITLE": "Hjem"
             },
             "BULLETIN": {
-                "TITLE": "Hirdetőtábla",
-                "SEARCH": "Hirdetőtábla keresése",
-                "BULLETIN_BOARD": "Hirdetőtábla",
-                "SEARCH_PLACEHOLDER": "Hirdetőtábla keresése",
-                "SEARCH_FOR": "Keress rá a(z) {query} kifejezésre a kezdéshez",
-                "NO_RESULTS_FOR": "Nincs találat erre: '{query}'",
-                "NEW_BULLETIN": "Új bejegyzés",
-                "PIN": "Rögzítés",
-                "UNPIN": "Rögzítés megszüntetése",
+                "TITLE": "Oppslagstavle",
+                "SEARCH": "Søk i oppslagstavle",
+                "BULLETIN_BOARD": "Oppslagstavle",
+                "SEARCH_PLACEHOLDER": "Søk i oppslagstavle",
+                "SEARCH_FOR": "Søk etter {query} for å komme i gang",
+                "NO_RESULTS_FOR": "Ingen resultater for '{query}'",
+                "NEW_BULLETIN": "Nytt oppslag",
+                "PIN": "Fest",
+                "UNPIN": "Løsne",
                 "DELETE_BULLETIN": {
-                    "TITLE": "Bejegyzés törlése",
-                    "DESCRIPTION": "Biztosan törlöd ezt a hirdetőtáblai bejegyzést?"
+                    "TITLE": "Slett oppslag",
+                    "DESCRIPTION": "Er du sikker på at du vil slette dette oppslaget?"
                 }
             },
             "DISPATCH": {
-                "TITLE": "Diszpécser",
-                "SEARCH_ALARMS": "Riasztások keresése",
-                "SHOW_EMPLOYEES": "Alkalmazottak mutatása",
-                "SHOW_ALARMS": "Riasztások mutatása",
-                "SHOW_POPUPS": "Felugró ablakok mutatása",
-                "OPTIONS": "Beállítások",
-                "OFFICERS": "Tisztek",
-                "ALARMS": "Riasztások",
-                "MAP": "Térkép",
-                "LIST": "Lista",
-                "RESPOND": "Reagálás",
-                "RESPONDED": "Reagált",
-                "COLLAPSE": "Összecsukás",
-                "EXPAND": "Kinyitás",
-                "DISMISS": "Elutasítás",
-                "VIEW_IN_TABLET": "Megtekintés tabletben",
-                "SET_WAYPOINT": "Útpont beállítása",
+                "TITLE": "Dispatch",
+                "SEARCH_ALARMS": "Søk i alarmer",
+                "SHOW_EMPLOYEES": "Vis ansatte",
+                "SHOW_ALARMS": "Vis alarmer",
+                "SHOW_POPUPS": "Vis popup-varsler",
+                "OPTIONS": "Valg",
+                "OFFICERS": "Tjenestemenn",
+                "ALARMS": "Alarmer",
+                "MAP": "Kart",
+                "LIST": "Liste",
+                "RESPOND": "Svar",
+                "RESPONDED": "Svart",
+                "COLLAPSE": "Skjul",
+                "EXPAND": "Utvid",
+                "DISMISS": "Avvis",
+                "VIEW_IN_TABLET": "Vis i nettbrett",
+                "SET_WAYPOINT": "Sett veipunkt",
                 "LOS_SANTOS": "Los Santos",
                 "CAYO_PERICO": "Cayo Perico",
-                "OLD_NOTIFICATION": "{count} régi értesítés",
-                "OLD_NOTIFICATIONS": "{count} régi értesítés",
-                "NEW_NOTIFICATION": "{count} új értesítés",
-                "NEW_NOTIFICATIONS": "{count} új értesítés",
+                "OLD_NOTIFICATION": "{count} gammelt varsel",
+                "OLD_NOTIFICATIONS": "{count} gamle varsler",
+                "NEW_NOTIFICATION": "{count} nytt varsel",
+                "NEW_NOTIFICATIONS": "{count} nye varsler",
                 "PRIORITY_LEVELS": {
-                    "HIGH": "Magas",
-                    "MEDIUM": "Közepes",
-                    "LOW": "Alacsony"
+                    "HIGH": "Høy",
+                    "MEDIUM": "Middels",
+                    "LOW": "Lav"
                 },
-                "PRIORITY": "Prioritás",
-                "TIME": "Idő",
-                "CODE": "Kód",
-                "LOCATION": "Helyszín",
-                "RESPONDERS": "Reagálók",
-                "ACTIONS": "Műveletek",
-                "NONE": "Nincs",
-                "REMOVE": "Eltávolítás",
-                "REMOVE_ALL": "Összes eltávolítása",
-                "VIEW": "Megtekintés",
-                "CREATE_DISPATCH": "Bevetés létrehozása",
+                "PRIORITY": "Prioritet",
+                "TIME": "Tid",
+                "CODE": "Kode",
+                "LOCATION": "Posisjon",
+                "RESPONDERS": "Respondenter",
+                "ACTIONS": "Handlinger",
+                "NONE": "Ingen",
+                "REMOVE": "Fjern",
+                "REMOVE_ALL": "Fjern alle",
+                "VIEW": "Vis",
+                "CREATE_DISPATCH": "Opprett dispatch",
                 "CREATE_DISPATCH_MODAL": {
-                    "TITLE": "Bevetés létrehozása",
-                    "TITLE_LABEL": "Cím",
-                    "TITLE_PLACEHOLDER": "Bevetés címe",
-                    "CODE_LABEL": "Kód",
+                    "TITLE": "Opprett dispatch",
+                    "TITLE_LABEL": "Tittel",
+                    "TITLE_PLACEHOLDER": "Dispatch-tittel",
+                    "CODE_LABEL": "Kode",
                     "CODE_PLACEHOLDER": "00-99",
-                    "PRIORITY_LABEL": "Prioritás",
-                    "DESCRIPTION_LABEL": "Leírás",
-                    "DESCRIPTION_PLACEHOLDER": "Bevetés leírása",
-                    "LOCATION_LABEL": "Helyszín",
-                    "LOCATION_PLACEHOLDER": "Helyszín neve",
-                    "FIELDS_LABEL": "Mezők",
-                    "FIELD_NUMBER": "{number}. mező",
+                    "PRIORITY_LABEL": "Prioritet",
+                    "DESCRIPTION_LABEL": "Beskrivelse",
+                    "DESCRIPTION_PLACEHOLDER": "Dispatch-beskrivelse",
+                    "LOCATION_LABEL": "Posisjon",
+                    "LOCATION_PLACEHOLDER": "Stedsnavn",
+                    "FIELDS_LABEL": "Felt",
+                    "FIELD_NUMBER": "Felt {number}",
                     "ICON_LABEL": "Ikon",
                     "ICON_PLACEHOLDER": "Ikon",
-                    "LABEL_LABEL": "Címke",
-                    "LABEL_PLACEHOLDER": "Mező címkéje",
-                    "VALUE_LABEL": "Érték",
-                    "VALUE_PLACEHOLDER": "Mező értéke"
+                    "LABEL_LABEL": "Etikett",
+                    "LABEL_PLACEHOLDER": "Feltetikett",
+                    "VALUE_LABEL": "Verdi",
+                    "VALUE_PLACEHOLDER": "Feltverdi"
                 },
-                "JUST_NOW": "Épp most",
-                "MINUTES_AGO": "{minutes} perce",
-                "HOURS_AGO": "{hours} órája",
+                "JUST_NOW": "Akkurat nå",
+                "MINUTES_AGO": "{minutes}m siden",
+                "HOURS_AGO": "{hours}t siden",
                 "REMOVE_ALARM": {
-                    "TITLE": "Riasztás eltávolítása",
-                    "DESCRIPTION": "Biztosan eltávolítod a riasztást? (Ez minden alkalmazott számára törli a bevetést)",
-                    "CANCEL": "Mégse",
-                    "REMOVE": "Eltávolítás"
+                    "TITLE": "Fjern alarm",
+                    "DESCRIPTION": "Er du sikker på at du vil fjerne alarmen? (Dette vil fjerne dispatchen for alle ansatte)",
+                    "CANCEL": "Avbryt",
+                    "REMOVE": "Fjern"
                 },
                 "REMOVE_ALL_ALARMS": {
-                    "TITLE": "Összes riasztás eltávolítása",
-                    "DESCRIPTION": "Biztosan eltávolítod az összes riasztást? (Ez minden alkalmazott számára törli a bevetést)"
+                    "TITLE": "Fjern alle alarmer",
+                    "DESCRIPTION": "Er du sikker på at du vil fjerne alle alarmer? (Dette vil fjerne dispatchen for alle ansatte)"
                 },
-                "REMOVE_FOR_YOURSELF": "Eltávolítás csak magadnak",
-                "REMOVE_FOR_EVERYONE": "Eltávolítás mindenkinek"
+                "REMOVE_FOR_YOURSELF": "Fjern for deg selv",
+                "REMOVE_FOR_EVERYONE": "Fjern for alle",
+                "SEARCH_HISTORY": "Søk i dispatch-historikk",
+                "HISTORY": "Historikk",
+                "DISPATCH_TITLE": "Tittel",
+                "NO_HISTORY": "Ingen dispatcher funnet"
             },
             "UNITS": {
-                "TITLE": "Egységek",
-                "SEARCH_UNITS": "Egységek keresése",
-                "ACTIVE_UNITS": "Aktív egységek",
-                "AVALIABLE_OFFICERS": "Elérhető tisztek",
-                "SEARCH_OFFICERS": "Tisztek keresése",
-                "DROP_OFFICER": "Húzz ide egy tisztet",
-                "DROP_OFFICER_AVAILABLE": "Húzz ide egy tisztet az elérhetővé tételhez",
-                "OFFICER": "Tiszt",
-                "OFFICERS": "Tisztek",
-                "NO_UNITS": "Adj hozzá egy egységet a kezdéshez",
+                "TITLE": "Enheter",
+                "SEARCH_UNITS": "Søk etter enheter",
+                "ACTIVE_UNITS": "Aktive enheter",
+                "AVALIABLE_OFFICERS": "Tilgjengelige tjenestemenn",
+                "SEARCH_OFFICERS": "Søk etter tjenestemenn",
+                "DROP_OFFICER": "Slipp tjenestemann her",
+                "DROP_OFFICER_AVAILABLE": "Slipp tjenestemann her for å gjøre tilgjengelig",
+                "OFFICER": "Tjenestemann",
+                "OFFICERS": "Tjenestemenn",
+                "NO_UNITS": "Legg til en enhet for å komme i gang",
                 "ADD_UNIT": {
-                    "TITLE": "Egység hozzáadása",
-                    "DESCRIPTION": "Új egység létrehozása",
-                    "PLACEHOLDER": "Egység neve"
+                    "TITLE": "Legg til enhet",
+                    "DESCRIPTION": "Opprett en ny enhet",
+                    "PLACEHOLDER": "Enhetsnavn"
                 },
                 "RENAME_UNIT": {
-                    "TITLE": "Egység átnevezése",
-                    "DESCRIPTION": "Az egység átnevezése",
-                    "PLACEHOLDER": "Egység neve"
+                    "TITLE": "Gi enhet nytt navn",
+                    "DESCRIPTION": "Gi enheten et nytt navn",
+                    "PLACEHOLDER": "Enhetsnavn"
                 },
                 "DELETE_UNIT": {
-                    "TITLE": "Egység törlése",
-                    "DESCRIPTION": "Biztosan törlöd ezt az egységet?"
+                    "TITLE": "Slett enhet",
+                    "DESCRIPTION": "Er du sikker på at du vil slette denne enheten?"
                 }
             },
             "PROFILES": {
                 "TITLE": "Profil",
-                "PERSON": "Személy",
-                "SEARCH": "Profilok keresése",
-                "REMOVE_AVATAR": "Profilkép eltávolítása",
-                "IDENTIFIER": "Azonosító",
-                "FINGERPRINT": "Ujjlenyomat",
-                "DOB": "Születési dátum",
-                "PHONE_NR": "Telefonszám",
-                "GENDER": "Nem",
-                "JOB": "Foglalkozás",
-                "MALE": "Férfi",
-                "MALE_FULL": "Férfi (F)",
-                "FEMALE": "Nő",
-                "FEMALE_FULL": "Nő (N)",
-                "NOTES": "Megjegyzések",
-                "NOTES_PLACEHOLDER": "Írj ide megjegyzést...",
+                "PERSON": "Person",
+                "SEARCH": "Søk i profiler",
+                "REMOVE_AVATAR": "Fjern avatar",
+                "IDENTIFIER": "ID-nummer",
+                "FINGERPRINT": "Fingeravtrykk",
+                "DOB": "Fødselsdato",
+                "PHONE_NR": "Tlf.nr",
+                "GENDER": "Kjønn",
+                "JOB": "Yrke",
+                "MALE": "Mann",
+                "MALE_FULL": "Mann (M)",
+                "FEMALE": "Kvinne",
+                "FEMALE_FULL": "Kvinne (K)",
+                "NOTES": "Notater",
+                "NOTES_PLACEHOLDER": "Skriv notater her...",
                 "LICENSES": {
-                    "TITLE": "Engedélyek",
-                    "ADD_LICENSE": "Engedély hozzáadása",
-                    "ADD": "Hozzáadás",
-                    "NO_LICENSES": "Nincsenek engedélyek",
-                    "POINTS": "pont",
-                    "POINTS_LABEL": "{current}/{limit} pont",
-                    "CHANGE_POINTS": "Pontok módosítása",
-                    "CHANGE_POINTS_TITLE": "Pontok beállítása",
-                    "CHANGE_POINTS_DESCRIPTION": "Pontok a(z) {license} engedélyhez (0–{limit})",
-                    "CHANGE_POINTS_PLACEHOLDER": "Pontok",
-                    "NO_LICENSES_AVAILABLE": "Nincs elérhető engedély a hozzáadáshoz",
-
+                    "TITLE": "Lisenser",
+                    "ADD_LICENSE": "Legg til lisens",
+                    "ADD": "Legg til",
+                    "NO_LICENSES": "Ingen lisenser",
+                    "POINTS": "pkt",
+                    "POINTS_LABEL": "{current}/{limit} pkt",
+                    "CHANGE_POINTS": "Endre poeng",
+                    "CHANGE_POINTS_TITLE": "Sett poeng",
+                    "CHANGE_POINTS_DESCRIPTION": "Poeng for {license} (0–{limit})",
+                    "CHANGE_POINTS_PLACEHOLDER": "Poeng",
+                    "NO_LICENSES_AVAILABLE": "Ingen tilgjengelige lisenser å legge til",
                     "REVOKE_LICENSE": {
-                        "TITLE": "Engedély visszavonása",
-                        "DESCRIPTION": "Biztosan visszavonod a(z) {license} engedélyt?",
-                        "CANCEL": "Mégse",
-                        "REVOKE": "Visszavonás"
+                        "TITLE": "Inndra lisens",
+                        "DESCRIPTION": "Er du sikker på at du vil inndra lisensen {license}?",
+                        "CANCEL": "Avbryt",
+                        "REVOKE": "Inndra"
                     }
                 },
                 "ADD_AVATAR": {
-                    "TITLE": "Profilkép hozzáadása",
-                    "SET_PHOTO": "Fotó beállítása",
-                    "PASTE_URL": "URL beillesztése",
-                    "PASTE_URL_DESCRIPTION": "Adj meg egy kép URL-jét",
-                    "PASTE_URL_PLACEHOLDER": "Kép URL-je",
-                    "INVALID_URL": "Érvénytelen URL",
-                    "INVALID_URL_DESCRIPTION": "A megadott URL nem érvényes képhivatkozás",
+                    "TITLE": "Legg til avatar",
+                    "SET_PHOTO": "Sett bilde",
+                    "PASTE_URL": "Lim inn URL",
+                    "PASTE_URL_DESCRIPTION": "Skriv inn en URL til et bilde",
+                    "PASTE_URL_PLACEHOLDER": "Bilde-URL",
+                    "INVALID_URL": "Ugyldig URL",
+                    "INVALID_URL_DESCRIPTION": "URL-en du tastet inn er ikke en gyldig bilde-URL",
                     "OK": "OK"
                 },
-                "VEHICLES": "Járművek",
-                "PROPERTIES": "Ingatlanok",
-                "REPORTS": "Jelentések",
-                "WEAPONS": "Fegyverek",
-                "INVOLVED": "Érintett személyek",
-                "CHARGES": "Vádak",
-                "NO_CHARGES": "Nincsenek vádak",
+                "VEHICLES": "Kjøretøy",
+                "PROPERTIES": "Eiendommer",
+                "REPORTS": "Rapporter",
+                "WEAPONS": "Våpen",
+                "INVOLVED": "Involvert",
+                "CHARGES": "Siktelser",
+                "NO_CHARGES": "Ingen siktelser",
                 "PUNISHMENT": {
                     "SHARED": {
-                        "OFFENCES_LABEL": "Bűncselekmények/Szabálysértések",
-                        "OFFENCES_HINT": "Kattints az egyikre az eltávolításhoz",
-                        "ADD_OFFENCE": "{catalogName} hozzáadása",
-                        "CANCEL": "Mégse",
-                        "SUCCESS_TITLE": "Sikeres művelet",
-                        "ERROR_TITLE": "Hiba",
+                        "OFFENCES_LABEL": "Lovbrudd",
+                        "OFFENCES_HINT": "trykk for å fjerne",
+                        "ADD_OFFENCE": "Legg til {catalogName}",
+                        "CANCEL": "Avbryt",
+                        "SUCCESS_TITLE": "Vellykket",
+                        "ERROR_TITLE": "Feil",
                         "OK": "OK"
                     },
                     "FINE": {
-                        "DEFAULT_ACTION": "Bírság",
-                        "DEFAULT_ACTION_LOWER": "bírság",
+                        "DEFAULT_ACTION": "Bot",
+                        "DEFAULT_ACTION_LOWER": "bot",
                         "BUTTON": "{action}",
-                        "TITLE": "{action} - {name}",
-                        "SEND": "{action} kiküldése",
-                        "AMOUNT_LABEL": "Összeg",
-                        "AMOUNT_HINT": "Kiszámított végösszeg felülbírálása",
-                        "TOTAL_LABEL": "Összes {actionLower}",
-                        "DESCRIPTION_LABEL": "Leírás",
-                        "DESCRIPTION_PLACEHOLDER": "Indoklás a következőhöz: {actionLower}",
-                        "SUCCESS_DESCRIPTION": "{action} sikeresen kiküldve neki: {name}",
-                        "ERROR_DESCRIPTION": "Nem sikerült a(z) {actionLower} kiküldése neki: {name}"
+                        "TITLE": "{action} {name}",
+                        "SEND": "Send {action}",
+                        "AMOUNT_LABEL": "Beløp",
+                        "AMOUNT_HINT": "overstyr beregnet total",
+                        "TOTAL_LABEL": "Total {actionLower}",
+                        "DESCRIPTION_LABEL": "Beskrivelse",
+                        "DESCRIPTION_PLACEHOLDER": "Årsak til {actionLower}",
+                        "SUCCESS_DESCRIPTION": "{action} sendt til {name}",
+                        "ERROR_DESCRIPTION": "Klarte ikke sende {actionLower} til {name}"
                     },
                     "JAIL": {
-                        "DEFAULT_ACTION": "Börtön",
+                        "DEFAULT_ACTION": "Fengsling",
                         "BUTTON": "{action}",
-                        "TITLE": "{action} - {name}",
-                        "SEND": "Küldés a következőre: {action}",
-                        "SENTENCE_LABEL": "Büntetés (hónap)",
-                        "SENTENCE_HINT": "Kiszámított időtartam felülbírálása",
-                        "TOTAL_LABEL": "Teljes büntetés",
-                        "TOTAL_SUFFIX": "hónap",
-                        "REASON_LABEL": "Indok",
-                        "REASON_PLACEHOLDER": "Büntetés indoklása",
-                        "SUCCESS_DESCRIPTION": "{name} börtönbe zárva {sentence} hónapra",
-                        "ERROR_DESCRIPTION": "Nem sikerült börtönbe zárni a következőt: {name}"
+                        "TITLE": "{action} {name}",
+                        "SEND": "Send til {action}",
+                        "SENTENCE_LABEL": "Dom (måneder)",
+                        "SENTENCE_HINT": "overstyr beregnet total",
+                        "TOTAL_LABEL": "Total dom",
+                        "TOTAL_SUFFIX": "måneder",
+                        "REASON_LABEL": "Årsak",
+                        "REASON_PLACEHOLDER": "Årsak til dommen",
+                        "SUCCESS_DESCRIPTION": "Fengslet {name} i {sentence} måneder",
+                        "ERROR_DESCRIPTION": "Klarte ikke fengsle {name}"
                     }
                 }
             },
             "VEHICLES": {
-                "TITLE": "Járművek",
-                "VEHICLE": "Jármű",
-                "SEARCH": "Járművek keresése",
-                "REMOVE_PICTURE": "Kép eltávolítása",
-                "DETAILS": "Részletek",
-                "VEHICLES": "Járművek",
-                "NO_VEHICLES": "Nincsenek járművek",
-                "VEHICLES_INVOLVED": "Érintett járművek",
-                "NO_VEHICLES_INVOLVED": "Nincsenek érintett járművek",
+                "TITLE": "Kjøretøy",
+                "VEHICLE": "Kjøretøy",
+                "SEARCH": "Søk etter kjøretøy",
+                "REMOVE_PICTURE": "Fjern bilde",
+                "DETAILS": "Detaljer",
+                "VEHICLES": "Kjøretøy",
+                "NO_VEHICLES": "Ingen kjøretøy",
+                "VEHICLES_INVOLVED": "Involverte kjøretøy",
+                "NO_VEHICLES_INVOLVED": "Ingen involverte kjøretøy",
                 "ADD_PHOTO": {
-                    "TITLE": "Fotó hozzáadása",
-                    "SELECT_PHOTO": "Fotó kiválasztása",
-                    "PASTE_URL": "URL beillesztése",
-                    "PASTE_URL_DESCRIPTION": "Adj meg egy kép URL-jét",
-                    "PASTE_URL_PLACEHOLDER": "Kép URL-je",
-                    "INVALID_URL": "Érvénytelen URL",
-                    "INVALID_URL_DESCRIPTION": "A megadott URL nem érvényes képhivatkozás",
+                    "TITLE": "Legg til bilde",
+                    "SELECT_PHOTO": "Velg bilde",
+                    "PASTE_URL": "Lim inn URL",
+                    "PASTE_URL_DESCRIPTION": "Skriv inn en URL til et bilde",
+                    "PASTE_URL_PLACEHOLDER": "Bilde-URL",
+                    "INVALID_URL": "Ugyldig URL",
+                    "INVALID_URL_DESCRIPTION": "URL-en du tastet inn er ikke en gyldig bilde-URL",
                     "OK": "OK"
                 },
                 "MODEL": "Modell",
-                "PLATE": "Rendszám",
-                "COLOR": "Szín",
-                "LOCATION": "Helyszín",
-                "OWNER": "Tulajdonos",
-                "NOTES": "Megjegyzések",
-                "NOTES_PLACEHOLDER": "Írj ide megjegyzést...",
-                "SET_WAYPOINT": "Útpont beállítása",
-                "OPEN_IN_MAPS": "Megnyitás a Térképen",
-                "WAYPOINT_SET": "Útpont beállítva",
-                "WAYPOINT_SET_DESCRIPTION": "Az útpont a jármű tartózkodási helyére lett beállítva"
+                "PLATE": "Kjennemerke",
+                "COLOR": "Farge",
+                "LOCATION": "Posisjon",
+                "OWNER": "Eier",
+                "NOTES": "Notater",
+                "NOTES_PLACEHOLDER": "Skriv notater her...",
+                "SET_WAYPOINT": "Sett veipunkt",
+                "OPEN_IN_MAPS": "Åpne i Kart",
+                "WAYPOINT_SET": "Veipunkt satt",
+                "WAYPOINT_SET_DESCRIPTION": "Veipunktet er satt til kjøretøyets posisjon"
             },
             "PROPERTIES": {
-                "TITLE": "Ingatlanok",
-                "PROPERTY": "Ingatlan",
-                "SEARCH": "Ingatlanok keresése",
-                "NO_PROPERTIES": "Nincsenek ingatlanok",
-                "REMOVE_PICTURE": "Kép eltávolítása",
-                "DETAILS": "Részletek",
+                "TITLE": "Eiendommer",
+                "PROPERTY": "Eiendom",
+                "SEARCH": "Søk etter eiendommer",
+                "NO_PROPERTIES": "Ingen eiendommer",
+                "REMOVE_PICTURE": "Fjern bilde",
+                "DETAILS": "Detaljer",
                 "ADD_PHOTO": {
-                    "TITLE": "Fotó hozzáadása",
-                    "SELECT_PHOTO": "Fotó kiválasztása",
-                    "PASTE_URL": "URL beillesztése",
-                    "PASTE_URL_DESCRIPTION": "Adj meg egy kép URL-jét",
-                    "PASTE_URL_PLACEHOLDER": "Kép URL-je",
-                    "INVALID_URL": "Érvénytelen URL",
-                    "INVALID_URL_DESCRIPTION": "A megadott URL nem érvényes képhivatkozás",
+                    "TITLE": "Legg til bilde",
+                    "SELECT_PHOTO": "Velg bilde",
+                    "PASTE_URL": "Lim inn URL",
+                    "PASTE_URL_DESCRIPTION": "Skriv inn en URL til et bilde",
+                    "PASTE_URL_PLACEHOLDER": "Bilde-URL",
+                    "INVALID_URL": "Ugyldig URL",
+                    "INVALID_URL_DESCRIPTION": "URL-en du tastet inn er ikke en gyldig bilde-URL",
                     "OK": "OK"
                 },
-                "LABEL": "Címke",
-                "ADDRESS": "Cím",
-                "OWNER": "Tulajdonos",
-                "LOCATION": "Helyszín",
-                "OPEN_IN_MAPS": "Megnyitás a Térképen",
-                "NOTES": "Megjegyzések",
-                "NOTES_PLACEHOLDER": "Írj ide megjegyzést..."
+                "LABEL": "Etikett",
+                "ADDRESS": "Adresse",
+                "OWNER": "Eier",
+                "LOCATION": "Posisjon",
+                "OPEN_IN_MAPS": "Åpne i Kart",
+                "NOTES": "Notater",
+                "NOTES_PLACEHOLDER": "Skriv notater her..."
             },
             "WEAPONS": {
-                "TITLE": "Fegyverek",
-                "WEAPON": "Fegyver",
-                "SEARCH": "Fegyverek keresése",
-                "NO_WEAPONS": "Nincsenek fegyverek",
-                "WEAPONS_INVOLVED": "Érintett fegyverek",
-                "NO_WEAPONS_INVOLVED": "Nincsenek érintett fegyverek",
-                "REMOVE_PICTURE": "Kép eltávolítása",
-                "DETAILS": "Részletek",
+                "TITLE": "Våpen",
+                "WEAPON": "Våpen",
+                "SEARCH": "Søk etter våpen",
+                "NO_WEAPONS": "Ingen våpen",
+                "WEAPONS_INVOLVED": "Involverte våpen",
+                "NO_WEAPONS_INVOLVED": "Ingen involverte våpen",
+                "REMOVE_PICTURE": "Fjern bilde",
+                "DETAILS": "Detaljer",
                 "ADD_PHOTO": {
-                    "TITLE": "Fotó hozzáadása",
-                    "SELECT_PHOTO": "Fotó kiválasztása",
-                    "PASTE_URL": "URL beillesztése",
-                    "PASTE_URL_DESCRIPTION": "Adj meg egy kép URL-jét",
-                    "PASTE_URL_PLACEHOLDER": "Kép URL-je",
-                    "INVALID_URL": "Érvénytelen URL",
-                    "INVALID_URL_DESCRIPTION": "A megadott URL nem érvényes képhivatkozás",
+                    "TITLE": "Legg til bilde",
+                    "SELECT_PHOTO": "Velg bilde",
+                    "PASTE_URL": "Lim inn URL",
+                    "PASTE_URL_DESCRIPTION": "Skriv inn en URL til et bilde",
+                    "PASTE_URL_PLACEHOLDER": "Bilde-URL",
+                    "INVALID_URL": "Ugyldig URL",
+                    "INVALID_URL_DESCRIPTION": "URL-en du tastet inn er ikke en gyldig bilde-URL",
                     "OK": "OK"
                 },
                 "MODEL_MAKE": "Modell",
-                "SERIAL_NUMBER": "Sorozatszám",
-                "NOTES": "Megjegyzések",
-                "NOTES_PLACEHOLDER": "Írj ide megjegyzést...",
-                "UNREGISTERED": "Nem regisztrált",
-                "OWNER": "Tulajdonos",
-                "SELECT_MODEL": "Modell kiválasztása",
-                "SELECT_OWNER": "Tulajdonos kiválasztása",
+                "SERIAL_NUMBER": "Serienr",
+                "NOTES": "Notater",
+                "NOTES_PLACEHOLDER": "Skriv notater her...",
+                "UNREGISTERED": "Uregistrert",
+                "OWNER": "Eier",
+                "SELECT_MODEL": "Velg modell",
+                "SELECT_OWNER": "Velg eier",
                 "REMOVE_OWNER": {
-                    "TITLE": "Tulajdonos eltávolítása",
-                    "DESCRIPTION": "Biztosan eltávolítod {name} személyt tulajdonosként?"
+                    "TITLE": "Fjern eier",
+                    "DESCRIPTION": "Er du sikker på at du vil fjerne {name} som eier?"
                 },
                 "DELETE_WEAPON": {
-                    "TITLE": "Fegyver törlése",
-                    "DESCRIPTION": "Biztosan törlöd ezt a fegyvert?"
-                }
+                    "TITLE": "Slett våpen",
+                    "DESCRIPTION": "Er du sikker på at du vil slette dette våpenet?"
+                },
+                "REQUIRED": "Påkrevd"
             },
             "REPORTS": {
-                "TITLE": "Jelentések",
-                "REPORT": "Jelentés",
-                "SEARCH": "Jelentések keresése",
-                "SEARCH_TYPE": "{type} keresése",
-                "RECENT_REPORTS": "Legutóbbi jelentések",
-                "NO_REPORTS": "Nincsenek jelentések",
-                "LINKED_REPORTS": "Kapcsolódó jelentések",
-                "NO_LINKED_REPORTS": "Nincsenek kapcsolódó jelentések",
-                "NO_PERSONS_INVOLVED": "Nincsenek érintett személyek",
-                "NO_TYPE_INVOLVED": "Nincs {type}",
-                "VIEW_PROFILE": "Profil megtekintése",
-                "FOOTER": "{author} - {type} azonosító: {id}",
+                "TITLE": "Rapporter",
+                "REPORT": "Rapport",
+                "SEARCH": "Søk i rapporter",
+                "SEARCH_TYPE": "Søk etter {type}",
+                "RECENT_REPORTS": "Nylige rapporter",
+                "NO_REPORTS": "Ingen rapporter",
+                "LINKED_REPORTS": "Tilknyttede rapporter",
+                "NO_LINKED_REPORTS": "Ingen tilknyttede rapporter",
+                "NO_PERSONS_INVOLVED": "Ingen involverte personer",
+                "NO_TYPE_INVOLVED": "Ingen {type}",
+                "VIEW_PROFILE": "Vis profil",
+                "FOOTER": "{author} - {type} ID: {id}",
                 "FOOTER_TIMESTAMP": "{timestamp} - {author}",
-                "NEW_REPORT_TITLE": "Új jelentés",
-                "NEW_REPORT_TITLE_TEMPLATE": "Új {type}",
-                "TYPE": "Típus",
-                "DESCRIPTION": "Leírás",
-                "DESCRIPTION_PLACEHOLDER": "Írj ide leírást...",
-                "GALLERY": "Galéria",
-                "NO_ATTACHMENTS": "Nincsenek mellékletek",
-                "HIGH_PRIORITY": "Magas prioritás",
-                "MEDIUM_PRIORITY": "Közepes prioritás",
-                "LOW_PRIORITY": "Alacsony prioritás",
-                "SELECT_TARGET": "Célpont kiválasztása",
-                "SELECT_TARGET_TYPE": "Célpont típusának kiválasztása",
-                "SELECT_VEHICLE": "Jármű kiválasztása",
-                "NO_TARGET_SELECTED": "Nincs célpont kiválasztva",
-                "NO_VEHICLE_SELECTED": "Nincs jármű kiválasztva",
-                "SELECT_PERSON": "Személy kiválasztása",
-                "NO_PERSON_SELECTED": "Nincs személy kiválasztva",
-                "SELECT_PROPERTY": "Ingatlan kiválasztása",
-                "NO_PROPERTY_SELECTED": "Nincs ingatlan kiválasztva",
-                "SELECT_WEAPON": "Fegyver kiválasztása",
-                "NO_WEAPON_SELECTED": "Nincs fegyver kiválasztva",
-                "CHARGES": "Vádak",
-                "CHARGES_AMOUNT": "Vádak: {amount}",
-                "FINE": "Bírság",
-                "SENTENCE": "Ítélet",
-                "ACTIVE": "Aktív",
-                "INACTIVE": "Inaktív",
-                "CLOSED": "Lezárt",
-                "SET_LOCATION": "Helyszín beállítása",
-                "ADD_LOCATION": "Helyszín hozzáadása",
-                "USE_CURRENT_LOCATION": "Jelenlegi helyszín használata",
-                "ADD_CURRENT_LOCATION": "Jelenlegi helyszín hozzáadása",
-                "NO_LOCATION_SET": "Nincs helyszín beállítva",
+                "NEW_REPORT_TITLE": "Ny rapport",
+                "NEW_REPORT_TITLE_TEMPLATE": "Ny {type}",
+                "TYPE": "Type",
+                "DESCRIPTION": "Beskrivelse",
+                "DESCRIPTION_PLACEHOLDER": "Skriv inn en beskrivelse...",
+                "GALLERY": "Galleri",
+                "NO_ATTACHMENTS": "Ingen vedlegg",
+                "HIGH_PRIORITY": "Høy prioritet",
+                "MEDIUM_PRIORITY": "Middels prioritet",
+                "LOW_PRIORITY": "Lav prioritet",
+                "SELECT_TARGET": "Velg mål",
+                "SELECT_TARGET_TYPE": "Velg måltype",
+                "SELECT_VEHICLE": "Velg kjøretøy",
+                "NO_TARGET_SELECTED": "Ingen mål valgt",
+                "NO_VEHICLE_SELECTED": "Ingen kjøretøy valgt",
+                "SELECT_PERSON": "Velg person",
+                "NO_PERSON_SELECTED": "Ingen person valgt",
+                "SELECT_PROPERTY": "Velg eiendom",
+                "NO_PROPERTY_SELECTED": "Ingen eiendom valgt",
+                "SELECT_WEAPON": "Velg våpen",
+                "NO_WEAPON_SELECTED": "Ingen våpen valgt",
+                "CHARGES": "Siktelser",
+                "CHARGES_AMOUNT": "Siktelser: {amount}",
+                "FINE": "Bot",
+                "SENTENCE": "Dom",
+                "ACTIVE": "Aktiv",
+                "INACTIVE": "Inaktiv",
+                "CLOSED": "Lukket",
+                "SET_LOCATION": "Sett posisjon",
+                "ADD_LOCATION": "Legg til posisjon",
+                "USE_CURRENT_LOCATION": "Bruk gjeldende posisjon",
+                "ADD_CURRENT_LOCATION": "Legg til gjeldende posisjon",
+                "NO_LOCATION_SET": "Ingen posisjon satt",
                 "REMOVE_LOCATION": {
-                    "TITLE": "Helyszín eltávolítása",
-                    "DESCRIPTION": "Biztosan eltávolítod ezt a helyszínt?"
+                    "TITLE": "Fjern posisjon",
+                    "DESCRIPTION": "Er du sikker på at du vil fjerne denne posisjonen?"
                 },
                 "REMOVE_TARGET": {
-                    "TITLE": "Célpont eltávolítása",
-                    "DESCRIPTION": "Biztosan eltávolítod a célpontot?"
+                    "TITLE": "Fjern mål",
+                    "DESCRIPTION": "Er du sikker på at du vil fjerne målet?"
                 },
                 "REMOVE_PERSON": {
-                    "TITLE": "Személy eltávolítása",
-                    "DESCRIPTION": "Biztosan eltávolítod ezt a személyt a jelentésből?"
+                    "TITLE": "Fjern person",
+                    "DESCRIPTION": "Er du sikker på at du vil fjerne denne personen fra rapporten?"
                 },
                 "REMOVE_VEHICLE": {
-                    "TITLE": "Jármű eltávolítása",
-                    "DESCRIPTION": "Biztosan eltávolítod a járművet?"
+                    "TITLE": "Fjern kjøretøy",
+                    "DESCRIPTION": "Er du sikker på at du vil fjerne kjøretøyet?"
                 },
                 "REMOVE_WEAPON": {
-                    "TITLE": "Fegyver eltávolítása",
-                    "DESCRIPTION": "Biztosan eltávolítod a fegyvert?"
+                    "TITLE": "Fjern våpen",
+                    "DESCRIPTION": "Er du sikker på at du vil fjerne våpenet?"
                 },
                 "REMOVE_REPORT": {
-                    "TITLE": "Jelentés eltávolítása",
-                    "DESCRIPTION": "Biztosan eltávolítod a jelentést?"
+                    "TITLE": "Fjern rapport",
+                    "DESCRIPTION": "Er du sikker på at du vil fjerne rapporten?"
                 },
-                "OFFICERS_INVOLVED": "Érintett tisztek",
-                "NO_OFFICERS_INVOLVED": "Nincsenek érintett tisztek",
+                "OFFICERS_INVOLVED": "Involverte tjenestemenn",
+                "NO_OFFICERS_INVOLVED": "Ingen involverte tjenestemenn",
                 "REMOVE_OFFICER": {
-                    "TITLE": "Tiszt eltávolítása",
-                    "DESCRIPTION": "Biztosan eltávolítod {name} személyt?"
+                    "TITLE": "Fjern tjenestemann",
+                    "DESCRIPTION": "Er du sikker på at du vil fjerne {name}?"
                 },
-                "CIVILLIANS_INVOLVED": "Érintett civilek",
-                "NO_CIVILLIANS_INVOLVED": "Nincsenek érintett civilek",
+                "CIVILLIANS_INVOLVED": "Involverte sivile",
+                "NO_CIVILLIANS_INVOLVED": "Ingen involverte sivile",
                 "REMOVE_CIVILIAN": {
-                    "TITLE": "Civil eltávolítása",
-                    "DESCRIPTION": "Biztosan eltávolítod {name} személyt?"
+                    "TITLE": "Fjern sivil",
+                    "DESCRIPTION": "Er du sikker på at du vil fjerne {name}?"
                 },
                 "REMOVE_CRIMINAL": {
-                    "TITLE": "Bűnöző eltávolítása",
-                    "DESCRIPTION": "Biztosan eltávolítod {name} személyt?"
+                    "TITLE": "Fjern kriminell",
+                    "DESCRIPTION": "Er du sikker på at du vil fjerne {name}?"
                 },
-                "CRIMINALS_INVOLVED": "Érintett bűnözők",
-                "NO_CRIMINALS_INVOLVED": "Nincsenek érintett bűnözők",
+                "CRIMINALS_INVOLVED": "Involverte kriminelle",
+                "NO_CRIMINALS_INVOLVED": "Ingen involverte kriminelle",
                 "REMOVE_SUSPECT": {
-                    "TITLE": "Gyanúsított eltávolítása",
-                    "DESCRIPTION": "Biztosan eltávolítod {name} személyt?"
+                    "TITLE": "Fjern mistenkt",
+                    "DESCRIPTION": "Er du sikker på at du vil fjerne {name}?"
                 },
                 "VISIBILITY": {
-                    "TITLE": "Láthatóság",
-                    "PUBLIC": "Publikus",
-                    "PRIVATE": "Privát"
+                    "TITLE": "Synlighet",
+                    "PUBLIC": "Offentlig",
+                    "PRIVATE": "Privat"
                 },
                 "REMOVE_USER": {
-                    "TITLE": "Felhasználó eltávolítása",
-                    "DESCRIPTION": "Biztosan eltávolítod {name} személyt?"
+                    "TITLE": "Fjern bruker",
+                    "DESCRIPTION": "Er du sikker på at du vil fjerne {name} fra denne rapporten?"
                 },
-                "ADD_USER": "Felhasználó hozzáadása",
-                "SHARED_WITH": "Megosztva vele",
-                "NO_SHARED_USERS": "Nincs olyan felhasználó, aki hozzáférne ehhez a jelentéshez",
+                "ADD_USER": "Legg til bruker",
+                "SHARED_WITH": "Delt med",
+                "NO_SHARED_USERS": "Ingen brukere har tilgang til denne rapporten",
                 "SEND_FINE": {
-                    "TITLE": "Bírság küldése",
-                    "DESCRIPTION": "El szeretnéd küldeni a {fine} összegű bírságot {name} személynek?"
+                    "TITLE": "Send bot",
+                    "DESCRIPTION": "Vil du sende {fine} bot til {name}?"
                 },
                 "JAIL_PLAYER": {
-                    "TITLE": "Játékos bebörtönzése",
-                    "DESCRIPTION": "Be szeretnéd börtönözni {name} személyt {sentence} hónapra?"
+                    "TITLE": "Fengsle spiller",
+                    "DESCRIPTION": "Vil du sende {name} i fengsel i {sentence} måneder?"
                 },
                 "DELETE_REPORT": {
-                    "TITLE": "Jelentés törlése",
-                    "DESCRIPTION": "Biztosan törlöd ezt a jelentést?"
+                    "TITLE": "Slett rapport",
+                    "DESCRIPTION": "Er du sikker på at du vil slette denne rapporten?"
                 },
                 "TYPES": {
-                    "CASE": "Ügyirat",
-                    "REPORT": "Jelentés",
-                    "WARRANT": "Parancs"
+                    "CASE": "Sak",
+                    "REPORT": "Rapport",
+                    "WARRANT": "Arrestordre"
                 },
                 "ERROR": {
-                    "TITLE": "Hiba",
-                    "NO_TYPE": "Kötelező jelentéstípust választani",
-                    "TITLE_LENGTH": "A címnek legalább 3 karakter hosszúnak kell lennie",
-                    "DESCRIPTION_LENGTH": "A leírásnak legalább 10 karakter hosszúnak kell lennie"
+                    "TITLE": "Feil",
+                    "NO_TYPE": "Du må velge en rapporttype",
+                    "TITLE_LENGTH": "Tittelen må være minst 3 tegn lang",
+                    "DESCRIPTION_LENGTH": "Beskrivelsen må være minst 10 tegn lang"
                 }
             },
             "EVIDENCE": {
-                "TITLE": "Bizonyítékok",
-                "OPEN_STASH": "Raktár megnyitása"
+                "TITLE": "Bevis",
+                "OPEN_STASH": "Åpne lager"
             },
             "CATALOG": {
-                "TITLE": "Katalógus",
-                "SEARCH": "Katalógus keresése",
-                "SEARCH_TYPE": "{type} keresése",
-                "MONTHS": "{amount} hónap",
-                "FINE": "{amount} bírság",
-                "SELECT_SEVERITY": "Súlyosság kiválasztása",
+                "TITLE": "Katalog",
+                "SEARCH": "Søk i katalog",
+                "SEARCH_TYPE": "Søk etter {type}",
+                "MONTHS": "{amount} måneder",
+                "FINE": "{amount} bot",
+                "SELECT_SEVERITY": "Velg alvorlighetsgrad",
                 "SEVERITIES": {
-                    "INFRACTION": "Szabálysértés",
-                    "MISDEMEANOR": "Vétség",
-                    "FELONY": "Bűntett",
-                    "PARTS": "Alkatrészek",
-                    "LABOR": "Munkadíj",
-                    "SERVICE": "Szolgáltatás"
+                    "INFRACTION": "Forseelse",
+                    "MISDEMEANOR": "Lovbrudd",
+                    "FELONY": "Grovt lovbrudd",
+                    "PARTS": "Deler",
+                    "LABOR": "Arbeid",
+                    "SERVICE": "Tjeneste"
                 },
-                "NO_ITEMS_FOUND": "Nem található elem",
+                "NO_ITEMS_FOUND": "Ingen elementer funnet",
                 "ADD_ITEM": {
-                    "TITLE": "{type} hozzáadása",
-                    "DESCRIPTION": "Új elem létrehozása",
-                    "PLACEHOLDER": "Add meg az elem nevét",
-                    "DESCRIPTION_PLACEHOLDER": "Írj ide leírást..."
+                    "TITLE": "Legg til {type}",
+                    "DESCRIPTION": "Opprett et nytt element",
+                    "PLACEHOLDER": "Skriv inn elementtittelen",
+                    "DESCRIPTION_PLACEHOLDER": "Skriv inn en beskrivelse..."
                 },
                 "EDIT_ITEM": {
-                    "TITLE": "Elem szerkesztése",
-                    "DESCRIPTION": "Az elem adatainak szerkesztése"
+                    "TITLE": "Rediger element",
+                    "DESCRIPTION": "Rediger elementdetaljene"
                 },
                 "DELETE_ITEM": {
-                    "TITLE": "Elem törlése",
-                    "DESCRIPTION": "Biztosan törlöd ezt az elemet?"
+                    "TITLE": "Slett element",
+                    "DESCRIPTION": "Er du sikker på at du vil slette dette elementet?"
                 },
                 "SET_JAILTIME": {
-                    "TITLE": "Javasolt börtönbüntetés",
-                    "DESCRIPTION": "Add meg az elemhez javasolt börtönbüntetést",
-                    "PLACEHOLDER": "Javasolt börtönidő (hónapban) (0 = csak bírság)"
+                    "TITLE": "Anbefalt fengselsstraff",
+                    "DESCRIPTION": "Sett anbefalt fengselsstraff for elementet",
+                    "PLACEHOLDER": "Anbefalt fengselsstraff (i måneder) (0 for kun bot)"
                 },
                 "SET_FINE": {
-                    "TITLE": "Javasolt bírság",
-                    "DESCRIPTION": "Add meg az elemhez javasolt bírságot",
-                    "PLACEHOLDER": "Javasolt bírság összege (0 = csak börtönbüntetés)"
+                    "TITLE": "Anbefalt bot",
+                    "DESCRIPTION": "Sett anbefalt bot for elementet",
+                    "PLACEHOLDER": "Anbefalt botbeløp (0 for kun fengsel)"
                 },
                 "ADD_CATEGORY": {
-                    "TITLE": "Kategória hozzáadása",
-                    "DESCRIPTION": "Új kategória hozzáadása a katalóguslistához",
-                    "PLACEHOLDER": "Add meg a kategória nevét"
+                    "TITLE": "Legg til kategori",
+                    "DESCRIPTION": "Legg til en ny kategori i kataloglisten",
+                    "PLACEHOLDER": "Skriv inn kategorinavn"
                 },
                 "EDIT_CATEGORY": {
-                    "TITLE": "Kategória szerkesztése",
-                    "DESCRIPTION": "A kategória adatainak szerkesztése",
-                    "PLACEHOLDER": "Add meg az új kategória nevét"
+                    "TITLE": "Rediger kategori",
+                    "DESCRIPTION": "Rediger kategoridetaljer",
+                    "PLACEHOLDER": "Skriv inn nytt kategorinavn"
                 },
                 "DELETE_CATEGORY": {
-                    "TITLE": "Kategória törlése",
-                    "DESCRIPTION": "Biztosan törlöd ezt a kategóriát?"
+                    "TITLE": "Slett kategori",
+                    "DESCRIPTION": "Er du sikker på at du vil slette denne kategorien?"
                 }
             },
             "EMPLOYEES": {
-                "TITLE": "Alkalmazottak",
-                "SEARCH": "Alkalmazottak keresése"
+                "TITLE": "Ansatte",
+                "SEARCH": "Søk etter ansatte"
             },
             "CHAT": {
                 "TITLE": "Chat",
-                "SEARCH": "Chatok keresése",
-                "PLACEHOLDER": "Üzenet küldése...",
-                "JOINED_CHATS": "Csatlakozott chatok",
-                "PUBLIC_CHATS": "Nyilvános chatok",
-                "JOINED": "Csatlakozott",
-                "PUBLIC": "Nyilvános",
-                "PRIVATE_CHATS": "Privát chatok",
-                "ROOM_ID": "Szoba azonosítója: {id}",
-                "TOGGLE_PRIVATE": "Privát kapcsolása",
-                "CHANGE_AVATAR": "Profilkép módosítása",
-                "SET_AVATAR": "Profilkép beállítása",
-                "REMOVE_AVATAR": "Profilkép eltávolítása",
-                "MANAGE": "Kezelés",
-                "REPLY": "Válasz",
-                "REPLYING_TO": "Válasz neki",
-                "ATTACHMENT": "Csatolmány",
+                "SEARCH": "Søk i chatter",
+                "PLACEHOLDER": "Send en melding...",
+                "JOINED_CHATS": "Deltatte chatter",
+                "PUBLIC_CHATS": "Offentlige chatter",
+                "JOINED": "Deltatt",
+                "PUBLIC": "Offentlig",
+                "PRIVATE_CHATS": "Private chatter",
+                "ROOM_ID": "Rom-ID: {id}",
+                "TOGGLE_PRIVATE": "Bytt privat",
+                "CHANGE_AVATAR": "Bytt avatar",
+                "SET_AVATAR": "Sett avatar",
+                "REMOVE_AVATAR": "Fjern avatar",
+                "MANAGE": "Administrer",
+                "REPLY": "Svar",
+                "REPLYING_TO": "Svarer til",
+                "ATTACHMENT": "Vedlegg",
                 "LEAVE": {
-                    "TITLE": "Kilépés",
-                    "DESCRIPTION": "Biztosan ki szeretnél lépni a chatszobából?"
+                    "TITLE": "Forlat",
+                    "DESCRIPTION": "Er du sikker på at du vil forlate chatrommet?"
                 },
                 "KICK": {
-                    "TITLE": "Kirúgás",
-                    "DESCRIPTION": "Biztosan kirúgod {name} személyt a chatszobából?"
+                    "TITLE": "Kast ut",
+                    "DESCRIPTION": "Er du sikker på at du vil kaste {name} ut av chatrommet?"
                 },
                 "DELETE": {
-                    "TITLE": "Törlés",
-                    "DESCRIPTION": "Biztosan törlöd a chatszobát?"
+                    "TITLE": "Slett",
+                    "DESCRIPTION": "Er du sikker på at du vil slette chatrommet?"
                 },
                 "CREATE_CHATROOM": {
-                    "TITLE": "Chatszoba létrehozása",
-                    "DESCRIPTION": "Adj nevet a chatszobának",
-                    "PLACEHOLDER": "Chatszoba neve",
-                    "CREATE": "Létrehozás",
-                    "SET_VISIBILITY": "Láthatóság beállítása",
-                    "PUBLIC": "Nyilvános",
-                    "PRIVATE": "Privát"
+                    "TITLE": "Opprett chatrom",
+                    "DESCRIPTION": "Skriv inn et navn for chatrommet",
+                    "PLACEHOLDER": "Chatromnavn",
+                    "CREATE": "Opprett",
+                    "SET_VISIBILITY": "Sett synlighet",
+                    "PUBLIC": "Offentlig",
+                    "PRIVATE": "Privat"
                 },
                 "JOIN_CHAT": {
-                    "TITLE": "Csatlakozás a chathez",
-                    "DESCRIPTION": "Biztosan csatlakozol a(z) {channel} csatornához?",
-                    "JOIN": "Csatlakozás"
+                    "TITLE": "Bli med i chat",
+                    "DESCRIPTION": "Er du sikker på at du vil bli med i {channel}?",
+                    "JOIN": "Bli med"
                 },
                 "ERROR": {
-                    "TITLE": "Hiba",
-                    "FAILED_JOIN": "Nem sikerült csatlakozni a chatszobához",
-                    "FAILED_INVITE": "Nem sikerült meghívni {name} személyt a chatszobába",
-                    "FAILED_SET_AVATAR": "Nem sikerült beállítani a chatszoba profilképét",
-                    "FAILED_REMOVE_AVATAR": "Nem sikerült eltávolítani a chatszoba profilképét",
-                    "FAILED_GET_MEMBERS": "Nem sikerült lekérni a chatszoba tagjait",
-                    "FAILED_KICK": "Nem sikerült kirúgni {name} személyt a chatszobából",
-                    "FAILED_LEAVE": "Nem sikerült kilépni a chatszobából",
-                    "FAILED_DELETE": "Nem sikerült törölni a chatszobát"
+                    "TITLE": "Feil",
+                    "FAILED_JOIN": "Klarte ikke bli med i chatrommet",
+                    "FAILED_INVITE": "Klarte ikke invitere {name} til chatrommet",
+                    "FAILED_SET_AVATAR": "Klarte ikke sette chatromavatar",
+                    "FAILED_REMOVE_AVATAR": "Klarte ikke fjerne chatromavatar",
+                    "FAILED_GET_MEMBERS": "Klarte ikke hente chatrommedlemmer",
+                    "FAILED_KICK": "Klarte ikke kaste {name} ut av chatrommet",
+                    "FAILED_LEAVE": "Klarte ikke forlate chatrommet",
+                    "FAILED_DELETE": "Klarte ikke slette chatrommet"
                 },
                 "SUCCESS": {
-                    "TITLE": "Sikeres",
-                    "INVITED": "Meghívtad {name} személyt a chatszobába",
-                    "KICKED": "Kirúgtad {name} személyt a chatszobából"
+                    "TITLE": "Vellykket",
+                    "INVITED": "Du har invitert {name} til chatrommet",
+                    "KICKED": "Du har kastet {name} ut av chatrommet"
                 }
             },
             "PHONE": {
                 "TITLE": "Telefon",
                 "TRIANGULATE": {
-                    "TITLE": "Helymeghatározás",
-                    "DESCRIPTION": "Add meg a helymeghatározni kívánt telefonszámot",
-                    "PLACEHOLDER": "Telefonszám",
+                    "TITLE": "Triangulering",
+                    "DESCRIPTION": "Skriv inn telefonnummeret du vil triangulere",
+                    "PLACEHOLDER": "Telefonnummer",
                     "SUCCESS": {
-                        "TITLE": "Sikeres helymeghatározás",
-                        "DESCRIPTION": "A megadott telefonszám regisztrálva van egy közeli cellatoronyban. Ellenőrizd a térképen a helyszínt."
+                        "TITLE": "Triangulering vellykket",
+                        "DESCRIPTION": "Telefonnummeret du prøver å triangulere er registrert på en basestasjon i området. Sjekk kartet for posisjon."
                     },
                     "FAILED": {
-                        "TITLE": "Sikertelen helymeghatározás",
-                        "DESCRIPTION": "A megadott telefonszám nem regisztrált egyetlen közeli cellatoronyban sem."
+                        "TITLE": "Triangulering mislyktes",
+                        "DESCRIPTION": "Telefonnummeret du prøver å triangulere er ikke registrert på noen basestasjon i området."
                     }
                 },
                 "CALLS": {
-                    "TITLE": "Hívások",
-                    "CALL_HISTORY": "Hívásnapló",
-                    "CALL_STATUS": "Hívás állapota",
-                    "SEARCH": "Hívások keresése",
-                    "NO_CALLER_ID": "Ismeretlen hívó",
-                    "UNKNOWN": "Ismeretlen",
-                    "INCOMING": "Bejövő",
-                    "OUTGOING": "Kimenő",
-                    "IN_CALL": "Hívásban",
-                    "NOT_IN_CALL": "Nincs hívásban",
-                    "SUBSCRIBED": "Feliratkozva",
-                    "NOT_SUBSCRIBED": "Nincs feliratkozva",
-                    "YES": "Igen",
-                    "NO": "Nem",
-                    "GET_NOTIFIED": "Értesítés kérése",
-                    "LISTEN_TO_CALL": "Hívás lehallgatása",
-                    "LISTEN_TO_CALL_DESCRIPTION": "Biztosan lehallgatod ezt a hívást?",
-                    "STOP_LISTENING": "Lehallgatás leállítása",
-                    "STOP_LISTENING_DESCRIPTION": "Biztosan leállítod a hívás lehallgatását?",
-                    "SUBSCRIBE_TO_CALLS": "Feliratkozás hívásokra",
-                    "SUBSCRIBE_TO_CALLS_DESCRIPTION": "Biztosan feliratkozol a hívásokra?",
-                    "UNSUBSCRIBE_FROM_CALLS": "Leiratkozás hívásokról",
-                    "UNSUBSCRIBE_FROM_CALLS_DESCRIPTION": "Biztosan leiratkozol a hívásokról?",
-                    "FOOTER": "{name} által",
+                    "TITLE": "Anrop",
+                    "CALL_HISTORY": "Anropslogg",
+                    "CALL_STATUS": "Anropsstatus",
+                    "SEARCH": "Søk i anrop",
+                    "NO_CALLER_ID": "Ukjent nummer",
+                    "UNKNOWN": "Ukjent",
+                    "INCOMING": "Innkommende",
+                    "OUTGOING": "Utgående",
+                    "IN_CALL": "I samtale",
+                    "NOT_IN_CALL": "Ikke i samtale",
+                    "SUBSCRIBED": "Abonnert",
+                    "NOT_SUBSCRIBED": "Ikke abonnert",
+                    "YES": "Ja",
+                    "NO": "Nei",
+                    "GET_NOTIFIED": "Få varsel",
+                    "LISTEN_TO_CALL": "Avlytt samtale",
+                    "LISTEN_TO_CALL_DESCRIPTION": "Er du sikker på at du vil avlytte denne samtalen?",
+                    "STOP_LISTENING": "Stopp avlytting",
+                    "STOP_LISTENING_DESCRIPTION": "Er du sikker på at du vil stoppe avlyttingen?",
+                    "SUBSCRIBE_TO_CALLS": "Abonner på anrop",
+                    "SUBSCRIBE_TO_CALLS_DESCRIPTION": "Er du sikker på at du vil abonnere på anrop?",
+                    "UNSUBSCRIBE_FROM_CALLS": "Avslutt abonnement",
+                    "UNSUBSCRIBE_FROM_CALLS_DESCRIPTION": "Er du sikker på at du vil avslutte abonnementet?",
+                    "FOOTER": "av {name}",
                     "WIRETAP_PHONENUMBER": {
-                        "TITLE": "Telefonszám lehallgatása",
-                        "DESCRIPTION": "Add meg a lehallgatni kívánt telefonszámot",
-                        "PLACEHOLDER": "Telefonszám"
+                        "TITLE": "Avlytt telefonnummer",
+                        "DESCRIPTION": "Skriv inn telefonnummeret du vil avlytte",
+                        "PLACEHOLDER": "Telefonnummer"
                     },
                     "REMOVE_WIRETAP": {
-                        "TITLE": "Lehallgatás eltávolítása",
-                        "DESCRIPTION": "Biztosan eltávolítod a lehallgatást a(z) {phoneNumber} telefonszámról?"
+                        "TITLE": "Fjern avlytting",
+                        "DESCRIPTION": "Er du sikker på at du vil fjerne avlyttingen fra telefonnummer {phoneNumber}?"
                     },
                     "CALL_ENDED": {
-                        "TITLE": "Hívás véget ért",
-                        "DESCRIPTION": "A lehallgatott hívás véget ért."
+                        "TITLE": "Samtale avsluttet",
+                        "DESCRIPTION": "Samtalen du avlyttet er avsluttet."
                     }
                 },
                 "MESSAGES": {
-                    "TITLE": "Üzenetek",
-                    "SEARCH": "Üzenetek keresése",
-                    "SEARCH_CONVERSATIONS": "Beszélgetések keresése",
-                    "MESSAGE_HISTORY": "Üzenettörténet",
-                    "CONVERSATIONS": "Beszélgetések",
-                    "CREATED_BY": "Létrehozta: {name}",
-                    "SUBSCRIBED": "Feliratkozott",
-                    "NOT_SUBSCRIBED": "Nem feliratkozott",
-                    "RECEIVED": "Megérkezett",
-                    "READ": "Elolvasva",
-                    "DELIVERED": "Kézbesítve",
-                    "SENT": "Elküldve",
-
-                    "NO_MESSAGES_FOUND": "Nem található üzenet ebben a beszélgetésben.",
-                    "CHOOSE_CONVERSATION": "Válassz egy beszélgetést a bal oldalon az üzenetek megtekintéséhez.",
-                    "NO_MESSAGE_CONTENT": "Nincs üzenettartalom",
-
+                    "TITLE": "Meldinger",
+                    "SEARCH": "Søk i meldinger",
+                    "SEARCH_CONVERSATIONS": "Søk i samtaler",
+                    "MESSAGE_HISTORY": "Meldingslogg",
+                    "CONVERSATIONS": "Samtaler",
+                    "CREATED_BY": "Opprettet av {name}",
+                    "SUBSCRIBED": "Abonnert",
+                    "NOT_SUBSCRIBED": "Ikke abonnert",
+                    "RECEIVED": "Mottatt",
+                    "READ": "Lest",
+                    "DELIVERED": "Levert",
+                    "SENT": "Sendt",
+                    "NO_MESSAGES_FOUND": "Ingen meldinger funnet i denne samtalen.",
+                    "CHOOSE_CONVERSATION": "Velg en samtale til venstre for å se meldingene.",
+                    "NO_MESSAGE_CONTENT": "Ingen meldingsinnhold",
                     "WIRETAP": {
-                        "TITLE": "Lehallgatás",
-                        "DESCRIPTION": "Add meg a lehallgatni kívánt telefonszámot.",
-                        "PLACEHOLDER": "Telefonszám"
+                        "TITLE": "Avlytt",
+                        "DESCRIPTION": "Skriv inn telefonnummeret du vil avlytte for meldinger.",
+                        "PLACEHOLDER": "Telefonnummer"
                     },
                     "REMOVE_WIRETAP": {
-                        "TITLE": "Lehallgatás eltávolítása",
-                        "DESCRIPTION": "Biztosan el szeretnéd távolítani a lehallgatást a(z) {phoneNumber} telefonszámról?"
+                        "TITLE": "Fjern avlytting",
+                        "DESCRIPTION": "Er du sikker på at du vil fjerne avlyttingen fra telefonnummer {phoneNumber}?"
                     },
                     "EMBED": {
-                        "MISSED_CALL_IN": "Nem fogadott hívás: {number}",
-                        "MISSED_CALL_OUT": "Nem fogadott hívás (kimenő)",
-                        "SENT_LOCATION": "{name} megosztotta a tartózkodási helyét — koppints a térképre útvonal beállításához",
-                        "SENT_LOCATION_SELF": "Megosztott tartózkodási hely — koppints a térképre útvonal beállításához",
-                        "PAY_REQUESTED": "kérte"
+                        "MISSED_CALL_IN": "Ubesvart anrop fra {number}",
+                        "MISSED_CALL_OUT": "Ubesvart anrop (utgående)",
+                        "SENT_LOCATION": "{name} delte sin posisjon — trykk på kartet for å sette veipunkt",
+                        "SENT_LOCATION_SELF": "Delt posisjon — trykk på kartet for å sette veipunkt",
+                        "PAY_REQUESTED": "forespurte"
                     }
                 },
                 "UNLOCK": {
-                    "TITLE": "Feloldás",
-                    "NO_PHONES": "Nincs telefon a leltárodban",
-                    "SEARCH": "Telefon keresése",
-                    "SELECT_PHONE": "Telefon kiválasztása",
+                    "TITLE": "Lås opp",
+                    "NO_PHONES": "Det er ingen telefoner i beholdningen din",
+                    "SEARCH": "Søk etter telefon",
+                    "SELECT_PHONE": "Velg telefon",
                     "PHONE": "Telefon",
-                    "PROCESSED": "Feldolgozva",
-                    "PROCESSING": "Feldolgozás alatt",
-                    "LOCKED": "Zárolt",
-                    "PROCESS_PHONE": "Telefon feldolgozása",
-                    "PHONE_PROCESSED": "Telefon feldolgozva",
-                    "REMAINING_TIME": "Hátralévő: {time}",
-                    "PROCESSING_PHONE": "{phone} feldolgozása...",
-                    "ATTEMPTS": "Kísérletek: {attempts}/{maxAttempts}",
+                    "PROCESSED": "Behandlet",
+                    "PROCESSING": "Behandler",
+                    "LOCKED": "Låst",
+                    "PROCESS_PHONE": "Behandle telefon",
+                    "PHONE_PROCESSED": "Telefon behandlet",
+                    "REMAINING_TIME": "Gjenstående: {time}",
+                    "PROCESSING_PHONE": "Behandler {phone}...",
+                    "ATTEMPTS": "Forsøk: {attempts}/{maxAttempts}",
                     "RESET_PIN": {
-                        "TITLE": "PIN visszaállítása",
-                        "SUCCESS": "A telefon PIN-je sikeresen visszaállítva."
+                        "TITLE": "Tilbakestill PIN",
+                        "SUCCESS": "PIN-koden for telefonen ble tilbakestilt."
                     },
                     "SUCCESS": {
-                        "TITLE": "Telefon feldolgozva",
-                        "DESCRIPTION": "A telefon sikeresen feldolgozva."
+                        "TITLE": "Telefon behandlet",
+                        "DESCRIPTION": "Telefonen ble behandlet."
                     },
                     "FAILED": {
-                        "TITLE": "Telefon feldolgozása sikertelen",
-                        "DESCRIPTION": "A telefont nem sikerült feldolgozni. Kérjük próbáld újra."
+                        "TITLE": "Telefonbehandling mislyktes",
+                        "DESCRIPTION": "Telefonen kunne ikke behandles. Prøv igjen."
                     }
                 }
             },
             "JAIL": {
-                "TITLE": "Börtön",
-                "SEARCH": "Fogoly keresése",
-                "JAILED_PERSON": "Bebörtönzött személy",
-                "JAILED_BY": "Bebörtönözte",
-                "JAILED_BY_NAME": "Bebörtönözte: {name}",
-                "REMAINING_TIME": "Hátralévő idő",
-                "REMAINING_TIME_DATE": "Hátralévő idő: {time} ({date})",
-                "ORIGINAL_SENTENCE": "Eredeti ítélet",
-                "RELEASE_DATE": "Szabadulás dátuma",
-                "DESCRIPTION": "Leírás",
-                "DESCRIPTION_PLACEHOLDER": "Írj ide leírást...",
-                "RELEASED": "Szabadon bocsátva",
-                "LESS_THAN_MINUTE": "Kevesebb mint egy perc",
-                "UNJAIL": "Szabadon bocsátás",
+                "TITLE": "Fengsel",
+                "SEARCH": "Søk etter fanger",
+                "JAILED_PERSON": "Innsatt",
+                "JAILED_BY": "Fengslet av",
+                "JAILED_BY_NAME": "Fengslet av {name}",
+                "REMAINING_TIME": "Gjenstående tid",
+                "REMAINING_TIME_DATE": "Gjenstående tid {time} ({date})",
+                "ORIGINAL_SENTENCE": "Opprinnelig dom",
+                "RELEASE_DATE": "Løslatelsesdato",
+                "DESCRIPTION": "Beskrivelse",
+                "DESCRIPTION_PLACEHOLDER": "Skriv inn en beskrivelse...",
+                "RELEASED": "Løslatt",
+                "LESS_THAN_MINUTE": "Under ett minutt",
+                "UNJAIL": "Løslat",
                 "PROFILE": "Profil",
-                "JAILED_AT": "Bebörtönzés ideje",
-                "LINKED_CASE": "Kapcsolódó ügyirat",
-                "NO_LINKED_CASE": "Nincs kapcsolódó ügyirat",
+                "JAILED_AT": "Fengslet kl.",
+                "LINKED_CASE": "Tilknyttet sak",
+                "NO_LINKED_CASE": "Ingen tilknyttet sak",
                 "REMOVE_LINKED_CASE": {
-                    "TITLE": "Kapcsolódó ügyirat eltávolítása",
-                    "DESCRIPTION": "Biztosan eltávolítod a kapcsolódó ügyiratot?"
+                    "TITLE": "Fjern tilknyttet sak",
+                    "DESCRIPTION": "Er du sikker på at du vil fjerne den tilknyttede saken?"
                 },
                 "JAIL_PERSON": {
-                    "TITLE": "Bebörtönzés",
-                    "DESCRIPTION": "Töltsd ki az alábbi adatokat {name} bebörtönzéséhez",
-                    "SENTENCE_PLACEHOLDER": "Ítélet (percben)",
-                    "REASON_PLACEHOLDER": "Indok",
-                    "JAIL_WITH_CASE": "Bebörtönzés kapcsolódó ügyirattal",
-                    "JAIL_WITHOUT_CASE": "Bebörtönzés ügyirat nélkül",
-                    "PROCEED": "Folytatás"
+                    "TITLE": "Fengsling",
+                    "DESCRIPTION": "Fyll inn detaljene nedenfor for å fengsel {name}",
+                    "SENTENCE_PLACEHOLDER": "Dom (i minutter)",
+                    "REASON_PLACEHOLDER": "Årsak",
+                    "JAIL_WITH_CASE": "Fengsle med tilknyttet sak",
+                    "JAIL_WITHOUT_CASE": "Fengsle uten tilknyttet sak",
+                    "PROCEED": "Fortsett"
                 },
                 "UNJAIL_PERSON": {
-                    "TITLE": "Szabadon bocsátás",
-                    "DESCRIPTION": "Biztosan szabadon bocsátod {name} személyt?",
-                    "PROCEED": "Folytatás"
+                    "TITLE": "Løslat",
+                    "DESCRIPTION": "Er du sikker på at du vil løslate {name}?",
+                    "PROCEED": "Fortsett"
                 },
                 "ERROR": {
-                    "TITLE": "Hiba",
-                    "MISSING_DETAILS": "Kötelező megadni az ítéletet és az indokot"
+                    "TITLE": "Feil",
+                    "MISSING_DETAILS": "Du må angi dom og årsak"
                 }
             },
             "LOGS": {
-                "TITLE": "Naplók",
-                "SEARCH": "Naplók keresése",
-                "FILTER": "Szűrő",
-                "CREATED": "Létrehozva",
-                "UPDATED": "Frissítve",
-                "DELETED": "Törölve",
-                "LOG_ID": "Azonosító",
-                "TYPE": "Típus",
-                "ACTION": "Művelet",
-                "TIMESTAMP": "Időbélyeg",
-                "DESCRIPTION": "Leírás",
-                "VIEW_FOOTER": "{type} megtekintése ({id})",
+                "TITLE": "Logg",
+                "SEARCH": "Søk i logg",
+                "FILTER": "Filter",
+                "CREATED": "Opprettet",
+                "UPDATED": "Oppdatert",
+                "DELETED": "Slettet",
+                "LOG_ID": "ID",
+                "TYPE": "Type",
+                "ACTION": "Handling",
+                "TIMESTAMP": "Tidsstempel",
+                "DESCRIPTION": "Beskrivelse",
+                "VIEW_FOOTER": "Vis {type} ({id})",
                 "TAG_TYPES": {
                     "PROFILE": "profil",
-                    "VEHICLE": "jármű",
-                    "REPORT": "jelentés",
-                    "WARRANT": "parancs",
-                    "INCIDENT": "ügyirat"
+                    "VEHICLE": "kjøretøy",
+                    "REPORT": "rapport",
+                    "WARRANT": "arrestordre",
+                    "INCIDENT": "sak"
                 },
                 "CREATE": {
                     "CATALOG": {
                         "CATEGORY": {
-                            "TITLE": "Katalóguskategória létrehozva",
-                            "DESCRIPTION": "Létrehozta a(z) \"{name}\" katalóguskategóriát"
+                            "TITLE": "Opprettet en katalogkategori",
+                            "DESCRIPTION": "Opprettet katalogkategorien \"{name}\""
                         },
                         "ITEM": {
-                            "TITLE": "Katalóguselem létrehozva",
-                            "DESCRIPTION": "Létrehozta a(z) \"{name}\" katalóguselemet a(z) \"{category}\" kategóriában"
+                            "TITLE": "Opprettet et katalogelement",
+                            "DESCRIPTION": "Opprettet katalogelementet \"{name}\" i kategorien \"{category}\""
                         }
                     },
                     "BULLETIN": {
-                        "TITLE": "Hirdetőtáblai bejegyzés létrehozva",
-                        "DESCRIPTION": "Létrehozta a(z) \"{title}\" bejegyzést"
+                        "TITLE": "Opprettet et oppslag",
+                        "DESCRIPTION": "Opprettet oppslaget \"{title}\""
                     },
                     "TAG": {
-                        "TITLE": "Címke létrehozva",
-                        "DESCRIPTION": "Létrehozta a(z) \"{name}\" címkét"
+                        "TITLE": "Opprettet en tagg",
+                        "DESCRIPTION": "Opprettet taggen \"{name}\""
                     },
                     "JAIL": {
-                        "TITLE": "Személy bebörtönözve",
-                        "DESCRIPTION": "Bebörtönözte {name} személyt {sentence} percre"
+                        "TITLE": "Fengslet en person",
+                        "DESCRIPTION": "Fengslet {name} i {sentence} minutter"
                     },
                     "TRIANGULATE": {
-                        "TITLE": "Telefonszám helymeghatározva",
-                        "DESCRIPTION": "Helymeghatározta a(z) {phoneNumber} telefonszámot"
+                        "TITLE": "Triangulerte et telefonnummer",
+                        "DESCRIPTION": "Triangulerte telefonnummeret {phoneNumber}"
                     },
                     "WIRETAP": {
-                        "TITLE": "Telefonszám lehallgatva",
-                        "DESCRIPTION": "Lehallgatta a(z) {phoneNumber} telefonszámot"
+                        "TITLE": "Avlyttet et telefonnummer",
+                        "DESCRIPTION": "Avlyttet telefonnummeret {phoneNumber}"
                     },
                     "UNLOCK": {
-                        "TITLE": "Telefon feloldásra várólistára helyezve",
-                        "DESCRIPTION": "Feloldásra várólistára helyezte a(z) {phoneNumber} telefonszámot"
+                        "TITLE": "La telefon i kø for opplåsing",
+                        "DESCRIPTION": "La telefonnummeret {phoneNumber} i kø for opplåsing"
                     },
                     "REPORT": {
-                        "TITLE": "{tab} létrehozva",
-                        "DESCRIPTION": "Létrehozta a(z) \"{title}\" {tab} elemet"
+                        "TITLE": "Opprettet en {tab}",
+                        "DESCRIPTION": "Opprettet {tab} \"{title}\""
                     },
                     "LICENSE": {
-                        "TITLE": "Engedély hozzáadva",
-                        "DESCRIPTION": "Megadta a(z) {license} engedélyt {name} személynek"
+                        "TITLE": "La til en lisens",
+                        "DESCRIPTION": "Ga lisensen {license} til {name}"
                     },
                     "WEAPON": {
-                        "TITLE": "Fegyver regisztrálva",
-                        "DESCRIPTION": "Regisztrált egy {model} típusú fegyvert {serialNumber} sorozatszámmal"
+                        "TITLE": "Registrerte et våpen",
+                        "DESCRIPTION": "Registrerte en {model} med serienummer {serialNumber}"
                     }
                 },
                 "UPDATE": {
                     "CATALOG": {
                         "CATEGORY": {
-                            "TITLE": "Katalóguskategória frissítve",
-                            "DESCRIPTION": "Átnevezte a(z) \"{oldName}\" katalóguskategóriát erre: \"{newName}\""
+                            "TITLE": "Oppdaterte en katalogkategori",
+                            "DESCRIPTION": "Ga nytt navn til katalogkategorien \"{oldName}\" til \"{newName}\""
                         },
                         "ITEM": {
-                            "TITLE": "Katalóguselem frissítve",
-                            "DESCRIPTION": "Frissítette a(z) \"{name}\" katalóguselemet"
+                            "TITLE": "Oppdaterte et katalogelement",
+                            "DESCRIPTION": "Oppdaterte katalogelementet \"{name}\""
                         }
                     },
                     "BULLETIN": {
-                        "TITLE": "Hirdetőtáblai bejegyzés frissítve",
-                        "DESCRIPTION": "Frissítette a(z) \"{title}\" bejegyzést"
+                        "TITLE": "Oppdaterte et oppslag",
+                        "DESCRIPTION": "Oppdaterte oppslaget \"{title}\""
                     },
                     "JAIL": {
-                        "TITLE": "Börtönbüntetés frissítve",
-                        "DESCRIPTION": "Frissítette {name} börtönbüntetését"
+                        "TITLE": "Oppdaterte en fengselsdom",
+                        "DESCRIPTION": "Oppdaterte {name}s fengselsdom"
                     },
                     "REPORT": {
-                        "TITLE": "{tab} frissítve",
-                        "DESCRIPTION": "Frissítette a(z) \"{title}\" {tab} elemet"
+                        "TITLE": "Oppdaterte en {tab}",
+                        "DESCRIPTION": "Oppdaterte {tab} \"{title}\""
                     },
                     "USER": {
-                        "TITLE": "Profil frissítve",
-                        "DESCRIPTION": "Frissítette {name} profilját"
+                        "TITLE": "Oppdaterte en profil",
+                        "DESCRIPTION": "Oppdaterte {name}s profil"
                     },
                     "VEHICLE": {
-                        "TITLE": "Jármű frissítve",
-                        "DESCRIPTION": "Frissítette a(z) {plate} rendszámú járművet"
+                        "TITLE": "Oppdaterte et kjøretøy",
+                        "DESCRIPTION": "Oppdaterte kjøretøyet med kjennemerke {plate}"
                     },
                     "PROPERTY": {
-                        "TITLE": "Ingatlan frissítve",
-                        "DESCRIPTION": "Frissítette a(z) {label} ingatlant"
+                        "TITLE": "Oppdaterte en eiendom",
+                        "DESCRIPTION": "Oppdaterte eiendommen {label}"
                     },
                     "WEAPON": {
-                        "TITLE": "Fegyver frissítve",
-                        "DESCRIPTION": "Frissítette a(z) {serialNumber} sorozatszámú fegyvert"
+                        "TITLE": "Oppdaterte et våpen",
+                        "DESCRIPTION": "Oppdaterte våpenet med serienummer {serialNumber}"
                     }
                 },
                 "DELETE": {
                     "CATALOG": {
                         "CATEGORY": {
-                            "TITLE": "Katalóguskategória törölve",
-                            "DESCRIPTION": "Törölte a(z) \"{name}\" katalóguskategóriát"
+                            "TITLE": "Slettet en katalogkategori",
+                            "DESCRIPTION": "Slettet katalogkategorien \"{name}\""
                         },
                         "ITEM": {
-                            "TITLE": "Katalóguselem törölve",
-                            "DESCRIPTION": "Törölte a(z) \"{name}\" katalóguselemet"
+                            "TITLE": "Slettet et katalogelement",
+                            "DESCRIPTION": "Slettet katalogelementet \"{name}\""
                         }
                     },
                     "BULLETIN": {
-                        "TITLE": "Hirdetőtáblai bejegyzés törölve",
-                        "DESCRIPTION": "Törölte a(z) \"{title}\" bejegyzést"
+                        "TITLE": "Slettet et oppslag",
+                        "DESCRIPTION": "Slettet oppslaget \"{title}\""
                     },
                     "TAG": {
-                        "TITLE": "Címke törölve",
-                        "DESCRIPTION": "Törölte a(z) \"{name}\" címkét"
+                        "TITLE": "Slettet en tagg",
+                        "DESCRIPTION": "Slettet taggen \"{name}\""
                     },
                     "JAIL": {
-                        "TITLE": "Börtönbüntetés törölve",
-                        "DESCRIPTION": "Törölte {name} börtönbüntetését"
+                        "TITLE": "Slettet en fengselsdom",
+                        "DESCRIPTION": "Slettet {name}s fengselsdom"
                     },
                     "WIRETAP": {
-                        "TITLE": "Lehallgatás törölve",
-                        "DESCRIPTION": "Törölte a(z) {phoneNumber} telefonszám lehallgatását"
+                        "TITLE": "Slettet en avlytting",
+                        "DESCRIPTION": "Slettet avlyttingen på telefonnummer {phoneNumber}"
                     },
                     "REPORT": {
-                        "TITLE": "{tab} törölve",
-                        "DESCRIPTION": "Törölte a(z) \"{title}\" {tab} elemet"
+                        "TITLE": "Slettet en {tab}",
+                        "DESCRIPTION": "Slettet {tab} \"{title}\""
                     },
                     "LICENSE": {
-                        "TITLE": "Engedély eltávolítva",
-                        "DESCRIPTION": "Eltávolította a(z) {license} engedélyt {name} személytől"
+                        "TITLE": "Fjernet en lisens",
+                        "DESCRIPTION": "Fjernet lisensen {license} fra {name}"
                     },
                     "WEAPON": {
-                        "TITLE": "Fegyver törölve",
-                        "DESCRIPTION": "Törölte a(z) {serialNumber} sorozatszámú fegyvert"
+                        "TITLE": "Slettet et våpen",
+                        "DESCRIPTION": "Slettet våpenet med serienummer {serialNumber}"
                     }
                 }
             },
             "TAGS": {
-                "TITLE": "Címkék",
-                "ADD": "Hozzáadás",
-                "NO_TAGS": "Nincsenek címkék",
-                "ADD_TAG": "Címke hozzáadása",
+                "TITLE": "Tagger",
+                "ADD": "Legg til",
+                "NO_TAGS": "Ingen tagger",
+                "ADD_TAG": "Legg til tagg",
                 "CREATE_TAG": {
-                    "TITLE": "Címke létrehozása",
-                    "DESCRIPTION": "Add meg a címke nevét",
-                    "PLACEHOLDER": "Címke neve",
-                    "CANCEL": "Mégse",
-                    "NEXT": "Következő",
-                    "SELECT_COLOR": "Válassz színt"
+                    "TITLE": "Opprett tagg",
+                    "DESCRIPTION": "Skriv inn et taggnavn",
+                    "PLACEHOLDER": "Taggnavn",
+                    "CANCEL": "Avbryt",
+                    "NEXT": "Neste",
+                    "SELECT_COLOR": "Velg en farge"
                 },
                 "DELETE_TAG": {
-                    "TITLE": "Címke törlése",
-                    "DESCRIPTION": "Biztosan törlöd ezt a címkét?",
-                    "CANCEL": "Mégse",
-                    "DELETE": "Törlés"
+                    "TITLE": "Slett tagg",
+                    "DESCRIPTION": "Er du sikker på at du vil slette denne taggen?",
+                    "CANCEL": "Avbryt",
+                    "DELETE": "Slett"
                 },
                 "REMOVE_TAG": {
-                    "TITLE": "Címke eltávolítása",
-                    "DESCRIPTION": "Biztosan eltávolítod a(z) '{tag}' címkét?",
-                    "CANCEL": "Mégse",
-                    "REMOVE": "Eltávolítás"
+                    "TITLE": "Fjern tagg",
+                    "DESCRIPTION": "Er du sikker på at du vil fjerne taggen '{tag}'?",
+                    "CANCEL": "Avbryt",
+                    "REMOVE": "Fjern"
                 },
                 "COLORS": {
-                    "GREY": "Szürke",
-                    "BLUE": "Kék",
-                    "GREEN": "Zöld",
-                    "RED": "Piros",
-                    "ORANGE": "Narancssárga",
-                    "YELLOW": "Sárga",
-                    "PINK": "Rózsaszín",
-                    "PURPLE": "Lila",
-                    "BROWN": "Barna",
-                    "NAVY": "Sötétkék",
-                    "CYAN": "Cián"
+                    "GREY": "Grå",
+                    "BLUE": "Blå",
+                    "GREEN": "Grønn",
+                    "RED": "Rød",
+                    "ORANGE": "Oransje",
+                    "YELLOW": "Gul",
+                    "PINK": "Rosa",
+                    "PURPLE": "Lilla",
+                    "BROWN": "Brun",
+                    "NAVY": "Marineblå",
+                    "CYAN": "Cyan"
                 },
                 "ERROR": {
-                    "TITLE": "Hiba",
-                    "DESCRIPTION": "Hiba történt a címke létrehozása során.",
-                    "TITLE_EXISTS": "A megadott címke már létezik",
+                    "TITLE": "Feil",
+                    "DESCRIPTION": "En feil oppstod under opprettingen av taggen.",
+                    "TITLE_EXISTS": "En tagg med samme tittel finnes allerede",
                     "OK": "OK"
                 }
             },
             "MISC": {
-                "TABLET": "Tablet",
+                "TABLET": "Nettbrett",
                 "PHONE": "Telefon",
-                "SOON": "Hamarosan",
-                "UNKNOWN": "Ismeretlen",
-                "MINUTES": "{minutes}p",
-                "HOURS": "{hours}ó",
-                "DAYS": "{days}n",
-                "FORMATTED_DATE": "{year}. {month} {day}. {hours}:{minutes}",
-                "CHANGE_AVATAR": "Profilkép módosítása",
-                "REMOVE_AVATAR": "Profilkép eltávolítása",
-                "SET_CALLSIGN": "Hívójel beállítása",
-                "SET_WAYPOINT": "Útpont beállítása",
-                "SET_WAYPOINT_DESCRIPTION": "Biztosan be szeretnéd állítani ezt az útpontot?",
-                "WAYPOINT_SET": "Útpont beállítva",
-                "WAYPOINT_SET_DESCRIPTION": "Az útpont a helyszínre lett beállítva",
+                "SOON": "Snart",
+                "UNKNOWN": "Ukjent",
+                "MINUTES": "{minutes}m",
+                "HOURS": "{hours}t",
+                "DAYS": "{days}d",
+                "FORMATTED_DATE": "{day} {month} {year} kl. {hours}:{minutes}",
+                "CHANGE_AVATAR": "Bytt avatar",
+                "REMOVE_AVATAR": "Fjern avatar",
+                "SET_CALLSIGN": "Sett kallesignal",
+                "SET_WAYPOINT": "Sett veipunkt",
+                "SET_WAYPOINT_DESCRIPTION": "Er du sikker på at du vil sette dette veipunktet?",
+                "WAYPOINT_SET": "Veipunkt satt",
+                "WAYPOINT_SET_DESCRIPTION": "Veipunktet er satt til posisjonen",
                 "CALLSIGN": {
-                    "TITLE": "Hívójel",
-                    "DESCRIPTION": "Add meg a hívójelet",
-                    "CANCEL": "Mégse",
-                    "PROCEED": "Folytatás",
+                    "TITLE": "Kallesignal",
+                    "DESCRIPTION": "Skriv inn et kallesignal",
+                    "CANCEL": "Avbryt",
+                    "PROCEED": "Fortsett",
                     "ERROR": {
-                        "TITLE": "Hiba",
-                        "DESCRIPTION": "A megadott hívójel nem felel meg a szükséges formátumnak ({format}). Kérjük próbáld újra."
+                        "TITLE": "Feil",
+                        "DESCRIPTION": "Kallesignalet du tastet inn følger ikke påkrevd format ({format}). Prøv igjen."
                     }
                 }
             },
             "FILTERS": {
-                "TITLE": "Szűrők",
-                "ALL": "Összes",
-                "UNKNOWN": "Ismeretlen",
-                "WEAPONS_INVOLVED": "Érintett fegyverek",
-                "VEHICLES_INVOLVED": "Érintett járművek",
-                "PROPERTIES_INVOLVED": "Érintett ingatlanok",
-                "PERSONS_INVOLVED": "Érintett személyek",
-                "OFFICERS_INVOLVED": "Érintett tisztek",
-                "TARGET": "Célpont",
+                "TITLE": "Filtre",
+                "ALL": "Alle",
+                "UNKNOWN": "Ukjent",
+                "WEAPONS_INVOLVED": "Involverte våpen",
+                "VEHICLES_INVOLVED": "Involverte kjøretøy",
+                "PROPERTIES_INVOLVED": "Involverte eiendommer",
+                "PERSONS_INVOLVED": "Involverte personer",
+                "OFFICERS_INVOLVED": "Involverte tjenestemenn",
+                "TARGET": "Mål",
                 "PROFILE": "Profil",
-                "VEHICLE": "Jármű",
-                "WEAPON": "Fegyver",
-                "PROPERTY": "Ingatlan",
-                "YES": "Igen",
-                "NO": "Nem",
+                "VEHICLE": "Kjøretøy",
+                "WEAPON": "Våpen",
+                "PROPERTY": "Eiendom",
+                "YES": "Ja",
+                "NO": "Nei",
                 "WARRANTS": {
-                    "ACTIVE": "Aktív",
-                    "CLOSED": "Lezárt",
-                    "INACTIVE": "Inaktív",
-                    "PRIORITY": "Prioritás",
-                    "ACTIVE_WARRANT": "Aktív parancs"
+                    "ACTIVE": "Aktiv",
+                    "CLOSED": "Lukket",
+                    "INACTIVE": "Inaktiv",
+                    "PRIORITY": "Prioritet",
+                    "ACTIVE_WARRANT": "Aktiv arrestordre"
                 },
                 "DISPATCH": {
                     "PRIORITY": {
-                        "LOW": "Alacsony",
-                        "MEDIUM": "Közepes",
-                        "HIGH": "Magas"
+                        "LOW": "Lav",
+                        "MEDIUM": "Middels",
+                        "HIGH": "Høy"
                     }
                 },
                 "LOGS": {
-                    "EMPLOYEE": "Alkalmazott",
-                    "TYPE": "Típus",
-                    "TAB": "Lap"
+                    "EMPLOYEE": "Ansatt",
+                    "TYPE": "Type",
+                    "TAB": "Fane"
                 }
+            },
+            "IFRAME": {
+                "FAILED_LOAD": "Kunne ikke laste siden",
+                "FAILED_LOAD_DESCRIPTION": "Siden kunne ikke vises. Den kan være utilgjengelig eller blokkert fra innebygging.",
+                "RETRY": "Prøv igjen"
             }
         },
         "BROWSER": {
@@ -1679,319 +1686,319 @@
         "BASE_DISPATCH": {
             "VEHICLE_CLASSES": {
                 "0": "kompakt",
-                "1": "szedán",
+                "1": "sedan",
                 "2": "SUV",
-                "3": "kupé",
-                "4": "izomautó",
-                "5": "sportklasszikus",
-                "6": "sportautó",
-                "7": "szuperautó",
-                "8": "motorkerékpár",
-                "9": "terepjáró",
-                "10": "ipari jármű",
-                "11": "haszongépjármű",
-                "12": "furgon",
-                "13": "kerékpár",
-                "14": "csónak",
+                "3": "coupé",
+                "4": "muskelbil",
+                "5": "sportsbil (klassisk)",
+                "6": "sportsbil",
+                "7": "superbil",
+                "8": "motorsykkel",
+                "9": "terrengkjøretøy",
+                "10": "industrikjøretøy",
+                "11": "nyttekjøretøy",
+                "12": "varebil",
+                "13": "sykkel",
+                "14": "båt",
                 "15": "helikopter",
-                "16": "repülő",
-                "17": "szolgálati jármű",
-                "18": "mentőjármű",
-                "19": "katonai jármű",
-                "20": "kereskedelmi jármű",
-                "21": "vonat",
-                "22": "nyílt kerekű autó"
+                "16": "fly",
+                "17": "servicekjøretøy",
+                "18": "utrykningskjøretøy",
+                "19": "militærkjøretøy",
+                "20": "lastebil",
+                "21": "tog",
+                "22": "formel-bil"
             },
             "VEHICLE_DATA": {
-                "BODY_TYPE": "Karosszéria típusa",
-                "MANUFACTURER": "Gyártó",
+                "BODY_TYPE": "Karosseritype",
+                "MANUFACTURER": "Produsent",
                 "MODEL": "Modell",
-                "COLOR": "Szín",
-                "PLATE": "Rendszám"
+                "COLOR": "Farge",
+                "PLATE": "Kjennemerke"
             },
             "VEHICLE_THEFT": {
                 "CODE": "10-31",
-                "TITLE": "Járműlopás - {plate}",
-                "DESCRIPTION": "Egy {gender_lower} személyt láttak, amint ellopott egy {color_lower} {class} {manufacturer} {model} típusú járművet {plate} rendszámmal."
+                "TITLE": "Kjøretøytyveri - {plate}",
+                "DESCRIPTION": "En {gender_lower} er sett stjele en {color_lower} {class} {manufacturer} {model} med kjennemerke {plate}."
             },
             "VEHICLE_JACKING": {
                 "CODE": "10-31",
-                "TITLE": "Járműrablás - {plate}",
-                "DESCRIPTION": "Egy {gender_lower} személyt láttak, amint kirábolt egy {color_lower} {class} {manufacturer} {model} típusú járművet {plate} rendszámmal."
+                "TITLE": "Bilran - {plate}",
+                "DESCRIPTION": "En {gender_lower} er sett rane en {color_lower} {class} {manufacturer} {model} med kjennemerke {plate}."
             },
             "WEAPON_TYPES": {
-                "DIGISCANNER": "Digiszkenner",
-                "FIREEXTINGUISHER": "Tűzoltó készülék",
-                "HACKINGDEVICE": "Hacker eszköz",
-                "HEAVY": "Nehézfegyver",
-                "MELEE": "Közelharci fegyver",
-                "METALDETECTOR": "Fémkereső",
-                "MG": "Géppuska",
-                "NIGHTVISION": "Éjjellátó",
-                "PARACHUTE": "Ejtőernyő",
-                "PETROLCAN": "Benzineskanna",
-                "PISTOL": "Pisztoly",
-                "RIFLE": "Puska",
-                "SHOTGUN": "Sörétes puska",
-                "SMG": "Géppisztoly",
-                "SNIPER": "Mesterlövész puska",
-                "STUNGUN": "Sokkoló",
-                "THROWN": "Dobófegyver",
-                "TRANQILIZER": "Altatópuska",
-                "UNARMED": "Fegyvertelen",
-                "UNKNOWN": "Lőfegyver"
+                "DIGISCANNER": "Digitalskanner",
+                "FIREEXTINGUISHER": "Brannslukker",
+                "HACKINGDEVICE": "Hackingsenhet",
+                "HEAVY": "Tungt",
+                "MELEE": "Nærkamp",
+                "METALDETECTOR": "Metalldetektor",
+                "MG": "Maskingevær",
+                "NIGHTVISION": "Nattesyn",
+                "PARACHUTE": "Fallskjerm",
+                "PETROLCAN": "Bensinkanne",
+                "PISTOL": "Pistol",
+                "RIFLE": "Rifle",
+                "SHOTGUN": "Hagle",
+                "SMG": "SMG",
+                "SNIPER": "Snikskytterrifle",
+                "STUNGUN": "Strømvåpen",
+                "THROWN": "Kastet",
+                "TRANQILIZER": "Bedøvelsespistol",
+                "UNARMED": "Ubevæpnet",
+                "UNKNOWN": "Skytevåpen"
             },
             "GUNSHOT": {
                 "CODE": "10-31",
-                "TITLE": "Lövöldözés - {location}",
-                "DESCRIPTION": "Egy {gender_lower} személyt láttak, amint {weapon_type_lower} fegyverrel lövöldöz itt: {location}."
+                "TITLE": "Skyting - {location}",
+                "DESCRIPTION": "En {gender_lower} er sett skyte med {weapon_type_lower} ved {location}."
             },
             "EXPLOSION": {
-                "TITLE": "Robbanás",
-                "DESCRIPTION": "Robbanást észleltek itt: {location}.",
+                "TITLE": "Eksplosjon",
+                "DESCRIPTION": "En eksplosjon er hørt ved {location}.",
                 "CODE": "10-31"
             },
             "ARMED": {
-                "TITLE": "Felfegyverzett {gender}",
-                "DESCRIPTION": "Egy {gender_lower} személyt láttak {weapon_type_lower} fegyverrel felfegyverkezve itt: {location}.",
+                "TITLE": "Bevæpnet {gender}",
+                "DESCRIPTION": "En {gender_lower} er sett bevæpnet med {weapon_type_lower} ved {location}.",
                 "CODE": "10-31"
             }
         },
         "MDT": {
-            "EVIDENCE_LABEL": "Bizonyíték: {id}. ügyirat"
+            "EVIDENCE_LABEL": "Bevis - {label} {id}"
         },
         "MDT_NOTIFICATIONS": {
             "NEW_CHAT_CHANNEL": {
-                "TITLE": "Új chat",
-                "CONTENT": "Létrejött a(z) '{channel}' új csatorna."
+                "TITLE": "Ny chat",
+                "CONTENT": "En ny kanal '{channel}' er opprettet."
             },
             "NEW_CHAT_MESSAGE": {
-                "TITLE": "Új üzenet itt: {channel}",
+                "TITLE": "Ny melding i {channel}",
                 "CONTENT": "{name}: {message}",
-                "ATTACHMENT": "melléklet"
+                "ATTACHMENT": "vedlegg"
             },
             "CHAT_INVITE": {
-                "TITLE": "Chat meghívó",
-                "CONTENT": "Meghívtak a(z) '{channel}' csatornához"
+                "TITLE": "Chatinvitasjon",
+                "CONTENT": "Du er invitert til å bli med i '{channel}'"
             },
             "CHAT_REACTION": {
-                "TITLE": "{name} reagált üzenetedre",
-                "CONTENT": "{name} reagált a {reaction} reakcióval a {channel} csatornában"
+                "TITLE": "{name} reagerte på meldingen din",
+                "CONTENT": "{name} reagerte med {reaction} på meldingen din i {channel}"
             },
             "NEW_BULLETIN": {
-                "TITLE": "Új hirdetőtáblai bejegyzés",
+                "TITLE": "Nytt oppslag",
                 "CONTENT": "{title}"
             },
             "NEW_CATALOG_CATEGORY": {
-                "TITLE": "Új {catalog_name} kategória",
+                "TITLE": "Ny {catalog_name}-kategori",
                 "CONTENT": "{name}"
             },
             "NEW_CATALOG_ITEM": {
-                "TITLE": "Új elem a(z) {category} kategóriában",
+                "TITLE": "Nytt element i {category}",
                 "CONTENT": "{name}"
             },
             "NEW_WEAPON": {
-                "TITLE": "Új fegyver regisztrálva",
-                "CONTENT": "{model} típusú fegyver {serialNumber} sorozatszámmal regisztrálva."
+                "TITLE": "Nytt våpen registrert",
+                "CONTENT": "{model} med serienummer {serialNumber} er registrert."
             },
             "NEW_REPORT": {
-                "TITLE": "Új {report_name}",
+                "TITLE": "Ny {report_name}",
                 "CONTENT": "{title}"
             },
             "CANT_FINE_YOURSELF": {
-                "TITLE": "Sikertelen bírságolás",
-                "CONTENT": "Nem adhatsz bírságot magadnak."
+                "TITLE": "Kunne ikke bøtelegge",
+                "CONTENT": "Du kan ikke bøtelegge deg selv."
             },
             "CANT_JAIL_YOURSELF": {
-                "TITLE": "Sikertelen börtönzés",
-                "CONTENT": "Nem küldheted börtönbe magad."
+                "TITLE": "Kunne ikke fengsle",
+                "CONTENT": "Du kan ikke fengsle deg selv."
             },
             "WIRETAP": {
-                "TITLE": "Hívás lehallgatva",
-                "CONTENT": "A lehallgatott szám {number} hívásban van."
+                "TITLE": "Avlyttet samtale",
+                "CONTENT": "Det avlyttede telefonnummeret {number} er i en samtale."
             }
         }
     },
     "MDT": {
         "Police": {
             "TABS": {
-                "HOME": "Főoldal",
-                "BULLETIN": "Hirdetőtábla",
-                "DISPATCH": "Diszpécser",
-                "UNITS": "Egységek",
-                "USERS": "Profilok",
-                "VEHICLES": "Járművek",
-                "PROPERTIES": "Ingatlanok",
-                "WEAPONS": "Fegyverek",
-                "REPORTS": "Jelentések",
-                "CASES": "Ügyiratok",
-                "WARRANTS": "Parancsok",
-                "CATALOG": "Jogsértések",
-                "EMPLOYEES": "Alkalmazottak",
+                "HOME": "Hjem",
+                "BULLETIN": "Oppslagstavle",
+                "DISPATCH": "Dispatch",
+                "UNITS": "Enheter",
+                "USERS": "Profiler",
+                "VEHICLES": "Kjøretøy",
+                "PROPERTIES": "Eiendommer",
+                "WEAPONS": "Våpen",
+                "REPORTS": "Rapporter",
+                "CASES": "Saker",
+                "WARRANTS": "Arrestordrer",
+                "CATALOG": "Lovbrudd",
+                "EMPLOYEES": "Ansatte",
                 "CHAT": "Chat",
                 "PHONE": "Telefon",
-                "JAIL": "Börtön",
-                "LOGS": "Naplók"
+                "JAIL": "Fengsel",
+                "LOGS": "Logg"
             },
             "FIELDS": {
-                "PROFILE": "Profil adatok",
-                "NOTES": "Megjegyzések",
-                "TAGS": "Címkék",
-                "LICENSES": "Engedélyek",
-                "VEHICLES": "Érintett járművek",
-                "PROPERTIES": "Ingatlanok",
-                "WEAPONS": "Érintett fegyverek",
-                "REPORTS": "Kapcsolódó jelentések",
-                "CASES": "Kapcsolódó ügyiratok",
-                "WARRANTS": "Parancsok",
-                "CHARGES": "Vádak",
-                "VEHICLE": "Jármű adatok",
-                "PROPERTY": "Ingatlan adatok",
-                "WEAPON": "Fegyver adatok",
-                "TYPE": "Típus",
-                "GALLERY": "Galéria",
-                "DESCRIPTION": "Leírás",
-                "OFFICERS": "Érintett tisztek",
-                "CIVILIANS": "Érintett civilek",
-                "SUSPECTS": "Érintett gyanúsítottak",
-                "LINKED_WARRANTS": "Kapcsolódó parancsok",
-                "EVIDENCE": "Bizonyítékok",
-                "STASH": "Raktár",
-                "CRIMINALS": "Érintett bűnözők",
-                "TARGET": "Célpont",
-                "STATUS": "Státusz",
-                "PRIORITY": "Prioritás",
-                "LINKED_REPORTS": "Kapcsolódó jelentések",
-                "CASE": "Kapcsolódó ügyirat"
+                "PROFILE": "Profilinformasjon",
+                "NOTES": "Notater",
+                "TAGS": "Tagger",
+                "LICENSES": "Lisenser",
+                "VEHICLES": "Involverte kjøretøy",
+                "PROPERTIES": "Eiendommer",
+                "WEAPONS": "Involverte våpen",
+                "REPORTS": "Tilknyttede rapporter",
+                "CASES": "Tilknyttede saker",
+                "WARRANTS": "Arrestordrer",
+                "CHARGES": "Siktelser",
+                "VEHICLE": "Kjøretøyinformasjon",
+                "PROPERTY": "Eiendomsinformasjon",
+                "WEAPON": "Våpeninformasjon",
+                "TYPE": "Type",
+                "GALLERY": "Galleri",
+                "DESCRIPTION": "Beskrivelse",
+                "OFFICERS": "Involverte tjenestemenn",
+                "CIVILIANS": "Involverte sivile",
+                "SUSPECTS": "Involverte mistenkte",
+                "LINKED_WARRANTS": "Tilknyttede arrestordrer",
+                "EVIDENCE": "Bevis",
+                "STASH": "Lager",
+                "CRIMINALS": "Involverte kriminelle",
+                "TARGET": "Mål",
+                "STATUS": "Status",
+                "PRIORITY": "Prioritet",
+                "LINKED_REPORTS": "Tilknyttede rapporter",
+                "CASE": "Tilknyttet sak"
             },
             "STATUSES": {
-                "AVAILABLE": "Elérhető",
-                "BUSY": "Foglalt"
+                "AVAILABLE": "Tilgjengelig",
+                "BUSY": "Opptatt"
             },
             "OPTIONS": {
-                "PROFILE.ACTIVEWARRANT.TRUE": "Igen",
-                "PROFILE.ACTIVEWARRANT.FALSE": "Nem",
-                "VEHICLE.ACTIVEWARRANT.TRUE": "Igen",
-                "VEHICLE.ACTIVEWARRANT.FALSE": "Nem",
-                "TYPE.ASSAULT": "Testi sértés",
-                "TYPE.ROBBERY": "Rablás",
-                "TYPE.BURGLARY": "Betörés",
-                "TYPE.THEFT": "Lopás",
-                "TYPE.FRAUD": "Csalás",
-                "TYPE.HOMICIDE": "Emberölés",
-                "TYPE.KIDNAPPING": "Emberrablás",
-                "TYPE.ARSON": "Gyújtogatás",
-                "TYPE.VANDALISM": "Rongálás",
-                "TYPE.DRUG_OFFENSE": "Kábítószer-bűncselekmény",
-                "TYPE.TRAFFIC_VIOLATION": "Közlekedési szabálysértés",
-                "TYPE.DOMESTIC_VIOLENCE": "Családon belüli erőszak",
-                "TYPE.CYBERCRIME": "Kiberbűnözés",
-                "TYPE.WEAPONS_VIOLATION": "Fegyverrel való visszaélés",
-                "TYPE.PUBLIC_DISTURBANCE": "Közrend megzavarása",
-                "TYPE.TRESPASSING": "Magánterületre való behatolás",
-                "TYPE.HARASSMENT": "Zaklatás",
-                "TYPE.MISSING_PERSON": "Eltűnt személy",
-                "TYPE.EXTORTION": "Zsarolás",
-                "TYPE.IDENTITY_THEFT": "Személyazonosság-lopás",
-                "TYPE.INTERROGATION": "Kihallgatás",
-                "TYPE.OTHER": "Egyéb",
-                "TYPE.ARREST_WARRANT": "Elfogatóparancs",
-                "TYPE.SEARCH_WARRANT": "Házkutatási parancs",
-                "TYPE.BENCH_WARRANT": "Bírósági idézés",
-                "TYPE.EXTRADITION_WARRANT": "Kiadatási parancs",
-                "TYPE.PROBATION_VIOLATION_WARRANT": "Próbaidő megszegése miatti parancs",
-                "TYPE.MATERIAL_WITNESS_WARRANT": "Tanú elővezetési parancs",
-                "TYPE.EXECUTION_WARRANT": "Végrehajtási parancs",
-                "TYPE.PAROLE_VIOLATION_WARRANT": "Feltételes szabadlábra helyezés megszegése miatti parancs",
-                "STATUS.ACTIVE": "Aktív",
-                "STATUS.SERVED": "Végrehajtva",
-                "STATUS.EXPIRED": "Lejárt",
-                "STATUS.CANCELLED": "Visszavonva",
-                "PRIORITY.LOW": "Alacsony",
-                "PRIORITY.MEDIUM": "Közepes",
-                "PRIORITY.HIGH": "Magas"
+                "PROFILE.ACTIVEWARRANT.TRUE": "Ja",
+                "PROFILE.ACTIVEWARRANT.FALSE": "Nei",
+                "VEHICLE.ACTIVEWARRANT.TRUE": "Ja",
+                "VEHICLE.ACTIVEWARRANT.FALSE": "Nei",
+                "TYPE.ASSAULT": "Overfall",
+                "TYPE.ROBBERY": "Ran",
+                "TYPE.BURGLARY": "Innbrudd",
+                "TYPE.THEFT": "Tyveri",
+                "TYPE.FRAUD": "Svindel",
+                "TYPE.HOMICIDE": "Drap",
+                "TYPE.KIDNAPPING": "Kidnapping",
+                "TYPE.ARSON": "Brannstiftelse",
+                "TYPE.VANDALISM": "Hærverk",
+                "TYPE.DRUG_OFFENSE": "Narkotikaforbrytelse",
+                "TYPE.TRAFFIC_VIOLATION": "Trafikkovertredelse",
+                "TYPE.DOMESTIC_VIOLENCE": "Familievold",
+                "TYPE.CYBERCRIME": "Nettkriminalitet",
+                "TYPE.WEAPONS_VIOLATION": "Våpenovertredelse",
+                "TYPE.PUBLIC_DISTURBANCE": "Ordensforstyrrelser",
+                "TYPE.TRESPASSING": "Ulovlig inntrengning",
+                "TYPE.HARASSMENT": "Trakassering",
+                "TYPE.MISSING_PERSON": "Savnet person",
+                "TYPE.EXTORTION": "Utpressing",
+                "TYPE.IDENTITY_THEFT": "Identitetstyveri",
+                "TYPE.INTERROGATION": "Avhør",
+                "TYPE.OTHER": "Annet",
+                "TYPE.ARREST_WARRANT": "Arrestordre",
+                "TYPE.SEARCH_WARRANT": "Ransakingsordre",
+                "TYPE.BENCH_WARRANT": "Rettskjennelse",
+                "TYPE.EXTRADITION_WARRANT": "Utleveringsordre",
+                "TYPE.PROBATION_VIOLATION_WARRANT": "Prøveløslatelsesovertredelse",
+                "TYPE.MATERIAL_WITNESS_WARRANT": "Vitneordre",
+                "TYPE.EXECUTION_WARRANT": "Fullbyrdelsesordre",
+                "TYPE.PAROLE_VIOLATION_WARRANT": "Betinget løslatelse - overtredelse",
+                "STATUS.ACTIVE": "Aktiv",
+                "STATUS.SERVED": "Utstedt",
+                "STATUS.EXPIRED": "Utløpt",
+                "STATUS.CANCELLED": "Kansellert",
+                "PRIORITY.LOW": "Lav",
+                "PRIORITY.MEDIUM": "Middels",
+                "PRIORITY.HIGH": "Høy"
             },
             "ENTITY_FIELDS": {
-                "PROFILE.DOB": "Születési dátum",
-                "PROFILE.PHONENUMBER": "Telefonszám",
-                "PROFILE.GENDER": "Nem",
-                "PROFILE.JOB": "Foglalkozás",
-                "PROFILE.IDENTIFIER": "Azonosító",
-                "PROFILE.FINGERPRINT": "Ujjlenyomat",
-                "PROFILE.ACTIVEWARRANT": "Aktív parancs",
+                "PROFILE.DOB": "Fødselsdato",
+                "PROFILE.PHONENUMBER": "Telefonnummer",
+                "PROFILE.GENDER": "Kjønn",
+                "PROFILE.JOB": "Yrke",
+                "PROFILE.IDENTIFIER": "ID-nummer",
+                "PROFILE.FINGERPRINT": "Fingeravtrykk",
+                "PROFILE.ACTIVEWARRANT": "Aktiv arrestordre",
                 "VEHICLE.MODEL": "Modell",
-                "VEHICLE.PLATE": "Rendszám",
-                "VEHICLE.COLOR": "Szín",
-                "VEHICLE.OWNER": "Tulajdonos",
-                "VEHICLE.ACTIVEWARRANT": "Aktív parancs",
-                "PROPERTY.LABEL": "Megnevezés",
-                "PROPERTY.OWNER": "Tulajdonos",
-                "PROPERTY.ADDRESS": "Cím",
+                "VEHICLE.PLATE": "Kjennemerke",
+                "VEHICLE.COLOR": "Farge",
+                "VEHICLE.OWNER": "Eier",
+                "VEHICLE.ACTIVEWARRANT": "Aktiv arrestordre",
+                "PROPERTY.LABEL": "Etikett",
+                "PROPERTY.OWNER": "Eier",
+                "PROPERTY.ADDRESS": "Adresse",
                 "WEAPON.MODEL": "Modell",
-                "WEAPON.SERIALNUMBER": "Sorozatszám",
-                "WEAPON.OWNER": "Tulajdonos"
+                "WEAPON.SERIALNUMBER": "Serienummer",
+                "WEAPON.OWNER": "Eier"
             }
         },
         "Ambulance": {
             "TABS": {
-                "HOME": "Főoldal",
-                "BULLETIN": "Hirdetőtábla",
-                "DISPATCH": "Diszpécser",
-                "UNITS": "Egységek",
-                "USERS": "Naplók",
-                "REPORTS": "Jelentések",
-                "CATALOG": "Állapotok",
-                "EMPLOYEES": "Alkalmazottak",
+                "HOME": "Hjem",
+                "BULLETIN": "Oppslagstavle",
+                "DISPATCH": "Dispatch",
+                "UNITS": "Enheter",
+                "USERS": "Journaler",
+                "REPORTS": "Rapporter",
+                "CATALOG": "Tilstander",
+                "EMPLOYEES": "Ansatte",
                 "CHAT": "Chat",
-                "LOGS": "Naplók"
+                "LOGS": "Logg"
             },
             "FIELDS": {
-                "PROFILE": "Beteg adatai",
-                "TAGS": "Címkék",
-                "DIAGNOSES_CONDITIONS": "Diagnózisok / Állapotok",
-                "NOTES": "Megjegyzések",
-                "REPORTS": "Orvosi jelentések",
-                "TARGET": "Beteg",
-                "TYPE": "Típus",
-                "DESCRIPTION": "Jelentés részletei",
-                "GALLERY": "Galéria",
-                "INJURIES_CONDITIONS": "Sérülések / Állapotok",
-                "DOCTORS": "Érintett orvosok"
+                "PROFILE": "Pasientinformasjon",
+                "TAGS": "Tagger",
+                "DIAGNOSES_CONDITIONS": "Diagnoser / Tilstander",
+                "NOTES": "Notater",
+                "REPORTS": "Medisinske rapporter",
+                "TARGET": "Pasient",
+                "TYPE": "Type",
+                "DESCRIPTION": "Rapportdetaljer",
+                "GALLERY": "Galleri",
+                "INJURIES_CONDITIONS": "Skader / Tilstander",
+                "DOCTORS": "Involverte leger"
             },
             "STATUSES": {
-                "AVAILABLE": "Elérhető",
-                "BUSY": "Foglalt",
-                "AT_STATION": "Állomáson",
-                "ON_CALL": "Készenlétben"
+                "AVAILABLE": "Tilgjengelig",
+                "BUSY": "Opptatt",
+                "AT_STATION": "På stasjonen",
+                "ON_CALL": "På vakt"
             },
             "OPTIONS": {
-                "TYPE.INJURY": "Sérülés",
-                "TYPE.ILLNESS": "Betegség",
-                "TYPE.VEHICLE_ACCIDENT": "Közlekedési baleset",
-                "TYPE.OVERDOSE": "Túladagolás",
-                "TYPE.CARDIAC_ARREST": "Szívmegállás",
-                "TYPE.STROKE": "Agyvérzés",
-                "TYPE.RESPIRATORY_DISTRESS": "Légzési nehézség",
-                "TYPE.BURN_INJURY": "Égési sérülés",
-                "TYPE.FALL_INJURY": "Eséses sérülés",
-                "TYPE.DROWNING": "Fulladás",
-                "TYPE.POISONING": "Mérgezés",
-                "TYPE.SEIZURE": "Görcsroham",
-                "TYPE.TRAUMA": "Trauma",
-                "TYPE.ALLERGIC_REACTION": "Allergiás reakció",
-                "TYPE.SHOCK": "Sokk",
-                "TYPE.HEATSTROKE": "Hőguta",
-                "TYPE.HYPOTHERMIA": "Hipotermia",
-                "TYPE.LABOR_AND_DELIVERY": "Szülés",
-                "TYPE.MENTAL_HEALTH_CRISIS": "Mentális egészségügyi válság",
-                "TYPE.OTHER": "Egyéb"
+                "TYPE.INJURY": "Skade",
+                "TYPE.ILLNESS": "Sykdom",
+                "TYPE.VEHICLE_ACCIDENT": "Trafikkulykke",
+                "TYPE.OVERDOSE": "Overdose",
+                "TYPE.CARDIAC_ARREST": "Hjertestans",
+                "TYPE.STROKE": "Hjerneslag",
+                "TYPE.RESPIRATORY_DISTRESS": "Pusteproblemer",
+                "TYPE.BURN_INJURY": "Brannskade",
+                "TYPE.FALL_INJURY": "Fallskade",
+                "TYPE.DROWNING": "Drukning",
+                "TYPE.POISONING": "Forgiftning",
+                "TYPE.SEIZURE": "Kramper",
+                "TYPE.TRAUMA": "Traume",
+                "TYPE.ALLERGIC_REACTION": "Allergisk reaksjon",
+                "TYPE.SHOCK": "Sjokk",
+                "TYPE.HEATSTROKE": "Heteslag",
+                "TYPE.HYPOTHERMIA": "Hypotermi",
+                "TYPE.LABOR_AND_DELIVERY": "Fødsel",
+                "TYPE.MENTAL_HEALTH_CRISIS": "Psykisk krise",
+                "TYPE.OTHER": "Annet"
             },
             "ENTITY_FIELDS": {
-                "PROFILE.DOB": "Születési dátum",
-                "PROFILE.PHONENUMBER": "Telefonszám",
-                "PROFILE.GENDER": "Nem",
-                "PROFILE.HEIGHT": "Magasság",
-                "PROFILE.BLOODTYPE": "Vércsoport"
+                "PROFILE.DOB": "Fødselsdato",
+                "PROFILE.PHONENUMBER": "Telefonnummer",
+                "PROFILE.GENDER": "Kjønn",
+                "PROFILE.HEIGHT": "Høyde",
+                "PROFILE.BLOODTYPE": "Blodtype"
             }
         },
         "Fire": {
