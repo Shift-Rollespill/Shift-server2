@@ -59,12 +59,27 @@ Queries.Users.FetchProfile = [[
         user.lbtablet_fingerprint AS fingerprint,
         user.lbtablet_job_grade_name AS jobGrade,
         user.lbtablet_job_label AS job,
-        -- shift_telefon: nyeste telefon personen eier (samme oppslag som shift_telefon/server/bank.lua)
-        (
-            SELECT phone.number FROM telefon_phones phone
-            WHERE phone.first_owner = user.citizenid {USERS_COLLATE}
-            ORDER BY phone.last_used DESC
-            LIMIT 1
+        -- shift_telefon: telefonen personen har i inventaret (ogsa gamle lb-phone-nummer som ikke er apnet i iFruit),
+        -- ellers nyeste telefon personen eier (samme oppslag som shift_telefon/server/bank.lua)
+        COALESCE(
+            (
+                SELECT COALESCE(inv.num, inv.lbnum)
+                FROM JSON_TABLE(IF(JSON_VALID(user.inventory), user.inventory, '[]'), '$[*]' COLUMNS (
+                    name VARCHAR(50) PATH '$.name',
+                    slot INT PATH '$.slot',
+                    num VARCHAR(12) PATH '$.metadata.number',
+                    lbnum VARCHAR(12) PATH '$.metadata.lbPhoneNumber'
+                )) inv
+                WHERE inv.name = 'phone' AND COALESCE(inv.num, inv.lbnum) IS NOT NULL
+                ORDER BY inv.slot
+                LIMIT 1
+            ),
+            (
+                SELECT phone.number FROM telefon_phones phone
+                WHERE phone.first_owner = user.citizenid {USERS_COLLATE}
+                ORDER BY phone.last_used DESC
+                LIMIT 1
+            )
         ) AS phoneNumber
 
     FROM players user
