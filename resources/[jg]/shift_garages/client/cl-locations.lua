@@ -119,17 +119,52 @@ local function createTargetZones(garages)
 end
 
 
+---Peker garasjens spawn til tilgangspunktet spilleren står ved (Config.GarageAccessPoints)
+---@param garageId string
+---@param spawn table
+local function useAccessPointSpawn(garageId, spawn)
+  local garage = Config.GarageLocations[garageId] or Config.JobGarageLocations[garageId] or Config.GangGarageLocations[garageId]
+  if garage then garage.spawn = spawn end
+
+  local cached = cachedGarageLocations and cachedGarageLocations[garageId]
+  if cached then cached.spawn = spawn end
+end
+
 ---@param garages table
 local function createZones(garages)
   for _, zone in ipairs(zones) do zone:remove() end  -- Remove existing zones
 
   for garageId, garage in pairs(garages) do
-    if garage then
+    local accessPoints = Config.GarageAccessPoints and Config.GarageAccessPoints[garageId]
+
+    if garage and accessPoints then
+      for _, point in ipairs(accessPoints) do
+        createLocation(
+          garageId,
+          point.coords,
+          point.zoneSize or garage.zoneSize or GARAGE_INTERACTION_DISTANCE,
+          not garage.hideMarkers and garage.markers or false,
+          nil,
+          function()
+            if Config.UseRadialMenu then
+              Framework.Client.RadialMenuRemove(garageId)
+            else
+              Framework.Client.HideTextUI()
+            end
+            inVehicle = nil
+          end,
+          function()
+            useAccessPointSpawn(garageId, point.spawn)
+            pedIsInGarageZone(garageId, garage.type, garage.garageType == "impound")
+          end
+        )
+      end
+    elseif garage then
       -- Zone
       createLocation(
         garageId,
         garage.coords,
-        GARAGE_INTERACTION_DISTANCE,
+        garage.zoneSize or GARAGE_INTERACTION_DISTANCE,
         not garage.hideMarkers and garage.markers or false,
         nil,
         function()
@@ -201,20 +236,21 @@ AddEventHandler("onResourceStop", function(resourceName)
   end
 end)
 
--- Ytelse: avstanden regnes nå i Lua (kvadrert, samme 3D-avstand) i stedet for en native per garasje
--- hver gang, og blipsene sjekkes hvert 2. sekund i stedet for hvert 1,5.
 CreateThread(function()
-  local showSq = BLIP_SHOW_DISTANCE * BLIP_SHOW_DISTANCE
   while true do
-    Wait(2000)
+    Wait(1500)
 
     local ped = cache.ped or PlayerPedId()
     local pCoords = GetEntityCoords(ped)
 
     for _, data in pairs(garageBlips) do
-      local dx, dy, dz = pCoords.x - data.coords.x, pCoords.y - data.coords.y, pCoords.z - data.coords.z
+      local dist = GetDistanceBetweenCoords(
+        pCoords.x, pCoords.y, pCoords.z,
+        data.coords.x, data.coords.y, data.coords.z,
+        true
+      )
 
-      if dx * dx + dy * dy + dz * dz <= showSq then
+      if dist <= BLIP_SHOW_DISTANCE then
         if not data.blip then
           data.blip = createBlip(
             data.name,

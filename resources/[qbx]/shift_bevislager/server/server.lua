@@ -38,7 +38,7 @@ local function getPlayerJobAndGrade(source)
 end
 
 local function hasJob(jobs, playerJob)
-    for _, job in ipairs(jobs) do
+    for _, job in ipairs(jobs or {}) do
         if job == playerJob then return true end
     end
     return false
@@ -51,7 +51,7 @@ AddEventHandler('shift_bevislager:create', function(lockerName, name)
     local src = source
     local job, grade = getPlayerJobAndGrade(src)
     local locker = Config.EvidenceLockers[lockerName]
-    if not locker or not hasJob(locker.jobs, job) then
+    if not locker or not hasJob(locker.groups, job) then
         TriggerClientEvent('ox_lib:notify', src, { type = 'error', description = 'Du har ikke tilgang.' })
         return
     end
@@ -87,7 +87,7 @@ AddEventHandler('shift_bevislager:search', function(lockerName, name)
     local src = source
     local job, grade = getPlayerJobAndGrade(src)
     local locker = Config.EvidenceLockers[lockerName]
-    if not locker or not hasJob(locker.jobs, job) then
+    if not locker or not hasJob(locker.groups, job) then
         TriggerClientEvent('ox_lib:notify', src, { type = 'error', description = 'Du har ikke tilgang.' })
         return
     end
@@ -108,7 +108,7 @@ AddEventHandler('shift_bevislager:showAll', function(lockerName)
     local src = source
     local job, grade = getPlayerJobAndGrade(src)
     local locker = Config.EvidenceLockers[lockerName]
-    if not locker or not hasJob(locker.jobs, job) then
+    if not locker or not hasJob(locker.groups, job) then
         TriggerClientEvent('ox_lib:notify', src, { type = 'error', description = 'Du har ikke tilgang.' })
         return
     end
@@ -127,7 +127,7 @@ AddEventHandler('shift_bevislager:clearMenu', function(lockerName)
     local src = source
     local job, grade = getPlayerJobAndGrade(src)
     local locker = Config.EvidenceLockers[lockerName]
-    if not locker or not hasJob(locker.jobs, job) then
+    if not locker or not hasJob(locker.groups, job) then
         TriggerClientEvent('ox_lib:notify', src, { type = 'error', description = 'Du har ikke tilgang.' })
         return
     end
@@ -150,7 +150,7 @@ AddEventHandler('shift_bevislager:confirmClear', function(lockerName, stashName)
     local src = source
     local job, grade = getPlayerJobAndGrade(src)
     local locker = Config.EvidenceLockers[lockerName]
-    if not locker or not hasJob(locker.jobs, job) then
+    if not locker or not hasJob(locker.groups, job) then
         TriggerClientEvent('ox_lib:notify', src, { type = 'error', description = 'Du har ikke tilgang.' })
         return
     end
@@ -167,7 +167,7 @@ AddEventHandler('shift_bevislager:clear', function(lockerName, stashName)
     local src = source
     local job, grade = getPlayerJobAndGrade(src)
     local locker = Config.EvidenceLockers[lockerName]
-    if not locker or not hasJob(locker.jobs, job) then
+    if not locker or not hasJob(locker.groups, job) then
         TriggerClientEvent('ox_lib:notify', src, { type = 'error', description = 'Du har ikke tilgang.' })
         return
     end
@@ -185,7 +185,7 @@ AddEventHandler('shift_bevislager:deleteMenu', function(lockerName)
     local src = source
     local job, grade = getPlayerJobAndGrade(src)
     local locker = Config.EvidenceLockers[lockerName]
-    if not locker or not hasJob(locker.jobs, job) then
+    if not locker or not hasJob(locker.groups, job) then
         TriggerClientEvent('ox_lib:notify', src, { type = 'error', description = 'Du har ikke tilgang.' })
         return
     end
@@ -208,7 +208,7 @@ AddEventHandler('shift_bevislager:confirmDelete', function(lockerName, stashName
     local src = source
     local job, grade = getPlayerJobAndGrade(src)
     local locker = Config.EvidenceLockers[lockerName]
-    if not locker or not hasJob(locker.jobs, job) then
+    if not locker or not hasJob(locker.groups, job) then
         TriggerClientEvent('ox_lib:notify', src, { type = 'error', description = 'Du har ikke tilgang.' })
         return
     end
@@ -225,7 +225,7 @@ AddEventHandler('shift_bevislager:delete', function(lockerName, stashName)
     local src = source
     local job, grade = getPlayerJobAndGrade(src)
     local locker = Config.EvidenceLockers[lockerName]
-    if not locker or not hasJob(locker.jobs, job) then
+    if not locker or not hasJob(locker.groups, job) then
         TriggerClientEvent('ox_lib:notify', src, { type = 'error', description = 'Du har ikke tilgang.' })
         return
     end

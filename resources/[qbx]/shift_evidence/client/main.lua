@@ -2995,26 +2995,31 @@ end)
 
 if Config.Debug.DebugCommand then -- debug commands for testing target options when no one is around
     RegisterCommand('selfinvestigate', function()
+        if not LocalPlayer.state.shiftAdmin then return end
         local data = {entity = PlayerPedId()}
         TriggerEvent('evidence:client:investigate', data)
     end)
 
     RegisterCommand('selfgsrtest', function()
+        if not LocalPlayer.state.shiftAdmin then return end
         local data = {entity = PlayerPedId()}
         TriggerEvent('evidence:client:GSRtest', data)
     end)
 
     RegisterCommand('selfdnaswab', function()
+        if not LocalPlayer.state.shiftAdmin then return end
         local data = {entity = PlayerPedId()}
         TriggerEvent('evidence:client:DNAswab', data)
     end) 
 
     RegisterCommand('selffrisk', function()
+        if not LocalPlayer.state.shiftAdmin then return end
         local data = {entity = PlayerPedId()}
         TriggerEvent('evidence:client:frisk', data)
     end)
 
     RegisterCommand('selfbreathalyze', function()
+        if not LocalPlayer.state.shiftAdmin then return end
         if not Config.Breathalyzer then Config.Functions.Notify('Alkometer er ikke aktivert i configen!', 'error') end
 
         local data = {entity = PlayerPedId()}
@@ -3022,21 +3027,25 @@ if Config.Debug.DebugCommand then -- debug commands for testing target options w
     end) 
 
     RegisterCommand('selfdrugtest', function()
+        if not LocalPlayer.state.shiftAdmin then return end
         local data = {entity = PlayerPedId()}
         TriggerEvent('evidence:client:drugtest', data)
     end)
 
     RegisterCommand('selfinspectveh', function()
+        if not LocalPlayer.state.shiftAdmin then return end
         local data = {entity = GetVehiclePedIsIn(PlayerPedId())}
         TriggerEvent('evidence:client:inspectvehicle', data)
     end)
 
     RegisterCommand('selffingerprint', function()
+        if not LocalPlayer.state.shiftAdmin then return end
         local data = {entity = PlayerPedId()}
         TriggerEvent('evidence:client:fingerprint', data)
     end)
 
     RegisterCommand('createfingerprint', function()
+        if not LocalPlayer.state.shiftAdmin then return end
         local hands = GetPedDrawableVariation(ped, 3)
         local model = GetEntityModel(ped)
 
@@ -3054,6 +3063,7 @@ if Config.Debug.DebugCommand then -- debug commands for testing target options w
     end)
 
     RegisterCommand('createlatentfingerprint', function()
+        if not LocalPlayer.state.shiftAdmin then return end
         if curslot then
             TriggerServerEvent('evidence:server:updatelatentevidence', {slot = curslot, nogloves = nogloves, fingerprint = true})
             Config.Functions.Notify('Create latent fingerprint on weapon.', 'success')
@@ -3063,6 +3073,7 @@ if Config.Debug.DebugCommand then -- debug commands for testing target options w
     end)
 
     RegisterCommand('createlatentblood', function()
+        if not LocalPlayer.state.shiftAdmin then return end
         if curslot then
             TriggerServerEvent('evidence:server:updatelatentevidence', {slot = curslot, blood = true, victim = GetPlayerServerId(NetworkGetPlayerIndexFromPed(ped))})
             Config.Functions.Notify('Create latent blood on weapon.', 'success')
@@ -3072,6 +3083,7 @@ if Config.Debug.DebugCommand then -- debug commands for testing target options w
     end)
 
     RegisterCommand('syncev', function() -- manually fetches evidence from the server
+        if not LocalPlayer.state.shiftAdmin then return end
         TriggerServerEvent('evidence:server:FetchEv')
     end)
 end

@@ -49,7 +49,7 @@ Config.UsedMapScripts = {
     GabzBobcat = false, -- Gabz Bobcat Robbery
     -- Other Misc
     MerryweatherHQHeist = false, -- (SLTH_Warehouse map) -- Merryweather HQ Heist
-    KiiyaRoute68 = true, -- Kiiya Route 68 Bank Robbery
+    KiiyaRoute68 = false, -- Kiiya Route 68 Bank Robbery
     MXCBranches = false, -- MXC Branches Robbery
     Roxwood = false, -- Roxwood bank 1 (Enable both if using roxwood map) -- Roxwood Bank Robbery
     Roxwood2 = false, --- Roxwood bank 2 (Enable both if using roxwood map) -- Roxwood Bank Robbery

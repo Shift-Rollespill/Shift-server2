@@ -44,12 +44,13 @@ Config.BankLocations = {
         coords = vector4(-2961.14, 483.09, 15.7, 83.84),
         bankName = 'fleeca'
     },
-    [7] = { -- Fleeca Bank
-        model = 'ig_barry',
-        coords = vector4(1174.8, 2708.2, 38.09, 178.52),
-        bankName = 'fleeca'
-    },
-    [8] = { -- Blaine County Savings(Paleto)
+    -- Fjernet: Fleeca-personen ved Route 68 (1174.8, 2708.2) sto inne i pawnshopen.
+    -- [7] = { -- Fleeca Bank
+    --     model = 'ig_barry',
+    --     coords = vector4(1174.8, 2708.2, 38.09, 178.52),
+    --     bankName = 'fleeca'
+    -- },
+    [7] = { -- Blaine County Savings(Paleto)
         model = 'u_m_m_bankman',
         coords = vector4(-112.22, 6471.01, 31.63, 134.18),
         bankName = 'blaine'
@@ -61,6 +62,14 @@ Config.Atms = {
     `prop_atm_02`,
     `prop_atm_03`,
     `prop_fleeca_atm`
+}
+
+-- Hvor "Åpne minibank"-ringen (ox_target) sitter på minibanken.
+Config.AtmTarget = {
+    height = 0.46,   -- andel av minibankens høyde (høyere = opp)
+    forward = -0.29, -- meter ut fra fronten (negativ = inn i minibanken)
+    right = -0.12,    -- meter til høyre sett fra den som står foran
+    radius = 0.25,
 }
 
 -- example: 100$;

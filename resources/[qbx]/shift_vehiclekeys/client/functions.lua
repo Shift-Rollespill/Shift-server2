@@ -16,7 +16,7 @@ exports('GetVehicleKeyLabel', GetVehicleKeyLabel)
 ---@param vehicle number The entity number of the vehicle.
 ---@return boolean? `true` if the vehicle is shared for a player's job, `nil` otherwise.
 function AreKeysJobShared(vehicle)
-    local job = QBX.PlayerData.job.name
+    local job = QBX.PlayerData.job?.name -- PlayerData er {} før innlogging/etter utlogging
     local jobInfo = config.sharedKeys[job]
 
     if not jobInfo or (jobInfo.requireOnDuty and not QBX.PlayerData.job.onduty) then return end
@@ -206,6 +206,7 @@ end
 ---@param vehicle number The entity number of the vehicle.
 local function hotwireSuccessCallback(vehicle)
     TriggerServerEvent('qbx_vehiclekeys:server:hotwiredVehicle', VehToNet(vehicle), GetVehicleKeyLabel(vehicle))
+    SendPoliceAlertAttempt('steal', vehicle) -- Shift: biltyveri skal kunne meldes også når det går bra
 end
 
 ---Operations done after the LockpickDoor quickevent done.

@@ -4,6 +4,7 @@
 -- server/nicotine.lua, som kan bli stående uansett).
 RegisterCommand('avhengighet', function(source)
     if source == 0 then return end
+    if not IsPlayerAceAllowed(source, 'admin') then return end
 
     local addicted = exports.shift_drugs:isAddicted(source)
     TriggerClientEvent('ox_lib:notify', source, {

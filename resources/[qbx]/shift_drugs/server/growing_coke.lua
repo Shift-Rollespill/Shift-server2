@@ -44,8 +44,24 @@ lib.callback.register('shift_drugs:server:getAllPlotStages', function(source)
     return stages
 end)
 
+local lastHarvest = {} -- [src] = GetGameTimer() for siste plukk
+AddEventHandler('playerDropped', function() lastHarvest[source] = nil end)
+
 lib.callback.register('shift_drugs:server:harvestPlot', function(source, plotId)
-    if not getPlotConfig(plotId) then return false, 'invalid_plot' end
+    local plotCfg = getPlotConfig(plotId)
+    if not plotCfg then return false, 'invalid_plot' end
+
+    -- Serveren sjekker selv at spilleren står ved busken og at det har gått rimelig tid siden
+    -- forrige plukk (klienten bruker 15-35 s på å plukke). Før kunne callbacken kalles fra hvor
+    -- som helst og så raskt man ville.
+    local ped = GetPlayerPed(source)
+    if not ped or ped == 0 or #(GetEntityCoords(ped) - plotCfg.coords) > (Config.Growing.harvestRange or 6.0) then
+        return false, 'too_far'
+    end
+    local now = GetGameTimer()
+    if lastHarvest[source] and now - lastHarvest[source] < (Config.Growing.minHarvestGapSeconds or 8) * 1000 then
+        return false, 'too_fast'
+    end
 
     if (exports.ox_inventory:Search(source, 'count', Config.Growing.requiredTool) or 0) < 1 then
         return false, 'no_tool'
@@ -53,6 +69,8 @@ lib.callback.register('shift_drugs:server:harvestPlot', function(source, plotId)
 
     local stage = getStage(plotId)
     if stage == 'gone' then return false, 'not_ready' end
+
+    lastHarvest[source] = now
 
     local yieldCount = stage == 'young' and Config.Growing.yieldPerHarvestYoung
         or math.random(Config.Growing.yieldPerHarvestMature.min, Config.Growing.yieldPerHarvestMature.max)

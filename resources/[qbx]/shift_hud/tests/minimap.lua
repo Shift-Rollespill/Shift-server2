@@ -89,18 +89,22 @@ local function aligned(expectedScale)
  -- All native layers use the same resolved frame as the NUI component.
  local viewportWidth=ry*GetAspectRatio(false)
  near(p[3]*viewportWidth/191,p[4]*ry/136)
- near(p[3]*136/191,latest.width)
- near(p[4],latest.height)
+ -- GTA's map is always full size; only the React ring animates its scale.
+ near(p[3]*136/191,baseWidth)
+ near(p[4],baseHeight)
  near(mask[1],p[1]); near(mask[2],p[2]); near(mask[3],p[3]); near(mask[4],p[4])
  near(blur[1],p[1]); near(blur[2],p[2]); near(blur[3],p[3]); near(blur[4],p[4])
 end
-frame(150); aligned(0.5)
+local animationWrites=writes
+frame(150); aligned(0.5); assert(not radar, 'native map waits until the ring is fully shown')
 SetMapHudVisible(false)
-frame(150); aligned(0.5)
-frame(300); aligned(0.25)
+frame(150); aligned(0.5); assert(not radar)
+frame(300); aligned(0.25); assert(not radar)
 frame(450); assert(not radar and not latest.visibility); aligned(1)
 SetMapHudVisible(true)
+frame(600); assert(not radar); aligned(0.5)
 frame(750); assert(radar); aligned(1)
+assert(writes==animationWrites, 'animation must never resize the native map')
 -- Pause must never mutate the native layout, including the closing transition.
 pause=true; pauseState=15
 local before=writes
@@ -127,6 +131,7 @@ presentedAspect=nil
 assert(refreshes==initializedRefreshes, 'no bigmap reloads during animation, pause or resize')
 assert(zooms==0, 'HUD must not fight shift_kart zoom')
 SetMapHudVisible(false)
+frame(1560); assert(not radar, 'native map hides as soon as the ring starts closing')
 frame(1850)
 local hiddenSpawn = coroutine.create(WarmupMinimapAfterSpawn)
 advanceTime=true
@@ -135,7 +140,7 @@ advanceTime=false
 assert(not radar and emitted['shift_hud:client:minimapReady'] == 2,
  'a second spawn with HUD disabled must leave the radar hidden')
 assert(loadfile('resources/[qbx]/shift_hud/client/client.lua'))
-print('PASS: map, mask, blur and React UI share one animated frame across 25 display settings')
+print('PASS: map, mask, blur and React UI share one frame across 25 display settings; only the React ring animates')
 
 -- Check the companion map resource restores zoom once after pause, not every
 -- frame or on a timer. Normalize FiveM's hash literals for stock Lua parsing.

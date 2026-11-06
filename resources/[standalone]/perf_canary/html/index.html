@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html><head><meta charset="UTF-8">
+<style>html,body{margin:0;background:transparent}#c{position:fixed;left:8px;bottom:8px;width:64px;height:64px;border-radius:50%;background:#e7422c;display:none}</style>
+</head><body><div id="c"></div>
+<script>
+  // Med raf: en sirkel som flyttes hvert bilde, så CEF må tegne på nytt hele tiden.
+  const c = document.getElementById('c');
+  let on = false, t = 0;
+  function frame() { if (!on) return; t++; c.style.transform = `translateX(${(t % 120)}px)`; requestAnimationFrame(frame); }
+  window.addEventListener('message', (e) => {
+    const next = !!(e.data && e.data.raf);
+    if (next === on) return;
+    on = next; c.style.display = on ? 'block' : 'none';
+    if (on) requestAnimationFrame(frame);
+  });
+</script></body></html>

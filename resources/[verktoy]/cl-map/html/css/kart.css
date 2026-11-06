@@ -1,0 +1,217 @@
+/* Etikettlag + kartskaper. Design: Figma «cl-map – Atlas (Apple-stil)», siden «Etiketter + kartskaper».
+   Halo med lagvis text-shadow (paint-order / text-stroke tegnes feil i FiveM sin CEF). */
+
+@font-face { font-family: 'Inter'; font-style: normal; font-weight: 400; src: url('../fonts/Inter-400-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Inter'; font-style: normal; font-weight: 500; src: url('../fonts/Inter-500-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Inter'; font-style: normal; font-weight: 600; src: url('../fonts/Inter-600-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Inter'; font-style: normal; font-weight: 700; src: url('../fonts/Inter-700-normal.woff2') format('woff2'); }
+
+/* Havet i flisene er gjennomsiktig langt fra land (som shift_kart), så spillet synes bak kartet. */
+#screen-map, #screen-map #map, #screen-map.dark, #screen-map.dark #map { background: transparent; }
+
+/* ---------- etiketter ---------- */
+.etikett-lag {
+    position: absolute; left: 0; top: 0; pointer-events: none;
+    font-family: Inter, sans-serif; transition: opacity .15s;
+    --halo: #FFFFFF; --by: #1C1C1E; --bydel: #7D7D84; --strok: #8E8E93; --natur: #3E8A4E; --vann: #4A7FB5; --gate: #56565C;
+}
+.etikett-lag[data-tema="dark"] { --halo: rgba(20, 27, 39, .92); --by: #ECEEF2; --bydel: #AEB6C6; --strok: #9AA2B2; --natur: #7FD3A6; --vann: #8DA6E8; --gate: #C3CADA; }
+.etikett-lag.skjult { opacity: 0; transition: none; }
+.etikett-lag > * {
+    position: absolute; left: 0; top: 0; white-space: nowrap; line-height: 1.15;
+    text-shadow:
+        -1.5px 0 0 var(--halo), 1.5px 0 0 var(--halo), 0 -1.5px 0 var(--halo), 0 1.5px 0 var(--halo),
+        -1px -1px 0 var(--halo), 1px -1px 0 var(--halo), -1px 1px 0 var(--halo), 1px 1px 0 var(--halo), 0 0 3px var(--halo);
+}
+.et-sted { text-align: center; }
+.et-sted.to { white-space: normal !important; }
+.et-by { font-weight: 700; color: var(--by); }
+.et-bydel, .et-strok { font-weight: 600; text-transform: uppercase; letter-spacing: .12em; color: var(--bydel); }
+.et-strok { color: var(--strok); letter-spacing: .1em; }
+.et-natur { font-weight: 500; color: var(--natur); }
+.et-vann { font-weight: 500; color: var(--vann); letter-spacing: .06em; }
+.et-gate { font-weight: 500; color: var(--gate); transform-origin: center; }
+.et-skilt { width: auto; text-shadow: none !important; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .35)); }
+.et-poi { --k: 1; display: flex; align-items: center; gap: calc(5px * var(--k)); margin: calc(-11px * var(--k)) 0 0 calc(-11px * var(--k)); }
+.et-poi i {
+    width: calc(22px * var(--k)); height: calc(22px * var(--k)); border-radius: 50%; flex: none;
+    display: flex; align-items: center; justify-content: center;
+    background: var(--c); color: #fff; font-size: calc(11px * var(--k)); text-shadow: none;
+    border: calc(1.5px * var(--k)) solid var(--halo); box-shadow: 0 1px 3px rgba(0, 0, 0, .3);
+}
+.et-poi span { font: 600 calc(11px * var(--k)) Inter, sans-serif; color: var(--c); }
+.etikett-lag[data-tema="dark"] .et-poi span { color: color-mix(in srgb, var(--c) 75%, white); }
+
+/* ---------- kartskaper ---------- */
+#app.kartskaper-aapen .map-zone, #app.kartskaper-aapen .hints, #app.kartskaper-aapen .scanlines { display: none !important; }
+#kartskaper {
+    position: absolute; inset: 0; z-index: 70; pointer-events: none;
+    font: 13px/1.3 Inter, sans-serif; color: #E8EAEE;
+    --panel: rgba(18, 22, 29, .96); --felt: #1B2029; --linje: rgba(255, 255, 255, .08); --dempet: #8B93A3; --aksent: #0A84FF; --rosa: #FF5FA2;
+}
+#kartskaper * { user-select: none; }
+#kartskaper input, #kartskaper select { user-select: text; }
+.ks-panel {
+    position: absolute; top: 16px; pointer-events: auto; background: var(--panel);
+    border: 1px solid var(--linje); border-radius: 16px; box-shadow: 0 8px 24px rgba(0, 0, 0, .35);
+    padding: 18px; display: flex; flex-direction: column; gap: 14px; max-height: calc(100% - 72px);
+}
+.ks-venstre { left: 16px; width: 360px; bottom: 56px; }
+.ks-hoyre { right: 16px; width: 340px; overflow-y: auto; }
+.ks-tittel b { display: block; font-size: 20px; font-weight: 700; }
+.ks-tittel span, .ks-ihead span { font-size: 12px; color: var(--dempet); }
+.ks-ihead { display: flex; justify-content: space-between; align-items: center; }
+.ks-ihead b { font-size: 16px; }
+
+.ks-seg { display: flex; gap: 2px; padding: 3px; background: var(--felt); border-radius: 10px; }
+.ks-seg button { flex: 1; padding: 6px 8px; border: 0; border-radius: 8px; background: transparent; color: var(--dempet); font: 500 12px Inter, sans-serif; cursor: pointer; white-space: nowrap; }
+.ks-seg button.aktiv { background: #2A313D; color: #E8EAEE; font-weight: 600; }
+.ks-seg.liten button { padding: 6px 10px; }
+
+.ks-sok { display: flex; align-items: center; gap: 8px; padding: 9px 12px; background: var(--felt); border-radius: 9px; color: var(--dempet); }
+.ks-sok input { flex: 1; background: transparent; border: 0; outline: 0; color: #E8EAEE; font: 13px Inter, sans-serif; }
+
+.ks-liste { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 2px; margin: 0 -6px; padding: 0 6px; min-height: 120px; }
+.ks-rad { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 9px; cursor: pointer; border: 1px solid transparent; }
+.ks-rad:hover { background: rgba(255, 255, 255, .04); }
+.ks-rad.valgt { background: rgba(10, 132, 255, .18); border-color: rgba(10, 132, 255, .6); }
+.ks-rad > div { flex: 1; min-width: 0; }
+.ks-rad b { display: block; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ks-rad span { font-size: 11px; color: var(--dempet); }
+.ks-rad em { font-style: normal; font-weight: 700; color: var(--rosa); }
+.ks-rad > i { color: var(--dempet); }
+.ks-rad.blip { cursor: default; }
+.ks-under { margin: 10px 4px 4px; font: 600 11px Inter, sans-serif; color: var(--dempet); text-transform: uppercase; letter-spacing: .08em; }
+.ks-tom, .ks-tips { color: var(--dempet); font-size: 12px; padding: 4px 2px; }
+.ks-tips b { color: #E8EAEE; }
+.ks-prikk { width: 24px; height: 24px; border-radius: 50%; background: var(--c); display: flex; align-items: center; justify-content: center; flex: none; }
+.ks-prikk i { color: #fff; font-size: 11px; }
+.ks-skilt-mini { height: 16px; flex: none; }
+
+.ks-knapper { display: flex; gap: 8px; flex-wrap: wrap; }
+.ks-knapp { padding: 9px 14px; border: 0; border-radius: 9px; background: var(--felt); color: #E8EAEE; font: 600 13px Inter, sans-serif; cursor: pointer; }
+.ks-knapp:hover { filter: brightness(1.15); }
+.ks-knapp:disabled { opacity: .4; cursor: default; filter: none; }
+.ks-knapp.blaa { background: var(--aksent); color: #fff; }
+.ks-knapp.rod { color: #FF6B6B; }
+.ks-knapp.bred { width: 100%; }
+.ks-mini { padding: 5px 9px; border: 0; border-radius: 7px; background: var(--felt); color: #E8EAEE; font: 600 11px Inter, sans-serif; cursor: pointer; }
+
+.ks-verktoy {
+    position: absolute; top: 16px; left: 50%; transform: translateX(-50%); pointer-events: auto;
+    display: flex; align-items: center; gap: 4px; padding: 6px; background: var(--panel);
+    border: 1px solid var(--linje); border-radius: 14px; box-shadow: 0 8px 24px rgba(0, 0, 0, .35);
+}
+.ks-verktoy > button { display: flex; align-items: center; gap: 7px; padding: 8px 11px; border: 0; border-radius: 10px; background: transparent; color: #E8EAEE; font: 600 12px Inter, sans-serif; cursor: pointer; }
+.ks-verktoy > button:hover { background: rgba(255, 255, 255, .06); }
+.ks-verktoy > button.aktiv { background: var(--aksent); color: #fff; }
+.ks-verktoy > button.pa { color: var(--rosa); background: rgba(255, 95, 162, .14); }
+.ks-skille { width: 1px; height: 22px; background: rgba(255, 255, 255, .12); margin: 0 4px; }
+
+.ks-felt { display: flex; flex-direction: column; gap: 6px; }
+.ks-felt > label { font: 500 11px Inter, sans-serif; color: var(--dempet); }
+.ks-felt input, .ks-felt select, .ks-kode {
+    width: 100%; padding: 9px 12px; background: var(--felt); border: 1px solid var(--linje); border-radius: 9px;
+    color: #E8EAEE; font: 500 13px Inter, sans-serif; outline: 0;
+}
+.ks-felt input:focus, .ks-felt select:focus { border-color: var(--aksent); }
+.ks-felt select option { background: #1B2029; }
+.ks-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.ks-chip { display: inline-flex; align-items: center; gap: 6px; padding: 5px 9px; border-radius: 8px; background: rgba(255, 95, 162, .16); border: 1px solid rgba(255, 95, 162, .5); font-size: 11px; }
+.ks-chip b { color: var(--rosa); }
+.ks-chip i { font-style: normal; color: var(--dempet); cursor: pointer; font-size: 13px; }
+.ks-chip.ny { background: transparent; border: 1px dashed rgba(255, 255, 255, .25); color: var(--dempet); font-weight: 600; cursor: pointer; }
+.ks-chip.ny.aktiv { border-color: var(--rosa); color: var(--rosa); }
+.ks-kode { margin-top: 2px; font-size: 12px; padding: 7px 10px; }
+.ks-rad-knapper { display: flex; gap: 8px; flex-wrap: wrap; }
+.ks-glider { display: flex; flex-direction: column; gap: 8px; }
+.ks-glider > div { display: flex; justify-content: space-between; font: 500 12px Inter, sans-serif; }
+.ks-glider b { color: var(--aksent); font-weight: 600; }
+.ks-glider input { width: 100%; accent-color: var(--aksent); }
+.ks-handlinger { display: flex; justify-content: space-between; gap: 8px; }
+.ks-gta { padding: 8px 10px; border-radius: 9px; background: rgba(255, 179, 64, .14); font: 500 12px Inter, sans-serif; }
+.ks-gta em { font-style: normal; font-weight: 700; font-size: 10px; color: #FFB340; margin-right: 8px; }
+.ks-skilt { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 10px; background: var(--felt); }
+.ks-skilt img { height: 26px; }
+.ks-skilt b { display: block; font-size: 12px; }
+.ks-skilt span { font-size: 11px; color: var(--dempet); }
+.ks-skilt-tom { font-size: 11px; color: var(--dempet); padding: 5px 0; }
+.ks-ikoner { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; max-height: 196px; overflow-y: auto; }
+.ks-ikoner button { height: 40px; border: 0; border-radius: 9px; background: var(--felt); color: #E8EAEE; font-size: 15px; cursor: pointer; }
+.ks-ikoner button.aktiv { background: var(--c); color: #fff; }
+.ks-bryterrad { display: flex; justify-content: space-between; align-items: center; }
+.ks-bryter { width: 34px; height: 20px; border-radius: 10px; background: #3A414E; position: relative; flex: none; cursor: pointer; transition: background .15s; }
+.ks-bryter::after { content: ''; position: absolute; left: 2px; top: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: left .15s; }
+.ks-bryter.pa { background: #34C759; }
+.ks-bryter.pa::after { left: 16px; }
+.ks-lenke { padding: 6px 0; color: var(--aksent); cursor: pointer; font-weight: 600; }
+
+.ks-status {
+    position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%); pointer-events: none;
+    display: flex; gap: 14px; padding: 8px 14px; border-radius: 10px; background: var(--panel);
+    border: 1px solid var(--linje); font: 500 12px Inter, sans-serif; white-space: nowrap;
+}
+.ks-status em { font-style: normal; color: var(--dempet); font-variant-numeric: tabular-nums; }
+.ks-status.feil { border-color: #FF6B6B; color: #FF8C8C; }
+
+.ks-sonekode { font: 700 10px Inter, sans-serif; color: #FF5FA2; text-align: center; text-shadow: 0 0 3px rgba(0, 0, 0, .8); white-space: nowrap; }
+.ks-sonekode.valgt { font-size: 11px; color: #fff; }
+.ks-handtak { width: 16px; height: 16px; border-radius: 50%; background: #fff; border: 3px solid #0A84FF; box-shadow: 0 1px 4px rgba(0, 0, 0, .5); cursor: grab; }
+
+
+/* Lys / mørk / auto i kartvisningen (oppe til høyre) */
+.tema-velger {
+    position: absolute; top: 2.4rem; right: 2.8rem; z-index: 40; display: flex; gap: 2px; padding: 3px;
+    background: rgba(18, 22, 29, .92); border: 1px solid rgba(255, 255, 255, .08); border-radius: 12px;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, .35); font: 600 12px Inter, sans-serif;
+}
+.tema-velger button {
+    display: flex; align-items: center; gap: 7px; padding: 7px 12px; border: 0; border-radius: 9px;
+    background: transparent; color: #8B93A3; font: inherit; cursor: pointer;
+}
+.tema-velger button:hover { color: #E8EAEE; }
+.tema-velger button.aktiv { background: #2A313D; color: #E8EAEE; }
+#app.kartskaper-aapen .tema-velger { display: none; }
+
+/* Eksport til shift_kart-sider: bare etikettene på gjennomsiktig bakgrunn */
+html.eksport, html.eksport body { background: transparent !important; }
+html.eksport .leaflet-tile-pane, html.eksport .leaflet-marker-pane, html.eksport .map-zone,
+html.eksport .hints, html.eksport .scanlines, html.eksport .tema-velger { display: none !important; }
+html.eksport .etikett-lag { transition: none; }
+
+.ks-logg { display: flex; flex-direction: column; gap: 4px; max-height: 220px; overflow-y: auto; padding: 10px 12px; border-radius: 10px; background: var(--felt); font: 500 11px Inter, sans-serif; color: var(--dempet); }
+.ks-logg .feil { color: #FF8C8C; }
+html.eksport #app, html.eksport #screen-map, html.eksport #map { position: absolute; left: 0; top: 0; width: 4096px !important; height: 4096px !important; }
+
+.ks-forh img { width: 100%; border-radius: 10px; background: repeating-conic-gradient(#20252e 0 25%, #171b22 0 50%) 0 0 / 16px 16px; display: block; }
+.ks-knapp.lenke { display: block; text-align: center; text-decoration: none; }
+
+/* Webkartskaper i vanlig nettleser: mørk bakgrunn bak det gjennomsiktige havet */
+html.web, html.web body { background: #0E1218 !important; }
+
+/* Egne ikoner og bilder */
+.et-poi.egen img { width: calc(26px * var(--k)); height: calc(26px * var(--k)); object-fit: contain; flex: none; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .45)); }
+.et-poi.egen { margin: calc(-13px * var(--k)) 0 0 calc(-13px * var(--k)); }
+.et-bilde { position: absolute; left: 0; top: 0; height: auto; text-shadow: none !important; transform-origin: center; }
+.et-bilde.valgt { outline: 2px dashed #0A84FF; outline-offset: 2px; }
+.ks-prikk img, .ks-ikoner img { width: 70%; height: 70%; object-fit: contain; }
+
+/* Kartvelger og bilder i webkartskaperen */
+.ks-kartvelger { display: flex; gap: 6px; align-items: center; }
+.ks-kartvelger select { flex: 1; min-width: 0; padding: 8px 10px; background: var(--felt); border: 1px solid var(--linje); border-radius: 9px; color: #E8EAEE; font: 600 13px Inter, sans-serif; }
+.ks-kartvelger select option { background: #1B2029; }
+.ks-mini { white-space: nowrap; }
+.ks-mini.blaa { background: var(--aksent); color: #fff; }
+.ks-ispillet { font: 600 11px Inter, sans-serif; color: #34C759; white-space: nowrap; }
+.ks-mini-bilde { width: 34px; height: 34px; border-radius: 8px; background: var(--felt); display: flex; align-items: center; justify-content: center; flex: none; overflow: hidden; }
+.ks-mini-bilde img { max-width: 100%; max-height: 100%; }
+.ks-ikoner.bilder { grid-template-columns: repeat(4, 1fr); }
+.ks-ikoner.bilder button { height: 60px; }
+.ks-ikoner button img { max-width: 70%; max-height: 70%; object-fit: contain; }
+.ks-prikk.egen { background: transparent; }
+.ks-prikk.egen img { width: 100%; height: 100%; object-fit: contain; }
+.ks-felt input[type="color"] { height: 38px; padding: 4px; cursor: pointer; }
+.ks-knapp i { margin-right: 6px; }
+
+.ks-forh-rad { display: flex; gap: 8px; }
+.ks-forh-rad .ks-forh { flex: 1; }

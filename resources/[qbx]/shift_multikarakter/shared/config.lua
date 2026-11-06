@@ -17,7 +17,11 @@ Config.Locations = {
     -- WORLD_HUMAN_SEAT_LEDGE sits on the ledge with legs hanging down.
     -- `stands` / `camDistance` override the global lists for this spot only
     -- so the seated pose gets a wider shot than the default chest-up framing.
-    { label = 'Skøyenparken', pedCoords = vec4(-936.518, -785.575, 19.57, 146.941), stands = { 'WORLD_HUMAN_SEAT_LEDGE' }, camDistance = 2.8 },
+    -- Sitteplass: seat = true sitter på kanten av rampen. seatZOffset senker
+    -- (minus) eller hever karakteren i meter. Finjuster i spillet med
+    -- /sittehoyde -0.05 osv. mens Skøyenparken vises, og lim inn verdien her.
+    { label = 'Skøyenparken', pedCoords = vec4(-936.518, -785.575, 19.57, 146.941), stands = { 'WORLD_HUMAN_SEAT_LEDGE' }, camDistance = 2.8,
+      seat = true, seatZOffset = -0.07 },
 }
 
 -- "Stands" -- idle poses the preview ped cycles through. Empty on purpose:
@@ -121,8 +125,118 @@ Config.Buckets = {
     PopulationEnabled = true,
 }
 
--- Placeholder -- swap in the real Tebex store URL before the button is real.
-Config.TebexUrl = 'https://your-store.tebex.io'
+---------------------------------------------------------------------------
+-- Startskjerm
+---------------------------------------------------------------------------
+-- Vises før karaktervalget: kamera ut over byen gjort uskarpt, stor tittel og
+-- «TRYKK ENTER FOR Å STARTE». Tittelen er tekst (første ord hvitt, resten som
+-- omriss). Kameraet er satt med /startkamera.
+-- Ny plass: stå i spillet og se dit du vil, skriv /startkamera i chatten, og
+-- lim inn de to linjene den kopierer (coords og lookAt) under Camera.
+Config.StartScreen = {
+    Enabled = false,               -- av: man kommer rett til karaktervalget
+    OnlyFirstOpen = true,          -- bare når man kobler til, ikke ved bytte av karakter
+    Title = 'Shift Rollespill',
+    -- Utseende: 'center' (tittel midt på), 'left' (stor tittel nede til
+    -- venstre) eller 'band' (mørkt bånd tvers over skjermen, som dialogene).
+    Style = 'center',
+    Tagline = '',                  -- liten tekst under tittelen, f.eks. 'Lukket beta' ('' = ingen)
+    Version = '',                  -- liten tekst nede til høyre, f.eks. '1.0.0' ('' = ingen)
+    Blur = true,                   -- spillets egen skjermblur over byen
+    ClockHour = nil,               -- eget klokkeslett, f.eks. 23 (nil = som karaktervalget). Natt passer bare med utsikt over byen.
+    Camera = {
+        coords = vec3(-409.3, 4431.3, 69.6),
+        lookAt = vec3(-608.9, 4419.2, 64.2),
+        fov = 50.0,
+        drift = 3.0,         -- meter kameraet glir rolig fram og tilbake (0 = står stille)
+        driftSeconds = 30.0, -- tid for én vei
+    },
+    LoadTimeoutMs = 4000,
+}
+
+---------------------------------------------------------------------------
+-- Karakterinfo (etter karakterskaperen, før man kommer inn i byen)
+---------------------------------------------------------------------------
+
+-- Bakgrunnen bak bank- og tutorialstegene.
+--   Enabled = false (standard): menyen kommer som en søyle foran karakteren,
+--   med et kamera rett foran (PedCamera). Enabled = true: utsikt over byen
+--   fra kameraet under, gjort uskarp.
+Config.SetupBackground = {
+    Enabled = false,
+    PedCamera = true,
+    PedCamDistance = 2.6,   -- meter foran karakteren
+    PedCamHeight = 0.35,
+    PedCamFov = 50.0,
+    Blur = true,
+    -- Camera = { coords = vec3(...), lookAt = vec3(...), fov = 55.0 },
+}
+
+-- Steg 1: velg første bank. Valget lagres i karakterens metadata
+-- (MetadataKey) som bankens id, slik at shift_telefon kan lese det når
+-- mobilbanken får støtte for flere banker. id-ene er de samme som i
+-- shift_telefon/web/src/apps/mobilbank.tsx (BANKS.fleeca / BANKS.maze).
+-- Velger spilleren «Fortsett uten bankkonto», blir feltet stående tomt.
+--
+-- Hver bank:
+--   logo    bilde i html/img/banks/ (PNG/SVG, gjennomsiktig bakgrunn), vises
+--           når kortet er valgt (hvitt). logoOnDark vises på det mørke kortet.
+--           Mangler fila, vises banknavnet i stedet.
+--   bonus   velkomstbonus (settes inn på bankkontoen)
+--   fee     kort linje under bonusen, f.eks. gebyr
+--   perks   fordelene som vises på kortet. icon: shirt, cart, car, scooter,
+--           fuel, medical, house, transfer, percent, shield, star, atm
+--   effects det samme i tall, for andre script. Hentes med
+--           exports.shift_multikarakter:GetPlayerBank(source).effects
+--           NB: fordelene virker først når scriptet som tar betalt (butikk,
+--           drivstoff, bilutleie, telefonbanken) leser dette.
+Config.BankChoice = {
+    Enabled = true,
+    MetadataKey = 'bank',
+    AllowLater = true,       -- vis «Fortsett uten bankkonto»
+    -- Én bonus per Rockstar-lisens, så man ikke kan lage og slette karakterer
+    -- for å samle bonuser. Sett til false for én gang per karakter.
+    BonusOncePerLicense = true,
+    BonusReason = 'velkomstbonus',
+    Currency = { symbol = 'kr', position = 'after' }, -- 'before' gir f.eks. $250
+    Banks = {
+        {
+            id = 'fleeca',
+            label = 'Fleeca',
+            color = '#2F9E44',
+            logo = 'img/banks/fleeca.png',            -- på hvitt (valgt) kort
+            logoOnDark = 'img/banks/fleeca-light.png', -- på mørkt kort
+            bonus = 250,
+            fee = 'Overføringsgebyr 1 %',
+            perks = {
+                { icon = 'shirt', label = 'Klesbutikker', value = '3 % tilbake' },
+                { icon = 'cart', label = 'Dagligvarer', value = '2 % tilbake' },
+            },
+            effects = { cashback = { clothing = 3, groceries = 2 }, transferFee = 1 },
+        },
+        {
+            id = 'maze',
+            label = 'Maze Bank',
+            color = '#D3262E',
+            logo = 'img/banks/maze.png',
+            logoOnDark = 'img/banks/maze-light.png',
+            bonus = 350,
+            fee = 'Overføringsgebyr 1 %',
+            perks = {
+                { icon = 'car', label = 'Bilutleie', value = '4 % tilbake' },
+                { icon = 'fuel', label = 'Drivstoff', value = '3 % tilbake' },
+            },
+            effects = { cashback = { vehicleRental = 4, fuel = 3 }, transferFee = 1 },
+        },
+    },
+}
+
+-- Steg 2: se eller hopp over tutorialen (shift_tutorial). Vises bare når
+-- shift_tutorial kjører. «Hopp over» markerer tutorialen som fullført, så
+-- verken intro-filmen eller kortene kommer.
+Config.TutorialChoice = {
+    Enabled = true,
+}
 
 -- Default appearance applied to a bare mp_m/mp_f_freemode ped (empty slot /
 -- new character / gender toggle on the create screen). A freemode ped set

@@ -67,12 +67,12 @@ function ProgressBar(data)
                 clip = data.anim.clip or nil,
                 flag = data.anim.flag or nil
             },
-            prop = {
-                model = data.prop.model or nil,
+            prop = data.prop and data.prop.model and {
+                model = data.prop.model,
                 bone = data.prop.bone or nil,
                 pos = data.prop.pos or nil,
                 rot = data.prop.rot or nil
-            }
+            } or nil
         }) then
             return true
         end
@@ -92,12 +92,12 @@ function ProgressBar(data)
                 clip = data.anim.clip or nil,
                 flag = data.anim.flag or nil
             },
-            prop = {
-                model = data.prop.model or nil,
+            prop = data.prop and data.prop.model and {
+                model = data.prop.model,
                 bone = data.prop.bone or nil,
                 pos = data.prop.pos or nil,
                 rot = data.prop.rot or nil
-            }
+            } or nil
         }) then
             return true
         end
@@ -113,12 +113,12 @@ function ProgressBar(data)
             animDict = data.anim.dict or nil,
             anim = data.anim.clip or nil,
             flags = data.anim.flag or nil
-        }, {
+        }, data.prop and {
             model = data.prop.model or nil,
             bone = data.prop.bone or nil,
             coords = data.prop.pos or nil,
             rotation = data.prop.rot or nil
-        }, {},
+        } or {}, {},
         function()
             p:resolve(true)
         end,

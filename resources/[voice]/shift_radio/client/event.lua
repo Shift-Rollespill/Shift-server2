@@ -52,10 +52,11 @@ RegisterNetEvent('shift_radio:client:use', function(slot)
     if not Radio.userData[Radio.identifier] and not Radio:Init() then
         return lib.notify({description='Spillerdata lastes inn. Prøv radioen igjen om et øyeblikk.',type='error'})
     end
-    local battery, radioId, savedChannel, savedVolume = lib.callback.await('shift_radio:server:getradiodata', false, slot)
+    local battery, radioId, savedChannel, savedVolume, savedRx = lib.callback.await('shift_radio:server:getradiodata', false, slot)
     if not radioId then return lib.notify({description='Radioen må ligge som én gjenstand i en egen plass i inventaret.',type='error'}) end
     if Radio.activeRadioId ~= radioId and Radio.onRadio then Radio:leaveradio() end
     Radio.activeRadioId = radioId
+    Radio.rx = savedRx or {}
     Radio.Volume = savedVolume or Radio.Volume
     exports['pma-voice']:setRadioVolume(Radio.Volume)
     if savedChannel and savedChannel > 0 and savedChannel ~= Radio.RadioChannel and battery > 0 then JoinRadio(savedChannel) end
@@ -67,6 +68,10 @@ RegisterNetEvent('shift_radio:client:use', function(slot)
         radioId = radioId,
         onRadio = (savedChannel or 0) > 0,
         channel = savedChannel or 0,
+        channels = Radio:channelList(savedChannel, Radio.Volume, savedRx),
+        maxChannels = Shared.MaxChannels,
+        identity = lib.callback.await('shift_radio:server:identity', false),
+        selfId = cache.serverId,
         volume = Radio.Volume,
         favourite = Radio.favourite,
         recomended = Radio.recomended,
@@ -91,6 +96,7 @@ RegisterNetEvent('shift_radio:client:usejammer', function()
             title = 'You dont have permission to use this item',
             type = 'error'
         })
+        return
     end
     local plyCoords = GetEntityCoords(cache.ped)
     local forward = GetEntityForwardVector(cache.ped)
@@ -228,10 +234,16 @@ RegisterNetEvent('shift_radio:client:remove', function()
     end)
 end)
 
-RegisterNetEvent('shift_radio:client:radioListUpdate', function(players, channel)
-    if Radio.RadioChannel == channel then
-        Radio:SendSvelteMessage("updateRadioList", players)
-    end
+-- Who is on each of this radio's channels (server/roster.lua). Also drives the
+-- on-screen channel lists, which show whether or not the radio itself is open.
+RegisterNetEvent('shift_radio:client:roster', function(channels)
+    if type(channels) ~= 'table' then return end
+    Radio:SendSvelteMessage('roster', { channels = channels, selfId = cache.serverId, settings = {
+        overlay = Shared.Overlay,
+        maxRows = Shared.OverlayMaxRows,
+        channelName = Shared.RadioNames,
+        userData = Radio.identifier and Radio.userData[Radio.identifier] or {},
+    } })
 end)
 
 RegisterNetEvent('shift_radio:client:nocharge', function()
@@ -242,18 +254,12 @@ RegisterNetEvent("shift_radio:client:recharge", function()
     TriggerServerEvent('shift_radio:server:rechargeBattery')
 end)
 
+-- Our own push-to-talk shows at once; the server confirms it through the roster.
 RegisterNetEvent("pma-voice:radioActive", function(talkingState)
-    Radio:SendSvelteMessage("updateRadioTalking", {
-        radioId = tostring(Radio.playerServerID),
-        isLocal = true,
-        radioTalking = talkingState
-    })
-end)
-
-RegisterNetEvent("pma-voice:setTalkingOnRadio", function(source, talkingState)
-    Radio:SendSvelteMessage("updateRadioTalking", {
-        radioId = tostring(source),
-        radioTalking = talkingState
+    Radio:SendSvelteMessage("talking", {
+        channel = Radio.RadioChannel,
+        id = cache.serverId,
+        talking = talkingState == true,
     })
 end)
 

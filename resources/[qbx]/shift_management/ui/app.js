@@ -1,7 +1,10 @@
 (function () {
-  const RESOURCE = window.GetParentResourceName ? GetParentResourceName() : 'shift_management';
   // FruitOS: menyen vises som app på en skjerm i spillet (iframe på nui://).
   const FRUITOS = document.documentElement.classList.contains('fruitos');
+  // Shift: i FruitOS gir GetParentResourceName() 'shift_fruitos' (vinduet ligger inni
+  // FruitOS), så kallene gikk til feil ressurs og menyen sa alltid «Ingen tilgang».
+  const RESOURCE = FRUITOS ? 'shift_management'
+    : (window.GetParentResourceName ? GetParentResourceName() : 'shift_management');
   const IS_GAME = typeof window.invokeNative === 'function' || (FRUITOS && location.protocol === 'nui:');
 
   const state = {
@@ -31,6 +34,7 @@
     vehicles: '<path d="M3 13l1.5-4.5A2 2 0 0 1 6.4 7h11.2a2 2 0 0 1 1.9 1.5L21 13"/><rect x="3" y="13" width="18" height="6" rx="2"/><circle cx="7.5" cy="19" r="1.5"/><circle cx="16.5" cy="19" r="1.5"/>',
     settings: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
     search: '<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>',
+    user: '<circle cx="12" cy="8" r="4"/><path d="M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1"/>',
     accesscard: '<rect x="2" y="5" width="20" height="14" rx="2"/><circle cx="8" cy="12" r="2"/><path d="M13 10h6M13 14h4"/>',
   };
 
@@ -428,7 +432,7 @@
       btn.type = 'button';
       btn.className = 'nav-btn' + (state.page === p.id ? ' active' : '');
       btn.title = p.label;
-      btn.innerHTML = `<svg viewBox="0 0 24 24" class="icon">${ICONS[p.icon]}</svg>`;
+      btn.innerHTML = `<svg viewBox="0 0 24 24" class="icon">${ICONS[p.icon]}</svg><span>${esc(p.label)}</span>`;
       btn.addEventListener('click', () => goTo(p.id));
       el.nav.appendChild(btn);
     });
@@ -437,7 +441,7 @@
       bottom.hidden = !isSectionAllowed('settings');
       bottom.className = 'nav-btn' + (state.page === 'settings' ? ' active' : '');
       bottom.title = 'Innstillinger';
-      bottom.innerHTML = `<svg viewBox="0 0 24 24" class="icon">${ICONS.settings}</svg>`;
+      bottom.innerHTML = `<svg viewBox="0 0 24 24" class="icon">${ICONS.settings}</svg><span>Innstillinger</span>`;
     }
   }
 
@@ -974,6 +978,14 @@
   }
 
   // ---------------------------------------------------------------- vehicles (police only)
+  // Master–detalj etter Figma «Shift Sjefsmeny – Kjøretøy redesign»: personell til venstre
+  // (deg selv alltid øverst), tilganger til høyre med én felles Lagre/Angre.
+
+  const VEH_SECTIONS = [
+    { kind: 'categories', title: 'Kategorier', sub: 'Hvilke kategorier som kan kjøpes fra' },
+    { kind: 'vehicles', title: 'Enkeltkjøretøy', sub: 'Tilgang uansett kategori' },
+    { kind: 'departmentAdmins', title: 'Avdelingsadmin', sub: 'Admin-rettigheter for en avdeling' },
+  ];
 
   async function renderVehicles() {
     const [context, categories] = await Promise.all([nui('vehicleGetAccessContext'), nui('vehicleGetCategories')]);
@@ -984,108 +996,167 @@
     }
 
     if (!context.isFullAdmin) {
-      el.content.innerHTML = '<div class="empty-state">Begrenset admintilgang. Fullstendig kjøretøy-administrasjon krever politimester-grad.</div>';
+      el.content.innerHTML = '<div class="empty-state">Begrenset admintilgang. Fullstendig kjøretøy-administrasjon krever kjøretøy-tilgang i sjefsmenyen.</div>';
       return;
     }
 
+    const options = {
+      categories: (categories || []).map((c) => ({ key: c.key, label: c.label })),
+      vehicles: (context.adminVehicles || []).map((v) => ({ key: v.vehicle, label: v.label })),
+      departmentAdmins: Object.entries(context.departmentGroups || {}).map(([key, label]) => ({ key, label })),
+    };
+    const me = context.citizenid ? { citizenid: context.citizenid, name: context.name || context.citizenid, rank: context.rank, self: true } : null;
+    const state = { results: [], selected: null, saved: null, draft: null, saving: false };
+
     el.content.innerHTML = `
-      <div class="panel">
-        <div class="panel__head"><div><h3>Søk etter spiller</h3><p>Søk på navn eller citizenid for å administrere tilgang</p></div></div>
-        <div class="search" style="max-width:100%;"><svg viewBox="0 0 24 24" class="icon" style="width:14px;height:14px;">${ICONS.search}</svg><input id="veh-search" placeholder="Søk etter spiller (min. 2 tegn)..." /></div>
-        <div id="veh-results" style="margin-top:10px;"></div>
+      <div class="veh">
+        <div class="panel veh__people">
+          <div class="panel__head"><div><h3>Personell</h3><p>Velg deg selv eller en ansatt</p></div></div>
+          <div class="search" style="max-width:100%;"><svg viewBox="0 0 24 24" class="icon">${ICONS.search}</svg><input id="veh-search" placeholder="Søk på navn eller citizenid …" /></div>
+          <div class="veh__list" id="veh-list"></div>
+        </div>
+        <div class="panel veh__editor" id="veh-editor"></div>
       </div>
-      <div id="veh-editor"></div>
     `;
+    const listBox = document.getElementById('veh-list');
+    const editor = document.getElementById('veh-editor');
+
+    const recordOf = (cid) => (context.records && context.records[cid]) || {};
+    const grantCount = (cid) => {
+      const r = recordOf(cid);
+      return VEH_SECTIONS.reduce((n, { kind }) => n + Object.values(r[kind] || {}).filter((v) => v === true).length, 0);
+    };
+    const snapshot = (cid) => {
+      const r = recordOf(cid);
+      const out = {};
+      VEH_SECTIONS.forEach(({ kind }) => {
+        out[kind] = {};
+        options[kind].forEach((o) => { out[kind][o.key] = !!(r[kind] && r[kind][o.key] === true); });
+      });
+      return out;
+    };
+    const changedKinds = () => VEH_SECTIONS.map((s) => s.kind)
+      .filter((kind) => options[kind].some((o) => state.draft[kind][o.key] !== state.saved[kind][o.key]));
+    const changeCount = () => VEH_SECTIONS.reduce((n, { kind }) => n + options[kind].filter((o) => state.draft[kind][o.key] !== state.saved[kind][o.key]).length, 0);
+
+    const personRow = (p) => {
+      const count = grantCount(p.citizenid);
+      const badge = p.self ? '<span class="badge badge-cyan">Deg</span>'
+        : p.locked ? '<span class="badge badge-gray">Låst</span>'
+        : count ? `<span class="badge badge-gray">${count} ${count === 1 ? 'tilgang' : 'tilganger'}</span>` : '';
+      const sub = [p.citizenid, p.rank].filter(Boolean).map(esc).join(' · ');
+      const selected = state.selected && state.selected.citizenid === p.citizenid;
+      const cls = ['veh-person', p.self ? 'is-self' : '', p.locked ? 'is-locked' : '', selected ? 'is-selected' : ''].filter(Boolean).join(' ');
+      return `<div class="${cls}" data-cid="${esc(p.citizenid)}"${p.locked ? ' title="Du kan bare endre deg selv eller lavere rangerte ansatte."' : ''}>
+        <span class="veh-person__avatar"><svg viewBox="0 0 24 24" class="icon">${ICONS.user}</svg></span>
+        <span class="veh-person__text"><b>${esc(p.name)}</b><small>${sub}</small></span>${badge}</div>`;
+    };
+
+    const renderList = () => {
+      const others = state.results.filter((r) => !me || r.citizenid !== me.citizenid);
+      const query = document.getElementById('veh-search').value.trim();
+      const results = query.length < 2
+        ? '<div class="veh__hint">Søk etter en ansatt for å endre tilgangene deres.</div>'
+        : `<div class="veh__group">Søkeresultat · ${others.length}</div>${others.length ? others.map(personRow).join('') : '<div class="veh__hint">Ingen treff.</div>'}`;
+      listBox.innerHTML = `${me ? `<div class="veh__group">Deg selv</div>${personRow(me)}` : ''}${results}`;
+      listBox.querySelectorAll('.veh-person:not(.is-locked)').forEach((row) => {
+        row.addEventListener('click', () => {
+          const cid = row.dataset.cid;
+          select(me && cid === me.citizenid ? me : state.results.find((r) => r.citizenid === cid));
+        });
+      });
+    };
+
+    const renderEditor = () => {
+      const p = state.selected;
+      if (!p) {
+        editor.innerHTML = '<div class="empty-state">Velg en person til venstre.</div>';
+        return;
+      }
+      const dirty = changeCount();
+      const canAct = dirty > 0 && !state.saving;
+      editor.innerHTML = `
+        <div class="veh-who">
+          <div>
+            <div class="veh-who__name"><h2>${esc(p.name)}</h2>${p.self ? '<span class="badge badge-cyan">Deg selv</span>' : ''}</div>
+            <p>${[p.citizenid, p.rank].filter(Boolean).map(esc).join(' · ')}${p.self ? ' · Endringer gjelder neste gang du åpner kjøretøyutsalget' : ''}</p>
+          </div>
+          <div class="veh-who__actions">
+            ${dirty ? `<span class="veh-dirty">${dirty} ${dirty === 1 ? 'ulagret endring' : 'ulagrede endringer'}</span>` : ''}
+            <button type="button" class="btn" id="veh-undo" ${canAct ? '' : 'disabled'}>Angre</button>
+            <button type="button" class="btn btn-primary" id="veh-save" ${canAct ? '' : 'disabled'}>${state.saving ? 'Lagrer …' : 'Lagre'}</button>
+          </div>
+        </div>
+        ${VEH_SECTIONS.filter(({ kind }) => options[kind].length).map(({ kind, title, sub }) => {
+          const on = options[kind].filter((o) => state.draft[kind][o.key]).length;
+          return `<div class="veh-sec">
+            <div class="veh-sec__head"><h4>${esc(title)}</h4><span class="badge badge-cyan">${on} / ${options[kind].length}</span><p>${esc(sub)}</p></div>
+            <div class="access-grid">${options[kind].map((o) => {
+              const checked = state.draft[kind][o.key];
+              const changed = checked !== state.saved[kind][o.key];
+              return `<label class="access-toggle${checked ? ' is-on' : ''}${changed ? ' is-changed' : ''}"><span class="access-toggle__label">${esc(o.label)}</span>
+                <span class="switch"><input type="checkbox" data-kind="${kind}" data-key="${esc(o.key)}" ${checked ? 'checked' : ''}><span class="track"></span></span></label>`;
+            }).join('')}</div>
+          </div>`;
+        }).join('')}
+      `;
+
+      editor.querySelectorAll('input[type=checkbox]').forEach((input) => {
+        input.addEventListener('change', () => {
+          state.draft[input.dataset.kind][input.dataset.key] = input.checked;
+          renderEditor();
+        });
+      });
+      document.getElementById('veh-undo').addEventListener('click', () => {
+        state.draft = JSON.parse(JSON.stringify(state.saved));
+        renderEditor();
+      });
+      document.getElementById('veh-save').addEventListener('click', save);
+    };
+
+    const select = (person) => {
+      if (!person || state.saving) return;
+      state.selected = person;
+      state.saved = snapshot(person.citizenid);
+      state.draft = JSON.parse(JSON.stringify(state.saved));
+      renderList();
+      renderEditor();
+    };
+
+    async function save() {
+      const p = state.selected;
+      const kinds = changedKinds();
+      if (!p || !kinds.length || state.saving) return;
+      state.saving = true;
+      renderEditor();
+
+      let failed = null;
+      for (const kind of kinds) {
+        const result = await nui('vehicleSaveAccess', { kind, target: p.citizenid, payload: state.draft[kind] });
+        if (!result || !result.ok) { failed = (result && result.message) || 'Kunne ikke lagre tilgangene.'; break; }
+        context.records = context.records || {};
+        context.records[p.citizenid] = result.record || {};
+        state.saved[kind] = JSON.parse(JSON.stringify(state.draft[kind]));
+      }
+
+      state.saving = false;
+      toast(failed || (p.self ? 'Dine tilganger er lagret.' : `Tilgangene til ${p.name} er lagret.`), failed ? 'error' : 'success');
+      renderList();
+      renderEditor();
+    }
 
     let searchTimer;
     document.getElementById('veh-search').addEventListener('input', (e) => {
       clearTimeout(searchTimer);
-      const q = e.target.value;
+      const q = e.target.value.trim();
       searchTimer = setTimeout(async () => {
-        if (q.length < 2) { document.getElementById('veh-results').innerHTML = ''; return; }
-        const results = await nui('vehicleSearchPlayers', { query: q });
-        renderVehicleSearchResults(results || [], categories || [], context);
+        state.results = q.length < 2 ? [] : ((await nui('vehicleSearchPlayers', { query: q })) || []);
+        renderList();
       }, 250);
     });
-  }
 
-  function renderVehicleSearchResults(results, categories, context) {
-    const box = document.getElementById('veh-results');
-    if (!results.length) { box.innerHTML = '<div class="empty-state">Ingen treff.</div>'; return; }
-    box.innerHTML = results.map((r) => `<div class="btn" style="display:block;margin-bottom:6px;text-align:left;cursor:pointer;" data-cid="${esc(r.citizenid)}" data-name="${esc(r.name)}">${esc(r.name)} <span style="color:var(--text-dim)">(${esc(r.citizenid)})</span></div>`).join('');
-    box.querySelectorAll('[data-cid]').forEach((row) => {
-      row.addEventListener('click', () => renderVehicleEditor(row.dataset.cid, row.dataset.name, categories, context));
-    });
-  }
-
-  function renderVehicleEditor(citizenid, label, categories, context) {
-    const record = (context.records && context.records[citizenid]) || {};
-    const currentCategories = record.categories || {};
-    const currentVehicles = record.vehicles || {};
-    const departmentEntries = Object.entries(context.departmentGroups || {});
-    const currentDepartmentAdmins = record.departmentAdmins || {};
-
-    const box = document.getElementById('veh-editor');
-    box.innerHTML = `
-      <div class="panel">
-        <div class="panel__head"><div><h3>Kategori-tilgang — ${esc(label)}</h3><p>Hvilke kjøretøy-kategorier spilleren kan kjøpe fra</p></div>
-          <button type="button" class="btn btn-primary" id="veh-save-categories">Lagre</button></div>
-        <div class="access-grid" id="veh-cat-grid">
-          ${categories.length ? categories.map((c) => `
-            <label class="access-toggle">${esc(c.label)}
-              <span class="switch"><input type="checkbox" data-key="${esc(c.key)}" ${currentCategories[c.key] ? 'checked' : ''}><span class="track"></span></span>
-            </label>`).join('') : '<div class="empty-state">Ingen tildelbare kategorier konfigurert.</div>'}
-        </div>
-      </div>
-
-      ${context.adminVehicles && context.adminVehicles.length ? `
-      <div class="panel">
-        <div class="panel__head"><div><h3>Kjøretøy-spesifikk tilgang</h3><p>Gi tilgang til enkeltkjøretøy uansett kategori</p></div>
-          <button type="button" class="btn btn-primary" id="veh-save-vehicles">Lagre</button></div>
-        <div class="access-grid" id="veh-vehicle-grid">
-          ${context.adminVehicles.map((v) => `
-            <label class="access-toggle">${esc(v.label)}
-              <span class="switch"><input type="checkbox" data-key="${esc(v.vehicle)}" ${currentVehicles[v.vehicle] ? 'checked' : ''}><span class="track"></span></span>
-            </label>`).join('')}
-        </div>
-      </div>` : ''}
-
-      ${departmentEntries.length ? `
-      <div class="panel">
-        <div class="panel__head"><div><h3>Avdelingsadmin</h3><p>Gi denne spilleren admin-rettigheter for en avdeling</p></div>
-          <button type="button" class="btn btn-primary" id="veh-save-depts">Lagre</button></div>
-        <div class="access-grid" id="veh-dept-grid">
-          ${departmentEntries.map(([key, deptLabel]) => `
-            <label class="access-toggle">${esc(deptLabel)}
-              <span class="switch"><input type="checkbox" data-key="${esc(key)}" ${currentDepartmentAdmins[key] ? 'checked' : ''}><span class="track"></span></span>
-            </label>`).join('')}
-        </div>
-      </div>` : ''}
-    `;
-
-    const collectChecked = (gridId) => {
-      const result = {};
-      box.querySelectorAll(`#${gridId} input[type=checkbox]`).forEach((input) => { result[input.dataset.key] = input.checked; });
-      return result;
-    };
-
-    const catBtn = document.getElementById('veh-save-categories');
-    if (catBtn) catBtn.addEventListener('click', async () => {
-      await nui('vehicleSavePlayerAccess', { target: citizenid, categories: collectChecked('veh-cat-grid') });
-      toast('Kategori-tilgang lagret.', 'success');
-    });
-
-    const vehBtn = document.getElementById('veh-save-vehicles');
-    if (vehBtn) vehBtn.addEventListener('click', async () => {
-      await nui('vehicleSaveVehicleAccess', { target: citizenid, vehicles: collectChecked('veh-vehicle-grid') });
-      toast('Kjøretøy-tilgang lagret.', 'success');
-    });
-
-    const deptBtn = document.getElementById('veh-save-depts');
-    if (deptBtn) deptBtn.addEventListener('click', async () => {
-      await nui('vehicleSaveDepartmentAdmins', { target: citizenid, departments: collectChecked('veh-dept-grid') });
-      toast('Avdelingsadmin lagret.', 'success');
-    });
+    renderList();
+    if (me) select(me); else renderEditor();
   }
 
   // ---------------------------------------------------------------- settings
@@ -1619,6 +1690,9 @@
   if (FRUITOS && IS_GAME) {
     const blocked = (title, text) => {
       el.app.classList.remove('hidden');
+      // Uten tilgang finnes det ikke noe navn/rolle å vise oppe til høyre.
+      const user = document.querySelector('.main__user');
+      if (user) user.style.display = 'none';
       el.content.innerHTML = `<div class="fruitos-blocked"><strong>${esc(title)}</strong><span>${esc(text)}</span></div>`;
     };
     if (window.FruitOS && window.FruitOS.mirror) {
@@ -1672,9 +1746,19 @@
         { id: 21, name: 'Sasw Sdas', status: 'rejected', reviewed_by: 'Mrr Groot', notes: 'Nope', submitted_at: new Date().toISOString(), info: [] },
       ]),
       getTransactions: () => ({ transactions: [{ id: 95, type: 'withdraw', amount: 50, date: new Date().toISOString(), note: 'TEST' }], total: 1, page: 1, pageSize: 10 }),
-      vehicleGetAccessContext: () => ({ isAdmin: true, isFullAdmin: true, adminVehicles: [{ vehicle: 'vsstreiters', label: 'Streiter Sivil' }], departmentGroups: {}, records: {} }),
-      vehicleGetCategories: () => ([{ key: 'sivil', label: 'Sivil' }, { key: 'hund', label: 'Hundepatrulje' }]),
-      vehicleSearchPlayers: () => ([{ citizenid: 'ABC123', name: 'Mrr Groot' }]),
+      vehicleGetAccessContext: () => ({
+        isAdmin: true, isFullAdmin: true, citizenid: 'ABC123', name: 'Mrr Groot', rank: 'Politimester',
+        adminVehicles: [{ vehicle: 'vsstreiters', label: 'Streiter Sivil' }, { vehicle: 'helapol', label: 'Helapol' }, { vehicle: 'xc90', label: 'Volvo XC90' }],
+        departmentGroups: { phs: 'Politihøgskolen', kripos: 'Kripos' },
+        records: { ABC123: { categories: { sivil: true } }, DEF456: { categories: { sivil: true, up: true }, vehicles: { helapol: true } } },
+      }),
+      vehicleGetCategories: () => ([{ key: 'sivil', label: 'Sivil' }, { key: 'hund', label: 'Hundepatrulje' }, { key: 'up', label: 'Utrykningspolitiet' }]),
+      vehicleSearchPlayers: () => ([
+        { citizenid: 'ABC123', name: 'Mrr Groot', rank: 'Politimester', self: true },
+        { citizenid: 'DEF456', name: 'Kari Berg', rank: 'Politioverbetjent' },
+        { citizenid: 'MNO345', name: 'Per Hansen', rank: 'Politimester', locked: true },
+      ]),
+      vehicleSaveAccess: (body) => ({ ok: true, message: 'OK (mock)', record: { [body.kind]: body.payload } }),
       accesscard_call: (body) => {
         const fn = body.fn;
         if (fn === 'getMenuContext') return {

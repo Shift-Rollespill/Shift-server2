@@ -16,5 +16,5 @@ Config.customVehiclePlate = '~DOLU~' -- Remove the text if you don't want a cust
 
 -- Permission system based on ace permissions.
 -- If Config.permission is set to false, everyone will have access to the menu.
-Config.usePermission = false
+Config.usePermission = true
 Config.permission = { 'group.admin', 'qbcore.dev' }

@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<title>Escalera – ventebilde</title>
+<style>
+@font-face { font-family: "BC"; font-weight: 600; font-style: normal; src: url("fonts/bc3-600-normal.woff2") format("woff2"); }
+@font-face { font-family: "BC"; font-weight: 600; font-style: italic; src: url("fonts/bc3-600-italic.woff2") format("woff2"); }
+@font-face { font-family: "BC"; font-weight: 700; font-style: italic; src: url("fonts/bc3-700-italic.woff2") format("woff2"); }
+@font-face { font-family: "BC"; font-weight: 800; font-style: italic; src: url("fonts/bc3-800-italic.woff2") format("woff2"); }
+@font-face { font-family: "BC"; font-weight: 800; font-style: normal; src: url("fonts/bc3-800-normal.woff2") format("woff2"); }
+
+:root { --bg: #242528; --dark: #1b1c1e; --card: #1d1e21; --foot: #121314; --text: #f4f4f2; --muted: #a7a9ad; --accent: #e9df27; }
+* { box-sizing: border-box; margin: 0; }
+html, body { width: 100%; height: 100%; background: #000; overflow: hidden; }
+html { text-rendering: geometricPrecision; -webkit-font-smoothing: antialiased; }
+body { font: 600 16px/1.2 "BC", "Arial Narrow", sans-serif; color: var(--text); }
+
+/* Skjermflaten er bare en del av teksturen (uv) og litt av den ligger bak
+   rammen (inset). #area plasseres der; innholdet er laget for 1280 × 728 og
+   zoomes til å fylle flaten. */
+#area { position: absolute; overflow: hidden; background: var(--bg); }
+#page { position: absolute; left: 0; top: 0; width: 1280px; height: 728px; transform-origin: 0 0; padding: 38px 52px 0; }
+
+.head { position: relative; height: 82px; background: linear-gradient(90deg, #121315 0%, #1a1b1d 6%, #2b2d30 15%, #1c1d20 22%); }
+.head-title { position: absolute; left: 0; top: 0; bottom: 0; display: flex; flex-direction: column; justify-content: center; padding-left: 22px; text-transform: uppercase; font-style: italic; line-height: .86; }
+.head-title small { font-weight: 800; font-size: 22px; }
+.head-title strong { font-weight: 800; font-size: 40px; color: #b9babc; }
+.band { position: absolute; left: 205px; top: 0; right: 0; bottom: 0; z-index: 0; display: flex; align-items: center; justify-content: flex-end; padding-right: 16px; background: #e8df25; }
+.band::before { content: ""; position: absolute; z-index: -1; top: 0; bottom: 0; left: -33px; width: 55px; background: #e8df25; transform: skewX(21.8deg); transform-origin: top left; }
+.brand { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 54px; padding: 0 16px 1px; border: 3px solid #f8f4b8; border-radius: 7px; color: #111; line-height: 1; }
+.brand strong { font: 800 33px/.9 "BC", sans-serif; }
+.brand small { font: 800 10.5px/1 "BC", sans-serif; letter-spacing: .38em; margin: 2px -.38em 0 0; }
+
+.hero { display: flex; gap: 30px; margin-top: 30px; height: 390px; }
+.copy { flex: 1.05; display: flex; flex-direction: column; justify-content: center; }
+.eyebrow { font-weight: 800; font-style: italic; font-size: 22px; letter-spacing: .04em; text-transform: uppercase; color: var(--accent); }
+h1 { margin-top: 6px; font-weight: 800; font-style: italic; font-size: 92px; line-height: .86; text-transform: uppercase; }
+h1 span { color: var(--accent); }
+.price { margin-top: 18px; display: inline-flex; align-self: flex-start; align-items: baseline; gap: 8px; padding: 8px 18px 8px 26px; background: var(--accent); color: #141414; position: relative; z-index: 0; margin-left: 12px; }
+.price::before { content: ""; position: absolute; z-index: -1; top: 0; bottom: 0; left: -12px; width: 30px; background: var(--accent); transform: skewX(-17deg); transform-origin: bottom left; }
+.price small { font-weight: 800; font-style: italic; font-size: 18px; text-transform: uppercase; }
+.price b { font-weight: 800; font-style: italic; font-size: 38px; line-height: 1; }
+
+.visual { flex: .95; position: relative; display: grid; place-items: center; background: var(--card); }
+.visual::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 44px; background: var(--foot); }
+.visual img { position: relative; z-index: 1; width: 78%; max-height: 82%; object-fit: contain; filter: drop-shadow(0 14px 14px rgba(0, 0, 0, .5)); transition: opacity .6s; }
+.visual .tag { position: absolute; z-index: 2; right: 0; top: 0; display: flex; align-items: center; height: 46px; padding: 0 16px 0 18px; background: var(--accent); color: #141414; font-weight: 800; font-style: italic; font-size: 24px; text-transform: uppercase; }
+.visual .tag::before { content: ""; position: absolute; z-index: -1; top: 0; bottom: 0; left: -16px; width: 32px; background: var(--accent); transform: skewX(-19deg); transform-origin: bottom left; }
+.visual .name { position: absolute; z-index: 2; left: 18px; top: 12px; font-weight: 800; font-style: italic; font-size: 26px; text-transform: uppercase; }
+
+.points { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 22px; }
+.point { display: flex; align-items: center; gap: 14px; height: 70px; padding: 0 16px; background: var(--dark); }
+.ico { flex: none; width: 40px; height: 40px; display: grid; place-items: center; background: var(--accent); color: #111; }
+.ico svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.point div > b { display: block; font-weight: 800; font-style: italic; font-size: 21px; text-transform: uppercase; line-height: 1; }
+.point div > span { display: block; margin-top: 3px; font-size: 16px; color: #c9cacc; }
+
+.cta { position: absolute; left: 0; right: 0; bottom: 0; height: 64px; display: flex; align-items: center; justify-content: center; gap: 14px; background: var(--foot); font-weight: 800; font-style: italic; font-size: 24px; text-transform: uppercase; letter-spacing: .02em; }
+/* Prikkene blinker av/på med et par sekunders mellomrom (JS under). En
+   evig CSS-animasjon ville fått skjermen til å tegnes på nytt hver frame
+   hos alle som står i nærheten. */
+.cta i { width: 12px; height: 12px; background: var(--accent); opacity: 1; }
+.cta.dim i { opacity: .3; }
+
+.nw { white-space: nowrap; }
+.oslash { position: relative; display: inline-block; }
+.oslash::after { content: ""; position: absolute; left: 50%; top: 52%; width: .085em; height: .86em; background: currentColor; transform: translate(-50%, -50%) rotate(31deg); }
+.oslash.lc::after { height: .62em; top: 62%; }
+</style>
+</head>
+<body>
+<div id="area">
+    <div id="page">
+        <header class="head">
+            <div class="head-title"><small>Kjøretøy</small><strong>Utleie</strong></div>
+            <div class="band"><div class="brand"><strong id="brand">Escalera</strong><small id="brandSub">RENT-A-CAR</small></div></div>
+        </header>
+
+        <section class="hero">
+            <div class="copy">
+                <p class="eyebrow">Klar på et par minutter</p>
+                <h1>Lei en bil <span>i dag</span></h1>
+                <p class="price"><small>Fra</small><b id="price">200 kr</b><small>/døgn</small></p>
+            </div>
+            <div class="visual">
+                <span class="name" id="carName"></span>
+                <span class="tag" id="carPrice"></span>
+                <img id="car" alt="">
+            </div>
+        </section>
+
+        <section class="points">
+            <div class="point"><i class="ico"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="1"/><path d="M9 17h6"/></svg></i><div><b>Velg på skjermen</b><span>Bil, døgn og betaling</span></div></div>
+            <div class="point"><i class="ico"><svg viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="m11 12 9-9M17 6l3 3M15 8l2 2"/></svg></i><div><b>Lever hvor som helst</b><span>Ingen tur tilbake hit</span></div></div>
+            <div class="point"><i class="ico"><svg viewBox="0 0 24 24"><path d="M3 20V9l9-5 9 5v11"/><path d="M7 20v-7h10v7"/></svg></i><div><b>Parker i garasjen</b><span>Så lenge leien varer</span></div></div>
+        </section>
+    </div>
+    <footer class="cta" id="cta"><i></i><span>Bruk tabletten for å leie</span><i></i></footer>
+</div>
+<script>
+(function () {
+    "use strict";
+    function param(name, def) { var m = location.search.match(new RegExp("[?&]" + name + "=([^&]+)")); return m ? decodeURIComponent(m[1]) : def; }
+    var UV = param("uv", "0,0,1,1").split(",").map(Number);
+    var INSET = param("inset", "0,0,0,0").split(",").map(Number);
+    var W = 1280, H = 728;
+
+    // Samme fargejustering som FruitOS-skrivebordet (prop.display): skjermen
+    // lyses opp av rommet, så fargene dempes tilsvarende.
+    (function () {
+        var gain = Number(param("gain", "1"));
+        var offset = Number(param("offset", "0").split(",")[0]) / 255;
+        if (!(gain > 0) || (gain === 1 && !offset)) return;
+        var slope = 1 / gain, icept = -offset / gain;
+        var k = 1 / (1 + 2 * icept / slope), b = slope / k;
+        document.documentElement.style.filter = "contrast(" + k.toFixed(4) + ") brightness(" + b.toFixed(4) + ")";
+    })();
+
+    var area = document.getElementById("area"), page = document.getElementById("page");
+    function fit() {
+        var fw = window.innerWidth, fh = window.innerHeight;
+        var aw = fw * (UV[2] - UV[0]), ah = fh * (UV[3] - UV[1]);
+        var x = fw * UV[0] + aw * INSET[3], y = fh * UV[1] + ah * INSET[0];
+        var w = aw * (1 - INSET[1] - INSET[3]), h = ah * (1 - INSET[0] - INSET[2]);
+        area.style.left = x + "px"; area.style.top = y + "px";
+        area.style.width = w + "px"; area.style.height = h + "px";
+        // Høyden følger flaten; innholdet zoomes etter bredden.
+        var z = w / W;
+        page.style.transform = "scale(" + z + ")";
+        page.style.height = (h / z) + "px";
+        var cta = document.getElementById("cta");
+        cta.style.transform = "scale(" + z + ")"; cta.style.transformOrigin = "0 100%";
+        cta.style.width = W + "px";
+    }
+    window.addEventListener("resize", fit);
+    fit();
+
+    function fixOslash(root) {
+        var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null), nodes = [], n;
+        while ((n = walker.nextNode())) if (/[Øø]/.test(n.nodeValue) && n.parentNode.nodeName !== "SCRIPT" && n.parentNode.nodeName !== "STYLE" && !n.parentNode.closest(".nw")) nodes.push(n);
+        nodes.forEach(function (node) {
+            var upper = getComputedStyle(node.parentNode).textTransform === "uppercase";
+            var frag = document.createDocumentFragment();
+            node.nodeValue.split(/(\S*[Øø]\S*)/).forEach(function (word) {
+                if (!word) return;
+                if (!/[Øø]/.test(word)) { frag.appendChild(document.createTextNode(word)); return; }
+                var wrap = document.createElement("span"); wrap.className = "nw";
+                word.split(/([Øø])/).forEach(function (part) {
+                    if (part === "Ø" || part === "ø") {
+                        var span = document.createElement("span");
+                        span.className = "oslash" + (part === "ø" && !upper ? " lc" : "");
+                        span.textContent = part === "Ø" ? "O" : "o";
+                        wrap.appendChild(span);
+                    } else if (part) wrap.appendChild(document.createTextNode(part));
+                });
+                frag.appendChild(wrap);
+            });
+            node.parentNode.replaceChild(frag, node);
+        });
+    }
+
+    function kr(n, fmt) { return (fmt || "%s kr").replace("%s", Number(n || 0).toLocaleString("nb-NO")); }
+
+    // Bilene vises på rad i høyre felt. Data fra shift_bilutleie (config.lua).
+    var cars = [], index = 0, fmt = "%s kr", perDay = "/døgn";
+    function showCar() {
+        if (!cars.length) return;
+        var c = cars[index % cars.length];
+        var img = document.getElementById("car");
+        img.style.opacity = 0;
+        setTimeout(function () {
+            img.src = c.image || "";
+            document.getElementById("carName").textContent = c.label;
+            document.getElementById("carPrice").textContent = kr(c.price, fmt) + " " + perDay;
+            fixOslash(document.querySelector(".visual"));
+            img.style.opacity = 1;
+        }, 350);
+        index += 1;
+    }
+
+    var started = false;
+    function setData(d) {
+            if (!d || started) return;
+            started = true;
+            fmt = d.priceFormat || fmt;
+            perDay = d.perDay || perDay;
+            if (d.brand) document.getElementById("brand").textContent = d.brand;
+            if (d.brandSub != null) document.getElementById("brandSub").textContent = d.brandSub;
+            cars = d.vehicles || [];
+            var min = cars.reduce(function (m, c) { return Math.min(m, c.price); }, Infinity);
+            if (isFinite(min)) document.getElementById("price").textContent = kr(min, fmt);
+            showCar();
+            setInterval(showCar, 5000);
+    }
+
+    // Dataene kommer fra FruitOS (SendIdleMessage), eller fra NUI-kallet.
+    window.addEventListener("message", function (e) {
+        var m = e.data;
+        if (typeof m === "string") { try { m = JSON.parse(m); } catch (err) { return; } }
+        if (m && m.action === "data") setData(m.payload);
+    });
+    fetch("https://shift_bilutleie/idleInfo", { method: "POST", body: "{}" })
+        .then(function (r) { return r.json(); })
+        .then(setData)
+        .catch(function () {});
+
+    fixOslash(document.body);
+
+    var cta = document.getElementById("cta");
+    setInterval(function () { cta.classList.toggle("dim"); }, 1400);
+})();
+</script>
+</body>
+</html>

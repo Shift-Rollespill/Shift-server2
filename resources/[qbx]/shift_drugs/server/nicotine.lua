@@ -393,18 +393,39 @@ end)
 -- referansescriptet) siden ptfx-natives kun er synlige lokalt for den som
 -- kaller dem - uten dette ser bare den som røyker sin egen røyk.
 
+-- Alle tre relayes til alle klienter, så de begrenses: maks ett kall per kilde hvert 250. ms
+-- (ellers kan en juksa klient oversvømme alle spillere med partikkeleffekter), og bare riktige typer.
+local lastRelay = {}
+local function throttled(src, kind)
+    local key = src .. ':' .. kind
+    local now = GetGameTimer()
+    if lastRelay[key] and now - lastRelay[key] < 250 then return true end
+    lastRelay[key] = now
+    return false
+end
+AddEventHandler('playerDropped', function()
+    local prefix = source .. ':'
+    for key in pairs(lastRelay) do if key:sub(1, #prefix) == prefix then lastRelay[key] = nil end end
+end)
+
 RegisterServerEvent('shift_drugs:server:smokeFxStart')
 AddEventHandler('shift_drugs:server:smokeFxStart', function(propNetId, fx)
+    local src = source
+    if type(propNetId) ~= 'number' or (fx ~= nil and type(fx) ~= 'table' and type(fx) ~= 'string') or throttled(src, 'start') then return end
     TriggerClientEvent('shift_drugs:client:smokeFxStart', -1, propNetId, fx)
 end)
 
 RegisterServerEvent('shift_drugs:server:smokeFxStop')
 AddEventHandler('shift_drugs:server:smokeFxStop', function(propNetId)
+    local src = source
+    if type(propNetId) ~= 'number' or throttled(src, 'stop') then return end
     TriggerClientEvent('shift_drugs:client:smokeFxStop', -1, propNetId)
 end)
 
 RegisterServerEvent('shift_drugs:server:smokeExhale')
 AddEventHandler('shift_drugs:server:smokeExhale', function(pedNetId, fx)
+    local src = source
+    if type(pedNetId) ~= 'number' or (fx ~= nil and type(fx) ~= 'table' and type(fx) ~= 'string') or throttled(src, 'exhale') then return end
     TriggerClientEvent('shift_drugs:client:smokeExhale', -1, pedNetId, fx)
 end)
 

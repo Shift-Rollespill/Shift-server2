@@ -28,6 +28,8 @@
     "ui_holstered": "Lagt tilbake",
     "ui_equipped": "Utstyrt",
     "using": "Bruker %s",
+    "eating": "Spiser %s",
+    "drinking": "Drikker %s",
     "inventory_setup": "Inventar er klart til bruk",
     "inventory_player_access": "Du kan ikke åpne inventaret ditt akkurat nå",
     "inventory_right_access": "Du har ikke tilgang til å åpne dette inventaret",

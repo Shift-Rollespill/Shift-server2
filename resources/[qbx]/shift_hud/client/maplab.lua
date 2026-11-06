@@ -20,7 +20,11 @@ local config = require('configs.config')
 --   /kartlab kalibrer              legger ut blips nummerert 1-9 (n x 50 m) rundt deg;
 --                                  hoyeste nummer som ligger INNE i sirkelen = kartets
 --                                  radius, brukes til blip-radiusen over
---   /kartlab refresh               gjor pausekart-runden na (samme som ESC og ut igjen)
+--   /kartlab refresh               apner og lukker pausekartet na (samme som ESC og ut igjen)
+--   /kartlab oppstart <steg> pa|av slar av/pa et oppstartssteg (puls, fliser, refresh, alt)
+--                                  for a finne hva som gjor kartet gratt; restart shift_hud etterpa
+--   /kartlab test <metode>         prov en usynlig mate a laste kartet pa nytt (grått kart
+--                                  etter innlogging): flis, stort, prolog, golf, tommeny
 --   /kartlab nullstill             tilbake til config
 --   /kartlab                       viser status
 -- Valgene lagres pa din klient (KVP). Naar du vet hva som virker, sett det i
@@ -39,8 +43,6 @@ local SPRITE_SCAN_INTERVAL = 10000
 
 local defaults = type(config.mapClip) == 'table' and config.mapClip or {}
 local blipRadius = tonumber(defaults.blipRadius) or 0.0
-local tripEnabled = defaults.pauseTrip ~= false
-local tripScheduled = false
 
 local hidden = {}        -- blip -> { display = opprinnelig, hiddenAs = hva vi satte }
 local activeSprites = {} -- sprite-ID-er som har blips (skannes sjeldnere enn blips selv)
@@ -190,10 +192,9 @@ local function save(changes)
 end
 
 -- Pausekart-runden ------------------------------------------------------------
--- Kartet (maske, layout, kartfliser) blir ikke tatt i bruk riktig av GTA for pausemenyen
--- har vaert apnet og lukket en gang: da bygges minikartet pa nytt. Samme runde som nar du
--- selv trykker ESC og ut igjen, men automatisk, en gang per okt, og skjult bak en kort
--- fade. Kjorer forst nar HUD-en faktisk vises (etter spawn-cinematicen).
+-- Bare manuelt med /kartlab refresh: apner og lukker pausekartet (bak en kort fade),
+-- samme som nar du selv trykker ESC og ut igjen. Den kjorer IKKE automatisk lenger;
+-- svart skjerm + ESC-kartet ved innlogging var uonsket.
 local TRIP_FADE_OUT_MS = 150
 local TRIP_FADE_IN_MS = 350
 
@@ -224,22 +225,107 @@ local function pauseTrip()
     return true
 end
 
-local function hudIsShowing()
-    local ok, state = pcall(function() return exports.shift_hud:getHudState() end)
-    return ok and type(state) == 'table' and state.isOpen and not state.spawnHidden
+-- Usynlige alternativer til pausekart-runden (testes med /kartlab test) ------
+-- Kartet blir gratt nar kartfilmen (minimap_main_map.gfx) startet for kartflisene
+-- fra shift_kart var klare; den laster dem bare nar den starter. Hver metode under
+-- prover a fa GTA til a starte kartet pa nytt uten a vise pausemenyen.
+local TILE_DICTS = {
+    'minimap_0_0', 'minimap_0_1', 'minimap_1_0', 'minimap_1_1', 'minimap_2_0', 'minimap_2_1',
+    'minimap_sea_0_0', 'minimap_sea_0_1', 'minimap_sea_1_0', 'minimap_sea_1_1',
+    'minimap_sea_2_0', 'minimap_sea_2_1', 'minimap_lod_128',
+}
+
+local function loadTiles()
+    for i = 1, #TILE_DICTS do RequestStreamedTextureDict(TILE_DICTS[i], false) end
+    local deadline = GetGameTimer() + 5000
+    local missing
+    repeat
+        missing = 0
+        for i = 1, #TILE_DICTS do
+            if not HasStreamedTextureDictLoaded(TILE_DICTS[i]) then missing = missing + 1 end
+        end
+        if missing > 0 then Wait(50) end
+    until missing == 0 or GetGameTimer() > deadline
+    return missing
 end
 
-local function scheduleTrip()
-    if tripScheduled or not tripEnabled then return end
-    tripScheduled = true
-    CreateThread(function()
-        Wait(1200) -- visningsanimasjonen til kartet er ferdig
-        local deadline = GetGameTimer() + 30000
-        while GetGameTimer() < deadline and not (hudIsShowing() and not IsNuiFocused()) do
-            Wait(250)
+local reloadMethods = {
+    -- Bare sorg for at flisene er lastet (ingen omstart av kartet).
+    flis = function() end,
+    -- Stort kart et sekund med radaren faktisk synlig (oppstarten skjuler den).
+    stort = function()
+        DisplayRadar(true)
+        SetBigmapActive(true, false)
+        Wait(1000)
+        SetBigmapActive(false, false)
+    end,
+    -- Bytt til prolog-kartet (North Yankton) og tilbake: GTA bytter kartfliser.
+    prolog = function()
+        SetMinimapInPrologue(true)
+        Wait(500)
+        SetMinimapInPrologue(false)
+    end,
+    -- Golfbane-kartet og tilbake.
+    golf = function()
+        SetMinimapGolfCourse(1)
+        Wait(500)
+        SetMinimapGolfCourseOff()
+    end,
+    -- En tom frontend-meny (ingen pausemeny eller kart vises) som lukkes igjen.
+    tommeny = function()
+        pcall(function() ActivateFrontendMenu(joaat('FE_MENU_VERSION_EMPTY_NO_BACKGROUND'), false, -1) end)
+        local deadline = GetGameTimer() + 1500
+        while not IsPauseMenuActive() and GetGameTimer() < deadline do Wait(0) end
+        Wait(250)
+        deadline = GetGameTimer() + 2500
+        while (IsPauseMenuActive() or GetPauseMenuState() ~= 0) and GetGameTimer() < deadline do
+            SetFrontendActive(false)
+            Wait(100)
         end
-        pauseTrip()
+    end,
+}
+
+local function testReload(method)
+    local run = reloadMethods[method]
+    if not run then
+        say('Bruk: /kartlab test flis|stort|prolog|golf|tommeny')
+        return
+    end
+    CreateThread(function()
+        local missing = loadTiles()
+        run()
+        SetMapClip({}) -- legg ut HUD-kartet pa nytt etterpa
+        say(('test %s ferdig (%d kartflis-filer manglet). Er kartet fortsatt gratt?'):format(method, missing))
     end)
+end
+
+-- Oppstartssteg som kan slas av for a finne hva som gjor kartet gratt -------
+-- Kartet vises riktig rett etter restart av shift_hud og blir sa gratt, sa ett av
+-- disse stegene er mistenkt. /kartlab oppstart <steg|alt> av, sa restart shift_hud.
+--   puls    stort kart av/pa ett bilde i WarmupMinimapAfterSpawn (utils.lua)
+--   fliser  shift_hud ber selv om kartflisene (utils.lua)
+--   refresh bigmap-blinket 1 s etter at kartet er klart (applySaved under)
+local STARTUP_STEPS = { 'puls', 'fliser', 'refresh' }
+
+-- Lagrede /kartlab-verdier (KVP) gjelder bare med config.debug = true. For ble de
+-- lest for alle spillere, sa en som en gang hadde testet f.eks. /kartlab bredde 1.0
+-- fikk et sammenpresset kart for alltid, og kartet sa ulikt ut fra spiller til spiller.
+local LAB_ENABLED = config.debug == true
+
+function GetMapStartupSkip()
+    if not LAB_ENABLED then return {} end
+    local skip = loadSaved().skip
+    return type(skip) == 'table' and skip or {}
+end
+
+local function setStartupStep(step, on)
+    local skip = GetMapStartupSkip()
+    if step == 'alt' then
+        for i = 1, #STARTUP_STEPS do skip[STARTUP_STEPS[i]] = not on or nil end
+    else
+        skip[step] = not on or nil
+    end
+    save({ skip = skip })
 end
 
 -- Layout-endring krever at GTA bygger kartteksturene pa nytt; samme korte
@@ -257,6 +343,14 @@ local function refreshRadar(delay)
 end
 
 local function applySaved()
+    if not LAB_ENABLED then
+        -- Rydd bort gamle testverdier og bruk bare config.
+        if next(loadSaved()) then SaveData(LAB_KEY, {}) end
+        ensureClipThread()
+        if GetMapClip().circleRect then refreshRadar(1000) end
+        return
+    end
+
     local saved = loadSaved()
     if saved.circleRect ~= nil or saved.mask1g ~= nil or saved.circleWidth ~= nil then
         SetMapClip({ circleRect = saved.circleRect, mask1g = saved.mask1g, circleWidth = saved.circleWidth })
@@ -269,10 +363,7 @@ local function applySaved()
 
     -- Samme oppfriskning som /kartlab gjor etter en endring: GTA bygger kartteksturene
     -- pa nytt med ferdig layout. Venter til visningsanimasjonen er ferdig.
-    if GetMapClip().circleRect then refreshRadar(1000) end
-
-    -- Og selve pausekart-runden, en gang per okt.
-    scheduleTrip()
+    if GetMapClip().circleRect and not GetMapStartupSkip().refresh then refreshRadar(1000) end
 end
 
 AddEventHandler('shift_hud:client:minimapReady', applySaved)
@@ -288,6 +379,10 @@ local function status()
 end
 
 RegisterCommand('kartlab', function(_, args)
+    if not LAB_ENABLED then
+        say('Kartlab er av. Sett debug = true i configs/config.lua for a teste.')
+        return
+    end
     local what, value = args[1], args[2]
 
     if what == 'klipp' and (value == 'sirkel' or value == 'bred') then
@@ -313,6 +408,24 @@ RegisterCommand('kartlab', function(_, args)
     elseif what == 'refresh' then
         CreateThread(pauseTrip)
         return
+    elseif what == 'test' then
+        testReload(value)
+        return
+    elseif what == 'oppstart' then
+        local step = args[2]
+        local valid = step == 'alt' or step == 'puls' or step == 'fliser' or step == 'refresh'
+        if not valid or (args[3] ~= 'pa' and args[3] ~= 'av') then
+            say('Bruk: /kartlab oppstart puls|fliser|refresh|alt pa|av  (sa: restart shift_hud)')
+            return
+        end
+        setStartupStep(step, args[3] == 'pa')
+        local off = {}
+        for i = 1, #STARTUP_STEPS do
+            if GetMapStartupSkip()[STARTUP_STEPS[i]] then off[#off + 1] = STARTUP_STEPS[i] end
+        end
+        say(('Av ved oppstart: %s. Restart shift_hud og se om kartet blir gratt.'):format(
+            #off > 0 and table.concat(off, ', ') or 'ingen'))
+        return
     elseif what == 'kalibrer' then
         say(toggleCalibration()
             and 'Blips 1-9 (n x 50 m) lagt ut. Hoyeste nummer INNE i sirkelen = radius. Kjor igjen for a fjerne.'
@@ -325,7 +438,7 @@ RegisterCommand('kartlab', function(_, args)
         setBlipRadius(tonumber(defaults.blipRadius) or 0.0)
         refreshRadar()
     elseif what ~= nil then
-        say('Bruk: /kartlab klipp sirkel|bred, bredde <1.0-1.4>, maske1g pa|av, blip <meter>|av, kalibrer, refresh, nullstill')
+        say('Bruk: /kartlab klipp sirkel|bred, bredde <1.0-1.4>, maske1g pa|av, blip <meter>|av, kalibrer, refresh, test <metode>, oppstart <steg> pa|av, nullstill')
         return
     end
 

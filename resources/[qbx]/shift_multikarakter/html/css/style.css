@@ -1,20 +1,96 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+/* ===========================================================================
+   shift_multikarakter -- karaktervalg
+   ---------------------------------------------------------------------------
+   Samme designspråk som illenium-appearance (DESIGN.md / web/src/style.css)
+   og shift_garages (web/dist/shift-theme.css):
+     * Barlow Condensed overalt. Bold Italic versaler for overskrifter, rader
+       og knapper, SemiBold Italic for verdier/tellere, Medium (stående) for
+       forklarende setninger.
+     * Bokser #090C11 94 %. Valgt = hvit med svart tekst. Cyan bare som detalj
+       (kantlinje på markert rad, strek øverst på valgt kort, pris/bonus).
+     * Radius 0, ingen skygger, ingen kantlinjer rundt bokser.
+     * Mål i Figma-px ved 1920 × 1080. Hvert anker skaleres med --s.
+   =========================================================================== */
+
+@font-face {
+    font-family: "Barlow Condensed";
+    src: url("../fonts/BarlowCondensed-BoldItalic.ttf") format("truetype");
+    font-weight: 700;
+    font-style: italic;
+}
+@font-face {
+    font-family: "Barlow Condensed";
+    src: url("../fonts/BarlowCondensed-SemiBoldItalic.ttf") format("truetype");
+    font-weight: 600;
+    font-style: italic;
+}
+@font-face {
+    font-family: "Barlow Condensed";
+    src: url("../fonts/BarlowCondensed-Medium.ttf") format("truetype");
+    font-weight: 500;
+    font-style: normal;
+}
+
+:root {
+    --s: 1;
+    --box: rgba(9, 12, 17, 0.94);
+    --box-solid: #090c11;
+    --white: #fff;
+    --black: #000;
+    --cyan: #00b4d8;
+    --grey: #b4bbc6;
+    --arrow: rgba(255, 255, 255, 0.14);
+    --danger: #ff004e;
+    --success: #00a379;
+    font-family: "Barlow Condensed", "Arial Narrow", sans-serif;
+    font-weight: 700;
+    font-style: italic;
+    color: var(--white);
+}
 
 * {
     box-sizing: border-box;
     margin: 0;
     padding: 0;
-    font-family: 'Inter', sans-serif;
 }
 
-html, body {
+html,
+body {
     width: 100%;
     height: 100%;
-    background: none;
-    color: #fff;
+    background: transparent;
     overflow: hidden;
     -webkit-user-select: none;
     user-select: none;
+}
+
+button,
+input {
+    font: inherit;
+    color: inherit;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    outline: none;
+}
+
+button {
+    cursor: pointer;
+}
+
+.hidden {
+    display: none !important;
+}
+
+.value {
+    font-weight: 600;
+}
+
+/* Forklarende setninger: Medium, stående, vanlig setningsform. */
+.prose {
+    font-weight: 500;
+    font-style: normal;
+    text-transform: none;
 }
 
 #app {
@@ -22,857 +98,1240 @@ html, body {
     inset: 0;
 }
 
-.hidden {
-    display: none !important;
-}
-
-/* ---------- Hamburger menu ---------- */
-
-.hamburger-root {
+/* ---------- lag og ankre ---------- */
+.fade-left {
     position: fixed;
-    top: 24px;
-    right: 24px;
-    z-index: 10;
+    top: 0;
+    left: 0;
+    height: 100vh;
+    width: calc(900px * var(--s));
+    pointer-events: none;
+    background: linear-gradient(
+        270deg,
+        rgba(0, 0, 0, 0) 0%,
+        rgba(0, 0, 0, 0.35) 30%,
+        rgba(0, 0, 0, 0.72) 55%,
+        rgba(0, 0, 0, 0.88) 100%
+    );
+    animation: dim-in 0.3s ease-out both;
 }
 
-.hamburger-btn {
-    width: 40px;
-    height: 40px;
-    border-radius: 8px;
-    background: rgba(10, 14, 19, 0.88);
-    border: none;
-    color: #ffffff;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    transition: background 140ms ease, transform 140ms ease;
+.anchor {
+    position: fixed;
+    transform: scale(var(--s));
 }
-
-.hamburger-btn:hover {
-    background: rgba(255, 255, 255, 0.1);
+.anchor.top-left {
+    left: calc(48px * var(--s));
+    top: calc(40px * var(--s));
+    transform-origin: top left;
 }
-
-.hamburger-btn:active {
-    transform: scale(0.92);
-}
-
-.hamburger-btn.open {
-    background: rgba(0, 180, 200, 0.2);
-    color: #00b4c8;
-}
-
-.hamburger-icon-swap {
-    position: relative;
-    width: 18px;
-    height: 18px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-
-.hamburger-icon-swap .icon-menu,
-.hamburger-icon-swap .icon-close {
-    position: absolute;
-    inset: 0;
-    transition: opacity 200ms ease, transform 200ms ease;
-}
-
-.hamburger-icon-swap .icon-close {
-    opacity: 0;
-    transform: rotate(-90deg);
-}
-
-.hamburger-btn.open .icon-menu {
-    opacity: 0;
-    transform: rotate(90deg);
-}
-
-.hamburger-btn.open .icon-close {
-    opacity: 1;
-    transform: rotate(0deg);
-}
-
-.hamburger-dropdown {
-    position: absolute;
-    top: calc(100% + 8px);
-    right: 0;
-    width: 180px;
-    background: #0d1116;
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    border-radius: 10px;
-    padding: 6px;
-    box-shadow: 0 16px 32px rgba(0, 0, 0, 0.6);
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
+.anchor.top-right {
+    right: calc(48px * var(--s));
+    top: calc(40px * var(--s));
     transform-origin: top right;
-    animation: hamburgerDropdownIn 180ms cubic-bezier(0.2, 0.9, 0.3, 1.2);
 }
-
-@keyframes hamburgerDropdownIn {
-    from { opacity: 0; transform: scale(0.9) translateY(-6px); }
-    to { opacity: 1; transform: scale(1) translateY(0); }
+.anchor.bottom-right {
+    right: calc(48px * var(--s));
+    bottom: calc(40px * var(--s));
+    transform-origin: bottom right;
 }
-
-.hamburger-dropdown button {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    background: transparent;
-    border: none;
-    color: rgba(255, 255, 255, 0.85);
-    font-size: 13px;
-    font-weight: 600;
-    padding: 10px 12px;
-    border-radius: 6px;
-    cursor: pointer;
-    text-align: left;
-    transition: background 120ms ease, color 120ms ease;
-}
-
-.hamburger-dropdown button:hover {
-    background: rgba(0, 180, 200, 0.16);
-    color: #00b4c8;
-}
-
-/* ---------- Help panel ---------- */
-
-.help-panel {
-    position: fixed;
+.anchor.center {
     left: 50%;
     top: 50%;
-    transform: translate(-50%, -50%);
-    width: 560px;
-    height: 420px;
-    background: rgba(8, 10, 13, 0.94);
-    border-radius: 14px;
-    z-index: 9;
-    display: flex;
-    overflow: hidden;
-    animation: helpFadeIn 220ms ease-out;
+    transform: translate(-50%, -50%) scale(var(--s));
+    transform-origin: center;
 }
 
-@keyframes helpFadeIn {
-    from { opacity: 0; transform: translate(-50%, -50%) scale(0.97); }
-    to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
-}
-
-/* Left icon rail -- one button per category, click to switch. */
-.help-rail {
-    flex-shrink: 0;
-    width: 64px;
-    background: rgba(255, 255, 255, 0.03);
-    border-right: 1px solid rgba(255, 255, 255, 0.08);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    padding: 16px 0;
-    gap: 6px;
-}
-
-.help-rail-btn {
-    width: 42px;
-    height: 42px;
-    border-radius: 10px;
-    background: transparent;
-    border: none;
-    color: rgba(255, 255, 255, 0.55);
-    cursor: pointer;
-    display: flex;
+/* ---------- tastebrikker, fanelinje, tastestripe ---------- */
+.key {
+    display: inline-flex;
     align-items: center;
     justify-content: center;
-    transition: background 140ms ease, color 140ms ease;
-}
-
-.help-rail-btn:hover {
-    background: rgba(255, 255, 255, 0.08);
-    color: #ffffff;
-}
-
-.help-rail-btn.active {
-    background: rgba(0, 180, 200, 0.18);
-    color: #00b4c8;
-}
-
-.help-body {
-    flex: 1;
-    min-width: 0;
-    display: flex;
-    flex-direction: column;
-    padding: 26px 30px;
-}
-
-.help-panel-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: 16px;
-}
-
-.help-panel-header h1 {
-    font-size: 15px;
-    font-weight: 800;
-    letter-spacing: 1.5px;
-    text-transform: uppercase;
-    color: #00b4c8;
-}
-
-.help-close-btn {
-    width: 30px;
-    height: 30px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: transparent;
-    border: none;
-    border-radius: 6px;
-    color: rgba(255, 255, 255, 0.6);
-    cursor: pointer;
-}
-
-.help-close-btn:hover {
-    background: rgba(255, 255, 255, 0.08);
-    color: #ffffff;
-}
-
-.help-intro {
-    margin: 0 0 20px 0;
-    font-size: 12.5px;
-    line-height: 1.55;
-    color: rgba(255, 255, 255, 0.9);
-    padding: 10px 12px;
-    background: rgba(0, 180, 200, 0.1);
-    border-radius: 8px;
-    box-shadow: inset 3px 0 0 #00b4c8;
-}
-
-.help-body p {
-    margin: 0;
-    font-size: 13.5px;
-    line-height: 1.65;
-    color: rgba(255, 255, 255, 0.8);
-}
-
-/* ---------- Character info ---------- */
-
-.char-info-wrap {
-    position: fixed;
-    left: 5vw;
-    top: 48%;
-    transform: translateY(-50%);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    pointer-events: none;
-    animation: charInfoSlideIn 280ms ease-out;
-}
-
-@keyframes charInfoSlideIn {
-    from {
-        opacity: 0;
-        transform: translateY(-50%) translateX(-24px);
-    }
-    to {
-        opacity: 1;
-        transform: translateY(-50%) translateX(0);
-    }
-}
-
-.char-info-name {
-    font-size: 34px;
-    font-weight: 800;
-    letter-spacing: 1px;
-    text-transform: uppercase;
-    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.85);
-    line-height: 1.1;
+    height: 22px;
+    min-width: 22px;
+    padding: 0 6px;
+    background: var(--white);
+    color: var(--black);
+    font-size: 14px;
+    font-style: italic;
     white-space: nowrap;
 }
-
-.char-info-rule {
-    width: 100%;
-    height: 1px;
-    background: rgba(255, 255, 255, 0.35);
-    margin: 10px 0;
+.key.dark {
+    background: var(--black);
+    color: var(--white);
+}
+.key-enter {
+    font-style: normal;
+    font-size: 16px;
 }
 
-.char-info-line {
-    font-size: 13px;
-    font-weight: 600;
-    letter-spacing: 2px;
-    text-transform: uppercase;
-    color: rgba(255, 255, 255, 0.68);
-    text-shadow: 0 1px 6px rgba(0, 0, 0, 0.85);
-    white-space: nowrap;
-    text-align: center;
-}
-
-.char-info-line.muted {
-    font-size: 11.5px;
-    font-weight: 500;
-    letter-spacing: 1.5px;
-    color: rgba(255, 255, 255, 0.5);
-    margin-top: 4px;
-}
-
-/* ---------- Select screen ---------- */
-
-.bottom-vignette {
-    position: fixed;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    height: 280px;
-    background: linear-gradient(to top, rgba(0, 0, 0, 0.6), transparent);
-    pointer-events: none;
-    z-index: 1;
-}
-
-.select-cluster {
-    position: fixed;
-    left: 50%;
-    bottom: 6%;
-    transform: translateX(-50%);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 14px;
-    z-index: 2;
-}
-
-#slot-bar {
+.tabbar {
     display: flex;
     gap: 10px;
+    align-items: center;
 }
-
-.slot-circle {
-    width: 46px;
-    height: 46px;
-    border-radius: 50%;
-    background: rgba(8, 10, 13, 0.9);
+.tabbar .tab {
     display: flex;
     align-items: center;
-    justify-content: center;
-    color: #ffffff;
-    font-weight: 700;
-    font-size: 15px;
-    border: 2px solid transparent;
-    cursor: pointer;
-    transition: background 150ms ease, border-color 150ms ease, transform 150ms ease;
-}
-
-.slot-circle:hover {
-    transform: translateY(-2px);
-}
-
-.slot-circle.active {
-    background: rgba(0, 180, 200, 0.28);
-    border-color: #00b4c8;
-}
-
-.slot-circle.empty {
-    color: rgba(255, 255, 255, 0.7);
-}
-
-/* Fixed-width relative anchor: Spill and Slett are each absolutely
-   positioned outward from its horizontal center, so Slett growing wider
-   only ever extends its own right edge -- Spill's position is pinned
-   independently and never shifts, no matter how wide Slett gets. */
-#action-bar {
-    position: relative;
-    width: 320px;
-    height: 38px;
-}
-
-.action-pill {
-    position: absolute;
-    top: 0;
-    width: 140px;
-    height: 38px;
-    padding: 0 10px;
-    border-radius: 999px;
-    background: rgba(8, 10, 13, 0.9);
-    color: #ffffff;
-    font-weight: 700;
-    font-size: 12px;
-    letter-spacing: 1px;
-    text-transform: uppercase;
-    border: none;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    overflow: hidden;
-    transition: background 150ms ease, color 150ms ease, width 220ms ease;
-}
-
-.action-pill.play {
-    right: calc(50% + 5px);
-}
-
-.action-pill.play:hover {
-    background: rgba(0, 180, 200, 0.38);
-}
-
-/* Delete looks exactly like Spill (same shape/size), just solid red. */
-.action-pill.delete {
-    left: calc(50% + 5px);
-    background: #e5484d;
-}
-
-.action-pill.delete:hover {
-    background: #d43e43;
-}
-
-/* Clicking Slett grows the pill wider (to the right only, per the anchor
-   above) while the label switches to the longer confirm text -- the width
-   change is the animation the label "slides" in with. */
-.action-pill.delete.confirming {
-    width: 220px;
-    background: #c93639;
-}
-
-.action-pill .label {
+    gap: 10px;
+    height: 44px;
+    padding: 0 20px;
+    background: var(--box);
+    font-size: 20px;
     white-space: nowrap;
+    text-transform: uppercase;
+    transition: background 0.12s ease, color 0.12s ease;
+}
+.tabbar .tab:hover,
+.tabbar .tab.active {
+    background: var(--white);
+    color: var(--black);
+}
+.tabbar .tab:hover .key,
+.tabbar .tab.active .key {
+    background: var(--black);
+    color: var(--white);
 }
 
-/* ---------- Create screen ---------- */
-
-.create-screen {
-    position: fixed;
-    inset: 0;
-}
-
-.create-side-panel {
-    position: absolute;
-    top: 0;
-    left: 0;
-    bottom: 0;
-    width: 420px;
-    background: rgba(8, 10, 13, 0.9);
-    padding: 56px 40px 40px 40px;
-    display: flex;
-    flex-direction: column;
-    gap: 22px;
-    overflow-y: auto;
-    animation: createPanelSlideIn 320ms ease-out;
-}
-
-@keyframes createPanelSlideIn {
-    from { opacity: 0; transform: translateX(-36px); }
-    to { opacity: 1; transform: translateX(0); }
-}
-
-.create-header {
+.keystrip {
     display: flex;
     align-items: center;
     gap: 12px;
-}
-
-.create-header .icon {
-    color: #00b4c8;
-}
-
-.create-header h1 {
-    font-size: 22px;
-    font-weight: 800;
-    letter-spacing: 1.5px;
+    height: 40px;
+    padding: 0 14px;
+    background: var(--box);
+    white-space: nowrap;
     text-transform: uppercase;
 }
-
-.create-field {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-}
-
-.field-label-row {
+.keystrip .hint {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 8px;
+    font-size: 16px;
 }
-
-.create-field label {
-    font-size: 11.5px;
-    font-weight: 700;
-    letter-spacing: 1.5px;
-    text-transform: uppercase;
-    color: rgba(255, 255, 255, 0.85);
-}
-
-.valid-check {
-    color: #2fbf5f;
-}
-
-.create-field input {
-    width: 100%;
-    background: rgba(0, 0, 0, 0.4);
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    border-radius: 8px;
-    padding: 13px 16px;
-    font-size: 14px;
-    font-family: inherit;
-    color: #ffffff;
-    outline: none;
-    color-scheme: dark;
-    transition: border-color 140ms ease;
-}
-
-.create-field input::placeholder {
+.slash {
+    font-weight: 600;
+    font-size: 15px;
     color: rgba(255, 255, 255, 0.35);
 }
 
-.create-field input:focus {
-    border-color: #00b4c8;
-}
-
-.create-error {
-    color: #e5484d;
-    font-size: 12.5px;
-}
-
-/* ---- nationality: typeahead combobox, must select a real suggestion ---- */
-
-.combobox {
-    position: relative;
-}
-
-.combobox-suggestions {
-    position: absolute;
-    top: calc(100% + 6px);
-    left: 0;
-    right: 0;
-    max-height: 200px;
-    overflow-y: auto;
-    background: #0d1116;
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    border-radius: 8px;
-    padding: 6px;
-    z-index: 20;
-    box-shadow: 0 16px 32px rgba(0, 0, 0, 0.6);
-    scrollbar-width: thin;
-    scrollbar-color: rgba(0, 180, 200, 0.55) transparent;
-}
-
-.combobox-suggestions::-webkit-scrollbar,
-.calendar-years::-webkit-scrollbar,
-.create-side-panel::-webkit-scrollbar {
-    width: 6px;
-}
-
-.combobox-suggestions::-webkit-scrollbar-track,
-.calendar-years::-webkit-scrollbar-track,
-.create-side-panel::-webkit-scrollbar-track {
-    background: transparent;
-    margin: 4px 0;
-}
-
-.combobox-suggestions::-webkit-scrollbar-thumb,
-.calendar-years::-webkit-scrollbar-thumb,
-.create-side-panel::-webkit-scrollbar-thumb {
-    background: rgba(0, 180, 200, 0.4);
-    border-radius: 999px;
-}
-
-.combobox-suggestions::-webkit-scrollbar-thumb:hover,
-.calendar-years::-webkit-scrollbar-thumb:hover,
-.create-side-panel::-webkit-scrollbar-thumb:hover {
-    background: #00b4c8;
-}
-
-.combobox-suggestions::-webkit-scrollbar-button,
-.calendar-years::-webkit-scrollbar-button,
-.create-side-panel::-webkit-scrollbar-button {
-    display: none;
-    width: 0;
-    height: 0;
-}
-
-.combobox-suggestion {
-    padding: 9px 10px;
-    font-size: 13.5px;
-    color: rgba(255, 255, 255, 0.85);
-    border-radius: 6px;
-    cursor: pointer;
-}
-
-.combobox-suggestion:hover,
-.combobox-suggestion.active {
-    background: rgba(0, 180, 200, 0.16);
-    color: #00b4c8;
-}
-
-.combobox-empty {
-    padding: 9px 10px;
-    font-size: 13px;
-    color: rgba(255, 255, 255, 0.4);
-}
-
-/* ---- birthdate: typed dd.mm.åååå box + calendar-icon picker ---- */
-
-.date-field {
-    position: relative;
+/* ---------- venstremeny ---------- */
+.menu {
+    width: 440px;
+    max-height: calc(100vh / var(--s) - 80px);
     display: flex;
+    flex-direction: column;
+}
+/* Alt står samlet øverst til venstre: liste, kort og knapper rett under
+   hverandre, ingen tom luke midt i menyen. */
+.view {
+    flex: none;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    animation: menu-in 0.28s ease-out both;
+}
+@keyframes menu-in {
+    from {
+        opacity: 0;
+        transform: translateX(-18px);
+    }
 }
 
-.date-field input {
-    width: 100%;
-    padding-right: 44px;
+.menu-title {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    height: 44px;
+    flex: none;
 }
-
-.date-icon-btn {
-    position: absolute;
-    right: 6px;
-    top: 50%;
-    transform: translateY(-50%);
-    width: 32px;
-    height: 32px;
+.menu-title .back {
     display: flex;
     align-items: center;
     justify-content: center;
+    width: 36px;
+    height: 36px;
+    flex: none;
+    background: var(--white);
+    color: var(--black);
+}
+.menu-title .name {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    white-space: nowrap;
+    text-transform: uppercase;
+}
+.menu-title h1 {
+    font-size: 32px;
+    font-weight: 700;
+}
+.menu-title .slash {
+    color: rgba(255, 255, 255, 0.5);
+}
+.menu-title .sub {
+    font-size: 17px;
+    color: var(--grey);
+}
+
+.menu-content {
+    flex: none;
+    min-height: 0;
+    max-height: 560px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    scrollbar-width: none;
+}
+.menu-content::-webkit-scrollbar {
+    display: none;
+}
+.menu-content > * {
+    flex: none;
+}
+
+/* Rad: 54 høy, 2 px hvit kant, ikon, etikett, verdi til høyre. */
+.row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    width: 100%;
+    height: 54px;
+    padding-right: 16px;
+    background: var(--box);
+    color: var(--white);
+    text-align: left;
+    text-transform: uppercase;
+    transition: background 0.1s ease, color 0.1s ease;
+}
+.row .edge {
+    align-self: stretch;
+    width: 2px;
+    flex: none;
+    background: rgba(255, 255, 255, 0.9);
+}
+.row .row-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    flex: none;
+}
+.row .label {
+    flex: 1 1 0;
+    min-width: 0;
+    font-size: 20px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.row .row-value {
+    flex: none;
+    max-width: 150px;
+    font-weight: 600;
+    font-size: 16px;
+    color: var(--grey);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.row:hover {
+    background: rgba(28, 33, 42, 0.96);
+}
+.row.marked {
+    background: var(--white);
+    color: var(--black);
+}
+.row.marked .edge {
+    width: 5px;
+    background: var(--cyan);
+}
+.row.marked .row-value {
+    color: rgba(0, 0, 0, 0.6);
+}
+.row.empty {
+    background: rgba(9, 12, 17, 0.6);
+    outline: 1px dashed rgba(255, 255, 255, 0.45);
+    outline-offset: -1px;
+}
+.row.empty .edge {
     background: transparent;
-    border: none;
-    border-radius: 6px;
-    color: rgba(255, 255, 255, 0.55);
-    cursor: pointer;
-    transition: background 140ms ease, color 140ms ease;
+}
+.row.empty.marked {
+    background: var(--white);
+    outline: none;
+}
+.row.empty.marked .edge {
+    background: var(--cyan);
 }
 
-.date-icon-btn:hover {
-    background: rgba(0, 180, 200, 0.16);
-    color: #00b4c8;
-}
-
-.calendar-picker {
-    position: absolute;
-    top: calc(100% + 8px);
-    left: 0;
-    width: 280px;
-    background: #0d1116;
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    border-radius: 10px;
-    padding: 12px;
-    z-index: 30;
-    box-shadow: 0 16px 32px rgba(0, 0, 0, 0.6);
-}
-
-.calendar-header {
+/* Tittelstripe: hvit, 28 høy, svart tekst, teller til høyre. */
+.strip {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    margin-bottom: 8px;
+    height: 28px;
+    padding: 0 10px;
+    background: var(--white);
+    color: var(--black);
+    font-size: 15px;
+    white-space: nowrap;
+    text-transform: uppercase;
+}
+.strip .value {
+    color: rgba(0, 0, 0, 0.55);
+}
+.strip .check {
+    font-weight: 600;
+    color: var(--success);
 }
 
-.calendar-header button {
-    background: transparent;
-    border: none;
-    color: rgba(255, 255, 255, 0.6);
-    cursor: pointer;
-    padding: 6px;
-    border-radius: 6px;
+/* ---------- karakterkort ---------- */
+.char-card {
+    flex: none;
+    display: flex;
+    flex-direction: column;
+    animation: dim-in 0.2s ease-out both;
+}
+.card-body {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 14px 16px 16px;
+    background: var(--box);
+}
+.card-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+}
+.card-slot {
+    flex: none;
+    font-weight: 600;
+    font-size: 16px;
+    color: var(--grey);
+    text-transform: uppercase;
+}
+.card-name {
+    min-width: 0;
+    font-size: 34px;
+    line-height: 1;
+    text-transform: uppercase;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.card-facts {
+    display: grid;
+    grid-template-columns: 1.3fr 1.3fr 0.7fr;
+    gap: 3px;
+}
+.fact {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 8px 10px;
+    background: rgba(255, 255, 255, 0.06);
+    min-width: 0;
+}
+.fact-label {
+    font-weight: 600;
+    font-size: 13px;
+    color: var(--grey);
+    text-transform: uppercase;
+}
+.fact-value {
+    font-size: 18px;
+    text-transform: uppercase;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* ---------- bunn: knapper ---------- */
+.bottom {
+    display: flex;
+    gap: 3px;
+    flex: none;
+}
+.confirm {
+    flex: 1 1 0;
     display: flex;
     align-items: center;
     justify-content: center;
+    gap: 12px;
+    height: 60px;
+    background: var(--white);
+    color: var(--black);
+    font-size: 24px;
+    text-transform: uppercase;
+    transition: background 0.12s ease;
 }
-
-.calendar-header button:hover {
-    background: rgba(255, 255, 255, 0.08);
-    color: #ffffff;
+.confirm:hover {
+    background: #d3d9e1;
 }
-
-.calendar-title {
-    font-size: 13px;
-    font-weight: 700;
-    color: #ffffff;
-    background: transparent;
-    border: none;
-    cursor: pointer;
-    padding: 4px 10px;
-    border-radius: 6px;
+.confirm:active {
+    background: #bfc6d0;
 }
-
-.calendar-title:hover {
-    background: rgba(0, 180, 200, 0.16);
-    color: #00b4c8;
-}
-
-.calendar-title.static {
+.confirm:disabled {
     cursor: default;
-    color: rgba(255, 255, 255, 0.7);
+    background: rgba(255, 255, 255, 0.35);
 }
-
-.calendar-title.static:hover {
-    background: transparent;
-    color: rgba(255, 255, 255, 0.7);
-}
-
-.calendar-weekdays {
-    display: grid;
-    grid-template-columns: repeat(7, 1fr);
-    margin-bottom: 4px;
-}
-
-.calendar-weekdays span {
-    text-align: center;
-    font-size: 10.5px;
-    font-weight: 700;
-    letter-spacing: 0.5px;
-    color: rgba(255, 255, 255, 0.4);
-    padding: 4px 0;
-}
-
-.calendar-days {
-    display: grid;
-    grid-template-columns: repeat(7, 1fr);
-    gap: 2px;
-}
-
-.calendar-day {
-    aspect-ratio: 1;
-    background: transparent;
-    border: none;
-    border-radius: 6px;
-    color: #ffffff;
-    font-size: 12.5px;
-    cursor: pointer;
-}
-
-.calendar-day:hover {
-    background: rgba(255, 255, 255, 0.08);
-}
-
-.calendar-day.faded {
-    color: rgba(255, 255, 255, 0.28);
-}
-
-.calendar-day.selected {
-    background: #00b4c8;
-    color: #04141a;
-    font-weight: 700;
-}
-
-.calendar-grid-3col {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 6px;
-}
-
-.calendar-years {
-    max-height: 220px;
-    overflow-y: auto;
-    scrollbar-width: thin;
-    scrollbar-color: rgba(0, 180, 200, 0.55) transparent;
-}
-
-.calendar-cell {
-    padding: 10px 0;
-    background: transparent;
-    border: none;
-    border-radius: 6px;
-    color: #ffffff;
-    font-size: 12.5px;
-    font-weight: 600;
-    cursor: pointer;
-}
-
-.calendar-cell:hover {
-    background: rgba(255, 255, 255, 0.08);
-}
-
-.calendar-cell.selected {
-    background: #00b4c8;
-    color: #04141a;
-    font-weight: 700;
-}
-
-.gender-toggle {
-    position: relative;
+.secondary-btn {
     display: flex;
-    background: rgba(0, 0, 0, 0.4);
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    border-radius: 8px;
-    padding: 4px;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    height: 60px;
+    padding: 0 22px;
+    background: var(--box);
+    color: var(--white);
+    font-size: 20px;
+    text-transform: uppercase;
+    transition: background 0.12s ease, color 0.12s ease;
+}
+.secondary-btn:hover {
+    background: rgba(28, 33, 42, 0.96);
+}
+.delete-btn {
+    width: 60px;
+    padding: 0;
+    flex: none;
+}
+.delete-btn:hover {
+    background: var(--danger);
 }
 
-.gender-thumb {
-    position: absolute;
-    top: 4px;
-    bottom: 4px;
-    left: 4px;
-    width: calc(50% - 4px);
-    background: #00b4c8;
-    border-radius: 6px;
-    transition: transform 220ms ease;
-    z-index: 0;
-}
-
-.gender-thumb.right {
-    transform: translateX(100%);
-}
-
-.gender-toggle button {
-    position: relative;
-    z-index: 1;
-    flex: 1;
-    background: transparent;
-    border: none;
-    padding: 11px 0;
-    font-size: 13.5px;
-    font-weight: 700;
-    letter-spacing: 0.5px;
-    color: rgba(255, 255, 255, 0.55);
-    cursor: pointer;
-    transition: color 140ms ease;
-}
-
-.gender-toggle button.active {
-    color: #04141a;
-}
-
-.create-actions {
-    position: fixed;
-    left: 40px;
-    bottom: 56px;
-    display: flex;
+/* ---------- skjema (ny karakter) ---------- */
+.create-content {
     gap: 14px;
-    z-index: 5;
+}
+.field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+}
+.field-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+.field-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 600;
+    font-size: 16px;
+    color: var(--grey);
+    text-transform: uppercase;
+}
+.field-label .check {
+    width: 8px;
+    height: 8px;
+    background: var(--cyan);
+}
+.input-box {
+    position: relative;
+    display: flex;
+    align-items: center;
+    height: 54px;
+    background: var(--box);
+    border-left: 2px solid rgba(255, 255, 255, 0.9);
+    transition: border-color 0.1s ease;
+}
+.input-box:focus-within {
+    border-left: 5px solid var(--cyan);
+}
+.input-box input {
+    width: 100%;
+    height: 100%;
+    padding: 0 16px;
+    font-size: 22px;
+    font-weight: 600;
+    caret-color: var(--cyan);
+    -webkit-user-select: text;
+    user-select: text;
+}
+.input-box input::placeholder {
+    color: rgba(255, 255, 255, 0.3);
+}
+.input-icon {
+    position: absolute;
+    right: 9px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 36px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--arrow);
+    color: var(--white);
+}
+.input-icon:hover {
+    background: var(--white);
+    color: var(--black);
+}
+.date-field input {
+    padding-right: 56px;
 }
 
-.create-action-btn {
+.subtabs {
+    display: flex;
+    gap: 3px;
+    flex: none;
+}
+.subtabs button {
+    flex: 1 1 0;
     height: 46px;
-    padding: 0 26px;
-    background: rgba(8, 10, 13, 0.9);
-    border: 1.5px solid rgba(255, 255, 255, 0.55);
-    border-radius: 8px;
-    color: #ffffff;
-    font-size: 13px;
-    font-weight: 700;
-    letter-spacing: 1.5px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--box);
+    color: var(--white);
+    font-size: 20px;
+    text-transform: uppercase;
+}
+.subtabs button:hover {
+    background: rgba(28, 33, 42, 0.96);
+}
+.subtabs button.active {
+    background: var(--white);
+    color: var(--black);
+}
+.subtabs.gender button {
+    height: 54px;
+}
+
+.error-line {
+    padding: 12px 14px;
+    background: var(--box);
+    border-left: 5px solid var(--danger);
+    font-weight: 500;
+    font-style: normal;
+    font-size: 17px;
+}
+
+/* Forslagsliste (nasjonalitet) og kalender: mørke flater under feltet. */
+.suggestions,
+.calendar {
+    position: absolute;
+    top: calc(100% + 3px);
+    left: -2px;
+    right: 0;
+    z-index: 20;
+    background: var(--box-solid);
+    border-top: 2px solid var(--white);
+}
+.suggestions {
+    max-height: 240px;
+    overflow-y: auto;
+    scrollbar-width: none;
+}
+.suggestions::-webkit-scrollbar {
+    display: none;
+}
+.suggestion {
+    height: 38px;
+    display: flex;
+    align-items: center;
+    padding: 0 16px;
+    font-size: 18px;
     text-transform: uppercase;
     cursor: pointer;
-    transition: background 140ms ease, border-color 140ms ease;
+}
+.suggestion:hover,
+.suggestion.active {
+    background: var(--white);
+    color: var(--black);
+}
+.suggestions .none {
+    padding: 10px 16px;
+    font-weight: 500;
+    font-style: normal;
+    font-size: 16px;
+    color: var(--grey);
 }
 
-.create-action-btn:hover {
-    background: rgba(255, 255, 255, 0.08);
+.calendar {
+    padding: 10px;
 }
-
-.create-action-btn.primary {
-    border-color: #00b4c8;
-    color: #00b4c8;
+.cal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+    margin-bottom: 8px;
 }
-
-.create-action-btn.primary:hover {
-    background: rgba(0, 180, 200, 0.16);
+.cal-head button {
+    width: 36px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--arrow);
 }
-
-.create-action-btn:disabled {
-    opacity: 0.5;
+.cal-head button:hover {
+    background: var(--white);
+    color: var(--black);
+}
+.cal-head .cal-title {
+    flex: 1 1 0;
+    width: auto;
+    font-size: 20px;
+    text-transform: uppercase;
+    background: transparent;
+}
+.cal-head .cal-title.static {
     cursor: default;
 }
+.cal-head .cal-title.static:hover {
+    background: transparent;
+    color: var(--white);
+}
+.cal-weekdays,
+.cal-days {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 3px;
+}
+.cal-weekdays span {
+    text-align: center;
+    font-weight: 600;
+    font-size: 14px;
+    color: var(--grey);
+    padding: 2px 0 4px;
+    text-transform: uppercase;
+}
+.cal-day,
+.cal-cell {
+    height: 38px;
+    font-weight: 600;
+    font-size: 17px;
+    background: rgba(255, 255, 255, 0.05);
+}
+.cal-day:hover,
+.cal-cell:hover {
+    background: var(--arrow);
+}
+.cal-day.faded {
+    color: rgba(255, 255, 255, 0.28);
+    background: transparent;
+}
+.cal-day.selected,
+.cal-cell.selected {
+    background: var(--white);
+    color: var(--black);
+}
+.cal-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 3px;
+}
+.cal-cell {
+    text-transform: uppercase;
+}
+.cal-years {
+    max-height: 250px;
+    overflow-y: auto;
+    scrollbar-width: none;
+}
+.cal-years::-webkit-scrollbar {
+    display: none;
+}
 
-/* ---------- Spawn intro veil (outside #app so it survives UI close) ---------- */
+/* ---------- modus: hvilke lag som vises ---------- */
+#app[data-mode="start"] .fade-left,
+#app[data-mode="start"] .anchor.top-left,
+#app[data-mode="start"] .top-tabs,
+#app[data-mode="start"] .anchor.bottom-right,
+#app[data-mode="setup"] .fade-left,
+#app[data-mode="setup"] .anchor.top-left,
+#app[data-mode="setup"] .top-tabs {
+    display: none;
+}
+.anchor.bottom-right,
+.anchor.top-right {
+    z-index: 35;
+}
 
+/* ---------- startskjerm ---------- */
+/* Bakgrunnen er spillkameraet over byen, uskarpt (gjøres i client/main.lua).
+   Her ligger bare en mørk toning, tittelen og «trykk for å starte». */
+.start {
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    animation: dim-in 0.6s ease-out both;
+}
+.start.leaving {
+    transition: opacity 0.35s ease-in;
+    opacity: 0;
+}
+.start-shade {
+    position: absolute;
+    inset: 0;
+    background:
+        /* Tynt rutenett over bildet, som en skjerm. */
+        repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.045) 0 1px, transparent 1px calc(168px * var(--s))),
+        repeating-linear-gradient(180deg, rgba(255, 255, 255, 0.035) 0 1px, transparent 1px calc(168px * var(--s))),
+        /* Svake skannelinjer. */
+        repeating-linear-gradient(180deg, rgba(0, 0, 0, 0.12) 0 1px, transparent 1px 3px),
+        radial-gradient(ellipse at 50% 50%, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0.2) 60%, rgba(0, 0, 0, 0.55) 100%);
+}
+.start-center {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 70px;
+    margin-top: -40px;
+}
+.start-title {
+    position: relative;
+    display: flex;
+    align-items: baseline;
+    font-size: 136px;
+    line-height: 0.9;
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: var(--white);
+}
+.start-title .gap {
+    width: 0.28em;
+}
+/* Tittelen toner rolig inn, ingen effekter. */
+.start-title {
+    animation: dim-in 0.8s ease-out 0.2s both;
+}
+
+.start-tag {
+    font-size: 30px;
+    text-transform: uppercase;
+    white-space: nowrap;
+    animation: dim-in 0.6s ease-out 0.7s both;
+}
+.anchor.bottom-center {
+    left: 50%;
+    bottom: calc(150px * var(--s));
+    transform: translateX(-50%) scale(var(--s));
+    transform-origin: bottom center;
+}
+.start-bar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 680px;
+    height: 48px;
+    background: var(--white);
+    color: var(--black);
+    font-size: 18px;
+    text-transform: uppercase;
+    transition: background 0.12s ease;
+    animation: dim-in 0.5s ease-out 1s both;
+}
+.start-bar .key {
+    height: 22px;
+    min-width: 24px;
+    font-size: 14px;
+}
+.start-version {
+    position: absolute;
+    right: calc(120px * var(--s));
+    bottom: calc(40px * var(--s));
+    font-weight: 600;
+    font-style: normal;
+    font-size: calc(15px * var(--s));
+    color: rgba(255, 255, 255, 0.7);
+}
+/* Hover: tydelig skifte, som radene i karakterlista. Ingen animasjon endres
+   ved hover, ellers spilles inntoningen av på nytt og knappen blinker bort. */
+.start-bar:hover {
+    background: #d3d9e1;
+}
+.start-bar:active {
+    background: #bfc6d0;
+}
+@keyframes start-pulse {
+    50% {
+        background: #dff7fc;
+    }
+}
+
+/* ---------- karakterinfo: bank og tutorial ---------- */
+.setup,
+.help {
+    position: fixed;
+    inset: 0;
+    z-index: 30;
+}
+.setup-dim {
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.72);
+    animation: dim-in 0.25s ease-out both;
+}
+/* Helt dekkende bakgrunn med skrå flater (samme idé som bildet), i mørkt. */
+.setup-bg {
+    position: absolute;
+    inset: 0;
+    background:
+        linear-gradient(115deg, rgba(255, 255, 255, 0.035) 0 22%, transparent 22% 100%),
+        linear-gradient(245deg, rgba(255, 255, 255, 0.03) 0 18%, transparent 18% 100%),
+        linear-gradient(160deg, transparent 0 58%, rgba(255, 255, 255, 0.025) 58% 74%, transparent 74% 100%),
+        linear-gradient(20deg, transparent 0 66%, rgba(0, 180, 216, 0.04) 66% 80%, transparent 80% 100%),
+        radial-gradient(ellipse at 50% 40%, #111720 0%, #07090d 75%);
+    animation: dim-in 0.4s ease-out both;
+}
+.setup-panel {
+    width: 1140px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    animation: panel-in 0.3s ease-out both;
+}
+@keyframes panel-in {
+    from {
+        opacity: 0;
+        transform: translateY(14px);
+    }
+}
+.setup-head {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 26px;
+    text-align: center;
+}
+.setup-head h1 {
+    font-size: 56px;
+    line-height: 1;
+    text-transform: uppercase;
+}
+.setup-head p {
+    font-weight: 500;
+    font-style: normal;
+    font-size: 22px;
+    color: var(--grey);
+}
+.setup-step {
+    margin-top: 18px;
+    font-weight: 600;
+    font-size: 18px;
+    color: var(--grey);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+}
+.setup-section {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    animation: dim-in 0.2s ease-out both;
+}
+.section-label {
+    text-align: center;
+    font-size: 22px;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+}
+
+.choice-cards {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+}
+.choice-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    padding: 30px 26px 28px;
+    background: var(--box);
+    color: var(--white);
+    text-align: center;
+    outline: 2px solid transparent;
+    outline-offset: -2px;
+    transition: background 0.1s ease, color 0.1s ease, outline-color 0.1s ease;
+}
+.choice-card:hover {
+    outline-color: rgba(255, 255, 255, 0.35);
+}
+/* Valgt: hvit flate, 4 px cyan strek øverst. */
+.choice-card .card-top {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+}
+.choice-card.selected {
+    background: var(--white);
+    color: var(--black);
+    outline-color: transparent;
+}
+.choice-card.selected .card-top {
+    background: var(--cyan);
+}
+.tutorial-card {
+    min-height: 220px;
+    justify-content: center;
+}
+.choice-title {
+    font-size: 40px;
+    line-height: 1;
+    text-transform: uppercase;
+}
+.choice-text {
+    max-width: 380px;
+    font-weight: 500;
+    font-style: normal;
+    font-size: 19px;
+    line-height: 1.3;
+    color: var(--grey);
+}
+.choice-card.selected .choice-text {
+    color: rgba(0, 0, 0, 0.65);
+}
+
+/* Bankkort: logo, velkomstbonus, gebyr og fordeler. */
+.bank-card {
+    min-height: 430px;
+    padding-top: 22px;
+}
+/* Logoen står alltid på en hvit plate, så logoer med svart tekst (som
+   bankenes egne) synes også når kortet er mørkt. */
+.logo-plate {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 120px;
+    margin-bottom: 10px;
+    background: var(--white);
+    color: var(--black);
+}
+.choice-card.selected .logo-plate {
+    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08);
+}
+.logo-plate img {
+    max-width: 78%;
+    max-height: 84px;
+    object-fit: contain;
+}
+.logo-plate .wordmark {
+    padding: 6px 18px;
+    border-left: 8px solid var(--brand);
+    font-size: 52px;
+    line-height: 1;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+.bank-info {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+}
+.bank-bonus {
+    font-size: 30px;
+    text-transform: uppercase;
+}
+.bank-bonus b {
+    color: var(--cyan);
+}
+.choice-card.selected .bank-bonus b {
+    color: #0089a6;
+}
+.bank-fee {
+    font-weight: 600;
+    font-size: 19px;
+    color: var(--grey);
+    text-transform: uppercase;
+}
+.choice-card.selected .bank-fee {
+    color: rgba(0, 0, 0, 0.55);
+}
+.perk-title {
+    margin-top: 18px;
+    font-weight: 600;
+    font-size: 16px;
+    color: var(--grey);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+}
+.choice-card.selected .perk-title {
+    color: rgba(0, 0, 0, 0.5);
+}
+.bank-perks {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    list-style: none;
+    align-items: center;
+}
+.bank-perks li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 21px;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+.perk-icon {
+    display: flex;
+    color: var(--brand);
+}
+.perk-value {
+    font-weight: 600;
+    color: var(--grey);
+}
+.perk-value::before {
+    content: "–";
+    margin-right: 8px;
+}
+.choice-card.selected .perk-value {
+    color: rgba(0, 0, 0, 0.6);
+}
+
+.later-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    height: 64px;
+    background: var(--box);
+    outline: 2px solid transparent;
+    outline-offset: -2px;
+    text-transform: uppercase;
+}
+.later-row .label {
+    font-size: 24px;
+}
+.later-row .row-hint {
+    font-weight: 500;
+    font-style: normal;
+    font-size: 17px;
+    color: var(--grey);
+    text-transform: none;
+}
+.later-row:hover {
+    outline-color: rgba(255, 255, 255, 0.35);
+}
+.later-row.marked {
+    background: var(--white);
+    color: var(--black);
+    box-shadow: inset 0 4px 0 var(--cyan);
+}
+.later-row.marked .row-hint {
+    color: rgba(0, 0, 0, 0.6);
+}
+
+.setup-buttons {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 34px;
+}
+.setup-buttons .secondary-btn,
+.setup-buttons .confirm {
+    flex: 0 0 440px;
+    height: 72px;
+    font-size: 28px;
+}
+.setup-buttons .secondary-btn {
+    background: var(--black);
+}
+.invisible {
+    visibility: hidden;
+}
+
+/* ---------- hjelp ---------- */
+.help-panel {
+    width: 640px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    animation: panel-in 0.25s ease-out both;
+}
+.help-panel .menu-title h1 {
+    font-size: 36px;
+}
+.help-panel .subtabs button {
+    color: var(--white);
+}
+.help-panel .subtabs button.active {
+    color: var(--black);
+}
+.help-intro {
+    padding: 12px 14px;
+    background: var(--box);
+    border-left: 5px solid var(--cyan);
+    font-weight: 500;
+    font-style: normal;
+    font-size: 17px;
+}
+.help-text {
+    min-height: 180px;
+    padding: 18px 20px;
+    background: var(--box);
+    font-weight: 500;
+    font-style: normal;
+    font-size: 20px;
+    line-height: 1.45;
+}
+
+/* ---------- bånd-dialoger (samme som «Lagre karakteren?» i illenium) ---------- */
+.band-layer {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0, 0, 0, 0.5);
+    animation: dim-in 0.2s ease-out both;
+}
+.band-line {
+    position: absolute;
+    top: 50%;
+    height: 3px;
+    margin-top: -1.5px;
+    width: 0;
+    background: var(--white);
+    animation:
+        line-in 0.25s cubic-bezier(0.4, 0, 0.2, 1) forwards,
+        line-out 0.1s linear 0.3s forwards;
+}
+.band-line.left {
+    left: 0;
+}
+.band-line.right {
+    right: 0;
+}
+.band {
+    --band: 260px;
+    position: relative;
+    width: 100%;
+    height: calc(var(--band) * var(--s));
+    background: rgba(0, 0, 0, 0.92);
+    border-top: calc(2px * var(--s)) solid var(--white);
+    border-bottom: calc(2px * var(--s)) solid var(--white);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    animation:
+        band-appear 0.01s linear 0.24s both,
+        band-open 0.2s ease-out 0.25s both;
+}
+.band.wait {
+    --band: 150px;
+}
+.band .accent {
+    position: absolute;
+    top: calc(-3px * var(--s));
+    left: 50%;
+    width: calc(120px * var(--s));
+    margin-left: calc(-60px * var(--s));
+    height: calc(4px * var(--s));
+    background: var(--cyan);
+}
+.band .accent.danger {
+    background: var(--danger);
+}
+.band-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    transform: scale(var(--s));
+    animation: dim-in 0.15s ease-out 0.45s both;
+}
+.band-content h2 {
+    font-size: 44px;
+    white-space: nowrap;
+    text-transform: uppercase;
+}
+.band-content p {
+    font-weight: 500;
+    font-style: normal;
+    font-size: 18px;
+    color: var(--grey);
+    white-space: nowrap;
+}
+.band-buttons {
+    display: flex;
+    gap: 4px;
+    margin-top: 14px;
+}
+.band-buttons button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 220px;
+    height: 56px;
+    font-size: 22px;
+    text-transform: uppercase;
+}
+.band-buttons .primary {
+    background: var(--white);
+    color: var(--black);
+}
+.band-buttons .secondary {
+    background: var(--box-solid);
+    border: 1px solid rgba(255, 255, 255, 0.5);
+}
+.wait-content {
+    gap: 14px;
+}
+.wait-content h2 {
+    font-size: 28px;
+}
+.spinner {
+    width: 64px;
+    height: 64px;
+    animation: spin 0.9s linear infinite;
+}
+
+@keyframes dim-in {
+    from {
+        opacity: 0;
+    }
+}
+@keyframes line-in {
+    to {
+        width: 50%;
+    }
+}
+@keyframes line-out {
+    to {
+        opacity: 0;
+    }
+}
+@keyframes band-appear {
+    from {
+        opacity: 0;
+    }
+}
+@keyframes band-open {
+    from {
+        height: calc(3px * var(--s));
+    }
+}
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* ---------- spawn-intro (utenfor #app, overlever at UI-et lukkes) ---------- */
 #spawn-veil {
     position: fixed;
     inset: 0;
@@ -881,12 +1340,306 @@ html, body {
     background: #000;
     opacity: 1;
 }
-
 #spawn-veil.fade-out {
-    animation: spawnVeilOut var(--spawn-veil-ms, 900ms) ease-out forwards;
+    animation: spawn-veil-out var(--spawn-veil-ms, 900ms) ease-out forwards;
+}
+@keyframes spawn-veil-out {
+    from {
+        opacity: 1;
+    }
+    to {
+        opacity: 0;
+    }
 }
 
-@keyframes spawnVeilOut {
-    from { opacity: 1; }
-    to { opacity: 0; }
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01s !important;
+        animation-delay: 0s !important;
+    }
+}
+
+/* Kun nettleserforhåndsvisning: nøytral stand-in for spillkameraet. */
+body.preview {
+    background: radial-gradient(circle at 55% 45%, #4a5650 0, #2a302e 40%, #111414 85%);
+}
+
+/* Kalender og forslagsliste skal kunne henge utenfor skjemaet. */
+.menu-content.create-content {
+    overflow: visible;
+    max-height: none;
+}
+
+/* ---------- karakterinfo i samme stil som karaktervalget ----------
+   Mørke bokser #090C11 94 %, valgt = hvit med svart tekst og 4 px cyan strek
+   øverst, hvite tittelstriper, hvit «Neste»-knapp. Logoene: lys variant på
+   mørkt kort, original på hvitt (valgt) kort. */
+/* Menyen står som en søyle midt på skjermen, foran karakteren (som på
+   bildene): spillet synes på hver side, bare litt dempet. */
+.setup-bg {
+    background:
+        linear-gradient(90deg, rgba(0, 0, 0, 0.55) 0%, rgba(0, 0, 0, 0.15) 30%, rgba(0, 0, 0, 0.15) 70%, rgba(0, 0, 0, 0.55) 100%);
+    animation: dim-in 0.4s ease-out both;
+}
+.setup-column {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    width: calc(1300px * var(--s));
+    transform: translateX(-50%);
+    background: linear-gradient(180deg, rgba(9, 12, 17, 0.96) 0%, rgba(9, 12, 17, 0.92) 100%);
+    border-left: calc(2px * var(--s)) solid rgba(255, 255, 255, 0.9);
+    border-right: calc(2px * var(--s)) solid rgba(255, 255, 255, 0.9);
+    animation: column-in 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@keyframes column-in {
+    from {
+        opacity: 0;
+        transform: translateX(-50%) scaleX(0.92);
+    }
+}
+/* Kortene ligger på den mørke søylen, så de får en litt lysere boks. */
+
+.setup-head {
+    gap: 4px;
+}
+.setup-head h1 {
+    font-size: 52px;
+}
+.setup-step {
+    margin-top: 10px;
+}
+.setup .strip {
+    margin-bottom: -7px; /* 3 px til kortene, som i menyen */
+}
+.setup .choice-cards {
+    gap: 3px;
+}
+.setup .setup-section {
+    gap: 10px;
+}
+.setup .choice-card {
+    outline: none;
+}
+.setup .choice-card:hover {
+    background: rgba(28, 33, 42, 0.96);
+}
+.setup .choice-card.selected,
+.setup .choice-card.selected:hover {
+    background: var(--white);
+}
+.setup .logo-plate,
+.setup .choice-card.selected .logo-plate {
+    height: 80px;
+    margin-bottom: 4px;
+    background: none;
+    box-shadow: none;
+}
+.setup .logo-plate img {
+    max-width: 62%;
+    max-height: 56px;
+}
+.setup .logo-plate .on-white { display: none; }
+.setup .choice-card.selected .logo-plate .on-dark { display: none; }
+.setup .choice-card.selected .logo-plate .on-white { display: block; }
+.setup .logo-plate .wordmark {
+    font-size: 40px;
+    color: inherit;
+}
+.setup .bank-bonus {
+    font-size: 26px;
+}
+.setup .bank-perks li {
+    font-size: 19px;
+}
+.setup .bank-card {
+    min-height: 380px;
+}
+
+/* «Fortsett uten bankkonto»: en vanlig rad, som i karakterlista. */
+.setup .later-row {
+    justify-content: flex-start;
+    gap: 14px;
+    height: 54px;
+    margin-top: -7px;
+    padding-right: 16px;
+    background: var(--box);
+    outline: none;
+    box-shadow: none;
+}
+.setup .later-row .edge {
+    align-self: stretch;
+    width: 2px;
+    background: rgba(255, 255, 255, 0.9);
+}
+.setup .later-row .label {
+    flex: 1 1 0;
+    font-size: 20px;
+    text-align: left;
+}
+.setup .later-row:hover {
+    background: rgba(28, 33, 42, 0.96);
+}
+.setup .later-row.marked {
+    background: var(--white);
+    color: var(--black);
+    box-shadow: none;
+}
+.setup .later-row.marked .edge {
+    width: 5px;
+    background: var(--cyan);
+}
+
+.setup .setup-buttons {
+    gap: 3px;
+    margin-top: 24px;
+}
+.setup .setup-buttons .secondary-btn,
+.setup .setup-buttons .confirm {
+    flex: 0 0 360px;
+    height: 60px;
+    font-size: 24px;
+}
+.setup .setup-buttons .secondary-btn {
+    background: var(--box);
+}
+
+/* Ikke valgt: ingen grå flate, bare en tynn lys kant på den mørke søylen. */
+#setup .choice-card,
+#setup .later-row {
+    background: transparent;
+    outline: 1px solid rgba(255, 255, 255, 0.22);
+    outline-offset: -1px;
+}
+#setup .choice-card:hover,
+#setup .later-row:hover {
+    background: rgba(255, 255, 255, 0.03);
+    outline-color: rgba(255, 255, 255, 0.5);
+}
+#setup .choice-card.selected,
+#setup .later-row.marked {
+    background: var(--white);
+    outline: none;
+}
+
+/* ---------- Enter-ikon i tastebrikkene ---------- */
+.key-enter {
+    padding: 0 5px;
+}
+.key-enter .enter-icon {
+    width: 15px;
+    height: 15px;
+    display: block;
+}
+.confirm .key-enter,
+.band-buttons .key-enter {
+    height: 28px;
+    min-width: 32px;
+}
+.confirm .key-enter .enter-icon,
+.band-buttons .key-enter .enter-icon {
+    width: 20px;
+    height: 20px;
+}
+
+/* ---------- Tastestripen på karakterinfo ----------
+   Samme tastestripe nede til høyre som ellers. Søylen og innholdet er gjort
+   litt smalere, så stripen får plass ved siden av søylen uten å gå inn i den. */
+.setup-column {
+    width: calc(1100px * var(--s));
+}
+.setup-panel {
+    width: 1020px;
+}
+
+/* Tutorial-kortene er like høye som bankkortene, så karakterinfo-menyen har
+   samme størrelse på begge stegene. */
+.setup .tutorial-card {
+    min-height: 380px;
+}
+
+/* ---------- startskjerm: stil «left» ----------
+   Stor tittel i to linjer nede til venstre, cyan strek foran, og
+   «trykk for å starte» rett under. Mørk toning fra venstre for lesbarhet. */
+#start[data-style="left"] .start-shade {
+    background:
+        linear-gradient(90deg, rgba(0, 0, 0, 0.75) 0%, rgba(0, 0, 0, 0.35) 45%, rgba(0, 0, 0, 0) 75%),
+        linear-gradient(0deg, rgba(0, 0, 0, 0.55) 0%, rgba(0, 0, 0, 0) 45%);
+}
+#start[data-style="left"] .start-center {
+    left: calc(120px * var(--s));
+    top: auto;
+    bottom: calc(190px * var(--s));
+    transform: scale(var(--s));
+    transform-origin: bottom left;
+    align-items: flex-start;
+    gap: 18px;
+    margin: 0;
+    padding-left: 30px;
+    border-left: 6px solid var(--cyan);
+}
+#start[data-style="left"] .start-title {
+    flex-direction: column;
+    align-items: flex-start;
+    font-size: 170px;
+    line-height: 0.82;
+}
+#start[data-style="left"] .start-title .gap {
+    display: none;
+}
+#start[data-style="left"] .anchor.bottom-center {
+    left: calc(156px * var(--s));
+    bottom: calc(110px * var(--s));
+    transform: scale(var(--s));
+    transform-origin: bottom left;
+}
+#start[data-style="left"] .start-bar {
+    width: auto;
+    padding: 0 22px;
+    justify-content: flex-start;
+}
+
+/* ---------- startskjerm: stil «band» ----------
+   Mørkt bånd med hvite kanter tvers over skjermen og cyan markør øverst,
+   samme bånd som «Slette karakteren?» og «Lagre karakteren?». */
+#start[data-style="band"]::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 50%;
+    height: calc(330px * var(--s));
+    transform: translateY(-50%);
+    background: rgba(0, 0, 0, 0.82);
+    border-top: calc(2px * var(--s)) solid var(--white);
+    border-bottom: calc(2px * var(--s)) solid var(--white);
+    animation: dim-in 0.4s ease-out both;
+}
+#start[data-style="band"]::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: calc(50% - 165px * var(--s) - 3px * var(--s));
+    width: calc(120px * var(--s));
+    height: calc(4px * var(--s));
+    margin-left: calc(-60px * var(--s));
+    background: var(--cyan);
+}
+#start[data-style="band"] .start-center {
+    margin-top: calc(-60px * var(--s));
+    gap: 0;
+}
+#start[data-style="band"] .start-title {
+    font-size: 120px;
+}
+#start[data-style="band"] .anchor.bottom-center {
+    bottom: auto;
+    top: calc(50% + 60px * var(--s));
+    transform-origin: top center;
+}
+#start[data-style="band"] .start-bar {
+    width: 460px;
 }

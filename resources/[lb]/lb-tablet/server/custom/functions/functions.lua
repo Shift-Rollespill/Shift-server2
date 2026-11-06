@@ -18,8 +18,10 @@ function BillPlayer(billerIdentifier, billedIdentifier, amount, reason)
 
     if Config.BillingScript == "framework" then
         return FrameworkBillPlayer(billerIdentifier, billedIdentifier, playerJob.name, amount, reason)
-    elseif Config.BillingScript == "shift-faktura" then
-        local result = exports["shift-faktura"]:CreateInvoice({
+    elseif Config.BillingScript == "shift-faktura" or Config.BillingScript == "shift_telefon" then
+        -- Bøtene går til banken i iFruit (shift_telefon) når den kjører, ellers til shift-faktura.
+        local billing = GetResourceState("shift_telefon") == "started" and "shift_telefon" or "shift-faktura"
+        local result = exports[billing]:CreateInvoice({
             senderType = "company",
             senderCitizenId = billerIdentifier,
             senderName = GetCharacterNameFromIdentifier(billerIdentifier) or playerJob.label,

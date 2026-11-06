@@ -263,6 +263,13 @@ return {
 			durability = 0.1,
 		},
 
+		-- shift_radar: håndholdt lasermåler (modell fra Luxart Pro Laser 4)
+		['WEAPON_PROLASER4'] = {
+			label = 'Lasermåler',
+			weight = 900,
+			durability = 0,
+		},
+
 		['WEAPON_GOLFCLUB'] = {
 			label = 'Golfkølle',
 			weight = 330,
@@ -309,10 +316,11 @@ return {
 		-- 	weight = 12000,
 		-- },
 
-		-- ['WEAPON_METALDETECTOR'] = {
-		-- 	label = 'Metal Detector',
-		-- 	weight = 1200,
-		-- },
+		-- shift_friluft: piper på strendene, funnet graves opp med spade
+		['WEAPON_METALDETECTOR'] = {
+			label = 'Metalldetektor',
+			weight = 1200,
+		},
 
 		-- ['WEAPON_FERTILIZERCAN'] = {
 		-- 	label = 'Fertilizer Can',
@@ -669,13 +677,14 @@ return {
 			durability = 0.1,
 		},
 
-		-- ['WEAPON_PRECISIONRIFLE'] = {
-		-- 	label = 'Precision Rifle',
-		-- 	weight = 4800,
-		-- 	durability = 0.4,
-		-- 	ammoname = 'ammo-sniper',
-		-- 	caliber = '.223 Remington'
-		-- },
+		-- shift_friluft: kan bare avfyres i jaktsonene, egen ammo som bare Jaktia selger
+		['WEAPON_PRECISIONRIFLE'] = {
+			label = 'Jaktrifle',
+			weight = 4800,
+			durability = 0.1,
+			ammoname = 'ammo-hunting',
+			caliber = '.308 Win',
+		},
 
 		-- ['WEAPON_TACTICALRIFLE'] = {
 		-- 	label = 'Tactical Rifle',
@@ -1845,6 +1854,11 @@ return {
 		['ammo-sniper'] = {
 			label = '7.62x51',
 			weight = 9,
+		},
+
+		['ammo-hunting'] = {
+			label = 'Jaktpatron .308',
+			weight = 12,
 		},
 
 		['ammo-emp'] = {

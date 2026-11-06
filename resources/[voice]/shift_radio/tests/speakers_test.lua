@@ -116,6 +116,8 @@ json={encode=function(value)
 end}
 exports.ox_inventory.GetDrops=function() return drops end
 exports['pma-voice']={getPlayersInRadioChannel=function() return {[1]=true} end,setRadioSpeakerRoutes=function(_,v)captured=v end,setPlayerRadio=function()end}
+function GetPlayerName(id) return 'player'..id end
+dofile(root..'server/roster.lua')
 dofile(root..'server/speakers.lua')
 local function tick() local ok,err=coroutine.resume(thread);assert(ok,err) end
 tick();tick()

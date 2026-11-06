@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<title>Kløver</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="root" class="hidden">
+  <div class="stage" id="stage">
+    <div class="info">
+      <span class="r1">3 like beløp = gevinst</span><span class="dot"></span>
+      <span class="r2">Toppgevinst <b>50&nbsp;000 kr</b></span>
+    </div>
+    <div class="card" id="card">
+      <svg class="frames" id="frames"></svg>
+      <div id="tiles"></div>
+      <img class="residue" id="residue" src="img/residue.png" alt="">
+      <canvas id="cover" width="768" height="962"></canvas>
+      <div class="strip"><div class="wm">Kløver</div></div>
+      <img class="dust" src="img/dust.png" alt="">
+      <div class="ov hidden" id="ov">
+        <div class="ovb" id="ovb">
+          <svg id="ovframe" width="280" height="112" viewBox="0 0 280 112"></svg>
+          <div class="h" id="ovh"></div>
+          <div class="v" id="ovv"></div>
+        </div>
+      </div>
+    </div>
+    <div class="ctrl" id="ctrl"></div>
+  </div>
+</div>
+<script src="app.js"></script>
+</body>
+</html>

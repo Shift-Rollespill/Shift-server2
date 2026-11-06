@@ -46,3 +46,40 @@ Disse flerspillertestene er fortsatt nødvendige før funksjonen kan regnes som 
 Radioen lar bevegelsestaster gå videre til spillet mens grensesnittet er åpent. Kanalfeltet tar bare heltall. Klokken formateres med Europe/Oslo i grensesnittet, inkludert sommer- og vintertid. Innstillingen for radio- og knappelyd og flyttehjelpeteksten er fjernet.
 
 Ved innlogging gjenopptas den første innstilte radioen i inventaret (laveste plassnummer), dersom kanalen er tillatt. Kanal 0 forblir avslått. Bakkelyden har 1,5 ganger nivået ved kilden, begrenset til 100 %, og lineær avstandsdemping. Samme submiks påføres ikke på nytt ved hver lydoppdatering. Dette må fortsatt kontrolleres med faktisk Mumble-lyd i spillet.
+
+## Flere kanaler samtidig (20. oktober)
+
+Design: Figma «Shift Radio – flerkanal» (`HmPECX5RMcdW2YmPzh3oGI`).
+
+En radio kan stå på opptil **5 kanaler** (`Shared.MaxChannels`). Med flere enn 3 kanaler blir kortene på radioen én linje hver. Den første kanalen er **TX**: radioknappen (PTT) sender alltid her, og det er denne kanalen pma-voice har som radiokanal. De andre er **RX**, altså bare lytting. Bytt TX med mikrofonknappen på kanalsiden eller i overlayet. Da blir den gamle TX-kanalen en RX-kanal.
+
+- Kanalene lagres på gjenstanden: `metadata.radioChannel` (TX), `radioVolume` (TX-volum) og `metadata.radioRx = { {channel, volume}, ... }`. De følger radioen ved dropp, overføring og omstart, akkurat som før.
+- RX-lyd bruker den samme høyttalerruten som ørepluggen (`setRadioSpeakerRoutes`). Eieren hører RX-kanalene direkte i øret med eget volum per kanal. Uten øreplugg hører folk i nærheten alle kanalene fra lomma eller fra bakken. Med øreplugg hører bare eieren.
+- Private ruter (øreplugg og RX) har nå så lang rekkevidde at de ikke faller ut når eieren kjører fort mellom to oppdateringer.
+- Begrensede kanaler sjekkes også for RX. Uten tilgang blir kanalen stille og vises ikke i listene.
+- Kanallistene (`server/roster.lua`) bygges på serveren, fra radioen spilleren bruker. Navnet er «Etternavn. F» fra karakteren. Kallesignalet kommer fra lb-tablet via `exports.shift_dutygps:getCallsignInfo`, og fargen fra `Config.CallsignColors` i shift_dutygps, som er samme farge som blipen på kartet. Uten kallesignal vises bare navnet, med grå farge. Hver spiller får bare listene for sine egne kanaler.
+- Hvem som snakker, kommer fra pma-voice (`pma-voice:radioTalkingChanged`, lagt til i `pma-voice/server/module/radio.lua`).
+- Overlayet på skjermen har ingen bokser: én tekstlinje per person og maks 5 linjer per kanal (`Shared.OverlayMaxRows`). Resten vises som «+N til». Med «Vis alle» står du selv også i lista; med «Kun de som snakker» vises bare de som snakker. Knappene vises bare når radioen er åpen. «Kun de som snakker» lagres per kanal. Under Innstillinger → «Flytt kanallistene» kan listene dras hvor som helst mens radioen er åpen. Plasseringen lagres per karakter som andel av skjermen og festes til nærmeste side, så den treffer likt på alle oppløsninger. «Tilbakestill» flytter dem tilbake til standardplassen.
+- Den gamle medlemslista (`addToRadioChannel`/`radioListUpdate`) er fjernet.
+
+Disse må startes på nytt samtidig: **pma-voice**, **shift_radio** og **shift_dutygps**. Test med minst to spillere: TX på én kanal og RX på en annen, bytte av TX mens den andre snakker, volum per kanal, øreplugg sammen med RX, og en begrenset kanal som RX når du går av vakt.
+
+```powershell
+lua 'resources/[voice]/shift_radio/tests/multichannel_test.lua'
+```
+
+### Kanaloppsett (20. oktober)
+
+| Kanal | Navn | Tilgang |
+|---|---|---|
+| 1 | OP-SENTRAL | Politi |
+| 2 | OP-HOVED | Politi |
+| 3 | OP-2 | Politi |
+| 4 | OP-3 | Politi |
+| 5 | OP-BAPS | Politi og helse |
+| 6 | OH-SENTRAL | Helse |
+| 7 | OH-HOVED | Helse |
+| 8 | OH-2 | Helse |
+| 9 | OH-3 | Helse |
+
+Kanalene `Shared.RadioNames` og `Shared.RestrictedChannels` står i `shared/shared.lua`. Tilgangen krever at man er på vakt, og den gjelder både for sending og lytting. Desimaler følger hele tallet: 2.50 har samme regler som 2, men vises uten navn. Kanal 10 (tidligere «TG 10 [SYKEHUS]») er ikke lenger begrenset.

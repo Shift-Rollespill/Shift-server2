@@ -1,3 +1,4 @@
+shared_script '@WaveShield/resource/include.lua'
 fx_version "cerulean"
 game "gta5"
 
@@ -20,6 +21,7 @@ client_scripts {
   "client/common.lua",
   "client/hints.lua",
   "client/wardrobes.lua",
+  "client/wardrobe_setup.lua",
   "client/zones.lua",
   "client/framework/framework.lua",
   "client/framework/qb/compatibility.lua",
@@ -67,6 +69,7 @@ server_scripts {
   "server/util.lua",
   "server/server.lua",
   "server/react_checkout.lua",
+  "server/wardrobe_setup.lua",
   "server/wardrobes.lua",
   "server/permissions.lua",
   "server/photo_studio.lua",

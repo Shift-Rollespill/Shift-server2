@@ -11,7 +11,7 @@ Config.DebugSeconds = false
 --               og en bærbar vaskemaskin (item) spilleren selv plasserer ut (se Config.PortableWasher).
 --   'machine' = enkel modus: ingen NPC/telefon/kontaktsystem. I stedet faste vaskemaskiner (prop)
 --               på definerte lokasjoner som brukes direkte med ox_target (se Config.FixedWashers).
-Config.Mode = 'npc'
+Config.Mode = 'machine' -- Trello: vaskemaskinene i vaskeriet (1137, -990)
 
 Config.Items = {
     dirty = 'black_money',
@@ -341,17 +341,25 @@ Config.PortableWasher = {
 -- Brukes kun når Config.Mode = 'machine'. Faste, ikke-flyttbare vaskemaskiner som spawnes
 -- automatisk på hver lokasjon under. Ingen NPC, telefon eller item er involvert — spilleren
 -- går bort til maskinen og bruker ox_target direkte.
+-- propModel = false: maskinene finnes allerede i MLO-et (vaskeriet i mlo-ext2), så det
+-- spawnes ingen prop. Hver lokasjon blir en ox_target-sone der spilleren står foran maskinen.
 Config.FixedWashers = {
-    propModel = 'prop_washer_01',
+    propModel = false,
+    zoneRadius = 0.8,
     maxAmount = 50000,
     washMinutes = { min = 10, max = 18 },
     lossChance = 8,
     lossPercent = { min = 5, max = 15 },
     interactionDistance = 2.0,
     locations = {
-        vec4(-439.071, -2182.863, 10.326, 31.874),
-        vec4(-1271.855, -861.715, 12.619, 24.54),
-        vec4(-1608.184, -1074.389, 13.018, 24.647),
+        vec4(1137.99, -989.82, 46.11, 0.0),
+        vec4(1138.19, -991.27, 46.11, 0.0),
+        vec4(1140.33, -991.71, 46.11, 0.0),
+        vec4(1140.09, -990.18, 46.11, 0.0),
+        vec4(1136.27, -992.08, 46.11, 0.0),
+        vec4(1136.11, -990.92, 46.11, 0.0),
+        vec4(1135.93, -989.62, 46.11, 0.0),
+        vec4(1135.77, -988.09, 46.11, 0.0),
     },
 }
 

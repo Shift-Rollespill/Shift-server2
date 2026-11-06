@@ -5,6 +5,7 @@ local inOriginMode = false
 
 local creationEnabled = false
 RegisterCommand("lasers", function(src, args)
+  if not LocalPlayer.state.shiftAdmin then return end
   local command = args[1]
   if command == "start" and not creationEnabled then
     creationEnabled = true

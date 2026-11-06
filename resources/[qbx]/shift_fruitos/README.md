@@ -47,8 +47,18 @@ Admin-kommandoer (ACE `command.fruitos`, eller alle når `Config.RequireAdmin = 
 - `/fruitos erstatt`: sikt på en prop som står i verden (også faste MLO-props), velg
   FruitOS-prop og oppsett. Den nye propen får nøyaktig originalens koordinater (scroll
   roterer), E bytter ut og originalen skjules for alle.
+- Props i veien: under plassering/erstatting/flytting merkes små props som står inne i
+  den nye maskinens boks (tastatur, mus, kopper, papir) rødt, og de skjules sammen med
+  maskinen. `G` slår det av/på. Store ting (bord, vegger, over 1,2 m) tas aldri med.
+- `/fruitos erstattalle`: som erstatt, men når du trykker E byttes også alle andre
+  props av samme modell innen `Config.ReplaceAllRange` (80 m) ut, med samme prop,
+  oppsett og rotasjon i forhold til originalen. Brukt til PC-skjermene
+  (`sm_op_prop_pc_monitor_01`) i NoPixel 4-stasjonen.
+- `Config.ReplaceOverlays`: skjermbilder som ligger i en egen modell for hele rommet
+  skjules når en prop byttes ut. (De fem i NoPixel 4-stasjonen er fjernet for alle med /fjernprop-tabellen.)
+- `mirror = false` på en prop: ingen speiling, ingen andre ser skjermen.
 - `/fruitos angre`: sikt på en maskin som erstattet en prop; maskinen slettes og
-  originalen kommer tilbake.
+  originalen og props som stod i veien kommer tilbake.
 - `/fruitos flytt` / `/fruitos slett`: sikt på maskinen og trykk E.
 - `/fjernprop`: sikt på en prop i verden (rødt omriss) og trykk E, så fjernes den for
   alle (lagres i `shift_fruitos_removed`). `/fjernprop angre` henter tilbake den
@@ -62,7 +72,10 @@ Admin-kommandoer (ACE `command.fruitos`, eller alle når `Config.RequireAdmin = 
   på stedet og trykk E; alle kopier av modellen innenfor radiusen (standard 1 m) skjules.
 - ox_target på maskinen har bare «Bruk». Bruker noen andre den, får man en ox_lib-varsling i stedet.
 - Maskinoppsett (`Config.Machines`) bestemmer jobbkrav, hvilke apper maskinen har og
-  hvilke faste mapper/dokumenter som ligger på skrivebordet.
+  hvilke faste mapper/dokumenter som ligger på skrivebordet. `autostart = { id, fullscreen }`
+  på oppsettet åpner en app når maskinen tas i bruk (går foran propens `autostart`).
+- Bilutleie: plasser «Infotablett (Pillbox)» med oppsettet «Bilutleie». Tabletten åpner
+  utleie-appen (shift_bilutleie) i fullskjerm, og alle spillere kan bruke den.
 - Finder, Spill (Slange, 2048) og Søppel finnes på alle maskiner.
 
 ## Props

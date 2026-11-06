@@ -3,7 +3,6 @@ shared_script '@WaveShield/resource/include.lua'
 fx_version 'cerulean'
 game 'gta5'
 lua54 'yes'
-use_experimental_fxv2_oal 'yes'
 
 name 'shift_multikarakter'
 author 'shift'
@@ -19,6 +18,7 @@ client_scripts {
 }
 
 server_scripts {
+    '@oxmysql/lib/MySQL.lua',
     'server/main.lua'
 }
 
@@ -27,5 +27,10 @@ ui_page 'html/index.html'
 files {
     'html/index.html',
     'html/css/style.css',
-    'html/js/main.js'
+    'html/js/main.js',
+    'html/img/banks/*.png',
+    'html/img/banks/*.svg',
+    'html/fonts/BarlowCondensed-BoldItalic.ttf',
+    'html/fonts/BarlowCondensed-SemiBoldItalic.ttf',
+    'html/fonts/BarlowCondensed-Medium.ttf',
 }

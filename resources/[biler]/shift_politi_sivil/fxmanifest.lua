@@ -4,7 +4,6 @@ fx_version 'cerulean'
 
 games { 'rdr3', 'gta5' }
 
-client_script 'data/odyssey/odysseypols.lua'
 
 files {
     'data/**/*.meta'

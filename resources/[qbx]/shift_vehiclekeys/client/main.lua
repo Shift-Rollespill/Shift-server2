@@ -212,7 +212,7 @@ for _, info in pairs(config.sharedKeys) do
             local leftVehicle = cache.vehicle
             if not vehicle and leftVehicle then
                 local isShared = AreKeysJobShared(leftVehicle)
-                local isAutolockEnabled = config.sharedKeys[QBX.PlayerData.job.name]?.enableAutolock
+                local isAutolockEnabled = config.sharedKeys[QBX.PlayerData.job?.name]?.enableAutolock
 
                 if isShared and isAutolockEnabled then
                     TriggerServerEvent('qb-vehiclekeys:server:setVehLockState', NetworkGetNetworkIdFromEntity(leftVehicle), 2)

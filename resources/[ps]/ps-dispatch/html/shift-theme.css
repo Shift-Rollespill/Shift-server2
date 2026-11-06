@@ -1,0 +1,471 @@
+@charset "UTF-8";
+/* ===========================================================================
+   Shift-tema for ps-dispatch
+   ---------------------------------------------------------------------------
+   Samme designspråk som illenium-appearance (web/src/style.css) og
+   shift_garages (web/dist/shift-theme.css):
+
+     * Palett fra serverens delte designsystem (ox_lib tokens.ts).
+     * Én skrift: Barlow Condensed (ShiftCondensed-*.ttf er en kopi der Ø/ø
+       har samme bredde som O/o -- originalen har et stort mellomrom etter Ø). BoldItalic = display (titler, koder,
+       merkelapper, knapper), SemiBold = løpende tekst.
+     * Null hjørneradius, mørke flater, cyan = primærhandling/valgt tilstand.
+     * Rotstørrelsen følger skjermen, så dispatchen er like stor i forhold til
+       skjermen på 1080p, 1440p og 4K (1rem = 10px ved 1920x1080).
+
+   index.js er en ferdig bygget (og håndpatchet) bundle med inline-stiler.
+   Fargene og skriftsnittene der peker på variablene under (var(--sd-*)),
+   så paletten endres her.
+   =========================================================================== */
+
+@font-face {
+  font-family: "Shift Display";
+  src: url("./fonts/ShiftCondensed-BoldItalic.ttf") format("truetype");
+  font-weight: 700 900;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Shift Text";
+  src: url("./fonts/ShiftCondensed-SemiBold.ttf") format("truetype");
+  font-weight: 400 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  font-size: clamp(7.5px, min(0.521vw, 0.926vh), 21px) !important;
+
+  --sd-ink: #080c12;                         /* bg */
+  --sd-panel: rgba(8, 12, 18, 0.94);         /* panel */
+  --sd-hairline: rgba(255, 255, 255, 0.08);  /* borderSubtle */
+  --sd-accent: #00b4c8;                      /* accent */
+  --sd-success: #00a379;                     /* success */
+  --sd-danger: #ff004e;                      /* danger */
+  --sd-warning: #e8a93d;                     /* warning */
+  --sd-muted: rgba(255, 255, 255, 0.6);      /* textMuted */
+  --sd-raised: #151c26;                      /* innholdsflate, et hakk lysere enn panel */
+
+  --sd-display: "Shift Display", "Barlow Condensed", "Arial Narrow", sans-serif;
+  --sd-text: "Shift Text", "Barlow Condensed", "Arial Narrow", sans-serif;
+}
+
+html,
+body,
+#app,
+#app button {
+  font-family: var(--sd-text);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Etikettene foran verdiene ("Tid:", "Adresse:" ...) i display-stil. */
+#app b {
+  font-family: var(--sd-display);
+  font-style: italic;
+  font-weight: 700 !important;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  color: #fff !important;
+}
+
+/* Ikonene i kontrollknappene litt større i de nye, firkantede knappene. */
+#app .ds-btn i {
+  font-size: 1.7rem !important;
+}
+
+/* Tynn hvit rullefelt, som i illenium-appearance. */
+::-webkit-scrollbar {
+  width: 0.3rem;
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #fff;
+  border-radius: 0;
+}
+
+/* ===========================================================================
+   Kortoppsett (se shift-layout.js)
+   Mørk topplinje med kode, prioritet og tid, hvit flate med tittel og
+   adresse -- samme hvit-på-mørk-grep som valgt rad i illenium-appearance.
+   !important trengs fordi bundelen setter stilene inline.
+   =========================================================================== */
+#app .sd-card {
+  background: var(--sd-panel) !important;
+  box-shadow: 0 1rem 2.6rem rgba(0, 0, 0, 0.4) !important;
+}
+#app .sd-hide { display: none !important; }
+
+/* Plassering: varslene ligger til høyre, rett under minikartet og gatenavnet
+   i Shift-HUDen. Det nyeste varselet ligger øverst, eldre skyves nedover.
+     --sd-alert-top    avstand fra toppen av skjermen
+     --sd-alert-right  avstand fra høyrekanten (flukter med kartet)
+     --sd-alert-width  bredden på varslene                              */
+:root {
+  --sd-alert-top: 35vh;
+  --sd-alert-right: 3.2vw;
+  --sd-alert-width: 42rem;
+}
+/* Varsler utover maks antall (se shift-layout.js) tones ut og lukkes. */
+#app .sd-card--alert {
+  max-height: 80rem;
+  transition: opacity 0.3s ease, max-height 0.35s ease, margin-bottom 0.35s ease;
+}
+#app .sd-card--alert.sd-overflow {
+  opacity: 0 !important;
+  max-height: 0 !important;
+  margin-bottom: 0 !important;
+  pointer-events: none;
+}
+#app .sd-stack {
+  position: fixed !important;
+  top: var(--sd-alert-top) !important;
+  bottom: auto !important;
+  right: var(--sd-alert-right) !important;
+  left: auto !important;
+  flex-direction: column !important;
+  width: var(--sd-alert-width) !important;
+  transform: none !important;
+}
+/* Tidsstripen øverst på varslene vises ikke (tidtakeren virker fortsatt). */
+#app .sd-card--alert > :first-child { display: none !important; }
+
+/* Topplinja */
+#app .sd-head {
+  min-height: 0 !important;
+  padding: 0.85rem 1.6rem !important;
+  border-bottom: 0 !important;
+  gap: 1.2rem !important;
+}
+#app .sd-head-left { gap: 0.7rem !important; }
+#app .sd-time {
+  padding: 0 !important;
+  flex-shrink: 0;
+}
+#app .sd-time i,
+#app .sd-time b { display: none !important; }
+#app .sd-time span {
+  font-family: var(--sd-display) !important;
+  font-style: italic;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  font-size: 1.7rem !important;
+  line-height: 1 !important;
+  color: #fff !important;
+  white-space: nowrap;
+}
+
+/* Innholdsflata: et hakk lysere enn topplinja, samme palett */
+#app .sd-body {
+  background: var(--sd-raised);
+  color: #fff;
+  padding: 1rem 1.6rem 1.1rem;
+  text-align: left;
+}
+#app .sd-title {
+  display: block;
+  color: #fff !important;
+  font-size: 2.6rem !important;
+  line-height: 1 !important;
+}
+#app .sd-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  row-gap: 0.4rem;
+  margin-top: 0.7rem;
+}
+#app .sd-meta-item {
+  padding: 0 1rem !important;
+  gap: 0.6rem !important;
+  border-left: 1px solid rgba(255, 255, 255, 0.18);
+  min-width: 0;
+}
+#app .sd-meta-item:first-child {
+  padding-left: 0 !important;
+  border-left: 0;
+}
+#app .sd-meta-item b { display: none !important; }
+#app .sd-meta-item i {
+  width: auto !important;
+  font-size: 1.35rem !important;
+  color: var(--sd-muted) !important;
+  margin: 0 !important;
+}
+#app .sd-meta-item:first-child i { color: var(--sd-accent) !important; }
+#app .sd-meta-item span {
+  font-size: 1.75rem !important;
+  line-height: 1.1 !important;
+  color: rgba(255, 255, 255, 0.85) !important;
+}
+#app .sd-info {
+  padding: 0.6rem 0 0 !important;
+  margin-top: 0.6rem;
+  border-top: 1px solid var(--sd-hairline);
+  align-items: flex-start !important;
+}
+#app .sd-info i {
+  color: var(--sd-muted) !important;
+  padding-top: 0.2rem;
+}
+#app .sd-info span {
+  font-size: 1.7rem !important;
+  line-height: 1.25 !important;
+  color: rgba(255, 255, 255, 0.75) !important;
+}
+
+/* Bunnlinja på varslene */
+#app .sd-foot {
+  padding: 0.7rem 1.6rem !important;
+  font-size: 1.5rem !important;
+  background: transparent !important;
+  border-top: 0 !important;
+}
+
+/* ===========================================================================
+   /dispatchinfo (se shift-info.js)
+   Samme oppbygning som kortene: mørk topplinje, et hakk lysere innholdsflate,
+   kontur-merkelapper og hvite tastehint.
+   =========================================================================== */
+.sdi-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 100000;
+  display: grid;
+  place-items: center;
+  background: rgba(8, 12, 18, 0.6);
+  font-family: var(--sd-text);
+  color: #fff;
+  -webkit-font-smoothing: antialiased;
+}
+.sdi-panel {
+  width: min(104rem, calc(100vw - 4rem));
+  max-height: calc(100vh - 6rem);
+  overflow-y: auto;
+  background: var(--sd-panel);
+  box-shadow: 0 1.6rem 4rem rgba(0, 0, 0, 0.55);
+}
+.sdi-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.2rem;
+  padding: 1.2rem 1.8rem;
+  background: var(--sd-ink);
+}
+.sdi-head-left { display: flex; align-items: center; gap: 1rem; min-width: 0; }
+.sdi-head h2 {
+  margin: 0;
+  font-family: var(--sd-display);
+  font-style: italic;
+  font-weight: 700;
+  text-transform: uppercase;
+  font-size: 3rem;
+  line-height: 1;
+  letter-spacing: 0.01em;
+}
+.sdi-tag,
+.sdi-chip {
+  font-family: var(--sd-display);
+  font-style: italic;
+  font-weight: 700;
+  text-transform: uppercase;
+  line-height: 1;
+  font-size: 1.6rem;
+  padding: 0.3rem 0.6rem;
+  border: 0.15rem solid #fff;
+  color: #fff;
+  flex-shrink: 0;
+}
+.sdi-chip--danger { border-color: var(--sd-danger); color: var(--sd-danger); }
+.sdi-chip--warning { border-color: var(--sd-warning); color: var(--sd-warning); }
+.sdi-chip--success { border-color: var(--sd-success); color: var(--sd-success); }
+.sdi-close {
+  width: 4rem;
+  height: 4rem;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 0;
+  background: rgba(255, 255, 255, 0.06);
+  color: #fff;
+  font-size: 1.8rem;
+  cursor: pointer;
+}
+.sdi-close:hover { background: #fff; color: var(--sd-ink); }
+
+.sdi-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.6rem;
+  padding: 0.6rem;
+}
+.sdi-card { background: var(--sd-raised); }
+.sdi-card-head {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 0.9rem 1.4rem;
+  background: rgba(8, 12, 18, 0.55);
+}
+.sdi-card-head i { color: var(--sd-accent); font-size: 1.5rem; width: 1.8rem; text-align: center; }
+.sdi-card-head h3 {
+  margin: 0;
+  font-family: var(--sd-display);
+  font-style: italic;
+  font-weight: 700;
+  text-transform: uppercase;
+  font-size: 2.1rem;
+  line-height: 1;
+}
+.sdi-num {
+  font-family: var(--sd-display);
+  font-style: italic;
+  font-weight: 700;
+  font-size: 1.5rem;
+  line-height: 1;
+  min-width: 2.4rem;
+  text-align: center;
+  padding: 0.25rem 0.4rem;
+  background: #fff;
+  color: var(--sd-ink);
+}
+.sdi-card-body { padding: 1rem 1.4rem 1.2rem; }
+.sdi-card-body p {
+  margin: 0;
+  font-size: 1.75rem;
+  line-height: 1.35;
+  color: rgba(255, 255, 255, 0.78);
+}
+.sdi-card-body b {
+  font-family: var(--sd-display);
+  font-style: italic;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  color: #fff;
+}
+.sdi-muted,
+.sdi-accent {
+  font-family: var(--sd-display);
+  font-style: italic;
+  font-weight: 700;
+}
+.sdi-muted { color: var(--sd-muted); }
+.sdi-accent { color: var(--sd-accent); }
+.sdi-prio { display: flex; gap: 0.6rem; margin-top: 1rem; }
+.sdi-btns { display: grid; gap: 0.7rem; }
+.sdi-btns span { display: flex; align-items: center; gap: 1rem; }
+.sdi-btns i {
+  width: 3.2rem;
+  height: 3.2rem;
+  display: grid;
+  place-items: center;
+  background: var(--sd-panel);
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 1.4rem;
+  flex-shrink: 0;
+}
+
+.sdi-backdrop kbd {
+  display: inline-block;
+  min-width: 2.2rem;
+  padding: 0.05rem 0.5rem;
+  background: #fff;
+  color: #181b18;
+  font-family: var(--sd-display);
+  font-style: normal;
+  font-weight: 700;
+  font-size: 0.9em;
+  line-height: 1.2;
+  text-align: center;
+  vertical-align: 0.1em;
+}
+
+.sdi-cmds { padding: 0.4rem 0.6rem 0.6rem; }
+.sdi-cmds h4 {
+  margin: 0.6rem 0.8rem 0.8rem;
+  font-family: var(--sd-display);
+  font-style: italic;
+  font-weight: 700;
+  text-transform: uppercase;
+  font-size: 1.7rem;
+  color: var(--sd-muted);
+}
+.sdi-cmd-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6rem; }
+.sdi-cmd {
+  display: flex;
+  align-items: center;
+  gap: 1.2rem;
+  padding: 0.8rem 1.4rem;
+  background: var(--sd-raised);
+  font-size: 1.65rem;
+  color: rgba(255, 255, 255, 0.75);
+}
+.sdi-cmd code {
+  font-family: var(--sd-display);
+  font-style: italic;
+  font-weight: 700;
+  font-size: 1.8rem;
+  color: var(--sd-accent);
+  flex-shrink: 0;
+}
+
+.sdi-foot {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem 1.8rem;
+  background: var(--sd-ink);
+  font-family: var(--sd-display);
+  font-style: italic;
+  font-weight: 700;
+  text-transform: uppercase;
+  font-size: 1.55rem;
+  color: rgba(255, 255, 255, 0.65);
+}
+.sdi-sep { width: 1px; height: 1.6rem; background: rgba(255, 255, 255, 0.2); margin: 0 0.4rem; }
+
+/* ===========================================================================
+   Kompakte varsler (bare varslene på skjermen, ikke CAD-menyen)
+   Samme bredde og design, men strammere i høyden, i tråd med referansen.
+   =========================================================================== */
+#app .sd-card--alert .sd-head { padding: 0.55rem 1.3rem !important; gap: 1rem !important; }
+#app .sd-card--alert .sd-head-left { gap: 0.5rem !important; }
+#app .sd-card--alert .sd-head-left > span {
+  font-size: 1.3rem !important;
+  padding: 0.2rem 0.45rem !important;
+  border-width: 0.12rem !important;
+}
+#app .sd-card--alert .sd-time span { font-size: 1.4rem !important; }
+
+#app .sd-card--alert .sd-body { padding: 0.6rem 1.3rem 0.7rem; }
+#app .sd-card--alert .sd-title { font-size: 2.1rem !important; }
+#app .sd-card--alert .sd-meta { margin-top: 0.35rem; }
+#app .sd-card--alert .sd-meta-item { padding: 0 0.8rem !important; gap: 0.45rem !important; }
+#app .sd-card--alert .sd-meta-item:first-child { padding-left: 0 !important; }
+#app .sd-card--alert .sd-meta-item i { font-size: 1.1rem !important; }
+#app .sd-card--alert .sd-meta-item span { font-size: 1.45rem !important; }
+#app .sd-card--alert .sd-info {
+  margin-top: 0.45rem;
+  padding-top: 0.4rem !important;
+  gap: 0.6rem !important;
+}
+#app .sd-card--alert .sd-info i { font-size: 1.1rem !important; width: auto !important; }
+#app .sd-card--alert .sd-info span { font-size: 1.4rem !important; line-height: 1.2 !important; }
+
+#app .sd-card--alert .sd-foot {
+  padding: 0.4rem 1.3rem !important;
+  font-size: 1.2rem !important;
+  gap: 0.7rem !important;
+}
+#app .sd-card--alert .sd-foot > span:first-child {
+  font-size: 1.2rem !important;
+  min-width: 1.8rem !important;
+  padding: 0.05rem 0.4rem !important;
+}
+
+/* Enhetslista på oppdragskortet */
+#app .sd-card--alert .dp-units > div { padding: 0.4rem 1.3rem !important; }
+#app .sd-card--alert .dp-units span { font-size: 1.35rem !important; }
+#app .sd-card--alert .dp-units i { font-size: 1.15rem !important; }

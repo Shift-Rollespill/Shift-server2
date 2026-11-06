@@ -41,7 +41,10 @@
   position: absolute;
   inset: 0;
   transform: rotate(calc(-1 * var(--heading)));
-  transition: transform 40ms linear;
+  transition: transform 50ms linear;
+  /* Ytelse: egne lag for rosen og bokstavene. Når kameraet snus roteres de ferdig
+     tegnede lagene, i stedet for å tegne tekst med kontur og skygge på nytt hver frame. */
+  will-change: transform;
 }
 
 .map-hud__direction {
@@ -55,7 +58,8 @@
   paint-order: stroke fill;
   text-shadow: 0 1px 3px rgba(0, 0, 0, 0.75);
   transform: translate(-50%, -50%) rotate(var(--heading));
-  transition: transform 40ms linear;
+  transition: transform 50ms linear;
+  will-change: transform;
 }
 
 .map-hud__direction--north {
@@ -75,8 +79,9 @@
   background: var(--shift-accent);
   clip-path: polygon(50% 0, 100% 23%, 91% 100%, 9% 100%, 0 23%);
   transform: rotate(calc(-1 * var(--heading)));
-  transition: transform 40ms linear;
+  transition: transform 50ms linear;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+  will-change: transform;
 }
 
 .map-hud__tick {

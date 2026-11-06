@@ -120,6 +120,9 @@ function GetEmployees(mdt)
         else
             query = query:gsub("{PHONE_JOIN}", "LEFT JOIN phone_phones p ON u.citizenid {COLLATE} = p.id")
         end
+    elseif IFruitActive() then
+        query = query:gsub("{PHONE_SELECT}", ", p.phone_number AS phoneNumber")
+        query = query:gsub("{PHONE_JOIN}", IFruitPhoneJoin("p", "u.citizenid {COLLATE}"))
     else
         query = query:gsub("{PHONE_SELECT}", "")
         query = query:gsub("{PHONE_JOIN}", "")

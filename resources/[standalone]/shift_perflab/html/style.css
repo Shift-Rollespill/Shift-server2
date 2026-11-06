@@ -1,0 +1,88 @@
+/* Fra Figma-variablene «perflab». Ingen backdrop-filter / paint-order (FiveM CEF-feil),
+   ingen animasjoner eller overganger: panelet skal ikke tegne noe når det står i ro. */
+@font-face { font-family: 'Barlow Condensed'; src: url('fonts/BarlowCondensed-BoldItalic.ttf'); font-weight: 700; font-style: italic; }
+@font-face { font-family: 'Barlow Condensed'; src: url('fonts/BarlowCondensed-SemiBold.ttf'); font-weight: 600; font-style: normal; }
+@font-face { font-family: 'Inter'; src: url('fonts/inter-400.woff2'); font-weight: 400; }
+@font-face { font-family: 'Inter'; src: url('fonts/inter-600.woff2'); font-weight: 600; }
+@font-face { font-family: 'Inter'; src: url('fonts/inter-700.woff2'); font-weight: 700; }
+
+:root {
+  --bg-panel: #0B1017; --bg-surface: #121A24; --bg-raised: #1A2430; --line: #243040;
+  --text: #F5F7F9; --muted: #8A94A3; --accent: #00B4C8; --on-accent: #06121A;
+  --ok: #2FBF71; --warn: #E7BB2C; --bad: #E7422C;
+  --mono: 'JetBrains Mono', Consolas, 'Courier New', monospace;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; width: 100vw; height: 100vh; overflow: hidden; background: transparent;
+  font-family: Inter, 'Segoe UI', sans-serif; font-size: 13px; color: var(--text); user-select: none; }
+[hidden] { display: none !important; }
+
+.panel { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 1040px; max-height: 92vh;
+  overflow: auto; display: flex; flex-direction: column; gap: 20px; padding: 24px 28px 28px;
+  background: rgba(11, 16, 23, 0.97); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 18px 48px rgba(0, 0, 0, 0.45); }
+.top { display: flex; align-items: center; gap: 16px; }
+h1 { margin: 0; font: italic 700 30px 'Barlow Condensed', sans-serif; color: var(--accent); }
+h2 { margin: 0 0 4px; font: 600 14px 'Barlow Condensed', sans-serif; color: var(--muted); text-transform: uppercase; letter-spacing: 0.02em; }
+.chip { padding: 3px 8px; border-radius: 4px; background: rgba(231, 187, 44, 0.16); color: var(--warn); font-size: 11px; font-weight: 700; }
+.tabs { display: flex; gap: 4px; }
+.tab { padding: 8px 14px; border: 0; border-radius: 6px; background: none; color: var(--muted); font: 600 13px Inter, sans-serif; cursor: pointer; }
+.tab.active { background: rgba(0, 180, 200, 0.16); color: var(--text); }
+.grow { flex: 1; }
+.muted { color: var(--muted); }
+.small, small { font-size: 12px; }
+.mono { font-family: var(--mono); }
+.pad { padding: 12px 0; }
+
+.cols { display: flex; gap: 20px; }
+.col { display: flex; flex-direction: column; gap: 16px; }
+.side { width: 360px; flex: none; }
+.card { display: flex; flex-direction: column; gap: 12px; padding: 14px 16px 16px; background: var(--bg-surface); border: 1px solid var(--line); border-radius: 8px; }
+.card p { margin: 0; }
+
+.row { display: flex; align-items: center; gap: 12px; padding: 8px 0; cursor: pointer; }
+.row input { display: none; }
+.box { width: 16px; height: 16px; flex: none; border-radius: 4px; border: 1.5px solid var(--line); }
+.row input:checked + .box { background: var(--accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8.5l2.5 2.5L12 5.5' stroke='%2306121A' stroke-width='2' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/100% no-repeat; border-color: var(--accent); }
+.txt { display: flex; flex-direction: column; gap: 2px; }
+.txt b { font-size: 14px; font-weight: 600; }
+.row input:not(:checked) ~ .txt b { color: var(--muted); }
+.txt small { color: var(--muted); }
+
+.arm { display: flex; align-items: center; gap: 12px; padding: 6px 12px; background: var(--bg-raised); border-radius: 6px; }
+.armkey { font: italic 700 18px 'Barlow Condensed', sans-serif; color: var(--accent); width: 12px; }
+select { flex: 1; padding: 6px 4px; background: transparent; color: var(--text); border: 0; font: 13px Inter, sans-serif; outline: none; }
+select option { background: var(--bg-raised); }
+.reps { display: flex; align-items: center; gap: 12px; }
+.step { width: 26px; height: 26px; border-radius: 6px; border: 1px solid var(--line); background: var(--bg-raised); color: var(--text); cursor: pointer; }
+#reps { min-width: 22px; text-align: center; font-size: 14px; }
+
+.big { font: 600 20px 'Barlow Condensed', sans-serif; }
+.stats .big { font: italic 700 32px 'Barlow Condensed', sans-serif; }
+.mid { font: 600 18px 'Barlow Condensed', sans-serif; }
+.bar { height: 6px; border-radius: 3px; background: var(--bg-raised); overflow: hidden; }
+.fill { height: 100%; width: 0; background: var(--accent); border-radius: 3px; }
+.actions, .foot { display: flex; align-items: center; gap: 10px; }
+.btn { padding: 10px 18px; border-radius: 6px; font: 700 13px Inter, sans-serif; cursor: pointer; border: 1px solid transparent; }
+.btn.primary { background: var(--accent); color: var(--on-accent); }
+.btn.secondary { background: var(--bg-raised); color: var(--text); border-color: var(--line); }
+.btn:disabled { opacity: 0.5; cursor: default; }
+
+.stats { display: flex; gap: 16px; }
+.stats .card { flex: 1; }
+.warn { margin: 0; padding: 10px 14px; border-radius: 6px; background: rgba(231, 187, 44, 0.12); color: var(--warn); }
+.table { gap: 0; }
+.tr { display: grid; grid-template-columns: 200px 90px 90px 170px 160px 70px 1fr; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--line); font-family: var(--mono); }
+.tr.res { grid-template-columns: 200px 100px 100px 180px 1fr; }
+.tr > span:first-child { font-family: Inter, sans-serif; font-weight: 600; }
+.tr.th { font: 700 11px Inter, sans-serif; color: var(--muted); }
+.tr.th > span:first-child { font-weight: 700; }
+.badge { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; font: 600 12px Inter, sans-serif; }
+.badge::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.badge.sikker { background: rgba(47, 191, 113, 0.16); color: var(--ok); }
+.badge.usikker { background: rgba(231, 187, 44, 0.16); color: var(--warn); }
+.badge.ingen { background: rgba(138, 148, 163, 0.16); color: var(--muted); }
+.badge > i { font-style: normal; color: var(--text); }
+.track { width: 150px; height: 6px; border-radius: 3px; background: var(--bg-raised); }
+.track > div { height: 100%; border-radius: 3px; background: var(--accent); }
+.track > div.hot { background: var(--warn); }
+.thread { color: var(--muted); font-size: 12px; }

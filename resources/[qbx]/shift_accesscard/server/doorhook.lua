@@ -176,7 +176,8 @@ RegisterCommand('accesscard', function(source, args)
     end
 
     local actor = exports.qbx_core:GetPlayer(source)
-    if not actor or not CanAdminDoors(source) then
+    -- Kun admin (ikke shift_accesscard.doors) - kommandoen er i tillegg restricted lenger nede.
+    if not actor or not IsPlayerAceAllowed(source, 'admin') then
         TriggerClientEvent('ox_lib:notify', source, { title = 'Adgangskort', description = 'Du har ikke rettigheter til dette.', type = 'error' })
         return
     end
@@ -221,7 +222,7 @@ RegisterCommand('accesscard', function(source, args)
     else
         TriggerClientEvent('ox_lib:notify', source, { title = 'Adgangskort', description = 'Bruk: /accesscard adddoor|removedoor ... (eller "Administrer dorer" i menyen)', type = 'inform' })
     end
-end, false)
+end, true)
 
 --- Flagger om en ox_doorlock-dor har krav satt (characters/groups/items) som vil GJORE HOOKEN
 --- VIRKNINGSLOS (se toppen av filen) - den vanligste feilen ved manuelt oppsett. passcode/

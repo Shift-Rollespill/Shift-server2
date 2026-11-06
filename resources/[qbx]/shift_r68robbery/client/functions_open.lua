@@ -118,7 +118,7 @@ end
                     icon = "fa-solid fa-bomb",
                     label = Text("plantthermite"),
                     canInteract = function()
-                        if v.isPlaced or v.isBusy then
+                        if v.isPlaced or v.isBusy or not panel3enabled then
                             return false
                         end
                         return true
@@ -161,7 +161,8 @@ end
                     icon = "fa-solid fa-explosion",
                     label = Text("plantc4"),
                     canInteract = function()
-                        if VaultDoorOpen then 
+                        -- C4/bor på hvelvdøra først etter at PC-en er hacket
+                        if VaultDoorOpen or not panel3enabled then 
                             return false
                         end
                         return true
@@ -204,7 +205,8 @@ if Config.Robtype == "drilling"then
                     icon = "fa-solid fa-vault",
                     label = Text("placedrill"),
                     canInteract = function()
-                        if VaultDoorOpen then 
+                        -- C4/bor på hvelvdøra først etter at PC-en er hacket
+                        if VaultDoorOpen or not panel3enabled then 
                             return false
                         end
                         return true
@@ -248,7 +250,7 @@ for k, v in pairs(Config.Targets) do
                 icon = "fa-solid fa-lock",
                 label = Text("drill"),
                 canInteract = function()
-                    if v.isOpened or v.isBusy or not r68heist then
+                    if v.isOpened or v.isBusy or not r68heist or not VaultDoorOpen then
                         return false
                     end
                     return true
@@ -290,7 +292,7 @@ exports.qtarget:AddBoxZone("R68Vitrine", vector3(964.41, 2656.59, 39.72), 1, 1, 
             icon = "fa-regular fa-gem",
             label = Text("cutglass"),
             canInteract = function()
-                if PacCutted then
+                if r68Cutted or not r68heist or not VaultDoorOpen or not GlassCutting or not GlassCutting['globalItem'] then
                     return false
                 end
                 return true
@@ -302,7 +304,6 @@ exports.qtarget:AddBoxZone("R68Vitrine", vector3(964.41, 2656.59, 39.72), 1, 1, 
 })
 elseif Config.Target == "qb" then
 ---- Vault Door targets -------
-if Config.Target == "ox" or Config.Target == "qtarget" then
 for k, v in pairs(Config.Panels) do
     exports['qb-target']:AddBoxZone("R68Panels"..k, vector3(v.coords.x, v.coords.y, v.coords.z), v.size.x, v.size.y, {
         name = "R68Panels"..k,
@@ -419,7 +420,7 @@ end
                     icon = "fa-solid fa-bomb",
                     label = Text("plantthermite"),
                     canInteract = function()
-                        if v.isPlaced or v.isBusy then
+                        if v.isPlaced or v.isBusy or not panel3enabled then
                             return false
                         end
                         return true
@@ -462,7 +463,8 @@ end
                     icon = "fa-solid fa-explosion",
                     label = Text("plantc4"),
                     canInteract = function()
-                        if VaultDoorOpen then 
+                        -- C4/bor på hvelvdøra først etter at PC-en er hacket
+                        if VaultDoorOpen or not panel3enabled then 
                             return false
                         end
                         return true
@@ -505,7 +507,8 @@ if Config.Robtype == "drilling"then
                     icon = "fa-solid fa-vault",
                     label = Text("placedrill"),
                     canInteract = function()
-                        if VaultDoorOpen then 
+                        -- C4/bor på hvelvdøra først etter at PC-en er hacket
+                        if VaultDoorOpen or not panel3enabled then 
                             return false
                         end
                         return true
@@ -549,7 +552,7 @@ for k, v in pairs(Config.Targets) do
                 icon = "fa-solid fa-lock",
                 label = Text("drill"),
                 canInteract = function()
-                    if v.isOpened or v.isBusy or not r68heist then
+                    if v.isOpened or v.isBusy or not r68heist or not VaultDoorOpen then
                         return false
                     end
                     return true
@@ -572,7 +575,7 @@ exports['qb-target']:AddBoxZone("R68Vitrine", vector3(964.41, 2656.59, 39.72), 1
         {
             action = function()
                 if Config.inventory == 'ox' then
-                    local cutter = exports.ox_inventory:Search(2, 'cutter')
+                    local cutter = exports.ox_inventory:Search(2, 'glass_cutter')
                     if cutter > 0 then
                         GlassCuttingScene()
                     else
@@ -585,13 +588,13 @@ exports['qb-target']:AddBoxZone("R68Vitrine", vector3(964.41, 2656.59, 39.72), 1
                         else
                             Notifi({ title = Config.title, text = Text('nocutter'), icon = 'fa-solid fa-toolbox', color = '#ff0000' })
                         end
-                    end, 'cutter')
+                    end, 'glass_cutter')
                 end
             end,
             icon = "fa-regular fa-gem",
             label = Text("cutglass"),
             canInteract = function()
-                if PacCutted then
+                if r68Cutted or not r68heist or not VaultDoorOpen or not GlassCutting or not GlassCutting['globalItem'] then
                     return false
                 end
                 return true
@@ -602,10 +605,13 @@ exports['qb-target']:AddBoxZone("R68Vitrine", vector3(964.41, 2656.59, 39.72), 1
     distance = 3.0
 })
 end
-end
 
 ----- Minigames -----
 function R68PCHack(k)
+        if not r68heist then
+            Notifi({ title = Config.title, text = Text('cantdo'), icon = 'fa-solid fa-laptop-code', color = '#ff0000' })
+            return
+        end
         TriggerServerEvent('estrp-r68robbery:server:setPCState', 'isBusy', true, k)
         local success = exports['tgg-minigames']:Numbers({
     numberOfStages = 3,           -- Total stages to complete
@@ -640,9 +646,9 @@ function R68PCHack(k)
             local vehicleModel = 'stockade'
             local spawnCoords = vector3(1007.9371, 2652.0164, 39.7185)
             local spawnHeading = 0.0
-            local spawnedVehicle = nil
 
             QBCore.Functions.SpawnVehicle(vehicleModel, function(vehicle)
+            -- Global slik at main.lua kan slette den ved reset
             spawnedVehicle = vehicle
 
             -- Set up the vehicle
@@ -654,7 +660,7 @@ function R68PCHack(k)
             SetVehicleDoorOpen(vehicle, 2, false, true)
             SetVehicleDoorOpen(vehicle, 3, false, true)
             end, spawnCoords, true, false)
-            Notifi({ title = Config.title, text = Text('panel3enabled'), "fa-solid fa-toggle-on", color = '#32a852' })
+            Notifi({ title = Config.title, text = Text('panel3enabled'), icon = "fa-solid fa-toggle-on", color = '#32a852' })
         else
             TriggerServerEvent('estrp-r68robbery:server:setPCState', 'isBusy', false, k)
     end
@@ -697,8 +703,8 @@ function PanelsMinigame(k)
                                 Notifi({ title = Config.title, text = Text("guards"), icon = 'fa-solid fa-person-military-pointing', color = '#ff0000' })
                                 guardsspawned = true
                                 TriggerServerEvent("estrp-r68robbery:server:spawnguards")
-                                SetRelationshipBetweenGroups(5, guardsGroup, playerGroup)
-                                SetRelationshipBetweenGroups(5, playerGroup, guardsGroup)
+                                SetRelationshipBetweenGroups(5, `guards`, `PLAYER`)
+                                SetRelationshipBetweenGroups(5, `PLAYER`, `guards`)
                             end
                             TriggerServerEvent('estrp-r68robbery:server:setPanelState', 'isOpened', true, k)
                             TriggerServerEvent('estrp-r68robbery:server:setPanelState', 'isBusy', false, k)
@@ -712,6 +718,10 @@ function PanelsMinigame(k)
                     end
                 end)
                 elseif k == 2 then
+                if not r68heist then
+                    Notifi({ title = Config.title, text = Text('cantdo'), icon = 'fa-solid fa-toggle-off', color = '#ff0000' })
+                    return
+                end
                 TriggerServerEvent('estrp-r68robbery:server:setPanelState', 'isBusy', true, k)
                 TriggerEvent("estrp-r68robbery:client:PanelAction", k)
                 Wait(3000)
@@ -770,16 +780,15 @@ end
 
 ----- MINIGAMES -----
 function R68Thermitedoorminigame(k)
+    if not r68heist or not panel3enabled then
+        Notifi({ title = Config.title, text = Text('cantdo'), icon = 'fa-solid fa-bomb', color = '#ff0000' })
+        return
+    end
     QBCore.Functions.TriggerCallback('estrp-r68robbery:server:checkPoliceCount', function(status)
         if status then
             TriggerServerEvent('estrp-r68robbery:server:setThermiteState', 'isBusy', true, k)
-            local locks = math.random(3, 4)
-            local success = exports['tgg-minigames']:AMess({
-    numberOfStages = 3,           -- Total stages to complete
-    numberOfDots = 8,             -- Number of dots in puzzle
-    minCrossingLines = 4,         -- Minimum line crossings to reach
-    timeLimit = 60,               -- Time per stage in seconds
-})
+            -- Ingen minigame for å plassere termitt
+            local success = true
             if success then
                 TriggerServerEvent('estrp-r68robbery:server:setThermiteState', 'isPlaced', true, k)
                 TriggerServerEvent('estrp-r68robbery:server:setThermiteState', 'isBusy', false, k)
@@ -792,20 +801,15 @@ function R68Thermitedoorminigame(k)
 end
 
 function R68BankC4Minigame()
-    local keys = math.random(15, 22)
-    local success = exports['tgg-minigames']:CutIt({
-    numberOfStages = 3,           -- Total stages to complete
-    numberOfCables = 10,          -- Total cables
-    cablesToCut = 3,              -- Cables to cut per stage
-    cablesToCutVariation = 1,     -- Variation in the number of cables to cut (+/- X)
-    revealAreaSize = 60,          -- Size of reveal area
-    timePerStage = 45,            -- Time per stage in seconds
-    maxRevealSpeed = 300,         -- Maximum reveal speed
-})
-        if success then
-            openTimerInput()
-        else
+    if not r68heist or not panel3enabled or VaultDoorOpen then
+        Notifi({ title = Config.title, text = Text('cantdo'), icon = 'fa-solid fa-explosion', color = '#ff0000' })
+        return
     end
+    if bombset then return end
+    -- Ingen minigame og ingen tidsvalg: C4 eksploderer alltid etter 20 sek
+    bombset = true
+    bombplant(20000)
+    bombset = false
 end
 
 
@@ -826,9 +830,20 @@ end
 function Policenotify()
     local coords = GetEntityCoords(PlayerPedId())
 
-    exports['ps-dispatch']:FleecaBankRobbery({
+    -- FleecaBankRobbery tar bare camId og sier "Fleeca", så bruk CustomAlert
+    exports['ps-dispatch']:CustomAlert({
         coords = coords,
-        message = 'Bankran pågår',
-        description = 'Mistenkelig aktivitet rapportert',
+        message = 'Bankran - Route 68',
+        dispatchCode = 'bankrobbery',
+        code = '10-90',
+        icon = 'fas fa-vault',
+        priority = 1,
+        information = 'Alarm gått i Route 68-banken.',
+        alertTime = 10,
+        sprite = 500,
+        color = 1,
+        scale = 1.2,
+        length = 3,
+        flash = true,
     })
 end

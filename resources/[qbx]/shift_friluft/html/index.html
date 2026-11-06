@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="no">
+<head>
+    <meta charset="utf-8">
+    <title>shift_friluft</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Figma: LG1y1m61SCPTu4gprCUkdY, siden «Components / Fiske» -->
+    <div id="wait" class="world hidden"><span class="dot"></span><span class="wait-text">VENT</span></div>
+
+    <div id="catch" class="world hidden">
+        <div class="catch-name"></div>
+        <div class="catch-stats">
+            <span class="stat"><b class="kg"></b><small>kg</small></span>
+            <span class="stat"><b class="cm"></b><small>cm</small></span>
+            <span class="rarity"></span>
+        </div>
+    </div>
+
+    <div id="reel" class="hidden">
+        <div class="reel-top">
+            <span class="reel-title">SVEIV</span>
+            <span class="key key-light">LMB</span>
+            <span class="reel-dist"><span class="dist">0.0</span> m</span>
+        </div>
+        <div class="bar-label">IGJEN</div>
+        <div class="bar togo">
+            <div class="track"></div>
+            <div class="danger"></div>
+            <div class="fill"></div>
+            <div class="knob"></div>
+        </div>
+        <div class="bar-label split"><span>STRAMMING</span><span class="tension-pct">0 %</span></div>
+        <div class="bar tension">
+            <div class="track"></div>
+            <div class="fill"></div>
+            <div class="tick"></div>
+        </div>
+    </div>
+
+    <div id="hint" class="hidden"></div>
+
+    <script src="app.js"></script>
+</body>
+</html>

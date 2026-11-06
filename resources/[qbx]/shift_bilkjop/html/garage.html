@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+    <meta charset="UTF-8">
+    <!-- Garasjen på ansattparkeringene (Figma «Shift Bilkjøp – Redesign», skjerm 06).
+         Er også ui_page: må være gjennomsiktig når garasjen er lukket. -->
+    <title>Garasje</title>
+    <link rel="stylesheet" href="garage.css">
+</head>
+<body>
+    <div id="garage" class="garage" hidden>
+        <header class="g-head">
+            <div class="g-title">
+                <h1>Garasje</h1>
+                <p id="gSubtitle">Tjenestebiler</p>
+            </div>
+            <label class="g-search">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                <input id="gSearch" type="text" placeholder="Søk etter modell eller skilt…" autocomplete="off">
+            </label>
+            <button id="gClose" class="g-close" type="button" aria-label="Lukk">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+            </button>
+        </header>
+        <nav class="g-tabs">
+            <span class="g-key">Q</span>
+            <button class="g-tab" type="button" data-tab="all">Alle <b data-count="all">0</b></button>
+            <button class="g-tab" type="button" data-tab="mine">Mine <b data-count="mine">0</b></button>
+            <button class="g-tab" type="button" data-tab="fleet">Felles <b data-count="fleet">0</b></button>
+            <span class="g-key">E</span>
+        </nav>
+        <section id="gGrid" class="g-grid"></section>
+        <footer id="gFoot" class="g-foot"></footer>
+    </div>
+    <script src="garage.js"></script>
+</body>
+</html>

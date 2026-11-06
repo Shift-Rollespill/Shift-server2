@@ -86,6 +86,13 @@ end
 RegisterNetEvent('qbx_customs:server:saveVehicleProps', function()
     local src = source --[[@as number]]
     local vehicleProps = lib.callback.await('qbx_customs:client:vehicleProps', src)
+    -- Klienten leverer propsene selv: kreve at platen er platen på bilen spilleren faktisk sitter i,
+    -- ellers kunne en modifisert klient skrevet mods over en vilkårlig eid bil.
+    if type(vehicleProps) ~= 'table' or type(vehicleProps.plate) ~= 'string' then return end
+    local vehicle = GetVehiclePedIsIn(GetPlayerPed(src), false)
+    if vehicle == 0 then return end
+    local actual = (GetVehicleNumberPlateText(vehicle) or ''):match('^%s*(.-)%s*$')
+    if actual == '' or actual:upper() ~= vehicleProps.plate:match('^%s*(.-)%s*$'):upper() then return end
     if IsVehicleOwned(vehicleProps.plate) then
         MySQL.update.await('UPDATE player_vehicles SET mods = ? WHERE plate = ?', {json.encode(vehicleProps), vehicleProps.plate})
     end

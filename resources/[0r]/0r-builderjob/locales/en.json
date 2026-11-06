@@ -1,0 +1,210 @@
+{
+  "you_do_not_have_permission": "Du har ikke tillatelse til å åpne denne menyen.",
+  "not_near_employer": "Du er ikke i nærheten av arbeidsgiveren.",
+  "employer_name": "Bygg & Anlegg AS",
+  "blips": {
+    "employer": "Byggejobb",
+    "vehicle": "Kjøretøy",
+    "point": "Punkt"
+  },
+  "lobby": {
+    "you_are_not_leader": "Du er ikke lederen for denne gruppen.",
+    "invited_player": "Inviterte spilleren.",
+    "player_not_available": "Spilleren er ikke tilgjengelig.",
+    "lobby_not_found": "Gruppen ble ikke funnet.",
+    "lobby_is_full": "Gruppen er full.",
+    "joined_lobby": "Du har blitt med i gruppen.",
+    "on_mission": "Denne gruppen er allerede på et oppdrag.",
+    "member_is_cooldown": "Medlem %s er på pause og kan ikke starte dette oppdraget.",
+    "member_returned": "%s kom tilbake til økten.",
+    "member_self_removed": "%s forlot økten midlertidig."
+  },
+  "tasks": {
+    "start_failed": "Kunne ikke starte oppdraget, en feil oppstod.",
+    "party_already_in_task": "Gruppen er allerede i et oppdrag.",
+    "not_enough_players": "For få spillere i gruppen. Minst %s spillere kreves.",
+    "too_many_players": "For mange spillere i gruppen. Maks %s spillere er tillatt.",
+    "started": "Oppdrag startet!",
+    "stopped": "Oppdrag stoppet!",
+    "no_active_task": "Ingen aktive oppdrag funnet.",
+    "task_started": "Oppdraget har startet.",
+    "no_scenarios_available": "Ingen tilgjengelige oppdrag for øyeblikket.",
+    "task_completed": "Oppdrag fullført!",
+    "step_completed": "Deloppgave fullført!",
+    "all_steps_completed": "Alle steg fullført!",
+    "return_to_employer": "Gå tilbake til arbeidsgiveren for å motta belønningen din.",
+    "leader_can_end_task": "Kun lederen kan fullføre oppdraget hos arbeidsgiveren.",
+    "all_steps_completed_notify": "Alle steg er fullført! Gå tilbake til arbeidsgiveren for å få belønningen din.",
+    "only_leader_can_complete": "Kun gruppelederen kan fullføre oppdraget.",
+    "task_not_completed": "Oppdraget er ikke fullført ennå.",
+    "task_completed_successfully": "Oppdrag fullført! Belønning mottatt.",
+    "completion_failed": "Fullføring av oppdrag mislyktes.",
+    "reward_received": "Mottatt belønning:",
+    "money_reward": "💰 Penger: %s NOK",
+    "experience_reward": "⭐ Erfaring: %s XP",
+    "item_reward": "📦 %sx %s",
+    "task_restored_reconnected": "Ditt forrige oppdrag har blitt gjenopprettet. Fortsett der du slapp!",
+    "task_restored": "Oppdraget ble gjenopprettet.",
+    "easy_task_name": "Enkelt oppdrag",
+    "medium_task_name": "Middels oppdrag",
+    "hard_task_name": "Vanskelig oppdrag"
+  },
+  "object_placement": {
+    "collect_object": "Hent objekt",
+    "place_object": "[E] Plasser objekt",
+    "object_placing": "Plasserer objekt...",
+    "no_available_object_point": "Ingen tilgjengelige plasseringspunkter (alle er opptatt av andre spillere eller for langt unna)."
+  },
+  "pour_concrete": {
+    "press_to_pour_concrete": "Trykk [E] for å helle betong.",
+    "already_poured": "Betong er allerede helt her.",
+    "zone_completed": "Område fullført!",
+    "all_zones_completed": "Alle områder fullført! Deloppgave ferdig.",
+    "info_texts": {
+      "1": "Kjør til punktene som er merket på kartet med betongbilen.",
+      "2": "Still bakenden av bilen nær punktene og start å helle betong.",
+      "3": "Bruk LSHIFT og LCTRL for å styre tuten på betongmikseren, hold den rettet mot det merkede området.",
+      "4": "Fyll alle områdene og gå videre til neste steg."
+    }
+  },
+  "repair_hydrants": {
+    "repair_hydrant": "Reparer brannhydrant",
+    "repairing_hydrant": "Reparerer brannhydrant...",
+    "hydrant_repaired": "Brannhydranten ble reparert!",
+    "repair_cancelled": "Reparasjon avbrutt.",
+    "already_repairing": "Du reparerer allerede en hydrant.",
+    "info_texts": {
+      "1": "Gå til de merkede ødelagte brannhydranter.",
+      "2": "Bruk Target for å reparere lekkasjene.",
+      "3": "Fiks alle skadde hydranter for å fullføre steget."
+    }
+  },
+  "repair_electric_box": {
+    "repair_electric_box": "Reparer sikringsskap",
+    "repairing_electric_box": "Reparerer ledninger i sikringsskap...",
+    "electric_box_repaired": "Sikringsskap reparert!",
+    "info_texts": {
+      "1": "Kjør til det merkede sikringsskapet med lastebilen.",
+      "2": "Bruk Target for å åpne skapet og få tilgang til ledningene.",
+      "3": "Fiks ledningene i skapet for å fullføre steget."
+    }
+  },
+  "building_wall": {
+    "pickup_panel": "Hent veggpanel",
+    "place_panel": "[E] Plasser veggpanel",
+    "panel_placing": "Plasserer veggpanel...",
+    "nailing_failed": "Spikring mislyktes! Prøv igjen.",
+    "panel_already_being_placed": "Dette veggpanelet blir allerede plassert av en annen spiller.",
+    "info_texts": {
+      "1": "Kjør til det merkede byggefeltet.",
+      "2": "Bruk Target for å hente veggpanel fra stablen.",
+      "3": "Plasser veggpanelet på de merkede punktene.",
+      "4": "Når alle paneler er plassert, gå videre til neste steg."
+    }
+  },
+  "pipe_valve_opening": {
+    "open_valve": "Åpne ventil",
+    "opening_valve": "Åpner ventil...",
+    "valve_opened": "Ventilen ble åpnet!",
+    "opening_cancelled": "Åpning avbrutt.",
+    "valve_already_opened": "Denne ventilen er allerede åpen.",
+    "opening_in_progress": "Ventilen åpnes...",
+    "info_texts": {
+      "1": "Gå til den merkede ventilen.",
+      "2": "Bruk Target for å åpne ventilen.",
+      "3": "Åpne ventilen for å fullføre steget."
+    }
+  },
+  "broken_bridge_repair": {
+    "place_object": "Plasser brodel",
+    "hammering": "Hamrer brodel...",
+    "placement_cancelled": "Plassering avbrutt.",
+    "object_point_already_placed": "Denne brodelen er allerede plassert.",
+    "object_point_being_placed": "Denne brodelen plasseres allerede av en annen spiller.",
+    "info_texts": {
+      "1": "Gå til det merkede ødelagte området langs veien.",
+      "2": "Bruk Target for å fikse de ødelagte murene.",
+      "3": "Når alt er reparert, gå videre til neste steg."
+    }
+  },
+  "welding": {
+    "press_to_weld": "[E] Start sveising",
+    "welding_in_progress": "Sveiser...",
+    "welding_failed": "Sveising mislyktes! Prøv igjen.",
+    "point_welded": "Sveising fullført!",
+    "info_texts": {
+      "1": "Gå til de merkede punktene og svei der.",
+      "2": "Etter at alle punkter er sveiset, gå videre til neste steg.",
+      "3": "Når sveisingen er ferdig, kan du fortsette arbeidet."
+    }
+  },
+  "employer": {
+    "open_menu": "Snakk",
+    "complete_task": "Fullfør oppdrag og motta belønning"
+  },
+  "ui": {
+    "no_license_title": "Du har ikke lisens til å bruke dette scriptet!",
+    "no_license_desc": "Hvis du har oppdatert 0r_lib og fortsatt opplever problemet, kontakt utvikleren.",
+    "builder_text": "Bygningsarbeider",
+    "job_text": "Jobb",
+    "header_subtext": "Bygg & Anlegg AS",
+    "profile_text": "Profil",
+    "profile_name": "Navn",
+    "profile_level": "Nivå",
+    "profile_exp": "Erfaring",
+    "region_text": "Område",
+    "users_count_text_1_2": "1 - 2 spillere",
+    "users_count_text_2_4": "2 - 4 spillere",
+    "users_count_text_3_4": "3 - 4 spillere",
+    "awards_title": "Belønninger:",
+    "money_type": "NOK",
+    "exp_text": "Erfaring",
+    "difficulty_easy": "Lett",
+    "difficulty_medium": "Middels",
+    "difficulty_hard": "Vanskelig",
+    "players_text": "Spillerliste",
+    "invite_player": "Inviter spiller",
+    "player_level": "Nivå",
+    "start_job": "Start jobb",
+    "job_details_title": "Jobbdetaljer",
+    "job_details_description": "Fullfør byggeoppdrag med laget ditt for å tjene penger og erfaring. Velg område og vanskelighetsgrad for å starte. Lykke til!",
+    "invite_request": "Invitasjon",
+    "desc_invite_request": "Du har blitt invitert til å bli med i en gruppe.",
+    "accept_invite": "Godta",
+    "decline_invite": "Avslå",
+    "invited_by": "Invitert av",
+    "builder_job_title": "Byggejobb",
+    "empty_slot": "Tom plass",
+    "player_source_id": "Spiller-ID",
+    "stop_job": "Stopp jobb",
+    "region_title": "Område #1 - Grove Street",
+    "region_description": "Grove Street Truck - Los Santos",
+    "press": "Trykk",
+    "to_expand_info_box": "for å vise infoboks",
+    "progress": "Fremdrift",
+    "progressbar": "Fremdriftslinje",
+    "workbench": "Arbeidsbenk",
+    "bench": "Benk",
+    "valve_skillbar_title": "Ventil",
+    "valve_skillbar_instructions": "Drei med scrollhjulet.",
+    "valve_skillbar_description": "Styr ventilen nøye og sikkert ved å dreie håndtaket steg for steg.",
+    "valve_skillbar_description_long": "Styr ventilen trygt og presist ved å dreie håndtaket gradvis og sørg for at hver rotasjon er fullført for stabilt trykk i systemet.",
+    "time_remaining": "Tid igjen",
+    "weld_skillbar_title": "Sveising",
+    "weld_skillbar_instructions": "Hold og slipp med musen.",
+    "weld_skillbar_description": "Sveis metallet nøye og sikkert ved å feste sømmene én etter én.",
+    "weld_skillbar_description_long": "Sveis metallet forsiktig og sikkert, sørg for at hver skjøt er riktig festet og tett for et solid og varig resultat.",
+    "nails_skillbar_title": "Spikring",
+    "nails_skillbar_instructions": "Trykk for å slå inn spikeren med hammeren.",
+    "nails_skillbar_description": "Fest veggen trygt ved å slå inn spiker én etter én.",
+    "nails_skillbar_description_long": "Fest veggen trygt ved å slå inn spiker nøye én etter én slik at alt sitter stabilt og solid.",
+    "voltage_skillbar_title": "Spenning",
+    "voltage_skillbar_instructions": "Hold balansen med markøren.",
+    "voltage_skillbar_description": "Hold spenningen stabil ved å balansere nivåene nøye med kontrollene.",
+    "voltage_skillbar_description_long": "Trykk [SPACE] for å stabilisere spenningen og sørg for at alle nivåer er jevne og sikre.",
+    "plaster_skillbar_title": "Sparkling",
+    "plaster_skillbar_instructions": "Hold og slipp med musen.",
+    "plaster_skillbar_description": "Jevn ut overflaten nøye ved å påføre sparkel lag for lag.",
+    "plaster_skillbar_description_long": "Jevn ut overflaten forsiktig og sikkert med sparkel, sørg for at hvert lag dekker godt og sitter fast for et pent og solid resultat."
+  }
+}

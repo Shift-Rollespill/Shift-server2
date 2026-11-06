@@ -1,4 +1,3 @@
-local channels = {}
 local jammer = {}
 local batteryData = {}
 RadioItems.battery = function(id) return Shared.Battery.state and (batteryData[id] or 100) or 100 end
@@ -32,6 +31,11 @@ end)
 
 RegisterNetEvent('shift_radio:server:spawnobject', function(data)
     local src = source
+    -- Jammer-systemet er av (Shared.Jammer.state): ikke la en klient spawne objekter/jammere på serveren
+    if not Shared.Jammer.state then return end
+    if type(data) ~= 'table' or type(data.coords) ~= 'table'
+        or type(data.coords.x) ~= 'number' or type(data.coords.y) ~= 'number'
+        or type(data.coords.z) ~= 'number' or type(data.coords.w) ~= 'number' then return end
 	CreateThread(function()
 		local entity = CreateObject(joaat(Shared.Jammer.model), data.coords.x, data.coords.y, data.coords.z, true, true, false)
 		while not DoesEntityExist(entity) do Wait(50) end
@@ -64,6 +68,7 @@ RegisterNetEvent('shift_radio:server:spawnobject', function(data)
 end)
 
 RegisterNetEvent('shift_radio:server:togglejammer', function(id)
+    if not Shared.Jammer.state then return end
     for i=1, #jammer do
         local entity = jammer[i]
         if entity.id == id then
@@ -76,6 +81,7 @@ end)
 
 RegisterNetEvent('shift_radio:server:removejammer', function(id, isDamaged)
     local src = source
+    if not Shared.Jammer.state then return end
 	CreateThread(function()
         for i=1, #jammer do
             local entity = jammer[i]
@@ -93,6 +99,10 @@ RegisterNetEvent('shift_radio:server:removejammer', function(id, isDamaged)
 end)
 
 RegisterNetEvent('shift_radio:server:changeJammerRange', function(id, range)
+    if not Shared.Jammer.state then return end
+    range = tonumber(range)
+    if not range then return end
+    range = math.max(Shared.Jammer.range.min, math.min(Shared.Jammer.range.max, range))
     for i=1, #jammer do
         local entity = jammer[i]
         if entity.id == id then
@@ -104,6 +114,7 @@ RegisterNetEvent('shift_radio:server:changeJammerRange', function(id, range)
 end)
 
 RegisterNetEvent('shift_radio:server:removeallowedchannel', function(id, allowedChannels)
+    if not Shared.Jammer.state or type(allowedChannels) ~= 'table' then return end
     for i=1, #jammer do
         local entity = jammer[i]
         if entity.id == id then
@@ -115,6 +126,7 @@ RegisterNetEvent('shift_radio:server:removeallowedchannel', function(id, allowed
 end)
 
 RegisterNetEvent('shift_radio:server:addallowedchannel', function(id, allowedChannels)
+    if not Shared.Jammer.state or type(allowedChannels) ~= 'table' then return end
     for i=1, #jammer do
         local entity = jammer[i]
         if entity.id == id then
@@ -123,24 +135,6 @@ RegisterNetEvent('shift_radio:server:addallowedchannel', function(id, allowedCha
             break
         end
     end
-end)
-
-RegisterNetEvent('shift_radio:server:addToRadioChannel', function(channel, username)
-    local src = source
-    if not RadioItems.canUse(src, channel) then return end
-    if not channels[channel] then
-        channels[channel] = {}
-    end
-    channels[channel][tostring(src)] = {name = username, isTalking = false}
-    TriggerClientEvent('shift_radio:client:radioListUpdate', -1, channels[channel], channel)
-end)
-
-RegisterNetEvent('shift_radio:server:removeFromRadioChannel', function(channel)
-    local src = source
-
-    if not channels[channel] then return end
-    channels[channel][tostring(src)] = nil
-    TriggerClientEvent('shift_radio:client:radioListUpdate', -1, channels[channel], channel)
 end)
 
 AddEventHandler('onResourceStop', function(resourceName)
@@ -155,17 +149,6 @@ end)
 AddEventHandler('onResourceStart', function(resourceName)
     if (GetCurrentResourceName() ~= resourceName) then return end
     batteryData = json.decode(LoadResourceFile(GetCurrentResourceName(), 'battery.json')) or {}
-end)
-
-AddEventHandler("playerDropped", function()
-    local plyid = source
-    for id, channel in pairs (channels) do
-        if channel[tostring(plyid)] then
-            channels[id][tostring(plyid)] = nil
-            TriggerClientEvent('shift_radio:client:radioListUpdate', -1, channels[id], id)
-            break
-        end
-    end
 end)
 
 RegisterNetEvent("shift_radio:server:createdefaultjammer", function()
@@ -189,7 +172,7 @@ lib.callback.register('shift_radio:server:getradiodata', function(source, slot)
     if not metadata then return 0, nil end
     return RadioItems.battery(metadata.radioId), metadata.radioId,
         RadioSpeakerRules.channel(metadata.radioChannel or 0, Shared.MaxFrequency) or 0,
-        RadioSpeakerRules.volume(metadata.radioVolume)
+        RadioSpeakerRules.volume(metadata.radioVolume), RadioItems.rx(metadata)
 end)
 
 lib.callback.register('shift_radio:server:getjammer', function()

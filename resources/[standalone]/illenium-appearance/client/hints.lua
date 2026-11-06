@@ -57,5 +57,25 @@ CreateThread(function()
     end
 end)
 
+-- /klesdiag: stand at a shop or wardrobe and run it, F8 shows why the hint
+-- (and E/G) is missing. No request = no zone/wardrobe sees the player there;
+-- a request but blocked = one of the reasons below; shown but not visible = NUI.
+RegisterCommand("klesdiag", function()
+    local ped = cache.ped
+    local age = requestedAt > 0 and GetGameTimer() - requestedAt or nil
+    local function yes(v) return v and "^1JA^7" or "nei" end
+    print("^3[illenium-appearance] klesdiag^7")
+    print(("  hint ønsket: %s (%s)"):format(tostring(wanted),
+        age and (age .. " ms siden") or "aldri - ingen sone/garderobe har sett deg"))
+    print(("  hint vist:   %s"):format(tostring(shown)))
+    print(("  editor/meny åpen (config): %s"):format(yes(client.getConfig() ~= nil)))
+    print(("  NUI-fokus (en ressurs):    %s"):format(yes(IsNuiFocused())))
+    print(("  pausemeny:                 %s"):format(yes(IsPauseMenuActive())))
+    print(("  i kjøretøy (cache):        %s"):format(yes(cache.vehicle)))
+    print(("  død/skadet:                %s"):format(yes(IsEntityDead(ped) or IsPedFatallyInjured(ped))))
+    print(("  cache.ped = %s, PlayerPedId = %s"):format(tostring(ped), tostring(PlayerPedId())))
+    print(("  posisjon: %s"):format(tostring(GetEntityCoords(PlayerPedId()))))
+end, false)
+
 exports("showHint", ShowOpenHint)
 exports("hideHint", HideOpenHint)

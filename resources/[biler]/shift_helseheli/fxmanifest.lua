@@ -4,10 +4,7 @@ game 'gta5'
 author 'H1 development @ https://discord.gg/yqzjSCaDbA'
 
 files {
-    'data/**/*.meta',
-    'data/**/*.xml',
-    'data/**/*.dat',
-    'data/**/*.ytyp'
+    'data/**/*.meta'
 }
 
 

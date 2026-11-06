@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="nb">
+  <head>
+    <meta charset="utf-8" />
+    <title>shift_dialog</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <!-- Dialog med en karakter -->
+    <div id="dialog" class="dialog hidden">
+      <div class="dialog-head">
+        <div class="head-left">
+          <span class="tag" id="place"></span>
+          <h1 id="name"></h1>
+        </div>
+        <div class="head-right">
+          <div class="you hidden" id="you"></div>
+        </div>
+      </div>
+
+      <div class="speech" id="speech"></div>
+
+      <div class="extra" id="extra"></div>
+
+      <div class="menu-list" id="options"></div>
+    </div>
+
+    <!-- Tastehjelp nede til høyre, samme stil som shift_vehiclehints -->
+    <div id="keyhints" class="keyhints hidden">
+      <div class="kh-bar">
+        <div class="kh-item"><span class="kh-key kh-icon"><svg viewBox="0 0 12 12" shape-rendering="geometricPrecision"><path d="M6 1 9.5 5H2.5Z M6 11 2.5 7H9.5Z"/></svg></span><span class="kh-label">Naviger</span></div>
+        <div class="kh-sep"></div>
+        <div class="kh-item"><span class="kh-key">Enter</span><span class="kh-label">Bekreft</span></div>
+        <div class="kh-sep"></div>
+        <div class="kh-item"><span class="kh-key">Esc</span><span class="kh-label">Lukk</span></div>
+      </div>
+    </div>
+
+    <!-- Jobb-oversikt mens jobben pågår (øverst i midten, som 17mov-jobbene) -->
+    <div id="tracker" class="tracker hidden">
+      <div class="tracker-head">
+        <span class="tracker-title"><span id="tracker-title">Jobb</span><small id="tracker-place"></small></span>
+        <strong id="tracker-count"></strong>
+      </div>
+      <div class="tracker-step" id="tracker-step"></div>
+      <div class="bar"><div id="tracker-bar"></div></div>
+    </div>
+
+    <script src="app.js"></script>
+  </body>
+</html>

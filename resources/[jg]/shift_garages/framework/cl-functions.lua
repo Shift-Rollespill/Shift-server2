@@ -399,6 +399,11 @@ function Framework.Client.VehicleRemoveKeys(plate, vehicleEntity, origin)
 
   plate = plate:upper()
 
+  -- Shift: lånebiler fra shift_bilkjop leveres tilbake når de parkeres. Serveren sjekker selv i DB.
+  if GetResourceState("shift_bilkjop") == "started" then
+    TriggerServerEvent("shift_bilkjop:vehicleStored", plate)
+  end
+
   if Config.VehicleKeys == "qb-vehiclekeys" or Config.VehicleKeys == "qbx_vehiclekeys" then
     TriggerServerEvent("qb-vehiclekeys:server:removeKeys", plate)
   elseif Config.VehicleKeys == "qs-vehiclekeys" then

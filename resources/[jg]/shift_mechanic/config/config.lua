@@ -177,7 +177,7 @@ Config.MechanicLocations = {
     },
     blip = {
       id = 643,
-      color = 17,
+      color = 1, -- rod
       scale = 0.6
     },
     mods = {

@@ -348,7 +348,7 @@ function Round(num, numDecimalPlaces)
     return math.floor(num * mult + 0.5) / mult
 end
 
--- Native radar and React consume the same frame, geometry and scale.
+-- Native radar and React share the same full-size frame; only React animates its scale.
 local mapBox
 local mapScale = 0.0
 local mapTarget = 0.0
@@ -425,10 +425,8 @@ local MAP_TILE_DICTS = {
 local function DrawMapFrame()
     if not mapBox or not mapReady then return end
     local box = mapBox
-    -- Resolve the animated screen rectangle once. Both the React overlay and
-    -- GTA's native Scaleform consume this exact frame, so the map, compass,
-    -- labels and route badge behave as one component instead of applying two
-    -- separate transforms that can drift apart.
+    -- Resolve the animated screen rectangle for the React overlay (ring,
+    -- compass, labels, route badge). GTA's native map uses the full-size box.
     local visible = mapScale > 0.001
     local scale = visible and mapScale or 1.0
     local frame = {
@@ -451,12 +449,18 @@ local function DrawMapFrame()
         return
     end
 
-    -- Keep a valid full-size layout while hidden; do not leave GTA with a
-    -- near-zero render target that must be reconstructed on the next show.
-    local width = frame.width * MINIMAP_STAGE_ASPECT
-    local height = frame.height
-    local left = frame.left + (frame.width - width) / 2
-    local top = frame.top
+    -- GTA-kartet har ALLTID full storrelse og vises bare nar ringen er helt
+    -- fremme. For ble native-layouten skalert sammen med NUI-animasjonen hver
+    -- frame (f.eks. nar telefonen apnes/lukkes), og GTA kunne bli staende med
+    -- en mellomstorrelse: kartet ble veldig lite eller veldig stort. Nå er det
+    -- bare NUI-ringen som animeres; layouten skrives kun nar den faktisk endres.
+    DisplayRadar(mapTarget == 1.0 and mapScale >= 1.0)
+    if not layoutDirty then return end
+
+    local width = box.width * MINIMAP_STAGE_ASPECT
+    local height = box.height
+    local left = box.left + (box.width - width) / 2
+    local top = box.top
     -- L/T component positions are offsets inside GTA's safe-zone anchor.
     -- GTA adds the inset; it does not scale the component coordinate space.
     -- Subtract only that inset so the native frame lands on the exact NUI
@@ -468,15 +472,14 @@ local function DrawMapFrame()
     if mapClip.circleRect then
         -- Rute og blips klippes av denne rekten. Bredde = sirkelen x circleWidth,
         -- sentrert pa sirkelen (1.0 = kvadratisk, 191/136 = som det brede originalrektet).
-        local circleW = frame.width * mapClip.circleWidth
+        local circleW = box.width * mapClip.circleWidth
         SetMinimapComponentPosition('minimap', 'L', 'T',
-            frame.left + (frame.width - circleW) / 2 - safeInset, y, circleW, h)
+            box.left + (box.width - circleW) / 2 - safeInset, y, circleW, h)
     else
         SetMinimapComponentPosition('minimap', 'L', 'T', x, y, w, h)
     end
     SetMinimapComponentPosition('minimap_mask', 'L', 'T', x, y, w, h)
     SetMinimapComponentPosition('minimap_blur', 'L', 'T', x, y, w, h)
-    DisplayRadar(visible)
     layoutDirty = false
 end
 
@@ -484,6 +487,16 @@ function SetMapHudVisible(visible)
     local target = visible and 1.0 or 0.0
     if target == mapTarget then return end
     mapFrom, mapTarget, mapStarted = mapScale, target, GetGameTimer()
+end
+
+-- Sann bare naar minikartet er helt fremme: kartet er klart, ringen er ferdig
+-- animert inn (samme betingelse som DisplayRadar over) og pausekartet er lukket.
+-- Brukes av gpsroute.lua for aa vite naar NUI-linja skal erstatte GTAs egen.
+function IsMapHudFullyShown()
+    if not mapReady or not mapBox then return false end
+    if mapTarget ~= 1.0 or mapScale < 1.0 then return false end
+    if IsPauseMenuActive() or GetPauseMenuState() ~= 0 then return false end
+    return true
 end
 
 local function UpdateMinimapPosition()
@@ -607,16 +620,22 @@ function WarmupMinimapAfterSpawn()
     -- This has the same effect as the first pause-map round trip without
     -- opening the pause menu or reloading the map on every visibility change.
     while IsPauseMenuActive() or GetPauseMenuState() ~= 0 do Wait(100) end
-    DisplayRadar(true)
-    SetRadarBigmapEnabled(true, false)
-    HideHudAndRadarThisFrame()
-    Wait(0)
-    SetRadarBigmapEnabled(false, false)
+    -- Feilsoking av gratt kart: stegene kan slas av med /kartlab oppstart (maplab.lua).
+    local skip = GetMapStartupSkip and GetMapStartupSkip() or {}
+    if not skip.puls then
+        DisplayRadar(true)
+        SetRadarBigmapEnabled(true, false)
+        HideHudAndRadarThisFrame()
+        Wait(0)
+        SetRadarBigmapEnabled(false, false)
+    end
 
     -- shift_kart streams these atlas dictionaries. Requesting them here
     -- prevents the spawn animation from racing their first GPU upload.
-    for i = 1, #MAP_TILE_DICTS do
-        RequestStreamedTextureDict(MAP_TILE_DICTS[i], false)
+    if not skip.fliser then
+        for i = 1, #MAP_TILE_DICTS do
+            RequestStreamedTextureDict(MAP_TILE_DICTS[i], false)
+        end
     end
 
     -- Wait for the tiles, with a cap in case a client is missing one. Keep
@@ -626,7 +645,7 @@ function WarmupMinimapAfterSpawn()
     repeat
         allTilesLoaded = true
         for i = 1, #MAP_TILE_DICTS do
-            if not HasStreamedTextureDictLoaded(MAP_TILE_DICTS[i]) then
+            if not skip.fliser and not HasStreamedTextureDictLoaded(MAP_TILE_DICTS[i]) then
                 allTilesLoaded = false
                 break
             end
@@ -637,19 +656,58 @@ function WarmupMinimapAfterSpawn()
         or GetGameTimer() - warmupStarted >= 3000
 
     TriggerEvent('shift_hud:client:minimapReady')
-    if mapTarget == 0.0 then DisplayRadar(false) end
+    -- Flatt kart, fast zoom og utendorskart i MLO-er fra na av (se StartMinimapLock).
+    StartMinimapLock()
+    -- Skjult til ringen har vokst helt fram (DrawMapFrame viser det da).
+    DisplayRadar(false)
     mapStarted = GetGameTimer()
     mapPrimed = true
     mapWarming = false
 end
 
-if config.dontTiltMinimap then
-    CreateThread(function()
-        while true do
-            Wait(0)
+-- Kartlas -----------------------------------------------------------------------
+-- GTA endrer selv minikartet hele tiden: det vippes i 3D (i bil og nar du lopper),
+-- det zoomer ut i fart og inn nar du gar inn i et bygg, og i MLO-er/interiorer
+-- bytter det til et kart over interioret. Alt dette ma overstyres HVER frame
+-- (nativene under virker bare for den framen de kalles i), ellers far kartet ikke
+-- holde den runde, flate formen sin.
+local minimapConfig = type(config.minimap) == 'table' and config.minimap or {}
+local MAP_ZOOM = math.floor(math.max(0, math.min(tonumber(minimapConfig.zoom) or 1100, 1400)))
+local EXTERIOR_IN_INTERIORS = minimapConfig.exteriorInInteriors ~= false
+local INTERIOR_CHECK_INTERVAL = 250
+local mapLockStarted = false
 
-            -- Keeps the minimap directly centered above the player
-            DontTiltMinimapThisFrame()
+function StartMinimapLock()
+    if mapLockStarted then return end
+    mapLockStarted = true
+    CreateThread(function()
+        local interior, nextInteriorCheck = 0, 0
+        while true do
+            if IsPauseMenuActive() then
+                -- Pausekartet styrer seg selv; ikke rør det.
+                Wait(250)
+            else
+                -- Flatt kart rett ovenfra, uansett om du gar, kjorer eller flyr.
+                DontTiltMinimapThisFrame()
+
+                if EXTERIOR_IN_INTERIORS then
+                    local now = GetGameTimer()
+                    if now >= nextInteriorCheck then
+                        interior = GetInteriorFromEntity(cache.ped)
+                        nextInteriorCheck = now + INTERIOR_CHECK_INTERVAL
+                    end
+                    if interior ~= 0 then
+                        -- Vis det vanlige (utendors) kartet inne i MLO-er.
+                        SetRadarAsExteriorThisFrame()
+                        HideMinimapInteriorMapThisFrame()
+                    end
+                end
+
+                -- Fast zoom: GTA ville ellers zoomet ut i fart og inn i bygg.
+                if MAP_ZOOM > 0 then SetRadarZoom(MAP_ZOOM) end
+
+                Wait(0)
+            end
         end
     end)
 end

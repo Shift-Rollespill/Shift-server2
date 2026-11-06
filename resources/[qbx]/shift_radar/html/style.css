@@ -1,0 +1,170 @@
+@font-face { font-family: 'BC'; src: url('fonts/BarlowCondensed-Medium.ttf'); font-weight: 500; font-style: normal; }
+@font-face { font-family: 'BC'; src: url('fonts/BarlowCondensed-SemiBold.ttf'); font-weight: 600; font-style: normal; }
+@font-face { font-family: 'BC'; src: url('fonts/BarlowCondensed-SemiBoldItalic.ttf'); font-weight: 600; font-style: italic; }
+@font-face { font-family: 'BC'; src: url('fonts/barlow-condensed-700.woff2'); font-weight: 700; font-style: normal; }
+@font-face { font-family: 'BC'; src: url('fonts/BarlowCondensed-BoldItalic.ttf'); font-weight: 700; font-style: italic; }
+
+/* Alt er tegnet i Figma på 1080p; --u skalerer det med skjermhøyden.
+   Ingen backdrop-filter og ingen text-stroke (begge rendres feil i FiveM sin CEF). */
+:root {
+    --u: calc(100vh / 1080);
+    --hud: rgba(8, 12, 18, 0.92);
+    --hud-soft: rgba(8, 12, 18, 0.68);
+    --accent: #00b4c8;
+    --danger: #ff004e;
+    --danger-soft: rgba(255, 0, 78, 0.18);
+    --text: #fff;
+    --muted: rgba(255, 255, 255, 0.6);
+    --faint: rgba(255, 255, 255, 0.35);
+    --subtle: rgba(255, 255, 255, 0.08);
+    --paper: #f6f4ef;
+    --ink: #12171e;
+    --pmuted: #5d6672;
+    --pline: #d9d5cc;
+    --band: #0f1b2b;
+    /* Samme kurve som speedometeret i shift_hud og shift_vehiclehints. */
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 100%; height: 100%; overflow: hidden; background: transparent; }
+body { font-family: 'BC', 'Arial Narrow', sans-serif; color: var(--text); user-select: none; }
+.hidden { display: none !important; }
+.grow { flex: 1; }
+
+/* ---------- felles radarboks ---------- */
+.radar { display: flex; background: var(--hud); }
+.radar .edge { width: calc(3 * var(--u)); background: var(--faint); flex-shrink: 0; }
+.radar .body { flex: 1; display: flex; flex-direction: column; gap: calc(6 * var(--u)); padding: calc(10 * var(--u)) calc(14 * var(--u)) calc(12 * var(--u)); }
+.radar .top { display: flex; align-items: center; gap: calc(6 * var(--u)); font-style: italic; font-weight: 600; font-size: calc(14 * var(--u)); letter-spacing: 0.06em; color: var(--muted); }
+.radar .top .faint { color: var(--faint); font-size: calc(13 * var(--u)); }
+.radar .top .limit { color: var(--text); font-weight: 700; font-size: calc(15 * var(--u)); letter-spacing: 0; }
+.ico { width: calc(14 * var(--u)); height: calc(14 * var(--u)); fill: none; stroke: var(--muted); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+.radar .foot { display: flex; align-items: center; gap: calc(8 * var(--u)); min-height: calc(24 * var(--u)); }
+.radar .msg { font-style: italic; font-weight: 600; font-size: calc(14 * var(--u)); letter-spacing: 0.04em; color: var(--muted); white-space: nowrap; }
+.val { display: flex; align-items: baseline; gap: calc(3 * var(--u)); }
+.val b { font-style: italic; font-weight: 700; font-size: calc(44 * var(--u)); line-height: 1; color: var(--text); }
+.val i { font-weight: 600; font-size: calc(11 * var(--u)); letter-spacing: 0.04em; color: var(--faint); }
+
+/* ---------- radar i bil ---------- */
+/* Plassering følger resten av kjøretøy-HUD-en:
+   - .hud   = speedometeret i shift_hud er framme (right 1vw, 26vh bredt) -> legg deg til venstre for det
+   - .hints = tastehintene i shift_vehiclehints vises (bottom 3.4vh, høyde 4.03vh * 0.8) -> legg deg over dem
+   Inn/ut: glir opp nedenfra og toner inn (.on), ned og ut igjen når radaren slås av. */
+#car {
+    position: fixed;
+    right: 2.4vw;
+    bottom: 1vh;
+    width: calc(340 * var(--u));
+    opacity: 0;
+    visibility: hidden;
+    transform: translate3d(0, calc(28 * var(--u)), 0);
+    transition: opacity 260ms ease-in, transform 300ms ease-in, visibility 0s linear 300ms,
+        right 550ms var(--ease), bottom 550ms var(--ease);
+}
+#car.on {
+    opacity: 1;
+    visibility: visible;
+    transform: translate3d(0, 0, 0);
+    transition: opacity 420ms ease-out, transform 550ms var(--ease), visibility 0s,
+        right 550ms var(--ease), bottom 550ms var(--ease);
+}
+/* Målene er hentet rett fra shift_hud (web/src/components/Vehicle/main.tsx og
+   VehicleGauge/gauge.css). Endres speedometeret der, må tallene her følge med.
+   - Rundt:   .shift-figma-gauge  28.8vh bredt, right 1vw / bottom 1vh
+   - Lineært: .shift-linear-gauge 31vh bredt,   right 1vw / bottom 5.5vh
+   Radaren står 1vh til venstre for speedometeret, med bunnen på linje. */
+#car { --gauge-gap: 1vh; }
+#car.hud { right: calc(1vw + 28.8vh + var(--gauge-gap)); bottom: 1vh; }
+#car.hud.linear { right: calc(1vw + 31vh + var(--gauge-gap)); bottom: 5.5vh; }
+/* Tastehintene ligger alltid høyest (de slutter 6.62vh over bunnen), så de vinner over begge. */
+#car.hints, #car.hud.linear.hints { bottom: calc(3.4vh + 4.03vh * 0.8 + 10 * var(--u)); }
+#car .nums { display: flex; }
+#car .field { flex: 1; display: flex; flex-direction: column; padding: calc(4 * var(--u)) calc(8 * var(--u)) calc(2 * var(--u)); }
+#car .lbl { font-style: italic; font-weight: 600; font-size: calc(12 * var(--u)); letter-spacing: 0.08em; color: var(--faint); margin-bottom: calc(-4 * var(--u)); }
+#car .sep { width: 1px; background: var(--subtle); }
+#car .field.empty b { color: var(--faint); }
+#car #f-egen b { color: var(--muted); }
+
+#car[data-state="maal"] .edge { background: var(--accent); }
+#car[data-state="maal"] .ico { stroke: var(--accent); }
+#car[data-state="laast"] .edge { background: var(--danger); }
+#car[data-state="laast"] .ico { stroke: var(--danger); }
+#car[data-state="laast"] #f-laast { background: var(--danger-soft); }
+#car[data-state="laast"] #f-laast .lbl, #car[data-state="laast"] #f-laast b { color: var(--danger); }
+#car[data-state="laast"] .msg { color: var(--danger); font-weight: 700; }
+#car.flash #f-laast { animation: flash 0.9s ease-out; }
+@keyframes flash { 0%, 40% { background: rgba(255, 0, 78, 0.55); } 100% { background: var(--danger-soft); } }
+
+/* ---------- håndholdt ---------- */
+#hand { position: fixed; left: 50%; top: 50%; transform: translate(calc(-32 * var(--u)), calc(-60 * var(--u))); width: calc(400 * var(--u)); height: calc(120 * var(--u)); visibility: hidden; transition: visibility 0s linear 200ms; }
+#hand.on { visibility: visible; transition: visibility 0s; }
+/* Siktet trekker seg sammen og avlesningen glir inn fra venstre når du sikter. */
+#hand .cross, #hand .readout { opacity: 0; transition: opacity 160ms ease-in, transform 200ms ease-in; }
+#hand .cross { transform: scale(1.35); }
+#hand .readout { transform: translate3d(calc(-14 * var(--u)), 0, 0); }
+#hand.on .cross, #hand.on .readout { opacity: 1; transform: none; transition: opacity 220ms ease-out, transform 320ms var(--ease); }
+#hand .cross { position: absolute; left: 0; top: calc(28 * var(--u)); width: calc(64 * var(--u)); height: calc(64 * var(--u)); fill: none; stroke: rgba(255, 255, 255, 0.55); stroke-width: 1.5; }
+#hand .cross .dot { fill: #fff; stroke: none; }
+#hand .readout { position: absolute; left: calc(96 * var(--u)); top: calc(10 * var(--u)); background: var(--hud-soft); }
+#hand .readout .body { gap: calc(2 * var(--u)); padding: calc(8 * var(--u)) calc(14 * var(--u)) calc(10 * var(--u)) calc(12 * var(--u)); }
+#hand .readout .top { font-size: calc(13 * var(--u)); }
+#hand .ico { width: calc(13 * var(--u)); height: calc(13 * var(--u)); }
+#hand .big b { font-size: calc(48 * var(--u)); }
+#hand .big i { font-size: calc(12 * var(--u)); }
+#hand[data-state="sok"] .big b { color: var(--faint); }
+#hand[data-state="maal"] .cross { stroke: var(--accent); }
+#hand[data-state="maal"] .cross .dot { fill: var(--accent); }
+#hand[data-state="maal"] .edge { background: var(--accent); }
+#hand[data-state="maal"] .ico { stroke: var(--accent); }
+#hand[data-state="laast"] .cross { stroke: var(--danger); }
+#hand[data-state="laast"] .cross .dot { fill: var(--danger); }
+#hand[data-state="laast"] .edge { background: var(--danger); }
+#hand[data-state="laast"] .ico { stroke: var(--danger); }
+#hand[data-state="laast"] .big b, #hand[data-state="laast"] .msg { color: var(--danger); }
+#hand[data-state="laast"] .msg { font-weight: 700; }
+
+/* ---------- norsk skilt ---------- */
+.plate { display: inline-flex; height: calc(24 * var(--u)); background: #fff; border: 1px solid var(--ink); border-radius: calc(2 * var(--u)); overflow: hidden; flex-shrink: 0; }
+.plate .band { width: calc(14 * var(--u)); background: #00399f; display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: calc(3 * var(--u)) 0 calc(1 * var(--u)); }
+.plate .band svg { width: calc(10 * var(--u)); height: calc(7.3 * var(--u)); display: block; }
+.plate .band span { color: #fff; font-weight: 700; font-size: calc(10 * var(--u)); line-height: 1; }
+.plate .no { display: flex; align-items: center; padding: 0 calc(9 * var(--u)) 0 calc(8 * var(--u)); color: var(--ink); font-weight: 700; font-size: calc(17 * var(--u)); letter-spacing: 0.06em; white-space: nowrap; }
+.no-plate { display: inline-flex; align-items: center; height: calc(24 * var(--u)); padding: 0 calc(10 * var(--u)); border: 1px dashed rgba(255, 255, 255, 0.16); font-style: italic; font-weight: 600; font-size: calc(13 * var(--u)); letter-spacing: 0.06em; color: var(--faint); white-space: nowrap; }
+
+/* ---------- utskrift ---------- */
+#paper-wrap { position: fixed; inset: 0; background: var(--hud-soft); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(28 * var(--u)); }
+.paper { width: calc(520 * var(--u)); height: calc(735 * var(--u)); background: var(--paper); color: var(--ink); display: flex; flex-direction: column; box-shadow: 0 calc(12 * var(--u)) calc(32 * var(--u)) rgba(0, 0, 0, 0.35); }
+.paper .k { font-weight: 600; font-size: calc(13 * var(--u)); letter-spacing: 0.08em; color: var(--pmuted); }
+.p-head { display: flex; align-items: center; padding: calc(30 * var(--u)) calc(36 * var(--u)) calc(20 * var(--u)); }
+.p-head img { width: calc(160 * var(--u)); display: block; }
+.p-title { text-align: right; }
+.p-title .h { font-weight: 700; font-size: calc(24 * var(--u)); letter-spacing: 0.04em; line-height: 1.1; }
+.p-title .s { font-weight: 600; font-size: calc(12 * var(--u)); letter-spacing: 0.06em; color: var(--pmuted); }
+.p-band { height: calc(5 * var(--u)); background: var(--band); }
+.p-meas { display: flex; align-items: flex-end; gap: calc(24 * var(--u)); padding: calc(24 * var(--u)) calc(36 * var(--u)) calc(22 * var(--u)); }
+.p-meas .big { display: flex; align-items: baseline; gap: calc(6 * var(--u)); margin-top: calc(-6 * var(--u)); }
+.p-meas .big b { font-weight: 700; font-size: calc(84 * var(--u)); line-height: 1; }
+.p-meas .big span { font-weight: 600; font-size: calc(20 * var(--u)); color: var(--pmuted); }
+.p-side { display: flex; flex-direction: column; gap: calc(10 * var(--u)); padding-bottom: calc(14 * var(--u)); }
+.p-side > div { display: flex; align-items: baseline; }
+.p-side .k { width: calc(124 * var(--u)); }
+.p-side b { font-weight: 700; font-size: calc(22 * var(--u)); }
+.p-side .red { color: var(--danger); }
+.p-rows { padding: 0 calc(36 * var(--u)); }
+.p-row { display: flex; align-items: center; min-height: calc(42 * var(--u)); border-top: 1px solid var(--pline); }
+.p-row .rk { width: calc(170 * var(--u)); font-weight: 500; font-size: calc(15 * var(--u)); color: var(--pmuted); }
+.p-row .rv { font-weight: 600; font-size: calc(17 * var(--u)); }
+.p-sign { display: flex; align-items: flex-end; padding: 0 calc(36 * var(--u)); }
+.p-sign .name { font-weight: 600; font-size: calc(19 * var(--u)); }
+.p-sign .sub { font-weight: 500; font-size: calc(14 * var(--u)); color: var(--pmuted); }
+.p-sign .sig { width: calc(190 * var(--u)); }
+.p-sign .hand { font-style: italic; font-weight: 600; font-size: calc(28 * var(--u)); opacity: 0.85; white-space: nowrap; overflow: hidden; }
+.p-sign .line { height: 1px; background: var(--ink); margin: calc(2 * var(--u)) 0 calc(4 * var(--u)); }
+.p-sign .sig .k { font-size: calc(11 * var(--u)); }
+.p-foot { display: flex; justify-content: flex-end; padding: calc(22 * var(--u)) calc(36 * var(--u)) calc(26 * var(--u)); }
+.p-foot svg { height: calc(34 * var(--u)); }
+.p-foot rect { fill: var(--ink); }
+.keys { display: flex; gap: calc(22 * var(--u)); font-style: italic; font-weight: 700; font-size: calc(16 * var(--u)); letter-spacing: 0.04em; text-shadow: 0 0 calc(4 * var(--u)) rgba(0, 0, 0, 0.6); }
+.keys > span { display: flex; align-items: center; gap: calc(8 * var(--u)); }
+.keys .cap { border: 1.5px solid #fff; padding: 0 calc(7 * var(--u)); font-size: calc(15 * var(--u)); }

@@ -347,3 +347,25 @@ svg { display: block; }
 
 #cursor { position: absolute; top: 0; left: 0; z-index: 9999; width: 16px; height: 22px; pointer-events: none; }
 body.mirror #cursor { transition: transform 100ms linear; }
+
+/* ---------- Kiosk (autostart med kiosk = true) ----------
+   Bare appen vises: ingen menylinje, dokk, skrivebordsikoner eller vindusramme. */
+body.kiosk .menubar,
+body.kiosk .dock,
+body.kiosk .desk-icons,
+body.kiosk .dropdown { display: none !important; }
+.window.kiosk,
+.window.kiosk.maximized {
+    top: 0 !important; left: 0 !important; width: 1200px !important;
+    height: var(--screen-h, 600px) !important;
+    border: 0; border-radius: 0; box-shadow: none;
+}
+.window.kiosk .titlebar { display: none; }
+
+/* Skrivebordet skaleres med zoom. Uten dette rundes hver bokstav av for seg,
+   så mellomrommet mellom bokstavene ble ujevnt på skjermen. */
+html {
+    text-rendering: geometricPrecision;
+    -webkit-font-smoothing: antialiased;
+    font-kerning: normal;
+}

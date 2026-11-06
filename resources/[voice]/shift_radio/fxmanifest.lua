@@ -31,6 +31,7 @@ client_script {
 server_script {
     'server/radio_items.lua',
     'server/main.lua',
+    'server/roster.lua',
     'server/speakers.lua',
 }
 

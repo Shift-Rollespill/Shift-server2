@@ -381,6 +381,27 @@ RegisterNetEvent('shift_stress:server:fjernStress', function(mengde, grunn)
     end
 end)
 
+-- Gamle qb/qbx-HUD-event (hud:server:GainStress / RelieveStress). shift_vehiclekeys, shift_sit,
+-- qbx_consumables, ps-buffs og wasabi_ambulance sender fortsatt disse; uten lytter ble
+-- stresset fra dem aldri registrert. Samme validering og cooldown som de egne eventene.
+RegisterNetEvent('hud:server:GainStress', function(mengde)
+    local src = source
+
+    if not Funksjoner.ErGyldigTall(mengde) or mengde <= 0 then return end
+    if not SjekkNettverksCooldown(src, 'leggTilHud') then return end
+
+    LeggTilStress(src, math.min(mengde, Config.ShiftDrugs.maksEndringPerKall), 'hud:server:GainStress')
+end)
+
+RegisterNetEvent('hud:server:RelieveStress', function(mengde)
+    local src = source
+
+    if not Funksjoner.ErGyldigTall(mengde) or mengde <= 0 then return end
+    if not SjekkNettverksCooldown(src, 'fjernHud') then return end
+
+    FjernStress(src, math.min(mengde, 100), 'hud:server:RelieveStress')
+end)
+
 -- ============================================================
 -- INTERN DETEKSJON (rapportert av client/registrering.lua)
 -- ============================================================

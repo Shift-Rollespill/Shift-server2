@@ -24,6 +24,8 @@ Config.Growing = {
     yieldPerHarvestMature = { min = 4, max = 10 }, 
 
     requiredTool = 'trimming_scissors', 
+    harvestRange = 6.0,             -- serveren krever at du står så nær busken
+    minHarvestGapSeconds = 8,       -- minste tid mellom to plukk per spiller
 
 
     depleteChancePerPick = 0.5,

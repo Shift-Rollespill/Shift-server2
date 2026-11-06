@@ -86,9 +86,11 @@ function removePlayerFromRadio(source, radioChannel)
 	for player, _ in pairs(radioData[radioChannel]) do
 		TriggerClientEvent('pma-voice:removePlayerFromRadio', player, source)
 	end
+	local wasTalking = radioData[radioChannel][source] == true
 	radioData[radioChannel][source] = nil
 	voiceData[source] = voiceData[source] or defaultTable(source)
 	voiceData[source].radio = 0
+	if wasTalking then TriggerEvent('pma-voice:radioTalkingChanged', source, radioChannel, false) end
 	if refreshRadioSpeakerRoutes then refreshRadioSpeakerRoutes() end
 end
 
@@ -145,6 +147,8 @@ function setTalkingOnRadio(talking)
 	if radioTbl then
 		radioTbl[source] = talking
 		if refreshRadioSpeakerRoutes then refreshRadioSpeakerRoutes() end
+		-- shift_radio shows who is talking in its channel lists.
+		TriggerEvent('pma-voice:radioTalkingChanged', source, plyVoice.radio, talking)
 		logger.verbose('[radio] Set %s to talking: %s on radio %s', source, talking, plyVoice.radio)
 		for player, _ in pairs(radioTbl) do
 			if player ~= source then

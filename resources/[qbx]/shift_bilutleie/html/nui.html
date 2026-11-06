@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<title>shift_bilutleie</title>
+<style>
+@font-face { font-family: "BC"; font-weight: 600; font-style: normal; src: url("fonts/bc3-600-normal.woff2") format("woff2"); }
+@font-face { font-family: "BC"; font-weight: 600; font-style: italic; src: url("fonts/bc3-600-italic.woff2") format("woff2"); }
+@font-face { font-family: "BC"; font-weight: 700; font-style: italic; src: url("fonts/bc3-700-italic.woff2") format("woff2"); }
+@font-face { font-family: "BC"; font-weight: 800; font-style: italic; src: url("fonts/bc3-800-italic.woff2") format("woff2"); }
+@font-face { font-family: "BC"; font-weight: 800; font-style: normal; src: url("fonts/bc3-800-normal.woff2") format("woff2"); }
+
+:root { --accent: #e8df25; --dark: #17181a; --panel: #1f2023; --text: #f3f3f1; --muted: #a9abaf; }
+* { box-sizing: border-box; margin: 0; }
+html, body { background: transparent; overflow: hidden; user-select: none; }
+html { text-rendering: geometricPrecision; -webkit-font-smoothing: antialiased; }
+body { font: 600 16px/1.25 "BC", "Arial Narrow", sans-serif; color: var(--text); }
+
+/* Boksen står midt på høyre side, så den ikke dekker kartet eller HUD-en. */
+.welcome {
+    position: fixed; right: 2.2vw; top: 50%; width: 400px;
+    transform: translate(120%, -50%); opacity: 0;
+    transition: transform .45s cubic-bezier(.2, .8, .2, 1), opacity .3s;
+    background: var(--panel); box-shadow: 0 18px 40px rgba(0, 0, 0, .45);
+}
+.welcome.show { transform: translate(0, -50%); opacity: 1; }
+
+.head { position: relative; height: 54px; background: linear-gradient(90deg, #111214, #26282b 60%, #1b1c1e); }
+.head-title { position: absolute; left: 14px; top: 0; bottom: 0; display: flex; flex-direction: column; justify-content: center; line-height: .86; font-style: italic; text-transform: uppercase; }
+.head-title small { font-weight: 800; font-size: 14px; }
+.head-title strong { font-weight: 800; font-size: 25px; color: #b9babc; }
+.band { position: absolute; left: 132px; top: 0; right: 0; bottom: 0; z-index: 0; display: flex; align-items: center; justify-content: flex-end; padding-right: 10px; background: var(--accent); }
+.band::before { content: ""; position: absolute; z-index: -1; top: 0; bottom: 0; left: -21px; width: 35px; background: var(--accent); transform: skewX(21.8deg); transform-origin: top left; }
+.brand { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 34px; padding: 0 10px 1px; border: 2px solid #f8f4b8; border-radius: 5px; color: #111; line-height: 1; }
+.brand strong { font: 800 20px/.9 "BC", sans-serif; }
+.brand small { font: 800 7px/1 "BC", sans-serif; letter-spacing: .38em; margin: 1px -.38em 0 0; }
+
+.body { padding: 14px 16px 6px; }
+h1 { font-weight: 800; font-style: italic; font-size: 27px; line-height: 1; text-transform: uppercase; }
+.car { margin-top: 4px; font-weight: 700; font-style: italic; font-size: 16px; color: var(--accent); text-transform: uppercase; }
+.intro { margin-top: 8px; color: var(--muted); font-size: 15px; }
+
+.points { list-style: none; padding: 0; margin: 10px 0 0; display: grid; gap: 9px; }
+.points li { display: flex; gap: 11px; align-items: flex-start; }
+.ico { flex: none; width: 30px; height: 30px; display: grid; place-items: center; background: var(--accent); color: #111; }
+.ico svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.points div > b { display: block; font-weight: 800; font-style: italic; font-size: 16px; text-transform: uppercase; }
+.points div > span { display: block; font-size: 14.5px; color: #d3d4d6; }
+
+.foot { display: flex; align-items: center; justify-content: space-between; margin-top: 12px; padding: 0 16px; height: 36px; background: var(--dark); }
+.foot b { font-weight: 800; font-style: italic; font-size: 17px; text-transform: uppercase; }
+.foot small { font-weight: 600; font-style: italic; font-size: 13px; color: var(--muted); }
+.bar { height: 3px; background: rgba(232, 223, 37, .2); }
+.bar i { display: block; height: 100%; width: 100%; background: var(--accent); transform-origin: left; }
+
+/* Ø tegnes som O med skråstrek (samme grunn som i appen: mellomrommet etter Ø). */
+.nw { white-space: nowrap; }
+.oslash { position: relative; display: inline-block; }
+.oslash::after { content: ""; position: absolute; left: 50%; top: 52%; width: .085em; height: .86em; background: currentColor; transform: translate(-50%, -50%) rotate(31deg); }
+.oslash.lc::after { height: .62em; top: 62%; }
+</style>
+</head>
+<body>
+<section id="welcome" class="welcome" aria-live="polite">
+    <div class="head">
+        <div class="head-title"><small>Kjøretøy</small><strong>Utleie</strong></div>
+        <div class="band"><div class="brand"><strong id="brand">Escalera</strong><small id="brandSub">RENT-A-CAR</small></div></div>
+    </div>
+    <div class="body">
+        <h1 id="title">Velkommen!</h1>
+        <p class="car" id="car"></p>
+        <p class="intro" id="intro"></p>
+        <ul class="points" id="points"></ul>
+    </div>
+    <div class="foot"><b id="footer">God tur!</b><small id="hint"></small></div>
+    <div class="bar"><i id="bar"></i></div>
+</section>
+<script>
+(function () {
+    "use strict";
+    var ICONS = {
+        clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+        key: '<circle cx="8" cy="15" r="3.5"/><path d="m10.5 12.5 8-8M16 7l2.5 2.5M14 9l2 2"/>',
+        shield: '<path d="M12 3 5 6v5.5c0 4.2 2.9 7.6 7 9.5 4.1-1.9 7-5.3 7-9.5V6z"/><path d="m9 12 2 2 4-4"/>',
+        alert: '<path d="M12 3.5 2.8 19.5h18.4z"/><path d="M12 10v4.2M12 17.2v.1"/>',
+        fuel: '<path d="M5 20V5a1 1 0 0 1 1-1h7a1 1 0 0 1 1 1v15M4 20h11M14 9h2.5a1.5 1.5 0 0 1 1.5 1.5V16a1.5 1.5 0 0 0 3 0V8l-3-3"/><path d="M7 8h5"/>'
+    };
+    var $ = function (id) { return document.getElementById(id); };
+    function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+
+    function fixOslash(root) {
+        var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null), nodes = [], n;
+        while ((n = walker.nextNode())) if (/[Øø]/.test(n.nodeValue) && !n.parentNode.closest(".nw")) nodes.push(n);
+        nodes.forEach(function (node) {
+            var upper = getComputedStyle(node.parentNode).textTransform === "uppercase";
+            var frag = document.createDocumentFragment();
+            node.nodeValue.split(/(\S*[Øø]\S*)/).forEach(function (word) {
+                if (!word) return;
+                if (!/[Øø]/.test(word)) { frag.appendChild(document.createTextNode(word)); return; }
+                // Hele ordet holdes samlet, ellers kan linjen brytes ved Ø-en.
+                var wrap = document.createElement("span");
+                wrap.className = "nw";
+                word.split(/([Øø])/).forEach(function (part) {
+                    if (part === "Ø" || part === "ø") {
+                        var span = document.createElement("span");
+                        span.className = "oslash" + (part === "ø" && !upper ? " lc" : "");
+                        span.textContent = part === "Ø" ? "O" : "o";
+                        wrap.appendChild(span);
+                    } else if (part) wrap.appendChild(document.createTextNode(part));
+                });
+                frag.appendChild(wrap);
+            });
+            node.parentNode.replaceChild(frag, node);
+        });
+    }
+
+    var hideTimer = null;
+    function hide() {
+        clearTimeout(hideTimer);
+        $("welcome").classList.remove("show");
+    }
+
+    function show(d) {
+        var vars = d.vars || {};
+        function fill(s) { return String(s || "").replace(/\{(\w+)\}/g, function (_, k) { return vars[k] != null ? vars[k] : ""; }); }
+        $("brand").textContent = d.brand || "Escalera";
+        $("brandSub").textContent = d.brandSub || "";
+        $("title").textContent = fill(d.title);
+        $("car").textContent = (vars.label || "") + (vars.plate ? " · " + vars.plate : "");
+        $("intro").textContent = fill(d.intro);
+        $("footer").textContent = fill(d.footer);
+        $("hint").textContent = d.hint || "";
+        $("points").innerHTML = (d.points || []).map(function (p) {
+            return '<li><i class="ico"><svg viewBox="0 0 24 24">' + (ICONS[p.icon] || ICONS.alert) + '</svg></i>' +
+                '<div><b>' + esc(fill(p.title)) + '</b><span>' + esc(fill(p.text)) + '</span></div></li>';
+        }).join("");
+        fixOslash($("welcome"));
+
+        var seconds = Math.max(4, Number(d.seconds) || 16);
+        var bar = $("bar");
+        bar.style.transition = "none";
+        bar.style.transform = "scaleX(1)";
+        void bar.offsetWidth;
+        bar.style.transition = "transform " + seconds + "s linear";
+        bar.style.transform = "scaleX(0)";
+        $("welcome").classList.add("show");
+        clearTimeout(hideTimer);
+        hideTimer = setTimeout(hide, seconds * 1000);
+    }
+
+    window.addEventListener("message", function (e) {
+        var m = e.data || {};
+        if (m.action === "welcome") show(m.data || {});
+        else if (m.action === "hideWelcome") hide();
+    });
+})();
+</script>
+</body>
+</html>

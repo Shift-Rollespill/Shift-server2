@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<title>Breach</title>
+<link rel="stylesheet" href="breach.css">
+<script src="nui://shift_fruitos/html/sdk/fruitos-app.js"></script>
+</head>
+<body>
+<div class="screen" id="app">
+    <header class="top">
+        <div class="brand">
+            <svg class="logo" viewBox="0 0 34 34"><rect x="1" y="1" width="32" height="32" fill="none" stroke="#00b4d8" stroke-width="2"/><path d="M10 10h10l4 4v10H14l-4-4z" fill="#00b4d8"/></svg>
+            <div class="title disp">BREACH <span>/ SHIFTNET</span></div>
+            <nav class="tabs">
+                <button class="tab on" data-tab="home">Oversikt</button>
+                <button class="tab" data-tab="log">Logg</button>
+                <button class="tab" data-tab="practice" disabled>Øving · snart</button>
+            </nav>
+        </div>
+        <div class="status">
+            <span><i class="dot" id="vpnDot"></i> <b id="vpnText">VPN AV</b></span>
+            <i>/</i>
+            <span id="machineName" class="mono"></span>
+        </div>
+    </header>
+
+    <!-- Oversikt -->
+    <section class="view" id="home">
+        <div class="col" style="width:260px">
+            <div class="stripe">USB-porter <span id="portCount"></span></div>
+            <div class="panel ports" id="ports"></div>
+            <div class="gap"></div>
+            <div class="stripe">Maskin</div>
+            <dl class="panel machine" id="machine"></dl>
+        </div>
+        <div class="col" style="flex:1">
+            <div class="stripe">Nettverk i nærheten <span id="netCount"></span></div>
+            <div class="panel nets" id="nets"></div>
+        </div>
+        <div class="col" style="width:250px">
+            <div class="stripe">Spor <span>varme</span></div>
+            <div class="panel heat" id="heat"></div>
+        </div>
+    </section>
+
+    <!-- Logg -->
+    <section class="view hidden" id="log">
+        <div class="col" style="flex:1">
+            <div class="stripe">Logg <span>siste hendelser på denne laptopen</span></div>
+            <div class="panel logList" id="logList"></div>
+        </div>
+    </section>
+
+    <footer class="keys" id="keys">
+        <span class="k"><span class="key">Mus</span> Velg</span>
+        <span class="k"><span class="key">Esc</span> Lukk</span>
+    </footer>
+</div>
+<script src="app.js"></script>
+</body>
+</html>

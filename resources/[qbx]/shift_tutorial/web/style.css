@@ -1,0 +1,478 @@
+/* Shift-farger (illenium-appearance):
+     Boks      rgba(9, 12, 17, .94)       knapper
+     (Samme fargebruk som shift_multikarakter: hvit = valgt/primær, cyan bare som detalj.)
+     Cyan      #00B4D8                    markering, aktiv prikk, ventelinje
+     Grå       #B4BBC6                    sekundær tekst
+     Mørkeblå  #090C11                    tekstflaten
+     Hvit                                 tekst
+   Radius 0, ingen skygger.
+
+   Alle mål ganges med --u (1vh som standard), så panelet kan gjøres mindre
+   der det må få plass, f.eks. midt i inventaret (.pos-inventory). */
+
+@font-face {
+    font-family: 'Shift Condensed';
+    src: url('BarlowCondensed-BoldItalic.ttf') format('truetype');
+    font-weight: 700;
+    font-style: italic;
+}
+
+@font-face {
+    font-family: 'Shift Condensed';
+    src: url('BarlowCondensed-SemiBold.ttf') format('truetype');
+    font-weight: 600;
+    font-style: normal;
+}
+
+@font-face {
+    font-family: 'Shift Condensed';
+    src: url('BarlowCondensed-Medium.ttf') format('truetype');
+    font-weight: 500;
+    font-style: normal;
+}
+
+:root {
+    --box: rgba(9, 12, 17, 0.94);
+    --box-solid: #090c11;
+    --white: #ffffff;
+    --black: #000000;
+    --cyan: #00b4d8;
+    --grey-dim: rgba(180, 187, 198, 0.45);
+    --hover: rgba(28, 33, 42, 0.96);
+    --grey: #b4bbc6;
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: transparent;
+    user-select: none;
+    font-family: 'Shift Condensed', 'Bahnschrift Condensed', Bahnschrift, 'Arial Narrow', Arial, sans-serif;
+}
+
+#root {
+    position: fixed;
+    inset: 0;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 250ms ease, visibility 0s linear 250ms;
+}
+
+#root.show {
+    opacity: 1;
+    visibility: visible;
+    transition: opacity 250ms ease, visibility 0s;
+}
+
+/* ---------- dimming og markering ---------- */
+
+#dim {
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.6);
+    opacity: 0;
+    transition: opacity 300ms ease;
+    pointer-events: none;
+}
+
+#root.dim-full #dim { opacity: 1; }
+#root.dim-light #dim { opacity: 0.5; }
+#root.has-spot #dim { opacity: 0; }
+
+#spot {
+    position: absolute;
+    box-sizing: border-box;
+    border: 0.22vh solid var(--cyan);
+    border-radius: 0;
+    box-shadow: 0 0 0 200vmax rgba(0, 0, 0, 0.6);
+    opacity: 0;
+    pointer-events: none;
+    transition:
+        opacity 300ms ease,
+        left 450ms var(--ease), top 450ms var(--ease),
+        width 450ms var(--ease), height 450ms var(--ease),
+        bottom 450ms var(--ease);
+}
+
+#root.has-spot #spot { opacity: 1; }
+
+/* ---------- panelet ---------- */
+
+#panel {
+    --u: 1vh;
+    position: absolute;
+    width: calc(52.8 * var(--u));
+    transition:
+        left 450ms var(--ease), top 450ms var(--ease),
+        transform 450ms var(--ease);
+}
+
+#panel.pos-center { left: 50%; top: 50%; transform: translate(-50%, -50%); }
+#panel.pos-bottom { left: 50%; top: calc(100% - 3.5vh); transform: translate(-50%, -100%); }
+#panel.pos-left   { left: 2.5vh; top: 50%; transform: translate(0, -50%); }
+#panel.pos-right  { left: calc(100% - 2.5vh); top: 50%; transform: translate(-100%, -50%); }
+#panel.pos-map    { transform: translate(-100%, 0); }
+
+/* Midt i inventaret: det tomme feltet mellom lommene og "Bakke" er rundt
+   24 % av skjermbredden. Inventaret tegnes oppå oss, så panelet krympes og
+   legges øverst i feltet. */
+#panel.pos-inventory {
+    --u: min(0.74vh, 0.415vw);
+    left: 50%;
+    top: 16vh;
+    transform: translate(-50%, 0);
+}
+
+/* Tittelstripe som i karaktervalget (shift_multikarakter): hvit med svart
+   tekst, og en tynn cyan strek øverst som på valgt kort. */
+.head {
+    background: var(--white);
+    box-shadow: inset 0 calc(0.3 * var(--u)) 0 var(--cyan);
+    height: calc(4.4 * var(--u));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 calc(3 * var(--u));
+}
+
+#title {
+    margin: 0;
+    color: var(--black);
+    font-size: calc(2.8 * var(--u));
+    font-weight: 700;
+    font-style: italic;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    line-height: 1;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.body {
+    position: relative;
+    overflow: hidden;
+    background: var(--box);
+    padding: 0 calc(4.45 * var(--u)) calc(0.5 * var(--u));
+}
+
+.body > * { position: relative; }
+
+/* Mål tatt fra referansebildet: teksten står i et fast felt over knappen
+   (20,4 % av skjermhøyden), litt over midten, 2,1 vh med tett linjeavstand. */
+#text {
+    margin: 0;
+    height: calc(20.4 * var(--u));
+    padding-bottom: calc(1.6 * var(--u));
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--white);
+    font-size: calc(2.15 * var(--u));
+    font-weight: 500;
+    line-height: 1.27;
+    text-align: center;
+}
+
+#text > span.line { display: block; }
+
+/* Tastebrikke inne i teksten ([[TAB]] fra Lua). */
+#text .kbd {
+    height: calc(2.3 * var(--u));
+    min-width: calc(2.3 * var(--u));
+    font-size: calc(1.6 * var(--u));
+    padding: 0 calc(0.5 * var(--u));
+    margin: 0 calc(0.15 * var(--u));
+    vertical-align: calc(0.2 * var(--u));
+    background: var(--white);
+    color: var(--black);
+}
+
+#buttons {
+    display: flex;
+    gap: calc(1.4 * var(--u));
+}
+
+.btn {
+    position: relative;
+    flex: 1;
+    height: calc(4.4 * var(--u));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: calc(0.9 * var(--u));
+    background: rgba(255, 255, 255, 0.06);
+    color: var(--white);
+    border: none;
+    border-radius: 0;
+    outline: none;
+    font: inherit;
+    cursor: pointer;
+    overflow: hidden;
+    transition: background 150ms ease, transform 150ms ease;
+}
+
+.btn.pressed { transform: scale(0.98); }
+.btn.waiting { cursor: default; }
+
+/* Primærknapp som "Spill"/"Bekreft" i karaktervalget: hvit med svart tekst
+   og mørk tastebrikke. Sekundær (f.eks. "Åpne kart") er en mørk flate. */
+.btn.primary {
+    background: var(--white);
+    color: var(--black);
+}
+
+.btn.primary .kbd {
+    background: var(--black);
+    color: var(--white);
+}
+
+#root.interactive .btn.primary:hover,
+.btn.primary.pressed {
+    background: #e6f9fd;
+}
+
+#root.interactive .btn:not(.primary):hover,
+.btn:not(.primary).pressed {
+    background: var(--hover);
+}
+
+.btn .label {
+    font-size: calc(1.75 * var(--u));
+    font-weight: 700;
+    font-style: italic;
+    text-transform: uppercase;
+    letter-spacing: 0.01em;
+    line-height: 1;
+    white-space: nowrap;
+}
+
+.kbd {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: calc(2.15 * var(--u));
+    height: calc(2.15 * var(--u));
+    padding: 0 calc(0.5 * var(--u));
+    box-sizing: border-box;
+    border-radius: 0;
+    background: var(--white);
+    color: var(--black);
+    font-size: calc(1.45 * var(--u));
+    font-weight: 600;
+    font-style: normal;
+    line-height: 1;
+    text-transform: uppercase;
+}
+
+/* Mellomromstasten tegnes som et symbol i brikkens tekstfarge. */
+.kbd.space {
+    width: calc(2.15 * var(--u));
+    padding: 0;
+}
+
+.kbd.space::after {
+    content: '';
+    width: calc(1.3 * var(--u));
+    height: calc(0.45 * var(--u));
+    margin-top: calc(0.6 * var(--u));
+    border: calc(0.22 * var(--u)) solid currentColor;
+    border-top: none;
+}
+
+/* Ventesteg: cyan linje som glir langs bunnen av knappen. */
+.btn.waiting::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    height: calc(0.35 * var(--u));
+    width: 30%;
+    background: var(--cyan);
+    animation: sweep 1.6s ease-in-out infinite;
+}
+
+@keyframes sweep {
+    0% { transform: translateX(-100%); }
+    100% { transform: translateX(340%); }
+}
+
+.foot {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: calc(0.7 * var(--u));
+    margin-top: calc(0.5 * var(--u));
+    height: calc(1.2 * var(--u));
+}
+
+#skip {
+    margin-right: auto;
+    display: none;
+    align-items: center;
+    gap: calc(0.6 * var(--u));
+    color: var(--grey);
+    font-size: calc(1.5 * var(--u));
+    font-weight: 600;
+    text-transform: uppercase;
+}
+
+#skip .kbd {
+    height: calc(1.7 * var(--u));
+    min-width: 0;
+    font-size: calc(1.1 * var(--u));
+    padding: 0 calc(0.5 * var(--u));
+    background: var(--white);
+    color: var(--black);
+}
+
+#root.can-skip #skip { display: inline-flex; }
+
+#dots {
+    display: flex;
+    align-items: center;
+    gap: calc(0.4 * var(--u));
+}
+
+#dots i {
+    width: calc(0.36 * var(--u));
+    height: calc(0.36 * var(--u));
+    background: var(--grey-dim);
+    transition: width 300ms var(--ease), background 300ms ease;
+}
+
+#dots i.on {
+    width: calc(1.9 * var(--u));
+    background: var(--cyan);
+}
+
+#count {
+    min-width: calc(2.6 * var(--u));
+    text-align: right;
+    color: var(--grey);
+    font-size: calc(0.9 * var(--u));
+    font-weight: 700;
+    font-style: italic;
+}
+
+/* Innholdet glir litt når steget byttes. */
+#panel.swap .head, #panel.swap .body > :not(.foot) {
+    animation: swap 320ms var(--ease);
+}
+
+@keyframes swap {
+    from { opacity: 0; transform: translateY(0.8vh); }
+    to { opacity: 1; transform: none; }
+}
+
+/* ---------- intro-film ---------- */
+
+#cine {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 10;
+}
+
+/* Svarte filmstriper som glir inn fra toppen og bunnen. */
+#cine .bar {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 0;
+    background: #000;
+    transition: height 900ms var(--ease);
+}
+
+#cine .bar.top { top: 0; }
+#cine .bar.bottom { bottom: 0; }
+#cine.open .bar { height: 11vh; }
+
+/* Kort tekstlinje nederst i bildet, som i NoPixel-introen. */
+#caption {
+    /* Full bredde + text-align: ingen forskyvning som må regnes ut på nytt
+       når teksten byttes, så den står helt stille. Bare opacity animeres. */
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 15vh;
+    padding: 0 10vw;
+    color: #fff;
+    font-size: 1.75vh;
+    font-weight: 700;
+    font-style: italic;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    text-align: center;
+    white-space: nowrap;
+    text-shadow: 0 0.15vh 0.6vh rgba(0, 0, 0, 0.85);
+    opacity: 0;
+    transition: opacity 600ms ease;
+}
+
+#caption.show {
+    opacity: 1;
+}
+
+/* Stor tittel midt i bildet på siste skudd ("SHIFT ROLLESPILL"), samme
+   plass og samme rolige inn-/uttoning som logoen i NoPixel-introen. */
+#cine-title {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    text-align: center;
+    color: #fff;
+    font-size: 8vh;
+    font-weight: 700;
+    font-style: italic;
+    letter-spacing: 0.04em;
+    line-height: 1;
+    text-transform: uppercase;
+    white-space: nowrap;
+    text-shadow: 0 0.3vh 2vh rgba(0, 0, 0, 0.45);
+    opacity: 0;
+    transition: opacity 900ms ease;
+}
+
+#cine-title.show {
+    opacity: 1;
+    transition: opacity 1600ms ease;
+}
+
+#cine-skip {
+    position: absolute;
+    right: 3vh;
+    bottom: 3.6vh;
+    display: none;
+    align-items: center;
+    gap: 0.8vh;
+    color: var(--grey);
+    font-size: 1.5vh;
+    font-weight: 700;
+    font-style: italic;
+    text-transform: uppercase;
+}
+
+#cine-skip .kbd {
+    height: 2.2vh;
+    min-width: 0;
+    font-size: 1.2vh;
+    padding: 0 0.6vh;
+}
+
+#cine.open.skippable #cine-skip { display: inline-flex; }
+
+/* Ytelse: når tutorialen ikke vises, stoppes alle animasjoner, så NUI-en ikke
+   tegner på nytt i bakgrunnen mens man spiller. */
+#root:not(.show) *,
+#root:not(.show) *::before,
+#root:not(.show) *::after {
+    animation: none !important;
+}

@@ -1,4 +1,3 @@
-local alcoholCount = 0
 local relieveCount = 0
 local healing = false
 local smokingWeed = false
@@ -237,12 +236,10 @@ lib.callback.register('consumables:client:DrinkAlcohol', function(alcoholLevel, 
             }
         }
     }) then -- if completed
-        alcoholCount += alcoholLevel or 1
-        if alcoholCount > 1 and alcoholCount < 4 then
-            TriggerEvent('evidence:client:SetStatus', 'alcohol', 200)
-        elseif alcoholCount >= 4 then
-            TriggerEvent('evidence:client:SetStatus', 'heavyalcohol', 200)
-        end
+        -- promille og fyll-effekt tas av shift_fyll via drunk-statebagen (samme som ox-alkohol)
+        -- øl (alcoholLevel 0.25) = 12 som ett ox-øl, whiskey/vodka (ingen alcoholLevel) = 24
+        local drunk = LocalPlayer.state.drunk or 0
+        LocalPlayer.state:set('drunk', math.min(drunk + (alcoholLevel and alcoholLevel * 48 or 24), 100), true)
         return true
     else -- if canceled
         exports.qbx_core:Notify(locale('error.canceled'), 'error')
@@ -414,14 +411,3 @@ RegisterNetEvent('consumables:client:UseJoint', function()
     end
 end)
 
---@TODO Rework this to only run when needed.
-CreateThread(function()
-    while true do
-        if alcoholCount > 0 then
-            Wait(1000 * 60 * 15)
-            alcoholCount -= 1
-        else
-            Wait(2000)
-        end
-    end
-end)

@@ -25,3 +25,8 @@ _chatgpt_pedmenu_prompt.md
 __pycache__/
 # Instans-spesifikke hemmeligheter (se instans.example.cfg)
 instans.cfg
+# Backuper inne i ressurser (git-historikken er backupen)
+_backup*/
+backup/
+*.backup
+*-backup.json

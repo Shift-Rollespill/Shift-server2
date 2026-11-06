@@ -2,137 +2,235 @@
 <html lang="no">
 <head>
 <meta charset="UTF-8">
-<title>Multicharacter</title>
+<title>Multikarakter</title>
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+<!-- Designet følger illenium-appearance (DESIGN.md) og shift_garages:
+     Barlow Condensed, kursive versaler, mørke bokser, hvit for det som er
+     valgt, cyan bare som detalj, radius 0, ingen skygger.
+     Alt er tegnet for 1920 × 1080 og skaleres med --s (høyde / 1080). -->
 <div id="app" class="hidden">
 
-    <div class="hamburger-root" id="hamburger-root">
-        <button id="hamburger-btn" type="button" class="hamburger-btn" aria-label="Meny">
-            <span class="hamburger-icon-swap">
-                <svg class="icon-menu" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
-                <svg class="icon-close" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="5" y1="5" x2="19" y2="19"/><line x1="19" y1="5" x2="5" y2="19"/></svg>
-            </span>
-        </button>
-        <div id="hamburger-dropdown" class="hamburger-dropdown hidden">
-            <button id="menu-cycle-location" type="button">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>
-                <span>Bytt utsikt</span>
-            </button>
-            <button id="menu-help" type="button">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 2-3 4"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
-                <span>Hjelp</span>
-            </button>
-            <button id="menu-tebex" type="button">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
-                <span>Tebex</span>
+    <!-- ===== Startskjerm (før karaktervalget) ===== -->
+    <div id="start" class="start hidden">
+        <div class="start-shade"></div>
+        <div class="anchor center start-center">
+            <h1 id="start-title" class="start-title"></h1>
+            <div id="start-tag" class="start-tag"></div>
+        </div>
+        <div id="start-version" class="start-version"></div>
+        <div class="anchor bottom-center">
+            <button id="start-bar" type="button" class="start-bar">
+                <span>Trykk</span><span class="key dark key-enter"><svg class="enter-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter"><polyline points="9 10 4 15 9 20"/><path d="M20 4v7a4 4 0 0 1-4 4H5"/></svg></span><span>for å starte</span>
             </button>
         </div>
     </div>
 
-    <div id="help-panel" class="help-panel hidden">
-        <div class="help-rail" id="help-rail"></div>
-        <div class="help-body">
-            <div class="help-panel-header">
-                <h1 id="help-title">Hjelp</h1>
-                <button id="help-close" type="button" class="help-close-btn" aria-label="Lukk">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="5" y1="5" x2="19" y2="19"/><line x1="19" y1="5" x2="5" y2="19"/></svg>
-                </button>
-            </div>
-            <p class="help-intro">Trenger du hjelp med serveren kan Stab teamet i Shift alltid hjelpe deg.</p>
-            <p id="help-text"></p>
-        </div>
-    </div>
+    <div class="fade-left"></div>
 
-    <div id="char-info" class="char-info-wrap">
-        <div id="char-name" class="char-info-name">Ny karakter</div>
-        <div class="char-info-rule"></div>
-        <div id="char-job" class="char-info-line"></div>
-        <div id="char-birth" class="char-info-line muted"></div>
-    </div>
+    <!-- ===== Venstremeny: karaktervalg og ny karakter ===== -->
+    <div class="anchor top-left">
+        <div class="menu">
 
-    <div id="select-screen">
-        <div class="bottom-vignette"></div>
-        <div class="select-cluster">
-            <div id="slot-bar"></div>
-            <div id="action-bar" class="hidden">
-                <button id="btn-play" type="button" class="action-pill play"><span class="label">Spill</span></button>
-                <button id="btn-delete" type="button" class="action-pill delete">
-                    <span id="delete-label" class="label">Slett</span>
-                </button>
-            </div>
-        </div>
-    </div>
-
-    <div id="create-screen" class="create-screen hidden">
-        <div class="create-side-panel">
-            <div class="create-header">
-                <svg class="icon" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-                <h1>Opprett karakter</h1>
-            </div>
-
-            <div class="create-field">
-                <div class="field-label-row">
-                    <label>Fornavn</label>
-                    <svg id="check-firstname" class="valid-check hidden" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            <!-- Karaktervalg -->
+            <section id="select-view" class="view">
+                <div class="menu-title">
+                    <div class="name">
+                        <h1>Velg karakter</h1>
+                        <span class="slash">/</span>
+                        <span id="slot-count" class="sub"></span>
+                    </div>
                 </div>
-                <input id="input-firstname" type="text" placeholder="Ola" maxlength="16" autocomplete="off">
-            </div>
 
-            <div class="create-field">
-                <div class="field-label-row">
-                    <label>Etternavn</label>
-                    <svg id="check-lastname" class="valid-check hidden" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-                </div>
-                <input id="input-lastname" type="text" placeholder="Norman" maxlength="16" autocomplete="off">
-            </div>
+                <div id="slot-list" class="menu-content slot-list"></div>
 
-            <div class="create-field">
-                <div class="field-label-row">
-                    <label>Fødselsdato</label>
-                    <svg id="check-birthdate" class="valid-check hidden" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                <div id="char-card" class="char-card">
+                    <div class="card-body">
+                        <div class="card-head">
+                            <div id="card-name" class="card-name"></div>
+                            <span id="card-citizen" class="card-slot"></span>
+                        </div>
+                        <div class="card-facts">
+                            <div class="fact"><span class="fact-label">Jobb</span><span id="card-job" class="fact-value"></span></div>
+                            <div class="fact"><span class="fact-label">Født</span><span id="card-birth" class="fact-value"></span></div>
+                            <div class="fact"><span class="fact-label">Alder</span><span id="card-age" class="fact-value"></span></div>
+                        </div>
+                    </div>
                 </div>
-                <div class="date-field" id="date-field-root">
-                    <input id="input-birthdate" type="text" inputmode="numeric" placeholder="dd.mm.åååå" maxlength="10" autocomplete="off">
-                    <button id="date-icon-btn" type="button" class="date-icon-btn" aria-label="Velg dato">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+
+                <div class="bottom">
+                    <button id="btn-delete" type="button" class="secondary-btn delete-btn" title="Slett karakter">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"><polyline points="3 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V3h6v3"/></svg>
                     </button>
-                    <div id="calendar-picker" class="calendar-picker hidden"></div>
+                    <button id="btn-play" type="button" class="confirm">
+                        <span class="key dark key-enter"><svg class="enter-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter"><polyline points="9 10 4 15 9 20"/><path d="M20 4v7a4 4 0 0 1-4 4H5"/></svg></span><span>Spill</span>
+                    </button>
                 </div>
-            </div>
+            </section>
 
-            <div class="create-field">
-                <div class="field-label-row">
-                    <label>Nasjonalitet</label>
-                    <svg id="check-nationality" class="valid-check hidden" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            <!-- Ny karakter: personalia -->
+            <section id="create-view" class="view hidden">
+                <div class="menu-title">
+                    <button id="btn-create-back" type="button" class="back" aria-label="Tilbake">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="square"><polyline points="15 18 9 12 15 6"/></svg>
+                    </button>
+                    <div class="name">
+                        <h1>Ny karakter</h1>
+                        <span class="slash">/</span>
+                        <span class="sub">Personalia</span>
+                    </div>
                 </div>
-                <div class="combobox">
-                    <input id="input-nationality" type="text" placeholder="Norsk" autocomplete="off">
-                    <div id="nationality-suggestions" class="combobox-suggestions hidden"></div>
-                </div>
-            </div>
 
-            <div class="create-field">
-                <div class="field-label-row">
-                    <label>Kjønn</label>
-                </div>
-                <div class="gender-toggle">
-                    <div id="gender-thumb" class="gender-thumb"></div>
-                    <button id="gender-male" type="button" class="active">Mann</button>
-                    <button id="gender-female" type="button">Kvinne</button>
-                </div>
-            </div>
+                <div class="menu-content create-content">
+                    <div class="field-row">
+                        <div class="field">
+                            <label class="field-label" for="input-firstname">Fornavn <span id="check-firstname" class="check hidden"></span></label>
+                            <div class="input-box"><input id="input-firstname" type="text" placeholder="Ola" maxlength="16" autocomplete="off" spellcheck="false"></div>
+                        </div>
+                        <div class="field">
+                            <label class="field-label" for="input-lastname">Etternavn <span id="check-lastname" class="check hidden"></span></label>
+                            <div class="input-box"><input id="input-lastname" type="text" placeholder="Nordmann" maxlength="16" autocomplete="off" spellcheck="false"></div>
+                        </div>
+                    </div>
 
-            <p id="create-error" class="create-error hidden"></p>
-        </div>
+                    <div class="field">
+                        <label class="field-label" for="input-birthdate">Fødselsdato <span id="check-birthdate" class="check hidden"></span></label>
+                        <div class="input-box date-field" id="date-field-root">
+                            <input id="input-birthdate" type="text" inputmode="numeric" placeholder="dd.mm.åååå" maxlength="10" autocomplete="off">
+                            <button id="date-icon-btn" type="button" class="input-icon" aria-label="Velg dato">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"><rect x="3" y="4" width="18" height="18"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                            </button>
+                            <div id="calendar-picker" class="calendar hidden"></div>
+                        </div>
+                    </div>
 
-        <div class="create-actions">
-            <button id="btn-create-cancel" type="button" class="create-action-btn">Avbryt</button>
-            <button id="btn-create-submit" type="button" class="create-action-btn primary">Opprett karakter</button>
+                    <div class="field">
+                        <label class="field-label" for="input-nationality">Nasjonalitet <span id="check-nationality" class="check hidden"></span></label>
+                        <div class="input-box combobox">
+                            <input id="input-nationality" type="text" placeholder="Norsk" autocomplete="off" spellcheck="false">
+                            <div id="nationality-suggestions" class="suggestions hidden"></div>
+                        </div>
+                    </div>
+
+                    <div class="field">
+                        <span class="field-label">Kjønn</span>
+                        <div class="subtabs gender">
+                            <button id="gender-male" type="button" class="active">Mann</button>
+                            <button id="gender-female" type="button">Kvinne</button>
+                        </div>
+                    </div>
+
+                    <p id="create-error" class="error-line hidden"></p>
+                </div>
+
+                <div class="bottom">
+                    <button id="btn-create-next" type="button" class="confirm">
+                        <span class="key dark key-enter"><svg class="enter-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter"><polyline points="9 10 4 15 9 20"/><path d="M20 4v7a4 4 0 0 1-4 4H5"/></svg></span><span>Opprett karakter</span>
+                    </button>
+                </div>
+            </section>
         </div>
     </div>
 
+    <!-- ===== Øverst til høyre: utsikt / hjelp ===== -->
+    <div class="anchor top-right top-tabs">
+        <div class="tabbar">
+            <button id="menu-cycle-location" type="button" class="tab">Bytt utsikt</button>
+            <button id="menu-help" type="button" class="tab"><span class="key">H</span>Hjelp</button>
+        </div>
+    </div>
+
+    <!-- ===== Nederst til høyre: tastestripe ===== -->
+    <div class="anchor bottom-right">
+        <div id="keystrip" class="keystrip"></div>
+    </div>
+
+    <!-- ===== Karakterinfo: bank og tutorial (etter karakterskaperen) ===== -->
+    <div id="setup" class="setup hidden">
+        <div class="setup-bg"></div>
+        <div class="setup-column"></div>
+        <div class="anchor center">
+            <div class="setup-panel">
+                <div class="setup-head">
+                    <h1>Karakterinfo</h1>
+                    <p id="setup-intro"></p>
+                    <span class="setup-step step-label"></span>
+                </div>
+
+                <!-- Bank -->
+                <div id="setup-bank" class="setup-section hidden">
+                    <div class="strip"><span>Bankkonto</span><span class="value">Velg én</span></div>
+                    <div id="bank-cards" class="choice-cards"></div>
+                    <button id="bank-later" type="button" class="later-row">
+                        <span class="edge"></span>
+                        <span class="label">Fortsett uten bankkonto</span>
+                        <span class="row-hint">Du kan velge bank senere</span>
+                    </button>
+                </div>
+
+                <!-- Tutorial -->
+                <div id="setup-tutorial" class="setup-section hidden">
+                    <div class="strip"><span>Tutorial</span><span class="value">Velg én</span></div>
+                    <div class="choice-cards">
+                        <button type="button" class="choice-card tutorial-card" data-tutorial="view">
+                            <span class="card-top"></span>
+                            <span class="choice-title">Se tutorial</span>
+                            <span class="choice-text">Guidet innføring i det grunnleggende: lommer, telefon, kart og HUD.</span>
+                        </button>
+                        <button type="button" class="choice-card tutorial-card" data-tutorial="skip">
+                            <span class="card-top"></span>
+                            <span class="choice-title">Hopp over</span>
+                            <span class="choice-text">Rett inn i byen.</span>
+                        </button>
+                    </div>
+                </div>
+
+                <p id="setup-error" class="error-line hidden"></p>
+
+                <div class="setup-buttons">
+                    <button id="btn-setup-back" type="button" class="secondary-btn">
+                        <span class="key">ESC</span><span>Tilbake</span>
+                    </button>
+                    <button id="btn-setup-next" type="button" class="confirm">
+                        <span class="key dark key-enter"><svg class="enter-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter"><polyline points="9 10 4 15 9 20"/><path d="M20 4v7a4 4 0 0 1-4 4H5"/></svg></span><span id="setup-next-label">Neste</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== Hjelp ===== -->
+    <div id="help" class="help hidden">
+        <div class="setup-dim"></div>
+        <div class="anchor center">
+            <div class="help-panel">
+                <div class="menu-title">
+                    <button id="help-close" type="button" class="back" aria-label="Lukk">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="square"><polyline points="15 18 9 12 15 6"/></svg>
+                    </button>
+                    <div class="name">
+                        <h1>Hjelp</h1>
+                        <span class="slash">/</span>
+                        <span id="help-title" class="sub"></span>
+                    </div>
+                </div>
+                <div id="help-rail" class="subtabs"></div>
+                <div class="help-intro">Trenger du hjelp med serveren, kan Stab-teamet i Shift alltid hjelpe deg.</div>
+                <p id="help-text" class="help-text"></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== Bånd-dialog: slett / venter / feil ===== -->
+    <div id="band-layer" class="band-layer hidden">
+        <div class="band-line left"></div>
+        <div class="band-line right"></div>
+        <div id="band" class="band">
+            <div id="band-accent" class="accent"></div>
+            <div id="band-content" class="band-content"></div>
+        </div>
+    </div>
 </div>
 <div id="spawn-veil" class="hidden"></div>
 <script src="js/main.js"></script>

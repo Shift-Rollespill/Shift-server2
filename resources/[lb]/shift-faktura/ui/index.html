@@ -779,6 +779,7 @@ textarea.finp{min-height:80px;resize:none}
 (function(){
   function apply(dark){document.documentElement.setAttribute('data-theme',dark?'dark':'light');}
   if(typeof settings!=='undefined'&&settings) apply(settings.darkMode);
+  try{const q=new URLSearchParams(location.search).get('theme');if(q)apply(q==='dark');}catch(e){}
   if(typeof onSettingsChange==='function') onSettingsChange(s=>apply(s.darkMode));
   new MutationObserver(()=>{
     const t=document.documentElement.getAttribute('data-theme');

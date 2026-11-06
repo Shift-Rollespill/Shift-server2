@@ -219,7 +219,7 @@ end)
 
 -- lb-phone notifikasjon sendt fra server
 RegisterNetEvent('shift_payment:phoneNotify', function(data)
-    exports['lb-phone']:SendNotification(data)
+    exports[GetResourceState('shift_telefon') == 'started' and 'shift_telefon' or 'lb-phone']:SendNotification(data)
 end)
 
 -- Hent produkter (produktfane)

@@ -834,9 +834,212 @@ html.fruitos .laptop__screen { height: 100%; aspect-ratio: auto; border-radius: 
 .fruitos-blocked { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; height: 100%; color: var(--text-dim); font-size: 15px; text-align: center; }
 .fruitos-blocked strong { color: var(--text); font-size: 20px; }
 
+/* =====================================================================
+   Shift-stil (som shift_bilutleie, illenium-appearance og PDM-appen):
+   flate, kantete mørke flater, Barlow Condensed i kursiv med store
+   bokstaver, faner i toppen med hvit aktiv fane. Ligger sist så den
+   overstyrer det over uten å endre noe av oppbygningen.
+   ===================================================================== */
+@font-face { font-family: "Barlow Condensed"; font-weight: 500; font-style: normal; src: url("fonts/barlow-condensed-500-normal.woff2") format("woff2"); }
+@font-face { font-family: "Barlow Condensed"; font-weight: 600; font-style: normal; src: url("fonts/barlow-condensed-600-normal.woff2") format("woff2"); }
+@font-face { font-family: "Barlow Condensed"; font-weight: 800; font-style: normal; src: url("fonts/barlow-condensed-800-normal.woff2") format("woff2"); }
+@font-face { font-family: "Barlow Condensed"; font-weight: 600; font-style: italic; src: url("fonts/barlow-condensed-600-italic.woff2") format("woff2"); }
+@font-face { font-family: "Barlow Condensed"; font-weight: 700; font-style: italic; src: url("fonts/barlow-condensed-700-italic.woff2") format("woff2"); }
+@font-face { font-family: "Barlow Condensed"; font-weight: 800; font-style: italic; src: url("fonts/barlow-condensed-800-italic.woff2") format("woff2"); }
+
+:root {
+  --screen-bg: #242528;
+  --panel: #1d1e21;
+  --surface: #1d1e21;
+  --surface-alt: #2b2c30;
+  --surface-hover: rgba(255, 255, 255, 0.05);
+  --border: transparent;
+  --border-soft: rgba(255, 255, 255, 0.06);
+  --strip: #2b2c30;
+  --dark: #1b1c1e;
+  --foot: #121314;
+  --tab: #0c0d10;
+  --head: #b9babc;
+  --text-dim: #a7a9ad;
+  --text-faint: #6f7277;
+  --radius-sm: 0;
+  --radius: 0;
+  --radius-lg: 0;
+  --sx-font: "Barlow Condensed", "Arial Narrow", sans-serif;
+}
+html, body { font-family: var(--sx-font); font-weight: 600; text-rendering: geometricPrecision; }
+button, input, select, textarea { font-family: var(--sx-font) !important; }
+.laptop__screen { background: radial-gradient(ellipse 80% 70% at 55% 45%, #2e2f33, #242528 70%); }
+
+/* --- Faner i toppen i stedet for ikonstripe --- */
+.dash { flex-direction: column; }
+.sidebar {
+  width: auto; height: 64px; flex-direction: row; align-items: center; gap: 12px;
+  padding: 0 22px !important; border-right: 0; position: relative;
+  background: linear-gradient(90deg, #121315 0%, #1a1b1d 8%, #1c1d20 100%);
+}
+.sidebar::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--accent); }
+.sidebar__brand { margin: 0 !important; display: flex; color: var(--accent); }
+.sidebar__brand svg.icon { width: 24px !important; height: 24px !important; }
+.sidebar__nav { flex-direction: row; gap: 8px !important; overflow-x: auto; overflow-y: hidden; align-items: center; }
+.nav-btn, .sidebar__exit {
+  width: auto !important; height: 38px !important; padding: 0 14px !important; gap: 8px; flex: none;
+  background: var(--tab); color: var(--text);
+  font-weight: 700; font-style: italic; font-size: 18px; text-transform: uppercase; white-space: nowrap;
+}
+.nav-btn svg.icon, .sidebar__exit svg.icon { width: 16px !important; height: 16px !important; color: var(--text-dim); }
+.nav-btn:hover, .sidebar__exit:hover { background: #222327; color: var(--text); }
+.nav-btn.active { background: var(--text); color: #111; }
+.nav-btn.active svg.icon { color: #111; }
+.sidebar__exit { margin-left: auto; }
+.sidebar__exit:not(.nav-btn) span { display: none; }
+.sidebar__exit:not(.nav-btn):hover { background: var(--danger); color: #fff; }
+
+/* --- Topp på hver side --- */
+.main { min-height: 0; }
+.main__header { border-bottom: 0; padding: 16px 22px 6px !important; align-items: center; }
+.main__header h1 { font-size: 38px !important; line-height: .9; font-weight: 800; font-style: italic; text-transform: uppercase; color: var(--head); margin: 0 0 4px; text-shadow: 0 2px 6px rgba(0, 0, 0, .35); }
+.main__header p { font-size: 14px; color: var(--text-dim); }
+.main__user { gap: 0; padding-left: 12px; border-left: 3px solid var(--accent); text-align: left; }
+.main__user span:first-child { font-size: 18px !important; font-weight: 800; font-style: italic; text-transform: uppercase; }
+.main__user span:last-child { font-size: 14px; font-weight: 700; font-style: italic; letter-spacing: 0; color: var(--accent); }
+.main__content { padding: 10px 22px 20px !important; }
+.main__content::-webkit-scrollbar, .table-wrap::-webkit-scrollbar { width: 5px; }
+.main__content::-webkit-scrollbar-thumb { background: #3a3c40; }
+
+/* --- Tall-kort --- */
+.stat-card { background: var(--surface); border: 0; border-left: 3px solid var(--accent); padding: 10px 14px; }
+.stat-card:hover { border-color: var(--accent); background: #222327; }
+.stat-card .label { font-size: 14px; font-weight: 700; font-style: italic; letter-spacing: 0; color: var(--text-dim); }
+.stat-card .value { font-size: 30px; font-weight: 800; font-style: italic; line-height: 1; margin: 3px 0 2px; }
+.stat-card .sub { font-size: 13px; color: var(--text-faint); }
+
+/* --- Paneler --- */
+.panel { background: var(--surface); border: 0; padding: 12px 14px 14px; }
+.panel__head { padding-bottom: 8px; border-bottom: 2px solid var(--border-soft); }
+.panel__head h3 { font-size: 20px; font-weight: 800; font-style: italic; text-transform: uppercase; line-height: 1; }
+.panel__head p { font-size: 13px; }
+
+/* --- Knapper --- */
+.btn {
+  border: 0; background: var(--foot); color: var(--text); padding: 0 14px; height: 36px;
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  font-size: 17px; font-weight: 800; font-style: italic; text-transform: uppercase;
+}
+.btn:hover { background: var(--text); color: #111; border-color: transparent; }
+.btn-primary { background: var(--accent); color: #fff; }
+.btn-primary:hover { background: var(--accent); color: #fff; filter: brightness(1.1); }
+.btn-success { background: var(--foot); color: var(--success); border: 0; }
+.btn-success:hover { background: var(--success); color: #fff; }
+.btn-danger { background: var(--foot); color: var(--danger); border: 0; }
+.btn-danger:hover { background: var(--danger); color: #fff; }
+.btn-warning { background: var(--foot); color: var(--warning); border: 0; }
+.btn-warning:hover { background: var(--warning); color: #111; }
+.btn-sm { height: 30px; padding: 0 10px; font-size: 15px; }
+.btn-icon { width: 34px; height: 34px; padding: 0; }
+
+/* --- Tabeller --- */
+.table { font-size: 15px; }
+.table th { background: linear-gradient(90deg, var(--strip), rgba(43, 44, 48, .35)); color: var(--text); font-size: 15px; font-weight: 800; font-style: italic; letter-spacing: 0; border: 0; padding: 7px 10px; }
+.table td { border-bottom: 2px solid var(--surface); background: rgba(255, 255, 255, .025); padding: 9px 10px; }
+.table td:first-child { font-weight: 800; font-style: italic; text-transform: uppercase; font-size: 16px; }
+.table tr.clickable:hover td { background: #26272b; }
+.table .empty-row td { font-style: italic; font-weight: 700; text-transform: uppercase; }
+
+/* --- Merkelapper --- */
+.badge { font-size: 13px; font-weight: 800; font-style: italic; letter-spacing: 0; padding: 3px 8px; }
+.pill-dot { border-radius: 0; }
+
+/* --- Skjema og nedtrekk --- */
+.field label { font-size: 14px; font-weight: 700; font-style: italic; letter-spacing: 0; color: var(--text-dim); }
+.field input, .field select, .field textarea, .search input, .dd__trigger {
+  background: var(--strip); border: 2px solid transparent; font-size: 15px; font-weight: 600; padding: 7px 10px;
+}
+.search input { padding-left: 32px; }
+.field input:focus, .field select:focus, .field textarea:focus, .search input:focus { border-color: var(--accent); }
+.dd__trigger:hover { border-color: rgba(255, 255, 255, .15); }
+.dd__menu { background: var(--dark); border: 0; padding: 0; }
+.dd__option { font-size: 15px; padding: 8px 10px; }
+.dd__option.active { background: rgba(255, 255, 255, .06); color: var(--text); border-left: 3px solid var(--accent); }
+
+/* --- Graf --- */
+.chart__bar { border-radius: 0 !important; }
+.chart__label, .chart__legend { font-size: 13px; font-style: italic; font-weight: 700; text-transform: uppercase; }
+.chart__legend i { border-radius: 0 !important; }
+
+/* --- Vinduer (ansattkort o.l.) --- */
+.modal { background: var(--surface); border: 0; border-top: 3px solid var(--accent); box-shadow: 0 18px 42px rgba(0, 0, 0, .55); }
+.modal__head { border-bottom: 2px solid var(--border-soft); }
+.modal__head h3 { font-size: 24px; font-weight: 800; font-style: italic; text-transform: uppercase; }
+.modal__close { width: 32px; height: 32px; padding: 0; display: inline-flex; align-items: center; justify-content: center; font-size: 24px; line-height: 1; flex: none; }
+.modal__close:hover { background: var(--danger); color: #fff; }
+.modal__foot { border-top: 2px solid var(--border-soft); }
+.modal-overlay { background: rgba(12, 12, 13, .55); }
+.modal .panel, .modal .stat-card { background: var(--dark); }
+
+/* --- Varsler --- */
+.toast { background: var(--dark); border: 0; border-left: 3px solid var(--accent); font-size: 15px; font-weight: 700; font-style: italic; }
+.toast.success { border-left-color: var(--success); }
+.toast.error { border-left-color: var(--danger); }
+
+/* --- Bryter (tilganger) --- */
+.access-toggle { background: var(--strip); border: 0; font-size: 15px; font-weight: 700; font-style: italic; text-transform: uppercase; }
+.switch .track { border-radius: 0 !important; }
+.switch .track::before { border-radius: 0 !important; }
+
+/* --- Arbeidstid (kalender) --- */
+.heatmap__cell, .heatmap__blank, .heatmap__key, .heatmap__today-key::before { border-radius: 0 !important; }
+
+/* --- Adgangskort --- */
+.ac-tab.active { background: var(--text); color: #111; }
+.ac-row { background: var(--foot); border: 0; font-size: 15px; }
+.ac-cert { border-radius: 0; }
+
+.empty-state { font-size: 18px; font-style: italic; font-weight: 700; text-transform: uppercase; color: var(--text-dim); }
+.fruitos-blocked strong { font-size: 28px; font-style: italic; text-transform: uppercase; }
+
 /* Betalingsproblemer / konkurs (sv_economy.lua) øverst på dashboardet. */
 .eco-banner { display: flex; flex-direction: column; gap: 4px; margin-bottom: 14px; padding: 12px 14px; border: 1px solid; font-size: 12.5px; }
 .eco-banner strong { font-family: 'Barlow Condensed', sans-serif; font-style: italic; font-weight: 800; text-transform: uppercase; font-size: 16px; letter-spacing: .02em; }
 .eco-banner--warning { background: var(--warning-soft); border-color: rgba(232, 169, 61, 0.4); color: var(--warning); }
 .eco-banner--danger { background: var(--danger-soft); border-color: rgba(255, 0, 78, 0.4); color: var(--danger); }
 .eco-banner span { color: var(--text); }
+
+/* ---------- Kjøretøy-fanen (Figma «Shift Sjefsmeny – Kjøretøy redesign») ---------- */
+.veh { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 12px; align-items: start; }
+.veh .panel { margin: 0; }
+.veh .search svg.icon { width: 14px; height: 14px; }
+.veh__people { margin-top: 0; }
+.veh__people .search { margin-top: 12px; }
+.veh__list { display: flex; flex-direction: column; gap: 2px; margin-top: 12px; }
+.veh__group { font-size: 14px; font-weight: 700; font-style: italic; text-transform: uppercase; color: var(--text-dim); margin: 10px 0 2px; }
+.veh__group:first-child { margin-top: 0; }
+.veh__hint { font-size: 13px; color: var(--text-faint); padding: 8px 2px; }
+.veh-person { display: flex; align-items: center; gap: 10px; padding: 9px 12px; background: rgba(255, 255, 255, .025); border-left: 3px solid transparent; cursor: pointer; transition: background 120ms; }
+.veh-person:hover { background: #26272b; }
+.veh-person.is-selected { background: #26272b; border-left-color: var(--accent); }
+.veh-person.is-locked { opacity: .5; cursor: not-allowed; }
+.veh-person.is-locked:hover { background: rgba(255, 255, 255, .025); }
+.veh-person__avatar { width: 34px; height: 34px; flex: none; display: inline-flex; align-items: center; justify-content: center; background: var(--strip); color: var(--text-dim); }
+.veh-person.is-self .veh-person__avatar { background: var(--accent-soft); color: var(--accent); }
+.veh-person__avatar svg.icon { width: 18px; height: 18px; }
+.veh-person__text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.veh-person__text b { font-size: 17px; font-weight: 800; font-style: italic; text-transform: uppercase; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.veh-person__text small { font-size: 13px; color: var(--text-faint); }
+.veh-who { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding-bottom: 10px; margin-bottom: 14px; border-bottom: 2px solid var(--border-soft); }
+.veh-who__name { display: flex; align-items: center; gap: 10px; }
+.veh-who__name h2 { margin: 0; font-size: 28px; line-height: .95; font-weight: 800; font-style: italic; text-transform: uppercase; }
+.veh-who p { margin: 4px 0 0; font-size: 13px; color: var(--text-dim); }
+.veh-who__actions { display: flex; align-items: center; gap: 8px; flex: none; }
+.veh-dirty { display: inline-flex; align-items: center; gap: 6px; padding-right: 6px; color: var(--warning); font-size: 15px; font-weight: 700; font-style: italic; text-transform: uppercase; }
+.veh-dirty::before { content: ""; width: 7px; height: 7px; background: var(--warning); }
+.veh-sec { margin-bottom: 14px; }
+.veh-sec:last-child { margin-bottom: 0; }
+.veh-sec__head { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.veh-sec__head h4 { margin: 0; font-size: 20px; font-weight: 800; font-style: italic; text-transform: uppercase; }
+.veh-sec__head p { margin: 0; font-size: 13px; color: var(--text-dim); }
+.veh .access-grid { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); }
+.veh .access-toggle { color: var(--text-dim); border-left: 3px solid transparent; cursor: pointer; }
+.veh .access-toggle.is-on { color: var(--text); border-left-color: var(--accent); }
+.veh .access-toggle.is-changed { background: #3a3326; }
+@media (max-width: 900px) { .veh { grid-template-columns: 1fr; } .veh-who { flex-wrap: wrap; } }

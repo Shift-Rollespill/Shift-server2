@@ -271,6 +271,7 @@ end
 
 -- Keybind
 local holdTimer = nil
+local respondUntil = 0 -- Shift: når utrykningsvinduet for siste varsel lukkes
 local holdId = 0
 local HOLD_MS = 1500
 
@@ -285,6 +286,8 @@ local RespondToDispatch = lib.addKeybind({
             lib.notify({ description = 'Du er allerede tilknyttet et oppdrag. Meld deg av nåværende oppdrag først.', position = 'top', type = 'error' })
             return
         end
+        -- Shift: hold hornet av så lenge E holdes inne. Se client/hornblock.lua.
+        if BlockDispatchHorn then BlockDispatchHorn(HOLD_MS + 500) end
         if holdTimer then ClearTimeout(holdTimer) end
         holdId = holdId + 1
         local myId = holdId
@@ -337,21 +340,30 @@ RegisterNetEvent('ps-dispatch:client:notify', function(data, source)
     RespondToDispatch:disable(false)
     OpenDispatchMenu:disable(true)
 
-    local startTime = GetGameTimer()
-    while timerCheck do
-        Wait(1000)
+    -- Shift: blokker bilhornet (samme tast som "rykk ut") mens varselet vises. Se client/hornblock.lua.
+    if BlockDispatchHorn then BlockDispatchHorn(timer) end
 
-        local currentTime = GetGameTimer()
-        local elapsed = currentTime - startTime
-
-        if elapsed >= timer then
-            break
-        end
+    -- Shift: utrykningsvinduet varer til det SISTE varselet er borte. Før
+    -- avsluttet det første varselet vinduet også for nyere varsler.
+    local myUntil = GetGameTimer() + timer
+    respondUntil = math.max(respondUntil, myUntil)
+    while GetGameTimer() < myUntil do
+        Wait(250)
     end
+    if GetGameTimer() < respondUntil then return end -- et nyere varsel er fortsatt på skjermen
 
     timerCheck = false
     OpenDispatchMenu:disable(false)
     RespondToDispatch:disable(true)
+
+    -- Shift: rakk du ikke å holde E ferdig før varselet forsvant, avbrytes
+    -- utrykningen og ringen rundt E fjernes. Da må du melde deg på via /dispatch.
+    if holdTimer then
+        ClearTimeout(holdTimer)
+        holdTimer = nil
+    end
+    holdId = holdId + 1
+    SendNUIMessage({ action = 'cancelHold', data = {} })
 end)
 
 RegisterNetEvent('ps-dispatch:client:openMenu', function(data)

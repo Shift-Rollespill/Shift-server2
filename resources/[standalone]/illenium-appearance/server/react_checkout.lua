@@ -66,8 +66,16 @@ lib.callback.register('illenium-appearance:server:beginReactShop',function(sourc
         if store.gang and (Framework.GetGang(source) or {}).name~=store.gang then return {ok=false,error='permission'} end
     end
     if not isPedMenu and shopType=='clothing' and AppearanceCommerce then
-        baseline=Framework.GetAppearance(Framework.GetPlayerID(source))
-        if not baseline then return {ok=false,error='appearance'} end
+        local citizenID=Framework.GetPlayerID(source)
+        baseline=Framework.GetAppearance(citizenID)
+        if not baseline then
+            -- No active playerskins row (e.g. the creation editor never finished):
+            -- use the newest saved skin, otherwise open without per-item pricing.
+            -- The first purchase writes the active row.
+            local latest=MySQL.scalar.await('SELECT skin FROM playerskins WHERE citizenid = ? ORDER BY id DESC LIMIT 1',{citizenID})
+            baseline=latest and json.decode(latest) or nil
+            if not baseline then print(('[illenium-appearance] %s has no playerskins row, opening shop without pricing'):format(citizenID)) end
+        end
         rules=Config.StoreCatalogs[storeIndex] or {}
         cost=0
     end

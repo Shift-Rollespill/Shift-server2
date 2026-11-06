@@ -108,6 +108,17 @@ function Radio:Init(data)
     return true
 end
 
+-- Puts push-to-talk on this channel. The item must already be tuned to it on the server.
+function Radio:transmit(channel)
+    self.RadioChannel = channel
+    if not self.onRadio then
+        self.onRadio = true
+        exports["pma-voice"]:setVoiceProperty("radioEnabled", true)
+    end
+    exports["pma-voice"]:setRadioChannel(channel)
+    self:connectSound()
+end
+
 function Radio:connecttoradio(channel)
     if not self.userData[self.identifier] and not self:Init() then
         return self:Notify('Spillerdata lastes inn. Prøv radioen igjen om et øyeblikk.')
@@ -119,17 +130,7 @@ function Radio:connecttoradio(channel)
     if not self.activeRadioId or not lib.callback.await('shift_radio:server:tuneItem', false, self.activeRadioId, channel) then
         return self:Notify('Kunne ikke stille inn denne radioen på kanalen.')
     end
-    if self.RadioChannel ~= 0 then
-        TriggerServerEvent('shift_radio:server:removeFromRadioChannel', self.RadioChannel)
-    end
-    self.RadioChannel = channel
-    if not Radio.onRadio then
-        Radio.onRadio = true
-        exports["pma-voice"]:setVoiceProperty("radioEnabled", true)
-    end
-    exports["pma-voice"]:setRadioChannel(channel)
-    TriggerServerEvent('shift_radio:server:addToRadioChannel', self.RadioChannel, self.userData[self.identifier].name)
-    self:connectSound()
+    self:transmit(channel)
     if not lib.table.contains(Radio.recomended, channel) then
         Radio.recomended[#Radio.recomended+1] = channel
     end
@@ -159,9 +160,23 @@ function Radio:doRadioCheck(_)
     if not hasActiveRadio and self.usingRadio then TriggerEvent('shift_radio:client:remove') end
 end
 
+-- Applies the radio item's channels as the server saved them (see RadioItems.state).
+function Radio:applyItemState(state)
+    if type(state) ~= 'table' then return end
+    self.rx = state.rx or {}
+    if state.volume and state.volume ~= self.Volume then
+        self.Volume = state.volume
+        exports['pma-voice']:setRadioVolume(self.Volume)
+    end
+    local tx = tonumber(state.tx) or 0
+    if tx ~= self.RadioChannel then
+        if tx > 0 then self:transmit(tx) else self:leaveradio() return end
+    end
+    self:update()
+end
+
 function Radio:leaveradio()
     self:closeEvent()
-    TriggerServerEvent('shift_radio:server:removeFromRadioChannel', self.RadioChannel)
     self.RadioChannel = 0
     self.onRadio = false
     exports["pma-voice"]:setRadioChannel(0)
@@ -169,12 +184,25 @@ function Radio:leaveradio()
     self:update()
 end
 
+-- The radio screen's list of this item's channels, transmit channel first.
+function Radio:channelList(tx, volume, rx)
+    local list = {}
+    if (tx or 0) > 0 then list[1] = { channel = tx, tx = true, volume = volume } end
+    for _, entry in ipairs(rx or {}) do
+        list[#list+1] = { channel = entry.channel, tx = false, volume = entry.volume }
+    end
+    return list
+end
+
 function Radio:update()
-    local battery, radioId, savedChannel = lib.callback.await('shift_radio:server:getradiodata', false)
+    local battery, radioId, savedChannel, savedVolume, rx = lib.callback.await('shift_radio:server:getradiodata', false)
+    self.rx = rx or {}
     self:SendSvelteMessage("updateRadio", {
         radioId = radioId,
         onRadio = (savedChannel or 0) > 0,
         channel = savedChannel or 0,
+        channels = self:channelList(savedChannel, savedVolume or Radio.Volume, rx),
+        maxChannels = Shared.MaxChannels,
         volume = Radio.Volume,
         favourite = Radio.favourite,
         recomended = Radio.recomended,

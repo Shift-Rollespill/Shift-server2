@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="UTF-8">
+<!-- perflab-panelet. Design: Figma «Shift perflab» (IzDTIk1lpPKoiPclfAZPRr), skjermene Kjør/Resultat/Ressurser. -->
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="panel" id="panel" hidden>
+  <header class="top">
+    <h1>PERFLAB</h1>
+    <span class="chip">KUN DEV</span>
+    <nav class="tabs">
+      <button class="tab active" data-tab="kjor">Kjør</button>
+      <button class="tab" data-tab="resultat">Resultat</button>
+      <button class="tab" data-tab="ressurser">Ressurser</button>
+    </nav>
+    <span class="grow"></span>
+    <span class="muted small">ESC lukker</span>
+  </header>
+
+  <!-- Kjør -->
+  <section class="view" data-view="kjor">
+    <div class="cols">
+      <div class="col grow">
+        <div class="card">
+          <h2>Scenarioer</h2>
+          <label class="row"><input type="checkbox" data-sc="steder" checked><span class="box"></span>
+            <span class="txt"><b>Faste steder</b><small id="sted-meta">Legion, MRPD, Pillbox … · 8 s ventetid + 10 s måling</small></span></label>
+          <label class="row"><input type="checkbox" data-sc="kjoring"><span class="box"></span>
+            <span class="txt"><b>Kjøre fast rute</b><small>Bil styrt av scriptet, Legion → Pillbox, 20 s</small></span></label>
+          <label class="row"><input type="checkbox" data-sc="telefon"><span class="box"></span>
+            <span class="txt"><b>Telefon åpen</b><small>iFruit åpnes 10 s på kontrollstedet (krever telefon i inventaret)</small></span></label>
+          <label class="row"><input type="checkbox" data-sc="inventar"><span class="box"></span>
+            <span class="txt"><b>Inventar åpent</b><small>ox_inventory åpnes 10 s på kontrollstedet</small></span></label>
+          <p class="muted small">Kontrollstedet (Skog) måles først i hver runde. Etter spawn måles automatisk av /fpsbench.</p>
+        </div>
+        <div class="card">
+          <h2>Oppsett (A/B)</h2>
+          <div class="arm"><span class="armkey">A</span><select id="arm-a"></select></div>
+          <div class="arm"><span class="armkey">B</span><select id="arm-b"></select></div>
+          <div class="reps"><span class="muted">Gjentak per arm</span><span class="grow"></span>
+            <button class="step" data-d="-1">–</button><span class="mono" id="reps">5</span><button class="step" data-d="1">+</button></div>
+          <p class="muted small" id="arm-note"></p>
+        </div>
+      </div>
+      <div class="col side">
+        <div class="card">
+          <h2>Status</h2>
+          <div class="big" id="st-title">Klar</div>
+          <div class="bar"><div class="fill" id="st-bar"></div></div>
+          <div id="st-line">Aktivt kartoppsett: –</div>
+          <small class="muted" id="st-sub">Ikke rør mus eller tastatur mens det måles. Backspace avbryter.</small>
+        </div>
+        <div class="card">
+          <h2>Restart-oppsett</h2>
+          <p class="muted small">Kart, MLO-er og klær kan ikke byttes mens du er inne. Velg oppsett for neste restart av dev:</p>
+          <div class="arm"><select id="restart-profile"></select></div>
+          <button class="btn secondary" id="set-restart">Sett for neste restart</button>
+          <small class="muted" id="restart-msg"></small>
+        </div>
+        <div class="actions">
+          <button class="btn secondary" id="close">Lukk</button>
+          <button class="btn primary" id="start">Start måling</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Resultat -->
+  <section class="view" data-view="resultat" hidden>
+    <div class="stats">
+      <div class="card"><h2>Sikre forskjeller</h2><div class="big" id="r-sure">–</div><small class="muted">95 %-intervallet krysser ikke null</small></div>
+      <div class="card"><h2>Usikre</h2><div class="big" id="r-unsure">–</div><small class="muted">trenger flere gjentak</small></div>
+      <div class="card"><h2>Sammenligning</h2><div class="mid" id="r-mode">–</div><small class="muted" id="r-ab"></small></div>
+    </div>
+    <p class="warn" id="r-msg" hidden></p>
+    <div class="card table">
+      <div class="tr th"><span>SCENARIO</span><span>A (MS)</span><span>B (MS)</span><span>FORSKJELL</span><span>95 % KI</span><span>N A/B</span><span>DOM</span></div>
+      <div id="r-rows"><p class="muted small pad">Ingen målinger ennå.</p></div>
+    </div>
+    <div class="foot"><small class="muted">Snitt av rundenes median-bildetid. Lavere er bedre.</small><span class="grow"></span>
+      <button class="btn secondary" id="refresh">Oppdater</button>
+      <button class="btn primary" id="save">Lagre rapport</button></div>
+  </section>
+
+  <!-- Ressurser -->
+  <section class="view" data-view="ressurser" hidden>
+    <div class="card table">
+      <h2>Tid per ressurs (tidtaker i godkjente ressurser)</h2>
+      <div class="tr th res"><span>RESSURS</span><span>I RO</span><span>I BRUK</span><span>ANDEL</span><span>TYNGSTE TRÅD</span></div>
+      <div id="s-rows"><p class="muted small pad">Tidtakeren er ikke aktiv. Slå den på med tools/fivem-optimizer/perflab_shim.py.</p></div>
+    </div>
+    <div class="foot"><small class="muted">ms per bilde (CPU i Lua). Grafikk, CEF og escrow vises ikke her — bruk av/på-test.</small><span class="grow"></span>
+      <button class="btn secondary" id="shim-refresh">Oppdater</button></div>
+  </section>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

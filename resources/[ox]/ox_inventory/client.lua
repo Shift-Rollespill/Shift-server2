@@ -372,6 +372,30 @@ local Animations = lib.load('data.animations')
 local Items = require 'modules.items.client'
 local usingItem = false
 
+-- Spiser/drikker/bruker i progressbaren: status avgjør (chips med flaske-anim er fortsatt mat).
+-- Alt annet (bandasjer, verktøy, medisin, sigaretter osv.) beholder «Bruker».
+-- Svaret caches per item-navn, så hver item-type regnes ut kun én gang per økt.
+local verbCache = {}
+
+local function useVerb(name, item)
+	local verb = verbCache[name]
+	if verb then return verb end
+
+	local status = item.status
+	if status and status.hunger then
+		verb = 'eating'
+	elseif status and (status.thirst or status.drunk) then
+		verb = 'drinking'
+	else
+		-- Kun spise-animasjonen brukes som reserve (tyggegummi); medisiner har kaffe-animasjon og skal stå som «Bruker».
+		local dict = type(item.anim) == 'table' and item.anim.dict
+		verb = dict and (dict:find('inteat', 1, true) or dict:find('eating', 1, true)) and 'eating' or 'using'
+	end
+
+	verbCache[name] = verb
+	return verb
+end
+
 ---@param data { name: string, label: string, count: number, slot: number, metadata: table<string, any>, weight: number }
 lib.callback.register('ox_inventory:usingItem', function(data, noAnim)
 	local item = Items[data.name]
@@ -406,7 +430,7 @@ lib.callback.register('ox_inventory:usingItem', function(data, noAnim)
 
 		local success = (not item.usetime or noAnim or lib.progressBar({
 			duration = item.usetime,
-			label = item.label or locale('using', data.metadata.label or data.label),
+			label = item.label or locale(useVerb(data.name, item), data.metadata.label or data.label),
 			useWhileDead = item.useWhileDead,
 			canCancel = item.cancel,
 			disable = item.disable,

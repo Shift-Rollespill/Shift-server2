@@ -1,0 +1,101 @@
+/* Garasjen (Figma skjerm 06). Samme farger og font som bilkjøp-appen.
+   NB: ingen backdrop-filter eller paint-order — FiveM sin CEF tegner dem feil. */
+@font-face { font-family: "Inter"; src: url("assets/fonts/inter-500.woff2") format("woff2"); font-weight: 500; }
+@font-face { font-family: "Inter"; src: url("assets/fonts/inter-600.woff2") format("woff2"); font-weight: 600; }
+@font-face { font-family: "Inter"; src: url("assets/fonts/inter-700.woff2") format("woff2"); font-weight: 700; }
+
+:root {
+    --bg: #080c12;
+    --surface: #0c1119;
+    --line: #262b33;
+    --primary: #00b4c8;
+    --primary-text: #66dbeb;
+    --primary-soft: rgba(0, 180, 200, .12);
+    --primary-line: rgba(0, 180, 200, .55);
+    --primary-ink: #041014;
+    --positive: #00a379;
+    --positive-text: #3ee0b0;
+    --danger: #ff3b6b;
+    --danger-text: #ff7a98;
+    --muted: rgba(255, 255, 255, .55);
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; width: 100%; height: 100%; background: transparent; overflow: hidden; }
+body { font-family: "Inter", sans-serif; color: #fff; -webkit-font-smoothing: antialiased; user-select: none; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+.garage {
+    position: fixed; left: 50%; top: 50%;
+    width: 960px; max-height: 760px; height: 86vh;
+    transform: translate(-50%, -50%);
+    display: flex; flex-direction: column; gap: 16px;
+    padding: 24px 24px 20px;
+    background: var(--bg); border: 1px solid var(--line); border-radius: 16px;
+    box-shadow: 0 30px 80px rgba(0, 0, 0, .55);
+}
+.garage[hidden] { display: none; }
+
+.g-head { display: flex; align-items: center; gap: 12px; }
+.g-title { flex: 1; min-width: 0; }
+.g-title h1 { margin: 0; font-size: 24px; font-weight: 700; }
+.g-title p { margin: 2px 0 0; font-size: 13px; font-weight: 500; color: var(--muted); }
+.g-search { display: flex; align-items: center; gap: 8px; width: 300px; height: 40px; padding: 0 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; color: #8b929c; }
+.g-search input { flex: 1; min-width: 0; height: 100%; border: 0; outline: 0; background: none; color: #fff; font: 500 13px "Inter", sans-serif; }
+.g-search input::placeholder { color: rgba(255, 255, 255, .45); }
+.g-close { display: grid; place-items: center; width: 40px; height: 40px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; }
+.g-close:hover { border-color: rgba(255, 255, 255, .25); }
+
+.g-tabs { display: flex; align-items: center; gap: 8px; }
+.g-key { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 6px; background: rgba(255, 255, 255, .08); border: 1px solid rgba(255, 255, 255, .15); font-size: 12px; font-weight: 700; color: rgba(255, 255, 255, .8); }
+.g-tab { flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px; height: 40px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; font-size: 14px; font-weight: 600; color: rgba(255, 255, 255, .7); }
+.g-tab b { padding: 2px 7px; border-radius: 99px; background: rgba(255, 255, 255, .1); color: #fff; font-size: 11px; }
+.g-tab.active { background: var(--primary-soft); border-color: var(--primary-line); color: var(--primary-text); }
+.g-tab.active b { background: var(--primary); color: var(--primary-ink); }
+
+.g-grid { flex: 1; min-height: 0; overflow-y: auto; display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; align-content: start; padding-right: 4px; }
+.g-grid::-webkit-scrollbar { width: 6px; }
+.g-grid::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, .12); border-radius: 3px; }
+.g-empty { grid-column: 1 / -1; padding: 48px 0; text-align: center; color: var(--muted); font-size: 14px; }
+
+.card { display: flex; flex-direction: column; gap: 10px; padding: 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
+.card:hover, .card.selected { border-color: rgba(0, 180, 200, .8); }
+.card.out { opacity: .55; }
+.card.out:hover { border-color: var(--line); }
+.c-top { display: flex; align-items: flex-start; gap: 8px; }
+.c-name { flex: 1; min-width: 0; }
+.c-name strong { display: block; font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.c-status { display: flex; align-items: center; gap: 6px; margin-top: 3px; font-size: 12px; font-weight: 600; color: var(--positive-text); }
+.c-status::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--positive-text); }
+.card.out .c-status { color: var(--danger-text); }
+.card.out .c-status::before { background: var(--danger-text); }
+.c-tag { padding: 1px 6px; border-radius: 99px; background: var(--primary-soft); color: var(--primary-text); font-size: 11px; }
+
+/* Norsk skilt: blått felt med flagg og N */
+.plate { display: flex; align-items: stretch; height: 22px; background: #fff; border: 1px solid #14171a; border-radius: 3px; overflow: hidden; color: #041014; flex-shrink: 0; }
+.plate .eu { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; padding: 0 3px; background: #003399; }
+.plate .eu svg { width: 11px; height: 8px; stroke: none; }
+.plate .eu i { font-style: normal; font-size: 8px; font-weight: 700; line-height: 1; color: #fff; }
+.plate span { display: flex; align-items: center; padding: 0 7px 0 6px; font-size: 12px; font-weight: 700; letter-spacing: .04em; white-space: nowrap; }
+
+.c-img { position: relative; height: 104px; border-radius: 8px; overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; background: radial-gradient(ellipse at center, #142930 0%, #090d12 100%); }
+.c-img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.c-img .car { width: 48px; height: 48px; stroke: #5f6b78; stroke-width: 1.5; }
+.c-img .note { position: relative; font-size: 12px; font-weight: 600; color: rgba(255, 255, 255, .6); text-align: center; padding: 0 12px; }
+.c-actions { position: absolute; inset: 0; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 8px; background: rgba(8, 12, 18, .72); }
+.card:not(.out):hover .c-actions, .card.selected .c-actions { display: flex; }
+.c-btn { width: 200px; height: 34px; border-radius: 8px; font-size: 13px; font-weight: 700; }
+.c-btn.primary { background: var(--primary); color: var(--primary-ink); }
+.c-btn.primary:disabled { background: rgba(255, 255, 255, .08); color: rgba(255, 255, 255, .45); cursor: default; }
+.c-btn.ghost { background: rgba(255, 255, 255, .04); border: 1px solid rgba(255, 255, 255, .25); }
+.c-info { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; gap: 4px; padding: 10px 14px; background: #0a1017; font-size: 12px; }
+.c-info div { display: flex; justify-content: space-between; gap: 8px; }
+.c-info small { color: var(--muted); }
+
+.c-stats { display: flex; justify-content: space-between; font-size: 11px; }
+.c-stats span { color: rgba(255, 255, 255, .5); font-weight: 500; }
+.c-stats b { margin-left: 4px; color: #fff; }
+
+.g-foot { font-size: 12px; font-weight: 500; color: var(--muted); }
+.g-toast { position: absolute; left: 50%; bottom: 18px; transform: translateX(-50%); padding: 10px 16px; border-radius: 10px; background: #2a1118; border: 1px solid rgba(255, 59, 107, .5); color: var(--danger-text); font-size: 13px; font-weight: 600; }

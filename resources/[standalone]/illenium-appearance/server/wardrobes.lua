@@ -40,7 +40,7 @@ local function onDutyFor(p, job)
 end
 
 local function jobAllowed(job)
-    for _, wardrobe in ipairs(Config.Wardrobes or {}) do
+    for _, wardrobe in ipairs(GetWardrobes()) do -- server/wardrobe_setup.lua (wardrobes.json)
         if wardrobe.type == "job" and wardrobe.job == job then return true end
     end
     return false
@@ -105,9 +105,28 @@ RegisterNetEvent("illenium-appearance:server:clearCivilianClothes", function()
     if p and p.PlayerData.metadata.civilianClothes then exports.qbx_core:SetMetadata(source, "civilianClothes", nil) end
 end)
 
--- Players always spawn in their saved clothes, so the memory ends at login.
+-- Shift: uniformen huskes over relogg og restart. Står civilianClothes fortsatt ved
+-- innlogging, får spilleren jobbantrekket på igjen (klienten spør etter InitAppearance).
+-- Minnet slettes bare når det ikke lenger stemmer: ny jobb, annen modell eller
+-- antrekket finnes ikke - da står spilleren i sine vanlige klær.
+local function wornJobClothes(p)
+    local civ = p and p.PlayerData.metadata.civilianClothes
+    if not civ then return nil end
+    local job = p.PlayerData.job
+    local outfit = job and job.name == civ.job and ((p.PlayerData.metadata.jobOutfits or {})[civ.job] or {})[civ.model]
+    if not outfit then
+        exports.qbx_core:SetMetadata(p.PlayerData.source, "civilianClothes", nil)
+        return nil
+    end
+    return { model = civ.model, job = civ.job, outfit = outfit }
+end
+
 AddEventHandler("QBCore:Server:PlayerLoaded", function(p)
-    if p and p.PlayerData.metadata.civilianClothes then exports.qbx_core:SetMetadata(p.PlayerData.source, "civilianClothes", nil) end
+    wornJobClothes(p)
+end)
+
+lib.callback.register("illenium-appearance:server:getWornJobClothes", function(source)
+    return wornJobClothes(player(source))
 end)
 
 -- Job clothes must never become the character's normal clothes: whatever path saves

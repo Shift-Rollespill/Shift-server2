@@ -44,7 +44,11 @@ server_scripts {
     'bridge/qb/server/main.lua',
 }
 
+ui_page 'html/me.html' -- Shift: /meg-tekst i Shift-design
+
 files {
+    'html/me.html',
+    'html/fonts/*.ttf',
     'modules/*.lua',
     'data/*.lua',
     'shared/gangs.lua',

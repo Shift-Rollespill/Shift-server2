@@ -52,47 +52,6 @@ RegisterNetEvent('shift_multikarakter:server:clearPreviewBucket', function()
     SetPlayerRoutingBucket(src, Config.Buckets.DefaultBucket)
 end)
 
--- Bekreftet lagring av utseendet. illenium-appearance:server:saveAppearance er
--- en fire-and-forget-event: 2026-10-18 hadde 5 av 22 nye karakterer på prod
--- spilt uten at en eneste playerskins-rad ble skrevet (ingen SQL-feil i loggen,
--- eventen kom bare aldri fram), og de spawnet i standardklær ved neste innlogging.
--- Samme SQL som illenium sin Framework.SaveAppearance, men i én transaksjon og
--- med svar tilbake, så klienten kan prøve igjen.
-local freemodeModels = { mp_m_freemode_01 = true, mp_f_freemode_01 = true }
-
-lib.callback.register('shift_multikarakter:server:saveAppearance', function(source, appearance)
-    local player = exports.qbx_core:GetPlayer(source)
-    if not player then return false end
-    if type(appearance) ~= 'table' or type(appearance.components) ~= 'table' then return false end
-    if not freemodeModels[appearance.model] then return false end
-
-    local encoded = json.encode(appearance)
-    if #encoded > 262144 then return false end
-
-    local citizenid = player.PlayerData.citizenid
-    -- exports.oxmysql directly, not the @oxmysql/lib/MySQL.lua global: a
-    -- manifest change only takes effect after `refresh`, and a restart without
-    -- it left MySQL nil on dev (2026-10-18).
-    local p, settled = promise.new(), false
-    local function settle(value)
-        if settled then return end
-        settled = true
-        p:resolve(value)
-    end
-    exports.oxmysql:transaction({
-        { query = 'UPDATE playerskins SET active = 0 WHERE citizenid = ?', values = { citizenid } },
-        { query = 'DELETE FROM playerskins WHERE citizenid = ? AND model = ?', values = { citizenid, appearance.model } },
-        { query = 'INSERT INTO playerskins (citizenid, model, skin, active) VALUES (?, ?, ?, 1)', values = { citizenid, appearance.model, encoded } },
-    }, nil, settle)
-    SetTimeout(10000, function() settle(false) end)
-    local ok = Citizen.Await(p)
-    if not ok then
-        print(('[shift_multikarakter] kunne ikke lagre utseendet til %s'):format(citizenid))
-        return false
-    end
-    return true
-end)
-
 -- Testing/staff utility: flags the player's CURRENT character to be deleted
 -- automatically when they disconnect, so test characters don't have to be
 -- cleaned up by hand. Flag is captured up front (citizenid resolved right
@@ -121,9 +80,144 @@ end)
 -- Not a citizenid switch/logout handler within the same session on purpose
 -- -- this is a one-shot testing flag tied to whichever character was active
 -- when the command was run, consumed (or left unused) on actual disconnect.
+---------------------------------------------------------------------------
+-- Karakterinfo: bankvalg, velkomstbonus og «hopp over tutorial»
+---------------------------------------------------------------------------
+-- Flyt: klienten kaller beginCreate (fortsatt i karaktervalget, ikke logget
+-- inn) -> qbx_core:server:createCharacter -> karakterskaperen (illenium) ->
+-- bank- og tutorialstegene -> finishCreate med valgene.
+--
+-- Valgene godtas bare for en karakter som faktisk ble laget nå:
+--   * beginCreate krever at spilleren IKKE er logget inn på en karakter, og
+--     husker hvilke citizenid-er lisensen allerede eier.
+--   * finishCreate krever at karakteren spilleren nå er logget inn på IKKE
+--     var blant dem, at det har gått under 30 minutter, og at karakteren ikke
+--     allerede er satt opp (metadata SETUP_KEY).
+-- Dermed kan ingen gi en gammel karakter velkomstbonus ved å kalle
+-- hendelsene selv.
+
+local SETUP_KEY = 'multikarakterOppsett'
+local PENDING_TTL = 30 * 60
+local pendingCreate = {} -- src -> { owned = { [citizenid] = true }, at = os.time() }
+
+local function findBank(id)
+    local cfg = Config.BankChoice
+    if not cfg or not cfg.Enabled or type(id) ~= 'string' then return nil end
+    for _, bank in ipairs(cfg.Banks or {}) do
+        if bank.id == id then return bank end
+    end
+    return nil
+end
+
+local function getLicenses(src)
+    return GetPlayerIdentifierByType(src, 'license2'), GetPlayerIdentifierByType(src, 'license')
+end
+
+local function setMeta(src, player, key, value)
+    local ok = pcall(function() exports.qbx_core:SetMetadata(src, key, value) end)
+    if not ok and player and player.Functions and player.Functions.SetMetaData then
+        player.Functions.SetMetaData(key, value)
+    end
+end
+
+local function bonusKvpKey(license)
+    return ('velkomstbonus:%s'):format(license)
+end
+
+lib.callback.register('shift_multikarakter:server:beginCreate', function(source)
+    local src = source
+    if exports.qbx_core:GetPlayer(src) then return false end -- allerede logget inn
+
+    local license2, license = getLicenses(src)
+    if not license2 and not license then return false end
+
+    local owned = {}
+    local rows = MySQL.query.await('SELECT citizenid FROM players WHERE license = ? OR license = ?', {
+        license2 or '', license or ''
+    }) or {}
+    for _, row in ipairs(rows) do owned[row.citizenid] = true end
+
+    pendingCreate[src] = { owned = owned, at = os.time() }
+    return true
+end)
+
+lib.callback.register('shift_multikarakter:server:finishCreate', function(source, choices)
+    local src = source
+    choices = type(choices) == 'table' and choices or {}
+    local pending = pendingCreate[src]
+    pendingCreate[src] = nil
+    if not pending or os.time() - pending.at > PENDING_TTL then return false end
+
+    local player = exports.qbx_core:GetPlayer(src)
+    if not player then return false end
+
+    local data = player.PlayerData
+    local citizenid = data.citizenid
+    if not citizenid or pending.owned[citizenid] then return false end
+    if (data.metadata or {})[SETUP_KEY] then return false end
+
+    setMeta(src, player, SETUP_KEY, true)
+    local result = { bank = false, bonus = 0, tutorialSkipped = false }
+
+    -- Bank + velkomstbonus
+    local bank = findBank(choices.bank)
+    if bank then
+        local cfg = Config.BankChoice
+        setMeta(src, player, cfg.MetadataKey or 'bank', bank.id)
+        result.bank = bank.id
+
+        local bonus = math.floor(tonumber(bank.bonus) or 0)
+        if bonus > 0 then
+            local license2, license = getLicenses(src)
+            local licenseKey = license2 or license
+            local alreadyPaid = cfg.BonusOncePerLicense and licenseKey
+                and GetResourceKvpInt(bonusKvpKey(licenseKey)) == 1
+
+            if not alreadyPaid then
+                local paid = false
+                local ok = pcall(function()
+                    paid = exports.qbx_core:AddMoney(src, 'bank', bonus, cfg.BonusReason or 'velkomstbonus') ~= false
+                end)
+                if not ok and player.Functions and player.Functions.AddMoney then
+                    paid = player.Functions.AddMoney('bank', bonus, cfg.BonusReason or 'velkomstbonus') ~= false
+                end
+                if paid then
+                    result.bonus = bonus
+                    if cfg.BonusOncePerLicense and licenseKey then
+                        SetResourceKvpInt(bonusKvpKey(licenseKey), 1)
+                    end
+                end
+            end
+        end
+    end
+
+    -- Hopp over tutorialen
+    if choices.tutorial == 'skip' and GetResourceState('shift_tutorial') == 'started' then
+        local ok = pcall(function() exports.shift_tutorial:SetCompleted(src, true) end)
+        result.tutorialSkipped = ok
+    end
+
+    return result
+end)
+
+--- Banken en spiller valgte, med fordelene fra config, slik at andre
+--- ressurser (f.eks. shift_telefon eller butikker) kan bruke dem:
+---   local bank = exports.shift_multikarakter:GetPlayerBank(source)
+---   if bank and bank.effects.cashback then ... end
+--- Gir nil hvis spilleren ikke har valgt bank ennå.
+exports('GetPlayerBank', function(src)
+    local player = exports.qbx_core:GetPlayer(src)
+    if not player then return nil end
+    local key = (Config.BankChoice and Config.BankChoice.MetadataKey) or 'bank'
+    local bank = findBank((player.PlayerData.metadata or {})[key])
+    if not bank then return nil end
+    return { id = bank.id, label = bank.label, effects = bank.effects or {} }
+end)
+
 AddEventHandler('playerDropped', function()
     local src = source
     releasePreviewBucket(src)
+    pendingCreate[src] = nil
 
     local citizenid = permCharacters[src]
     if not citizenid then return end

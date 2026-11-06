@@ -33,7 +33,7 @@ function prisonModules.alarmCountdown()
         globalState.prisonAlarms = false
         for x = 1, #prisonBreakcfg.HackZones do
             local door = ox_doorlock:getDoorFromName(prisonBreakcfg.HackZones[x].gate)
-            TriggerEvent('ox_doorlock:setState', door.id, true)
+            if door then TriggerEvent('ox_doorlock:setState', door.id, true) end
         end
     end)
 end
@@ -58,7 +58,7 @@ function prisonModules.setTerminalHackedState(src, terminalID, setState)
 
     if setState then
         local door = ox_doorlock:getDoorFromName(prisonBreakcfg.HackZones[terminalID].gate)
-        TriggerEvent('ox_doorlock:setState', door.id, false)
+        if door then TriggerEvent('ox_doorlock:setState', door.id, false) end
         prisonModules.setTerminalCooldown(terminalID)
     end
 
@@ -91,7 +91,7 @@ function prisonModules.setTerminalCooldown(terminalID)
             isBusy = false,
             lastHacker = nil
         }
-        TriggerEvent('ox_doorlock:setState', door.id, true)
+        if door then TriggerEvent('ox_doorlock:setState', door.id, true) end
     end)
 end
 

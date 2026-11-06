@@ -26,24 +26,31 @@ Citizen.CreateThread(function()
     -- Additional logic can go here if needed after PlayerData is initialized
 end)
 
-RegisterNetEvent('QBCore:Client:OnPlayerLoaded')
-AddEventHandler('QBCore:Client:OnPlayerLoaded', function()
-
+-- Lager skanner-propsene lokalt (ikke nettverk) og bare én gang per klient.
+-- Før ble de laget som nettverks-objekter av ALLE spillere, to ganger hver.
+local panelsCreated = false
+local function SetupBankProps()
     AddRelationshipGroup('PLAYER')
     AddRelationshipGroup('guards')
-    -- Ensure createdObjects is initialized
     CreateModelHide(997.115, 2647.727, 39.890, 20.0, GetHashKey("kiiya_bank68_prop_sec_keypad"), 1)
     createdObjects = createdObjects or {}
+    if panelsCreated then return end
+    panelsCreated = true
 
--- Create security panels
-for index, panel in pairs(Config.Panels or {}) do
-    if panel.PropPos then
-        local panelObject = CreateObject(GetHashKey(panel.PropModel), panel.PropPos, true, true, false)
-        SetEntityHeading(panelObject, panel.Heading or 0.0)
-        FreezeEntityPosition(panelObject, true)
-        table.insert(createdObjects, panelObject)
+    for index, panel in pairs(Config.Panels or {}) do
+        if panel.PropPos then
+            loadModel(panel.PropModel)
+            local panelObject = CreateObject(GetHashKey(panel.PropModel), panel.PropPos, false, false, false)
+            SetEntityHeading(panelObject, panel.Heading or 0.0)
+            FreezeEntityPosition(panelObject, true)
+            table.insert(createdObjects, panelObject)
+        end
     end
 end
+
+RegisterNetEvent('QBCore:Client:OnPlayerLoaded')
+AddEventHandler('QBCore:Client:OnPlayerLoaded', function()
+    SetupBankProps()
 end)
 
 RegisterNetEvent("QBCore:Client:OnJobUpdate")
@@ -55,22 +62,59 @@ AddEventHandler('onResourceStart', function(resourceName)
     if GetCurrentResourceName() ~= resourceName then
         return
     end
-    TriggerServerEvent("estrp-DoorSystem:setDoorsRange", 402, 411, true)
-    AddRelationshipGroup('PLAYER')
-    AddRelationshipGroup('guards')
-    CreateModelHide(997.115, 2647.727, 39.890, 20.0, GetHashKey("kiiya_bank68_prop_sec_keypad"), 1)
-    -- Ensure createdObjects is initialized
-    createdObjects = createdObjects or {}
+    -- Før låste hver spiller som logget inn alle bankdørene, også midt i et ran.
+    -- Nå låses de bare hvis det ikke pågår et ran.
+    QBCore.Functions.TriggerCallback('estrp-r68robbery:server:isActive', function(active)
+        if not active then
+            CloseVaultDoor()
+        end
+    end)
+    SetupBankProps()
+end)
 
--- Create security panels
-for index, panel in pairs(Config.Panels or {}) do
-    if panel.PropPos then
-        local panelObject = CreateObject(GetHashKey(panel.PropModel), panel.PropPos, true, true, false)
-        SetEntityHeading(panelObject, panel.Heading or 0.0)
-        FreezeEntityPosition(panelObject, true)
-        table.insert(createdObjects, panelObject)
+-- Lukker hvelvdøra igjen. Scriptet roterer selve dør-objektet når den
+-- åpnes, og dørsystemet setter den ikke tilbake når den låses.
+local VAULT_MODEL = `kiiya_bank68_prop_vault_door`
+local VAULT_COORDS = vector3(967.965, 2644.764, 39.881)
+local VAULT_CLOSED_HEADING = 89.67 -- samme som dør 409 i estrp-DoorSystem
+vaultClosing = false
+function CloseVaultDoor()
+    vaultClosing = true
+    local obj = GetClosestObjectOfType(VAULT_COORDS.x, VAULT_COORDS.y, VAULT_COORDS.z, 5.0, VAULT_MODEL, false, false, false)
+    if obj ~= 0 and DoesEntityExist(obj) then
+        FreezeEntityPosition(obj, false)
+        SetEntityHeading(obj, VAULT_CLOSED_HEADING)
+        FreezeEntityPosition(obj, true)
     end
 end
+
+-- Serveren ber om at bankdørene låses (ved reset / oppstart)
+RegisterNetEvent('estrp-r68robbery:client:lockdoors', function()
+    VaultDoorOpen = false
+    CloseVaultDoor()
+end)
+
+-- Vakt: så lenge hvelvet ikke er åpnet i et ran, holdes døra lukket.
+-- Tar også tilfellene der døra ikke var lastet inn da den skulle lukkes
+-- (spilleren var langt unna), eller noe annet har dreid den opp.
+CreateThread(function()
+    while true do
+        Wait(1000)
+        if not VaultDoorOpen then
+            local ped = PlayerPedId()
+            if #(GetEntityCoords(ped) - VAULT_COORDS) < 60.0 then
+                local obj = GetClosestObjectOfType(VAULT_COORDS.x, VAULT_COORDS.y, VAULT_COORDS.z, 5.0, VAULT_MODEL, false, false, false)
+                if obj ~= 0 and DoesEntityExist(obj) then
+                    local diff = math.abs(((GetEntityHeading(obj) - VAULT_CLOSED_HEADING + 180.0) % 360.0) - 180.0)
+                    if diff > 1.0 then
+                        FreezeEntityPosition(obj, false)
+                        SetEntityHeading(obj, VAULT_CLOSED_HEADING)
+                        FreezeEntityPosition(obj, true)
+                    end
+                end
+            end
+        end
+    end
 end)
 
 -- Creates Animation For Smashing Cases
@@ -81,7 +125,7 @@ function loadAnimDict(dict)
     end
 end
 
-local guardsspawned = false
+guardsspawned = false -- global: deles med functions_open.lua
 
 -- Spawning Guards
 local playerGroup = `PLAYER`
@@ -268,6 +312,10 @@ end
 
 
 function Drill(bank, drillIndex)
+    if not VaultDoorOpen then
+        Notifi({ title = Config.title, text = Text('cantdo'), icon = 'fa-solid fa-vault', color = '#ff0000' })
+        return
+    end
     if busy or drilling or grabbing then
         Notifi({ title = Config.title, text = Text('busy'), icon = 'fa-solid fa-toolbox', color = '#ff0000' })
         return
@@ -276,7 +324,6 @@ function Drill(bank, drillIndex)
     drilling = true
     grabNow = true
     robber = true
-    TriggerServerEvent('fleecaheist:server:lootSync', bank, 'drills', drillIndex)
     TriggerServerEvent('estrp-r68robbery:server:setVitrineState', 'isBusy', true, drillIndex)
     local ped = PlayerPedId()
     local pedCo, pedRotation = GetEntityCoords(ped), GetEntityRotation(ped)
@@ -322,7 +369,9 @@ function Drill(bank, drillIndex)
     PlayCamAnim(cam, 'drill_straight_idle_cam', animDict, vaultPos, vaultRot, 0, 2)
     PlaySoundFromEntity(soundId, "Drill", laserDrill, "DLC_HEIST_FLEECA_SOUNDSET", 1, 0)
 
-    Drilling.Start(function(status)
+    -- Skillcheck fra minibankranet i stedet for det gamle bore-minispillet.
+    -- Bore-animasjonen over fortsetter mens man trykker.
+    local function onDrillDone(status)
         if status then
             StopSound(soundId)
             NetworkStartSynchronisedScene(Drillanims['scenes'][5])
@@ -358,12 +407,13 @@ function Drill(bank, drillIndex)
                 TriggerServerEvent("estrp-r68robbery:server:removedrill")
             end
     end
-end)
+    end
+    onDrillDone(R68Ring.run(vaultPos))
 end
 
 function VitrineSetup()
-    local random = math.random(1, 5)
     local glassConfig = Config['Safesetup']['Vitrine']
+    local random = math.random(1, #glassConfig['rewards'])
     
     loadModel(glassConfig['rewards'][random]['object']['model'])
     loadModel('h4_prop_h4_glass_disp_01a')
@@ -398,13 +448,15 @@ function GlassCuttingScene()
         return
     end
 
-    DisableControlAction(19, true)
-    DisableControlAction(73, true)
+    sceneObject = GetClosestObjectOfType(964.394, 2656.730, 38.585, 1.0, GetHashKey('h4_prop_h4_glass_disp_01a'), 0, 0, 0)
+    if sceneObject == 0 or not GlassCutting['globalObject'] or not VaultDoorOpen then
+        Notifi({ title = Config.title, text = Text('cantdo'), icon = 'fa-solid fa-vault', color = '#ff0000' })
+        return
+    end
     busy = true
     local ped = PlayerPedId()
     local pedCo, pedRotation = GetEntityCoords(ped), GetEntityRotation(ped)
     local animDict = 'anim@scripted@heist@ig16_glass_cut@male@'
-    sceneObject = GetClosestObjectOfType(964.394, 2656.730, 38.585, 1.0, GetHashKey('h4_prop_h4_glass_disp_01a'), 0, 0, 0)
     scenePos = GetEntityCoords(sceneObject)
     sceneRot = GetEntityRotation(sceneObject)
     globalObj = GetClosestObjectOfType(964.394, 2656.730, 38.585, 5.0, GetHashKey(GlassCutting['globalObject']), 0, 0, 0)
@@ -574,6 +626,10 @@ end)
 
 
 function R68VaultDrill()
+    if busy or not r68heist or not panel3enabled or VaultDoorOpen then
+        Notifi({ title = Config.title, text = Text('cantdo'), icon = 'fa-solid fa-vault', color = '#ff0000' })
+        return
+    end
     busy = true
     robber = true
     local ped = PlayerPedId()
@@ -650,7 +706,7 @@ function R68VaultDrill()
 end
 
 RegisterNetEvent('estrp-r68robbery:client:plantc4', function()
-    openTimerInput()
+    R68BankC4Minigame()
 end)
 
 function openTimerInput()
@@ -739,6 +795,8 @@ local isSpawned = false
 local spawnedTrolleys = {} -- Store spawned trolley entity handles
 
 function SpawnTrolleys()
+    -- Før: hvis samme spiller hacket PC-en i et nytt ran, låste klienten seg (evig løkke)
+    if isSpawned then return end
     local AmountSpawned = 0
     local MaxAmount = math.random(Config.MinTrolleys, Config.MaxTrolleys)
     local bankData = Config.Safesetup
@@ -859,7 +917,8 @@ RegisterNetEvent('estrp-r68robbery:client:TrolleySync', function(type, trolleyid
         local entity = NetworkGetEntityFromNetworkId(arg2)
 
         -- Wait until the entity exists and is fully streamed in
-        while (not DoesEntityExist(entity) or not NetworkHasControlOfEntity(entity)) and attempts < maxAttempts do
+        -- (andre spillere får aldri kontroll over tralla, så vi venter bare på at den finnes)
+        while not DoesEntityExist(entity) and attempts < maxAttempts do
             Wait(100)
             entity = NetworkGetEntityFromNetworkId(arg2)
             attempts = attempts + 1
@@ -950,11 +1009,14 @@ AddEventHandler('estrp-r68robbery:grab', function(name)
     local model = "hei_prop_heist_cash_pile"
 
     -- Get the closest trolley object
-    Trolley = GetClosestObjectOfType(GetEntityCoords(ped), 1.5, `hei_prop_hei_cash_trolly_01`, false, false, false)
-    if DoesEntityExist(Trolley) then
-        local trolleyNetId = NetworkGetNetworkIdFromEntity(Trolley)
-        TriggerServerEvent('estrp-r68robbery:removeTrolleyZone', trolleyNetId)
+    Trolley = GetClosestObjectOfType(GetEntityCoords(ped), 2.0, `hei_prop_hei_cash_trolly_01`, false, false, false)
+    if not DoesEntityExist(Trolley) then
+        grabbing = false
+        disableinput = false
+        return
     end
+    local trolleyNetId = NetworkGetNetworkIdFromEntity(Trolley)
+    TriggerServerEvent('estrp-r68robbery:removeTrolleyZone', trolleyNetId)
 
     local CashAppear = function()
         local pedCoords = GetEntityCoords(ped)
@@ -1000,6 +1062,8 @@ AddEventHandler('estrp-r68robbery:grab', function(name)
 
     -- Check if the trolley is already being interacted with
     if IsEntityPlayingAnim(trollyobj, "anim@heists@ornate_bank@grab_cash", "cart_cash_dissapear", 3) then
+        grabbing = false
+        disableinput = false
         return
     end
 
@@ -1009,7 +1073,7 @@ AddEventHandler('estrp-r68robbery:grab', function(name)
     RequestAnimDict("anim@heists@ornate_bank@grab_cash")
     RequestModel(baghash)
     RequestModel(emptyobj)
-    while not HasAnimDictLoaded("anim@heists@ornate_bank@grab_cash") and not HasModelLoaded(emptyobj) and not HasModelLoaded(baghash) do
+    while not HasAnimDictLoaded("anim@heists@ornate_bank@grab_cash") or not HasModelLoaded(emptyobj) or not HasModelLoaded(baghash) do
         Citizen.Wait(100)
     end
 
@@ -1086,28 +1150,22 @@ AddEventHandler('estrp-r68robbery:client:synced', function(syncevent, index, ind
     main = true
     r68heist = true
     r68initiator = true
-    TriggerServerEvent("estrp-DoorSystem:toggleDoor", 406, false)
     elseif syncevent == 'tomanagers' then
-            TriggerServerEvent("estrp-DoorSystem:toggleDoor", 407, false)
             r68initiator = true
             r68heist = true
     elseif syncevent == 'enablepanel3' then
             panel3enabled = true
-             TriggerServerEvent("estrp-DoorSystem:toggleDoor", 408, false)
             r68initiator = true
             r68heist = true
     elseif syncevent == 'togarage' then    
-           TriggerServerEvent("estrp-DoorSystem:setDoorsRange", 403, 405, false)        
            r68initiator = true
            r68heist = true
     elseif syncevent == 'r68Cutted' then
             r68Cutted = true
     elseif syncevent == 'firstmelted' then
-            TriggerServerEvent("estrp-DoorSystem:toggleDoor", 410, false)
             initiatorpacific = true
             r68heist = true
     elseif syncevent == 'secondmelted' then
-            TriggerServerEvent("estrp-DoorSystem:toggleDoor", 411, false)
             initiatorpacific = true
             r68heist = true
     elseif syncevent == 'RemoveItems' then
@@ -1117,15 +1175,16 @@ AddEventHandler('estrp-r68robbery:client:synced', function(syncevent, index, ind
     elseif syncevent == 'openvault' then
             local VaultModel = "kiiya_bank68_prop_vault_door"
             local VaultCoords = vector3(967.965, 2644.764, 39.881)-- rot: 306.4
-            TriggerServerEvent("estrp-DoorSystem:toggleDoor", 409, false)
+            vaultClosing = false
             r68initiator = true
+            VaultDoorOpen = true
         
                 -- Handle bank vault door
                 local VaultObj = GetClosestObjectOfType(VaultCoords, 5.0, GetHashKey(VaultModel), false, false, false)
                 if VaultObj ~= 0 and DoesEntityExist(VaultObj) then
                     local openheading = 342.294  -- Use the bank's door heading
                     Citizen.CreateThread(function()
-                        while DoesEntityExist(VaultObj) do
+                        while DoesEntityExist(VaultObj) and not vaultClosing do
                             local closedheading = GetEntityHeading(VaultObj)
         
                             -- If the door is not at the desired heading, adjust it
@@ -1145,11 +1204,11 @@ AddEventHandler('estrp-r68robbery:client:synced', function(syncevent, index, ind
             local VaultModel = "kiiya_bank68_prop_vault_door"
             local VaultCoords = vector3(967.965, 2644.764, 39.881)
             local VaultObj = GetClosestObjectOfType(VaultCoords, 5.0, GetHashKey(VaultModel), false, false, false)
-            TriggerServerEvent("estrp-DoorSystem:toggleDoor", 409, false)
+            vaultClosing = false
             r68initiator = true
+            VaultDoorOpen = true
             SetEntityHeading(VaultObj, 342.294)
     elseif syncevent == 'finishheist' then
-        TriggerServerEvent("estrp-DoorSystem:setDoorsRange", 402, 411, true)
          for k, v in pairs(Config.Targets) do
         if v["isOpened"] then  -- Only update if it's true
             Config.Targets[k]["isOpened"] = false
@@ -1175,6 +1234,13 @@ AddEventHandler('estrp-r68robbery:client:synced', function(syncevent, index, ind
         r68initiator = false
         panel3enabled = false
         r68Cutted = false
+        VaultDoorOpen = false
+        CloseVaultDoor()
+        guardsspawned = false
+        isSpawned = false
+        taken = false
+        GlassCutting['globalObject'] = nil
+        GlassCutting['globalItem'] = nil
         if DoesEntityExist(reward) then
             DeleteObject(reward)
         end
@@ -1204,6 +1270,7 @@ AddEventHandler('estrp-r68robbery:client:synced', function(syncevent, index, ind
         end
         -- Clear the table after removing the trolleys
         Trolleys = {}
+        spawnedTrolleys = {}
             if DoesEntityExist(NewTrolley) then
                 while not NetworkHasControlOfEntity(NewTrolley) do
                     Citizen.Wait(1)
@@ -1211,12 +1278,6 @@ AddEventHandler('estrp-r68robbery:client:synced', function(syncevent, index, ind
                 end
                 DeleteObject(NewTrolley)
             end
-        DeleteEntity(hrcase1)
-        DeleteEntity(hrcase2)
-        DeleteEntity(hrcase3)
-        DeleteEntity(hrcase4)
-        TriggerServerEvent("estrp-r68robbery:cleanUp")
-        TriggerServerEvent("estrp-r68robbery:resetrobbery")
         TriggerServerEvent("estrp-r68robbery:removeguards")
     end
 end)
@@ -1277,12 +1338,6 @@ AddEventHandler("estrp-r68robbery:resetRobberyClient", function()
                 end
                 DeleteObject(NewTrolley)
             end
-    DeleteEntity(hrcase1)
-    DeleteEntity(hrcase2)
-    DeleteEntity(hrcase3)
-    DeleteEntity(hrcase4)
-    TriggerServerEvent("estrp-r68robbery:cleanUp")
-    TriggerServerEvent("estrp-r68robbery:resetrobbery")
     TriggerServerEvent("estrp-r68robbery:removeguards")
 end)
 
@@ -1300,11 +1355,14 @@ AddEventHandler('estrp-r68robbery:grabgold', function(name)
     local ped = PlayerPedId()
     local model = "ch_prop_gold_bar_01a"
 
-    Trolley = GetClosestObjectOfType(GetEntityCoords(ped), 1.5, 2007413986, false, false, false)
-    if DoesEntityExist(Trolley) then
-        local trolleyNetId = NetworkGetNetworkIdFromEntity(Trolley)
-        TriggerServerEvent('estrp-r68robbery:removeTrolleyZone', trolleyNetId)
+    Trolley = GetClosestObjectOfType(GetEntityCoords(ped), 2.0, 2007413986, false, false, false)
+    if not DoesEntityExist(Trolley) then
+        grabbing = false
+        disableinput = false
+        return
     end
+    local trolleyNetId = NetworkGetNetworkIdFromEntity(Trolley)
+    TriggerServerEvent('estrp-r68robbery:removeTrolleyZone', trolleyNetId)
     
     local CashAppear = function()
 	    local pedCoords = GetEntityCoords(ped)
@@ -1345,6 +1403,8 @@ AddEventHandler('estrp-r68robbery:grabgold', function(name)
     local emptyobj = `hei_prop_hei_cash_trolly_03`
 
 	if IsEntityPlayingAnim(trollyobj, "anim@heists@ornate_bank@grab_cash", "cart_cash_dissapear", 3) then
+		grabbing = false
+		disableinput = false
 		return
     end
     local baghash =`hei_p_m_bag_var22_arm_s`
@@ -1352,7 +1412,7 @@ AddEventHandler('estrp-r68robbery:grabgold', function(name)
     RequestAnimDict("anim@heists@ornate_bank@grab_cash")
     RequestModel(baghash)
     RequestModel(emptyobj)
-    while not HasAnimDictLoaded("anim@heists@ornate_bank@grab_cash") and not HasModelLoaded(emptyobj) and not HasModelLoaded(baghash) do
+    while not HasAnimDictLoaded("anim@heists@ornate_bank@grab_cash") or not HasModelLoaded(emptyobj) or not HasModelLoaded(baghash) do
         Citizen.Wait(100)
     end
 	while not NetworkHasControlOfEntity(trollyobj) do
@@ -1418,6 +1478,7 @@ AddEventHandler('onResourceStop', function(resourceName)
     panel3enabled = false
     r68Cutted = false
     VaultDoorOpen = false
+    CloseVaultDoor()
     -- Clear the table after removing the trolleys
     Trolleys = {}
     if DoesEntityExist(reward) then
@@ -1458,13 +1519,6 @@ AddEventHandler('onResourceStop', function(resourceName)
             DeleteObject(obj)
         end
     end
-    TriggerEvent("estrp-r68robbery:cleanUp")
-    TriggerServerEvent("estrp-r68robbery:resetrobbery")
-    TriggerServerEvent("estrp-r68robbery:resetRobberyForAll")
-    DeleteEntity(hrcase1)
-    DeleteEntity(hrcase2)
-    DeleteEntity(hrcase3)
-    DeleteEntity(hrcase4)
 end)
 
 --- Cleanup

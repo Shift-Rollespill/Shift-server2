@@ -2,26 +2,16 @@ local QBCore = exports['qb-core']:GetCoreObject()
 local accessFile = "access.json"
 local accessStore = {}
 local rentalsTable = "shift_bilkjop_rentals"
+local loansTable = "shift_bilkjop_loans"
 
 -- ---------------------------------------------------------------------------
--- Kjøretøybilder (uz_AutoShot)
--- uz_AutoShot lagrer bilder i shots/vehicles/<modell>.png og laster dem opp til
--- FiveManage; image-index.json peker "vehicles/<modell>.png" -> CDN-URL.
+-- Kjøretøybilder: kun fra Vehicle Studio (jg-vehiclestudio).
+-- Biler uten bilde der vises med plassholder. Config.VehicleImages overstyrer.
 -- ---------------------------------------------------------------------------
-local photoIndexCache = nil
-local photoIndexLoadedAt = 0
-
-local function photoResource()
-    return (Config.VehicleImageProvider and Config.VehicleImageProvider.resource) or "uz_AutoShot"
-end
-
-local function getPhotoIndex()
-    if photoIndexCache and os.time() - photoIndexLoadedAt < 60 then return photoIndexCache end
-    local raw = LoadResourceFile(photoResource(), "image-index.json")
-    local ok, data = pcall(json.decode, raw or "{}")
-    photoIndexCache = ok and type(data) == "table" and data or {}
-    photoIndexLoadedAt = os.time()
-    return photoIndexCache
+local function studioImage(model)
+    if GetResourceState('jg-vehiclestudio') ~= 'started' then return nil end
+    local ok, url = pcall(function() return exports['jg-vehiclestudio']:getImage(model) end)
+    if ok and type(url) == 'string' and url ~= '' then return url end
 end
 
 local function allDealerModels()
@@ -41,93 +31,49 @@ end
 
 local function getVehicleImages()
     local images = {}
-    if Config.VehicleImageProvider and Config.VehicleImageProvider.enabled == false then return images end
-    local index = getPhotoIndex()
     for _, model in ipairs(allDealerModels()) do
-        local url = index["vehicles/" .. model .. ".png"] or index["vehicles/" .. model .. ".webp"] or index["vehicles/" .. model .. ".jpg"]
-        if type(url) == "string" and url ~= "" then images[model] = url end
+        images[model] = studioImage(model)
     end
     return images
 end
 
--- Et bilde regnes som tatt når det finnes i indeksen, eller ligger på disk og
--- venter på opplasting (da skal det ikke fotograferes på nytt).
 local function getMissingPhotoModels()
-    local index = getPhotoIndex()
     local missing = {}
     for _, model in ipairs(allDealerModels()) do
-        local key = "vehicles/" .. model .. ".png"
-        if not index[key] and not (Config.VehicleImages and Config.VehicleImages[model]) then
-            local file = LoadResourceFile(photoResource(), "shots/" .. key)
-            if not file or #file <= 32 then missing[#missing + 1] = model end
+        if not (Config.VehicleImages and Config.VehicleImages[model]) and not studioImage(model) then
+            missing[#missing + 1] = model
         end
     end
     return missing
 end
 
-local function canTakePhotos(src)
-    return src and src > 0 and IsPlayerAceAllowed(tostring(src), "command.bilkjopfoto")
-end
-
-local function startPhotoCapture(src, models)
-    if #models == 0 then
-        TriggerClientEvent("shift_bilkjop:notify", src, "Alle kjøretøy i bilkjøpet har allerede bilde.", "success")
-        return
-    end
-    TriggerClientEvent("shift_bilkjop:capturePhotos", src, models)
-end
-
-local function remindAboutMissingPhotos(src)
-    local auto = Config.AutoPhotos or {}
-    if auto.enabled == false or GetResourceState(photoResource()) ~= "started" or not canTakePhotos(src) then return end
-    local missing = getMissingPhotoModels()
-    if #missing == 0 then return end
-    if auto.autoStart then
-        startPhotoCapture(src, missing)
-    else
-        TriggerClientEvent("shift_bilkjop:notify", src, ("%d kjøretøy i bilkjøpet mangler bilde. Skriv /bilkjopfoto for å fotografere dem automatisk."):format(#missing), "primary")
-    end
-end
-
-RegisterCommand("bilkjopfoto", function(src, args)
+-- Viser bilene som mangler bilde i chatten, så de kan fotograferes i Vehicle Studio (/vehiclestudio).
+local function showMissingPhotos(src, models)
     if src == 0 then
-        local missing = getMissingPhotoModels()
-        print(("[shift_bilkjop] %d kjøretøy mangler bilde: %s"):format(#missing, table.concat(missing, ", ")))
+        print(('[Bilkjøp] %d biler mangler bilde: %s'):format(#models, table.concat(models, ', ')))
         return
     end
-    if GetResourceState(photoResource()) ~= "started" then
-        TriggerClientEvent("shift_bilkjop:notify", src, photoResource() .. " kjører ikke.", "error")
+    if #models == 0 then
+        TriggerClientEvent('ox_lib:notify', src, { type = 'success', title = 'Bilkjøp', description = 'Alle bilene har bilde fra Vehicle Studio.' })
         return
     end
-    -- /bilkjopfoto        -> bare manglende bilder
-    -- /bilkjopfoto alle   -> ta alle på nytt
-    -- /bilkjopfoto modell -> én bestemt modell
-    local arg = args[1] and args[1]:lower()
-    local models
-    if arg == "alle" then
-        models = allDealerModels()
-    elseif arg then
-        models = { arg }
-    else
-        models = getMissingPhotoModels()
-    end
-    startPhotoCapture(src, models)
-end, true)
+    TriggerClientEvent('chat:addMessage', src, { args = { 'Bilkjøp', ('%d biler mangler bilde: %s'):format(#models, table.concat(models, ', ')) } })
+    TriggerClientEvent('ox_lib:notify', src, { type = 'inform', title = 'Bilkjøp', duration = 10000,
+        description = ('%d biler mangler bilde (se chatten). Ta bilde av dem i Vehicle Studio.'):format(#models) })
+end
 
-AddEventHandler("QBCore:Server:OnPlayerLoaded", function()
-    local src = source
-    SetTimeout(20000, function() remindAboutMissingPhotos(src) end)
-end)
+-- /bilkjopfoto -> viser kjøretøyene i bilkjøpet som mangler bilde
+RegisterCommand("bilkjopfoto", function(src)
+    showMissingPhotos(src, getMissingPhotoModels())
+end, true)
 
 AddEventHandler("onResourceStart", function(resourceName)
     if resourceName ~= GetCurrentResourceName() then return end
     SetTimeout(5000, function()
-        if GetResourceState(photoResource()) ~= "started" then return end
         local missing = getMissingPhotoModels()
         if #missing > 0 then
-            print(("[shift_bilkjop] %d kjøretøy mangler bilde. En admin kan kjøre /bilkjopfoto i spillet."):format(#missing))
+            print(("[shift_bilkjop] %d kjøretøy mangler bilde fra Vehicle Studio. Skriv /bilkjopfoto for listen."):format(#missing))
         end
-        for _, playerId in ipairs(GetPlayers()) do remindAboutMissingPhotos(tonumber(playerId)) end
     end)
 end)
 
@@ -178,8 +124,28 @@ CreateThread(function()
             `status` VARCHAR(24) NOT NULL DEFAULT 'active',
             PRIMARY KEY (`id`),
             KEY `idx_citizenid_status` (`citizenid`, `status`)
-        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
     ]]):format(rentalsTable))
+
+    -- Gratis lånebiler (Config.Loans). taken_out = bilen er tatt ut av garasjen minst én
+    -- gang; parkeres den etter det, er den levert tilbake.
+    exports.oxmysql:execute(([[
+        CREATE TABLE IF NOT EXISTS `%s` (
+            `id` INT NOT NULL AUTO_INCREMENT,
+            `citizenid` VARCHAR(64) NOT NULL,
+            `dealer` VARCHAR(64) NOT NULL,
+            `vehicle` VARCHAR(64) NOT NULL,
+            `label` VARCHAR(128) NOT NULL,
+            `plate` VARCHAR(16) NOT NULL,
+            `started_at` INT NOT NULL,
+            `ended_at` INT DEFAULT NULL,
+            `taken_out` TINYINT NOT NULL DEFAULT 0,
+            `status` VARCHAR(24) NOT NULL DEFAULT 'active',
+            PRIMARY KEY (`id`),
+            KEY `idx_status` (`status`),
+            KEY `idx_plate` (`plate`)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+    ]]):format(loansTable))
 end)
 
 local function notify(src, message, notifyType)
@@ -302,7 +268,9 @@ local function isAccessAdmin(playerData)
     return getGradeLevel(playerData.job) >= (Config.AdminMinGrade or 4)
 end
 
+-- Alle som slipper forbi admin-sjekken (kjøretøy-tilgang i sjefsmenyen) kan endre seg selv.
 local function canEditAccessTarget(actor, cid)
+    if cid == actor.citizenid then return true end
     local target = exports.qbx_core:GetPlayerByCitizenId(cid) or exports.qbx_core:GetOfflinePlayer(cid)
     return target and cid ~= actor.citizenid and target.PlayerData.job.name == actor.job.name
         and getGradeLevel(target.PlayerData.job) < getGradeLevel(actor.job)
@@ -552,6 +520,137 @@ CreateThread(function()
     end
 end)
 
+-- ---------------------------------------------------------------------------
+-- Gratis lånebiler
+-- ---------------------------------------------------------------------------
+local function loanLimit(dealerKey, vehicleModel)
+    local dealerLoans = Config.Loans and Config.Loans[dealerKey]
+    return dealerLoans and tonumber(dealerLoans[vehicleModel]) or 0
+end
+
+-- Ledige lånebiler per modell for forhandleren, og spillerens egne aktive lån.
+local function getLoanSnapshot(dealerKey, citizenid, cb)
+    local limits = Config.Loans and Config.Loans[dealerKey] or {}
+    exports.oxmysql:query(("SELECT id, citizenid, vehicle, label, plate, started_at, taken_out FROM `%s` WHERE dealer = ? AND status = 'active'"):format(loansTable), {
+        dealerKey
+    }, function(rows)
+        local used, mine = {}, {}
+        for _, row in ipairs(rows or {}) do
+            used[row.vehicle] = (used[row.vehicle] or 0) + 1
+            if row.citizenid == citizenid then
+                mine[#mine + 1] = {
+                    id = row.id,
+                    vehicle = row.vehicle,
+                    label = row.label,
+                    plate = row.plate,
+                    startedAt = row.started_at,
+                    takenOut = row.taken_out == 1
+                }
+            end
+        end
+
+        local available, max = {}, {}
+        for model, limit in pairs(limits) do
+            max[model] = limit
+            available[model] = math.max(0, limit - (used[model] or 0))
+        end
+
+        cb({ available = available, max = max, active = mine, perPlayer = Config.MaxLoansPerPlayer or 1 })
+    end)
+end
+
+-- Lånebilen er parkert: den slettes fra spillerens biler og blir ledig igjen.
+local function returnLoan(loan, cb)
+    exports.oxmysql:update(("UPDATE `%s` SET status = 'returned', ended_at = ? WHERE id = ? AND status = 'active'"):format(loansTable), {
+        os.time(),
+        loan.id
+    }, function(changed)
+        if (tonumber(changed) or 0) == 0 then
+            if cb then cb(false) end
+            return
+        end
+        removeVehicleFromGarage(loan.citizenid, loan.plate, function()
+            local Player = exports.qbx_core:GetPlayerByCitizenId(loan.citizenid)
+            if Player then
+                notify(Player.PlayerData.source, ("Lånebilen %s (%s) er levert tilbake."):format(loan.label or loan.vehicle, loan.plate), "success")
+            end
+            if cb then cb(true) end
+        end)
+    end)
+end
+
+-- Går gjennom aktive lån mot garasjen (jg-advancedgarages: in_garage).
+-- Ute av garasjen -> merk taken_out. Inne igjen etter å ha vært ute -> levert.
+-- Er bilen borte fra player_vehicles (slettet av admin o.l.), avsluttes lånet.
+-- justStored: garasjen sa nettopp fra at denne bilen ble parkert.
+local function sweepLoans(justStored)
+    local query = ("SELECT id, citizenid, vehicle, label, plate, taken_out FROM `%s` WHERE status = 'active'"):format(loansTable)
+    local params = {}
+    if justStored then
+        query = query .. " AND plate = ?"
+        params[1] = justStored
+    end
+
+    exports.oxmysql:query(query, params, function(loans)
+        if not loans or #loans == 0 then return end
+
+        -- Egen spørring i stedet for JOIN: lånetabellen og player_vehicles kan ha ulik collation
+        -- (MariaDB 13 sin standard mot utf8mb4_unicode_ci), og da feiler `=` mellom kolonnene.
+        local plates = {}
+        for i, loan in ipairs(loans) do plates[i] = loan.plate end
+        local marks = ("?, "):rep(#plates):sub(1, -3)
+        exports.oxmysql:query(("SELECT plate, citizenid, in_garage FROM player_vehicles WHERE plate IN (%s)"):format(marks), plates, function(rows)
+            local garage = {}
+            for _, row in ipairs(rows or {}) do garage[row.plate .. "|" .. row.citizenid] = tonumber(row.in_garage) end
+
+            for _, loan in ipairs(loans) do
+                local inGarage = garage[loan.plate .. "|" .. loan.citizenid]
+                if inGarage == nil then
+                    exports.oxmysql:update(("UPDATE `%s` SET status = 'ended', ended_at = ? WHERE id = ?"):format(loansTable), { os.time(), loan.id })
+                elseif inGarage == 0 and tonumber(loan.taken_out) ~= 1 then
+                    exports.oxmysql:update(("UPDATE `%s` SET taken_out = 1 WHERE id = ?"):format(loansTable), { loan.id })
+                elseif inGarage == 1 and (tonumber(loan.taken_out) == 1 or justStored) then
+                    returnLoan(loan)
+                end
+            end
+        end)
+    end)
+end
+
+CreateThread(function()
+    Wait(5000)
+    while true do
+        sweepLoans()
+        Wait(20000)
+    end
+end)
+
+-- Hint fra garasjen (shift_garages sin VehicleRemoveKeys) om at en bil nettopp ble parkert.
+-- Serveren stoler ikke på hintet: lånet må tilhøre spilleren og bilen må stå i garasjen i DB.
+local storedHints = {}
+RegisterNetEvent("shift_bilkjop:vehicleStored", function(plate)
+    local src = source
+    if type(plate) ~= "string" or #plate > 16 then return end
+    local now = GetGameTimer()
+    if storedHints[src] and now - storedHints[src] < 1000 then return end
+    storedHints[src] = now
+
+    local Player = exports.qbx_core:GetPlayer(src)
+    if not Player then return end
+    plate = plate:upper():gsub("^%s+", ""):gsub("%s+$", "")
+
+    exports.oxmysql:scalar(("SELECT id FROM `%s` WHERE plate = ? AND citizenid = ? AND status = 'active' LIMIT 1"):format(loansTable), {
+        plate,
+        Player.PlayerData.citizenid
+    }, function(id)
+        if not id then return end
+        -- Garasjen skriver in_garage litt etter at nøklene fjernes.
+        SetTimeout(2000, function() sweepLoans(plate) end)
+    end)
+end)
+
+AddEventHandler("playerDropped", function() storedHints[source] = nil end)
+
 ---@param dealerKey string
 ---@param vehicleModel string
 -- Bilkjøpet er en app i FruitOS: kjøperen må sitte ved en maskin som har
@@ -675,6 +774,83 @@ RegisterNetEvent("custom:attemptPurchase", function(dealerKey, vehicleModel)
     end)
 end)
 
+local loanBusy = {}
+
+RegisterNetEvent("shift_bilkjop:borrow", function(dealerKey, vehicleModel)
+    local src = source
+    local Player = exports.qbx_core:GetPlayer(src)
+    if not Player then return end
+
+    if not atDealerMachine(src, dealerKey) then
+        purchaseResult(src, false, "Lån gjøres fra en PC med bilkjøp.")
+        return
+    end
+
+    local playerData = Player.PlayerData
+    local dealer, vehicle = getVehicleConfig(dealerKey, vehicleModel)
+    local limit = dealer and vehicle and loanLimit(dealerKey, vehicleModel) or 0
+    if limit <= 0 then
+        purchaseResult(src, false, "Denne bilen kan ikke lånes.")
+        return
+    end
+
+    if not hasGroupAccess(playerData, dealer.group, dealer.groupType)
+        or (not canUsePermission(vehicle.perms, playerData) and not hasVehicleAccess(playerData, vehicle.vehicle)) then
+        purchaseResult(src, false, "Du har ikke tilgang til dette kjøretøyet.")
+        return
+    end
+
+    -- Én utlåning om gangen per forhandler, så to samtidige lån ikke tar den siste bilen begge to.
+    if loanBusy[dealerKey] then
+        purchaseResult(src, false, "Prøv igjen om et øyeblikk.")
+        return
+    end
+    loanBusy[dealerKey] = true
+
+    getLoanSnapshot(dealerKey, playerData.citizenid, function(loans)
+        local function done(ok, message)
+            loanBusy[dealerKey] = nil
+            purchaseResult(src, ok, message)
+        end
+
+        if #loans.active >= loans.perPlayer then
+            done(false, "Du har allerede en lånebil. Parker den i garasjen først.")
+            return
+        end
+        if (loans.available[vehicleModel] or 0) <= 0 then
+            done(false, ("Alle %s er utlånt."):format(vehicle.label))
+            return
+        end
+
+        local plate = generateNorwegianPlate()
+        local vehicleHash = joaat and joaat(vehicle.vehicle) or GetHashKey(vehicle.vehicle)
+
+        exports.oxmysql:insert(("INSERT INTO `%s` (citizenid, dealer, vehicle, label, plate, started_at, status) VALUES (?, ?, ?, ?, ?, ?, 'active')"):format(loansTable), {
+            playerData.citizenid,
+            dealerKey,
+            vehicle.vehicle,
+            vehicle.label,
+            plate,
+            os.time()
+        }, function(id)
+            if not id then
+                done(false, "Lånet kunne ikke lagres.")
+                return
+            end
+
+            addVehicleToGarage(playerData, vehicle.vehicle, vehicleHash, plate, dealer.garage, function(added)
+                if not added then
+                    exports.oxmysql:update(("DELETE FROM `%s` WHERE id = ?"):format(loansTable), { id })
+                    done(false, "Lånebilen kunne ikke lagres i garasjen.")
+                    return
+                end
+                notify(src, ("Du lånte en %s med skilt %s. Parker den i garasjen når du er ferdig."):format(vehicle.label, plate), "success")
+                done(true, "Lånebilen står klar i garasjen.")
+            end)
+        end)
+    end)
+end)
+
 -- Read-only liste over kategorier en admin kan dele ut (brukes av shift_management sitt kjøretøy-adminpanel)
 QBCore.Functions.CreateCallback("shift_bilkjop:getAssignableCategories", function(source, cb)
     local Player = exports.qbx_core:GetPlayer(source)
@@ -694,34 +870,67 @@ QBCore.Functions.CreateCallback("shift_bilkjop:getAssignableCategories", functio
     cb(categories)
 end)
 
-QBCore.Functions.CreateCallback("shift_bilkjop:getAccessContext", function(source, cb)
+QBCore.Functions.CreateCallback("shift_bilkjop:getAccessContext", function(source, cb, dealerKey)
+    dealerKey = type(dealerKey) == "string" and dealerKey or ""
     local Player = exports.qbx_core:GetPlayer(source)
     if not Player then
         cb(nil)
         return
     end
 
-    local fullAdmin = isAccessAdmin(Player.PlayerData)
-    local admin = fullAdmin or isDepartmentAdmin(Player.PlayerData)
+    -- Klienten venter på svaret med et tomt appvindu, så det skal alltid komme
+    -- et svar: feil sendes tilbake (og skrives i serverkonsollen) i stedet for
+    -- at kjeden stopper.
+    local answered = false
+    local function reply(data)
+        if answered then return end
+        answered = true
+        cb(data)
+    end
+    local function fail(step, err)
+        print(("[shift_bilkjop] getAccessContext feilet (%s) for %s: %s"):format(step, Player.PlayerData.citizenid, tostring(err)))
+        reply({ error = step })
+    end
 
-    processRentalCharges(Player, function()
-        getRentalSnapshot(Player.PlayerData, function(rentals)
-            cb({
-                access = getEffectiveAccess(Player.PlayerData),
-                vehicleAccess = getVehicleAccess(Player.PlayerData),
-                isAdmin = admin,
-                isFullAdmin = fullAdmin,
-                adminDepartments = getAdminDepartments(Player.PlayerData),
-                departments = (accessStore[Player.PlayerData.citizenid] and accessStore[Player.PlayerData.citizenid].departments) or {},
-                departmentGroups = Config.DepartmentAdminGroups or {},
-                adminVehicles = fullAdmin and getAdminVehicles() or {},
-                records = fullAdmin and accessStore or {},
-                activeRentals = rentals.activeRentals,
-                rentalHistory = rentals.rentalHistory,
-                vehicleImages = getVehicleImages()
-            })
+    local ok, err = pcall(function()
+        local fullAdmin = isAccessAdmin(Player.PlayerData)
+        local admin = fullAdmin or isDepartmentAdmin(Player.PlayerData)
+
+        processRentalCharges(Player, function()
+            local okRentals, errRentals = pcall(getRentalSnapshot, Player.PlayerData, function(rentals)
+              getLoanSnapshot(dealerKey, Player.PlayerData.citizenid, function(loans)
+               local getFleet = Bilkjop.getFleetContext or function(_, _, done) done(nil) end
+               getFleet(source, dealerKey, function(fleet)
+                local okReply, errReply = pcall(function()
+                    local charinfo = Player.PlayerData.charinfo or {}
+                    reply({
+                        citizenid = Player.PlayerData.citizenid,
+                        name = ((charinfo.firstname or "") .. " " .. (charinfo.lastname or "")):gsub("^%s+", ""):gsub("%s+$", ""),
+                        rank = type(Player.PlayerData.job.grade) == "table" and Player.PlayerData.job.grade.name or nil,
+                        access = getEffectiveAccess(Player.PlayerData),
+                        vehicleAccess = getVehicleAccess(Player.PlayerData),
+                        isAdmin = admin,
+                        isFullAdmin = fullAdmin,
+                        adminDepartments = getAdminDepartments(Player.PlayerData),
+                        departments = (accessStore[Player.PlayerData.citizenid] and accessStore[Player.PlayerData.citizenid].departments) or {},
+                        departmentGroups = Config.DepartmentAdminGroups or {},
+                        adminVehicles = fullAdmin and getAdminVehicles() or {},
+                        records = fullAdmin and accessStore or {},
+                        activeRentals = rentals.activeRentals,
+                        rentalHistory = rentals.rentalHistory,
+                        loans = loans,
+                        fleet = fleet,
+                        vehicleImages = getVehicleImages()
+                    })
+                end)
+                if not okReply then fail("data", errReply) end
+               end)
+              end)
+            end)
+            if not okRentals then fail("leieavtaler", errRentals) end
         end)
     end)
+    if not ok then fail("tilgang", err) end
 end)
 
 QBCore.Functions.CreateCallback("shift_bilkjop:searchPlayers", function(source, cb, query)
@@ -764,23 +973,34 @@ QBCore.Functions.CreateCallback("shift_bilkjop:searchPlayers", function(source, 
     params[#params + 1] = search
     params[#params + 1] = search
 
-    local sql = ("SELECT citizenid, charinfo FROM players WHERE (%s) AND (citizenid LIKE ? OR charinfo LIKE ?) LIMIT 8")
+    local sql = ("SELECT citizenid, charinfo, job FROM players WHERE (%s) AND (citizenid LIKE ? OR charinfo LIKE ?) LIMIT 8")
         :format(table.concat(jobConditions, " OR "))
 
+    local actor = Player.PlayerData
     exports.oxmysql:query(sql, params, function(rows)
         local results = {}
 
         for _, row in ipairs(rows or {}) do
-            local charinfo = {}
+            local charinfo, job = {}, {}
             if row.charinfo and row.charinfo ~= "" then
                 local ok, decoded = pcall(json.decode, row.charinfo)
                 charinfo = ok and decoded or {}
             end
+            if row.job and row.job ~= "" then
+                local ok, decoded = pcall(json.decode, row.job)
+                job = ok and type(decoded) == "table" and decoded or {}
+            end
 
+            -- Samme regel som canEditAccessTarget, men fra DB-raden så søket slipper ett oppslag per treff.
+            local isSelf = row.citizenid == actor.citizenid
+            local editable = isSelf or (job.name == actor.job.name and getGradeLevel(job) < getGradeLevel(actor.job))
             local name = ((charinfo.firstname or "") .. " " .. (charinfo.lastname or "")):gsub("^%s+", ""):gsub("%s+$", "")
             results[#results + 1] = {
                 citizenid = row.citizenid,
-                name = name ~= "" and name or row.citizenid
+                name = name ~= "" and name or row.citizenid,
+                rank = type(job.grade) == "table" and job.grade.name or nil,
+                self = isSelf,
+                locked = not editable
             }
         end
 
@@ -831,17 +1051,29 @@ QBCore.Functions.CreateCallback("shift_bilkjop:endRental", function(source, cb, 
     end)
 end)
 
-RegisterNetEvent("shift_bilkjop:savePlayerAccess", function(target, categories)
-    local src = source
+local function resolveTargetCitizenid(target)
+    local citizenid = tostring(target or ""):match("%(([^%)]+)%)") or tostring(target or "")
+    return (citizenid:gsub("%s+", ""))
+end
+
+local function stampRecord(citizenid, actor)
+    accessStore[citizenid].updatedBy = actor.citizenid
+    accessStore[citizenid].updatedAt = os.time()
+    saveAccessStore()
+end
+
+-- Hver lagring returnerer ok, melding, citizenid. Brukes både av de gamle eventene
+-- (melding som varsel) og av callbacken sjefsmenyen bruker (svar + oppdatert post).
+local accessSavers = {}
+
+accessSavers.categories = function(src, target, categories)
     local Player = exports.qbx_core:GetPlayer(src)
     if not Player or not isAccessAdmin(Player.PlayerData) then
-        notify(src, "Du har ikke tilgang til administrasjon.", "error")
-        return
+        return false, "Du har ikke tilgang til administrasjon."
     end
 
-    if type(categories) ~= "table" then return end
-    local citizenid = tostring(target or ""):match("%(([^%)]+)%)") or tostring(target or "")
-    citizenid = citizenid:gsub("%s+", "")
+    if type(categories) ~= "table" then return false end
+    local citizenid = resolveTargetCitizenid(target)
     local targetSource = tonumber(citizenid)
     if targetSource then
         local TargetPlayer = exports.qbx_core:GetPlayer(targetSource)
@@ -851,11 +1083,9 @@ RegisterNetEvent("shift_bilkjop:savePlayerAccess", function(target, categories)
     end
 
     if citizenid == "" then
-        notify(src, "Ugyldig spiller-ID eller citizenid.", "error")
-        return
+        return false, "Ugyldig spiller-ID eller citizenid."
     end
 
-    categories = categories or {}
     for key in pairs(categories) do
         local permission = Config.Permissions and Config.Permissions[key]
         if not permission or permission.assignable ~= true then
@@ -864,33 +1094,26 @@ RegisterNetEvent("shift_bilkjop:savePlayerAccess", function(target, categories)
     end
 
     if not canEditAccessTarget(Player.PlayerData, citizenid) then
-        notify(src, 'Du kan bare endre lavere rangerte ansatte i egen jobb.', 'error')
-        return
+        return false, "Du kan bare endre deg selv eller lavere rangerte ansatte i egen jobb."
     end
 
     accessStore[citizenid] = accessStore[citizenid] or {}
     accessStore[citizenid].categories = categories
-    accessStore[citizenid].updatedBy = Player.PlayerData.citizenid
-    accessStore[citizenid].updatedAt = os.time()
-    saveAccessStore()
-    notify(src, "Tilganger oppdatert.", "success")
-end)
+    stampRecord(citizenid, Player.PlayerData)
+    return true, "Tilganger oppdatert.", citizenid
+end
 
-RegisterNetEvent("shift_bilkjop:saveVehicleAccess", function(target, vehicles)
-    local src = source
+accessSavers.vehicles = function(src, target, vehicles)
     local Player = exports.qbx_core:GetPlayer(src)
     if not Player or not isAccessAdmin(Player.PlayerData) then
-        notify(src, "Du har ikke tilgang til administrasjon.", "error")
-        return
+        return false, "Du har ikke tilgang til administrasjon."
     end
 
-    if type(vehicles) ~= "table" then return end
-    local citizenid = tostring(target or ""):match("%(([^%)]+)%)") or tostring(target or "")
-    citizenid = citizenid:gsub("%s+", "")
+    if type(vehicles) ~= "table" then return false end
+    local citizenid = resolveTargetCitizenid(target)
 
     if citizenid == "" then
-        notify(src, "Ugyldig spiller.", "error")
-        return
+        return false, "Ugyldig spiller."
     end
 
     local allowed = {}
@@ -899,96 +1122,120 @@ RegisterNetEvent("shift_bilkjop:saveVehicleAccess", function(target, vehicles)
     end
 
     if not canEditAccessTarget(Player.PlayerData, citizenid) then
-        notify(src, 'Du kan bare endre lavere rangerte ansatte i egen jobb.', 'error')
-        return
+        return false, "Du kan bare endre deg selv eller lavere rangerte ansatte i egen jobb."
     end
 
     accessStore[citizenid] = accessStore[citizenid] or {}
     accessStore[citizenid].vehicles = {}
 
-    for vehicleModel, value in pairs(vehicles or {}) do
+    for vehicleModel, value in pairs(vehicles) do
         if value == true and allowed[vehicleModel] then
             accessStore[citizenid].vehicles[vehicleModel] = true
         end
     end
 
-    accessStore[citizenid].updatedBy = Player.PlayerData.citizenid
-    accessStore[citizenid].updatedAt = os.time()
-    saveAccessStore()
-    notify(src, "Kjøretøytilganger oppdatert.", "success")
-end)
+    stampRecord(citizenid, Player.PlayerData)
+    return true, "Kjøretøytilganger oppdatert.", citizenid
+end
 
-RegisterNetEvent("shift_bilkjop:saveDepartmentAdmins", function(target, departments)
-    local src = source
+accessSavers.departmentAdmins = function(src, target, departments)
     local Player = exports.qbx_core:GetPlayer(src)
     if not Player or not isAccessAdmin(Player.PlayerData) then
-        notify(src, "Du har ikke tilgang til administrasjon.", "error")
-        return
+        return false, "Du har ikke tilgang til administrasjon."
     end
 
-    if type(departments) ~= "table" then return end
-    local citizenid = tostring(target or ""):match("%(([^%)]+)%)") or tostring(target or "")
-    citizenid = citizenid:gsub("%s+", "")
+    if type(departments) ~= "table" then return false end
+    local citizenid = resolveTargetCitizenid(target)
 
     if citizenid == "" then
-        notify(src, "Ugyldig spiller.", "error")
-        return
+        return false, "Ugyldig spiller."
     end
 
     if not canEditAccessTarget(Player.PlayerData, citizenid) then
-        notify(src, 'Du kan bare endre lavere rangerte ansatte i egen jobb.', 'error')
-        return
+        return false, "Du kan bare endre deg selv eller lavere rangerte ansatte i egen jobb."
     end
 
     accessStore[citizenid] = accessStore[citizenid] or {}
     accessStore[citizenid].departmentAdmins = {}
 
-    for key, value in pairs(departments or {}) do
+    for key, value in pairs(departments) do
         if value == true and Config.DepartmentAdminGroups and Config.DepartmentAdminGroups[key] then
             accessStore[citizenid].departmentAdmins[key] = true
         end
     end
 
-    accessStore[citizenid].updatedBy = Player.PlayerData.citizenid
-    accessStore[citizenid].updatedAt = os.time()
-    saveAccessStore()
-    notify(src, "Administrerende personell oppdatert.", "success")
-end)
+    stampRecord(citizenid, Player.PlayerData)
+    return true, "Administrerende personell oppdatert.", citizenid
+end
 
-RegisterNetEvent("shift_bilkjop:saveDepartmentAccess", function(target, departments)
-    local src = source
+accessSavers.departments = function(src, target, departments)
     local Player = exports.qbx_core:GetPlayer(src)
     if not Player or (not isAccessAdmin(Player.PlayerData) and not isDepartmentAdmin(Player.PlayerData)) then
-        notify(src, "Du har ikke tilgang til administrasjon.", "error")
-        return
+        return false, "Du har ikke tilgang til administrasjon."
     end
 
     local allowed = getAdminDepartments(Player.PlayerData)
-    if type(departments) ~= "table" then return end
-    local citizenid = tostring(target or ""):match("%(([^%)]+)%)") or tostring(target or "")
-    citizenid = citizenid:gsub("%s+", "")
+    if type(departments) ~= "table" then return false end
+    local citizenid = resolveTargetCitizenid(target)
 
     if citizenid == "" then
-        notify(src, "Ugyldig spiller.", "error")
-        return
+        return false, "Ugyldig spiller."
     end
 
     if not canEditAccessTarget(Player.PlayerData, citizenid) then
-        notify(src, 'Du kan bare endre lavere rangerte ansatte i egen jobb.', 'error')
-        return
+        return false, "Du kan bare endre deg selv eller lavere rangerte ansatte i egen jobb."
     end
 
     accessStore[citizenid] = accessStore[citizenid] or {}
     accessStore[citizenid].departments = accessStore[citizenid].departments or {}
 
-    for key, value in pairs(departments or {}) do
+    for key, value in pairs(departments) do
         if allowed[key] and Config.DepartmentAdminGroups and Config.DepartmentAdminGroups[key] then
             accessStore[citizenid].departments[key] = value == true
         end
     end
 
-    accessStore[citizenid].updatedBy = Player.PlayerData.citizenid
-    accessStore[citizenid].updatedAt = os.time()
-    saveAccessStore()
-    notify(src, "Avdelingstilganger oppdatert.", "success")
+    stampRecord(citizenid, Player.PlayerData)
+    return true, "Avdelingstilganger oppdatert.", citizenid
+end
+
+local saveEvents = {
+    savePlayerAccess = "categories",
+    saveVehicleAccess = "vehicles",
+    saveDepartmentAdmins = "departmentAdmins",
+    saveDepartmentAccess = "departments"
+}
+
+for eventName, kind in pairs(saveEvents) do
+    RegisterNetEvent("shift_bilkjop:" .. eventName, function(target, payload)
+        local src = source
+        local ok, message = accessSavers[kind](src, target, payload)
+        if message then notify(src, message, ok and "success" or "error") end
+    end)
+end
+
+QBCore.Functions.CreateCallback("shift_bilkjop:saveAccess", function(source, cb, kind, target, payload)
+    local saver = accessSavers[kind]
+    if not saver then
+        cb({ ok = false, message = "Ukjent tilgangstype." })
+        return
+    end
+
+    local ok, message, citizenid = saver(source, target, payload)
+    cb({ ok = ok == true, message = message, record = ok and accessStore[citizenid] or nil })
 end)
+
+-- Delt med server/sv_fleet.lua (felles tjenestebiler i garasjen).
+Bilkjop = Bilkjop or {}
+Bilkjop.getVehicleConfig = getVehicleConfig
+Bilkjop.canUsePermission = canUsePermission
+Bilkjop.hasVehicleAccess = hasVehicleAccess
+Bilkjop.hasGroupAccess = hasGroupAccess
+Bilkjop.generatePlate = generateNorwegianPlate
+Bilkjop.notify = notify
+Bilkjop.purchaseResult = purchaseResult
+Bilkjop.societyName = societyName
+Bilkjop.getVehicleImages = getVehicleImages
+Bilkjop.getGradeLevel = getGradeLevel
+Bilkjop.atDealerMachine = atDealerMachine
+Bilkjop.sweepLoans = sweepLoans

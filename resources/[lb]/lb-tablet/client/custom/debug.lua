@@ -1,4 +1,5 @@
 RegisterCommand("tabletdebug", function()
+    if not LocalPlayer.state.shiftAdmin then return end
     Config.Debug = not Config.Debug
 
     SendNUIAction("toggleDebug", Config.Debug)

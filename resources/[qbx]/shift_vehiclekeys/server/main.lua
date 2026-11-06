@@ -12,6 +12,7 @@ exports('SetLockState', setLockState)
 
 lib.callback.register('qbx_vehiclekeys:server:findKeys', function(source, netId, vehicleLabel)
     local vehicle = NetworkGetEntityFromNetworkId(netId)
+    if vehicle == 0 or not DoesEntityExist(vehicle) then return end
     if math.random() <= GetVehicleConfig(vehicle).findKeysChance then
         GiveKeys(source, vehicle, false, vehicleLabel)
         return true
@@ -22,6 +23,7 @@ lib.callback.register('qbx_vehiclekeys:server:carjack', function(source, netId, 
     local chance = config.carjackChance[weaponTypeGroup] or 0.5
     if math.random() <= chance then
         local vehicle = NetworkGetEntityFromNetworkId(netId)
+        if vehicle == 0 or not DoesEntityExist(vehicle) then return end
         GiveKeys(source, vehicle, false, vehicleLabel)
         setLockState(vehicle, 'unlock')
         return true
@@ -31,6 +33,7 @@ end)
 RegisterNetEvent('qbx_vehiclekeys:server:playerEnteredVehicleWithEngineOn', function(netId, vehicleLabel)
     local src = source
     local vehicle = NetworkGetEntityFromNetworkId(netId)
+    if vehicle == 0 or not DoesEntityExist(vehicle) then return end
     if not GetIsVehicleEngineRunning(vehicle) then return end
     GiveKeys(src, vehicle, false, vehicleLabel)
 end)

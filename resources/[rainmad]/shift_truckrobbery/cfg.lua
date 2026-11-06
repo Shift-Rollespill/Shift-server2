@@ -1,4 +1,4 @@
-lib.locale('en')
+lib.locale() -- bruker ox:locale ("no" i ox.cfg)
 
 cfg = {}
 cfg.framework = 'auto'             -- 'auto' | 'qb' | 'esx'
@@ -12,7 +12,7 @@ cfg.dispatch = "ps-dispatch"               -- false | 'default_dispatch' | 'cd_d
 cfg.driverKillDispatchChance = 60   -- number -- Chance to send dispatch notification when front seat passenger dies
 cfg.safeOpenedDispatchChance = 100 -- number -- Chance to send dispatch notification when the back case is opened
 
-cfg.iconPath = 'https://cfx-nui-rm_banktruckrobbery/assets/images/'
+cfg.iconPath = 'https://cfx-nui-shift_truckrobbery/assets/images/'
 
 cfg.interaction = {
     controlId = 38,
@@ -55,7 +55,7 @@ cfg.requiredPoliceCountForSpawn = 2
 cfg.autoTruckSpawn = false            -- boolean -- If set to true, trucks will spawn automatically, the option to take a mission from the menu will not appear. Players need to find the trucks themselves.
 cfg.truckAutoSpawnInterval = 10       -- minute
 cfg.maxNumberOfTrucksNotRobbed = 1    -- No new trucks will spawn if the number of trucks not robbed reaches this limit.
-cfg.manuelTruckSpawnCooldown = 0      -- minute -- only works if auto truck spawn is disabled, waiting time after one player learns the truck location before another player can learn the location
+cfg.manuelTruckSpawnCooldown = 30     -- minute -- only works if auto truck spawn is disabled, waiting time after one player learns the truck location before another player can learn the location
 
 cfg.enableBlipsForNearbyTrucks = true -- boolean -- If there is a truck within 400 units of you, truck blips will start appearing
 

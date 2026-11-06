@@ -153,27 +153,10 @@ local function getTrunkTargetCoords(entity)
         if plateLocal.y <= min.y + 1.0 then return plateCoords end
     end
 
-    local rearCenter = GetOffsetFromEntityInWorldCoords(entity, 0.0, min.y - 0.05, min.z + (max.z - min.z) * 0.42)
-
-    local left = GetEntityBoneIndexByName(entity, 'door_dside_r')
-    local right = GetEntityBoneIndexByName(entity, 'door_pside_r')
-
-    if left ~= -1 and right ~= -1 then
-        local leftCoords = GetEntityBonePosition_2(entity, left)
-        local rightCoords = GetEntityBonePosition_2(entity, right)
-        local leftLocal = GetOffsetFromEntityGivenWorldCoords(entity, leftCoords.x, leftCoords.y, leftCoords.z)
-        local rightLocal = GetOffsetFromEntityGivenWorldCoords(entity, rightCoords.x, rightCoords.y, rightCoords.z)
-
-        if leftLocal.y <= min.y + 1.0 and rightLocal.y <= min.y + 1.0 then
-            return rearCenter
-        end
-    end
-
-    if GetVehicleClass(entity) == 12 or type(Inventory.CanAccessTrunk(entity)) == 'table' then
-        return rearCenter
-    end
-
-    return rearCenter
+    -- Ytelse: her sto det før sjekker av bakdør-bein, kjøretøyklasse og et ekstra
+    -- Inventory.CanAccessTrunk-kall, men alle grenene returnerte rearCenter uansett.
+    -- ox_target kaller denne hver frame mens man sikter på et kjøretøy, så de er fjernet.
+    return GetOffsetFromEntityInWorldCoords(entity, 0.0, min.y - 0.05, min.z + (max.z - min.z) * 0.42)
 end
 
 if shared.target then

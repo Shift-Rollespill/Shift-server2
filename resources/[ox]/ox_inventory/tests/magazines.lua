@@ -193,8 +193,16 @@ check('all enabled detachable weapons and shop entries have valid items', functi
         if M.magazines[item.name] then assert(item.metadata.ammo == 0) found[item.name] = true end
         if item.name == 'ammo-9' then error('Police armoury still sells loose 9mm') end
     end
-    for name, def in pairs(M.magazines) do assert(found[name]) assert(items[def.ammo]) count = count + 1 end
+    for name, def in pairs(M.magazines) do assert(items[def.ammo]) count = count + 1 end
     assert(count == 21)
+    -- Police armoury stocks only service-weapon magazines (MP5 + Combat Pistol) and their 9mm box.
+    local police = { magazine_smg = true, magazine_combatpistol = true }
+    for name in pairs(M.magazines) do assert(not found[name] == not police[name], name) end
+    local boxes = {}
+    for _, item in ipairs(shops.PoliceArmoury.inventory) do
+        if M.boxes[item.name] then boxes[#boxes + 1] = item.name end
+    end
+    assert(#boxes == 1 and boxes[1] == 'box_ammo-9')
 end)
 -- Exercise the existing weapon callbacks as well, including the integration guards and persistence.
 local file = assert(io.open('modules/inventory/server.lua', 'r'))

@@ -202,12 +202,16 @@ local function getOfflineBankBalance(citizenid)
 end
 
 local function pushNotify(src, content)
-    exports['lb-phone']:SendNotification(src, {
-        title   = 'Bank',
-        content = content,
-        icon    = 'https://cfx-nui-shift-faktura/ui/bank.jpg',
-        sound   = true,
-    })
+    local phone = GetResourceState('shift_telefon') == 'started' and 'shift_telefon' or GetResourceState('lb-phone') == 'started' and 'lb-phone'
+    if not phone then return end
+    pcall(function()
+        exports[phone]:SendNotification(src, {
+            title   = 'Bank',
+            content = content,
+            icon    = 'https://cfx-nui-shift-faktura/ui/bank.jpg',
+            sound   = true,
+        })
+    end)
 end
 
 local function kr(amount)

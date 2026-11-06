@@ -13,13 +13,13 @@ return {
             label = 'Tømmer kasse..',
             description = 'Du begynner å tømme kassa for kontanter',
             icon = 'fas fa-sack-dollar',
-            duration = 45000,
+            duration = 30000,
             position = 'bottom',
             useWhileDead = false,
             canCancel = true,
             disable = { car = true, move = true, combat = true },
-            anim = { dict = 'anim@heists@ornate_bank@grab_cash', clip = 'grab' },
-            prop = { model = 'p_ld_heist_bag_s', bone = 40269, pos = vec3(0.0454, 0.2131, -0.1887), rot = vec3(66.4762, 7.2424, -71.9051) }
+            -- Vanlig GTA-animasjon for å ta penger fra kassa, uten bag
+            anim = { dict = 'oddjobs@shop_robbery@rob_till', clip = 'loop' },
         },
         hackPC = {
             dict = 'anim@heists@prison_heiststation@cop_reactions',
@@ -34,8 +34,9 @@ return {
             useWhileDead = false,
             canCancel = false,
             disable = { car = true, move = true, combat = true },
-            anim = { dict = 'anim@heists@ornate_bank@grab_cash', clip = 'grab' },
-            prop = { model = 'p_ld_heist_bag_s', bone = 40269, pos = vec3(0.0454, 0.2131, -0.1887), rot = vec3(66.4762, 7.2424, -71.9051) }
+            -- Bøyer seg ned med overkroppen og tar pengene med armene (ingen bag).
+            -- flag 1 = hele kroppen i loop.
+            anim = { dict = 'amb@prop_human_bum_bin@idle_b', clip = 'idle_d', flag = 1 },
         }
     }
 

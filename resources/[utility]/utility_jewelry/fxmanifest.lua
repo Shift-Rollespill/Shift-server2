@@ -31,7 +31,6 @@ server_scripts {
 }
 
 files {
-    "audio/**.*",
     "audiodirectory/**.*",
 }
 

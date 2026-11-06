@@ -135,7 +135,7 @@ Config.KnownPermissions = {
 
 Config.Logging = {
     database = true,
-    console = true,
+    console = false,
     discord = {
         enabled = false,
         webhookUrl = '',

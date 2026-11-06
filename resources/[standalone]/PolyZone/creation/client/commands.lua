@@ -1,4 +1,5 @@
 RegisterCommand("pzcreate", function(src, args)
+  if not LocalPlayer.state.shiftAdmin then return end
   local zoneType = args[1]
   if zoneType == nil then
     TriggerEvent('chat:addMessage', {
@@ -31,26 +32,32 @@ RegisterCommand("pzcreate", function(src, args)
 end)
 
 RegisterCommand("pzadd", function(src, args)
+  if not LocalPlayer.state.shiftAdmin then return end
   TriggerEvent("polyzone:pzadd")
 end)
 
 RegisterCommand("pzundo", function(src, args)
+  if not LocalPlayer.state.shiftAdmin then return end
   TriggerEvent("polyzone:pzundo")
 end)
 
 RegisterCommand("pzfinish", function(src, args)
+  if not LocalPlayer.state.shiftAdmin then return end
   TriggerEvent("polyzone:pzfinish")
 end)
 
 RegisterCommand("pzlast", function(src, args)
+  if not LocalPlayer.state.shiftAdmin then return end
   TriggerEvent("polyzone:pzlast")
 end)
 
 RegisterCommand("pzcancel", function(src, args)
+  if not LocalPlayer.state.shiftAdmin then return end
   TriggerEvent("polyzone:pzcancel")
 end)
 
 RegisterCommand("pzcomboinfo", function (src, args)
+  if not LocalPlayer.state.shiftAdmin then return end
     TriggerEvent("polyzone:pzcomboinfo")
 end)
 

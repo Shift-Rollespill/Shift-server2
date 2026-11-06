@@ -4,6 +4,9 @@ function CanOpenTablet()
 
     if Config.LBPhone then
         phoneOk, phoneIsOpen = pcall(function() return exports["lb-phone"]:IsOpen() end)
+    elseif GetResourceState("shift_telefon") == "started" then
+        -- iFruit i stedet for lb-phone
+        phoneOk, phoneIsOpen = pcall(function() return exports.shift_telefon:IsOpen() end)
     end
 
     if phoneOk and phoneIsOpen then

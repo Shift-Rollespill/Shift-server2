@@ -10,7 +10,6 @@ local shops = {
 		{ name = 'donut_sby', price = 25 },
 		{ name = 'banana', price = 25 },
 		{ name = 'apple', price = 25 },
-		{ name = 'phatc_bch', price = 45 },
 		{ name = 'ps_qs', price = 25 },
 		{ name = 'pizza_dmt', price = 25 },
 		{ name = 'pizza_mgt', price = 25 },
@@ -35,6 +34,7 @@ local shops = {
 		{ name = 'cigar', price = 120 },
 		{ name = 'snus', price = 450 },
 		{ name = 'tyggis', price = 25 },
+		{ name = 'skrapelodd', price = 100 },
 	},
 	locations = {
 		vec3(25.7, -1347.3, 29.49),
@@ -107,8 +107,7 @@ local shops = {
 	blip = { id = 566, colour = 70, scale = 0.6 },
 	inventory = {
 		{ name = 'lockpick', price = 350 },
-		{ name = 'diving_fill', price = 5000 },
-		{ name = 'diving_gear', price = 1250 },
+		{ name = 'WEAPON_BAT', price = 1500 }, -- flyttet fra Jaktia (dykkeutstyret er flyttet dit)
 		{ name = 'plastic_bag', price = 1250 },
 		{ name = 'trowel', price = 100 },
 		{ name = 'fertilizer', price = 129 },
@@ -124,6 +123,8 @@ local shops = {
 		{ name = 'WEAPON_CROWBAR', price = 1200 },
 		{ name = 'trimming_scissors', price = 500 },
 		{ name = 'ratchet_wrench', price = 7500 },
+		{ name = 'meth_pots', price = 5000 },
+		{ name = 'meth_table', price = 15000 },
 	},
 	locations = {
 		vec3(2748, 3473, 55.67),
@@ -241,32 +242,43 @@ local shops = {
 
 	Ammunation = {
 	name = 'Jaktia',
+	-- shift_friluft: alt til fiske, jakt, strand og dykking. Jakthandleren ved disken kjøper fangsten.
 	inventory = {
+		{ name = 'fiskestang', price = 1500 },
+		{ name = 'fiske_mark', price = 15 },
+		{ name = 'fiske_sluk', price = 400 },
 		{ name = 'WEAPON_KNIFE', price = 3000 },
-		{ name = 'WEAPON_BAT', price = 1500 },
 		{ name = 'WEAPON_SWITCHBLADE', price = 3500 },
+		{ name = 'WEAPON_PRECISIONRIFLE', price = 18000, license = 'hunting' }, -- jaktkort kjøpes hos jakthandleren
+		{ name = 'ammo-hunting', price = 30, license = 'hunting' },
+		{ name = 'jakt_aate', price = 150 },
+		{ name = 'WEAPON_METALDETECTOR', price = 4500 },
+		{ name = 'spade', price = 600 },
+		{ name = 'diving_gear', price = 1250 },
+		{ name = 'diving_fill', price = 750 }, -- var 5 000 i Jernia; det spiste hele dykkefortjenesten
+		{ name = 'WEAPON_CROWBAR', price = 1200 },
 	},
 	locations = {
-		vec3(17.965, -1107.855, 28.797),
-		vec3(813.623, -2155.137, 28.619),
-		vec3(841.186, -1028.662, 27.194),
-		vec3(247.151, -51.427, 68.941),
-		vec3(-659.184, -939.488, 20.829),
-		vec3(-3167.201, 1087.492, 19.838),
-		vec3(-326.272, 6081.345, 30.454),
-		vec3(1697.47, 3757.832, 33.705),
-		vec3(-1112.706, 2697.395, 17.554),
+		vec3(23.134, -1105.656, 28.797),
+		vec3(809.553, -2159.069, 28.618),
+		vec3(841.858, -1035.398, 27.194),
+		vec3(253.641, -51.229, 68.941),
+		vec3(-661.547, -933.495, 20.829),
+		vec3(-3173.334, 1089.141, 19.838),
+		vec3(-331.115, 6085.471, 30.454),
+		vec3(1692.697, 3761.57, 33.705),
+		vec3(-1118.492, 2700.245, 17.554),
 	},
 	targets = {
-		{ ped = 'u_m_y_gunvend_01', scenario = 'WORLD_HUMAN_STAND_IMPATIENT_FACILITY', loc = vec3(18.577, -1108.187, 28.797), heading = 161.055 },
-		{ ped = 'cs_russiandrunk', scenario = 'WORLD_HUMAN_STAND_IMPATIENT_FACILITY', loc = vec3(813.623, -2155.137, 28.619), heading = 1.295 },
-		{ ped = 'cs_old_man1a', scenario = 'WORLD_HUMAN_STAND_IMPATIENT_FACILITY', loc = vec3(841.186, -1028.662, 27.194), heading = 268.666 },
-		{ ped = 'a_m_y_busicas_01', scenario = 'WORLD_HUMAN_STAND_IMPATIENT_FACILITY', loc = vec3(247.151, -51.427, 68.941), heading = 336.691 },
-		{ ped = 'a_m_o_ktown_01', scenario = 'WORLD_HUMAN_STAND_IMPATIENT_FACILITY', loc = vec3(-659.184, -939.488, 20.829), heading = 93.863 },
-		{ ped = 'a_m_y_beachvesp_01', scenario = 'WORLD_HUMAN_STAND_IMPATIENT_FACILITY', loc = vec3(-3167.201, 1086.952, 19.838), heading = 154.013 },
-		{ ped = 'a_m_y_hasjew_01', scenario = 'WORLD_HUMAN_STAND_IMPATIENT_FACILITY', loc = vec3(-326.272, 6081.345, 30.454), heading = 135.463 },
-		{ ped = 'a_m_y_salton_01', scenario = 'WORLD_HUMAN_STAND_IMPATIENT_FACILITY', loc = vec3(1697.47, 3757.832, 33.705), heading = 137.834 },
-		{ ped = 'a_m_y_stlat_01', scenario = 'WORLD_HUMAN_STAND_IMPATIENT_FACILITY', loc = vec3(-1112.706, 2697.395, 17.554), heading = 136.716 },
+		{ ped = 'u_m_y_gunvend_01', scenario = 'WORLD_HUMAN_STAND_IMPATIENT_FACILITY', loc = vec3(23.134, -1105.656, 28.797), heading = 160.449 },
+		{ ped = 'cs_russiandrunk', scenario = 'WORLD_HUMAN_STAND_IMPATIENT_FACILITY', loc = vec3(809.553, -2159.069, 28.618), heading = 358.737 },
+		{ ped = 'cs_old_man1a', scenario = 'WORLD_HUMAN_STAND_IMPATIENT_FACILITY', loc = vec3(841.858, -1035.398, 27.194), heading = 357.834 },
+		{ ped = 'a_m_y_busicas_01', scenario = 'WORLD_HUMAN_STAND_IMPATIENT_FACILITY', loc = vec3(253.641, -51.229, 68.941), heading = 66.56 },
+		{ ped = 'a_m_o_ktown_01', scenario = 'WORLD_HUMAN_STAND_IMPATIENT_FACILITY', loc = vec3(-661.547, -933.495, 20.829), heading = 174.826 },
+		{ ped = 'a_m_y_beachvesp_01', scenario = 'WORLD_HUMAN_STAND_IMPATIENT_FACILITY', loc = vec3(-3173.334, 1089.141, 19.838), heading = 247.25 },
+		{ ped = 'a_m_y_hasjew_01', scenario = 'WORLD_HUMAN_STAND_IMPATIENT_FACILITY', loc = vec3(-331.115, 6085.471, 30.454), heading = 226.932 },
+		{ ped = 'a_m_y_salton_01', scenario = 'WORLD_HUMAN_STAND_IMPATIENT_FACILITY', loc = vec3(1692.697, 3761.57, 33.705), heading = 228.916 },
+		{ ped = 'a_m_y_stlat_01', scenario = 'WORLD_HUMAN_STAND_IMPATIENT_FACILITY', loc = vec3(-1118.492, 2700.245, 17.554), heading = 219.735 },
 	},
 },
 
@@ -281,6 +293,7 @@ local shops = {
 		{ name = 'handcuffkey', price = 500, kategori = 'Utstyr' },
 		{ name = 'WEAPON_BATTERINGRAM', price = 3500, kategori = 'Utstyr' },
 		{ name = 'WEAPON_FLASHLIGHT', price = 1000, kategori = 'Utstyr' },
+		{ name = 'WEAPON_PROLASER4', price = 2500, kategori = 'Utstyr' },
 		{ name = 'WEAPON_NIGHTSTICK', price = 100, kategori = 'Utstyr' },
 		{
 			name = 'WEAPON_STUNGUN',
@@ -308,6 +321,7 @@ local shops = {
 		-- { name = 'at_scope_small', price = 2000, license = 'weapon', grade = 1, kategori = 'Våpen' },
 		{ name = 'empty_evidence_bag', price = 50, kategori = 'Etterforskning' },
 		{ name = 'radio', price = 850, kategori = 'Elektronikk' },
+		{ name = 'tjeneste_gps', price = 400, kategori = 'Elektronikk' },
 		{ name = 'radio_earpiece', price = 500, kategori = 'Elektronikk' },
 		{ name = 'tablet', price = 1000, kategori = 'Elektronikk' },
 		{ name = 'diving_gear', price = 2100, kategori = 'Utstyr' },
@@ -323,12 +337,12 @@ local shops = {
 		{ name = 'microfibercloth', price = 50, kategori = 'Etterforskning' },
 	},
 	locations = {
-		vec3(-582.42, -627.56, 26.47),
+		vec3(461.032, -1002.149, 30.718),
 		vec3(1068.09, 2727.43, 37.65),
 		vec3(361.61, -1601.64, 24.45),
 	},
 	targets = {
-		{ ped = 's_m_y_armymech_01', scenario = 'WORLD_HUMAN_CLIPBOARD', loc = vec3(-582.42, -627.56, 26.47), heading = 220.8 },
+		{ ped = 's_m_y_armymech_01', scenario = 'WORLD_HUMAN_CLIPBOARD', loc = vec3(461.032, -1002.149, 29.718), heading = 309.955 },
 		{ ped = 's_m_y_armymech_01', scenario = 'WORLD_HUMAN_CLIPBOARD', loc = vec3(1068.09, 2727.43, 37.65), heading = 3.27 },
 		{ ped = 's_m_y_armymech_01', scenario = 'WORLD_HUMAN_CLIPBOARD', loc = vec3(361.61, -1601.64, 24.45), heading = 273 },
 	},
@@ -414,6 +428,10 @@ DigitalDen = {
 		{ name = 'phone', price = 10000 },
 		{ name = 'sdcard', price = 250 },
 		{ name = 'tablet', price = 10000 },
+		{ name = 'fruit_laptop', price = 18000 },
+		{ name = 'usb_vpn', price = 6500, metadata = { life = 100, description = 'Levetid 100 %' } },
+		-- DEV/TEST: Breach-USB bør flyttes til svartebørs før den går til prod.
+		{ name = 'usb_breach', price = 25000, metadata = { charges = 5, description = '5 / 5 ladninger' } },
 	},
 	locations = {
 		vec3(384.091, -827.185, 29.305 -1.0),
@@ -497,17 +515,23 @@ DigitalDen = {
 },
 
 }
--- New ammunition supplies are available only from the existing police armoury.
+-- Police armoury only stocks magazines and ammo for its own service weapons (MP5 + Combat Pistol).
 local magazines = require 'modules.magazines.shared'
-local supplies = {}
+local policeWeapons = { WEAPON_COMBATPISTOL = true, WEAPON_SMG = true }
+local supplies, policeAmmo = {}, {}
 for name, def in pairs(magazines.magazines) do
-    supplies[#supplies + 1] = {
-        name = name, price = def.kind == 'rifle' and 300 or 150, grade = 1,
-        kategori = 'Våpen', metadata = magazines.metadata(name, { ammo = 0 }),
-    }
+    if policeWeapons[def.weapon] then
+        policeAmmo[def.ammo] = true
+        supplies[#supplies + 1] = {
+            name = name, price = def.kind == 'rifle' and 300 or 150, grade = 1,
+            kategori = 'Våpen', metadata = magazines.metadata(name, { ammo = 0 }),
+        }
+    end
 end
-for name in pairs(magazines.boxes) do
-    supplies[#supplies + 1] = { name = name, price = 700, grade = 1, kategori = 'Våpen' }
+for name, box in pairs(magazines.boxes) do
+    if policeAmmo[box.ammo] then
+        supplies[#supplies + 1] = { name = name, price = 700, grade = 1, kategori = 'Våpen' }
+    end
 end
 table.sort(supplies, function(a, b) return a.name < b.name end)
 for _, supply in ipairs(supplies) do

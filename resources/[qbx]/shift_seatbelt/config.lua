@@ -11,7 +11,7 @@ Config.Seatbelt = {
     key = "B", -- Default key for keymapping (e.g., "B", "F1", "G") - only used if type = "keymapping"
     controlId = 29, -- Control ID for B - only used if type = "control", Reference: https://docs.fivem.net/docs/game-references/controls/
     disableAnimation = false, -- If true, disables the seatbelt animation
-    disableProp = false -- If true, disables the seatbelt prop (visual object)
+    disableProp = true -- If true, disables the seatbelt prop (visual object). Shift: true (Trello #140, propen kostet opptil 3 % i resmon)
 }
 
 Config.BlockExitWhenBuckled = true -- If true: cannot exit while seatbelt on. If false: one F press unbuckles and exits

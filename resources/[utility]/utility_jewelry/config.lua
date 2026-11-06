@@ -6,7 +6,7 @@ Config.CustomTargetResource = "ox_target" -- if you have a custom target resourc
 Config.Debug = false
 
 Config.BankResetTime = 5 -- (m) time the bank need to be empty to reset the robbery
-Config.AlarmTriggerTime = 30 -- (s)
+Config.AlarmTriggerTime = 30 -- (s) var 30
 
 Config.Cameras = {
     Outline = {
@@ -18,7 +18,7 @@ Config.Cameras = {
 }
 
 Config.Shutters = {
-    closed = true, -- If true the shutters will be closed by default, this will also turn off the lights (can be opened only by the electric box outside of the store)
+    closed = false, -- Shift: butikken er åpen som standard. If true the shutters will be closed by default, this will also turn off the lights (can be opened only by the electric box outside of the store)
 
     item = "screwdriver", -- This will require ESX or QBCore. Set to nil or an empty to string to disable it
     command = nil, -- This will be a restricted command, so make sure to give ACE permissions to a group/identifier that can use it
@@ -103,7 +103,7 @@ lootItem = {
 cuttGlass = {
     label = "Skjær glass",
     icon = "fas fa-magnifying-glass",
-    distance = 2.0,
+    distance = 1.5, -- var 2.0
 
     notify = "Trykk {E} for å skjære glasset.",
 },
@@ -114,9 +114,20 @@ riffleButt = {
 
     notify = "Trykk {E} for å knuse glasset.",
 
-        weaponGroups = {`GROUP_RIFLE`, `GROUP_SMG`}, -- allowed weapon groups, https://docs.fivem.net/natives/?_0xC3287EE3050FB74C
+        -- Shift: alle våpen kan knuse glasset (skjefte/kolbe), unntatt kniver (se Config.BlockedSmashWeapons).
+        -- Glasset kan også skytes i stykker med skytevåpen (Config.StandsLife).
+        weaponGroups = {
+            `GROUP_PISTOL`, `GROUP_SMG`, `GROUP_RIFLE`, `GROUP_MG`, `GROUP_SHOTGUN`, `GROUP_SNIPER`,
+            `GROUP_MELEE`,   -- balltre, kølle, øks osv. Kniver stenges ute under
+            `GROUP_UNARMED`, -- uten våpen
+        }, -- https://docs.fivem.net/natives/?_0xC3287EE3050FB74C
         fast = true -- If true it will not move the player at the correct position (this can be faster but less precise)
     }
+}
+
+-- Shift: våpen i GROUP_MELEE som IKKE kan knuse glasset (kniver gir ikke mening)
+Config.BlockedSmashWeapons = {
+    `WEAPON_KNIFE`, `WEAPON_SWITCHBLADE`, `WEAPON_DAGGER`, `WEAPON_MACHETE`, `WEAPON_BOTTLE`,
 }
 
 -- Stands can have up to 1000 health, more health means more bullets to break it
@@ -147,6 +158,10 @@ Config.Stands = {
     [`mxc_jewelry_props_viptray_03_a`] = "medium",
     [`mxc_jewelry_props_viptray_04_a`] = "medium",
     [`mxc_jewelry_props_viptray_05_a`] = "medium",
+
+    -- Shift: brettene i de høye montrene manglet, så de fikk ikke "Knus glass"
+    [`mxc_jewelry_props_cratetray_01_a`] = "medium",
+    [`mxc_jewelry_props_cratetray_02_a`] = "medium",
 }
 
 Config.Items = {
@@ -173,7 +188,7 @@ Config.Items = {
 }
 
 Config.Cops = {
-    required = 4, -- Number of cops required
+    required = 3,
 
     jobs = {
         esx = {"police", "sheriff"}, -- job.name

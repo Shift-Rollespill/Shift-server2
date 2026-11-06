@@ -3,7 +3,6 @@
 <head>
 <meta charset="utf-8">
 <title>Katalog</title>
-<link rel="stylesheet" href="../shared/fonts.css">
 <link rel="stylesheet" href="kiosk.css">
 </head>
 <body>
@@ -27,20 +26,10 @@
             <div class="hero" id="hero"></div>
             <div class="sticker" id="sticker"></div>
             <div class="strip" id="strip"></div>
-            <footer class="foot"><span id="hint"></span><span id="pageNo"></span></footer>
-        </div>
-        <!-- Tablet: vises når noen bruker skjermen («Se katalog») -->
-        <div class="tab" id="tab">
-            <header class="tb-top">
-                <div class="tb-brand" id="tbBrand"></div>
-                <nav class="tb-cats" id="tbCats"></nav>
-                <div class="tb-exit"><kbd>Backspace</kbd> Gå ut</div>
-            </header>
-            <main class="tb-grid" id="tbGrid"></main>
-            <section class="tb-detail" id="tbDetail"></section>
+            <span class="pageNo" id="pageNo"></span>
+            <div class="cursor" id="cursor"><svg viewBox="0 0 24 24"><path d="M3 2 21 11.5 12.6 13.4 8.6 21.5Z" /></svg></div>
         </div>
     </div>
-    <div class="cursor" id="cursor"></div>
 </div>
 <script src="../shared/icons.js"></script>
 <script src="kiosk.js"></script>

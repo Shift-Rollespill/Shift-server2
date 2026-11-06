@@ -199,11 +199,14 @@ end)
 function GetEmployeeList(company)
     local numberTable = Config.LBPhone and (GetPhoneConfig()?.Item.Unique and "phone_last_phone" or "phone_phones") or nil
     local joinPhone = Config.LBPhone and ("LEFT JOIN %s p ON u.citizenid %s = p.id"):format(numberTable, UsersCollate) or ""
+    -- iFruit: nummeret leses som employee.phone_number lenger ned
+    local iFruit = IFruitActive()
+    if iFruit then joinPhone = IFruitPhoneJoin("p", "u.citizenid " .. UsersCollate) end
 
     local employees = MySQL.query.await([[
         SELECT
             u.citizenid, u.charinfo, u.job
-            ]] .. (Config.LBPhone and ", p.phone_number AS `number`" or "") .. [[
+            ]] .. (Config.LBPhone and ", p.phone_number AS `number`" or iFruit and ", p.phone_number" or "") .. [[
 
         FROM players u
 

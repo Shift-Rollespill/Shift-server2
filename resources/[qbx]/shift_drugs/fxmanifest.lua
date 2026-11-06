@@ -6,7 +6,7 @@ lua54 'yes'
 
 name 'shift_drugs'
 author 'shift'
-description 'Coke + weed-produksjon og salg via shift_drugsales'
+description 'Coke-, weed- og meth-produksjon, salg via shift_drugsales'
 version '1.1.0'
 
 dependencies {
@@ -23,6 +23,7 @@ shared_scripts {
     'config/config_coke.lua',
     'config/config_weed.lua',
     'config/config_nicotine.lua',
+    'config/config_meth.lua',
 }
 
 server_scripts {
@@ -33,6 +34,7 @@ server_scripts {
     'server/pressing_coke.lua',
     'server/growing_weed.lua',
     'server/bench_weed.lua',
+    'server/cooking_meth.lua',
     'server/nicotine.lua',
     'server/nicotine_debug.lua', -- TEST-KOMMANDO /avhengighet, fjern denne linjen (+ filen) når den ikke trengs lenger
 }
@@ -44,5 +46,6 @@ client_scripts {
     'client/pressing_coke.lua',
     'client/growing_weed.lua',
     'client/bench_weed.lua',
+    'client/cooking_meth.lua',
     'client/nicotine.lua',
 }

@@ -17,6 +17,15 @@ client_scripts {
 	'client/*',
 }
 
+ui_page 'web/keyhint.html'
+
+files {
+    'web/keyhint.html',
+    'web/progress.html',
+    'web/fonts/*.woff2',
+    'web/fonts/*.ttf',
+}
+
 server_scripts {
     'server/*',
 }

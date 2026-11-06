@@ -4,10 +4,11 @@
     var BASE_W = 1200;
     var BASE_H = 600;
 
+    // NB: inne i FruitOS gir GetParentResourceName() «shift_fruitos» (vinduet
+    // ligger i skrivebordets DUI), så NUI-kallene gikk til feil ressurs og appen
+    // ble stående tom. Navnet tas derfor fra adressen (?resource=), ellers fast.
     var resourceMatch = window.location.search.match(/[?&]resource=([^&]+)/);
-    var resourceName = typeof GetParentResourceName === "function"
-        ? GetParentResourceName()
-        : (resourceMatch ? decodeURIComponent(resourceMatch[1]) : "");
+    var resourceName = resourceMatch ? decodeURIComponent(resourceMatch[1]) : "shift_bilkjop";
 
     var $ = function (id) { return document.getElementById(id); };
     var app = $("app");
@@ -180,7 +181,13 @@
         citizenid: "",
         activeRentals: [],
         rentalHistory: [],
-        armedRental: null
+        armedRental: null,
+        // Gratis lånebiler: { available: {modell: n}, max: {modell: n}, active: [...], perPlayer }
+        loans: { available: {}, max: {}, active: [], perPlayer: 1 },
+        borrowing: false,
+        // Flåten (felles tjenestebiler): { boss, balance, counts: {modell: n}, prices: {modell: kr}, label }
+        fleet: null,
+        fleetBuy: false
     };
 
     var PAGES = {
@@ -191,6 +198,7 @@
     };
 
     function isRent(vehicle) { return vehicle && vehicle.mode === "rent"; }
+    function loanMax(vehicle) { return vehicle && Number(state.loans.max[vehicle.vehicle]) || 0; }
 
     function currentCategory() {
         for (var i = 0; i < state.categories.length; i += 1) {
@@ -256,8 +264,9 @@
         $("characterName").textContent = state.characterName;
         $("roleName").textContent = state.roleName;
         var badge = $("rentalBadge");
-        badge.hidden = state.activeRentals.length === 0;
-        badge.textContent = String(state.activeRentals.length);
+        var count = state.activeRentals.length + state.loans.active.length;
+        badge.hidden = count === 0;
+        badge.textContent = String(count);
     }
 
     function renderTabs() {
@@ -345,7 +354,24 @@
             "</div>";
 
         var action;
-        if (state.confirming) {
+        var fleetPrice = state.fleet && state.fleet.boss && state.fleet.prices ? Number(state.fleet.prices[v.vehicle]) || 0 : 0;
+        if (state.confirming && state.fleetBuy) {
+            action = '<div class="confirm"><p>' + icon("info") + "<span>" +
+                money(fleetPrice) + " trekkes fra etatens konto. Bilen blir en felles tjenestebil i " + esc(state.fleet.label || "garasjen") + ".</span></p>" +
+                '<div class="actions"><button class="btn btn-ghost" type="button" data-action="cancel"' + (state.busy ? " disabled" : "") + ">Avbryt</button>" +
+                '<button class="btn btn-primary" type="button" data-action="confirm-fleet"' + (state.busy ? " disabled" : "") + ">" +
+                (state.busy ? '<span class="spinner"></span>Behandler…' : icon("check") + "Bekreft · " + money(fleetPrice)) +
+                "</button></div></div>";
+            facts = "";
+        } else if (state.confirming && state.borrowing) {
+            action = '<div class="confirm"><p>' + icon("info") + "<span>" +
+                "Lånebilen er gratis og leveres til " + esc(state.garage || "garasjen din") + ". Parker den i garasjen når du er ferdig, så går den tilbake hit.</span></p>" +
+                '<div class="actions"><button class="btn btn-ghost" type="button" data-action="cancel"' + (state.busy ? " disabled" : "") + ">Avbryt</button>" +
+                '<button class="btn btn-primary" type="button" data-action="confirm-borrow"' + (state.busy ? " disabled" : "") + ">" +
+                (state.busy ? '<span class="spinner"></span>Behandler…' : icon("check") + "Bekreft lån") +
+                "</button></div></div>";
+            facts = "";
+        } else if (state.confirming) {
             action = '<div class="confirm"><p>' + icon("info") + "<span>" +
                 (rent
                     ? money(v.price) + " trekkes nå og deretter hver dag til du avslutter leien."
@@ -357,8 +383,26 @@
                 "</button></div></div>";
             facts = "";
         } else {
-            action = '<div class="detail-action"><div class="balance"><small>' + (rent ? "Saldo etter første trekk" : "Saldo etter kjøp") + "</small>" +
-                '<strong class="' + (affordable ? "" : "negative") + '">' + money(after) + "</strong></div>" +
+            var maxLoans = loanMax(v);
+            var loanButton = "";
+            if (maxLoans > 0) {
+                var free = Number(state.loans.available[v.vehicle]) || 0;
+                var hasLoan = state.loans.active.length >= (Number(state.loans.perPlayer) || 1);
+                loanButton = '<button class="btn btn-loan" type="button" data-action="borrow"' + (free > 0 && !hasLoan && !v.locked ? "" : " disabled") + ">" +
+                    (hasLoan ? "Du har en lånebil" : free > 0 ? "Lån gratis · " + free + " av " + maxLoans + " ledige" : "Alle er utlånt") + "</button>";
+            }
+            if (fleetPrice > 0) {
+                var owned = Number(state.fleet.counts && state.fleet.counts[v.vehicle]) || 0;
+                var canBuy = state.fleet.balance == null || Number(state.fleet.balance) >= fleetPrice;
+                action = '<div class="fleet-row"><span><strong>Flåten: ' + owned + " av denne i garasjen</strong>" +
+                    "<small>Betales fra etatens konto" + (state.fleet.balance != null ? " · " + money(state.fleet.balance) : "") + "</small></span>" +
+                    '<button class="btn btn-fleet" type="button" data-action="buy-fleet"' + (canBuy ? "" : " disabled") + ">" +
+                    (canBuy ? "Kjøp til flåten · " + money(fleetPrice) : "Ikke nok på etatens konto") + "</button></div>";
+            } else {
+                action = "";
+            }
+            action += '<div class="detail-action"><div class="balance"><small>' + (rent ? "Saldo etter første trekk" : "Saldo etter kjøp") + "</small>" +
+                '<strong class="' + (affordable ? "" : "negative") + '">' + money(after) + "</strong></div>" + loanButton +
                 '<button class="btn btn-primary" type="button" data-action="buy"' + (affordable && !v.locked ? "" : " disabled") + ">" +
                 (v.locked ? "Låst" : !affordable ? "Ikke nok penger" : (rent ? "Lei kjøretøy" : "Kjøp kjøretøy") + icon("arrow")) +
                 "</button></div>";
@@ -378,7 +422,7 @@
 
     function renderRentals() {
         var el = $("rentalList");
-        if (state.activeRentals.length === 0) {
+        if (state.activeRentals.length === 0 && state.loans.active.length === 0) {
             el.innerHTML = '<div class="empty">' + icon("key") + "<strong>Ingen aktive leieavtaler</strong>Kjøretøy du leier vises her.</div>";
             return;
         }
@@ -395,6 +439,15 @@
                 '<span class="rental-price"><strong>' + money(r.price) + " / dag</strong><small>Ca. betalt hittil " + money(days * Number(r.price || 0)) + "</small></span>" +
                 '<button class="btn btn-danger' + (armed ? " armed" : "") + '" type="button" data-end-rental="' + esc(r.id) + '">' +
                 (armed ? "Klikk igjen for å avslutte" : "Avslutt leie") + "</button></div>";
+        }
+        for (var j = 0; j < state.loans.active.length; j += 1) {
+            var loan = state.loans.active[j];
+            var lv = findVehicle(loan.vehicle) || {};
+            html += '<div class="rental"><span class="thumb">' + thumbHtml(lv) + "</span>" +
+                '<span class="rental-copy"><strong>' + esc(loan.label) + " · lånebil</strong>" +
+                "<small>Skilt " + esc(loan.plate || "–") + " · Lånt " + date(loan.startedAt) + "</small></span>" +
+                '<span class="status loan">Lånebil</span>' +
+                '<span class="rental-price"><strong>Gratis</strong><small>Leveres i garasjen</small></span></div>';
         }
         el.innerHTML = html;
     }
@@ -452,7 +505,30 @@
     function setOpen(open) {
         app.classList.toggle("open", open);
         app.setAttribute("aria-hidden", open ? "false" : "true");
-        if (open) fit();
+        if (open) { fit(); hideStatus(); }
+    }
+
+    // ---------------------------------------------------------------- Lasting
+    // I FruitOS vises en lasteindikator («Vent litt …») til dataene kommer.
+    // Kommer de ikke, spør appen på nytt i stillhet hvert 8. sekund.
+    var RETRY_MS = 8000;
+    var readyTimer = null;
+
+    function hideStatus() {
+        clearTimeout(readyTimer);
+        $("status").hidden = true;
+    }
+
+    function requestData() {
+        clearTimeout(readyTimer);
+        if (inFruitOS && !app.classList.contains("open")) {
+            $("status").hidden = false;
+            readyTimer = setTimeout(requestData, RETRY_MS);
+        }
+        nuiPost("ready", {
+            fruitos: inFruitOS,
+            dealer: inFruitOS ? (window.FruitOS.params.dealer || "") : undefined
+        }).catch(function () {});
     }
 
     function closeShop() {
@@ -469,12 +545,12 @@
         setTimeout(function () { if (t.parentNode) t.parentNode.removeChild(t); }, 4000);
     }
 
-    function confirmPurchase() {
+    function confirmPurchase(endpoint) {
         var v = findVehicle(state.selected);
         if (!v || state.busy) return;
         state.busy = true;
         renderVehicles();
-        nuiPost("purchase", { vehicle: v.vehicle }).catch(function () {
+        nuiPost(endpoint || "purchase", { vehicle: v.vehicle }).catch(function () {
             state.busy = false;
             toast("Kunne ikke kontakte kjøretøysystemet.", false);
             renderVehicles();
@@ -534,9 +610,13 @@
         }
 
         var action = t.getAttribute("data-action");
-        if (action === "buy") { state.confirming = true; return renderVehicles(); }
-        if (action === "cancel") { state.confirming = false; return renderVehicles(); }
+        if (action === "buy") { state.confirming = true; state.borrowing = false; state.fleetBuy = false; return renderVehicles(); }
+        if (action === "borrow") { state.confirming = true; state.borrowing = true; state.fleetBuy = false; return renderVehicles(); }
+        if (action === "buy-fleet") { state.confirming = true; state.borrowing = false; state.fleetBuy = true; return renderVehicles(); }
+        if (action === "cancel") { state.confirming = false; state.borrowing = false; state.fleetBuy = false; return renderVehicles(); }
+        if (action === "confirm-fleet") return confirmPurchase("buyFleet");
         if (action === "confirm") return confirmPurchase();
+        if (action === "confirm-borrow") return confirmPurchase("borrow");
 
         var rentalId = t.getAttribute("data-end-rental");
         if (rentalId) return endRental(rentalId);
@@ -564,6 +644,13 @@
         var p = data.payload || {};
 
         if (data.action === "close") { setOpen(false); state.busy = false; state.confirming = false; return; }
+        // Feil (f.eks. ingen tilgang) vises som varsel av klienten; da er det
+        // ingen vits å spørre på nytt.
+        if (data.action === "error") {
+            if (app.classList.contains("open")) toast(p.message, false);
+            else clearTimeout(readyTimer);
+            return;
+        }
         if (data.action === "toast") {
             toast(p.message, p.success);
             if (state.busy) {
@@ -587,8 +674,13 @@
         state.citizenid = p.citizenid || "";
         state.activeRentals = p.activeRentals || [];
         state.rentalHistory = p.rentalHistory || [];
+        var loans = p.loans || {};
+        state.loans = { available: loans.available || {}, max: loans.max || {}, active: loans.active || [], perPlayer: loans.perPlayer || 1 };
+        state.fleet = p.fleet || null;
         state.busy = false;
         state.confirming = false;
+        state.borrowing = false;
+        state.fleetBuy = false;
         state.armedRental = null;
 
         // Ved gjenåpning etter et kjøp beholdes side, kategori og valg.
@@ -607,8 +699,5 @@
     });
 
     hydrateIcons();
-    nuiPost("ready", {
-        fruitos: inFruitOS,
-        dealer: inFruitOS ? (window.FruitOS.params.dealer || "") : undefined
-    }).catch(function () {});
+    requestData();
 })();

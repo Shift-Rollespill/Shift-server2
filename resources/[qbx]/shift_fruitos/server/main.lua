@@ -8,14 +8,37 @@ local function isAdmin(src)
     return IsPlayerAceAllowed(tostring(src), Config.AdminAce)
 end
 
+-- USB-ene i portene til en bærbar laptop: { { port, name, info }, … }
+local function usbList(meta)
+    local list = {}
+    local ports = type(meta.ports) == 'table' and meta.ports or {}
+    for i = 1, Config.Portable.ports do
+        local usb = ports[tostring(i)]
+        if type(usb) == 'table' and usb.name then
+            local md = type(usb.metadata) == 'table' and usb.metadata or {}
+            list[#list + 1] = { port = i, name = usb.name, info = md.description }
+        end
+    end
+    return list
+end
+
 local function serialize(machine)
-    return {
+    local out = {
         id = machine.id,
         prop = machine.prop,
         profile = machine.profile,
         coords = { x = machine.coords.x, y = machine.coords.y, z = machine.coords.z },
         heading = machine.heading
     }
+    -- Bærbar laptop: navn, om den har passord og USB-ene i portene (alle ser dem).
+    -- Passordet og eieren sendes aldri til klientene.
+    if machine.meta then
+        out.portable = true
+        out.label = machine.meta.label
+        out.locked = machine.meta.pw ~= nil
+        out.usb = usbList(machine.meta)
+    end
+    return out
 end
 
 local function allMachines()
@@ -77,6 +100,8 @@ CreateThread(function()
         MySQL.query.await("INSERT INTO shift_fruitos_removed (model, x, y, z, created_by) SELECT model, x, y, z, 'erstatt' FROM shift_fruitos_hidden")
         MySQL.query.await('DELETE FROM shift_fruitos_hidden')
     end
+    -- Bærbare laptoper (Config.Portable): itemets metadata som JSON. NULL = fast maskin.
+    MySQL.query.await('ALTER TABLE shift_fruitos_machines ADD COLUMN IF NOT EXISTS `meta` LONGTEXT NULL DEFAULT NULL')
     MySQL.query.await([[
         CREATE TABLE IF NOT EXISTS `shift_fruitos_scores` (
             `game` VARCHAR(20) NOT NULL,
@@ -89,7 +114,9 @@ CreateThread(function()
 
     for _, row in ipairs(MySQL.query.await('SELECT * FROM shift_fruitos_machines') or {}) do
         if Config.Props[row.prop] and Config.Machines[row.profile] then
-            machines[row.id] = { id = row.id, prop = row.prop, profile = row.profile, coords = vec3(row.x, row.y, row.z), heading = row.heading + 0.0 }
+            local meta = row.meta and json.decode(row.meta) or nil
+            machines[row.id] = { id = row.id, prop = row.prop, profile = row.profile, coords = vec3(row.x, row.y, row.z), heading = row.heading + 0.0,
+                meta = type(meta) == 'table' and meta or nil }
         else
             print(('[shift_fruitos] Maskin %d bruker ukjent prop/oppsett (%s/%s) og lastes ikke.'):format(row.id, row.prop, row.profile))
         end
@@ -164,10 +191,20 @@ local function endSession(machineId)
     sessions[machineId] = nil
 end
 
-lib.callback.register('shift_fruitos:open', function(src, machineId)
+-- Passord på bærbare laptoper lagres bare som hash i metadataen.
+local function hashPassword(password)
+    return joaat('shift_fruitos:' .. password)
+end
+
+lib.callback.register('shift_fruitos:open', function(src, machineId, password)
     local machine = machines[tonumber(machineId)]
     if not machine then return { ok = false, message = 'Maskinen finnes ikke.' } end
     if not nearMachine(src, machine, Config.UseDistance + 1.5) then return { ok = false, message = 'Du står for langt unna.' } end
+    if machine.meta and machine.meta.pw then
+        if type(password) ~= 'string' or hashPassword(password) ~= machine.meta.pw then
+            return { ok = false, locked = true, message = 'Feil passord.' }
+        end
+    end
 
     -- Alle kan bruke maskinen; appene som krever jobb viser en innlogging
     -- (og PlayerHasApp under sier nei til andre enn de som jobber der).
@@ -249,7 +286,10 @@ CreateThread(function()
             local leave = Config.MirrorDistance + 1.0
             for machineId, session in pairs(sessions) do
                 local machine = machines[machineId]
-                if machine and session.boot then
+                -- prop.mirror = false: ingen speiling (f.eks. NP4-skjermen, der
+                -- teksturen er felles og skrivebordet ville vist seg på alle like skjermer).
+                local prop = machine and Config.Props[machine.prop]
+                if machine and session.boot and not (prop and prop.mirror == false) then
                     for _, id in ipairs(players) do
                         local src = tonumber(id)
                         if src ~= session.owner and not sessionByOwner[src] then
@@ -291,6 +331,10 @@ end)
 -- ---------------------------------------------------------------------------
 -- Admin: plassere, flytte og slette maskiner
 -- ---------------------------------------------------------------------------
+local MAX_EXTRA_HIDES = 30   -- props i veien per maskin
+local MAX_BULK_PLACE = 80    -- maskiner per /fruitos erstattalle
+local BULK_RANGE = 150.0     -- hvor langt unna admin de kan stå
+
 local function validPlacement(data)
     return type(data) == 'table' and Config.Props[data.prop] and Config.Machines[data.profile]
         and type(data.coords) == 'table' and tonumber(data.coords.x) and tonumber(data.coords.y) and tonumber(data.coords.z)
@@ -316,8 +360,56 @@ RegisterNetEvent('shift_fruitos:place', function(data)
     end
     syncAll()
     -- /fruitos erstatt: propen maskinen erstatter skjules for alle.
-    if data.hide and not data.id then addRemoved(src, data.hide, id) end
-    TriggerClientEvent('ox_lib:notify', src, { type = 'success', description = data.hide and not data.id and 'Propen er byttet ut med en FruitOS-maskin.' or 'Maskinen er lagret.' })
+    local machineId = id or tonumber(data.id)
+    if data.hide and not data.id then addRemoved(src, data.hide, id, nil, true) end
+    -- Props som står i veien for maskinen (tastatur, papir o.l.) skjules også.
+    local extra = 0
+    if type(data.extra) == 'table' then
+        for i = 1, math.min(#data.extra, MAX_EXTRA_HIDES) do
+            -- 40 m: skjermflate-modeller for et helt rom har nullpunktet midt i rommet.
+            if addRemoved(src, data.extra[i], machineId, 40.0, true) then extra = extra + 1 end
+        end
+    end
+    syncRemoved()
+    local text = data.hide and not data.id and 'Propen er byttet ut med en FruitOS-maskin.' or 'Maskinen er lagret.'
+    if extra > 0 then text = text .. (' %d prop%s i veien er fjernet.'):format(extra, extra == 1 and '' or 's') end
+    TriggerClientEvent('ox_lib:notify', src, { type = 'success', description = text })
+end)
+
+-- /fruitos erstattalle: mange like props byttes ut på én gang (f.eks. alle
+-- PC-skjermene i en MLO). items = { { coords, heading, hide, extra }, … }
+RegisterNetEvent('shift_fruitos:placeMany', function(data)
+    local src = source
+    if not isAdmin(src) or type(data) ~= 'table' or type(data.items) ~= 'table' then return end
+    if not Config.Props[data.prop] or not Config.Machines[data.profile] then return end
+    local ped = GetPlayerPed(src)
+    if not ped or ped == 0 then return end
+    local pos = GetEntityCoords(ped)
+    local placed, extra = 0, 0
+    for i = 1, math.min(#data.items, MAX_BULK_PLACE) do
+        local item = data.items[i]
+        local c = type(item) == 'table' and item.coords
+        if type(c) == 'table' and tonumber(c.x) and tonumber(c.y) and tonumber(c.z)
+            and #(pos - vec3(c.x, c.y, c.z)) <= BULK_RANGE then
+            local heading = (tonumber(item.heading) or 0.0) % 360.0
+            local id = MySQL.insert.await('INSERT INTO shift_fruitos_machines (prop, profile, x, y, z, heading, created_by) VALUES (?, ?, ?, ?, ?, ?, ?)',
+                { data.prop, data.profile, c.x, c.y, c.z, heading, GetPlayerName(src) })
+            if id then
+                machines[id] = { id = id, prop = data.prop, profile = data.profile, coords = vec3(c.x, c.y, c.z), heading = heading }
+                placed = placed + 1
+                if item.hide then addRemoved(src, item.hide, id, BULK_RANGE, true) end
+                if type(item.extra) == 'table' then
+                    for k = 1, math.min(#item.extra, MAX_EXTRA_HIDES) do
+                        if addRemoved(src, item.extra[k], id, BULK_RANGE, true) then extra = extra + 1 end
+                    end
+                end
+            end
+        end
+    end
+    syncAll()
+    syncRemoved()
+    TriggerClientEvent('ox_lib:notify', src, { type = 'success', duration = 8000,
+        description = ('%d props er byttet ut med FruitOS-maskiner (%d props i veien fjernet). /fruitos angre på en maskin angrer den.'):format(placed, extra) })
 end)
 
 RegisterNetEvent('shift_fruitos:delete', function(machineId)
@@ -335,18 +427,20 @@ end)
 -- Admin: fjerne props i verden (/fjernprop)
 -- ---------------------------------------------------------------------------
 -- Skjuler en prop i verden for alle. data = { model, x, y, z, radius? }
-addRemoved = function(src, data, machineId)
+-- maxDist: hvor langt unna spilleren propen kan stå (standard 25 m).
+-- noSync = true: kalleren sender removedSync selv (når mange legges til).
+addRemoved = function(src, data, machineId, maxDist, noSync)
     if type(data) ~= 'table' then return nil end
     local model, x, y, z = tonumber(data.model), tonumber(data.x), tonumber(data.y), tonumber(data.z)
     if math.type(model) ~= 'integer' or not x or not y or not z then return nil end
     local radius = math.min(math.max(tonumber(data.radius) or 0.3, 0.1), 5.0)
     local ped = GetPlayerPed(src)
-    if not ped or ped == 0 or #(GetEntityCoords(ped) - vec3(x, y, z)) > 25.0 then return nil end
+    if not ped or ped == 0 or #(GetEntityCoords(ped) - vec3(x, y, z)) > (maxDist or 25.0) then return nil end
     local id = MySQL.insert.await('INSERT INTO shift_fruitos_removed (model, x, y, z, radius, machine_id, created_by) VALUES (?, ?, ?, ?, ?, ?, ?)',
         { model, x, y, z, radius, machineId, GetPlayerName(src) })
     if not id then return nil end
     removed[id] = { id = id, model = model, x = x, y = y, z = z, radius = radius, machineId = machineId }
-    syncRemoved()
+    if not noSync then syncRemoved() end
     return id
 end
 
@@ -362,8 +456,14 @@ end)
 -- Lagres i et rutenett så oppslag rundt en spiller går raskt.
 local MLO_CELL = 32.0
 local mloGrid, mloNames = {}, {}
+local mloLoaded = false
 
-CreateThread(function()
+-- Ytelse: indeksen (2,6 MB JSON, ~53 000 props) bygges først når en admin bruker
+-- /fjernprop, ikke ved oppstart. Målt i FXServer: ~60 ms CPU og ~23 MB Lua-minne
+-- ved hver (re)start av ressursen, selv om ingen bruker /fjernprop.
+local function loadMloIndex()
+    if mloLoaded then return end
+    mloLoaded = true
     local raw = LoadResourceFile(GetCurrentResourceName(), 'data/mlo_props.json')
     if not raw then return end
     local ok, data = pcall(json.decode, raw)
@@ -381,21 +481,26 @@ CreateThread(function()
         count = count + 1
     end
     print(('[shift_fruitos] %d MLO-props lastet for /fjernprop.'):format(count))
-end)
+end
 
--- MLO-props innen 30 m fra spilleren: { m = modellhash, n = navn, x, y, z }
-lib.callback.register('shift_fruitos:mloPropsNear', function(src)
+-- MLO-props innen range (standard 30 m, maks BULK_RANGE) fra spilleren:
+-- { m = modellhash, n = navn, x, y, z, h }. model (valgfri): bare den modellen.
+lib.callback.register('shift_fruitos:mloPropsNear', function(src, range, model)
     if not isAdmin(src) then return {} end
+    loadMloIndex()
     local ped = GetPlayerPed(src)
     if not ped or ped == 0 then return {} end
     local pos = GetEntityCoords(ped)
+    range = math.min(math.max(tonumber(range) or 30.0, 1.0), BULK_RANGE)
+    model = tonumber(model)
     local out = {}
     local cx, cy = math.floor(pos.x / MLO_CELL), math.floor(pos.y / MLO_CELL)
-    for x = cx - 1, cx + 1 do
-        for y = cy - 1, cy + 1 do
+    local cells = math.ceil(range / MLO_CELL)
+    for x = cx - cells, cx + cells do
+        for y = cy - cells, cy + cells do
             for _, p in ipairs(mloGrid[x .. ':' .. y] or {}) do
                 local dx, dy, dz = p[2] - pos.x, p[3] - pos.y, p[4] - pos.z
-                if dx * dx + dy * dy + dz * dz <= 900.0 then
+                if dx * dx + dy * dy + dz * dz <= range * range and (not model or p[1] == model) then
                     out[#out + 1] = { m = p[1], n = mloNames[p[5] + 1], x = p[2], y = p[3], z = p[4], h = p[6] }
                 end
             end
@@ -409,36 +514,23 @@ RegisterNetEvent('shift_fruitos:undoReplace', function(machineId)
     local src = source
     machineId = tonumber(machineId)
     if not isAdmin(src) or not machineId or not machines[machineId] then return end
-    local entryId
+    -- Både propen den erstattet og props som stod i veien kommer tilbake.
+    local entryIds = {}
     for id, entry in pairs(removed) do
-        if entry.machineId == machineId then entryId = id break end
+        if entry.machineId == machineId then entryIds[#entryIds + 1] = id end
     end
-    if not entryId then
+    if #entryIds == 0 then
         TriggerClientEvent('ox_lib:notify', src, { type = 'error', description = 'Denne maskinen erstattet ingen prop. Bruk /fruitos slett.' })
         return
     end
     endSession(machineId)
     MySQL.update.await('DELETE FROM shift_fruitos_machines WHERE id = ?', { machineId })
-    MySQL.update.await('DELETE FROM shift_fruitos_removed WHERE id = ?', { entryId })
+    MySQL.update.await('DELETE FROM shift_fruitos_removed WHERE machine_id = ?', { machineId })
     machines[machineId] = nil
-    removed[entryId] = nil
+    for _, id in ipairs(entryIds) do removed[id] = nil end
     syncAll()
     syncRemoved()
-    TriggerClientEvent('ox_lib:notify', src, { type = 'success', description = 'Erstattingen er angret. Den opprinnelige propen er tilbake.' })
-end)
-
--- Andre ressurser (f.eks. katalogskjermene i shift_bilforhandler) kan skjule en
--- prop for alle via samme system: data = { model, x, y, z, radius? }.
--- Spilleren må stå innen 25 m. Returnerer id-en, eller nil.
-exports('HideProp', function(src, data) return addRemoved(src, data) end)
-
-exports('UnhideProp', function(id)
-    id = tonumber(id)
-    if not id or not removed[id] then return false end
-    MySQL.update.await('DELETE FROM shift_fruitos_removed WHERE id = ?', { id })
-    removed[id] = nil
-    syncRemoved()
-    return true
+    TriggerClientEvent('ox_lib:notify', src, { type = 'success', description = 'Erstattingen er angret. Propene som stod der er tilbake.' })
 end)
 
 -- Henter tilbake den nærmeste fjernede propen innen 10 m.
@@ -508,4 +600,198 @@ exports('PlayerHasApp', function(src, appId)
         end
     end
     return false
+end)
+
+-- ---------------------------------------------------------------------------
+-- Bærbare laptoper (Config.Portable): settes ned fra inventaret, plukkes opp
+-- igjen av hvem som helst, har navn/passord og USB-porter. All tilstand ligger
+-- i itemets metadata (machine.meta), så den følger laptopen.
+-- ---------------------------------------------------------------------------
+local Portable = Config.Portable
+
+local function copy(t)
+    return json.decode(json.encode(t or {}))
+end
+
+local function citizenId(src)
+    local player = exports.qbx_core:GetPlayer(src)
+    return player and player.PlayerData.citizenid
+end
+
+local function saveMeta(machine)
+    MySQL.update('UPDATE shift_fruitos_machines SET meta = ? WHERE id = ?', { json.encode(machine.meta), machine.id })
+end
+
+-- Metadataen slik den ligger på itemet i inventaret (navnet vises som itemnavn).
+local function itemMeta(meta)
+    local out = copy(meta)
+    out.placedBy = nil
+    out.description = ('Serienr. %s%s'):format(out.serial or '?', out.pw and ' · passordlåst' or '')
+    return out
+end
+
+local function newSerial()
+    local letters = 'ABCDEFGHJKLMNPRSTUVWXYZ'
+    local a, b = math.random(#letters), math.random(#letters)
+    return ('FR-%s%s%04d'):format(letters:sub(a, a), letters:sub(b, b), math.random(0, 9999))
+end
+
+local function portableNear(src, machineId, extra)
+    local machine = machines[tonumber(machineId)]
+    if not machine or not machine.meta then return nil, 'Laptopen finnes ikke lenger.' end
+    if not nearMachine(src, machine, Config.UseDistance + (extra or 2.0)) then return nil, 'Du står for langt unna.' end
+    return machine
+end
+
+lib.callback.register('shift_fruitos:placePortable', function(src, slot, coords, heading)
+    slot = tonumber(slot)
+    local item = slot and exports.ox_inventory:GetSlot(src, slot)
+    if not item or item.name ~= Portable.item then return { ok = false, message = 'Du har ikke laptopen lenger.' } end
+    if type(coords) ~= 'table' or not tonumber(coords.x) or not tonumber(coords.y) or not tonumber(coords.z) then return { ok = false } end
+    local c = vec3(tonumber(coords.x), tonumber(coords.y), tonumber(coords.z))
+    local ped = GetPlayerPed(src)
+    if not ped or ped == 0 or #(GetEntityCoords(ped) - c) > Portable.placeDistance + 1.5 then
+        return { ok = false, message = 'For langt unna.' }
+    end
+    local cid = citizenId(src)
+    if not cid then return { ok = false } end
+    local count = 0
+    for _, m in pairs(machines) do
+        if m.meta and m.meta.placedBy == cid then count = count + 1 end
+    end
+    if count >= Portable.maxPerPlayer then
+        return { ok = false, message = ('Du har allerede %d laptoper stående ute.'):format(count) }
+    end
+
+    local meta = copy(type(item.metadata) == 'table' and item.metadata or {})
+    meta.serial = meta.serial or newSerial()
+    meta.owner = meta.owner or cid          -- den første som setter den ned eier den
+    meta.label = meta.label or Portable.label
+    meta.ports = type(meta.ports) == 'table' and meta.ports or {}
+    meta.placedBy = cid
+    meta.description = nil
+
+    if not exports.ox_inventory:RemoveItem(src, Portable.item, 1, nil, slot) then return { ok = false } end
+    local h = (tonumber(heading) or 0.0) % 360.0
+    local id = MySQL.insert.await('INSERT INTO shift_fruitos_machines (prop, profile, x, y, z, heading, created_by, meta) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+        { Portable.prop, Portable.profile, c.x, c.y, c.z, h, GetPlayerName(src), json.encode(meta) })
+    if not id then
+        exports.ox_inventory:AddItem(src, Portable.item, 1, itemMeta(meta))
+        return { ok = false, message = 'Kunne ikke sette ned laptopen.' }
+    end
+    machines[id] = { id = id, prop = Portable.prop, profile = Portable.profile, coords = c, heading = h, meta = meta }
+    syncAll()
+    return { ok = true }
+end)
+
+lib.callback.register('shift_fruitos:pickupPortable', function(src, machineId)
+    local machine, err = portableNear(src, machineId)
+    if not machine then return { ok = false, message = err } end
+    local current = sessions[machine.id]
+    if current and current.owner ~= src and GetPlayerPing(current.owner) > 0 then
+        return { ok = false, message = 'Noen bruker laptopen.' }
+    end
+    local meta = itemMeta(machine.meta)
+    if not exports.ox_inventory:CanCarryItem(src, Portable.item, 1, meta) then
+        return { ok = false, message = 'Du har ikke plass til laptopen.' }
+    end
+    -- Fjernes fra verden først, så to som plukker samtidig ikke får hver sin.
+    machines[machine.id] = nil
+    endSession(machine.id)
+    MySQL.update.await('DELETE FROM shift_fruitos_machines WHERE id = ?', { machine.id })
+    syncAll()
+    if not exports.ox_inventory:AddItem(src, Portable.item, 1, meta) then
+        print(('[shift_fruitos] Laptop %s (maskin %d) kunne ikke legges i inventaret til %s. Metadata: %s')
+            :format(meta.serial or '?', machine.id, GetPlayerName(src), json.encode(meta)))
+        return { ok = false, message = 'Noe gikk galt.' }
+    end
+    TriggerEvent('shift_fruitos:portablePickedUp', src, machine.id, meta.serial)
+    return { ok = true }
+end)
+
+-- Navn og passord. Bare eieren (den som satte den ned første gang).
+lib.callback.register('shift_fruitos:setPortable', function(src, machineId, data)
+    local machine, err = portableNear(src, machineId)
+    if not machine then return { ok = false, message = err } end
+    if machine.meta.owner ~= citizenId(src) then return { ok = false, message = 'Bare eieren kan endre laptopen.' } end
+    if type(data) ~= 'table' then return { ok = false } end
+    local label = type(data.label) == 'string' and data.label:gsub('[<>]', ''):gsub('^%s+', ''):gsub('%s+$', '') or ''
+    if #label > 0 then machine.meta.label = label:sub(1, 24) end
+    if data.clear then
+        machine.meta.pw = nil
+    elseif type(data.password) == 'string' and #data.password > 0 then
+        if #data.password < 4 or #data.password > 24 then return { ok = false, message = 'Passordet må ha 4–24 tegn.' } end
+        machine.meta.pw = hashPassword(data.password)
+    end
+    saveMeta(machine)
+    syncAll()
+    return { ok = true }
+end)
+
+lib.callback.register('shift_fruitos:plugUsb', function(src, machineId, port, slot)
+    local machine, err = portableNear(src, machineId)
+    if not machine then return { ok = false, message = err } end
+    port = math.tointeger(tonumber(port))
+    if not port or port < 1 or port > Portable.ports then return { ok = false } end
+    if machine.meta.ports[tostring(port)] then return { ok = false, message = 'Porten er opptatt.' } end
+    local item = exports.ox_inventory:GetSlot(src, tonumber(slot) or -1)
+    if not item or not Portable.usb[item.name] then return { ok = false, message = 'Det passer ikke i porten.' } end
+    if not exports.ox_inventory:RemoveItem(src, item.name, 1, nil, item.slot) then return { ok = false } end
+    machine.meta.ports[tostring(port)] = { name = item.name, metadata = copy(item.metadata) }
+    saveMeta(machine)
+    syncAll()
+    TriggerEvent('shift_fruitos:usbChanged', machine.id)
+    return { ok = true }
+end)
+
+lib.callback.register('shift_fruitos:unplugUsb', function(src, machineId, port)
+    local machine, err = portableNear(src, machineId)
+    if not machine then return { ok = false, message = err } end
+    local key = tostring(math.tointeger(tonumber(port)) or '')
+    local usb = machine.meta.ports[key]
+    if not usb then return { ok = false, message = 'Porten er tom.' } end
+    if not exports.ox_inventory:CanCarryItem(src, usb.name, 1, usb.metadata) then return { ok = false, message = 'Du har ikke plass.' } end
+    machine.meta.ports[key] = nil
+    saveMeta(machine)
+    syncAll()
+    exports.ox_inventory:AddItem(src, usb.name, 1, usb.metadata)
+    TriggerEvent('shift_fruitos:usbChanged', machine.id)
+    return { ok = true }
+end)
+
+-- For andre ressurser (shift_hacking): les og skriv metadataen til en bærbar laptop.
+exports('GetMachine', function(machineId)
+    local machine = machines[tonumber(machineId)]
+    if not machine then return nil end
+    return { id = machine.id, prop = machine.prop, profile = machine.profile, coords = machine.coords,
+        heading = machine.heading, portable = machine.meta ~= nil, meta = machine.meta and copy(machine.meta) or nil }
+end)
+
+-- sync = true: klientene får ny liste (bare nødvendig når navn, passord eller
+-- USB-ene i portene er endret; varme o.l. trenger det ikke).
+exports('SetMachineMeta', function(machineId, meta, sync)
+    local machine = machines[tonumber(machineId)]
+    if not machine or not machine.meta or type(meta) ~= 'table' then return false end
+    meta.ports = type(meta.ports) == 'table' and meta.ports or {}
+    machine.meta = meta
+    saveMeta(machine)
+    if sync then syncAll() end
+    return true
+end)
+
+-- Maskinen spilleren sitter ved nå (nil hvis ingen).
+exports('GetPlayerMachine', function(src)
+    return sessionByOwner[tonumber(src)]
+end)
+
+-- Nærmeste bærbare laptop innen radius (meter) fra coords, eller nil.
+exports('FindPortable', function(coords, radius)
+    local best, bestDist
+    for id, machine in pairs(machines) do
+        if machine.meta then
+            local d = #(machine.coords - coords)
+            if d <= (radius or 3.0) and (not bestDist or d < bestDist) then best, bestDist = id, d end
+        end
+    end
+    return best
 end)

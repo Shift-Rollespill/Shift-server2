@@ -1,0 +1,568 @@
+@charset "UTF-8";
+/* ===========================================================================
+   Shift-tema for 0r-builderjob
+   ---------------------------------------------------------------------------
+   0r-builderjob er en ferdig bygget React/Tailwind-bundle uten kildekode.
+   Temaet ligger derfor i dette eget stilarket som lastes ETTER bundelen fra
+   ui/build/index.html, og overstyrer bundelens fargevariabler, skrifter og
+   hjørner. Ingen funksjoner eller elementer er fjernet - bare utseendet.
+   Samme designspråk som illenium-appearance og shift_garages:
+     * Barlow Condensed: BoldItalic (overskrifter, knapper, etiketter, tall)
+       og SemiBold (løpende tekst).
+     * Null hjørneradius (runde avatarer/prikker beholdes).
+     * Mørke flater, cyan = primær/valgt, mint = penger/suksess.
+   Oppdateres bundelen: legg lenka til shift-theme.css tilbake i index.html.
+   =========================================================================== */
+
+@font-face {
+  font-family: "Shift Display";
+  src: url("./fonts/BarlowCondensed-BoldItalic.ttf") format("truetype");
+  font-weight: 400 900;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Shift Text";
+  src: url("./fonts/BarlowCondensed-SemiBold.ttf") format("truetype");
+  font-weight: 300 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* ── Palett (ox_lib tokens.ts) ─────────────────────────────────────────── */
+:root {
+  --primary: 0 180 200;        /* accent  #00b4c8 */
+  --secondary: 0 163 121;      /* success #00a379 */
+  --success: 0 163 121;        /* success #00a379 */
+  --info: 232 169 61;          /* warning #e8a93d */
+  --danger: 255 0 78;          /* danger  #ff004e */
+  --background: 8 12 18;       /* bg      #080c12 */
+  --linear-primary: linear-gradient(0deg, #00b4c8 0%, #19d7ec 100%);
+  --linear-success: linear-gradient(0deg, #00a379 0%, #00b4c8 100%);
+
+  --shift-display: "Shift Display", "Barlow Condensed", "Arial Narrow", sans-serif;
+  --shift-text: "Shift Text", "Barlow Condensed", "Arial Narrow", sans-serif;
+}
+
+/* ── Skrift ───────────────────────────────────────────────────────────
+   Bundelen bruker <h1> til nesten all tekst, så display-stilen settes bare
+   på bestemte steder: tittelen, seksjonsoverskrifter, knapper og merkelapper.
+   Barlow Condensed er smalere enn Poppins, så tekststørrelsen økes litt. */
+html { font-size: 17px; }
+html, body, button, input, textarea, select, .font-sans {
+  font-family: var(--shift-text) !important;
+  font-style: normal;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+/* Tittel: "BYGNINGSARBEIDER JOBB" */
+.font-benzin {
+  font-family: var(--shift-display) !important;
+  font-style: italic;
+  font-weight: 700;
+  font-size: 2.1rem !important;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+/* Seksjonsoverskrifter: Profil / Område / Spillerliste / Jobbdetaljer */
+.flex.items-center.gap-2 > span.text-base {
+  font-family: var(--shift-display) !important;
+  font-style: italic;
+  font-weight: 700;
+  font-size: 1.2rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+/* Knapper og merkelapper */
+button h1, button span, .bg-primary h1, .bg-white\/10 h1, .font-medium.tracking-wider {
+  font-family: var(--shift-display) !important;
+  font-style: italic;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+/* ── Hjørner: null radius, men runde avatarer/prikker beholdes ─────────── */
+.rounded, .rounded-sm, .rounded-md, .rounded-lg, .rounded-xl, .rounded-2xl,
+.rounded-t-lg, .rounded-b-lg {
+  border-radius: 0 !important;
+}
+
+/* ── Rød bakgrunnsglød / standardfarger i bundelen ─────────────────────── */
+.bg-blue-600, .bg-blue-700 { background-color: rgb(var(--primary)) !important; color: #080c12 !important; }
+.hover\:bg-blue-700:hover { background-color: #19d7ec !important; }
+.bg-green-500 { background-color: rgb(var(--success)) !important; }
+.text-red-500, .text-red-600 { color: rgb(var(--danger)) !important; }
+
+
+/* ── Start/stopp jobb: primærknapp, helt cyan ──────────────────────────── */
+button.bg-primary\/10.mt-4 {
+  background-color: rgb(var(--primary)) !important;
+}
+button.bg-primary\/10.mt-4:hover:not(:disabled) { background-color: #fff !important; }
+button.bg-primary\/10.mt-4 h1 { color: #080c12 !important; font-size: 1.15rem !important; }
+
+/* Fjern spiller (kryss-knappen i spillerlista) - rød "danger" */
+button.bg-primary\/10.ml-auto { background-color: rgb(var(--danger) / 0.14) !important; }
+button.bg-primary\/10.ml-auto:hover { background-color: rgb(var(--danger)) !important; }
+button.bg-primary\/10.ml-auto svg { color: rgb(var(--danger)) !important; }
+button.bg-primary\/10.ml-auto:hover svg { color: #fff !important; }
+
+/* ── Inline-farger i bundelen (rødt glimt, røde fremdriftslinjer) ──────
+   Nettleseren skriver inline-farger om til rgb()/rgba(), så selektorene
+   matcher den formen. Den generelle regelen står først, de stiplede etter. */
+[style*="238, 39, 39"] { background: #00b4c8 !important; }
+[style*="rgba(238, 39, 39, 0.6)"] { background: rgba(0, 180, 200, 0.45) !important; }
+[style*="repeating-linear-gradient(90deg, rgb(238, 39, 39)"] {
+  background: repeating-linear-gradient(90deg, #00b4c8 0px, #00b4c8 3px, transparent 3px, transparent 6px) !important;
+}
+[style*="repeating-linear-gradient(0deg, rgb(238, 39, 39)"] {
+  background: repeating-linear-gradient(0deg, #00b4c8 0px, #00b4c8 3px, transparent 3px, transparent 6px) !important;
+}
+
+/* Spiller-avatarer: fargerike gradienter → nøytral mørk flate */
+[style*="radial-gradient(circle at"] {
+  background: #0c1119 !important;
+  box-shadow: none !important;
+}
+
+/* ── Varsel øverst til høyre (MUI Alert) ──────────────────────────────── */
+.MuiAlert-root {
+  background: rgba(8, 12, 18, 0.94) !important;
+  color: #fff !important;
+  border-left: 3px solid #00b4c8;
+  font-family: var(--shift-text) !important;
+  font-size: 1rem !important;
+}
+.MuiAlert-standardError, .MuiAlert-filledError, .MuiAlert-outlinedError { border-left-color: #ff004e; }
+.MuiAlert-standardWarning, .MuiAlert-filledWarning, .MuiAlert-outlinedWarning { border-left-color: #e8a93d; }
+.MuiAlert-standardSuccess, .MuiAlert-filledSuccess, .MuiAlert-outlinedSuccess { border-left-color: #00a379; }
+.MuiAlert-icon { color: inherit !important; opacity: 0.9; }
+.MuiAlert-standardSuccess .MuiAlert-icon { color: #00a379 !important; }
+.MuiAlert-standardError .MuiAlert-icon { color: #ff004e !important; }
+.MuiAlert-standardWarning .MuiAlert-icon { color: #e8a93d !important; }
+.MuiAlert-standardInfo .MuiAlert-icon { color: #00b4c8 !important; }
+
+
+/* ── Lagoversikt under jobb (nede til høyre) ──────────────────────────── */
+[style*="border-radius: 20px"] {
+  border-radius: 0 !important;
+  border: 0 !important;
+  border-left: 3px solid #fff !important;
+  background: rgba(8, 12, 18, 0.88) !important;
+}
+
+/* ── Små faste tekststørrelser i bundelen ─────────────────────────────── */
+.text-\[10px\] { font-size: 12px !important; line-height: 1.1 !important; }
+.text-\[11px\] { font-size: 13px !important; }
+
+/* ── Arbeidsbenk (minispill): stor tittel nederst ──────────────────────── */
+.text-\[40px\] {
+  font-family: var(--shift-display) !important;
+  font-style: italic;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+/* ===========================================================================
+   Lobbymenyen i samme oppsett som søppel- og vindusvasker-jobben
+   (17mov_GarbageCollector / 17mov_WindowCleaning web/newui):
+   stor grå tittel, cyan seksjonsetiketter, svarte rader med hvit kant til
+   venstre og «Start jobb»-knappen nede til høyre. Alt innhold er beholdt.
+   =========================================================================== */
+:root {
+  --unit: calc(100vw / 1920);
+  --shift-black: rgba(8, 12, 18, 0.94);
+  --shift-soft: rgba(8, 12, 18, 0.72);
+}
+
+/* Bakgrunn og plassering av panelet (som .shade / .left-panel) */
+.relative.flex.flex-col.w-full.h-full.p-14 {
+  padding: 3.333vh 2.344vw 3.333vh !important;
+  background: linear-gradient(90deg, rgba(8, 12, 18, 0.62) 0%, rgba(8, 12, 18, 0.25) 32%, transparent 55%) !important;
+}
+.relative.flex.flex-col.w-full.h-full.p-14 > div[style*="max-width"],
+.relative.flex.flex-col.w-full.h-full.p-14 > div.relative.flex.flex-col {
+  max-width: 22.3vw !important;
+  min-width: 380px;
+}
+
+/* Tittel: «BYGNINGSARBEIDER JOBB / BYGG & ANLEGG AS» som «SØPPELTØMMER / LOBBY» */
+.relative.flex.gap-4.items-center > div.rounded-md:first-child { display: none !important; }
+.relative.flex.gap-4.items-center > .-space-y-1 {
+  display: flex;
+  align-items: center;
+  gap: calc(20 * var(--unit));
+}
+.relative.flex.gap-4.items-center > .-space-y-1 > * { margin: 0 !important; }
+.font-benzin {
+  font-size: calc(45 * var(--unit)) !important;
+  line-height: 1 !important;
+  color: #b9b9af;
+  text-shadow: 1px 2px 2px #0007;
+  white-space: nowrap;
+}
+.font-benzin span {
+  background: none !important;
+  -webkit-text-fill-color: #b9b9af !important;
+  color: #b9b9af !important;
+}
+.relative.flex.gap-4.items-center .text-white\/55.text-xs {
+  font-family: var(--shift-display) !important;
+  font-style: italic;
+  font-weight: 700;
+  font-size: calc(23 * var(--unit)) !important;
+  color: #fff !important;
+  text-transform: uppercase;
+  width: auto !important;
+  white-space: nowrap;
+}
+.relative.flex.gap-4.items-center .text-white\/55.text-xs::before {
+  content: "/";
+  margin-right: 0.7em;
+  color: #737777;
+}
+
+/* Seksjonsetiketter: Profil / Område / Spillerliste / Jobbdetaljer */
+.relative.flex.flex-col > .flex.items-center.gap-2 > svg { display: none !important; }
+.relative.flex.flex-col > .flex.items-center.gap-2 > span.text-base {
+  display: inline-block;
+  background: #00b4c8;
+  color: #080c12;
+  font-size: calc(19 * var(--unit)) !important;
+  padding: calc(3 * var(--unit)) calc(14 * var(--unit));
+  letter-spacing: 0.06em;
+}
+.relative.flex.flex-col.mt-4.gap-3 { margin-top: calc(26 * var(--unit)) !important; gap: calc(6 * var(--unit)) !important; }
+
+/* Rader: svart flate med hvit kant til venstre */
+[style*="radial-gradient(126.5%"],
+.p-2\.5.bg-white\/5.rounded-xl,
+.flex.flex-col.gap-1.bg-white\/5.p-4,
+.rounded-b-lg.bg-white\/5 {
+  background: var(--shift-black) !important;
+  border-left: calc(3 * var(--unit)) solid #fff;
+}
+.p-2\.5.bg-white\/5.rounded-xl { min-height: 5.6vh; padding-left: calc(18 * var(--unit)) !important; }
+.flex.flex-col.gap-2.overflow-auto { gap: calc(3 * var(--unit)) !important; }
+
+/* Nivå / erfaring-boksene ved profilen */
+.h-16.w-16.bg-success\/10, .h-16.w-16.bg-info\/10 { background: var(--shift-black) !important; }
+.h-16.w-16.bg-success\/10 { border-left: calc(3 * var(--unit)) solid rgb(var(--success)); }
+.h-16.w-16.bg-info\/10 { border-left: calc(3 * var(--unit)) solid rgb(var(--info)); }
+.h-16.w-16 .text-sm { font-family: var(--shift-display) !important; font-style: italic; font-size: 1.35rem !important; }
+
+/* Liten etikett over + stort navn (som «SJEFENS NAVN / TEST TESTINI») */
+.flex.flex-col.-space-y-1.font-light .text-white\/25.text-xs {
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: rgba(255, 255, 255, 0.6) !important;
+}
+.flex.flex-col.-space-y-1.font-light .text-white\/70,
+.p-2\.5.bg-white\/5.rounded-xl h1.text-xs.text-white {
+  font-family: var(--shift-display) !important;
+  font-style: italic;
+  font-weight: 700;
+  font-size: calc(24 * var(--unit)) !important;
+  line-height: 1.05;
+  color: #fff !important;
+  text-transform: uppercase;
+}
+
+/* Tom plass: dempet rad i samme stil */
+.border-2.border-dashed.rounded-xl {
+  border: 0 !important;
+  border-left: calc(3 * var(--unit)) solid #fff !important;
+  background: var(--shift-black) !important;
+  min-height: 5.6vh;
+  padding-left: calc(18 * var(--unit)) !important;
+}
+.border-2.border-dashed.rounded-xl h1 {
+  font-family: var(--shift-display) !important;
+  font-style: italic;
+  font-weight: 700;
+  font-size: calc(24 * var(--unit)) !important;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.45) !important;
+}
+
+/* «Inviter spiller» (skriv inn ID) er erstattet av «Spillere i nærheten»
+   (shift-nearby.js). Knappen blir liggende skjult som anker i DOM-en. */
+button.border-2.border-dashed { display: none !important; }
+input[type="number"] { background: #04060a !important; border: 1px solid rgba(55, 58, 64, 0.8) !important; color: #fff !important; }
+input[type="number"]:focus { border-color: #00b4c8 !important; }
+
+/* Start / stopp jobb: nede til høyre, som «START JOBB!» i søppeljobben */
+button.bg-primary\/10.mt-4 {
+  position: fixed;
+  right: 2.344vw;
+  bottom: 3.333vh;
+  width: 16vw;
+  min-width: 260px;
+  max-width: none !important;
+  height: 5.6vh;
+  margin: 0 !important;
+  padding: 0 !important;
+  z-index: 20;
+}
+button.bg-primary\/10.mt-4 h1 { font-size: calc(26 * var(--unit)) !important; }
+
+/* Spillerlista: radene er høyere nå, så gi lista mer plass før den ruller */
+.flex.flex-col.gap-2.overflow-auto.max-h-52 { max-height: 34vh !important; }
+
+
+/* ── Profilbilder fjernet: samme lille personikon som radene i søppeljobben ── */
+[style*="radial-gradient(circle at"] {
+  width: calc(26 * var(--unit)) !important;
+  min-width: calc(26 * var(--unit)) !important;
+  height: calc(26 * var(--unit)) !important;
+  min-height: calc(26 * var(--unit)) !important;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9Zm0 2c-4.4 0-8 2.2-8 5v2h16v-2c0-2.8-3.6-5-8-5Z'/%3E%3C/svg%3E") center / contain no-repeat;
+  background-color: #fff !important;
+  margin-right: calc(14 * var(--unit));
+}
+[style*="radial-gradient(circle at"] img { display: none !important; }
+/* Tom plass: samme ikonstørrelse, uten boks */
+.border-2.border-dashed.rounded-xl > .w-12 {
+  width: calc(26 * var(--unit)) !important;
+  min-width: calc(26 * var(--unit)) !important;
+  height: calc(26 * var(--unit)) !important;
+  min-height: calc(26 * var(--unit)) !important;
+  background: transparent !important;
+  border: 0 !important;
+  margin-right: calc(14 * var(--unit));
+}
+.border-2.border-dashed.rounded-xl > .w-12 svg { width: 100% !important; height: 100% !important; color: rgba(255,255,255,.45) !important; }
+.p-2\.5.bg-white\/5.rounded-xl, .border-2.border-dashed.rounded-xl { padding-left: calc(22 * var(--unit)) !important; }
+
+/* ── Skrift overalt: verdier/titler kursiv display, etiketter små ──────── */
+/* Område-kortet */
+.relative.z-10.p-4 .font-medium.text-sm {
+  font-family: var(--shift-display) !important; font-style: italic; font-weight: 700;
+  font-size: calc(24 * var(--unit)) !important; text-transform: uppercase; line-height: 1.05;
+}
+.relative.z-10.p-4 .text-xs.text-white\/50 { text-transform: uppercase; letter-spacing: 0.04em; color: rgba(255,255,255,.6) !important; }
+.relative.z-10.p-4 .text-xs.font-medium,
+.py-1.px-6 .text-xs,
+.bg-primary\/\[\.1\] .text-xs {
+  font-family: var(--shift-display) !important; font-style: italic; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.04em; font-size: calc(16 * var(--unit)) !important;
+}
+.rounded-b-lg.bg-white\/5 > h1.text-sm { text-transform: uppercase; letter-spacing: 0.04em; font-size: calc(15 * var(--unit)) !important; color: rgba(255,255,255,.6) !important; }
+/* Jobbdetaljer */
+.flex.flex-col.gap-1.bg-white\/5.p-4 > h1.text-sm {
+  font-family: var(--shift-display) !important; font-style: italic; font-weight: 700;
+  font-size: calc(22 * var(--unit)) !important; text-transform: uppercase;
+}
+.flex.flex-col.gap-1.bg-white\/5.p-4 > h1.text-xs { font-size: calc(16 * var(--unit)) !important; line-height: 1.35; color: rgba(255,255,255,.6) !important; }
+/* Lagoversikt under jobb */
+h2.font-sans.font-medium.text-xs {
+  font-family: var(--shift-display) !important; font-style: italic; font-weight: 700;
+  font-size: calc(19 * var(--unit)) !important; text-transform: uppercase;
+}
+[style*="border-radius: 20px"] .text-sm.font-medium { font-family: var(--shift-display) !important; font-style: italic; font-size: 1.1rem !important; }
+/* Infoboks */
+.bg-primary h1, .bg-white\/10 h1 { font-family: var(--shift-display) !important; font-style: italic; text-transform: uppercase; }
+/* Invitasjonsdialog */
+.MuiDialog-paper, .MuiModal-root .bg-background { font-family: var(--shift-text) !important; }
+
+/* ── «Spillere i nærheten» (shift-nearby.js) ──────────────────────────── */
+/* Spillere i nærheten ligger rett under lagets rader, som én liste */
+#shift-nearby { display: flex; flex-direction: column; margin-top: calc(-3 * var(--unit)); padding-right: 0.25rem; }
+#shift-nearby .shift-heading {
+  align-self: flex-start;
+  background: #00b4c8; color: #080c12;
+  font-family: var(--shift-display); font-style: italic; font-weight: 700;
+  font-size: calc(19 * var(--unit)); letter-spacing: 0.06em; text-transform: uppercase;
+  padding: calc(3 * var(--unit)) calc(14 * var(--unit));
+}
+#shift-nearby .shift-nearby-list { display: flex; flex-direction: column; gap: calc(3 * var(--unit)); }
+#shift-nearby .shift-row {
+  min-height: 5.6vh; display: flex; align-items: center; gap: calc(23 * var(--unit));
+  padding: calc(6 * var(--unit)) calc(10 * var(--unit)) calc(6 * var(--unit)) calc(22 * var(--unit));
+  background: var(--shift-black); border-left: calc(3 * var(--unit)) solid #fff;
+  transition: background .15s, color .15s;
+}
+#shift-nearby .shift-row:not(.shift-row-empty):hover { background: #fff; color: #0b0d0b; }
+#shift-nearby .shift-row-icon { display: grid; place-items: center; width: calc(26 * var(--unit)); }
+#shift-nearby .shift-row-icon svg { width: calc(23 * var(--unit)); height: calc(23 * var(--unit)); }
+#shift-nearby .shift-row-text { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.05; }
+#shift-nearby .shift-row-text small {
+  font-family: var(--shift-text); font-size: calc(15 * var(--unit)); letter-spacing: .04em;
+  text-transform: uppercase; color: rgba(255,255,255,.6);
+}
+#shift-nearby .shift-row:hover .shift-row-text small { color: #4b5154; }
+#shift-nearby .shift-row-text b {
+  font-family: var(--shift-display); font-style: italic; font-weight: 700;
+  font-size: calc(24 * var(--unit)); text-transform: uppercase;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+#shift-nearby .shift-row-empty .shift-row-text b { color: rgba(255,255,255,.45); }
+#shift-nearby .shift-row-empty .shift-row-icon { color: rgba(255,255,255,.45); }
+#shift-nearby .shift-invite {
+  min-width: calc(42 * var(--unit)); height: calc(42 * var(--unit)); padding: 0 calc(8 * var(--unit));
+  display: grid; place-items: center; border: 0; cursor: pointer;
+  background: rgba(255,255,255,.08); color: #fff;
+  font-family: var(--shift-display); font-style: italic; font-weight: 700; font-size: calc(16 * var(--unit));
+  text-transform: uppercase;
+}
+#shift-nearby .shift-invite svg { width: calc(20 * var(--unit)); height: calc(20 * var(--unit)); }
+#shift-nearby .shift-row:hover .shift-invite { background: #0b0d0b; color: #fff; }
+#shift-nearby .shift-row .shift-invite:hover { background: #00b4c8; color: #080c12; }
+#shift-nearby .shift-invite.sent { background: rgba(0,163,121,.2) !important; color: #00a379 !important; cursor: default; }
+
+/* Tomme plasser vises ikke - spillere i nærheten fyller lista i stedet */
+.border-2.border-dashed.rounded-xl { display: none !important; }
+.flex.flex-col.gap-2.overflow-auto.max-h-52 { padding-bottom: 0 !important; }
+
+/* Samme høyde på lagets rader og radene for spillere i nærheten */
+.p-2\.5.bg-white\/5.rounded-xl, #shift-nearby .shift-row { min-height: 6.6vh !important; }
+
+/* Nivå / erfaring: bredere bokser, tall stort og etikett liten under
+   (samme oppsett som etikett + verdi i søppeljobben) */
+.h-16.w-16.bg-success\/10, .h-16.w-16.bg-info\/10 {
+  width: auto !important;
+  min-width: calc(74 * var(--unit)) !important;
+  padding: 0 calc(10 * var(--unit)) !important;
+  gap: calc(2 * var(--unit));
+}
+.h-16.w-16 .text-sm { line-height: 1 !important; }
+.h-16.w-16 .text-xs {
+  font-family: var(--shift-text) !important;
+  font-style: normal !important;
+  font-weight: 600 !important;
+  font-size: calc(15 * var(--unit)) !important;
+  line-height: 1.1 !important;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.6) !important;
+  white-space: nowrap;
+}
+
+/* Samme størrelse på etikettene «NAVN», «NIVÅ» og «ERFARING», og tallene
+   like store som navnet */
+.flex.flex-col.-space-y-1.font-light .text-white\/25.text-xs {
+  font-size: calc(15 * var(--unit)) !important;
+  line-height: 1.1 !important;
+}
+.h-16.w-16 .text-sm { font-size: calc(24 * var(--unit)) !important; }
+
+/* Belønningene: plass til intervallene (f.eks. «NOK 2 500–5 000») på én linje */
+.rounded-b-lg.bg-white\/5 { gap: calc(10 * var(--unit)); }
+.rounded-b-lg.bg-white\/5 > .flex.items-center.gap-2 { gap: calc(4 * var(--unit)) !important; }
+.py-1.px-6.bg-success\/10, .py-1.px-6.bg-info\/10 {
+  padding: calc(4 * var(--unit)) calc(10 * var(--unit)) !important;
+  white-space: nowrap;
+}
+.rounded-b-lg.bg-white\/5 > h1.text-sm { white-space: nowrap; }
+
+/* ===========================================================================
+   Infoboks under jobb: samme stil og plass som fremdriften i søppel- og
+   vindusvaskerjobben - liten svart boks øverst på midten med cyan kant,
+   «FREMDRIFT  0/3» og en tynn fremdriftslinje (linja legges inn av
+   shift-region.js). Oppgaveteksten og «Trykk B»-hintet er beholdt.
+   =========================================================================== */
+.fixed.z-0.select-none.bg-contain.bg-no-repeat {
+  top: 25px !important;
+  left: 50% !important;
+  right: auto !important;
+  transform: translateX(-50%) !important;
+  --tw-translate-y: 0 !important;
+  min-width: 0 !important;
+  max-width: calc(320 * var(--unit)) !important;
+  width: calc(300 * var(--unit));
+  background: rgba(8, 12, 18, 0.8) !important;
+  background-image: none !important;
+  border-left: calc(3 * var(--unit)) solid #00b4c8;
+}
+/* Overskrift: «FREMDRIFT» til venstre, «0/3» i cyan til høyre */
+.fixed.z-0.select-none.bg-contain.bg-no-repeat .flex.gap-2.w-full.items-center {
+  padding: calc(8 * var(--unit)) calc(14 * var(--unit)) 0 !important;
+  align-items: baseline !important;
+}
+.fixed.z-0.select-none.bg-contain.bg-no-repeat .flex.gap-2.w-full.items-center > .bg-primary,
+.fixed.z-0.select-none.bg-contain.bg-no-repeat .flex.gap-2.w-full.items-center > .bg-white\/10 {
+  background: transparent !important;
+  padding: 0 !important;
+}
+.fixed.z-0.select-none.bg-contain.bg-no-repeat .flex.gap-2.w-full.items-center > .bg-primary h1 {
+  font-size: calc(16 * var(--unit)) !important;
+  letter-spacing: 0.04em;
+  color: #fff !important;
+}
+.fixed.z-0.select-none.bg-contain.bg-no-repeat .flex.gap-2.w-full.items-center > .bg-white\/10 {
+  margin-left: auto;
+}
+.fixed.z-0.select-none.bg-contain.bg-no-repeat .flex.gap-2.w-full.items-center > .bg-white\/10 h1 {
+  font-size: calc(19 * var(--unit)) !important;
+  color: #00b4c8 !important;
+}
+/* Fremdriftslinja */
+.shift-ib-track {
+  height: calc(3 * var(--unit));
+  min-height: 2px;
+  margin: calc(6 * var(--unit)) calc(14 * var(--unit)) calc(8 * var(--unit));
+  background: rgba(255, 255, 255, 0.1);
+}
+.shift-ib-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #00b4c8, #00a379);
+  transition: width 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+/* Oppgavetekst og hint */
+.fixed.z-0.select-none.bg-contain.bg-no-repeat .space-y-2\.5 { padding: 0 calc(14 * var(--unit)) calc(8 * var(--unit)) !important; }
+.fixed.z-0.select-none.bg-contain.bg-no-repeat .space-y-2\.5 .text-\[11px\] {
+  font-size: calc(15 * var(--unit)) !important;
+  line-height: 1.25 !important;
+  color: rgba(255, 255, 255, 0.85) !important;
+}
+.fixed.z-0.select-none.bg-contain.bg-no-repeat .p-3\.5.pt-0 {
+  padding: 0 calc(14 * var(--unit)) calc(8 * var(--unit)) !important;
+  font-size: calc(14 * var(--unit)) !important;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.fixed.z-0.select-none.bg-contain.bg-no-repeat .p-3\.5.pt-0 > div {
+  background: #fff !important;
+  color: #181b18 !important;
+  padding: 0 calc(5 * var(--unit)) !important;
+  font-style: normal;
+}
+
+/* Punktene i oppgavelista: liten cyan firkant på linje med teksten
+   i stedet for den roterte ruten */
+.fixed.z-0.select-none.bg-contain.bg-no-repeat .space-y-2\.5 > .tracking-wide { align-items: flex-start !important; gap: calc(10 * var(--unit)) !important; }
+.fixed.z-0.select-none.bg-contain.bg-no-repeat .rotate-45 {
+  /* Fast størrelse og ingen krymping, så alle punktene blir like store
+     uansett hvor lang teksten ved siden av er */
+  flex: 0 0 auto !important;
+  transform: none !important;
+  background: transparent !important;
+  width: max(5px, calc(6 * var(--unit))) !important;
+  min-width: max(5px, calc(6 * var(--unit))) !important;
+  max-width: max(5px, calc(6 * var(--unit))) !important;
+  height: max(5px, calc(6 * var(--unit))) !important;
+  min-height: max(5px, calc(6 * var(--unit))) !important;
+  max-height: max(5px, calc(6 * var(--unit))) !important;
+  margin-top: calc(6.5 * var(--unit));
+  padding: 0 !important;
+}
+.fixed.z-0.select-none.bg-contain.bg-no-repeat .rotate-45 > div {
+  width: 100% !important; min-width: 0 !important; max-width: none !important;
+  height: 100% !important; min-height: 0 !important; max-height: none !important;
+  background: #00b4c8 !important;
+}
+.fixed.z-0.select-none.bg-contain.bg-no-repeat .p-3\.5.pt-0 {
+  font-size: calc(13 * var(--unit)) !important;
+  align-items: center;
+}
+.fixed.z-0.select-none.bg-contain.bg-no-repeat .p-3\.5.pt-0 > div { line-height: 1.2; margin: 0 0.4em !important; }
+
+/* Lagoversikten/poengtavla nede til høyre under jobb brukes ikke - skjult.
+   (Radene skjules; den tomme beholderen er usynlig.) */
+[style*="border-radius: 20px"] { display: none !important; }

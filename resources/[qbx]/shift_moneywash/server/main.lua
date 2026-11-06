@@ -1773,6 +1773,14 @@ RegisterNetEvent('shift_moneywash:server:pickupMachine', function(machineId)
     notify(source, 'Du plukket opp vaskemaskin.', 'success')
 end)
 
+-- Spilleren må stå ved maskinen for å starte eller hente en vask.
+local function nearMachine(source, m)
+    local ped = GetPlayerPed(source)
+    if not ped or ped == 0 then return false end
+    local c = m.coords
+    return #(GetEntityCoords(ped) - vector3(c.x, c.y, c.z)) <= 6.0
+end
+
 lib.callback.register('shift_moneywash:getPortableWashInfo', function(source, machineId)
     local m = activeMachines[machineId]
     if not m then return { ok = false, message = 'Maskinen er ikke tilgjengelig.' } end
@@ -1793,8 +1801,10 @@ lib.callback.register('shift_moneywash:startPortableWash', function(source, data
     local citizenid = getCitizenid(source)
     if not citizenid then return { ok = false, message = 'Fant ikke spilleren.' } end
 
+    if type(data) ~= 'table' then return { ok = false, message = 'Feil.' } end
     local m = activeMachines[data.machineId]
     if not m then return { ok = false, message = 'Maskinen er opptatt eller ikke tilgjengelig.' } end
+    if not nearMachine(source, m) then return { ok = false, message = 'Du står for langt unna maskinen.' } end
     if not machineSystemEnabled(m.isFixed) then return { ok = false, message = 'Ikke aktivert.' } end
     if m.state ~= 'idle' then
         return { ok = false, message = 'Maskinen er opptatt eller ikke tilgjengelig.' }
@@ -1845,6 +1855,7 @@ lib.callback.register('shift_moneywash:claimPortableWash', function(source, mach
 
     local m = activeMachines[machineId]
     if not m then return { ok = false, message = 'Maskinen har ingen penger klare.' } end
+    if not nearMachine(source, m) then return { ok = false, message = 'Du står for langt unna maskinen.' } end
     if not machineSystemEnabled(m.isFixed) then return { ok = false, message = 'Ikke aktivert.' } end
     if m.state ~= 'done' then
         return { ok = false, message = 'Maskinen har ingen penger klare.' }

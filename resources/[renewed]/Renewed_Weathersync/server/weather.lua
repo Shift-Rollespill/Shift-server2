@@ -37,6 +37,9 @@ end
 
 CreateThread(runWeatherList)
 
+-- shift_telefon (Vær-appen) leser værmeldingen herfra: { { weather, time (minutter igjen) }, ... }
+exports('getForecast', function() return weatherList end)
+
 -- Admin related events --
 RegisterNetEvent('Renewed-Weather:server:removeWeatherEvent', function(index)
     if IsPlayerAceAllowed(source, 'command.weather') and weatherList[index] then

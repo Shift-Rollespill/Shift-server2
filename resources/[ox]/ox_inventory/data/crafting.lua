@@ -156,6 +156,28 @@ return {
 				count = 1,
 			},
 			{
+                name = 'burner_phone', -- fikser ødelagt telefon (shift_airdrop)
+                ingredients = {
+                    broken_phone = 1,
+                    weaponpart2 = 15,
+                    cable = 10,
+                    plastic = 10,
+                    copper = 5,
+                },
+                duration = 10000,
+                count = 1,
+            },
+            {
+                name = 'WEAPON_SNSPISTOL', -- startpistol: billig, ingen blueprint
+                ingredients = {
+                    weaponpart1 = 50,
+                    weaponpart2 = 30,
+                    iron = 30,
+                },
+                duration = 12000,
+                count = 1,
+            },
+            {
                 name = 'ammo-9',
                 ingredients = {
                     steel = 183,

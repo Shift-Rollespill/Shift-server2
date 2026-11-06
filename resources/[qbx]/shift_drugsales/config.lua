@@ -51,6 +51,7 @@ Config.Exchange = {
     drugProps = {
         weed_bag = `xm3_prop_xm3_bag_weed_01a`,
         coke_bag = `prop_meth_bag_01`, -- liten pose med hvitt pulver; finnes i alle støttede GTA-builds
+        meth_bag = `prop_meth_bag_01`,
         coke_brick_small = `prop_drug_package_02`,
         coke_brick_large = `prop_drug_package_02`,
     }
@@ -81,12 +82,12 @@ Config.BlacklistPeds = {
 Config.SellAnywhere = false
 
 -- Salgsvarer som brukes når Config.SellAnywhere er aktivert.
--- Bare kokain produseres av et script på serveren nå (shift_drugs); resten er deaktivert.
+-- Kokain og metamfetamin produseres av shift_drugs; resten er deaktivert.
 Config.SellItems = {
     -- Kostpris 95 kr + omtrent 25 % provisjon.
     { item = 'coke_bag', price = 120 },
     -- { item = 'weed_amnesia', price = math.random(100, 200) },
-    -- { item = 'meth',         price = math.random(100, 200) },
+    { item = 'meth_bag', price = 180 },
 }
 
 -- Forby salg i disse sonene når Config.SellAnywhere er aktivert.
@@ -148,9 +149,8 @@ Config.SellZones = { -- Hver sone har egne varer og priser i norske kroner.
         thickness = 65.0,
         randomSellAmount = { min = 1, max = 6 },
         items = {
-            -- Bare kokain og marihuana produseres av shift_drugs.
-            -- Metamfetamin og heroin er deaktivert fordi de ikke produseres av noe script.
-            -- { item = 'meth_bag',    price = math.random(1600, 2300) },
+            -- Kokain, marihuana og metamfetamin produseres av shift_drugs. Heroin er deaktivert.
+            { item = 'meth_bag',         price = 180 },    -- kostpris ca. 145 kr (ingredienser + pose) + ca. 25 % provisjon
             { item = 'coke_bag',         price = 120 },    -- kostpris 95 kr + ca. 25 % provisjon
             { item = 'coke_brick_small', price = 5625 },   -- kostpris 4 500 kr + 25 % provisjon
             { item = 'coke_brick_large', price = 56250 },  -- kostpris 45 000 kr + 25 % provisjon
@@ -168,9 +168,8 @@ Config.SellZones = { -- Hver sone har egne varer og priser i norske kroner.
         thickness = 65.0,
         randomSellAmount = { min = 1, max = 6 },
         items = {
-            -- Bare kokain og marihuana produseres av shift_drugs.
-            -- Metamfetamin og heroin er deaktivert fordi de ikke produseres av noe script.
-            -- { item = 'meth_bag',    price = math.random(1600, 2300) },
+            -- Kokain, marihuana og metamfetamin produseres av shift_drugs. Heroin er deaktivert.
+            { item = 'meth_bag',         price = 180 },    -- kostpris ca. 145 kr (ingredienser + pose) + ca. 25 % provisjon
             { item = 'coke_bag',         price = 120 },    -- kostpris 95 kr + ca. 25 % provisjon
             { item = 'coke_brick_small', price = 5625 },   -- kostpris 4 500 kr + 25 % provisjon
             { item = 'coke_brick_large', price = 56250 },  -- kostpris 45 000 kr + 25 % provisjon

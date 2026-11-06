@@ -21,27 +21,27 @@ Config.AzertyKeyboard = false -- set to true if you use azerty keyboard (default
 -- Uncomment only if you want to ovverride the default translations provided by localazy
 Config.Translations = {
     --                                                             %s will be replaced with selected_product_price if a product is selected
-    --["vending_menu_helper"]    = "Please enter the code of a product.\n%s\n~INPUT_SELECT_WEAPON~ Switch camera\n~INPUT_CELLPHONE_SELECT~ Confirm selection\n~INPUT_CELLPHONE_CANCEL~ Exit",
-    --["selected_product_price"] = "%s - ~g~%s$~w~ \n",
-    --["invalid_product"]        = "~r~Invalid product.~w~",
+    ["vending_menu_helper"]    = "Tast inn koden til en vare.\n%s\n~INPUT_SELECT_WEAPON~ Bytt kamera\n~INPUT_CELLPHONE_SELECT~ Bekreft valg\n~INPUT_CELLPHONE_CANCEL~ Avslutt",
+    ["selected_product_price"] = "%s - ~g~%s kr~w~ \n",
+    ["invalid_product"]        = "~r~Ugyldig vare.~w~",
 
-    --["selection_not_valid"]    = "~r~The code that you entered is not valid, please enter a valid stand code.",
-    --["not_enough_money"]       = "~r~You don't have enough money to buy this product.",
+    ["selection_not_valid"]    = "~r~Koden du tastet inn er ugyldig, tast inn en gyldig kode.",
+    ["not_enough_money"]       = "~r~Du har ikke nok penger til å kjøpe denne varen.",
 
-    --["already_used"]           = "~r~The vending machine is being used by another player.",
+    ["already_used"]           = "~r~Automaten brukes av en annen spiller.",
 
-    --["ox_menu_header"]         = "Vending Machine",
-    --["ox_menu_description"]    = "Select product",
-    --["ox_menu_currency"]         = "$"
+    ["ox_menu_header"]         = "Automat",
+    ["ox_menu_description"]    = "Velg vare",
+    ["ox_menu_currency"]       = "kr ",
 
-    --["normal_int_vanilla"]     = "Press {E} to buy something from the vending machine",
-    --["coffee_int_vanilla"]     = "Press {E} to get a coffee from the vending machine",
-    --["water_int_vanilla"]      = "Press {E} to get a water cup",
-    --["cigs_int_vanilla"]       = "Press {E} to buy a pack of cigarettes",
+    ["normal_int_vanilla"]     = "Trykk {E} for å kjøpe noe fra automaten",
+    ["coffee_int_vanilla"]     = "Trykk {E} for å hente en kaffe fra automaten",
+    ["water_int_vanilla"]      = "Trykk {E} for å hente en kopp vann",
+    ["cigs_int_vanilla"]       = "Trykk {E} for å kjøpe en pakke sigaretter",
 
-    --["normal_int_target"]      = "Buy something",
-    --["coffee_int_target"]      = "Get a coffee",
-    --["water_int_target"]       = "Refresh your mouth"
+    ["normal_int_target"]      = "Kjøp noe",
+    ["coffee_int_target"]      = "Hent kaffe",
+    ["water_int_target"]       = "Drikk vann"
 }
 
 -- These "objects" are used by vending machines for providing human-readable names in menus, models for items, and handling payment.
@@ -85,7 +85,7 @@ Config.Items = {
         price = 35
     },
     chips_salt = {
-        label = "Chips: Salt & Sauce",
+        label = "Chips: Salt & Saus",
         model = "mxc_vend_prop_item_chips4",
         price = 35
     },
@@ -100,63 +100,63 @@ Config.Items = {
         price = 35
     },
     chocolate_meteorite = {
-        label = "Chocolate: Meteorite",
+        label = "Sjokolade: Meteoritt",
         model = "mxc_vend_prop_item_chocolate1",
         price = 25
     },
     chocolate_captain = {
-        label = "Chocolate: Captain's Log",
+        label = "Sjokolade: Captain's Log",
         model = "mxc_vend_prop_item_chocolate2",
         price = 25
     },
     condom = {
-        label = "Condom: Soth Lags",
+        label = "Kondom: Soth Lags",
         model = "mxc_vend_prop_item_preservatives",
         price = 15,
         zoffset = -0.02
     },
     candy_zebra = {
-        label = "Candy: Zebrabar",
+        label = "Godteri: Zebrabar",
         model = "mxc_vend_prop_item_candybar1",
         price = 20
     },
     candy_psqs = {
-        label = "Candy: P's & Q's",
+        label = "Godteri: P's & Q's",
         model = "mxc_vend_prop_item_candybar2",
         price = 20
     },
     medicine_laxmax = {
-        label = "Medicine: Lax to the Max",
+        label = "Medisin: Lax to the Max",
         model = "mxc_vend_prop_item_medical1",
         price = 60
     },
     medicine_alcopatch = {
-        label = "Medicine: AlcoPatch",
+        label = "Medisin: AlcoPatch",
         model = "mxc_vend_prop_item_medical2",
         price = 60
     },
     medicine_mollis = {
-        label = "Medicine: Mollis",
+        label = "Medisin: Mollis",
         model = "mxc_vend_prop_item_medical3",
         price = 60
     },
     medicine_betta = {
-        label = "Medicine: Betta",
+        label = "Medisin: Betta",
         model = "mxc_vend_prop_item_medical4",
         price = 60
     },
     gum_peppermint = {
-        label = "Gum: Peppermint",
+        label = "Tyggegummi: Peppermynte",
         model = "mxc_vend_prop_item_gum1",
         price = 10
     },
     gum_cinnamon = {
-        label = "Gum: Cinnamon",
+        label = "Tyggegummi: Kanel",
         model = "mxc_vend_prop_item_gum2",
         price = 10
     },
     gum_spearmint = {
-        label = "Gum: Spearmint",
+        label = "Tyggegummi: Grønnmynte",
         model = "mxc_vend_prop_item_gum3",
         price = 10
     },
@@ -183,7 +183,7 @@ Config.Items = {
         price = 30
     },
     bottle_water = {
-        label = "Water",
+        label = "Vann",
         model = "mxc_vend_prop_item_bottle5",
         price = 25
     },
@@ -193,42 +193,42 @@ Config.Items = {
         price = 30
     },
     can_cola = {
-        label = "Cola Can",
+        label = "Cola Boks",
         model = "mxc_vend_prop_item_cansoda1",
         price = 30
     },
     can_orang = {
-        label = "Orang Tang Can",
+        label = "Orang Tang Boks",
         model = "mxc_vend_prop_item_cansoda2",
         price = 30
     },
     can_junk = {
-        label = "Junk Can",
+        label = "Junk Boks",
         model = "mxc_vend_prop_item_cansoda3",
         price = 30
     },
     can_sprunk = {
-        label = "Sprunk Can",
+        label = "Sprunk Boks",
         model = "mxc_vend_prop_item_cansoda4",
         price = 30
     },
     can_logger = {
-        label = "Logger Can",
+        label = "Logger Boks",
         model = "mxc_vend_prop_item_canbeer1",
         price = 45
     },
     can_blarneys = {
-        label = "Blarneys Can",
+        label = "Blarneys Boks",
         model = "mxc_vend_prop_item_canbeer2",
         price = 45
     },
     can_hoplivion = {
-        label = "Hoplivion Can",
+        label = "Hoplivion Boks",
         model = "mxc_vend_prop_item_canbeer3",
         price = 45
     },
     can_cerbeza = {
-        label = "Cerbeza Can",
+        label = "Cerbeza Boks",
         model = "mxc_vend_prop_item_canbeer4",
         price = 45
     },
@@ -339,42 +339,42 @@ Config.Items = {
     --#endregion
 
     cigs_redwood = {
-        label = "Cigarettes: Redwood",
+        label = "Sigaretter: Redwood",
         model = "v_ret_ml_cigs",
         price = 80
     },
     cigs_redwood2 = {
-        label = "Cigarettes: Redwood2",
+        label = "Sigaretter: Redwood2",
         model = "v_ret_ml_cigs2",
         price = 80
     },
     cigs_debonaireb = {
-        label = "Cigarettes: Debonaire Blue",
+        label = "Sigaretter: Debonaire Blå",
         model = "v_ret_ml_cigs3",
         price = 80
     },
     cigs_debonaireg = {
-        label = "Cigarettes: Debonaire Green",
+        label = "Sigaretter: Debonaire Grønn",
         model = "v_ret_ml_cigs4",
         price = 80
     },
     cigs_cardiaque = {
-        label = "Cigarettes: Cardiaque",
+        label = "Sigaretter: Cardiaque",
         model = "v_ret_ml_cigs5",
         price = 80
     },
     cigs_69brand = {
-        label = "Cigarettes: 69Brand",
+        label = "Sigaretter: 69Brand",
         model = "v_ret_ml_cigs6",
         price = 80
     },
     cigs_cok = {
-        label = "Cigarettes: CoK",
+        label = "Sigaretter: CoK",
         model = "mxc_vend_prop_item_cigs1",
         price = 80
     },
     cigs_estancia = {
-        label = "Cigars: Estancia",
+        label = "Sigarer: Estancia",
         model = "prop_cigar_pack_01",
         price = 120
     }

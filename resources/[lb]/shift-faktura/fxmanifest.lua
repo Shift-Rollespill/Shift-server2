@@ -31,6 +31,5 @@ dependencies {
     'oxmysql',
     'ox_lib',
     'qbx_core',
-    'lb-phone',
     'shift_banking',
 }

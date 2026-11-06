@@ -1,0 +1,214 @@
+{
+  "anchors": [
+    {
+      "name": "Hav – dypt",
+      "src": "#4EB1D0",
+      "light": "#6EC6F2",
+      "dark": "#16275F"
+    },
+    {
+      "name": "Hav – middels",
+      "src": "#6EB8D6",
+      "light": "#82CFF4",
+      "dark": "#1D347A"
+    },
+    {
+      "name": "Hav – grunt",
+      "src": "#92C6DE",
+      "light": "#95D8F6",
+      "dark": "#28468F"
+    },
+    {
+      "name": "Innsjø / strandsone",
+      "src": "#A3CDDF",
+      "light": "#A9E1F8",
+      "dark": "#3256A0"
+    },
+    {
+      "name": "Vegetasjon",
+      "src": "#AFC67A",
+      "light": "#BEDD9F",
+      "dark": "#1F6A5E",
+      "veg": true
+    },
+    {
+      "name": "Vegetasjon – skygge",
+      "src": "#A0B76D",
+      "light": "#ADD38B",
+      "dark": "#1A5D53",
+      "veg": true
+    },
+    {
+      "name": "Vegetasjon – lys",
+      "src": "#C2D985",
+      "light": "#CCE6AE",
+      "dark": "#21705F",
+      "veg": true
+    },
+    {
+      "name": "Park / golf",
+      "src": "#C2D09E",
+      "light": "#B5DD95",
+      "dark": "#2B7A63",
+      "veg": true
+    },
+    {
+      "name": "Gress-overgang",
+      "src": "#E2E7B8",
+      "light": "#D3EBAE",
+      "dark": "#2C6A62",
+      "veg": true
+    },
+    {
+      "name": "Bygrunn",
+      "src": "#D6DAD6",
+      "light": "#ECE7DE",
+      "dark": "#3A4157"
+    },
+    {
+      "name": "Bygg",
+      "src": "#C2C3C2",
+      "light": "#DCD8CF",
+      "dark": "#4A5169"
+    },
+    {
+      "name": "Bygg – lys",
+      "src": "#CED1CC",
+      "light": "#E3DFD7",
+      "dark": "#434A61"
+    },
+    {
+      "name": "Smågate",
+      "src": "#FDFEFB",
+      "light": "#FFFFFF",
+      "dark": "#5E6886"
+    },
+    {
+      "name": "Hovedvei",
+      "src": "#FAFBD5",
+      "light": "#F8DE98",
+      "dark": "#7C87A8"
+    },
+    {
+      "name": "Bakgate / plass",
+      "src": "#EBECE8",
+      "light": "#E9E5DD",
+      "dark": "#4F5770"
+    },
+    {
+      "name": "Sand / ørken",
+      "src": "#ECE095",
+      "light": "#EDE3C4",
+      "dark": "#68675B"
+    },
+    {
+      "name": "Ørken – skygge / sti",
+      "src": "#BE9C68",
+      "light": "#D9CCAF",
+      "dark": "#7A7A72"
+    },
+    {
+      "name": "Industri / grus",
+      "src": "#9FA592",
+      "light": "#DDD9D1",
+      "dark": "#3E4A55"
+    },
+    {
+      "name": "Veidelere / spor",
+      "src": "#C4C49C",
+      "light": "#D2CFC7",
+      "dark": "#3A4157"
+    },
+    {
+      "name": "Veikant – lys",
+      "src": "#CBCDA6",
+      "light": "#CFCBC2",
+      "dark": "#3D4459"
+    },
+    {
+      "name": "Veikant → hovedvei 1",
+      "src": "#D6D7B2",
+      "light": "#E0CFA2",
+      "dark": "#5F6988"
+    },
+    {
+      "name": "Veikant → hovedvei 2",
+      "src": "#E6E7C2",
+      "light": "#F1DA9C",
+      "dark": "#6E7898"
+    },
+    {
+      "name": "Smågate – kant",
+      "src": "#F7F8E2",
+      "light": "#F4F3EF",
+      "dark": "#5A6482"
+    },
+    {
+      "name": "Ørken – skygge",
+      "src": "#D3C483",
+      "light": "#E1D4AF",
+      "dark": "#57564C"
+    },
+    {
+      "name": "Ørken – lys",
+      "src": "#EAD692",
+      "light": "#EADEBF",
+      "dark": "#6B6A5E"
+    },
+    {
+      "name": "Sti – oliven",
+      "src": "#B4A46A",
+      "light": "#D7CCAE",
+      "dark": "#6E6E66"
+    },
+    {
+      "name": "Sand-sti",
+      "src": "#EEE6BE",
+      "light": "#F1EAD3",
+      "dark": "#76766B"
+    },
+    {
+      "name": "Bygg – brun",
+      "src": "#86766E",
+      "light": "#DCD8CF",
+      "dark": "#4A5169"
+    },
+    {
+      "name": "Brygge / tre",
+      "src": "#948161",
+      "light": "#DFD9CE",
+      "dark": "#5D6782"
+    },
+    {
+      "name": "Flyplass-forplass",
+      "src": "#B4C3AC",
+      "light": "#E0DDD5",
+      "dark": "#3E4558"
+    },
+    {
+      "name": "T-bane",
+      "src": "#CD3A32",
+      "light": "#E0453B",
+      "dark": "#E25A50"
+    },
+    {
+      "name": "T-bane – mørk",
+      "src": "#B83C49",
+      "light": "#D1484F",
+      "dark": "#C9505C"
+    },
+    {
+      "name": "Tog",
+      "src": "#91288C",
+      "light": "#A04BA8",
+      "dark": "#B565C8"
+    },
+    {
+      "name": "Tog – mørk",
+      "src": "#80207F",
+      "light": "#8E3F98",
+      "dark": "#9C55B8"
+    }
+  ],
+  "extra": []
+}

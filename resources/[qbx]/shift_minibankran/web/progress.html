@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>Minibank-progresjon</title>
+    <style>
+      /*
+        Ren SVG med viewBox 0 0 256 256, så den tegnes skarpt i den
+        pikselstørrelsen DUI-en lages med (lik størrelsen på skjermen).
+
+        Design som i klippet:
+          - mørk skive INNENFOR buen (ringområdet utenfor er gjennomsiktig)
+          - tykk hvit bue som fyller seg med klokka fra kl. 12, flate ender,
+            INGEN synlig spor under den tomme delen
+          - hvit keycap med mørk "E" i midten
+          - tre korte avrundede streker under: cyan når ferdig, mørke ellers
+
+        Barlow Condensed ligger lokalt - Google Fonts laster ikke pålitelig i
+        en DUI. Ingen backdrop-filter (svart boks i denne CEF-en).
+      */
+      @font-face {
+        font-family: "PromptFont";
+        font-weight: 500;
+        font-style: normal;
+        src: url("fonts/barlow-condensed-latin-500-normal.woff2") format("woff2");
+      }
+
+      html,
+      body {
+        margin: 0;
+        width: 100%;
+        height: 100%;
+        background: transparent;
+        overflow: hidden;
+      }
+
+      svg {
+        display: block;
+        width: 100vw;
+        height: 100vh;
+        shape-rendering: geometricPrecision;
+        text-rendering: geometricPrecision;
+      }
+
+      #widget {
+        opacity: 0;
+        transform-origin: 128px 112px;
+      }
+
+      #widget.shown {
+        opacity: 1;
+      }
+
+      #widget.shown.in {
+        animation: appear 160ms cubic-bezier(0.34, 1.56, 0.64, 1);
+      }
+
+      @keyframes appear {
+        0% { opacity: 0; transform: scale(0.85); }
+        100% { opacity: 1; transform: scale(1); }
+      }
+
+      #widget.pop {
+        animation: pop 200ms cubic-bezier(0.34, 1.56, 0.64, 1);
+      }
+
+      @keyframes pop {
+        0% { transform: scale(0.9); }
+        100% { transform: scale(1); }
+      }
+
+      /* Kort, lineær overgang så buen glir mellom trykk i stedet for å
+         hoppe - men så kort at den aldri henger etter. */
+      /* Buen animeres i JS (requestAnimationFrame), ikke med CSS-transition:
+         en transition som startes på nytt hver frame hakker. */
+
+      .stage {
+        shape-rendering: crispEdges;
+        fill: rgb(28, 28, 30);
+        fill-opacity: 0.73;
+      }
+
+      /* Shift sin blå (#30A6EC - fargen i Shift-logoen). */
+      .stage.done {
+        fill: #30A6EC;
+        fill-opacity: 1;
+      }
+
+      /* Tasten trykkes ned og spretter opp igjen hver gang man trykker E. */
+      #cap {
+        transform-origin: 128px 112px;
+        transform-box: view-box;
+      }
+      #cap.press {
+        animation: capPress 150ms ease-out;
+      }
+      #cap.press #capShade {
+        animation: capShade 150ms ease-out;
+      }
+      @keyframes capPress {
+        0% { transform: translateY(0) scale(1); }
+        30% { transform: translateY(1.6px) scale(0.86); }
+        100% { transform: translateY(0) scale(1); }
+      }
+      @keyframes capShade {
+        0% { opacity: 0; }
+        30% { opacity: 0.14; }
+        100% { opacity: 0; }
+      }
+
+      #keytext {
+        font-family: "PromptFont", "Arial Narrow", sans-serif;
+        font-weight: 500;
+        font-size: 28px;
+        fill: #1e1e1e;
+      }
+    </style>
+  </head>
+  <body>
+    <svg viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg">
+      <g id="widget">
+        <!-- Målt fra referansebildet (sirkeltilpasning), skalert så ytre
+             radius = 80:
+               ytre radius 38.8 px  -> 80
+               buens/sporets innerradius 28.6 px -> 58.9  (bredde 21.1)
+               skivens radius 26.3 px -> 54.2
+               gjennomsiktig mellomrom 2.3 px -> 4.7
+             Lysstyrke over bakken (84): spor 65, skive 43
+               -> samme farge, ulik dekkevne (0.34 / 0.73) -->
+        <circle cx="128" cy="112" r="69.45" fill="none" stroke="rgb(28,28,30)" stroke-opacity="0.34" stroke-width="21.1" />
+        <circle cx="128" cy="112" r="52.6" fill="rgb(28,28,30)" fill-opacity="0.73" />
+
+        <!-- Buen. Starter kl. 12 og går med klokka. -->
+        <circle
+          id="arc"
+          cx="128"
+          cy="112"
+          r="69.45"
+          fill="none"
+          stroke="#ffffff"
+          stroke-width="21.1"
+          stroke-linecap="butt"
+          transform="rotate(-90 128 112)"
+        />
+
+        <!-- Keycap -->
+        <!-- Keycap kopiert fra ox_target/web/v2/prompt.html (.key-cap):
+             30 px, radius 4, gradient #fff -> #f0f0f0, 2 px kant #bdbdbd,
+             skygge 0 1px 4px rgba(0,0,0,.35), tekst #1e1e1e Barlow 500 23px.
+             Skalert 1.217x så den har samme størrelse i ringen som før. -->
+        <defs>
+          <linearGradient id="capFill" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#ffffff" />
+            <stop offset="1" stop-color="#f0f0f0" />
+          </linearGradient>
+          <filter id="capShadow" x="-30%" y="-30%" width="160%" height="160%">
+            <feDropShadow dx="0" dy="1.22" stdDeviation="2.43" flood-color="#000000" flood-opacity="0.35" />
+          </filter>
+        </defs>
+        <g id="cap">
+          <rect x="110.97" y="94.97" width="34.07" height="34.07" rx="3.65" ry="3.65"
+                fill="url(#capFill)" stroke="#bdbdbd" stroke-width="2.43" filter="url(#capShadow)" />
+          <!-- Mørkner tasten litt mens den er "trykket ned". -->
+          <rect id="capShade" x="110.97" y="94.97" width="34.07" height="34.07" rx="3.65" ry="3.65"
+                fill="#000000" opacity="0" />
+          <text id="keytext" x="128" y="113" text-anchor="middle" dominant-baseline="central">E</text>
+        </g>
+
+        <!-- Trinnstreker -->
+        <g id="stages"></g>
+      </g>
+    </svg>
+
+    <script>
+      var NS = "http://www.w3.org/2000/svg";
+      var R = 69.45;
+      var C = 2 * Math.PI * R;
+      var widget = document.getElementById("widget");
+      var arc = document.getElementById("arc");
+      var keytext = document.getElementById("keytext");
+      var stagesEl = document.getElementById("stages");
+      var cap = document.getElementById("cap");
+
+      function pressCap() {
+        cap.classList.remove("press");
+        void cap.getBoundingClientRect(); // start animasjonen på nytt
+        cap.classList.add("press");
+      }
+
+      var stageCount = 0;
+      var lastDone = 0;
+      var lastSweep = 0;
+      var popTimer = null;
+      var inTimer = null;
+
+      arc.setAttribute("stroke-dasharray", C + " " + C);
+      arc.setAttribute("stroke-dashoffset", C);
+
+      // Strekene: 42 x 10, 10 mellomrom, sentrert under ringen.
+      var BAR_W = 42, BAR_H = 8.2, GAP = 12, BAR_Y = 209.5;
+
+      // Strekene legges på hele skjermpiksler, ellers blir over-/underkanten
+      // halvgjennomsiktig og uskarp (særlig den blå).
+      function snap(v, k) { return Math.round(v * k) / k; }
+
+      function buildStages(n, force) {
+        if (n === stageCount && !force) return;
+        stageCount = n;
+        var k = (window.innerWidth || 256) / 256;
+        var prevDone = lastDone;
+        while (stagesEl.firstChild) stagesEl.removeChild(stagesEl.firstChild);
+        var total = n * BAR_W + (n - 1) * GAP;
+        var x0 = 128 - total / 2;
+        var h = Math.max(snap(BAR_H, k), 1 / k);
+        var y = snap(BAR_Y - BAR_H / 2, k);
+        for (var i = 0; i < n; i++) {
+          var x = snap(x0 + i * (BAR_W + GAP), k);
+          var w = snap(x0 + i * (BAR_W + GAP) + BAR_W, k) - x;
+          var r = document.createElementNS(NS, "rect");
+          r.setAttribute("x", x);
+          r.setAttribute("y", y);
+          r.setAttribute("width", w);
+          r.setAttribute("height", h);
+          r.setAttribute("class", i < prevDone ? "stage done" : "stage");
+          stagesEl.appendChild(r);
+        }
+      }
+
+      window.addEventListener("resize", function () {
+        if (stageCount) buildStages(stageCount, true);
+      });
+
+      function setDone(n) {
+        var nodes = stagesEl.childNodes;
+        for (var i = 0; i < nodes.length; i++) {
+          nodes[i].setAttribute("class", i < n ? "stage done" : "stage");
+        }
+        if (n > lastDone) {
+          widget.classList.remove("pop");
+          void widget.getBoundingClientRect();
+          widget.classList.add("pop");
+          if (popTimer) clearTimeout(popTimer);
+          popTimer = setTimeout(function () { widget.classList.remove("pop"); }, 220);
+        }
+        lastDone = n;
+      }
+
+      // Jevn bevegelse: vist verdi glir mot målet med en kort, fast
+      // tidskonstant, oppdatert i takt med skjermen. Nytt trinn (stort hopp
+      // ned) settes med en gang i stedet for å spole baklengs.
+      var target = 0, shown = 0, lastT = 0, raf = 0;
+      var TAU = 0.035; // sekunder - kort nok til at E-trykk føles umiddelbare
+
+      function drawArc(v) {
+        arc.setAttribute("stroke-dashoffset", C * (1 - v));
+      }
+
+      function tick(t) {
+        var dt = lastT ? Math.min((t - lastT) / 1000, 0.05) : 0.016;
+        lastT = t;
+        shown += (target - shown) * (1 - Math.exp(-dt / TAU));
+        if (Math.abs(target - shown) < 0.0005) shown = target;
+        drawArc(shown);
+        raf = shown === target ? 0 : requestAnimationFrame(tick);
+      }
+
+      function setSweep(v) {
+        v = v < 0 ? 0 : v > 1 ? 1 : v;
+        // Buen vokser bare når man trykker E - da trykkes tasten ned.
+        if (v > lastSweep + 0.01 && widget.classList.contains("shown")) pressCap();
+        if (v < target - 0.3) { shown = v; drawArc(v); }
+        target = v;
+        lastSweep = v;
+        if (!raf) { lastT = 0; raf = requestAnimationFrame(tick); }
+      }
+
+      window.addEventListener("message", function (event) {
+        var d = event.data;
+        if (typeof d === "string") { try { d = JSON.parse(d); } catch (e) { return; } }
+        d = d || {};
+
+        if (d.key && d.key !== keytext.textContent) keytext.textContent = d.key;
+        if (typeof d.stages === "number") buildStages(d.stages);
+        if (typeof d.done === "number") setDone(d.done);
+        if (typeof d.sweep === "number") setSweep(d.sweep);
+
+        if (typeof d.visible === "boolean") {
+          var wasShown = widget.classList.contains("shown");
+          widget.classList.toggle("shown", d.visible);
+
+          if (d.visible && !wasShown) {
+            widget.classList.add("in");
+            if (inTimer) clearTimeout(inTimer);
+            inTimer = setTimeout(function () { widget.classList.remove("in"); }, 180);
+          } else if (!d.visible) {
+            widget.classList.remove("in");
+            lastDone = 0;
+            setSweep(0);
+          }
+        }
+      });
+    </script>
+  </body>
+</html>

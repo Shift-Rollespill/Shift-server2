@@ -1,49 +1,97 @@
+-- ─────────────────────────────────────────────────────────────
+-- Fremdriften i baren
+--
+-- Å telle ressurser alene fungerte ikke: shift_loading ensures inne
+-- i [standalone], altså etter [ox] og [qbx]. Rundt 70 av ~170
+-- ressurser er allerede oppe når denne fila kjører, og resten
+-- starter i løpet av et par sekunder. Tellingen var derfor ferdig
+-- lenge før spilleren var det -- baren sto nesten full mens det
+-- meste av ventetiden gjensto.
+--
+-- Den virkelige ventetiden ligger ETTER at alle ressurser er oppe:
+-- sesjonsstart, serverkall for karakterdata og streaming av
+-- ped-modeller. Baren er derfor delt i faser, og den lange stille
+-- strekningen dekkes av et tidsdrevet kryp som bremser ned mot
+-- taket sitt i stedet for å stå stille.
+--
+--   0.00 - 0.35   ressurser starter på klienten
+--   0.35 - 0.95   stille venting, dekket av krypet
+--   0.78 - 0.98   karaktervalget bygges (signaler fra shift_multikarakter)
+--   1.00          ferdig
+-- ─────────────────────────────────────────────────────────────
+local PHASE_RESOURCES  = 0.35
+local PHASE_CHARSEL_LO = 0.78
+local PHASE_CHARSEL_HI = 0.98
+
+-- Krypet lukker en liten andel av avstanden opp til taket for hvert
+-- steg. Fordi andelen regnes av det som er IGJEN, bremser det ned jo
+-- nærmere det kommer: det er alltid i bevegelse, men kommer aldri
+-- fram av seg selv.
+--
+-- Raten er satt lav med vilje. Et høyere tall og et lavere tak ga en
+-- bar som nådde taket sitt og så sto bom stille resten av ventetiden,
+-- og en frossen bar ser like ødelagt ut som en som blir ferdig for
+-- tidlig. Med disse verdiene står den på 51 % etter 30 s, 64 % etter
+-- ett minutt og 80 % etter to -- alltid synlig i bevegelse.
+local CREEP_TICK = 100     -- ms mellom hvert steg
+local CREEP_RATE = 0.0012  -- andel av gjenstående avstand per steg
+local CREEP_CAP  = 0.95    -- krypet passerer aldri dette
+
 local progress = 0.0
-local MAX_STREAM_PROGRESS = 0.92 -- streaming/resource loading reports 100% long before the player actually spawns, so cap it here and let playerSpawned finish the bar
+local lastPushed = -1
 local loadscreenActive = true
 
--- Native loadProgress only tracks GTA streaming assets (peds/vehicles/textures),
--- which is the same for every FiveM server and finishes almost instantly here --
--- it does NOT reflect the server's own resources actually starting on the
--- client, which is most of the real wait. Count those separately via
--- onClientResourceStart against the resource list from server.lua and fold
--- the bigger of the two into the bar.
-local totalResources = nil
-local startedResources = 0
-local seenResources = {}
-
-local function pushStreamProgress(fraction)
-    if not loadscreenActive then return end
-    progress = math.max(progress, math.min(fraction, MAX_STREAM_PROGRESS))
+local function push()
     SendLoadingScreenMessage(json.encode({
         eventName = 'loadProgress',
         loadFraction = progress
     }))
 end
 
--- shift_loading is `ensure`d partway through server.cfg (inside the
--- [standalone] category) - lots of resources (ox_lib, qbx_core, ox_target,
--- illenium-appearance, etc.) already started for this client before this
--- script even attached the onClientResourceStart handler below, so their
--- start events are gone by the time we could listen for them. Seed those in
--- via GetResourceState once we know the full list, keyed by name so an
--- already-counted resource can't also be double-counted if it's still
--- mid-start when the list arrives and fires onClientResourceStart moments
--- later (both paths route through here).
+-- Eneste vei inn til baren. Går aldri bakover, så et sent eller
+-- omstokket signal kan ikke få den til å hoppe tilbake.
+local function setProgress(v)
+    if not loadscreenActive then return end
+    if v < 0.0 then v = 0.0 elseif v > 1.0 then v = 1.0 end
+    if v <= progress then return end
+    progress = v
+
+    -- NUI-en viser hele prosent, så meldinger som ikke endrer tallet
+    -- gir ingenting. Uten dette ville krypet sendt 10 i sekundet.
+    local shown = math.floor(progress * 100 + 0.5)
+    if shown ~= lastPushed then
+        lastPushed = shown
+        push()
+    end
+end
+
+-- ── Ressursfasen ──
+local totalResources = nil
+local startedResources = 0
+local baselineStarted = 0
+local seenResources = {}
+
+local function pushResourceProgress()
+    if not totalResources then return end
+    local remaining = totalResources - baselineStarted
+    if remaining <= 0 then
+        setProgress(PHASE_RESOURCES)
+        return
+    end
+    setProgress(((startedResources - baselineStarted) / remaining) * PHASE_RESOURCES)
+end
+
 local function markStarted(name)
     if seenResources[name] then return end
     seenResources[name] = true
     startedResources = startedResources + 1
-    if totalResources then
-        pushStreamProgress(startedResources / totalResources)
-    end
+    pushResourceProgress()
 end
 
--- The full resource list is read locally instead of asked from the server:
--- the client already has the server's resource list from the connect
--- handshake, and TriggerServerEvent this early (before the net channel is
--- fully up) is what caused "SendNetPacket called from multiple threads!"
--- spam on join. No network traffic from the loadscreen for this at all.
+-- Ressurslista leses lokalt og ikke via serveren: klienten har den
+-- allerede fra tilkoblingen, og en TriggerServerEvent så tidlig
+-- (før nettkanalen er oppe) var det som ga "SendNetPacket called
+-- from multiple threads!" ved innlogging.
 CreateThread(function()
     local resources = {}
     for i = 0, GetNumResources() - 1 do
@@ -53,70 +101,90 @@ CreateThread(function()
         end
     end
     totalResources = #resources
+
+    -- De som allerede var oppe registreres, men gir ikke fremdrift:
+    -- de var ferdige før vi begynte å måle, og det å telle dem med
+    -- var nettopp det som fylte baren med én gang. Nøkkelen på navn
+    -- hindrer samtidig at en ressurs som er midt i oppstarten blir
+    -- talt både her og i onClientResourceStart rett etterpå.
     for _, name in ipairs(resources) do
-        if GetResourceState(name) == 'started' then
-            markStarted(name)
+        if not seenResources[name] and GetResourceState(name) == 'started' then
+            seenResources[name] = true
+            startedResources = startedResources + 1
         end
     end
-    pushStreamProgress(startedResources / math.max(totalResources, 1))
+    baselineStarted = startedResources
+
+    pushResourceProgress()
 end)
 
 AddEventHandler('onClientResourceStart', function(resourceName)
     markStarted(resourceName)
 end)
 
--- The NUI (html/index.html) posts here whenever the player changes volume
--- or track, forwarding to the server so it survives past this connection --
--- see server.lua for why that's server-side Kvp keyed by license, not the
--- NUI's own localStorage or the client-side Kvp natives.
-RegisterNUICallback('shift_loading:saveAudioState', function(data, cb)
-    if type(data) == 'table' then
-        TriggerServerEvent('shift_loading:saveAudioState', data)
-    end
-    cb('ok')
-end)
-
+-- GTAs egen streaming av peds/kjøretøy/teksturer. Den er lik på
+-- hver server og blir ferdig nesten umiddelbart her, så den deler
+-- ressursfasen med tellingen over i stedet for å eie hele baren.
 AddEventHandler('loadProgress', function(percent)
-    pushStreamProgress(percent)
+    if type(percent) ~= 'number' then return end
+    setProgress(percent * PHASE_RESOURCES)
 end)
 
--- Fired by shift_multikarakter while it builds the character-select scene
--- (server round-trip for character data, ped model streaming, camera setup)
--- -- that's the real bottleneck between session-start and the player seeing
--- anything, not the native streaming progress above (which is usually done
--- long before this). Only ever moves forward, so a late/out-of-order event
--- can't make the bar jump backwards.
+-- ── Krypet ──
+-- Dekker strekningen der ingenting melder fra: etter at ressursene
+-- er oppe og fram til karaktervalget begynner å bygges.
+CreateThread(function()
+    while loadscreenActive do
+        Wait(CREEP_TICK)
+        if progress < CREEP_CAP then
+            setProgress(progress + (CREEP_CAP - progress) * CREEP_RATE)
+        end
+    end
+end)
+
+-- ── Karaktervalget ──
+-- shift_multikarakter sender absolutte verdier mellom ca. 0.92 og
+-- 0.98. De tallene stammer fra da ressurstellingen eide alt opp til
+-- 0.92, og ville nå nesten ikke flyttet baren. De leses derfor som
+-- stegmarkører og skaleres om til toppfasen, slik at den delen av
+-- baren faktisk har strekning å bevege seg på.
+local CHARSEL_IN_LO = 0.92
+local CHARSEL_IN_HI = 0.98
+
 AddEventHandler('shift_loading:charSelectProgress', function(fraction)
-    if not loadscreenActive then return end
-    progress = math.max(progress, math.min(fraction, 0.99))
-    SendLoadingScreenMessage(json.encode({
-        eventName = 'loadProgress',
-        loadFraction = progress
-    }))
+    if type(fraction) ~= 'number' then return end
+    local t = (fraction - CHARSEL_IN_LO) / (CHARSEL_IN_HI - CHARSEL_IN_LO)
+    if t < 0.0 then t = 0.0 elseif t > 1.0 then t = 1.0 end
+    setProgress(PHASE_CHARSEL_LO + t * (PHASE_CHARSEL_HI - PHASE_CHARSEL_LO))
 end)
 
--- The real "done" signal on this server: character-select has been built
--- and is about to be shown. playerSpawned (below) only fires much later --
--- once a character has actually been picked and spawned -- so relying on
--- it alone left the bar stuck under 92% for the entire character-select
--- build. Only fills the bar; shift_multikarakter calls
--- ShutdownLoadingScreenNui() itself right around this point.
+-- Det egentlige "ferdig"-signalet på denne serveren: karaktervalget
+-- er bygget og skal vises. playerSpawned kommer først mye senere --
+-- når en karakter faktisk er valgt og spawnet -- så å vente på den
+-- alene lot baren stå stille gjennom hele byggingen.
+-- shift_multikarakter kaller ShutdownLoadingScreenNui() selv rett
+-- etter dette, så her fylles bare baren.
 AddEventHandler('shift_loading:charSelectReady', function()
     if not loadscreenActive then return end
-    SendLoadingScreenMessage(json.encode({
-        eventName = 'loadProgress',
-        loadFraction = 1.0
-    }))
+    setProgress(1.0)
     loadscreenActive = false
 end)
 
 AddEventHandler('playerSpawned', function()
     if not loadscreenActive then return end
-    SendLoadingScreenMessage(json.encode({
-        eventName = 'loadProgress',
-        loadFraction = 1.0
-    }))
+    setProgress(1.0)
     loadscreenActive = false
     ShutdownLoadingScreen()
     ShutdownLoadingScreenNui()
+end)
+
+-- NUI-en (html/index.html) poster hit når spilleren endrer volum
+-- eller spor. Videresendes til serveren slik at valget overlever
+-- forbi denne tilkoblingen -- se server.lua for hvorfor det er
+-- server-side Kvp på lisens, og ikke localStorage i NUI-en.
+RegisterNUICallback('shift_loading:saveAudioState', function(data, cb)
+    if type(data) == 'table' then
+        TriggerServerEvent('shift_loading:saveAudioState', data)
+    end
+    cb('ok')
 end)

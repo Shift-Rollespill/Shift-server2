@@ -126,7 +126,7 @@ Config.ShowFriendIndicator = false
 
 -- Outline rundt blipen. Gir sirkelen og retningstrekanten en kontrastkant, slik at
 -- de leses tydelig mot kartet uansett bakgrunn.
-Config.ShowOutlineIndicator = true
+Config.ShowOutlineIndicator = false -- av: kanten ble en svart blurring rundt blipen
 
 -- Fargen pa outlinen, som { r, g, b } 0-255. Sett til false for a la GTA velge selv.
 Config.OutlineColour = { 12, 32, 42 }
@@ -228,7 +228,7 @@ Config.Notifications = {
 
 -- Skriver tilstandsoverganger til konsollen (aktivering, deaktivering med arsak,
 -- eierbytte, nye/fjernede enheter, duplikate kallesignal). Aldri per tick.
-Config.Debug = true
+Config.Debug = false
 
 Config.DebugCommand = 'dutygps_debug'
 Config.DebugAce = 'group.admin'

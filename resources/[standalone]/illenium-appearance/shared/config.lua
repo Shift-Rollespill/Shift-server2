@@ -45,7 +45,7 @@ Config.PedMenuGroup = "group.admin"
 
 Config.EnableJobOutfitsCommand = false -- Enables /joboutfits and /gangoutfits commands
 
-Config.ShowNearestShopOnly = true
+Config.ShowNearestShopOnly = false -- false: every shop has its own blip
 Config.HideRadar = true -- Hides the minimap while the appearance menu is open
 Config.NearestShopBlipUpdateDelay = 10000
 
@@ -110,7 +110,7 @@ Config.Blips = {
         Sprite = 73,
         Color = 5,
         Scale = 0.6,
-        Name = "klesbutik",
+        Name = "Klesbutikk",
     },
     ["barber"] = {
         Show = true,
@@ -567,6 +567,8 @@ Config.Stores = {
 -- Wardrobes (v5). type = "job": locked to one job, only usable on duty; E customises
 -- the job outfit, G swaps between job and civilian clothes. type = "regular": not
 -- locked; E opens the wardrobe (Klær og Annet), G the saved outfits.
+-- Shift: brukes BARE første gang, til å lage wardrobes.json. Etter det settes garderobene
+-- opp i spillet med /klesoppsett (admin); endringer her har da ingen virkning.
 Config.Wardrobes = {
     { type = "job", job = "police", coords = vector3(467.96, -1002.54, 29.69) },     -- 1 MRPD
     { type = "regular", coords = vector3(-1022.49, -1359.73, 9.46) },                 -- 2
@@ -580,6 +582,8 @@ Config.Wardrobes = {
     { type = "job", job = "mechanic2", coords = vector3(1165.03, 2636.68, 36.81) },  -- 10 Harmony
     { type = "job", job = "ambulance", coords = vector3(1107.84, 2729.91, 38.71) },  -- 11 Route 68 sykehus
     { type = "job", job = "police", coords = vector3(1067.92, 2734.36, 37.66) },     -- 12 Hønefoss politistasjon
+    { type = "job", job = "police", coords = vector3(479.673, -1012.138, 31.149) },  -- 13 MRPD
+    { type = "job", job = "police", coords = vector3(472.077, -992.854, 30.689) },   -- 14 MRPD
 }
 Config.WardrobeRadius = 1.5
 

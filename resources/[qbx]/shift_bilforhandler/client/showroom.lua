@@ -1,14 +1,10 @@
--- Utstillingsbilene: settes ut lokalt når man er i nærheten av butikken. Plassene
--- (dreieskiver, faste plasser og ekstra plasser fra /forshowroom) kommer fra
--- serveren. På dreieskivene snurrer bilene (bare mens man er nær nok til å se det).
+-- Utstillingsbilene: settes ut lokalt når man er i nærheten av butikken. På
+-- dreieskivene i PDM snurrer de (bare mens man er nær nok til å se det).
 -- NB: cfx-fm-pdm-ph sin egen FMVehicles er tømt, så MLO-en ikke setter ut egne biler.
 
-local slots = {}       -- [dealer] = { { slot, coords, rotate, model, color } }
-local spawned = {}     -- [dealer] = { [slot] = { entity, model, color, heading, rotate, t0 } }
--- Ytelse: en bil som ikke lot seg laste ble forsøkt på nytt hvert 2. sekund (og blokkerte opptil 8 s
--- hver gang), som holdt strømmingen opptatt. Nå prøves den igjen først etter 30 sekunder.
-local RETRY_AFTER_MS = 30000
-local failedUntil = {} -- ["dealer:slot:modell"] = tidspunkt
+local slots = {}       -- [dealer] = { { model, color }, ... } fra serveren
+local spawned = {}     -- [dealer] = { [i] = { entity, model, color } }
+local busy = {}        -- plasser som er i ferd med å settes ut
 
 local function despawnDealer(dealer)
     for _, s in pairs(spawned[dealer] or {}) do
@@ -17,21 +13,39 @@ local function despawnDealer(dealer)
     spawned[dealer] = nil
 end
 
-local function spawnSlot(dealer, data)
+local function spawnSlot(dealer, i)
     local cfg = Config.Dealerships[dealer]
+    local place = cfg.showroom[i]
+    local data = slots[dealer] and slots[dealer][i]
+    if not place or not data then return end
     local hash = joaat(data.model)
-    local failKey = ('%s:%s:%s'):format(dealer, data.slot, data.model)
-    if failedUntil[failKey] and GetGameTimer() < failedUntil[failKey] then return end
-    if not IsModelInCdimage(hash) or not lib.requestModel(hash, 8000) then
-        failedUntil[failKey] = GetGameTimer() + RETRY_AFTER_MS
-        return
+    if not IsModelInCdimage(hash) or not lib.requestModel(hash, 8000) then return end
+    local c = place.coords
+    -- Finn gulvet/dreieskiva rett under plassen (stråle ned mot verden). Venter
+    -- til interiøret i MLO-en er lastet; uten gulv svever eller faller bilen.
+    local interior = GetInteriorAtCoords(c.x, c.y, c.z)
+    if interior ~= 0 then PinInteriorInMemory(interior) end
+    local floor
+    local deadline = GetGameTimer() + 8000
+    while GetGameTimer() < deadline do
+        RequestCollisionAtCoord(c.x, c.y, c.z)
+        if interior == 0 or IsInteriorReady(interior) then
+            local ray = StartExpensiveSynchronousShapeTestLosProbe(c.x, c.y, c.z + 1.0, c.x, c.y, c.z - 4.0, 1, 0, 7)
+            local _, hit, pos = GetShapeTestResult(ray)
+            if hit == 1 then floor = pos.z break end
+        end
+        Wait(200)
     end
-    failedUntil[failKey] = nil
-    local c = data.coords
-    local veh = CreateVehicle(hash, c.x, c.y, c.z, c.w, false, false)
+    local min = GetModelDimensions(hash)
+    local z = floor and (floor - min.z + 0.02) or c.z
+    local veh = CreateVehicle(hash, c.x, c.y, z, c.w, false, false)
     SetModelAsNoLongerNeeded(hash)
     SetEntityAsMissionEntity(veh, true, true)
-    SetVehicleOnGroundProperly(veh)
+    FreezeEntityPosition(veh, true)
+    SetEntityCoordsNoOffset(veh, c.x, c.y, z, false, false, false)
+    SetEntityHeading(veh, c.w)
+    SetEntityProofs(veh, true, true, true, true, true, true, true, true)
+    SetVehicleCanBreak(veh, false)
     SetEntityInvincible(veh, true)
     SetVehicleDoorsLocked(veh, 2)
     SetVehicleDirtLevel(veh, 0.0)
@@ -40,22 +54,25 @@ local function spawnSlot(dealer, data)
     SetVehicleEngineOn(veh, false, true, true)
     FreezeEntityPosition(veh, true)
     spawned[dealer] = spawned[dealer] or {}
-    spawned[dealer][data.slot] = { entity = veh, model = data.model, color = data.color, heading = c.w, rotate = data.rotate, t0 = GetGameTimer() }
+    spawned[dealer][i] = { entity = veh, model = data.model, color = data.color, heading = c.w, pos = GetEntityCoords(veh) }
 end
 
 local function syncDealer(dealer)
-    local want = {}
-    for _, s in ipairs(slots[dealer] or {}) do want[s.slot] = s end
-    spawned[dealer] = spawned[dealer] or {}
-    for slot, have in pairs(spawned[dealer]) do
-        local w = want[slot]
-        if not w or have.model ~= w.model or have.color ~= w.color or not DoesEntityExist(have.entity) then
+    local cfg = Config.Dealerships[dealer]
+    for i in ipairs(cfg.showroom or {}) do
+        local have = spawned[dealer] and spawned[dealer][i]
+        local want = slots[dealer] and slots[dealer][i]
+        if have and (not want or have.model ~= want.model or have.color ~= want.color or not DoesEntityExist(have.entity)) then
             if DoesEntityExist(have.entity) then DeleteEntity(have.entity) end
-            spawned[dealer][slot] = nil
+            spawned[dealer][i] = nil
+            have = nil
         end
-    end
-    for slot, w in pairs(want) do
-        if not spawned[dealer][slot] then spawnSlot(dealer, w) end
+        local key = dealer .. ':' .. i
+        if not have and want and not busy[key] then
+            busy[key] = true
+            spawnSlot(dealer, i)
+            busy[key] = nil
+        end
     end
 end
 
@@ -85,48 +102,71 @@ CreateThread(function()
     end
 end)
 
--- Dreieskivene.
--- Ytelse: før kjørte dette hver frame for alle skivene innen 90 m, uansett om du så på dem.
--- Nå regnes retningen ut fra klokka (samme fart: `rotate` grader per 1/60 s), bare skiver som er
--- på skjermen oppdateres, ca. 30 ganger i sekundet, og hvilke som er synlige sjekkes hvert 250. ms.
--- Skiver utenfor skjermen står stille, og får riktig retning med en gang de kommer til syne.
+-- Dreieskivene. Selve snurringen må skje hver frame (ellers hakker den), men
+-- sjekken av om en bil har flyttet seg gjøres bare to ganger i sekundet.
 CreateThread(function()
-    local visible = {}
-    local nextScan = 0
+    local nextCheck = 0
     while true do
+        local sleep = 1000
+        local pos = GetEntityCoords(cache.ped)
         local now = GetGameTimer()
-        if now >= nextScan then
-            nextScan = now + 250
-            visible = {}
-            local pos = GetEntityCoords(cache.ped)
-            for dealer, list in pairs(spawned) do
-                local cfg = Config.Dealerships[dealer]
-                if #(pos - cfg.area.coords) < 90.0 then
-                    for _, s in pairs(list) do
-                        if s.rotate and DoesEntityExist(s.entity) and IsEntityOnScreen(s.entity) then
-                            visible[#visible + 1] = s
+        local check = now >= nextCheck
+        if check then nextCheck = now + 500 end
+        for dealer, list in pairs(spawned) do
+            local cfg = Config.Dealerships[dealer]
+            if #(pos - cfg.area.coords) < 90.0 then
+                local frame = GetFrameTime() * 60.0
+                for i, s in pairs(list) do
+                    local ent = s.entity
+                    if DoesEntityExist(ent) then
+                        -- Har bilen flyttet seg (dyttet, falt, fløyet), settes den tilbake.
+                        if check and s.pos and #(GetEntityCoords(ent) - s.pos) > 0.3 then
+                            FreezeEntityPosition(ent, true)
+                            SetEntityVelocity(ent, 0.0, 0.0, 0.0)
+                            SetEntityCoordsNoOffset(ent, s.pos.x, s.pos.y, s.pos.z, false, false, false)
+                        end
+                        local rotate = cfg.showroom[i].rotate
+                        if rotate then
+                            sleep = 0
+                            s.heading = (s.heading + rotate * frame) % 360.0
+                            SetEntityHeading(ent, s.heading)
+                        elseif sleep > 500 then
+                            sleep = 500
                         end
                     end
                 end
             end
         end
-
-        if #visible > 0 then
-            for i = 1, #visible do
-                local s = visible[i]
-                if DoesEntityExist(s.entity) then
-                    s.current = (s.heading + s.rotate * 0.06 * (now - s.t0)) % 360.0
-                    SetEntityHeading(s.entity, s.current)
-                end
-            end
-            Wait(30)
-        else
-            Wait(250)
-        end
+        Wait(sleep)
     end
 end)
 
 AddEventHandler('onResourceStop', function(res)
     if res ~= GetCurrentResourceName() then return end
     for dealer in pairs(spawned) do despawnDealer(dealer) end
+end)
+
+-- Kartblip for forhandlerne som har blip.show = true i dealerships.lua.
+local dealerBlips = {}
+CreateThread(function()
+    for _, cfg in pairs(Config.Dealerships) do
+        local b = cfg.blip
+        if b and b.show then
+            local blip = AddBlipForCoord(b.coords.x, b.coords.y, b.coords.z)
+            SetBlipSprite(blip, b.sprite or 523)
+            SetBlipColour(blip, b.color or 3)
+            SetBlipScale(blip, b.scale or 0.7)
+            SetBlipDisplay(blip, 4)
+            SetBlipAsShortRange(blip, true)
+            BeginTextCommandSetBlipName('STRING')
+            AddTextComponentSubstringPlayerName(cfg.label)
+            EndTextCommandSetBlipName(blip)
+            dealerBlips[#dealerBlips + 1] = blip
+        end
+    end
+end)
+
+AddEventHandler('onResourceStop', function(res)
+    if res ~= GetCurrentResourceName() then return end
+    for _, blip in ipairs(dealerBlips) do if DoesBlipExist(blip) then RemoveBlip(blip) end end
 end)

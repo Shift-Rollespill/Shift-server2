@@ -2,10 +2,10 @@ local previewCam
 local currentLocationIndex = 1
 local currentCharacters = {}
 local standToken = 0
-local atmosphereActive = false
-local atmosphereToken = 0
+local clockOverrideActive = false
+local clockHour = nil -- overstyrer Config.PreviewClockHour (startskjermen bruker natt)
+local weatherOverrideActive = false
 local freezeEnforceActive = false
-local freezeToken = 0
 -- World point the preview/customization ped must stay at. SetPlayerModel
 -- (and spawnmanager) can dump the live player ped at 0,0,0; this is the
 -- coords we re-assert against while character-select is open.
@@ -36,107 +36,43 @@ local function claimCharacterSelectFocus()
 end
 
 
--- Ytelse: ingen tråder lever når ressursen ikke er i bruk. Alt under startes
--- når karaktervalget åpnes og avslutter seg selv når spilleren har spawnet.
+-- Én felles løkke for klokke, vær og frys i karaktervalget. Den startes bare
+-- når noe av dette faktisk trengs (ensurePreviewLoop), og avslutter seg selv
+-- når alt er slått av igjen -- så i spillet kjører ingenting i bakgrunnen.
+--   * Klokke/vær: NetworkOverrideClockTime og værtypen «sitter» ikke mot
+--     serverens synk hvis de bare settes én gang, så de holdes hvert bilde.
+--   * Frys: FreezeEntityPosition holder bare helt hvis den gjentas, og
+--     SetPlayerModel kan slippe ped-en på 0,0,0 -- da settes den tilbake.
+local previewLoopRunning = false
 
-local function useRenewedWeather()
-    return GetResourceState('Renewed_Weathersync') == 'started'
-end
-
-local function applyPreviewClockWeather()
-    NetworkOverrideClockTime(Config.PreviewClockHour, 0, 0)
-    SetWeatherTypeNowPersist(Config.PreviewWeather)
-end
-
--- Fast klokke/vær under karaktervalg. Renewed_Weathersync har sin egen
--- av-knapp (syncWeather=false, samme mønster som nolag_properties bruker):
--- da slutter den å overstyre tid/vær, og vi trenger bare sette dem én gang
--- i stedet for hver frame. Uten Renewed holdes de med en 1s-tråd.
-local function startPreviewAtmosphere()
-    if atmosphereActive then return end
-    atmosphereActive = true
-    atmosphereToken = atmosphereToken + 1
-    local myToken = atmosphereToken
-
-    if useRenewedWeather() then
-        LocalPlayer.state.playerWeather = Config.PreviewWeather
-        LocalPlayer.state.syncWeather = false
-        NetworkOverrideClockMillisecondsPerGameMinute(99999999)
-        applyPreviewClockWeather()
-        -- Renewed setter 21:00 i sin egen syncWeather-handler; sett vår time etterpå.
-        SetTimeout(250, function()
-            if myToken == atmosphereToken and atmosphereActive then applyPreviewClockWeather() end
-        end)
-        return
-    end
-
+local function ensurePreviewLoop()
+    if previewLoopRunning then return end
+    previewLoopRunning = true
     CreateThread(function()
-        while myToken == atmosphereToken and atmosphereActive do
-            applyPreviewClockWeather()
-            Wait(1000)
-        end
-    end)
-end
-
-local function restoreWorldAtmosphere()
-    if not atmosphereActive then return end
-    atmosphereActive = false
-    atmosphereToken = atmosphereToken + 1
-
-    if useRenewedWeather() then
-        -- Renewed sin handler legger tilbake servertid og -vær selv.
-        LocalPlayer.state.syncWeather = true
-        return
-    end
-
-    NetworkClearClockTimeOverride()
-    ClearOverrideWeather()
-    ClearWeatherTypePersist()
-end
-
--- Renewed sin egen oppstartstråd setter syncWeather=true etter
--- NetworkIsSessionStarted, og kan lande etter at karaktervalget allerede har
--- slått den av. Hendelsesstyrt vakt i stedet for polling.
-AddStateBagChangeHandler('syncWeather', ('player:%s'):format(cache.serverId), function(_, _, value)
-    if value and atmosphereActive and useRenewedWeather() then
-        SetTimeout(0, function()
-            if not atmosphereActive then return end
-            LocalPlayer.state.syncWeather = false
-            SetTimeout(250, function()
-                if atmosphereActive then applyPreviewClockWeather() end
-            end)
-        end)
-    end
-end)
-
--- Holder preview-peden fast. Var en per-frame-tråd som levde hele økten;
--- nå en 250ms-vakt som bare finnes mens karaktervalget er åpent. Hvert
--- modellbytte fryser peden selv, så dette er bare et sikkerhetsnett mot at
--- SetPlayerModel / auto-spawn dumper peden på 0,0,0.
-local function setFreezeEnforce(active)
-    if freezeEnforceActive == active then return end
-    freezeEnforceActive = active
-    freezeToken = freezeToken + 1
-    if not active then return end
-
-    local myToken = freezeToken
-    CreateThread(function()
-        while myToken == freezeToken do
-            local ped = PlayerPedId()
-            if ped ~= 0 and DoesEntityExist(ped) then
-                FreezeEntityPosition(ped, true)
-                local anchor = previewAnchor
-                if anchor then
-                    local pos = GetEntityCoords(ped)
-                    local dx, dy, dz = pos.x - anchor.x, pos.y - anchor.y, pos.z - anchor.z
-                    if dx * dx + dy * dy + dz * dz > 64.0 then
-                        SetEntityCoordsNoOffset(ped, anchor.x, anchor.y, anchor.z, false, false, false)
-                        SetEntityHeading(ped, anchor.w or 0.0)
+        while clockOverrideActive or weatherOverrideActive or freezeEnforceActive do
+            if clockOverrideActive then
+                NetworkOverrideClockTime(clockHour or Config.PreviewClockHour, 0, 0)
+            end
+            if weatherOverrideActive then
+                SetWeatherTypePersist(Config.PreviewWeather)
+                SetWeatherTypeNow(Config.PreviewWeather)
+            end
+            if freezeEnforceActive then
+                local ped = PlayerPedId()
+                if DoesEntityExist(ped) then
+                    FreezeEntityPosition(ped, true)
+                    if previewAnchor then
+                        local pos = GetEntityCoords(ped)
+                        if #(pos - vec3(previewAnchor.x, previewAnchor.y, previewAnchor.z)) > 8.0 then
+                            SetEntityCoordsNoOffset(ped, previewAnchor.x, previewAnchor.y, previewAnchor.z, false, false, false)
+                            SetEntityHeading(ped, previewAnchor.w or 0.0)
+                        end
                     end
                 end
             end
-            Wait(250)
+            Wait(0)
         end
+        previewLoopRunning = false
     end)
 end
 
@@ -183,54 +119,17 @@ end
 -- here used to hang the Spill click forever (player stuck on the selector).
 -- Uses setPedAppearance, not setPlayerAppearance -- the preview already put
 -- the right model on, and setPlayerAppearance may swap the ped mid-spawn.
---
--- Hentes én gang per spawn (fetchSavedAppearance) og legges på igjen fra
--- cachen etter at spawnmanager er ferdig -- ingen ny server-rundtur.
-local savedAppearance
-
--- Andre returverdi: om serveren faktisk svarte. nil + true = karakteren har
--- ingen lagrede klær; nil + false = timeout, ingenting er kjent.
-local function fetchSavedAppearance(timeoutMs)
-    local p, settled = promise.new(), false
-    local function settle(value, answered)
-        if settled then return end
-        settled = true
-        p:resolve({ value = value, answered = answered })
-    end
-
-    local ok = pcall(lib.callback, 'illenium-appearance:server:getAppearance', false, function(appearance)
-        settle(appearance, true)
+local function applySavedAppearance(timeoutMs)
+    local appearance, answered = nil, false
+    local ok = pcall(lib.callback, 'illenium-appearance:server:getAppearance', false, function(result)
+        appearance, answered = result, true
     end)
-    if not ok then return nil, false end
-    SetTimeout(timeoutMs or 2000, function() settle(nil, false) end)
+    if not ok then return end
 
-    local result = Citizen.Await(p)
-    return type(result.value) == 'table' and result.value or nil, result.answered
-end
+    local deadline = GetGameTimer() + (timeoutMs or 2000)
+    while not answered and GetGameTimer() < deadline do Wait(0) end
+    if type(appearance) ~= 'table' then return end
 
--- Lagrer utseendet og venter på at serveren bekrefter at playerskins-raden
--- er skrevet (se shift_multikarakter:server:saveAppearance). Prøver tre
--- ganger før den faller tilbake på illenium sin egen fire-and-forget-event.
-local function saveAppearanceConfirmed(appearance)
-    if not appearance then return false end
-    for attempt = 1, 3 do
-        local p, settled = promise.new(), false
-        local function settle(value)
-            if settled then return end
-            settled = true
-            p:resolve(value)
-        end
-        pcall(lib.callback, 'shift_multikarakter:server:saveAppearance', false, settle, appearance)
-        SetTimeout(5000, function() settle(false) end)
-        if Citizen.Await(p) == true then return true end
-        Wait(500 * attempt)
-    end
-    TriggerServerEvent('illenium-appearance:server:saveAppearance', appearance)
-    return false
-end
-
-local function applySavedAppearance(appearance)
-    if not appearance then return end
     pcall(function()
         exports['illenium-appearance']:setPedAppearance(PlayerPedId(), appearance)
     end)
@@ -564,6 +463,13 @@ local function destroyPreviewCam(keepScriptCam)
     if not keepScriptCam then
         RenderScriptCams(false, false, 500, true, true)
     end
+    -- Stripene i bakgrunnen i karaktervalget er spillets egen uskarphet
+    -- (shallow DOF + SetUseHiDof på dette kameraet). Slås eksplisitt av her,
+    -- så de aldri blir med videre inn i spillet.
+    if DoesCamExist(previewCam) then
+        SetCamUseShallowDofMode(previewCam, false)
+        SetCamDofStrength(previewCam, 0.0)
+    end
     DestroyCam(previewCam, true)
     previewCam = nil
     if not keepScriptCam then
@@ -579,6 +485,31 @@ local function stopStandLoop()
     end
 end
 
+-- Sitteplasser (f.eks. Skøyenparken: på kanten av skaterampen). Samme plass,
+-- retning og kamera som før, men karakteren senkes med seatZOffset før
+-- sitte-animasjonen starter, så den sitter på kanten og ikke i lufta.
+-- Høyden kan finjusteres i spillet med /sittehoyde (se nederst i fila).
+local seatZOverride = {} -- label -> offset satt med /sittehoyde (bare denne økta)
+
+local function seatOffsetFor(location)
+    local v = seatZOverride[location.label]
+    if v ~= nil then return v end
+    return location.seatZOffset or 0.0
+end
+
+local function seatPedAtLocation(location, scenario, token)
+    local c = location.pedCoords
+    local z = c.z + seatOffsetFor(location)
+    local ped = getPlayerPed()
+    ClearPedTasksImmediately(ped)
+    SetEntityCoordsNoOffset(ped, c.x, c.y, z, false, false, false)
+    SetEntityHeading(ped, c.w or 0.0)
+    FreezeEntityPosition(ped, true)
+    previewAnchor = vec4(c.x, c.y, z, c.w or 0.0)
+    if token ~= standToken then return end
+    TaskStartScenarioInPlace(ped, scenario, 0, true)
+end
+
 local function startStandLoop()
     standToken = standToken + 1
     local myToken = standToken
@@ -589,7 +520,12 @@ local function startStandLoop()
     -- plays once and holds -- restarting the same scenario on a timer would
     -- just make it visibly reset/jump every few seconds for no reason.
     if #stands == 1 then
-        TaskStartScenarioInPlace(getPlayerPed(), stands[1], 0, true)
+        local location = Config.Locations[currentLocationIndex]
+        if location.seat then
+            CreateThread(function() seatPedAtLocation(location, stands[1], myToken) end)
+        else
+            TaskStartScenarioInPlace(getPlayerPed(), stands[1], 0, true)
+        end
         return
     end
 
@@ -640,7 +576,7 @@ local function walkPedIntoPreview(token)
     local dist = Config.PreviewWalkInDistance or 2.9
     local start = vector3(stand.x - forward.x * dist, stand.y - forward.y * dist, stand.z)
 
-    setFreezeEnforce(false)
+    freezeEnforceActive = false
     local ped = getPlayerPed()
     ClearPedTasksImmediately(ped)
     SetEntityCoordsNoOffset(ped, start.x, start.y, start.z, false, false, false)
@@ -664,7 +600,8 @@ local function walkPedIntoPreview(token)
 
     ClearPedTasksImmediately(getPlayerPed())
     snapPedToStand(stand)
-    setFreezeEnforce(true)
+    freezeEnforceActive = true
+    ensurePreviewLoop()
     startStandLoop()
     if previewCam then pointCameraAtPed(previewCam) end
 end
@@ -697,9 +634,52 @@ local function switchPreviewCharacter(citizenId)
     refreshPreview()
 end
 
+-- Karakterinfo-stegene (bank og tutorial) etter karakterskaperen. Bare det
+-- som er slått på og faktisk finnes, sendes til NUI-et; resten hoppes over.
+local function bankChoiceForNui()
+    local cfg = Config.BankChoice
+    if not cfg or not cfg.Enabled then return { enabled = false } end
+
+    local banks = {}
+    for _, bank in ipairs(cfg.Banks or {}) do
+        local perks = {}
+        for _, perk in ipairs(bank.perks or {}) do
+            if type(perk) == 'string' then
+                perks[#perks + 1] = { label = perk }
+            else
+                perks[#perks + 1] = { icon = perk.icon, label = perk.label, value = perk.value }
+            end
+        end
+        banks[#banks + 1] = {
+            id = bank.id,
+            label = bank.label,
+            color = bank.color,
+            logo = bank.logo,
+            logoOnDark = bank.logoOnDark,
+            fee = bank.fee,
+            bonus = tonumber(bank.bonus) or 0,
+            perks = perks,
+        }
+    end
+
+    return {
+        enabled = #banks > 0,
+        allowLater = cfg.AllowLater ~= false,
+        currency = cfg.Currency,
+        banks = banks,
+    }
+end
+
+local function tutorialChoiceAvailable()
+    return Config.TutorialChoice ~= nil
+        and Config.TutorialChoice.Enabled == true
+        and GetResourceState('shift_tutorial') == 'started'
+end
+
 ---@param characters? PlayerEntity[] already-fetched character list; re-fetched if omitted (e.g. after a delete)
 ---@param allowed? integer
-local function sendCharacters(characters, allowed)
+---@param startScreen? table vis startskjermen først (bare ved første åpning)
+local function sendCharacters(characters, allowed, startScreen)
     if not characters then
         characters, allowed = lib.callback.await('qbx_core:server:getCharacters', false)
     end
@@ -726,10 +706,119 @@ local function sendCharacters(characters, allowed)
             locationLabel = Config.Locations[currentLocationIndex].label,
             enableCycleLocation = Config.EnableCycleLocation,
             previewWalkIn = Config.PreviewWalkIn ~= false,
-            tebexUrl = Config.TebexUrl
+            startScreen = startScreen,
         }
     })
 end
+
+---------------------------------------------------------------------------
+-- Startskjerm («Trykk Enter for å starte»)
+---------------------------------------------------------------------------
+-- Vises over et eget kamera ut over byen, gjort uskarpt med spillets egen
+-- skjermblur, før karaktervalget. Enter/klikk -> 'startPressed' under, som
+-- toner over til forhåndsvisningskameraet.
+local startCam
+local startScreenShown = false
+
+local function startScreenWanted()
+    local cfg = Config.StartScreen
+    if not cfg or not cfg.Enabled then return false end
+    if cfg.OnlyFirstOpen ~= false and startScreenShown then return false end
+    return true
+end
+
+local function beginStartScreen()
+    local cfg = Config.StartScreen
+    local cam = cfg.Camera
+    if cam and cam.coords then
+        local pos = cam.coords
+        startCam = CreateCam('DEFAULT_SCRIPTED_CAMERA', true)
+        SetCamCoord(startCam, pos.x, pos.y, pos.z)
+        if cam.lookAt then
+            PointCamAtCoord(startCam, cam.lookAt.x, cam.lookAt.y, cam.lookAt.z)
+        end
+        SetCamFov(startCam, cam.fov or 50.0)
+        if previewCam then SetCamActive(previewCam, false) end
+        SetCamActive(startCam, true)
+        RenderScriptCams(true, false, 0, true, true)
+
+        -- Last inn byen rundt kameraet (vi står ikke der selv).
+        SetFocusPosAndVel(pos.x, pos.y, pos.z, 0.0, 0.0, 0.0)
+        if IsNewLoadSceneActive() then NewLoadSceneStop() end
+        NewLoadSceneStartSphere(pos.x, pos.y, pos.z, 400.0, 0)
+        local deadline = GetGameTimer() + (cfg.LoadTimeoutMs or 4000)
+        while not IsNewLoadSceneLoaded() and GetGameTimer() < deadline do Wait(0) end
+        NewLoadSceneStop()
+        SetFocusPosAndVel(pos.x, pos.y, pos.z, 0.0, 0.0, 0.0)
+    end
+    if cfg.Blur ~= false then
+        TriggerScreenblurFadeIn(0.0)
+    end
+
+    -- Eget klokkeslett på startskjermen, hvis satt (bare hos denne spilleren).
+    -- Uten ClockHour brukes samme kveldslys som karaktervalget.
+    clockHour = cfg.ClockHour or nil
+    clockOverrideActive = true
+    ensurePreviewLoop()
+
+    -- Kameraet glir sakte fram og tilbake (Camera.drift meter over
+    -- Camera.driftSeconds sekunder), så bildet bak tittelen lever.
+    if startCam and cam and cam.lookAt and (cam.drift or 6.0) > 0 then
+        local camRef = startCam
+        local from = cam.coords
+        local dir = cam.lookAt - from
+        dir = dir / #dir
+        local to = from + dir * (cam.drift or 6.0)
+        local period = (cam.driftSeconds or 24.0) * 1000.0
+        CreateThread(function()
+            local t0 = GetGameTimer()
+            while startCam == camRef and DoesCamExist(camRef) do
+                local t = ((GetGameTimer() - t0) % (period * 2)) / period
+                if t > 1.0 then t = 2.0 - t end
+                local e = t * t * (3.0 - 2.0 * t)
+                local p = from + (to - from) * e
+                SetCamCoord(camRef, p.x, p.y, p.z)
+                PointCamAtCoord(camRef, cam.lookAt.x, cam.lookAt.y, cam.lookAt.z)
+                Wait(0)
+            end
+        end)
+    end
+
+    return {
+        title = cfg.Title or 'Shift Rollespill',
+        tagline = cfg.Tagline or '',
+        version = cfg.Version or '',
+        style = cfg.Style or 'center',
+    }
+end
+
+local function endStartScreen()
+    startScreenShown = true
+    clockHour = nil -- tilbake til Config.PreviewClockHour i karaktervalget
+    TriggerScreenblurFadeOut(0.0)
+    if not startCam then return end
+
+    DoScreenFadeOut(350)
+    local deadline = GetGameTimer() + 2000
+    while not IsScreenFadedOut() and GetGameTimer() < deadline do Wait(0) end
+
+    SetCamActive(startCam, false)
+    DestroyCam(startCam, true)
+    startCam = nil
+    if previewCam then
+        SetCamActive(previewCam, true)
+        RenderScriptCams(true, false, 0, true, true)
+    end
+    if previewAnchor then waitForScene(previewAnchor, 1500) end
+    refreshPreview()
+
+    DoScreenFadeIn(500)
+end
+
+RegisterNUICallback('startPressed', function(_, cb)
+    endStartScreen()
+    cb('ok')
+end)
 
 local function openCharacterSelect()
     -- NetworkIsSessionStarted() (checked by callers) doesn't guarantee the
@@ -757,10 +846,15 @@ local function openCharacterSelect()
 
     -- Locked to a fixed hour/weather so every location/preview looks the
     -- same regardless of the server's real time-of-day/weather, instead of
-    -- sometimes landing in near-total darkness or rain. Cleared in doSpawn()
-    -- once the spawn intro is over.
-    startPreviewAtmosphere()
-    setFreezeEnforce(true)
+    -- sometimes landing in near-total darkness or rain. The background
+    -- threads above keep reapplying these every frame; both cleared in
+    -- doSpawn() before the player actually appears in the world.
+    clockOverrideActive = true
+    ensurePreviewLoop()
+    weatherOverrideActive = true
+    ensurePreviewLoop()
+    freezeEnforceActive = true
+    ensurePreviewLoop()
 
     -- Clothing changes made while playing are saved to playerskins, but this
     -- cache lived for the whole client session -- logging out to character
@@ -791,8 +885,10 @@ local function openCharacterSelect()
     setupPreviewCam()
     refreshPreview()
 
+    local startScreen = startScreenWanted() and beginStartScreen() or nil
+
     -- Render underneath the loading screen without stealing its mouse input.
-    sendCharacters(characters, allowed)
+    sendCharacters(characters, allowed, startScreen)
 
     if not loadingScreenDismissed then
         -- Mark shift_loading finished BEFORE shutdown so playerSpawned cannot
@@ -951,37 +1047,21 @@ local function lockForCinematic()
     return ped
 end
 
--- Kalles hver frame under cinematicen, så holdt så slankt som mulig:
--- streamingfokus og fade-sjekk trenger ikke 60 oppdateringer i sekundet,
--- og FOV settes bare når den faktisk endres. (Fokuset frigjøres fortsatt i
--- endCinematic()/doSpawn(), uendret.)
-local camFov
-local nextCamSlowTick = 0
-
 local function applyCamPose(cam, pos, lookAt, fov)
     SetCamCoord(cam, pos.x, pos.y, pos.z)
     PointCamAtCoord(cam, lookAt.x, lookAt.y, lookAt.z)
-    if fov and fov ~= camFov then
-        SetCamFov(cam, fov)
-        camFov = fov
-    end
-    local now = GetGameTimer()
-    if now >= nextCamSlowTick then
-        nextCamSlowTick = now + 100
-        SetFocusPosAndVel(lookAt.x, lookAt.y, lookAt.z, 0.0, 0.0, 0.0)
-        if IsScreenFadedOut() then DoScreenFadeIn(0) end
-    end
+    if fov then SetCamFov(cam, fov) end
+    SetFocusPosAndVel(lookAt.x, lookAt.y, lookAt.z, 0.0, 0.0, 0.0)
 end
 
--- RenderScriptCams/SetCamActive hver frame var den tyngste delen av
--- flyoveren. Nå bare når noe faktisk har tatt fra oss kameraet.
 local function holdScriptCam(cam)
     DisableAllControlActions(0)
     HideHudAndRadarThisFrame()
-    if GetRenderingCam() ~= cam and cam and DoesCamExist(cam) then
+    if cam and DoesCamExist(cam) then
         SetCamActive(cam, true)
         RenderScriptCams(true, false, 0, true, true)
     end
+    if IsScreenFadedOut() then DoScreenFadeIn(0) end
 end
 
 -- Existing character (Spill): pitch to a top-down shot directly over the
@@ -1004,9 +1084,7 @@ local function runExistingFlyoverIntro(spawnCoords, startCamPos, startLookAt, st
     SetCamUseShallowDofMode(spawnCam, false)
     SetCamCoord(spawnCam, startCamPos.x, startCamPos.y, startCamPos.z)
     PointCamAtCoord(spawnCam, startLookAt.x, startLookAt.y, startLookAt.z)
-    camFov = startFov or fly.StartFov or 40.0
-    nextCamSlowTick = 0
-    SetCamFov(spawnCam, camFov)
+    SetCamFov(spawnCam, startFov or fly.StartFov or 40.0)
     SetCamActive(spawnCam, true)
     RenderScriptCams(true, false, 0, true, true)
     destroyPreviewCam(true)
@@ -1058,11 +1136,10 @@ local function runExistingFlyoverIntro(spawnCoords, startCamPos, startLookAt, st
             end)
             local deadline = GetGameTimer() + 8000
             while not spawnDone and GetGameTimer() < deadline do
-                Wait(50)
+                Wait(0)
             end
-            -- Re-assert the saved outfit once the ped is at its real spawn
-            -- (from the copy playCharacter already fetched -- no new request).
-            applySavedAppearance(savedAppearance)
+            -- Re-assert the saved outfit once the ped is at its real spawn.
+            applySavedAppearance()
             local live = PlayerPedId()
             ClearPedTasksImmediately(live)
             SetEntityCoordsNoOffset(live, spawnCoords.x, spawnCoords.y, spawnCoords.z, false, false, false)
@@ -1117,16 +1194,11 @@ local function runExistingFlyoverIntro(spawnCoords, startCamPos, startLookAt, st
     -- 3) One continuous arc across to directly above the last location --
     -- no stop/hover halfway across the map. ArcBulge bows the path upward
     -- at the midpoint so it reads as a curve, not a flat straight line.
-    local nextCollisionRequest = 0
     tickCam(travelMs(highPos, destHigh), function(t)
         local pos = lerpVec3(highPos, destHigh, t)
         pos = pos + vector3(0.0, 0.0, math.sin(t * math.pi) * arcBulge)
         local look = lerpVec3(overLook, destLook, t)
-        local now = GetGameTimer()
-        if now >= nextCollisionRequest then
-            nextCollisionRequest = now + 500
-            RequestCollisionAtCoord(dest.x, dest.y, dest.z)
-        end
+        RequestCollisionAtCoord(dest.x, dest.y, dest.z)
         return pos, look, lerp(cruiseFov, endFov, t * 0.45)
     end, easeInOutCubic)
 
@@ -1253,6 +1325,60 @@ local function runNewCharacterWalkIntro(destCoords)
     endCinematic(spawnCam, intro.ReturnToGameplayMs or 1700)
 end
 
+local function restoreWorldAtmosphere()
+    clockOverrideActive = false
+    weatherOverrideActive = false
+    NetworkClearClockTimeOverride()
+    ClearOverrideWeather()
+    ClearWeatherTypePersist()
+end
+
+-- Ny karakter: shift_tutorial spiller intro-filmen sin (byen, "SHIFT
+-- ROLLESPILL") mens skjermen er svart, FØR gåturen fra flyplassen. Vi venter
+-- til den sier fra at den er ferdig. Uten shift_tutorial skjer ingenting.
+local function playTutorialIntro()
+    if GetResourceState('shift_tutorial') ~= 'started' then return end
+
+    -- Karaktervalgets egne vær-/klokkeløkker (forhåndsvisningen) må av, ellers
+    -- krangler de med soloppgangen i filmen hvert bilde.
+    clockOverrideActive = false
+    weatherOverrideActive = false
+
+    local done = false
+    local handler = AddEventHandler('shift_tutorial:client:spawnIntroDone', function() done = true end)
+    TriggerEvent('shift_tutorial:client:playSpawnIntro')
+
+    local deadline = GetGameTimer() + 120000
+    while not done and GetGameTimer() < deadline do Wait(0) end
+    RemoveEventHandler(handler)
+end
+
+--- Laster flyplassen (start og mål for gåturen) ordentlig inn mens skjermen
+--- er svart: hele området OG interiøret. waitForScene alene sjekker kollisjon
+--- rundt spilleren, som fortsatt står ved karakterskaperen, og slutter derfor
+--- å vente nesten med en gang. Da ser man gjennom vegger når bildet toner inn,
+--- særlig etter intro-filmen som har lastet helt andre deler av byen.
+local function preloadSpawnArea(coords, timeoutMs)
+    if not coords then return end
+    local deadline = GetGameTimer() + (timeoutMs or 6000)
+
+    SetFocusPosAndVel(coords.x, coords.y, coords.z, 0.0, 0.0, 0.0)
+    RequestCollisionAtCoord(coords.x, coords.y, coords.z)
+    if IsNewLoadSceneActive() then NewLoadSceneStop() end
+    NewLoadSceneStartSphere(coords.x, coords.y, coords.z, 80.0, 0)
+    while not IsNewLoadSceneLoaded() and GetGameTimer() < deadline do Wait(0) end
+    NewLoadSceneStop()
+
+    local interior = GetInteriorAtCoords(coords.x, coords.y, coords.z)
+    if interior ~= 0 then
+        PinInteriorInMemory(interior)
+        while not IsInteriorReady(interior) and GetGameTimer() < deadline do Wait(0) end
+    end
+
+    -- Litt ekstra tid til teksturer og detaljer.
+    Wait(400)
+end
+
 ---@param citizenId string
 ---@param overrideSpawnCoords? vector4 used for the brand-new-character flow (Config.NewCharacterSpawnCoords); existing characters spawn at last saved position
 local function doSpawn(citizenId, overrideSpawnCoords)
@@ -1283,7 +1409,7 @@ local function doSpawn(citizenId, overrideSpawnCoords)
     SetNuiFocusKeepInput(false)
     SendNUIMessage({ action = 'close' })
     stopStandLoop()
-    setFreezeEnforce(false)
+    freezeEnforceActive = false
     previewAnchor = nil
     saveLastCharacterKvp(citizenId)
 
@@ -1300,6 +1426,15 @@ local function doSpawn(citizenId, overrideSpawnCoords)
         DoScreenFadeOut(350)
         local fadeOutDeadline = GetGameTimer() + 3000
         while not IsScreenFadedOut() and GetGameTimer() < fadeOutDeadline do Wait(0) end
+
+        -- Intro-filmen fra shift_tutorial før gåturen (bare nye karakterer),
+        -- og så flyplassen ordentlig lastet før vi toner inn ved døra.
+        if isNewCharacter then
+            playTutorialIntro()
+            preloadSpawnArea(introStart, 6000)
+            preloadSpawnArea(spawnCoords, 3000)
+            SetFocusPosAndVel(introStart.x, introStart.y, introStart.z, 0.0, 0.0, 0.0)
+        end
 
         FreezeEntityPosition(PlayerPedId(), true)
 
@@ -1319,7 +1454,7 @@ local function doSpawn(citizenId, overrideSpawnCoords)
         end)
 
         local spawnDeadline = GetGameTimer() + 8000
-        while not spawnDone and GetGameTimer() < spawnDeadline do Wait(50) end
+        while not spawnDone and GetGameTimer() < spawnDeadline do Wait(0) end
 
         ClearPedTasksImmediately(PlayerPedId())
         FreezeEntityPosition(PlayerPedId(), true)
@@ -1339,13 +1474,13 @@ local function doSpawn(citizenId, overrideSpawnCoords)
         end
     end
 
-    -- waitForScene()/placePedAt() pin the streaming focus to a fixed point.
-    -- Only endCinematic() released it, so the no-intro branch above left the
-    -- world streaming around the spawn point instead of around the player.
-    ClearFocus()
-    if IsNewLoadSceneActive() then NewLoadSceneStop() end
-
     restoreWorldAtmosphere()
+
+    -- Ny karakter: la spilleren få et lite øyeblikk etter gåturen før HUD-en
+    -- (og tutorialen i shift_tutorial) kommer fram.
+    if isNewCharacter then
+        Wait((Config.SpawnIntro and Config.SpawnIntro.HudDelayMs) or 1500)
+    end
 
     TriggerServerEvent('QBCore:Server:OnPlayerLoaded')
     TriggerEvent('QBCore:Client:OnPlayerLoaded')
@@ -1421,37 +1556,148 @@ RegisterNUICallback('previewGender', function(data, cb)
     cb('ok')
 end)
 
--- Gender/model is already locked in (our own Mann/Kvinne toggle, or the
--- saved model) -- ped = false hides illenium-appearance's own model dropdown.
-local function appearanceEditorConfig()
-    return {
-        ped = false,
-        headBlend = true,
-        faceFeatures = true,
-        headOverlays = true,
-        components = true,
-        componentConfig = { masks = true, upperBody = true, lowerBody = true, bags = true, shoes = true, scarfAndChains = true, bodyArmor = true, shirts = true, decals = true, jackets = true },
-        props = true,
-        propConfig = { hats = true, glasses = true, ear = true, watches = true, bracelets = true },
-        tattoos = true,
-        enableExit = false,
-    }
-end
+---------------------------------------------------------------------------
+-- Karakterinfo etter karakterskaperen: bank og tutorial
+---------------------------------------------------------------------------
+local setupAnswer
 
--- An existing character with no playerskins row at all would otherwise
--- spawn in default clothes on every login, and nothing ever saves them.
--- Same rule as qbx_core's own reference flow (qb-clothes:client:CreateFirstCharacter):
--- let the player make their look once, then save it.
-local function openMissingAppearanceEditor()
-    lib.notify({
-        title = 'Fant ingen lagrede klær',
-        description = 'Velg utseendet til karakteren din. Det lagres når du trykker lagre.',
-        type = 'inform',
-        duration = 8000
+RegisterNUICallback('setupDone', function(data, cb)
+    data = type(data) == 'table' and data or {}
+    setupAnswer = {
+        bank = type(data.bank) == 'string' and data.bank or nil,
+        tutorial = data.tutorial == 'skip' and 'skip' or 'view',
+    }
+    cb('ok')
+end)
+
+--- Viser bank- og tutorialstegene, venter på svaret og lagrer det på
+--- serveren. Returnerer når spilleren er ferdig (eller ingenting skal vises).
+local function runCharacterSetup(handoffCam)
+    local bankChoice = bankChoiceForNui()
+    local tutorial = tutorialChoiceAvailable()
+
+    local answer = {}
+    if bankChoice.enabled or tutorial then
+        setupAnswer = nil
+
+        -- Bakgrunn: samme utsikt over byen som startskjermen, uskarp. Vi
+        -- står fortsatt der karakterskaperen var, så spilleren fryses mens
+        -- kameraet er et annet sted.
+        local bg = Config.SetupBackground or {}
+        local camCfg = bg.Camera or (Config.StartScreen and Config.StartScreen.Camera)
+        local setupCam
+        if bg.Enabled ~= false and camCfg and camCfg.coords then
+            DoScreenFadeOut(250)
+            local outDeadline = GetGameTimer() + 2000
+            while not IsScreenFadedOut() and GetGameTimer() < outDeadline do Wait(0) end
+
+            FreezeEntityPosition(PlayerPedId(), true)
+            if handoffCam and DoesCamExist(handoffCam) then DestroyCam(handoffCam, false) end
+            handoffCam = nil
+            local pos = camCfg.coords
+            setupCam = CreateCam('DEFAULT_SCRIPTED_CAMERA', true)
+            SetCamCoord(setupCam, pos.x, pos.y, pos.z)
+            if camCfg.lookAt then PointCamAtCoord(setupCam, camCfg.lookAt.x, camCfg.lookAt.y, camCfg.lookAt.z) end
+            SetCamFov(setupCam, camCfg.fov or 50.0)
+            SetCamActive(setupCam, true)
+            RenderScriptCams(true, false, 0, true, true)
+
+            SetFocusPosAndVel(pos.x, pos.y, pos.z, 0.0, 0.0, 0.0)
+            if IsNewLoadSceneActive() then NewLoadSceneStop() end
+            NewLoadSceneStartSphere(pos.x, pos.y, pos.z, 400.0, 0)
+            local loadDeadline = GetGameTimer() + 4000
+            while not IsNewLoadSceneLoaded() and GetGameTimer() < loadDeadline do Wait(0) end
+            NewLoadSceneStop()
+            SetFocusPosAndVel(pos.x, pos.y, pos.z, 0.0, 0.0, 0.0)
+
+            -- Kveldslys over byen, samme som karaktervalget.
+            clockOverrideActive = true
+            ensurePreviewLoop()
+            weatherOverrideActive = true
+            ensurePreviewLoop()
+            if bg.Blur ~= false then TriggerScreenblurFadeIn(0.0) end
+            DoScreenFadeIn(400)
+        elseif bg.PedCamera ~= false then
+            -- Menyen kommer foran karakteren: et kamera rett foran ham/henne,
+            -- så karakteren står bak menyen og synes på sidene.
+            local ped = PlayerPedId()
+            FreezeEntityPosition(ped, true)
+            ClearPedTasks(ped)
+            local pos = GetEntityCoords(ped)
+            local fwd = GetEntityForwardVector(ped)
+            local dist = bg.PedCamDistance or 2.6
+            local camPos = pos + (fwd * dist) + vector3(0.0, 0.0, bg.PedCamHeight or 0.35)
+            setupCam = CreateCam('DEFAULT_SCRIPTED_CAMERA', true)
+            SetCamCoord(setupCam, camPos.x, camPos.y, camPos.z)
+            PointCamAtCoord(setupCam, pos.x, pos.y, pos.z + 0.2)
+            SetCamFov(setupCam, bg.PedCamFov or 50.0)
+            if handoffCam and DoesCamExist(handoffCam) then
+                -- Glir rett fra karakterskaperens kamera, uten å innom
+                -- spillkameraet.
+                SetCamActiveWithInterp(setupCam, handoffCam, 900, 1, 1)
+                local oldCam = handoffCam
+                handoffCam = nil
+                SetTimeout(1000, function()
+                    if DoesCamExist(oldCam) then DestroyCam(oldCam, false) end
+                end)
+            else
+                SetCamActive(setupCam, true)
+                RenderScriptCams(true, true, 600, true, true)
+            end
+        end
+
+        SendNUIMessage({ action = 'showSetup', data = { bankChoice = bankChoice, tutorialChoice = tutorial } })
+        SetNuiFocusKeepInput(false)
+        SetNuiFocus(true, true)
+
+        DisplayRadar(false)
+        local deadline = GetGameTimer() + 30 * 60000
+        while not setupAnswer and GetGameTimer() < deadline do
+            DisableAllControlActions(0)
+            HideHudAndRadarThisFrame()
+            Wait(0)
+        end
+        answer = setupAnswer or {}
+
+        -- Svart før UI-et forsvinner, så man ikke ser karakterskaper-stedet.
+        DoScreenFadeOut(300)
+        local fadeDeadline = GetGameTimer() + 2000
+        while not IsScreenFadedOut() and GetGameTimer() < fadeDeadline do Wait(0) end
+        SetNuiFocus(false, false)
+        SendNUIMessage({ action = 'close' })
+
+        TriggerScreenblurFadeOut(0.0)
+        if setupCam then
+            SetCamActive(setupCam, false)
+            DestroyCam(setupCam, true)
+            RenderScriptCams(false, false, 0, true, true)
+            ClearFocus()
+        end
+    end
+
+    -- Ingen meny (alt slått av): kameraet fra karakterskaperen må fortsatt
+    -- bort, bak svart skjerm.
+    if handoffCam and DoesCamExist(handoffCam) then
+        DoScreenFadeOut(300)
+        local fd = GetGameTimer() + 2000
+        while not IsScreenFadedOut() and GetGameTimer() < fd do Wait(0) end
+        DestroyCam(handoffCam, false)
+        RenderScriptCams(false, false, 0, true, true)
+    end
+
+    local skipTutorial = tutorial and answer.tutorial == 'skip'
+    local saved = lib.callback.await('shift_multikarakter:server:finishCreate', false, {
+        bank = answer.bank,
+        tutorial = skipTutorial and 'skip' or 'view',
     })
-    exports['illenium-appearance']:startPlayerCustomization(function(appearance)
-        saveAppearanceConfirmed(appearance)
-    end, appearanceEditorConfig())
+    if not saved then
+        print('[shift_multikarakter] bank-/tutorialvalg ble ikke lagret for den nye karakteren')
+    end
+    if skipTutorial then
+        -- shift_tutorial spør serveren allerede ved innlogging. Det svaret kan
+        -- være fra før «hopp over» ble lagret, så si fra lokalt også.
+        TriggerEvent('shift_tutorial:client:skipForNewCharacter')
+    end
 end
 
 RegisterNUICallback('createCharacter', function(data, cb)
@@ -1467,6 +1713,15 @@ RegisterNUICallback('createCharacter', function(data, cb)
     -- unreliable ("ikke en svart skjerm" reported) -- one single, fully
     -- awaited fade-out (below, right before the teleport) is simpler and
     -- was already the one doing the real work.
+    -- Serveren husker hvilke karakterer lisensen allerede har, så bankvalget
+    -- og velkomstbonusen etter karakterskaperen bare godtas for en karakter
+    -- som faktisk ble laget nå (se server/main.lua).
+    local okBegin = lib.callback.await('shift_multikarakter:server:beginCreate', false)
+    if not okBegin then
+        cb('error')
+        return
+    end
+
     setHudSpawnHidden(true)
     local result = lib.callback.await('qbx_core:server:createCharacter', false, {
         firstname = data.firstname,
@@ -1477,6 +1732,7 @@ RegisterNUICallback('createCharacter', function(data, cb)
     })
 
     if not result or not result.citizenid then
+        setHudSpawnHidden(false)
         cb('error')
         return
     end
@@ -1522,15 +1778,35 @@ RegisterNUICallback('createCharacter', function(data, cb)
     -- preview bucket (set back in openCharacterSelect) stays active for
     -- the entire customization step, only cleared inside doSpawn() once
     -- the player is genuinely about to appear in the world.
-    exports['illenium-appearance']:startPlayerCustomization(function(appearance)
-        -- Awaited: the old fire-and-forget event sometimes never landed, and
-        -- the character then spawned in default clothes on every later login.
-        if appearance and not saveAppearanceConfirmed(appearance) then
-            print('[shift_multikarakter] utseendet ble ikke bekreftet lagret, brukte illenium sin event som reserve')
+    exports['illenium-appearance']:startPlayerCustomization(function(appearance, handoffCam)
+        if appearance then
+            TriggerServerEvent('illenium-appearance:server:saveAppearance', appearance)
         end
-        -- Brand-new characters have no last world position yet.
-        doSpawn(result.citizenid, Config.NewCharacterSpawnCoords)
-    end, appearanceEditorConfig())
+        CreateThread(function()
+            -- Karakterinfo (bank og tutorial) kommer etter at karakteren er
+            -- designet, rett før spilleren kommer inn i byen.
+            runCharacterSetup(handoffCam)
+            -- Brand-new characters have no last world position yet.
+            doSpawn(result.citizenid, Config.NewCharacterSpawnCoords)
+        end)
+    end, {
+        -- Gender/model was already locked in via our own Mann/Kvinne toggle
+        -- on the create screen -- ped = false hides illenium-appearance's
+        -- own model dropdown so it can't be changed again in here.
+        ped = false,
+        headBlend = true,
+        faceFeatures = true,
+        headOverlays = true,
+        components = true,
+        componentConfig = { masks = true, upperBody = true, lowerBody = true, bags = true, shoes = true, scarfAndChains = true, bodyArmor = true, shirts = true, decals = true, jackets = true },
+        props = true,
+        propConfig = { hats = true, glasses = true, ear = true, watches = true, bracelets = true },
+        tattoos = true,
+        enableExit = false,
+        -- Kameraet glir rett over til bank-/tutorialmenyen i stedet for å gå
+        -- tilbake til spillkameraet først (se illenium game/customization.lua).
+        keepCamera = true,
+    })
 end)
 
 RegisterNUICallback('deleteCharacter', function(data, cb)
@@ -1576,23 +1852,9 @@ RegisterNUICallback('playCharacter', function(data, cb)
     lib.callback.await('qbx_core:server:loadCharacter', false, data.citizenid)
     -- Saved outfit is fetched in parallel, never delaying the spawn start
     -- (the preview ped already wears it; this only corrects a stale one).
-    savedAppearance = nil
-    local appearanceFetched, appearanceMissing = false, false
-    CreateThread(function()
-        local answered
-        savedAppearance, answered = fetchSavedAppearance(3000)
-        appearanceMissing = answered and not savedAppearance
-        appearanceFetched = true
-        applySavedAppearance(savedAppearance)
-    end)
+    CreateThread(function() applySavedAppearance(3000) end)
     doSpawn(data.citizenid)
     spawnInProgress = false
-
-    local fetchDeadline = GetGameTimer() + 4000
-    while not appearanceFetched and GetGameTimer() < fetchDeadline do Wait(50) end
-    -- Only when the server really answered "no saved skin" -- a timeout
-    -- must never force the editor on someone whose clothes do exist.
-    if appearanceMissing then openMissingAppearanceEditor() end
 end)
 
 RegisterNetEvent('qbx_core:client:playerLoggedOut', function()
@@ -1603,7 +1865,7 @@ end)
 CreateThread(function()
     pcall(function() exports.spawnmanager:setAutoSpawn(false) end)
     while true do
-        Wait(100)
+        Wait(0)
         if NetworkIsSessionStarted() then
             pcall(function() exports.spawnmanager:setAutoSpawn(false) end)
             TriggerEvent('shift_loading:charSelectProgress', 0.92)
@@ -1618,3 +1880,41 @@ CreateThread(function()
         end
     end
 end)
+
+-- Hjelpekommando for å flytte startskjermens kamera: se dit du vil ha
+-- utsikten, skriv /startkamera, og lim inn linjene i Config.StartScreen.Camera.
+RegisterCommand('startkamera', function()
+    local pos = GetFinalRenderedCamCoord()
+    local rot = GetFinalRenderedCamRot(2)
+    local pitch, yaw = math.rad(rot.x), math.rad(rot.z)
+    local dir = vector3(-math.sin(yaw) * math.cos(pitch), math.cos(yaw) * math.cos(pitch), math.sin(pitch))
+    local look = pos + dir * 200.0
+    local text = ('coords = vec3(%.1f, %.1f, %.1f),\nlookAt = vec3(%.1f, %.1f, %.1f),\nfov = %.1f,'):format(
+        pos.x, pos.y, pos.z, look.x, look.y, look.z, GetFinalRenderedCamFov())
+    print(text)
+    pcall(function() lib.setClipboard(text) end)
+    pcall(function()
+        lib.notify({ title = 'Startkamera', description = 'Kopiert. Lim inn under Config.StartScreen.Camera.', type = 'success' })
+    end)
+end, false)
+
+-- Finjuster sittehøyden på plassen som vises nå i karaktervalget:
+--   /sittehoyde -0.1   (senk 10 cm)   /sittehoyde 0.05   (hev 5 cm)
+-- Skriver ut verdien som skal stå som seatZOffset i shared/config.lua.
+RegisterCommand('sittehoyde', function(_, args)
+    local location = Config.Locations[currentLocationIndex]
+    if not characterSelectOpen or not location or not location.seat then
+        print('[shift_multikarakter] /sittehoyde virker bare i karaktervalget, på en sitteplass')
+        return
+    end
+    local delta = tonumber(args[1] or '') or 0.0
+    local value = seatOffsetFor(location) + delta
+    seatZOverride[location.label] = value
+    startStandLoop()
+    local text = ('seatZOffset = %.2f'):format(value)
+    print(('[shift_multikarakter] %s: %s'):format(location.label, text))
+    pcall(function() lib.setClipboard(text) end)
+    pcall(function()
+        lib.notify({ title = location.label, description = text .. ' (kopiert)', type = 'inform' })
+    end)
+end, false)

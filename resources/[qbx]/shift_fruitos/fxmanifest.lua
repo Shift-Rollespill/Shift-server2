@@ -26,6 +26,7 @@ ui_page 'html/keys.html'
 
 files {
     'html/keys.html',
+    'html/hints/*',
     'html/os.html',
     'html/os.css',
     'html/os.js',
@@ -47,9 +48,14 @@ exports {
     'RegisterApp',
     'UnregisterApp',
     'SendAppMessage',
-    'GetActiveSession'
+    'GetActiveSession',
+    'useLaptop'
 }
 
 server_exports {
-    'PlayerHasApp'
+    'PlayerHasApp',
+    'GetMachine',
+    'SetMachineMeta',
+    'GetPlayerMachine',
+    'FindPortable'
 }

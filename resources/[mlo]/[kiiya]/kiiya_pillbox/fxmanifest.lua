@@ -27,3 +27,10 @@ escrow_ignore {
   'config.lua', 
 }
 dependency '/assetpacks'
+
+-- Shift: prop-ytyp-ene lastes overalt, ikke bare ved sykehuset. Trengs for
+-- at infotabletten (kiiya_pillbox_prop_info_tablet) kan brukes som
+-- FruitOS-maskin andre steder, f.eks. bilutleie (shift_fruitos).
+data_file 'DLC_ITYP_REQUEST' 'stream/ytyp/kiiya_pillbox_props.ytyp'
+data_file 'DLC_ITYP_REQUEST' 'stream/ytyp/kiiya_pillbow_l_props.ytyp'
+data_file 'DLC_ITYP_REQUEST' 'stream/ytyp/kiiya_pillbox_r_props.ytyp'

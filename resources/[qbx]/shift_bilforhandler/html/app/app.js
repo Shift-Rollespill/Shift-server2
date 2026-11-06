@@ -36,10 +36,10 @@
         return c ? c.label : id;
     }
 
-    // Bilde: uz_AutoShot -> docs.fivem.net -> silhuett (og meld fra om manglende bilde).
+    // Bilde: kun fra Vehicle Studio. Uten bilde vises silhuett.
     function img(model, image) {
-        var docs = DOCS + encodeURIComponent(model) + ".webp";
-        return '<img loading="lazy" src="' + esc(image || docs) + '" data-model="' + esc(model) + '"' + (image ? ' data-next="' + esc(docs) + '"' : "") + ' alt="">';
+        if (!image) return window.CAR_SVG;
+        return '<img loading="lazy" src="' + esc(image) + '" data-model="' + esc(model) + '" alt="">';
     }
     document.addEventListener("error", function (e) {
         var el = e.target;
@@ -102,13 +102,45 @@
         if (!list.length) return '<div class="empty">Ingen biler passer søket.</div>';
         return list.map(function (v) {
             var inCart = counts[v.model] || 0, stock = stockCount(v.model);
-            return '<div class="vcard' + (inCart ? " sel" : "") + '">' +
+            return '<div class="vcard' + (inCart ? " sel" : "") + '" data-card="' + esc(v.model) + '">' +
                 '<div class="shot">' + img(v.model, v.image) + '<span class="badge' + (stock ? "" : " out") + '">' + (stock ? stock + " på lager" : "Tomt") + "</span></div>" +
                 '<div class="info"><div><b>' + esc(v.name) + "</b><small>" + esc((v.brand ? v.brand + " · " : "") + catLabel(v.category)) + '</small><span class="price">' + kr(v.import) + "</span></div>" +
-                (inCart ? '<button class="round on" data-act="add" data-model="' + esc(v.model) + '">' + icon("check", 13, 2.5) + inCart + "</button>"
-                    : '<button class="round" data-act="add" data-model="' + esc(v.model) + '">' + icon("plus", 15, 2.2) + "</button>") +
-                "</div></div>";
+                addButton(v.model, inCart) +
+                '</div><div class="foot"><small>Innkjøp</small><span class="price-tag">' + kr(v.import) + "</span></div></div>";
         }).join("");
+    }
+    function addButton(model, inCart) {
+        return inCart ? '<button class="round on" data-act="add" data-model="' + esc(model) + '">' + icon("check", 13, 2.5) + inCart + "</button>"
+            : '<button class="round" data-act="add" data-model="' + esc(model) + '">' + icon("plus", 15, 2.2) + "</button>";
+    }
+    // Oppdaterer bare kortene som endret seg (ikke hele rutenettet med ~400 bilder).
+    function refreshCards(models) {
+        var counts = cartCounts();
+        models.forEach(function (m) {
+            var card = document.querySelector('[data-card="' + (window.CSS && CSS.escape ? CSS.escape(m) : m) + '"]');
+            if (!card) return;
+            var inCart = counts[m] || 0;
+            card.classList.toggle("sel", inCart > 0);
+            var btn = card.querySelector(".round");
+            if (btn) btn.outerHTML = addButton(m, inCart);
+        });
+    }
+    // Søk: skjuler/viser kortene som allerede finnes, så bildene ikke lastes på nytt.
+    function applySearch() {
+        var grid = document.getElementById("grid");
+        if (!grid) return;
+        if (!grid.querySelector("[data-card]")) { grid.innerHTML = gridHtml(); return; }
+        var show = {};
+        filteredCatalogue().forEach(function (v) { show[v.model] = true; });
+        var any = false;
+        grid.querySelectorAll("[data-card]").forEach(function (card) {
+            var on = !!show[card.getAttribute("data-card")];
+            card.hidden = !on;
+            if (on) any = true;
+        });
+        var empty = grid.querySelector(".empty");
+        if (!any && !empty) grid.insertAdjacentHTML("beforeend", '<div class="empty">Ingen biler passer søket.</div>');
+        else if (any && empty) empty.remove();
     }
     function planHtml() {
         var slots = "";
@@ -151,54 +183,89 @@
     }
 
     // ------------------------------------------------------------ Importoppdrag
-    // Stegene: lastebilen ved butikken -> havna -> koble på hengeren -> hjem til
-    // leveringssonen -> senk rampen (bilene rulles av) -> inn på lager.
-    var STEPS = [["truck", "Hent lastebilen", "Ved butikken"], ["pickup", "Kjør til havna", "Hengeren står klar med bilene"], ["hook", "Koble på hengeren", "Rygg inn til den"],
-        ["transport", "Kjør tilbake", "Til parkeringen ved butikken"], ["park", "Rygg inn og parker", "Feltet blir grønt: trykk E"]];
+    var STEPS = [["truck", "Hent lastebilen", ""], ["pickup", "Kjør til havna", ""], ["hitch", "Koble på hengeren", ""], ["return", "Lever på lager", ""]];
     function stageIndex(o) {
-        if (o.stage === "truck") return 0;
-        if (o.stage === "pickup") return o.trailerReady ? 2 : 1;
-        // Nær parkeringen: siste steg (feltet vises på bakken der).
-        return S.distance != null && S.distance < 70 ? 4 : 3;
+        if (o.stage === "unload") return 4;
+        return ["truck", "pickup", "hitch", "return"].indexOf(o.stage);
     }
     function secondsLeft() {
         var o = S.state.order; if (!o) return 0;
         return Math.max(0, Math.floor(o.secondsLeft - (Date.now() - S.receivedAt) / 1000));
     }
     function clock(s) { return Math.floor(s / 60) + ":" + ("0" + (s % 60)).slice(-2); }
-    var CAR_STATUS = { waiting: ["ved havna", ""], loaded: ["på hengeren", "acc"], stored: ["på lager", "ok"], lost: ["tapt", "bad"] };
+    // Midtfeltet i importoppdraget: neste steg stort, og en reiselinje
+    // PDM -> havna -> PDM med lastebilen på (ut fra avstanden til neste mål).
+    var NEXT = {
+        truck: ["truck", "Hent lastebilen", "Lastebilen står i bakgården bak butikken."],
+        pickup: ["pin", "Kjør til havna", "Hengeren med bilene står klar på Elysian Island."],
+        hitch: ["truck", "Koble på hengeren", "Rygg lastebilen inn under hengeren."],
+        "return": ["nav", "Kjør tilbake", "Kjør inn i den blå sirkelen bak butikken og trykk E."],
+        unload: ["car", "Kjør bilene av", "Bruk «Kjør av bil» på hengeren."],
+        store: ["warehouse", "Inn i butikken", "Kjør hver bil inn i den blå sirkelen i butikken."]
+    };
+    function journeyPos(o) {
+        // 0 = butikken, 0.5 = havna, 1 = tilbake ved butikken.
+        var w = S.where, leg = null;
+        if (w && w.shop && w.pickup) leg = Math.hypot(w.shop.x - w.pickup.x, w.shop.y - w.pickup.y);
+        var part = leg && S.distance != null ? Math.max(0, Math.min(1, 1 - S.distance / leg)) : 0;
+        if (o.stage === "truck") return 0;
+        if (o.stage === "pickup") return 0.5 * part;
+        if (o.stage === "hitch") return 0.5;
+        if (o.stage === "return") return 0.5 + 0.5 * part;
+        return 1;
+    }
+    function distText() {
+        if (S.distance == null) return "…";
+        return S.distance >= 1000 ? (S.distance / 1000).toFixed(1).replace(".", ",") + " km" : Math.round(S.distance) + " m";
+    }
+    function mapSvg() {
+        var o = S.state.order;
+        var stage = o.stage === "unload" && o.cargo === 0 ? "store" : o.stage;
+        var n = NEXT[stage] || NEXT.truck;
+        var pos = journeyPos(o);
+        var showDist = stage === "truck" || stage === "pickup" || stage === "return";
+        var short = esc(S.state.short.toUpperCase());
+        return '<div class="journey">' +
+            '<div class="jx-now"><div class="jx-icon">' + icon(n[0], 34) + '</div><div><small>Neste steg</small><h2>' + esc(n[1]) + '</h2><p>' + esc(n[2]) + "</p></div></div>" +
+            (showDist ? '<div class="jx-dist"><span class="num" id="jdist">' + distText() + "</span><small>igjen</small></div>" : "") +
+            '<div class="jx-track"><div class="jx-line"><i id="jfill" style="width:' + (pos * 100) + '%"></i></div>' +
+            '<div class="jx-stop" style="left:0"><b class="' + (pos > 0 ? "done" : "on") + '"></b><span>' + short + "</span></div>" +
+            '<div class="jx-stop" style="left:50%"><b class="' + (pos >= 0.5 ? "done" : pos > 0 ? "on" : "") + '"></b><span>HAVNA</span></div>' +
+            '<div class="jx-stop" style="left:100%"><b class="' + (pos >= 1 ? "done" : pos > 0.5 ? "on" : "") + '"></b><span>' + short + "</span></div>" +
+            '<div class="jx-truck" id="jtruck" style="left:' + (pos * 100) + '%">' + icon("truck", 22) + "</div></div>" +
+            "</div>";
+    }
+    // Oppdaterer avstand og lastebilen på linja uten å tegne siden på nytt.
+    function placeMap() {
+        var o = S.state.order; if (!o) return;
+        var pos = journeyPos(o);
+        var d = main.querySelector("#jdist"); if (d) d.textContent = distText();
+        var f = main.querySelector("#jfill"); if (f) f.style.width = pos * 100 + "%";
+        var t = main.querySelector("#jtruck"); if (t) t.style.left = pos * 100 + "%";
+    }
     function missionPage() {
         var o = S.state.order, idx = stageIndex(o);
         var steps = STEPS.map(function (s, i) {
             var st = i < idx ? "done" : i === idx ? "now" : "todo";
-            var sub = st === "done" ? "Ferdig" : s[2];
-            return '<div class="step ' + st + '"><i>' + (st === "done" ? icon("check", 12, 3) : "") + "</i><div><b>" + s[1] + "</b><small>" + sub + "</small></div></div>";
+            return '<div class="step ' + st + '"><i>' + (st === "done" ? icon("check", 12, 3) : "") + "</i><div><b>" + s[1] + "</b>" + (s[0] === "unload" && st !== "todo" ? "<small>" + o.unloaded + " av " + o.models.length + " lastet av</small>" : s[0] === "store" && st !== "todo" ? "<small>" + o.stored + " av " + o.unloaded + " på lager</small>" : "") + "</div></div>";
         }).join("");
-        var progress = [5, 30, 50, 72, 92][idx] || 0;
-        var toText = ["Lastebilen ved butikken", "Hengeren ved havna", "Hengeren ved havna", "Parkeringen ved butikken", "Rygg hengeren inn i feltet"][idx];
-        var gpsTo = ["", "trailer", "trailer", "park", "park"][idx];
-        var cargo = o.cars.map(function (c) {
-            var st = CAR_STATUS[c.status] || ["", ""];
-            return '<div class="cargo-row"><div class="shot thumb">' + img(c.model, c.image) + "</div>" + esc(c.name) + '<span class="' + st[1] + '">' + st[0] + "</span></div>";
+        var cargo = o.models.map(function (m, i) {
+            var atHarbor = o.stage === "truck" || o.stage === "pickup" || o.stage === "hitch";
+            var off = !atHarbor && i < o.unloaded;
+            var status = atHarbor ? "ved havna" : off ? "kjørt av" : "på hengeren";
+            return '<div class="cargo-row"><div class="shot thumb">' + img(m.model, m.image) + "</div>" + esc(m.name) + '<span class="' + (off ? "ok" : "") + '">' + status + "</span></div>";
         }).join("");
+        var gpsTo = { truck: "", pickup: "pickup", hitch: "", "return": "delivery", unload: "store" }[o.stage];
         var s = secondsLeft();
-        var dist = S.distance != null ? (S.distance >= 1000 ? (S.distance / 1000).toFixed(1).replace(".", ",") + " km" : Math.round(S.distance) + " m") : "…";
-        var chips = '<span class="pill status" style="background:rgba(255,181,71,.12);color:var(--warn)">' + esc(o.stageLabel || "") + "</span>";
-        return head("Importoppdrag", "#" + o.id + " · " + o.total + " biler · " + kr(o.cost) + " · bestilt av " + o.owner, chips) +
-            '<div class="mission">' +
-            '<div class="card m-route"><div class="top"><div><span class="label">Neste mål</span><div class="to">' + esc(toText) + "</div></div>" +
-            '<div class="dist"><span class="num" id="eta">' + dist + "</span><small>unna</small></div></div>" +
-            '<div class="bar"><i style="width:' + progress + '%"></i></div>' +
-            '<div class="steps">' + steps + "</div>" +
-            '<div class="mapnote">' + icon("nav", 16) + "Lastebilen og målet vises på kartet (blipene følger lastebilen for alle ansatte).</div></div>" +
-            '<div class="card m-cargo"><div class="hd"><b>Lasset</b><span>' + o.stored + " / " + o.total + ' på lager</span></div><div class="list">' + cargo + "</div>" +
+        return head("Importoppdrag", "#" + o.id + " · " + o.models.length + " biler · " + kr(o.cost) + " · bestilt av " + o.owner, "") +
+            '<div class="mission">' + mapSvg() +
+            '<div class="float route"><span class="label">Steg</span><div class="steps">' + steps + "</div></div>" +
+            '<div class="float cargo"><div class="hd"><b>Lasset</b><span>' + (o.stage === "unload" ? o.unloaded + " / " + o.models.length + " kjørt av" : o.models.length + " biler") + "</span></div>" + cargo +
             '<div class="divider"></div><div class="gauges"><div class="gauge"><div class="g">' + arc(58, o.truckHealth, o.truckHealth > 40 ? "var(--ok)" : "var(--bad)", 225, 270, 6) + "<b>" + o.truckHealth + '%</b></div><small>Lastebil</small></div>' +
             '<div class="gauge"><div class="g">' + arc(58, o.trailerHealth, o.trailerHealth > 40 ? "var(--ok)" : "var(--bad)", 225, 270, 6) + "<b>" + o.trailerHealth + "%</b></div><small>Henger</small></div></div></div>" +
-            '<div class="card m-bar"><div class="g" style="width:52px;height:52px" data-ring>' + arc(52, s / (S.state.rules.minutes * 60) * 100, "var(--warn)", 0, 360, 5) + '</div><div class="clock"><small>TID IGJEN</small><span class="num" data-countdown>' + clock(s) + "</span></div>" +
-            (gpsTo ? '<button class="btn primary" data-act="gps" data-to="' + gpsTo + '">' + icon("nav", 14) + "Sett GPS</button>" : "") +
-            '<button class="btn" data-act="gps" data-to="truck">' + icon("truck", 14) + "Finn lastebilen</button>" +
-            '<button class="btn danger" data-act="cancel">' + icon("x", 14) + (S.confirmCancel ? "Trykk igjen" : "Avbryt") + "</button>" +
-            '<span class="warn">Ødelagt eller forlatt i 2 min = bilene som ikke er på lager, er tapt</span></div>' +
+            '<div class="float actions"><div class="g" style="width:52px;height:52px" data-ring>' + arc(52, s / (S.state.rules.minutes * 60) * 100, "var(--warn)", 0, 360, 5) + '</div><div class="clock"><small>TID IGJEN</small><span class="num" data-countdown>' + clock(s) + "</span></div>" +
+            '<button class="btn danger" data-act="cancel">' + icon("x", 14) + (S.confirmCancel ? "Trykk igjen" : "Avbryt") + "</button></div>" +
+            '<div class="float warnchip">Forlatt i 2 min eller ødelagt = lasset er tapt</div>' +
             "</div>";
     }
 
@@ -240,15 +307,15 @@
             '<div class="center-msg"><b>Lageret er tomt</b>Bestill biler først, eller kjøp inn brukte biler under «Innbytte».</div>';
         var v = vehicle(s.model) || {};
         var commission = Math.floor(s.price * S.state.rules.commission / 100);
-        var strip = (S.state.stock || []).map(function (x) {
-            return '<button class="scard' + (x.key === s.key ? " sel" : "") + '" data-act="pickSell" data-key="' + esc(x.key) + '"><div class="shot">' + img(x.model, x.image) + "</div><b>" + esc(x.name + (x.used ? " · brukt" : "")) + "</b><small>" + kr(x.price) + "</small></button>";
-        }).join("");
+        // Bla mellom bilene på lageret med pilene på bildet.
+        var list = S.state.stock || [], at = 0;
+        list.forEach(function (x, i) { if (x.key === s.key) at = i; });
+        var pager = list.length > 1 ? '<div class="pager"><button data-act="sellStep" data-id="-1">' + icon("arrow", 18, 2.4) + '</button><span>' + (at + 1) + " / " + list.length + '</span><button data-act="sellStep" data-id="1">' + icon("arrow", 18, 2.4) + "</button></div>" : "";
         return head("Selg kjøretøy", "Velg bil fra lageret og en kunde i butikken. Fast katalogpris.", '<span class="pill">' + icon("warehouse", 14) + "Lager <b>" + num(S.state.stockTotal) + "</b></span>") +
             '<div class="row"><div style="flex:1;display:flex;flex-direction:column;gap:12px;min-width:0">' +
             '<div class="hero"><div class="txt"><span class="kicker">' + esc((s.brand || "") + " · " + catLabel(s.category)) + "</span><h3>" + esc(s.name) + '</h3><span class="price">' + kr(s.price) + '</span><div class="tags">' +
             (s.used ? '<span class="warn">Brukt · ' + Math.round(((s.engine || 0) + (s.body || 0)) / 2) + " %</span>" : '<span class="ok">Ny</span>') + "<span>" + s.count + " på lager</span>" + (v.class ? "<span>Klasse " + esc(v.class) + "</span>" : "") + (v.seats ? "<span>" + v.seats + " seter</span>" : "") +
-            '</div></div><div class="pic">' + img(s.model, s.image) + "</div></div>" +
-            '<div class="strip">' + strip + "</div></div>" +
+            '</div></div><div class="pic">' + img(s.model, s.image) + "</div>" + pager + "</div></div>" +
             '<div class="card panel"><h2>Kunde i nærheten</h2><div id="customers" style="display:flex;flex-direction:column;gap:6px">' + customersHtml() + "</div>" +
             '<div class="facts"><div>Pris<b>' + kr(s.price) + "</b></div><div>Din provisjon · " + S.state.rules.commission + ' %<b class="ok">+' + kr(commission) + "</b></div><div>Betaling<b>Kunden velger</b></div></div>" +
             '<div class="spacer"></div>' +
@@ -285,38 +352,34 @@
     }
 
     // ------------------------------------------------------------ Showroom
-    function picksHtml() {
-        var q = (S.sq || "").trim().toLowerCase();
-        var counts = {};
-        (S.state.stock || []).forEach(function (x) { counts[x.model] = (counts[x.model] || 0) + x.count; });
-        var list = (S.state.catalogue || []).filter(function (v) { return !q || (v.name + " " + (v.brand || "")).toLowerCase().indexOf(q) !== -1; });
-        if (!list.length) return '<span class="muted">Ingen biler passer søket.</span>';
-        return list.map(function (v) {
-            var sel = v.model === S.pickModel;
-            return '<button class="pick' + (sel ? " sel" : "") + '" data-act="pick" data-model="' + esc(v.model) + '"><div class="shot thumb">' + img(v.model, v.image) + "</div><div><b>" + esc(v.name) + "</b><small>" + esc(catLabel(v.category)) + (counts[v.model] ? " · " + counts[v.model] + " på lager" : "") + "</small></div>" + (sel ? icon("check", 15, 2.5) : "") + "</button>";
-        }).join("");
-    }
     function showroomPage() {
         var slots = S.state.showroom || [];
-        var slot = slots.filter(function (s) { return s.slot === S.slot; })[0] || slots[0];
-        if (!slot) return head("Showroom", "Ingen utstillingsplasser er satt opp. Legg til med /forshowroom plasser.", "");
-        S.slot = slot.slot;
+        var slot = slots[S.slot - 1] || slots[0];
+        if (!slot) return head("Showroom", "Ingen utstillingsplasser er satt opp.", "");
         if (S.pickModel == null) S.pickModel = slot.model;
         if (S.pickColor == null) S.pickColor = slot.color;
         var rotates = slot.rotates;
-        var cards = slots.map(function (s, i) {
-            return '<button class="plate-card' + (s.slot === slot.slot ? " sel" : "") + '" data-act="slot" data-id="' + s.slot + '"><span class="no">' + (i + 1) + '</span><span class="nm"><b>' + esc(s.name) + "</b><small>" + (s.rotates ? "Dreieskive" : "Utstilling") + (s.extra ? " · ekstra" : "") + '</small></span><span class="ring"></span><span class="pic">' + (s.model ? img(s.model, s.image) : "") + "</span></button>";
+        var cards = slots.map(function (s) {
+            return '<button class="plate-card' + (s.slot === slot.slot ? " sel" : "") + '" data-act="slot" data-id="' + s.slot + '"><span class="no">' + s.slot + '</span><span class="nm"><b>' + esc(s.name) + "</b><small>" + (s.rotates ? "Dreieskive" : "Utstilling") + '</small></span><span class="ring"></span><span class="pic">' + img(s.model, s.image) + "</span></button>";
         }).join("");
-        var no = slots.indexOf(slot) + 1;
+        var models = {};
+        (S.state.stock || []).forEach(function (x) {
+            var m = models[x.model] || (models[x.model] = { model: x.model, name: x.name, image: x.image, count: 0 });
+            m.count += x.count;
+        });
+        var picks = Object.keys(models).map(function (k) {
+            var m = models[k], sel = m.model === S.pickModel;
+            return '<button class="pick' + (sel ? " sel" : "") + '" data-act="pick" data-model="' + esc(m.model) + '"><div class="shot thumb">' + img(m.model, m.image) + "</div><div><b>" + esc(m.name) + "</b><small>" + m.count + " på lager</small></div>" + (sel ? icon("check", 15, 2.5) : "") + "</button>";
+        }).join("");
         var swatches = COLORS.map(function (c) { return '<button class="swatch' + (c[0] === S.pickColor ? " on" : "") + '" style="background:' + c[1] + '" title="' + c[2] + '" data-act="color" data-id="' + c[0] + '"></button>'; }).join("");
         var changed = S.pickModel !== slot.model || S.pickColor !== slot.color;
-        return head("Showroom", "Velg bilene som står utstilt. Alle biler i sortimentet kan stilles ut.", '<span class="pill">' + icon("monitor", 14) + "Bare til visning</span>") +
-            '<div class="row"><div class="plates scroll' + (slots.length > 4 ? " many" : "") + '">' + cards + "</div>" +
-            '<div class="card panel"><h2 style="display:flex;align-items:center;gap:10px"><span class="no" style="width:28px;height:28px;border-radius:9px;background:var(--acc);color:var(--acc-ink);display:flex;align-items:center;justify-content:center;font:700 13px Inter">' + no + "</span>" + (rotates ? "Dreieskive " : "Plass ") + no + "</h2>" +
-            '<label class="search" style="width:auto">' + icon("search", 14) + '<input id="sq" placeholder="Søk i sortimentet" value="' + esc(S.sq || "") + '"></label>' +
-            '<div class="scroll" id="picks" style="display:flex;flex-direction:column;gap:6px;flex:1;min-height:0">' + picksHtml() + "</div>" +
+        return head("Showroom", "Velg bilene som står utstilt. Katalogskjermene står ved siden av.", '<span class="pill">' + icon("monitor", 14) + "Bare til visning</span>") +
+            '<div class="row"><div class="plates">' + cards + "</div>" +
+            '<div class="card panel"><h2 style="display:flex;align-items:center;gap:10px"><span class="no" style="width:28px;height:28px;border-radius:9px;background:var(--acc);color:var(--acc-ink);display:flex;align-items:center;justify-content:center;font:700 13px Inter">' + slot.slot + "</span>" + (rotates ? "Dreieskive " : "Plass ") + slot.slot + "</h2>" +
+            '<span class="label">Velg fra lageret</span><div class="scroll" style="display:flex;flex-direction:column;gap:6px;max-height:210px">' + (picks || '<span class="muted">Ingen biler på lager.</span>') + "</div>" +
             '<span class="label">Farge</span><div class="swatches">' + swatches + "</div>" +
-            '<button class="btn primary" data-act="setShowroom"' + (!changed || S.busy || !S.pickModel ? " disabled" : "") + ">" + icon("swap", 15) + "Sett på " + (rotates ? "skive " : "plass ") + no + "</button></div></div>";
+            '<div class="spacer"></div><div class="hint">Utstillingsbilen trekkes ikke fra lageret.</div>' +
+            '<button class="btn primary" data-act="setShowroom"' + (!changed || S.busy || !models[S.pickModel] ? " disabled" : "") + ">" + icon("swap", 15) + "Sett på " + (rotates ? "skive " : "plass ") + slot.slot + "</button></div></div>";
     }
 
     // ------------------------------------------------------------ Oversikt
@@ -365,9 +428,10 @@
             b.classList.toggle("active", b.getAttribute("data-page") === S.page);
             if (b.hasAttribute("data-boss")) b.hidden = !S.state.me.isBoss;
         });
-        var active = document.activeElement, fid = active && (active.id === "q" || active.id === "sq") ? active.id : null, caret = fid && active.selectionStart;
+        var q = document.getElementById("q"), focused = q && document.activeElement === q, caret = q && q.selectionStart;
         main.innerHTML = PAGES[S.page]();
-        if (fid) { var nq = document.getElementById(fid); if (nq) { nq.focus(); nq.setSelectionRange(caret, caret); } }
+        if (focused) { var nq = document.getElementById("q"); if (nq) { nq.focus(); nq.setSelectionRange(caret, caret); } }
+        placeMap();
     }
     function renderPart(id, html) { var el = document.getElementById(id); if (el) el.innerHTML = html; }
     function applyBrand() {
@@ -410,7 +474,7 @@
             S.overview = null;
             call("getOverview", { range: S.range }).then(function (o) { S.overview = o || { ok: false }; if (S.page === "overview") render(); });
         } else if (S.page === "order" && S.state.order) {
-            var dist = function () { call("distance").then(function (d) { if (d && typeof d.meters === "number") { S.distance = d.meters; if (S.page === "order" && S.state.order) render(); } }); };
+            var dist = function () { call("distance").then(function (d) { if (d && typeof d.meters === "number") { var first = S.distance == null; S.distance = d.meters; S.where = d; if (S.page === "order" && S.state.order) { if (first) render(); else placeMap(); } } }); };
             dist();
             pollTimer = setInterval(dist, 2500);
         }
@@ -433,8 +497,7 @@
     });
 
     main.addEventListener("input", function (e) {
-        if (e.target.id === "q") { S.q = e.target.value; renderPart("grid", gridHtml()); }
-        if (e.target.id === "sq") { S.sq = e.target.value; renderPart("picks", picksHtml()); }
+        if (e.target.id === "q") { S.q = e.target.value; applySearch(); }
     });
 
     function busy(p) {
@@ -450,11 +513,11 @@
         if (act === "filter") { S.filter = id; render(); }
         else if (act === "add") {
             if (S.cart.length >= S.state.rules.maxCars) return notify("Hengeren har plass til " + S.state.rules.maxCars + " biler.", "error");
-            S.cart.push(model); renderPart("grid", gridHtml()); renderPart("plan", planHtml());
+            S.cart.push(model); refreshCards([model]); renderPart("plan", planHtml());
         }
         else if (act === "minus") {
             var i = S.cart.lastIndexOf(model); if (i !== -1) S.cart.splice(i, 1);
-            renderPart("grid", gridHtml()); renderPart("plan", planHtml());
+            refreshCards([model]); renderPart("plan", planHtml());
         }
         else if (act === "order") {
             busy(call("order", { cart: S.cart })).then(function (r) {
@@ -467,6 +530,11 @@
             if (!S.confirmCancel) { S.confirmCancel = true; render(); setTimeout(function () { if (S.confirmCancel) { S.confirmCancel = false; render(); } }, 4000); return; }
             S.confirmCancel = false;
             call("cancelOrder").then(function (r) { if (!r || !r.ok) notify((r && r.error) || "Kunne ikke avbryte.", "error"); load(true); });
+        }
+        else if (act === "sellStep") {
+            var st = S.state.stock || [], cur = 0;
+            st.forEach(function (x, i) { if (x.key === S.sellKey) cur = i; });
+            if (st.length) { S.sellKey = st[(cur + Number(id) + st.length) % st.length].key; render(); renderPart("customers", customersHtml()); }
         }
         else if (act === "pickSell") { S.sellKey = el.getAttribute("data-key"); render(); renderPart("customers", customersHtml()); }
         else if (act === "target") { S.target = Number(id); renderPart("customers", customersHtml()); }
@@ -501,6 +569,7 @@
     });
 
     // Nedtelling i importoppdraget.
+    window.addEventListener("resize", function () { if (S.page === "order") placeMap(); });
     setInterval(function () {
         if (!S.state || !S.state.order || S.page !== "order") return;
         var s = secondsLeft();

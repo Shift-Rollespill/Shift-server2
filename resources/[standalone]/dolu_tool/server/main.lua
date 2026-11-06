@@ -2,6 +2,12 @@ local function getFileData(path, file)
     return json.decode(LoadResourceFile(cache.resource, path .. '/' .. file))
 end
 
+-- Gjelder alltid, også om Config.usePermission skrus av: callbackene under
+-- endrer filer og gir våpen, så de skal aldri være åpne for alle.
+local function isAllowed(source)
+    return IsPlayerAceAllowed(source, 'dolu_tool') or IsPlayerAceAllowed(source, 'admin')
+end
+
 local function updateFileData(path, file, data)
     return SaveResourceFile(cache.resource, path .. '/' .. file, json.encode(data, { indent = true }))
 end
@@ -143,6 +149,7 @@ lib.callback.register('dolu_tool:getData', function()
 end)
 
 lib.callback.register('dolu_tool:renameLocation', function(source, data)
+    if not isAllowed(source) then return false end
     local result
 
     for index, location in ipairs(Server.locations) do
@@ -160,6 +167,7 @@ lib.callback.register('dolu_tool:renameLocation', function(source, data)
 end)
 
 lib.callback.register('dolu_tool:createCustomLocation', function(source, data)
+    if not isAllowed(source) then return false end
     local newLocation = {
         name = data.name,
         x = math.round(data.coords.x, 3),
@@ -179,6 +187,7 @@ lib.callback.register('dolu_tool:createCustomLocation', function(source, data)
 end)
 
 lib.callback.register('dolu_tool:deleteLocation', function(source, data)
+    if not isAllowed(source) then return false end
     local foundIndex
     for k, v in ipairs(Server.locations) do
         if v.custom and v.name == data then
@@ -216,6 +225,7 @@ if Shared.ox_inventory then
     end
 
     lib.callback.register('dolu_tool:giveWeaponToPlayer', function(source, weaponName)
+        if not isAllowed(source) then return false end
         local success = false
 
         local ammoName = getAmmo(weaponName)

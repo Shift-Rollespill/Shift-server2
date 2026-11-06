@@ -91,7 +91,6 @@ h1 i { color: var(--gold); font-style: normal; }
 .car::before { left: 50%; top: 0; bottom: 0; width: 1px; }
 .car::after { left: 18%; right: 18%; top: 55%; height: 1px; }
 .car img, .car svg { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; object-fit: contain; }
-.car img.uz { transform: scale(1.5); }
 .car img.docs { padding: 8px 28%; }
 .model { margin: 4px 0 6px; color: var(--gold); font: 700 11px "Barlow Condensed", sans-serif; letter-spacing: .12em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 

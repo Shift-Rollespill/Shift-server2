@@ -186,6 +186,43 @@ local function uppercaseMeText(text)
         :gsub('å', 'Å')
 end
 
+-- /meg-teksten vises via NUI (html/me.html) i Shift-designet, med samme font
+-- som dispatchen, i stedet for GTA sin innebygde font. Posisjonen regnes ut her
+-- hver frame og sendes til NUI.
+local activeMe = {}      -- [id] = { playerId, isLocal, untilTime }
+local meLoopRunning = false
+local meCounter = 0
+
+local function meLoop()
+    if meLoopRunning then return end
+    meLoopRunning = true
+    CreateThread(function()
+        while next(activeMe) do
+            local now = GetGameTimer()
+            local positions = {}
+            for id, me in pairs(activeMe) do
+                if now >= me.untilTime then
+                    activeMe[id] = nil
+                    SendNUIMessage({ action = 'meHide', id = id })
+                else
+                    local ped = me.isLocal and cache.ped or GetPlayerPed(me.playerId)
+                    local visible, x, y = false, 0.0, 0.0
+                    if DoesEntityExist(ped) then
+                        local c = GetEntityCoords(ped) + vector3(0.0, 0.0, 0.3) -- Shift: midt på karakteren (brysthøyde)
+                        visible, x, y = GetScreenCoordFromWorldCoord(c.x, c.y, c.z)
+                    end
+                    positions[#positions + 1] = { id = id, v = visible, x = x, y = y }
+                end
+            end
+            if #positions > 0 then
+                SendNUIMessage({ action = 'mePos', items = positions })
+            end
+            Wait(0)
+        end
+        meLoopRunning = false
+    end)
+end
+
 ---@param bagName string
 ---@param value string
 ---@diagnostic disable-next-line: param-type-mismatch
@@ -205,23 +242,11 @@ AddStateBagChangeHandler('me', nil, function(bagName, _, value)
     -- Distance check to make sure that players do not see others me from 100s of meters away --
     if not isLocalPlayer and #(GetEntityCoords(playerPed) - GetEntityCoords(cache.ped)) > 25 then return end
 
-    CreateThread(function()
-        local displayTime = 5000 + GetGameTimer()
-        local displayText = uppercaseMeText(value)
-        while displayTime > GetGameTimer() do
-            playerPed = isLocalPlayer and cache.ped or GetPlayerPed(playerId)
-            qbx.drawText3d({
-                text = displayText,
-                coords = GetEntityCoords(playerPed) + vector3(0.0, 0.0, 1.2),
-                scale = 0.55,
-                font = 1,
-                enableDropShadow = true,
-                enableOutline = true,
-                disableDrawRect = true
-            })
-            Wait(0)
-        end
-    end)
+    meCounter = meCounter + 1
+    local id = ('me%d'):format(meCounter)
+    activeMe[id] = { playerId = playerId, isLocal = isLocalPlayer, untilTime = GetGameTimer() + 5000 }
+    SendNUIMessage({ action = 'meShow', id = id, text = uppercaseMeText(value) })
+    meLoop()
 end)
 
 -- Listen to Shared being updated

@@ -111,9 +111,31 @@ local function toggleHandsUp(status, animType)
         LocalPlayer.state.invBusy = true
         
         CreateThread(function()
+            -- Noclip, ragdoll and other scripts can clear the animation while
+            -- handsUpStatus stays true, which leaves ox_target disabled with no
+            -- visible hands-up. Put the hands down once no hands-up anim plays.
+            local graceUntil = GetGameTimer() + 3000
+            local nextCheck = 0
+
             while handsUpStatus do
                 Wait(0)
                 lib.disableControls()
+
+                local now = GetGameTimer()
+                if now > graceUntil and now > nextCheck then
+                    nextCheck = now + 500
+                    local playing = false
+                    for _, a in pairs(handsAnim) do
+                        if IsEntityPlayingAnim(cache.ped, a.dict, a.name, 3) then
+                            playing = true
+                            break
+                        end
+                    end
+
+                    if not playing then
+                        toggleHandsUp(false)
+                    end
+                end
             end
         end)
 

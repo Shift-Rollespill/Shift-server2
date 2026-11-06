@@ -28,6 +28,8 @@
   "ui_holstered": "Holstered",
   "ui_equipped": "Equipped",
   "using": "Using %s",
+  "eating": "Eating %s",
+  "drinking": "Drinking %s",
   "inventory_setup": "Inventory is ready to use",
   "inventory_player_access": "You can't open your inventory right now",
   "inventory_right_access": "You can not open this inventory",

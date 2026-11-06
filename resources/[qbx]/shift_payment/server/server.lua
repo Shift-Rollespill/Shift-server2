@@ -175,6 +175,26 @@ end
 
 -- ==================== CALLBACKS ====================
 
+-- Karakternavn til fakturamottakere (klienten faller tilbake til FiveM-navn hvis denne mangler)
+lib.callback.register('shift_payment:getCharacterNames', function(source, serverIds)
+    local players = {}
+    if type(serverIds) ~= 'table' then return players end
+
+    for i = 1, math.min(#serverIds, 128) do
+        local id = tonumber(serverIds[i])
+        local player = id and exports.qbx_core:GetPlayer(id)
+        local charinfo = player and player.PlayerData and player.PlayerData.charinfo
+        if charinfo then
+            players[#players + 1] = {
+                id = id,
+                name = ('%s %s'):format(charinfo.firstname or '', charinfo.lastname or ''),
+            }
+        end
+    end
+
+    return players
+end)
+
 lib.callback.register('shift_payment:getBusinessData', function(source, job)
     if not job then return nil end
     local biz = Config.Businesses[job]

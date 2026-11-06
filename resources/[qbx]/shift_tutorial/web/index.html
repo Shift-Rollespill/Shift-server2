@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+    <meta charset="utf-8">
+    <title>Shift Tutorial</title>
+    <link rel="stylesheet" href="style.css?v=15">
+</head>
+<body>
+    <div id="root">
+        <div id="dim"></div>
+        <div id="spot"></div>
+
+        <div id="panel">
+            <div class="head"><h1 id="title"></h1></div>
+            <div class="body">
+                <p id="text"></p>
+                <div id="buttons"></div>
+                <div class="foot">
+                    <span id="skip"><span class="kbd">BACKSPACE</span> hopp over</span>
+                    <div id="dots"></div>
+                    <span id="count"></span>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Intro-film: filmstriper, tekstlinje og logo (styres fra intro.lua). -->
+    <div id="cine">
+        <div class="bar top"></div>
+        <div class="bar bottom"></div>
+        <div id="caption"></div>
+        <div id="cine-title"></div>
+        <div id="cine-skip"><span class="kbd">BACKSPACE</span> hopp over</div>
+    </div>
+    <script src="app.js?v=15"></script>
+</body>
+</html>

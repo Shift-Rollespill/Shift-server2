@@ -1,0 +1,6 @@
+# Kildefliser fra Rockstar og eksport-mellomlager lages på nytt av tools/
+tools/kilde/
+eksport/
+data/kartdata.json*
+data/kart/*.tmp
+data/skilt/*.svg

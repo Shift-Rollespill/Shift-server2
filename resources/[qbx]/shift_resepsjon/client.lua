@@ -1,6 +1,5 @@
 local activeCam
 local currentPedConfig
-local openedFromPed = false
 local spawnedEntities = {}
 
 local function notify(title, description, notifyType)
@@ -24,10 +23,6 @@ end
 
 local function getPlayerData()
     return exports.qbx_core:GetPlayerData() or {}
-end
-
-local function isPolice()
-    return exports.qbx_core:HasPrimaryGroup(Config.Jobs.police)
 end
 
 local function loadModel(model)
@@ -83,14 +78,6 @@ local function playPedGreeting(ped)
     end
 
     PlayPedAmbientSpeechNative(ped, 'GENERIC_HI', 'SPEECH_PARAMS_FORCE_NORMAL_CLEAR')
-end
-
-local function formatDate(value)
-    if type(value) == 'number' then
-        return os.date('%d.%m.%Y', math.floor(value / 1000))
-    end
-
-    return 'Ukjent dato'
 end
 
 local function runReportScene()
@@ -161,7 +148,6 @@ local function callDispatch()
 end
 
 local function showMainMenu(data)
-    openedFromPed = true
     currentPedConfig = data
 
     local state = ensureCallbackResult(lib.callback.await('shift_resepsjon:getReceptionState', false))
@@ -195,7 +181,7 @@ local function showMainMenu(data)
                 icon = 'calendar-days',
                 onSelect = function()
                     playConfiguredAudio('interviews')
-                    TriggerEvent('shift_resepsjon:client:openInterviews', true)
+                    TriggerEvent('shift_resepsjon:client:openInterviews')
                 end
             },
             {
@@ -336,9 +322,7 @@ RegisterNetEvent('shift_resepsjon:client:openLicenses', function()
     lib.showContext('shift_resepsjon:licenses')
 end)
 
-RegisterNetEvent('shift_resepsjon:client:openInterviews', function(fromPed)
-    openedFromPed = fromPed == true
-
+RegisterNetEvent('shift_resepsjon:client:openInterviews', function()
     local interviews = lib.callback.await('shift_resepsjon:getInterviews', false)
     local options = {}
 
@@ -354,21 +338,7 @@ RegisterNetEvent('shift_resepsjon:client:openInterviews', function(fromPed)
                 title = ('%s kl %s'):format(interview.date, interview.time),
                 description = interview.location,
                 icon = 'calendar',
-                readOnly = openedFromPed,
-                onSelect = not openedFromPed and function()
-                    local confirmed = lib.alertDialog({
-                        header = 'Slett intervju',
-                        content = ('Vil du slette intervjuet %s kl %s?'):format(interview.date, interview.time),
-                        centered = true,
-                        cancel = true
-                    })
-
-                    if confirmed == 'confirm' then
-                        local result = ensureCallbackResult(lib.callback.await('shift_resepsjon:deleteInterview', false, interview.id), 'Kunne ikke slette intervju.')
-                        notify('Intervju', result.message or 'Oppdatert.', result.ok and 'success' or 'error')
-                        TriggerEvent('shift_resepsjon:client:openInterviews', false)
-                    end
-                end or nil
+                readOnly = true
             }
         end
     end
@@ -377,10 +347,10 @@ RegisterNetEvent('shift_resepsjon:client:openInterviews', function(fromPed)
         title = 'Tilbake',
         icon = 'arrow-left',
         onSelect = function()
-            if openedFromPed and currentPedConfig then
+            if currentPedConfig then
                 showMainMenu(currentPedConfig)
             else
-                TriggerEvent('shift_resepsjon:client:openTerminal')
+                closeReception()
             end
         end
     }
@@ -396,166 +366,58 @@ RegisterNetEvent('shift_resepsjon:client:openInterviews', function(fromPed)
     lib.showContext('shift_resepsjon:interviews')
 end)
 
-RegisterNetEvent('shift_resepsjon:client:addInterview', function()
-    local input = lib.inputDialog('Nytt intervju', {
-        { type = 'date', label = 'Dato', required = true },
-        { type = 'input', label = 'Starttid', description = 'HH:MM', required = true },
-        { type = 'input', label = 'Sluttid', description = 'HH:MM', required = true },
-        { type = 'input', label = 'Sted', required = true }
-    })
-
-    if not input then
-        TriggerEvent('shift_resepsjon:client:openTerminal')
-        return
-    end
-
-    local result = ensureCallbackResult(lib.callback.await('shift_resepsjon:addInterview', false, {
-        date = input[1],
-        startTime = input[2],
-        endTime = input[3],
-        location = input[4]
-    }), 'Kunne ikke legge til intervju. Sjekk serverkonsollen.')
-
-    notify('Intervju', result.message or 'Oppdatert.', result.ok and 'success' or 'error')
-
-    if result.ok then
-        notify('Intervju lagt til', ('Dato: %s | %s - %s @ %s'):format(formatDate(input[1]), input[2], input[3], input[4]), 'success')
-    end
-
-    TriggerEvent('shift_resepsjon:client:openTerminal')
-end)
-
-RegisterNetEvent('shift_resepsjon:client:openReports', function()
-    local reports = lib.callback.await('shift_resepsjon:getReports', false)
-    local options = {}
-
-    if not reports or #reports == 0 then
-        options[#options + 1] = {
-            title = 'Ingen anmeldelser',
-            icon = 'circle-xmark',
-            readOnly = true
-        }
-    else
-        for _, report in ipairs(reports) do
-            options[#options + 1] = {
-                title = ('%s (%s)'):format(report.name, report.submittedAt),
-                description = ('Sted: %s\nTid: %s'):format(report.location, report.timeplace),
-                icon = 'file-lines',
-                onSelect = function()
-                    TriggerEvent('shift_resepsjon:client:openReportDetails', report.id)
-                end
-            }
-        end
-    end
-
-    options[#options + 1] = {
-        title = 'Tilbake',
-        icon = 'arrow-left',
-        onSelect = function()
-            TriggerEvent('shift_resepsjon:client:openTerminal')
-        end
-    }
-
-    lib.registerContext({
-        id = 'shift_resepsjon:reports',
-        title = 'Anmeldelser',
-        canClose = true,
-        options = options
-    })
-
-    lib.showContext('shift_resepsjon:reports')
-end)
-
-RegisterNetEvent('shift_resepsjon:client:openReportDetails', function(reportId)
-    local report = lib.callback.await('shift_resepsjon:getReport', false, reportId)
-
-    if not report then
-        notify('Anmeldelse', 'Fant ikke anmeldelsen.', 'error')
-        TriggerEvent('shift_resepsjon:client:openReports')
-        return
-    end
-
-    lib.registerContext({
-        id = 'shift_resepsjon:reportDetails',
-        title = 'Politiet | Anmeldelse',
-        canClose = true,
-        options = {
-            { title = 'Navn', description = report.name, icon = 'user', readOnly = true },
-            { title = 'Telefon', description = report.phone, icon = 'phone', readOnly = true },
-            { title = 'Innsendt', description = report.submittedAt, icon = 'calendar', readOnly = true },
-            { title = 'Tidspunkt', description = report.timeplace, icon = 'clock', readOnly = true },
-            { title = 'Sted', description = report.location, icon = 'map-pin', readOnly = true },
-            { title = 'Hendelsesforlop', description = report.reason, icon = 'file-lines', readOnly = true },
-            {
-                title = 'Slett',
-                icon = 'trash',
-                onSelect = function()
-                    local confirmed = lib.alertDialog({
-                        header = 'Slett anmeldelse',
-                        content = 'Er du sikker pa at du vil slette anmeldelsen?',
-                        centered = true,
-                        cancel = true
-                    })
-
-                    if confirmed == 'confirm' then
-                        local result = ensureCallbackResult(lib.callback.await('shift_resepsjon:deleteReport', false, report.id), 'Kunne ikke slette anmeldelsen.')
-                        notify('Anmeldelse', result.message or 'Oppdatert.', result.ok and 'success' or 'error')
-                    end
-
-                    TriggerEvent('shift_resepsjon:client:openReports')
-                end
-            },
-            {
-                title = 'Tilbake',
-                icon = 'arrow-left',
-                onSelect = function()
-                    TriggerEvent('shift_resepsjon:client:openReports')
-                end
-            }
+-- ---------------------------------------------------------------------------
+-- Resepsjonsterminalen er en app i FruitOS (shift_fruitos). Hvilke maskiner som
+-- har den, står i maskinoppsettene i shift_fruitos/config.lua (politi).
+-- Serveren sjekker politijobb på alle kallene under.
+-- ---------------------------------------------------------------------------
+local function registerFruitOSApp()
+    if GetResourceState('shift_fruitos') ~= 'started' then return end
+    local resource = GetCurrentResourceName()
+    exports.shift_fruitos:RegisterApp({
+        id = 'resepsjon',
+        label = 'Resepsjon',
+        icon = ('nui://%s/html/icon.svg'):format(resource),
+        color = { '#4f9bff', '#1747d1' },
+        url = ('nui://%s/html/terminal.html'):format(resource),
+        width = 920,
+        height = 540,
+        login = {
+            background = '#0e1c38', surface = '#132549', field = '#0b1730', line = '#24375f',
+            accent = '#1f6fff', accentText = '#ffffff', text = '#e6ecf7', muted = '#8c9ab5'
         }
     })
+end
 
-    lib.showContext('shift_resepsjon:reportDetails')
+AddEventHandler('shift_fruitos:ready', registerFruitOSApp)
+CreateThread(function()
+    Wait(1000)
+    registerFruitOSApp()
 end)
 
-RegisterNetEvent('shift_resepsjon:client:openTerminal', function()
-    if not isPolice() then
-        notify('Terminal', 'Du har ikke tilgang til terminalen.', 'error')
-        return
-    end
-
-    openedFromPed = false
-
-    lib.registerContext({
-        id = 'shift_resepsjon:terminal',
-        title = 'Resepsjonsterminal',
-        canClose = true,
-        options = {
-            {
-                title = 'Anmeldelser',
-                icon = 'file-lines',
-                onSelect = function()
-                    TriggerEvent('shift_resepsjon:client:openReports')
-                end
-            },
-            {
-                title = 'Intervju-tider',
-                icon = 'calendar-days',
-                onSelect = function()
-                    TriggerEvent('shift_resepsjon:client:openInterviews', false)
-                end
-            },
-            {
-                title = 'Legg til intervju',
-                icon = 'plus',
-                onSelect = function()
-                    TriggerEvent('shift_resepsjon:client:addInterview')
-                end
-            }
-        }
+RegisterNUICallback('getTerminal', function(_, cb)
+    cb({
+        reports = lib.callback.await('shift_resepsjon:getReports', false) or {},
+        interviews = lib.callback.await('shift_resepsjon:getInterviews', false) or {}
     })
+end)
 
-    lib.showContext('shift_resepsjon:terminal')
+RegisterNUICallback('deleteReport', function(data, cb)
+    cb(ensureCallbackResult(lib.callback.await('shift_resepsjon:deleteReport', false, data and data.id), 'Kunne ikke slette anmeldelsen.'))
+end)
+
+RegisterNUICallback('deleteInterview', function(data, cb)
+    cb(ensureCallbackResult(lib.callback.await('shift_resepsjon:deleteInterview', false, data and data.id), 'Kunne ikke slette intervjuet.'))
+end)
+
+RegisterNUICallback('addInterview', function(data, cb)
+    data = type(data) == 'table' and data or {}
+    cb(ensureCallbackResult(lib.callback.await('shift_resepsjon:addInterview', false, {
+        date = data.date,
+        startTime = data.startTime,
+        endTime = data.endTime,
+        location = data.location
+    }), 'Kunne ikke legge til intervjuet.'))
 end)
 
 CreateThread(function()
@@ -584,33 +446,6 @@ CreateThread(function()
                         openPedCamera(ped, data.camOffset)
                         playPedGreeting(ped)
                         showMainMenu(data)
-                    end
-                }
-            })
-
-            SetModelAsNoLongerNeeded(model)
-        end
-    end
-
-    for _, data in ipairs(Config.Terminals) do
-        local model = loadModel(data.prop)
-        if model then
-            local obj = CreateObject(model, data.coords.x, data.coords.y, data.coords.z - 1.0, false, false, false)
-
-            SetEntityHeading(obj, data.heading or 0.0)
-            FreezeEntityPosition(obj, true)
-            SetEntityInvincible(obj, true)
-
-            spawnedEntities[#spawnedEntities + 1] = obj
-
-            exports.ox_target:addLocalEntity(obj, {
-                {
-                    label = data.label,
-                    icon = 'fa-solid fa-folder-open',
-                    distance = 2.0,
-                    canInteract = isPolice,
-                    onSelect = function()
-                        TriggerEvent('shift_resepsjon:client:openTerminal')
                     end
                 }
             })

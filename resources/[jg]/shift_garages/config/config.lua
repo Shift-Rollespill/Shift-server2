@@ -340,6 +340,8 @@ blip = {
   scale = 0.6
 },
 },
+-- Shift 2026-10-26: av – garasjen her er nå shift_bilkjop (felles tjenestebiler + egne biler).
+--[==[
 ['Oslo sykehus ansattparkering'] = {
 coords = vector3(329.384, -541.82, 28.581),
 spawn = vector4(329.384, -541.82, 28.581, 180.167),
@@ -348,6 +350,7 @@ type = 'car',
 hideBlip = true,
 blip = {},
 },
+]==]
 ["Auto bodyshop Kundeparkering"] = {
 coords = vector3(540.748, -136.575, 58.817),
 spawn = vector4(540.748, -136.575, 58.817, 181.047),
@@ -360,16 +363,22 @@ blip = {
   scale = 0.6
 },
 },
+-- Shift 2026-10-26: av – garasjen her er nå shift_bilkjop (felles tjenestebiler + egne biler).
+--[==[
 ["Oslo politistasjon ansattparkering"] = {
-coords = vec3(-556.46, -609.56, 26.33),
-spawn = vec4(-556.36, -609.4, 25.88, 180.32),
-distance = 9,
+-- Midt mellom de to tilgangspunktene (Config.GarageAccessPoints). Garasjeskriptet
+-- avviser åpning når spilleren står lenger enn `distance` fra coords, så begge
+-- punktene (11 m unna hver) må ligge innenfor.
+coords = vec3(442.297, -984.058, 25.705),
+spawn = {vec4(438.59, -991.546, 25.314, 269.315), vec4(445.289, -991.67, 25.315, 268.745), vec4(438.971, -995.467, 25.314, 88.487), vec4(446.416, -995.255, 25.314, 89.534), vec4(438.873, -998.854, 25.314, 90.772), vec4(446.208, -998.734, 25.314, 90.482)},
+distance = 25,
 type = "car",
 hideBlip = true,
 blip = {},
 hideMarkers = true,
 markers = { id = 21, size = { x = 0.3, y = 0.3, z = 0.3 }, color = { r = 255, g = 255, b = 255, a = 120 }, bobUpAndDown = 0, faceCamera = 0, rotate = 1, drawOnEnts = 0 },
 },
+]==]
 
 ["Paragrafen garasje"] = {
 coords = vector3(-580.66, -728.48, 26.73),
@@ -393,6 +402,24 @@ blip = {
   scale = 0.6
 },
 },
+}
+
+-- Ekstra tilgangspunkter: samme garasje (samme kjøretøy) fra flere steder, hvert med egne spawnpunkter.
+-- Når denne finnes for en garasje erstatter punktene her garasjens egen coords/spawn (se client/cl-locations.lua).
+Config.GarageAccessPoints = {
+-- Shift 2026-10-26: av – garasjen her er nå shift_bilkjop (felles tjenestebiler + egne biler).
+--[==[
+["Oslo politistasjon ansattparkering"] = {
+  { -- Sør
+    coords = vec3(442.181, -995.218, 25.705),
+    spawn = {vec4(438.59, -991.546, 25.314, 269.315), vec4(445.289, -991.67, 25.315, 268.745), vec4(438.971, -995.467, 25.314, 88.487), vec4(446.416, -995.255, 25.314, 89.534), vec4(438.873, -998.854, 25.314, 90.772), vec4(446.208, -998.734, 25.314, 90.482)},
+  },
+  { -- Nord
+    coords = vec3(442.412, -972.898, 25.705),
+    spawn = {vec4(446.113, -976.764, 25.445, 90.485), vec4(438.634, -976.473, 25.446, 91.092), vec4(438.564, -973.373, 25.445, 88.384), vec4(438.529, -969.535, 25.446, 89.043)},
+  },
+},
+]==]
 }
 
 -- Private Garages
@@ -511,7 +538,7 @@ Config.GangGarageLocations = { -- IMPORTANT - Every garage name must be unique
 }
 
 -- Impound
-Config.ImpoundCommand = "iv"
+Config.ImpoundCommand = "iv_jg" -- /iv eies av shift_berging (bestiller tauing når Trygg Berging er på vakt, ellers åpnes dette skjemaet)
 Config.ImpoundFeesSocietyFund = "police" -- Job name of society fund to pay impound fees into (optional)
 Config.ImpoundShowBlips = true
 Config.ImpoundUniqueBlips = false

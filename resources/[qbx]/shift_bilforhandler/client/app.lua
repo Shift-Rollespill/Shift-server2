@@ -76,33 +76,39 @@ RegisterNUICallback('setWaypoint', function(data, cb)
     local dealer = myDealer()
     local cfg = dealer and Config.Dealerships[dealer]
     if not cfg then return end
-    local pos = ImportTruckPos and ImportTruckPos()
-    local target = data.to == 'trailer' and cfg.import.trailer or data.to == 'park' and cfg.import.park
-        or data.to == 'truck' and pos or nil
+    local target = data.to == 'pickup' and cfg.import.pickup or data.to == 'delivery' and cfg.import.delivery or data.to == 'store' and cfg.import.store or nil
     if target then
         SetNewWaypoint(target.x, target.y)
         lib.notify({ type = 'inform', title = cfg.short, description = 'GPS er satt.' })
     end
 end)
 
--- Avstand til neste mål i importoppdraget (fra lastebilen, ellers fra spilleren).
+-- Avstand til neste mål i importoppdraget (fra lastebilen hvis den finnes, ellers fra spilleren).
 RegisterNUICallback('distance', function(_, cb)
     local view = ImportView and ImportView()
     local dealer = myDealer()
     local cfg = dealer and Config.Dealerships[dealer]
     if not view or not cfg then return cb({}) end
     local truck = view.truck and NetworkDoesNetworkIdExist(view.truck) and NetToVeh(view.truck) or 0
-    local pos = ImportTruckPos and ImportTruckPos()
-    local from = truck ~= 0 and GetEntityCoords(truck) or pos and vec3(pos.x, pos.y, pos.z) or GetEntityCoords(cache.ped)
+    local from = truck ~= 0 and GetEntityCoords(truck) or GetEntityCoords(cache.ped)
+    local trailer = view.trailer and NetworkDoesNetworkIdExist(view.trailer) and NetToVeh(view.trailer) or 0
     local to
-    if view.stage == 'truck' then
-        from, to = GetEntityCoords(cache.ped), truck ~= 0 and GetEntityCoords(truck) or cfg.import.truckSpawn.xyz
-    elseif view.stage == 'pickup' then
-        to = cfg.import.trailer.xyz
-    else
-        to = cfg.import.park.xyz
-    end
-    cb({ meters = #(from - to) })
+    if view.stage == 'truck' then to = truck ~= 0 and GetEntityCoords(truck) or cfg.import.truckSpawn.xyz
+    elseif view.stage == 'pickup' then to = (cfg.import.trailerSpot or cfg.import.pickup).xyz
+    elseif view.stage == 'hitch' then to = trailer ~= 0 and GetEntityCoords(trailer) or (cfg.import.trailerSpot or cfg.import.pickup).xyz
+    elseif view.stage == 'return' then to = cfg.import.delivery; if trailer ~= 0 then from = GetEntityCoords(trailer) end
+    else to = cfg.import.store; from = GetEntityCoords(cache.ped) end
+    if view.stage == 'truck' then from = GetEntityCoords(cache.ped) end
+    -- Posisjonene til kartet i appen: butikken, havna, der man er og neste mål.
+    local shop = cfg.blip and cfg.blip.coords or cfg.import.delivery
+    local me = view.stage == 'truck' and GetEntityCoords(cache.ped) or from
+    cb({
+        meters = #(from - to),
+        shop = { x = shop.x, y = shop.y },
+        pickup = { x = cfg.import.pickup.x, y = cfg.import.pickup.y },
+        me = { x = me.x, y = me.y },
+        target = { x = to.x, y = to.y },
+    })
 end)
 
 -- Noen kom bort til maskinen: send tilstanden til tilskuerne.

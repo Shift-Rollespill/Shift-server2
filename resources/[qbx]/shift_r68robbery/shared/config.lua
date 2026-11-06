@@ -6,7 +6,7 @@ Config = Config or {}
 Config.Robtype = "bomb" --- bomb/drilling
 
 ------ / Police Required To Start Robbery
-Config.CopsNeeded = 0
+Config.CopsNeeded = 4
 
 Config.PoliceJobs =  {
     'police',
@@ -18,7 +18,7 @@ Config.Lang = 'EN' --- Can be added more from shared/locales.lua
 Config.Notifications = 'ox_lib' -- ox_lib or custom or add yours
 
  ---- Cooldown between robberies
- Config.cooldown = 86400 -- 3600 (seconds) = 60 minutes.
+ Config.cooldown = 10800 -- sekunder før banken kan ranes igjen (10800 = 3 timer, 3600 = 1 time)
  Config.Bankclear = 55 --- minutes (plus - minus one minute for despawning), set this less than cooldown
  -- untill bank deletes trolleys, vitrines, locks doors and refreshes drill stuses
 
@@ -35,7 +35,8 @@ Config.Notifications = 'ox_lib' -- ox_lib or custom or add yours
   
 
  ---## Webhook info
-Config.URL = "https://discord.com/api/webhooks/1452638159845462168/y1cGvMOReTAPOohrW6HNEykL-CWFz365ezIGW-MdzBRCc5e8XRdlUbm2B5OX9_0Moy_B"
+-- Flyttet til server/main.lua (WEBHOOK_URL). Denne fila lastes også på klienten,
+-- så webhooken lå åpent for alle spillere her.
 
  --- Trolley Configuration
 Config.MinTrolleys = 6 -- Minimum amount of trolleys (Suggesting not to change as some trollies spawn in garage also for extra rewards)
@@ -77,11 +78,11 @@ Config.BoxRewards = { --- Safe deposit boxes, more items can be added
     ['item'] = 'rolex',
     ['amount'] = {
         ['min'] = 1,
-        ['max'] = 7
+        ['max'] = 2 -- var 7: Rolex er verdt 50-60k stk, så 7 ga altfor mye
     },
 },
 [3] = {
-    ['item'] = 'gold_ring',
+    ['item'] = 'necklace', -- var 'gold_ring', som ikke finnes i ox_inventory
     ['amount'] = {
         ['min'] = 2,
         ['max'] = 7
@@ -317,11 +318,6 @@ Config.Safesetup = {
             object = {model = 'h4_prop_h4_diamond_01a', rot = -53.06},
             vitrineobject = {model = 'h4_prop_h4_diamond_disp_01a', rot = vector3(360.0, 0.0, 70.0)},
             reward = 'pinkdiamond',
-        },
-        {
-            object = {model = 'h4_prop_h4_art_pant_01a', rot = -53.06},
-            vitrineobject = nil,
-            reward = 'panther',
         },
         {
             object = {model = 'h4_prop_h4_necklace_01a', rot = 340.06},

@@ -132,12 +132,21 @@ CreateThread(function()
     end
 end)
 
+-- Spilleren må stå ved planten. Uten dette kunne alle callbackene kalles fra hvor som helst.
+local INTERACT_RANGE = 12.0
+local function nearPlant(source, plant, range)
+    local ped = GetPlayerPed(source)
+    if not ped or ped == 0 then return false end
+    return #(GetEntityCoords(ped) - vector3(plant.coord_x, plant.coord_y, plant.coord_z)) <= (range or INTERACT_RANGE)
+end
+
 local function getOwnedPlant(source, plantId)
     local player = exports.qbx_core:GetPlayer(source)
     if not player then return nil end
 
     local plant = plants[plantId]
     if not plant or plant.owner_citizenid ~= player.PlayerData.citizenid then return nil end
+    if not nearPlant(source, plant) then return nil end
     return plant
 end
 
@@ -180,6 +189,14 @@ lib.callback.register('shift_drugs:server:plantWeedSeed', function(source, seedI
     -- plantes som en egen fysisk plante.
     if seedItem ~= cfg.femaleSeedItem then return false, 'invalid_seed' end
     local gender = 'female'
+
+    -- Posisjonen kommer fra klienten: den må være et punkt, og nær spilleren (raycast-rekkevidden).
+    if type(coords) ~= 'vector3' and type(coords) ~= 'table' then return false, 'invalid_coords' end
+    coords = vector3(tonumber(coords.x) or 0.0, tonumber(coords.y) or 0.0, tonumber(coords.z) or 0.0)
+    local ped = GetPlayerPed(source)
+    if not ped or ped == 0 or #(GetEntityCoords(ped) - coords) > (cfg.rayCastDistance or 10.0) + 5.0 then
+        return false, 'too_far'
+    end
 
     for _, plant in pairs(plants) do
         local plantCoords = vector3(plant.coord_x, plant.coord_y, plant.coord_z)
@@ -363,6 +380,7 @@ lib.callback.register('shift_drugs:server:destroyWeedPlant', function(source, pl
     local plant = plants[plantId]
     if not plant then return false, 'not_found' end
     if plant.burning_started_at then return false, 'already_burning' end
+    if not nearPlant(source, plant, 8.0) then return false, 'too_far' end
 
     if (exports.ox_inventory:Search(source, 'count', 'lighter') or 0) < 1 then
         return false, 'no_lighter'

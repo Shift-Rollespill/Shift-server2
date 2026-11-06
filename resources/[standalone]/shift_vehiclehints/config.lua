@@ -44,7 +44,8 @@ Config.Animation = {
 -- i stedet for å vise feil tast. Skriv /vehiclehints i F8 for å se hva hver
 -- linje lander på.
 --
--- driverOnly = true gjør at linja kun vises for sjåføren.
+-- driverOnly = true gjør at linja kun vises for sjåføren. Passasjerer ser
+-- bare SETEBELTE og GÅ UT.
 -- altLabel brukes i stedet for label når motoren går.
 Config.Hints = {
     {
@@ -62,6 +63,7 @@ Config.Hints = {
         label = 'LÅS KJØRETØY',
         command = 'togglelocks',
         key = 'L',
+        driverOnly = true,
     },
     {
         -- shift_seatbelt er escrowet, så vi kjenner ikke navnet på keybinden.
@@ -79,6 +81,7 @@ Config.Hints = {
     {
         label = 'HORN',
         control = 86, -- INPUT_VEH_HORN
+        driverOnly = true,
     },
     {
         label = 'GÅ UT',

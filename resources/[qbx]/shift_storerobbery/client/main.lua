@@ -21,29 +21,56 @@ RegisterNetEvent('shift_storerobbery:resetRobbery', function()
 end)
 
 -- Function to start the initial robbery process
-local function InitiateRegisterRobbery(storeId)
-    local canStart = lib.callback.await('lation_247robbery:StartRobbery', false)
+local function InitiateRegisterRobbery(storeId, tillCoords)
+    local canStart, mode = lib.callback.await('lation_247robbery:StartRobbery', false, tillCoords)
     if not canStart then activeRegister = false return end
-    activeStoreId = storeId
-    local dict, anim = client.anims.lockpick.dict, client.anims.lockpick.clip
-    lib.requestAnimDict(dict)
-    while not HasAnimDictLoaded(dict) do Wait(0) end
-    TaskPlayAnim(cache.ped, dict, anim, 8.0, 8.0, -1, 51, 1.0, false, false, false)
-    local skillcheck = Minigame(shared.registers.minigame)
-    ClearPedTasks(cache.ped)
-    if not skillcheck then
-        TriggerServerEvent('lation_247robbery:DoesLockpickBreak')
+    local resume = mode == true
+    -- Neste kasse i samme ran: egen skillcheck og belønning, ingen ny varsling
+    if mode == 'extra' then
+        local dict, anim = client.anims.lockpick.dict, client.anims.lockpick.clip
+        lib.requestAnimDict(dict)
+        TaskPlayAnim(cache.ped, dict, anim, 8.0, 8.0, -1, 51, 1.0, false, false, false)
+        local ok = Minigame(shared.registers.minigame)
+        ClearPedTasks(cache.ped)
+        if not ok then
+            activeRegister = false
+            ShowNotification('Du klarte ikke å dirke opp kassa. Prøv igjen.', 'error')
+            return
+        end
+        TriggerServerEvent('shift_storerobbery:extraTillOpen')
+        if ProgressBar(client.anims.register) then
+            TriggerServerEvent('shift_storerobbery:completeExtraTill')
+        else
+            ShowNotification(locale('notify.cancel-rob'), 'error')
+        end
         activeRegister = false
         return
     end
-    local coords = GetEntityCoords(cache.ped)
-    local data = {
-        coords = coords,
-        street = GetStreetNameFromHashKey(GetStreetNameAtCoord(coords.x, coords.y, coords.z))
-    }
-    PoliceDispatch(data)
+    activeStoreId = storeId
+    -- resume = tømmingen ble avbrutt tidligere: kassa er allerede åpen og politiet varslet
+    if not resume then
+        local dict, anim = client.anims.lockpick.dict, client.anims.lockpick.clip
+        lib.requestAnimDict(dict)
+        while not HasAnimDictLoaded(dict) do Wait(0) end
+        TaskPlayAnim(cache.ped, dict, anim, 8.0, 8.0, -1, 51, 1.0, false, false, false)
+        local skillcheck = Minigame(shared.registers.minigame)
+        ClearPedTasks(cache.ped)
+        if not skillcheck then
+            TriggerServerEvent('lation_247robbery:DoesLockpickBreak')
+            activeRegister = false
+            return
+        end
+        TriggerServerEvent('shift_storerobbery:lockpickSuccess', tillCoords) -- portene går ned
+        local coords = GetEntityCoords(cache.ped)
+        local data = {
+            coords = coords,
+            street = GetStreetNameFromHashKey(GetStreetNameAtCoord(coords.x, coords.y, coords.z))
+        }
+        PoliceDispatch(data)
+    end
     if ProgressBar(client.anims.register) then
         TriggerServerEvent('lation_247robbery:CompleteRegisterRobbery')
+        activeRegister = false -- så neste kasse kan ranes
     else
         activeRegister = false
         TriggerServerEvent('shift_storerobbery:cancelRegister')
@@ -55,7 +82,7 @@ RegisterNetEvent('shift_storerobbery:registerReady',function()
     activeComputer=true
     activeSafe=false
     wrongPIN,failedHack=0,0
-    ShowNotification('Hack PC-en for å få kodelappen til safen.', 'inform')
+    ShowNotification(shared.computers.useFruitOS and 'Gå til PC-en på bakrommet og knekk koden til safen.' or 'Hack PC-en for å få kodelappen til safen.', 'inform')
 end)
 
 local function InitiateComputerHack()
@@ -79,6 +106,12 @@ local function InitiateComputerHack()
         end
     end
 end
+
+-- Safekoden er knekt på PC-en og lappen skrevet ut (server/main.lua: giveNote)
+RegisterNetEvent('shift_storerobbery:noteReady', function()
+    activeComputer, activeSafe = false, true
+    ShowNotification('Kodelappen er skrevet ut. Åpne den i inventaret og gå til safen.', 'success')
+end)
 
 -- Function to handle the safe robbery
 local function InitiateSafeRobbery()
@@ -124,6 +157,15 @@ local function InitiateSafeRobbery()
     end
 end
 
+-- Kassemodeller som kan ranes (også åpne/ødelagte varianter)
+local tillModels = { `prop_till_01`, `prop_till_01_dam`, `prop_till_02`, `prop_till_02_dam`, `prop_till_03`, `prop_till_03_dam` }
+local tillTargetAdded = false
+-- Kiiya Route 68 (15/16): kassepunktene treffer ikke kassene, så her brukes bare
+-- kassemodellen (begge kassene får target der de faktisk står)
+local MODEL_ONLY = { [15] = true, [16] = true }
+-- LTD: bare de vanlige kassene (ikke kortterminalene)
+local LTD_STORES = { [5] = true, [11] = true, [12] = true, [13] = true, [14] = true }
+
 -- Create interactions
 AddEventHandler('lation_247robbery:onPlayerLoaded', function()
     local gabz = GetResourceState('cfx-gabz-247') == 'started'
@@ -148,18 +190,78 @@ AddEventHandler('lation_247robbery:onPlayerLoaded', function()
                     end,
                     action = function()
                         activeRegister = true
-                        InitiateRegisterRobbery(key)
+                        InitiateRegisterRobbery(key, coord)
                     end,
                     onSelect = function()
                         activeRegister = true
-                        InitiateRegisterRobbery(key)
+                        InitiateRegisterRobbery(key, coord)
                     end,
                     distance = 2
                 }
             }
         }
-        AddCircleZone(data)
+        if not MODEL_ONLY[key] then AddCircleZone(data) end
     end
+    -- Kasse 2 (og andre kasser) i butikkene: finnes automatisk via kassemodellen
+    if not tillTargetAdded then
+        tillTargetAdded = true
+        -- Bare kasser av samme type som hovedkassa i butikken (LTD har også kortterminaler)
+        local baseModel = {
+            [`prop_till_01`] = `prop_till_01`, [`prop_till_01_dam`] = `prop_till_01`,
+            [`prop_till_02`] = `prop_till_02`, [`prop_till_02_dam`] = `prop_till_02`,
+            [`prop_till_03`] = `prop_till_03`, [`prop_till_03_dam`] = `prop_till_03`,
+        }
+        local mainModels = {}
+        local function mainTillModel(key, c)
+            if mainModels[key] then return mainModels[key] end
+            local best, bestDist
+            for _, model in ipairs(tillModels) do
+                -- 4 m: i noen MLO-er (Kiiya Route 68) står kassepunktet et stykke fra selve kassa
+                local obj = GetClosestObjectOfType(c.x, c.y, c.z, 4.0, model, false, false, false)
+                if obj ~= 0 then
+                    local d = #(GetEntityCoords(obj) - c)
+                    if not bestDist or d < bestDist then best, bestDist = baseModel[model], d end
+                end
+            end
+            if best then mainModels[key] = best end
+            return best
+        end
+        local function storeForTill(entity)
+            local pos = GetEntityCoords(entity)
+            local best, bestDist
+            for key, c in pairs(coords.registers) do
+                local d = #(pos - c)
+                if d < 0.8 and not MODEL_ONLY[key] then return nil end -- denne kassa har allerede egen sone
+                local range = MODEL_ONLY[key] and 10.0 or 4.0 -- Kiiya: kassene står et stykke fra punktet
+                if d <= range and (not bestDist or d < bestDist) then best, bestDist = key, d end
+            end
+            if not best then return nil end
+            if not LTD_STORES[best] then return best end
+            local main = mainTillModel(best, coords.registers[best])
+            if not main or baseModel[GetEntityModel(entity)] ~= main then return nil end
+            return best
+        end
+        exports.ox_target:addModel(tillModels, {
+            {
+                name = 'shift_storerobbery_till',
+                label = locale('target.register'),
+                icon = icons.register,
+                iconColor = icons.register_color,
+                distance = 2,
+                canInteract = function(entity)
+                    return not activeRegister and storeForTill(entity) ~= nil
+                end,
+                onSelect = function(data)
+                    local key = storeForTill(data.entity)
+                    if not key then return end
+                    activeRegister = true
+                    InitiateRegisterRobbery(key, GetEntityCoords(data.entity))
+                end
+            }
+        })
+    end
+    -- PC-en: med useFruitOS brukes FruitOS-appen (client/safehack.lua) i stedet
+    if not shared.computers.useFruitOS then
     for key, coord in pairs(coords.computers) do
         local data = {
             name = 'computer' ..key,
@@ -184,6 +286,7 @@ AddEventHandler('lation_247robbery:onPlayerLoaded', function()
             }
         }
         AddCircleZone(data)
+    end
     end
     for key, coord in pairs(coords.safes) do
         local data = {
@@ -211,3 +314,4 @@ AddEventHandler('lation_247robbery:onPlayerLoaded', function()
         AddCircleZone(data)
     end
 end)
+

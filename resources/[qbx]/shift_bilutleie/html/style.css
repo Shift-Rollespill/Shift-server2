@@ -1,0 +1,262 @@
+@font-face { font-family: "Barlow Condensed"; font-weight: 500; font-style: normal; src: url("fonts/bc3-500-normal.woff2") format("woff2"); }
+@font-face { font-family: "Barlow Condensed"; font-weight: 600; font-style: normal; src: url("fonts/bc3-600-normal.woff2") format("woff2"); }
+@font-face { font-family: "Barlow Condensed"; font-weight: 800; font-style: normal; src: url("fonts/bc3-800-normal.woff2") format("woff2"); }
+@font-face { font-family: "Barlow Condensed"; font-weight: 600; font-style: italic; src: url("fonts/bc3-600-italic.woff2") format("woff2"); }
+@font-face { font-family: "Barlow Condensed"; font-weight: 700; font-style: italic; src: url("fonts/bc3-700-italic.woff2") format("woff2"); }
+@font-face { font-family: "Barlow Condensed"; font-weight: 800; font-style: italic; src: url("fonts/bc3-800-italic.woff2") format("woff2"); }
+
+:root {
+    --bg: #242528;
+    --strip: #2b2c30;
+    --dark: #1b1c1e;
+    --card: #1d1e21;
+    --foot: #121314;
+    --text: #f4f4f2;
+    --muted: #a7a9ad;
+    --accent: #e9df27;
+    --accent-text: #141414;
+}
+
+* { box-sizing: border-box; margin: 0; }
+html, body { height: 100%; }
+/* Appen skaleres med zoom på skjermen. Uten dette rundes hver bokstav av til
+   hele piksler hver for seg, så mellomrommet mellom bokstavene ble ujevnt. */
+html {
+    text-rendering: geometricPrecision;
+    -webkit-font-smoothing: antialiased;
+    font-kerning: normal;
+    font-feature-settings: "kern" 1;
+}
+body {
+    background: var(--bg);
+    color: var(--text);
+    font: 500 16px/1.2 "Barlow Condensed", "Arial Narrow", sans-serif;
+    overflow: hidden;
+    user-select: none;
+}
+button { font: inherit; color: inherit; cursor: pointer; border: 0; background: none; }
+.it { font-style: italic; }
+
+.app { position: relative; height: 100%; display: flex; flex-direction: column; padding: 30px 42px 68px; }
+
+/* Topp: mørk ramme med gul stripe som starter skrått («\») etter tittelen */
+.head {
+    position: relative; height: 70px; flex: none;
+    background: linear-gradient(90deg, #121315 0%, #1a1b1d 6%, #2b2d30 15%, #1c1d20 22%, #1c1d20 100%);
+}
+.head-title {
+    position: absolute; left: 0; top: 0; bottom: 0; width: 160px;
+    display: flex; flex-direction: column; justify-content: center; padding: 1px 0 0 19px;
+    text-transform: uppercase; font-style: italic; line-height: .86;
+}
+.head-title small { font-weight: 800; font-size: 19px; color: #f6f6f4; }
+.head-title strong { font-weight: 800; font-size: 34px; color: #b9babc; }
+/* Skrå kanter lages med skewX, ikke clip-path. Chromium glatter ikke
+   kantene på clip-path, så de ble taggete på skjermen. */
+.head-band {
+    position: absolute; left: 175px; top: 0; right: 0; bottom: 0; z-index: 0;
+    display: flex; align-items: center; justify-content: flex-end; padding-right: 13px;
+    background: #e8df25;
+}
+.head-band::before {
+    content: ""; position: absolute; z-index: -1; top: 0; bottom: 0; left: -28px; width: 45px;
+    background: #e8df25; transform: skewX(21.8deg); transform-origin: top left;
+}
+.brand {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    height: 41px; padding: 0 12px 1px; border: 2.5px solid #f8f4b8; border-radius: 6px;
+    color: #111; line-height: 1;
+}
+.brand strong { font: 800 25px/0.9 "Barlow Condensed", sans-serif; }
+.brand small { font: 800 8.5px/1 "Barlow Condensed", sans-serif; letter-spacing: .38em; margin: 1px -0.38em 0 0; text-transform: uppercase; }
+
+/* Søk */
+.search {
+    display: flex; align-items: center; gap: 10px; height: 31px; margin-top: 16px; padding: 0 12px;
+    background: var(--strip); color: #d8d8d8; flex: none;
+}
+.search svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
+.search input { flex: 1; background: none; border: 0; outline: 0; color: var(--text); font: 500 15px "Barlow Condensed", sans-serif; }
+.search input::placeholder { color: #c4c5c8; }
+
+/* Seksjonslinje */
+.section {
+    margin-top: 12px; height: 24px; display: flex; align-items: center; padding-left: 6px; flex: none;
+    background: linear-gradient(90deg, var(--strip), rgba(43, 44, 48, .35));
+    font-weight: 800; font-style: italic; font-size: 17px; text-transform: uppercase;
+}
+
+/* Kort */
+.grid {
+    flex: 1; min-height: 0; overflow-y: auto; margin-top: 6px; padding-right: 2px;
+    display: grid; grid-template-columns: repeat(3, 1fr); grid-auto-rows: minmax(176px, calc((100% - 12px) / 2)); gap: 12px;
+    align-content: start;
+}
+.grid::-webkit-scrollbar { width: 5px; }
+.grid::-webkit-scrollbar-thumb { background: #3a3c40; }
+
+.card { display: flex; flex-direction: column; background: var(--card); min-width: 0; outline: 2px solid transparent; outline-offset: -2px; }
+.card.selected { outline-color: rgba(233, 223, 39, .55); }
+.card-head { display: flex; align-items: stretch; height: 37px; flex: none; background: var(--dark); }
+.card-head strong {
+    flex: 1; display: flex; align-items: center; padding-left: 9px;
+    font-weight: 800; font-style: italic; font-size: 19px; text-transform: uppercase;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.tag {
+    position: relative; z-index: 0; margin-left: 14px;
+    display: flex; align-items: center; padding: 0 9px 0 12px; flex: none;
+    background: var(--accent); color: var(--accent-text);
+    font-weight: 800; font-style: italic; font-size: 19px; white-space: nowrap;
+}
+.tag::before {
+    content: ""; position: absolute; z-index: -1; top: 0; bottom: 0; left: -14px; width: 30px;
+    background: var(--accent); transform: skewX(-20.7deg); transform-origin: bottom left;
+}
+.tag small { font-weight: 700; font-size: 12px; margin-left: 1px; text-transform: uppercase; }
+.card-image { flex: 1; min-height: 0; display: grid; place-items: center; overflow: hidden; }
+.card-image img { height: 82%; max-width: 46%; object-fit: contain; filter: drop-shadow(0 6px 6px rgba(0, 0, 0, .45)); }
+.card-image .placeholder { width: 58px; height: 58px; fill: none; stroke: #3a3c40; stroke-width: 1.5; }
+.card-foot {
+    height: 35px; flex: none; background: var(--foot);
+    font-weight: 800; font-style: italic; font-size: 17px; text-transform: uppercase;
+    transition: background .1s, color .1s;
+}
+.card-foot:hover, .card.selected .card-foot { background: var(--accent); color: var(--accent-text); }
+
+.status { position: absolute; left: 0; right: 0; top: 300px; text-align: center; color: var(--muted); font-size: 18px; font-style: italic; font-weight: 600; }
+.status:empty { display: none; }
+
+/* Tastehint nederst til høyre: kopi av shift_vehiclehints/web/style.css
+   (#bar, .item, .key, .label, .sep), samme skrifter («Shift Condensed», de
+   samme TTF-filene). vh er byttet med --vh, der 1vh = 7px (appen er ca. 700px
+   høy = hele skjermen); --s er størrelsen som Config.Animation.scale der. */
+@font-face { font-family: 'Shift Condensed'; src: url('fonts/BarlowCondensed-BoldItalic.ttf') format('truetype'); font-weight: 700; font-style: italic; }
+@font-face { font-family: 'Shift Condensed'; src: url('fonts/BarlowCondensed-SemiBold.ttf') format('truetype'); font-weight: 600; font-style: normal; }
+.hints {
+    --vh: 7px; --s: 1.35;
+    position: absolute; right: 42px; bottom: 20px;
+    font-family: 'Shift Condensed', 'Bahnschrift Condensed', Bahnschrift, 'Arial Narrow', Arial, sans-serif;
+    font-stretch: condensed;
+}
+.hints #bar {
+    display: flex;
+    align-items: center;
+    height: max(calc(24px * var(--s)), calc(4.03 * var(--vh) * var(--s)));
+    padding: 0 max(calc(8px * var(--s)), calc(1.55 * var(--vh) * var(--s))) 0 max(calc(10px * var(--s)), calc(2 * var(--vh) * var(--s)));
+    box-sizing: border-box;
+    border-radius: 0;
+    /* Grått glass: slipper gjennom ca. en tredjedel av bakgrunnen. */
+    background: linear-gradient(180deg, rgba(28, 28, 34, 0.66) 0%, rgba(36, 36, 44, 0.66) 100%);
+    box-shadow: 0 calc(0.3 * var(--vh) * var(--s)) calc(1 * var(--vh) * var(--s)) rgba(0, 0, 0, 0.3);
+    overflow: hidden;
+}
+.hints .item {
+    display: flex;
+    align-items: center;
+    gap: max(calc(4px * var(--s)), calc(0.76 * var(--vh) * var(--s)));
+    padding: 0 max(calc(8px * var(--s)), calc(2.33 * var(--vh) * var(--s)));
+}
+.hints .item:first-child { padding-left: 0; }
+.hints .item:last-child { padding-right: 0; }
+.hints .key {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: max(calc(13px * var(--s)), calc(2.08 * var(--vh) * var(--s)));
+    height: max(calc(13px * var(--s)), calc(2.08 * var(--vh) * var(--s)));
+    padding: 0 max(calc(2px * var(--s)), calc(0.35 * var(--vh) * var(--s)));
+    box-sizing: border-box;
+    border-radius: 1px;
+    background: #fafcfe;
+    color: #17181c;
+    font-size: max(calc(9px * var(--s)), calc(1.5 * var(--vh) * var(--s)));
+    font-weight: 600;
+    line-height: 1;
+}
+.hints .label {
+    font-size: max(calc(10px * var(--s)), calc(1.68 * var(--vh) * var(--s)));
+    font-weight: 700;
+    font-style: italic;
+    letter-spacing: 0;
+    line-height: 1;
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: #f2f2f4;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+}
+.hints .sep {
+    flex: none;
+    width: max(calc(1px * var(--s)), calc(0.1 * var(--vh) * var(--s)));
+    height: max(calc(10px * var(--s)), calc(1.5 * var(--vh) * var(--s)));
+    background: rgba(255, 255, 255, 0.24);
+    transform: skewX(-28deg);
+}
+/* Piltastene: de fire trekantene i en tast, samme størrelse som de andre tastene. */
+.hints .key.arrows { padding: 0; width: max(calc(13px * var(--s)), calc(2.08 * var(--vh) * var(--s))); }
+.hints .key.arrows svg { display: block; width: 78%; height: 78%; }
+
+/* Leie-vindu */
+.modal { position: absolute; inset: 0; background: rgba(12, 12, 13, .42); display: grid; place-items: center; }
+.modal[hidden] { display: none; }
+.sheet { width: 400px; background: var(--card); display: flex; flex-direction: column; }
+.sheet-image { height: 118px; flex: none; }
+.sheet-image img { height: 80%; max-width: 70%; }
+.row { display: flex; align-items: center; justify-content: space-between; padding: 10px 14px 0; }
+.row.small { padding-top: 6px; }
+.row.small > span { font-size: 15px; }
+.row.small b { font-weight: 700; font-style: italic; font-size: 17px; color: #d8d8d6; }
+.row > span { color: var(--muted); font-weight: 600; font-style: italic; font-size: 17px; text-transform: uppercase; }
+.stepper { display: flex; align-items: center; gap: 4px; }
+.stepper button { width: 32px; height: 32px; background: var(--foot); font-size: 20px; font-weight: 800; }
+.stepper button:hover:not(:disabled) { background: var(--accent); color: var(--accent-text); }
+.stepper button:disabled { opacity: .35; cursor: default; }
+.stepper b { width: 36px; text-align: center; font-size: 21px; font-weight: 800; font-style: italic; }
+.total { font-size: 24px; font-weight: 800; font-style: italic; }
+.message { min-height: 20px; padding: 8px 14px 0; color: #ff7a6b; font-size: 15px; font-weight: 600; }
+.message.ok { color: var(--accent); }
+.actions { display: flex; gap: 8px; padding: 10px 14px 14px; }
+.btn {
+    flex: 1; height: 38px; background: var(--accent); color: var(--accent-text);
+    font-weight: 800; font-style: italic; font-size: 18px; text-transform: uppercase;
+}
+.btn.ghost { background: var(--foot); color: var(--text); }
+.btn:disabled { opacity: .5; cursor: default; }
+
+/* Ø tegnet som O med skråstrek (se fixOslash i app.js). */
+.nw { white-space: nowrap; }
+.oslash { position: relative; display: inline-block; }
+.oslash::after {
+    content: ""; position: absolute; left: 50%; top: 52%;
+    width: .085em; height: .86em; background: currentColor; border-radius: .02em;
+    transform: translate(-50%, -50%) rotate(31deg);
+}
+.oslash.lc::after { height: .62em; top: 62%; }
+
+/* Betaling: bank eller kontant */
+.pay { display: flex; gap: 8px; padding: 12px 14px 0; }
+.pay button {
+    flex: 1; height: 44px; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    background: var(--foot); border: 2px solid transparent; line-height: 1.05;
+}
+.pay button b { font-weight: 800; font-style: italic; font-size: 17px; text-transform: uppercase; }
+.pay button small { font-weight: 600; font-size: 13px; color: var(--muted); }
+.pay button.active { border-color: var(--accent); }
+.pay button.short small { color: #ff7a6b; }
+
+/* Mine leiebiler (aktive leier) */
+.mine {
+    margin-top: 12px; height: 36px; flex: none; display: flex; align-items: center; gap: 14px; padding: 0 0 0 10px;
+    background: var(--dark); border-left: 3px solid var(--accent);
+}
+.mine[hidden] { display: none; }
+.mine .label { font-weight: 800; font-style: italic; font-size: 16px; text-transform: uppercase; color: var(--muted); }
+.mine .what { flex: 1; font-weight: 700; font-style: italic; font-size: 17px; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mine .what small { font-weight: 600; font-size: 15px; color: var(--muted); margin-left: 10px; text-transform: none; }
+.mine button {
+    align-self: stretch; padding: 0 16px; background: var(--accent); color: var(--accent-text);
+    font-weight: 800; font-style: italic; font-size: 16px; text-transform: uppercase;
+}
+.mine button.ghost { background: var(--foot); color: var(--text); }
+.mine-where { align-self: stretch; display: flex; align-items: center; padding: 0 16px; background: var(--foot); font-weight: 800; font-style: italic; font-size: 16px; text-transform: uppercase; color: var(--muted); }
+.mine-note { font-weight: 600; font-style: italic; font-size: 14px; color: var(--accent); padding-right: 4px; }

@@ -1,0 +1,8 @@
+Legg banklogoene her, med samme filnavn som i shared/config.lua:
+
+  fleeca.png
+  maze.png
+
+PNG eller SVG med gjennomsiktig bakgrunn fungerer best (vises på et kort
+som er mørkt, og hvitt når banken er valgt). Rundt 600 x 200 px er nok.
+Mangler en fil, vises banknavnet i stedet.
