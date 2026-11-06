@@ -1000,3 +1000,41 @@ input[type="range"]::-webkit-slider-thumb {
 .stepper .value {
   text-transform: uppercase;
 }
+
+/* ---------- job uniforms (Shift): list grouped by grade ---------- */
+.uniform-menu {
+  height: calc(100vh / var(--s) - 80px);
+  padding-bottom: 0;
+  max-height: 1000px;
+}
+.uniform-group {
+  padding: 16px 2px 6px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--grey);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.uniform-group:first-child {
+  padding-top: 0;
+}
+.uniform-row {
+  width: 100%;
+  text-align: left;
+}
+.uniform-row.civilian {
+  margin-bottom: 6px;
+}
+
+/* Up/down key cap: the same chevrons as the steppers, turned upright. */
+.key-arrows {
+  display: flex;
+  align-items: center;
+  gap: 1px;
+}
+.key-arrows .icon:first-child {
+  transform: rotate(90deg);
+}
+.key-arrows .icon:last-child {
+  transform: rotate(90deg);
+}

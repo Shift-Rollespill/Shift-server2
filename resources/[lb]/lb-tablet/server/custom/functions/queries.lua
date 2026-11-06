@@ -104,19 +104,31 @@ function SearchUsers(filter, mdt, profileTab, page)
             params[#params+1] = wildcardSearch
         end
 
+        -- iFruit: sok pa telefonnummer (minst tre sifre) i samme OR-gruppe som navn og fodselsdato
+        local iFruitNumber = IsStringOnlyNumbers(search) and #search >= 3 and IFruitActive()
+        if iFruitNumber then
+            join[#join+1] = IFruitPhoneJoin("ifruit_phone", "{IDENTIFIER} {USERS_COLLATE}")
+        end
+
         where[#where+1] = FormatString([[
             (
                 {NAME} LIKE ?
                 OR {DOB} LIKE ?
                 {FINGERPRINT}
+                {IFRUIT}
             )
         ]], {
             NAME = Queries.Users.Select.name,
             DOB = Queries.Users.Select.dob,
-            FINGERPRINT = Queries.Users.Select.fingerprint and "OR " .. Queries.Users.Select.fingerprint .. " LIKE ?" or ""
+            FINGERPRINT = Queries.Users.Select.fingerprint and "OR " .. Queries.Users.Select.fingerprint .. " LIKE ?" or "",
+            IFRUIT = iFruitNumber and "OR ifruit_phone.phone_number LIKE ?" or ""
         })
 
         if Queries.Users.Select.fingerprint then
+            params[#params+1] = wildcardSearch
+        end
+
+        if iFruitNumber then
             params[#params+1] = wildcardSearch
         end
 

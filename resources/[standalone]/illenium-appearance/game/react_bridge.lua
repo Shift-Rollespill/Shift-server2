@@ -41,13 +41,94 @@ RegisterNUICallback('appearance_get_context', function(_, cb)
     })
 end)
 
+-- Shift: «FRISYRER» at the barber uses the outfit row with config.outfitsMenu = "hair".
+-- These callbacks then read and write saved hairstyles instead of outfits.
+local function hairSession()
+    local config = client.getConfig()
+    return config and config.outfitsMenu == "hair"
+end
+local function hairList()
+    return lib.callback.await('illenium-appearance:server:getHairstyles', false) or {}
+end
+local function currentBeard(ped)
+    local ok, overlays = pcall(client.getPedAppearance, ped)
+    return ok and type(overlays) == 'table' and type(overlays.headOverlays) == 'table' and overlays.headOverlays.beard or nil
+end
+
+-- Shift: G «JOBBUNIFORMER» at a job wardrobe uses the row with config.outfitsMenu = "uniform".
+-- id 0 is «SIVILE KLÆR» (only while a uniform is worn); other ids are Config.Outfits places.
+local function uniformSession()
+    local config = client.getConfig()
+    return config and config.outfitsMenu == "uniform" and config or nil
+end
+local function playerJobData()
+    if GetResourceState('qbx_core') ~= 'started' then return nil end
+    return exports.qbx_core:GetPlayerData()
+end
+local uniformCache = nil -- { config, list }: built once when the menu opens
+local function uniformList(config)
+    if uniformCache and uniformCache.config == config then return uniformCache.list end
+    local data = playerJobData()
+    local grade = data and data.job and data.job.grade and data.job.grade.level or 0
+    local model = client.getPedModel(PlayerPedId())
+    local list = {}
+    for _, uniform in ipairs(Uniforms.list(config.uniformJob, model, grade)) do
+        list[#list + 1] = { id = uniform.id, group = uniform.group, name = uniform.name, model = model, components = uniform.components, props = uniform.props }
+    end
+    uniformCache = { config = config, list = list }
+    return list
+end
+UniformPreview = nil -- last id shown, used by appearance_save (game/nui.lua)
+
 RegisterNUICallback('appearance_get_outfits', function(_, cb)
+    if hairSession() then cb(hairList()) return end
+    local uniformConfig = uniformSession()
+    if uniformConfig then UniformPreview = nil uniformCache = nil cb(uniformList(uniformConfig)) return end
     local config = client.getConfig()
     if not config or not (config.components or config.props) then cb({}) return end
     cb(lib.callback.await('illenium-appearance:server:getOutfits', false) or {})
 end)
 
 RegisterNUICallback('appearance_preview_outfit', function(id, cb)
+    local uniformConfig = uniformSession()
+    if uniformConfig then
+        local ped = PlayerPedId()
+        for _, item in ipairs(uniformList(uniformConfig)) do
+            if item.id == id then
+                local clothes = item
+                if item.civilian then
+                    local data = playerJobData()
+                    clothes = data and data.metadata and data.metadata.civilianClothes
+                end
+                if type(clothes) == 'table' then
+                    client.setPedComponents(ped, clothes.components)
+                    client.setPedProps(ped, clothes.props)
+                    UniformPreview = id
+                    cb({appearanceData=client.getPedAppearance(ped),appearanceSettings=client.getAppearanceSettings()})
+                    return
+                end
+            end
+        end
+        cb(false)
+        return
+    end
+    if hairSession() then
+        local ped = PlayerPedId()
+        for _, style in ipairs(hairList()) do
+            if style.id == id and style.model == client.getPedModel(ped) then
+                local start = client.getAppearance() or {}
+                client.setPedHair(ped, style.hair, start.tattoos)
+                if type(style.beard) == 'table' then
+                    SetPedHeadOverlay(ped, 1, style.beard.style, (style.beard.opacity or 1.0) + 0.0)
+                    SetPedHeadOverlayColor(ped, 1, 1, style.beard.color or 0, style.beard.secondColor or 0)
+                end
+                cb({appearanceData=client.getPedAppearance(ped),appearanceSettings=client.getAppearanceSettings()})
+                return
+            end
+        end
+        cb(false)
+        return
+    end
     local config = client.getConfig()
     if not config or not (config.components or config.props) then cb(false) return end
     local outfits = lib.callback.await('illenium-appearance:server:getOutfits', false) or {}
@@ -104,7 +185,15 @@ local function outfitSession()
 end
 
 RegisterNUICallback('appearance_outfits_save', function(data, cb)
-    if not outfitSession() or type(data) ~= 'table' then cb({ok=false,error='session'}) return end
+    if not outfitSession() or uniformSession() or type(data) ~= 'table' then cb({ok=false,error='session'}) return end
+    if hairSession() then
+        local ped = PlayerPedId()
+        local appearance = client.getPedAppearance(ped)
+        local result = lib.callback.await('illenium-appearance:server:saveHairstyle', false, data.name, client.getPedModel(ped), appearance.hair, currentBeard(ped))
+        if type(result) == 'table' and result.ok then result.outfits = hairList() end
+        cb(result or {ok=false,error='save'})
+        return
+    end
     local ped = PlayerPedId()
     local result = lib.callback.await('illenium-appearance:server:saveOutfitV5', false, data.name, client.getPedModel(ped), client.getPedComponents(ped), client.getPedProps(ped))
     if type(result) == 'table' and result.ok then result.outfits = outfitList() end
@@ -112,21 +201,33 @@ RegisterNUICallback('appearance_outfits_save', function(data, cb)
 end)
 
 RegisterNUICallback('appearance_outfits_rename', function(data, cb)
-    if not outfitSession() or type(data) ~= 'table' then cb({ok=false,error='session'}) return end
+    if not outfitSession() or uniformSession() or type(data) ~= 'table' then cb({ok=false,error='session'}) return end
+    if hairSession() then
+        local result = lib.callback.await('illenium-appearance:server:renameHairstyle', false, data.id, data.name)
+        if type(result) == 'table' and result.ok then result.outfits = hairList() end
+        cb(result or {ok=false,error='save'})
+        return
+    end
     local result = lib.callback.await('illenium-appearance:server:renameOutfit', false, data.id, data.name)
     if type(result) == 'table' and result.ok then result.outfits = outfitList() end
     cb(result or {ok=false,error='save'})
 end)
 
 RegisterNUICallback('appearance_outfits_delete', function(data, cb)
-    if not outfitSession() or type(data) ~= 'table' then cb({ok=false,error='session'}) return end
+    if not outfitSession() or uniformSession() or type(data) ~= 'table' then cb({ok=false,error='session'}) return end
+    if hairSession() then
+        local result = lib.callback.await('illenium-appearance:server:deleteHairstyle', false, data.id)
+        if type(result) == 'table' and result.ok then result.outfits = hairList() end
+        cb(result or {ok=false,error='save'})
+        return
+    end
     local result = lib.callback.await('illenium-appearance:server:deleteOutfitV5', false, data.id)
     if type(result) == 'table' and result.ok then result.outfits = outfitList() end
     cb(result or {ok=false,error='save'})
 end)
 
 RegisterNUICallback('appearance_outfits_code', function(data, cb)
-    if not outfitSession() or type(data) ~= 'table' then cb({ok=false}) return end
+    if not outfitSession() or hairSession() or uniformSession() or type(data) ~= 'table' then cb({ok=false}) return end
     local code = lib.callback.await('illenium-appearance:server:generateOutfitCode', false, data.id)
     cb(code and {ok=true,code=code} or {ok=false})
 end)
@@ -137,7 +238,7 @@ RegisterNUICallback('appearance_outfits_copy', function(data, cb)
 end)
 
 RegisterNUICallback('appearance_outfits_import', function(data, cb)
-    if not outfitSession() or type(data) ~= 'table' or type(data.code) ~= 'string' then cb({ok=false,error='invalid'}) return end
+    if not outfitSession() or hairSession() or uniformSession() or type(data) ~= 'table' or type(data.code) ~= 'string' then cb({ok=false,error='invalid'}) return end
     local code = data.code:gsub('%s', ''):sub(1, 64)
     local ok, err = lib.callback.await('illenium-appearance:server:importOutfitCode', false, nil, code)
     if ok then cb({ok=true,outfits=outfitList()}) else cb({ok=false,error=err or 'invalid'}) end

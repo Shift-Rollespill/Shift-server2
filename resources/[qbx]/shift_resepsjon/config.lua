@@ -54,23 +54,17 @@ Config.Peds = {
     {
         id = 'sentrum_stasjon',
         model = 'hm_pablo',
-        coords = vec4(-585.82, -615.46, 32.68, 85.65),
+        coords = vec4(451.393, -983.386, 30.689, 91.765),
         camOffset = vec3(-0.6, -0.4, 0.6),
         label = 'Snakk med Stian',
+        targetDistance = 6.0, -- ox_target-rekkevidde (meter)
         title = 'Politiets resepsjon',
         intro = 'Hei, velkommen til politiets resepsjon, hva kan jeg hjelpe deg med?'
     }
 }
 
-Config.Terminals = {
-    {
-        id = 'sentrum_terminal',
-        coords = vec3(-590.94, -635.94, 33.37),
-        heading = 155.45,
-        prop = 'prop_laptop_01a',
-        label = 'Apne resepsjonsterminal'
-    }
-}
+-- Resepsjonsterminalen (anmeldelser og intervjutider) er en app i FruitOS:
+-- legg 'resepsjon' til apps i et maskinoppsett i shift_fruitos/config.lua.
 
 Config.Report = {
     maxList = 25,

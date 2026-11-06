@@ -1,0 +1,33 @@
+--- a/resources/[qbx]/shift_fruitos/server/main.lua
++++ b/resources/[qbx]/shift_fruitos/server/main.lua
+@@ -419,8 +419,14 @@
+ -- Lagres i et rutenett så oppslag rundt en spiller går raskt.
+ local MLO_CELL = 32.0
+ local mloGrid, mloNames = {}, {}
++local mloLoaded = false
+ 
+-CreateThread(function()
++-- Ytelse: indeksen (2,6 MB JSON, ~53 000 props) bygges først når en admin bruker
++-- /fjernprop, ikke ved oppstart. Målt i FXServer: ~60 ms CPU og ~23 MB Lua-minne
++-- ved hver (re)start av ressursen, selv om ingen bruker /fjernprop.
++local function loadMloIndex()
++    if mloLoaded then return end
++    mloLoaded = true
+     local raw = LoadResourceFile(GetCurrentResourceName(), 'data/mlo_props.json')
+     if not raw then return end
+     local ok, data = pcall(json.decode, raw)
+@@ -438,12 +444,13 @@
+         count = count + 1
+     end
+     print(('[shift_fruitos] %d MLO-props lastet for /fjernprop.'):format(count))
+-end)
++end
+ 
+ -- MLO-props innen range (standard 30 m, maks BULK_RANGE) fra spilleren:
+ -- { m = modellhash, n = navn, x, y, z, h }. model (valgfri): bare den modellen.
+ lib.callback.register('shift_fruitos:mloPropsNear', function(src, range, model)
+     if not isAdmin(src) then return {} end
++    loadMloIndex()
+     local ped = GetPlayerPed(src)
+     if not ped or ped == 0 then return {} end
+     local pos = GetEntityCoords(ped)

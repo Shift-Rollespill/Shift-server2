@@ -73,7 +73,10 @@ lib.callback.register('illenium-appearance:server:beginReactShop',function(sourc
             -- use the newest saved skin, otherwise open without per-item pricing.
             -- The first purchase writes the active row.
             local latest=MySQL.scalar.await('SELECT skin FROM playerskins WHERE citizenid = ? ORDER BY id DESC LIMIT 1',{citizenID})
-            baseline=latest and json.decode(latest) or nil
+            if latest then
+                local decoded,value=pcall(json.decode,latest)
+                baseline=decoded and type(value)=='table' and value or nil
+            end
             if not baseline then print(('[illenium-appearance] %s has no playerskins row, opening shop without pricing'):format(citizenID)) end
         end
         rules=Config.StoreCatalogs[storeIndex] or {}

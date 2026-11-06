@@ -146,21 +146,50 @@ local function buildVehiclePayload(data, access, dealerLabel, vehicleAccess, veh
     return vehicles, categories
 end
 
+-- Feil vises som varsel og i F8. Appen får beskjed så den slutter å spørre på
+-- nytt (den viser bare «Vent litt …»).
+local function sendError(message)
+    print(("[shift_bilkjop] Bilkjøpet ble ikke åpnet: %s"):format(message))
+    QBCore.Functions.Notify(message, "error")
+    sendApp("error", { message = message })
+end
+
+local requestId = 0
+
 -- Henter tilgang og kjøretøy fra serveren og sender dem til appen.
 local function openDealer(dealerKey)
     local player = QBCore.Functions.GetPlayerData()
     local data = Config.Vehicles[dealerKey]
     if not data then
-        QBCore.Functions.Notify("Ugyldig forhandler.", "error")
+        sendError(("Ukjent forhandler «%s»."):format(tostring(dealerKey)))
         return
     end
 
+    -- Svarer ikke serveren, spør appen selv på nytt etter litt (bare logg her).
+    requestId = requestId + 1
+    local thisRequest = requestId
+    local answered = false
+    SetTimeout(8000, function()
+        if not answered and thisRequest == requestId then
+            print("[shift_bilkjop] Serveren svarte ikke på getAccessContext innen 8 s.")
+        end
+    end)
+
     QBCore.Functions.TriggerCallback("shift_bilkjop:getAccessContext", function(accessContext)
-        accessContext = accessContext or { access = {}, isAdmin = false, records = {}, activeRentals = {}, rentalHistory = {} }
+        answered = true
+        if thisRequest ~= requestId then return end
+        if not accessContext then
+            sendError("Serveren fant ikke karakteren din. Prøv igjen om litt.")
+            return
+        end
+        if accessContext.error then
+            sendError("Serveren fikk en feil: " .. tostring(accessContext.error))
+            return
+        end
         local departmentAccess = accessContext.departments or {}
 
         if not hasGroupAccess(player, data.group, data.groupType) and not (data.groupType == "gang" and departmentAccess[data.group]) then
-            QBCore.Functions.Notify("Du har ikke tilgang til denne forhandleren.", "error")
+            sendError("Du har ikke tilgang til denne forhandleren.")
             return
         end
 
@@ -190,9 +219,10 @@ local function openDealer(dealerKey)
             adminVehicles = accessContext.adminVehicles or {},
             accessCategories = Config.AccessCategories,
             activeRentals = accessContext.activeRentals or {},
-            rentalHistory = accessContext.rentalHistory or {}
+            rentalHistory = accessContext.rentalHistory or {},
+            loans = accessContext.loans or {}
         })
-    end)
+    end, dealerKey)
 end
 
 -- ---------------------------------------------------------------------------
@@ -203,8 +233,16 @@ RegisterNUICallback("ready", function(data, cb)
     if not data or data.fruitos ~= true then return end
     -- Bare eieren av økten henter data; tilskuere får skjermen speilet.
     local session = GetResourceState("shift_fruitos") == "started" and exports["shift_fruitos"]:GetActiveSession()
+    if not session then
+        print("[shift_bilkjop] ready uten aktiv FruitOS-økt (ignorert).")
+        return
+    end
+    if not session.owner then return end
     local dealer = getDealerConfig(data.dealer)
-    if not session or not session.owner or not dealer then return end
+    if not dealer then
+        sendError(("Maskinen har ingen gyldig forhandler (dealer = «%s»). Sjekk maskinoppsettet i shift_fruitos/config.lua."):format(tostring(data.dealer)))
+        return
+    end
     openDealer(dealer.key)
 end)
 
@@ -214,6 +252,15 @@ RegisterNUICallback("purchase", function(data, cb)
         return
     end
     TriggerServerEvent("custom:attemptPurchase", activeDealer.dealerKey, data.vehicle)
+    cb({ ok = true })
+end)
+
+RegisterNUICallback("borrow", function(data, cb)
+    if not activeDealer or not data or not data.vehicle then
+        cb({ ok = false })
+        return
+    end
+    TriggerServerEvent("shift_bilkjop:borrow", activeDealer.dealerKey, data.vehicle)
     cb({ ok = true })
 end)
 
@@ -272,8 +319,9 @@ RegisterNetEvent("shift_bilkjop:purchaseResult", function(success, message)
 end)
 
 RegisterNetEvent("shift_bilkjop:phoneNotify", function(message)
-    if GetResourceState("lb-phone") ~= "started" then return end
-    exports["lb-phone"]:SendNotification({ app = "Wallet", title = "PFT", content = message })
+    local phone = GetResourceState("shift_telefon") == "started" and "shift_telefon" or GetResourceState("lb-phone") == "started" and "lb-phone"
+    if not phone then return end
+    exports[phone]:SendNotification({ app = "Wallet", title = "PFT", content = message })
 end)
 
 -- Automatiske kjøretøybilder: serveren sender listen over modeller som mangler

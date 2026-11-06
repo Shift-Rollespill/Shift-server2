@@ -206,6 +206,7 @@ end
 ---@param vehicle number The entity number of the vehicle.
 local function hotwireSuccessCallback(vehicle)
     TriggerServerEvent('qbx_vehiclekeys:server:hotwiredVehicle', VehToNet(vehicle), GetVehicleKeyLabel(vehicle))
+    SendPoliceAlertAttempt('steal', vehicle) -- Shift: biltyveri skal kunne meldes også når det går bra
 end
 
 ---Operations done after the LockpickDoor quickevent done.

@@ -6,7 +6,7 @@
 2. Bruk en boks. Etter 2 sekunder erstattes den av 35 løse patroner. Ved avbrytelse beholdes boksen.
 3. Dra løse patroner over et passende magasin i spillerens eget inventar. Blå fremdriftssirkler vises over begge gjenstandene. Antall patroner vises som for eksempel `3/12`.
 4. Fylling tar 0,45 sekunder per patron som mangler. Serveren overfører én patron per intervall. Klikk på sirkelen eller lukk inventaret for å avbryte; allerede innlagte patroner beholdes. Fremdriftslinjen kan også avbrytes med den vanlige avbryt-tasten når spillet har tastaturfokus.
-5. Hold våpenet og trykk **R**. Det passende magasinet med flest patroner velges. Omlading tar 2,2 sekunder og viser «Lader». Det gamle magasinet kommer tilbake med gjenværende patroner. Et bestemt magasin kan velges ved å bruke det i inventaret.
+5. Hold våpenet og trykk **R**. Det passende magasinet med flest patroner velges. Omladingen bruker GTA sin egen omladings-animasjon (som standard ox_inventory), med minst 1 sekund per bytte. Det gamle magasinet kommer tilbake med gjenværende patroner. Et bestemt magasin kan velges ved å bruke det i inventaret.
 
 Bokser koster foreløpig 700 kr. Pistolmagasiner, SMG-magasiner og hurtigladeren koster 150 kr; riflemagasiner koster 300 kr. Nye bokser og magasiner selges kun i politiets eksisterende utstyrslager.
 
@@ -14,9 +14,9 @@ Bokser koster foreløpig 700 kr. Pistolmagasiner, SMG-magasiner og hurtigladeren
 
 Det er konfigurert 21 våpentilpassede magasiner/hurtigladere i `data/magazines.lua`. Hver våpenmodell har en egen magasintype. Kalibertilknytningen følger den eksisterende `ammoname`-verdien i `data/weapons.lua`.
 
-Revolveren bruker en hurtiglader med 6 patroner. Hagler med fast magasin bruker fortsatt løse patroner, med fremdriftslinje ved omlading. Eksisterende utvidede våpenkomponenter øker ikke kapasiteten til de nye, separate standardmagasinene.
+Revolveren bruker en hurtiglader med 6 patroner. Hagler med fast magasin bruker fortsatt løse patroner, med GTA sin vanlige omladings-animasjon. Eksisterende utvidede våpenkomponenter øker ikke kapasiteten til de nye, separate standardmagasinene.
 
-Eksisterende løse patroner beholdes. Patroner som allerede ligger i et våpen uten magasinmetadata, returneres i et magasin ved første magasinbytte. Hvis et gammelt våpen inneholder mer enn standardmagasinets kapasitet, må ammunisjonen først tas ut med inventarets eksisterende funksjon. Patronene slettes ikke.
+Eksisterende løse patroner beholdes. Patroner som allerede ligger i et våpen uten magasinmetadata, returneres i et magasin ved første magasinbytte. «Ta ut magasin» i høyreklikk-menyen på våpenet tar ut det innsatte magasinet med patronene som er igjen i det (også et tomt magasin). Krever én ledig plass. Hvis et gammelt våpen inneholder mer enn standardmagasinets kapasitet, kommer overskuddet ut som løse patroner. Patronene slettes ikke.
 
 Magasinets innhold lagres i gjenstandens metadata. Et innsatt magasin lagres på våpenet, mens `weapon.metadata.ammo` er eneste teller for patronene i våpenet. Løse patroner, magasiner og våpenvekten oppdateres samlet. Ingen databaseendring kreves.
 

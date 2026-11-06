@@ -3,7 +3,8 @@ return {
     boxCount = 35,
     boxDuration = 2000,
     roundDuration = 450,
-    reloadDuration = 2200,
+    -- Minimum time for a magazine swap; the GTA reload animation itself sets the pace.
+    reloadDuration = 1000,
     weapons = {
         WEAPON_ASSAULTRIFLE = { 30, 'rifle' },
         WEAPON_BULLPUPRIFLE = { 30, 'rifle' },

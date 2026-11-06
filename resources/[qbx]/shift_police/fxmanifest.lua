@@ -44,7 +44,8 @@ server_scripts {
     'server/main.lua',
     'server/cuff.lua',
     'server/compat.lua',
-    'server/ram.lua'
+    'server/ram.lua',
+    'server/duty.lua'
 }
 
 client_scripts {
@@ -55,5 +56,6 @@ client_scripts {
     'client/spikes.lua',
     'client/compat.lua',
     'client/locker_rooms.lua',
-    'client/ram.lua'
+    'client/ram.lua',
+    'client/duty.lua'
 }

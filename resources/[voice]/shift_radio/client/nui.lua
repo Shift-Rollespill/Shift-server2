@@ -64,12 +64,119 @@ RegisterNUICallback('join', function(data, cb)
     cb("ok")
 end)
 
-RegisterNUICallback('leave', function(_, cb)
-    if Radio.activeRadioId then
-        lib.callback.await('shift_radio:server:tuneItem', false, Radio.activeRadioId, 0)
+local failReasons = {
+    restricted = 'Du har ikke tilgang til kanal %s.',
+    already = 'Radioen står allerede på kanal %s.',
+    full = 'Radioen kan bare stå på %d kanaler samtidig.',
+    battery = 'Tomt batteri.',
+    invalid = 'Ugyldig kanal.',
+}
+
+local function saveSettings()
+    SetResourceKvp('radioSettings2', json.encode(Radio.userData))
+end
+
+local function settings()
+    return Radio.identifier and Radio.userData[Radio.identifier]
+end
+
+-- Runs one of the item channel callbacks in server/radio_items.lua and applies the
+-- result. The server owns the item; the client only follows what it saved.
+local function channelAction(name, value)
+    if not settings() and not Radio:Init() then
+        Radio:Notify('Spillerdata lastes inn. Prøv radioen igjen om et øyeblikk.')
+        return false
     end
+    if not Radio.activeRadioId then
+        local _, id = lib.callback.await('shift_radio:server:getradiodata', false)
+        Radio.activeRadioId = id
+    end
+    if not Radio.activeRadioId then return false end
+    local ok, result = lib.callback.await('shift_radio:server:' .. name, false, Radio.activeRadioId, value)
+    if not ok then
+        local reason = failReasons[result] or failReasons.invalid
+        Radio:Notify(reason:format(result == 'full' and Shared.MaxChannels or tostring(value)))
+        return false
+    end
+    Radio:applyItemState(result)
+    return true
+end
+
+RegisterNUICallback('addChannel', function(data, cb)
+    local channel = tonumber(data)
+    if not channel or channel < 1 or channel > Shared.MaxFrequency then
+        Radio:Notify(failReasons.invalid)
+        return cb(false)
+    end
+    if Radio.insideJammer and not IsJammerAllowed(Radio.insideJammerZone, channel) then
+        Radio:Notify(locale('jammer_notify_description', channel), 10000)
+        return cb(false)
+    end
+    cb(channelAction('addChannel', channel))
+end)
+
+RegisterNUICallback('removeChannel', function(data, cb)
+    local channel = tonumber(data)
+    if not channel then return cb(false) end
+    cb(channelAction('removeChannel', channel))
+end)
+
+RegisterNUICallback('setTx', function(data, cb)
+    local channel = tonumber(data)
+    if not channel then return cb(false) end
+    cb(channelAction('setTx', channel))
+end)
+
+RegisterNUICallback('channelVolume', function(data, cb)
+    local channel = type(data) == 'table' and tonumber(data.channel)
+    if not channel then return cb(false) end
+    local volume = RadioSpeakerRules.volume(data.volume)
+    if channel == Radio.RadioChannel then
+        exports['pma-voice']:setRadioVolume(volume)
+        Radio.Volume = volume
+        if Radio.activeRadioId then TriggerServerEvent('shift_radio:server:itemVolume', Radio.activeRadioId, volume) end
+    elseif Radio.activeRadioId then
+        for _, entry in ipairs(Radio.rx or {}) do
+            if entry.channel == channel then entry.volume = volume end
+        end
+        TriggerServerEvent('shift_radio:server:channelVolume', Radio.activeRadioId, channel, volume)
+    end
+    cb(true)
+end)
+
+-- "Kun de som snakker" per channel, remembered per character.
+RegisterNUICallback('setFilter', function(data, cb)
+    local own = settings()
+    local channel = type(data) == 'table' and tonumber(data.channel)
+    if own and channel then
+        own.filters = own.filters or {}
+        own.filters[('%.2f'):format(channel)] = data.only == true or nil
+        saveSettings()
+    end
+    cb(true)
+end)
+
+RegisterNUICallback('overlaySettings', function(data, cb)
+    local own = settings()
+    if own and type(data) == 'table' then
+        -- x/y are shares of the screen (0-1) measured from the chosen side; nil = default spot.
+        local x, y = tonumber(data.x), tonumber(data.y)
+        local placed = x and y and x == x and y == y
+        own.overlay = {
+            show = data.show ~= false,
+            side = data.side == 'right' and 'right' or 'left',
+            x = placed and math.max(0, math.min(1, x)) or nil,
+            y = placed and math.max(0, math.min(1, y)) or nil,
+        }
+        saveSettings()
+    end
+    cb(true)
+end)
+
+-- The old single-channel "disconnect" leaves the transmit channel.
+RegisterNUICallback('leave', function(_, cb)
     if Radio.RadioChannel ~= 0 then
-        Radio:leaveradio()
+        channelAction('removeChannel', Radio.RadioChannel)
     else
         Radio:update()
     end
@@ -178,7 +285,6 @@ RegisterNUICallback('saveData', function(data, cb)
     if not identifier then return Radio:Notify(locale('unsuccess_name', channel)) end
     Radio.userData[Radio.identifier].name = data.name
     Radio:update()
-    TriggerServerEvent('shift_radio:server:addToRadioChannel', Radio.RadioChannel, data.name)
     SetResourceKvp('radioSettings2', json.encode(Radio.userData))
     cb("ok")
 end)

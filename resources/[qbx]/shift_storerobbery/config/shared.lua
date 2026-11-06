@@ -44,7 +44,8 @@ return {
         -- This will prevent robberies at all stores by any player until the cooldown expires
         -- If you prefer a more flexible player-based cooldown option, just disable global
         -- The duration variable here is also in seconds like above
-        global = { enable = true, duration = 600 }
+        -- Av: erstattet av nedkjøling per butikk (30 min) og per raner (3 t) i server/main.lua
+        global = { enable = false, duration = 600 }
     },
 
     ----------------------------------------------
@@ -64,7 +65,8 @@ return {
         -- Risk is a feature you can enable that will increase the players
         -- Reward payout based on the number of police online during the robbery!
         -- Do you want to enable the risk feature?
-        risk = true,
+        -- Av: beløpene over skal være faste (3–4k kasse, 30–40k safe), ikke øke med antall politi
+        risk = false,
         -- If risk = true, percent is how much the reward payout increases
         -- In percentage for EVERY cop online. If percent = 10 and there are
         -- 3 police online, the reward payout will increase 30%
@@ -94,7 +96,8 @@ return {
         -- The metadata table is optional
         -- The 'item' can also be an account, such as 'cash' or 'bank'
         reward = {
-            { item = 'black_money', min = 750, max = 1250, chance = 100 },
+            -- Vanlige kontanter (ikke markerte sedler): 3 000–4 000 per kasse
+            { item = 'cash', min = 3000, max = 4000, chance = 100 },
             -- { item = 'markedbills', min = 1, max = 1, chance = 100, metadata = { ['worth'] = math.random(750, 1250) } }
             -- Add or remove items as you wish following the same format
         },
@@ -111,6 +114,11 @@ return {
     ----------------------------------------------
 
     computers = {
+        -- true: PC-en er en FruitOS-maskin med appen «Tresor Service» (html/safehack),
+        -- der safekoden knekkes. Maskinene plasseres med /fruitos plasser (oppsett
+        -- «Butikk – safesystem») og kopieres til like butikker med /butikkpc <nr>.
+        -- Må stå på true: det gamle ox_target-hacket er fjernet.
+        useFruitOS = true,
         -- When a player is attempting to hack the computer how many
         -- Attempts do you want to allow? By default, after 3 failed attempts
         -- The robbery will end and not proceed any further
@@ -145,7 +153,8 @@ return {
         -- The metadata table is optional
         -- The 'item' can also be an account, such as 'cash' or 'bank'
         reward = {
-            { item = 'black_money', min = 2000, max = 7000, chance = 100 },
+            -- Vanlige kontanter (ikke markerte sedler): 30 000–40 000 fra safen
+            { item = 'cash', min = 30000, max = 40000, chance = 100 },
             -- { item = 'markedbills', min = 1, max = 1, chance = 100, metadata = { ['worth'] = math.random(2000, 7000) } }
             -- Add or remove items as you wish following the same format
         },

@@ -13,7 +13,9 @@ return {
         vec3(-1820.5584, 793.9172, 138.2765), -- North Rockford Drive
         vec3(-47.2251, -1757.5423, 29.5983), -- Grove Street
         vec3(-706.7102, -913.5667, 19.3929), -- Ginger Street
-        vec3(1164.1452, -322.7899, 69.3824) -- Mirror Park Blvd
+        vec3(1164.1452, -322.7899, 69.3824), -- Mirror Park Blvd
+        vec3(1203.0527, 2652.0044, 38.0595), -- Kiiya Route 68 24/7 (kasse 1)
+        vec3(1203.4036, 2651.7566, 39.3030) -- Kiiya Route 68 24/7 (kasse 2)
     },
     computers = {
         vec3(29.5590, -1338.3704, 29.3723), -- Innocence Blvd
@@ -29,7 +31,9 @@ return {
         vec3(-1828.9333, 797.3793, 138.2624), -- North Rockford Drive
         vec3(-44.7806, -1748.8189, 29.4642), -- Grove Street
         vec3(-710.4782, -905.2836, 19.2711), -- Ginger Street
-        vec3(1158.9605, -315.2624, 69.2748) -- Mirror Park Blvd
+        vec3(1158.9605, -315.2624, 69.2748), -- Mirror Park Blvd
+        vec3(1192.1201, 2647.5342, 39.9276), -- Kiiya Route 68 24/7 (kasse 1)
+        vec3(1192.1201, 2647.5342, 39.9276) -- Kiiya Route 68 24/7 (kasse 2)
     },
     safes = {
         vec3(28.1588, -1338.7192, 28.8068), -- Innocence Blvd
@@ -45,6 +49,8 @@ return {
         vec3(-1829.5384, 798.4634, 137.5601), -- North Rockford Drive
         vec3(-43.8009, -1748.0804, 28.7776), -- Grove Street
         vec3(-710.1920, -904.1401, 18.5740), -- Ginger Street
-        vec3(1159.0540, -314.1202, 68.5665) -- Mirror Park Blvd
+        vec3(1159.0540, -314.1202, 68.5665), -- Mirror Park Blvd
+        vec3(1194.2721, 2646.4548, 37.3367), -- Kiiya Route 68 24/7 (kasse 1)
+        vec3(1194.2721, 2646.4548, 37.3367) -- Kiiya Route 68 24/7 (kasse 2)
     }
 }

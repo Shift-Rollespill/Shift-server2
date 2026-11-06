@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="UTF-8">
+<!--
+  /meg-tekst i Shift-design (Barlow Condensed fet kursiv, samme som dispatchen).
+  Styres fra client/events.lua: meShow / mePos / meHide.
+-->
+<style>
+  @font-face {
+    font-family: "Shift Display";
+    src: url("./fonts/ShiftCondensed-BoldItalic.ttf") format("truetype");
+    font-weight: 700;
+    font-style: italic;
+  }
+  html, body {
+    margin: 0;
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+    background: transparent;
+    pointer-events: none;
+    user-select: none;
+  }
+  .me {
+    position: absolute;
+    left: 0;
+    top: 0;
+    font-family: "Shift Display", "Arial Narrow", sans-serif;
+    font-style: italic;
+    font-weight: 700;
+    font-size: 2.4vh;
+    line-height: 1;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: #fff;
+    text-shadow:
+      -0.08vh -0.08vh 0 #080c12,
+       0.08vh -0.08vh 0 #080c12,
+      -0.08vh  0.08vh 0 #080c12,
+       0.08vh  0.08vh 0 #080c12,
+       0 0.25vh 0.6vh rgba(0, 0, 0, 0.6);
+    opacity: 0;
+    transition: opacity 0.25s ease;
+    will-change: transform;
+  }
+  .me.shown { opacity: 1; }
+  .me.offscreen { visibility: hidden; }
+</style>
+</head>
+<body>
+<script>
+  // Posisjonen fra spillet kommer i ujevn takt i forhold til NUI-tegningen.
+  // Derfor glattes den ut her: hvert kort beveger seg en andel av veien mot
+  // målet hver frame, og hopper rett dit ved store sprang (f.eks. kamerabytte).
+  var items = {};
+  var SMOOTH = 0.35;   // andel av avstanden per frame (høyere = raskere, mindre glatt)
+  var SNAP = 0.12;     // hopper rett til målet hvis avstanden er større enn dette (andel av skjermen)
+
+  function show(id, text) {
+    var it = items[id];
+    if (!it) {
+      var el = document.createElement('div');
+      el.className = 'me offscreen';
+      document.body.appendChild(el);
+      it = items[id] = { el: el, x: null, y: null, tx: null, ty: null, v: false };
+    }
+    clearTimeout(it.rm);
+    it.el.textContent = text;
+    requestAnimationFrame(function () { it.el.classList.add('shown'); });
+  }
+
+  function hide(id) {
+    var it = items[id];
+    if (!it) return;
+    it.el.classList.remove('shown');
+    it.rm = setTimeout(function () {
+      if (it.el.parentNode) it.el.parentNode.removeChild(it.el);
+      if (items[id] === it) delete items[id];
+    }, 300);
+  }
+
+  function place(list) {
+    for (var i = 0; i < list.length; i++) {
+      var p = list[i], it = items[p.id];
+      if (!it) continue;
+      it.v = !!p.v;
+      if (!p.v) continue;
+      it.tx = p.x; it.ty = p.y;
+      if (it.x === null || Math.abs(it.tx - it.x) > SNAP || Math.abs(it.ty - it.y) > SNAP) {
+        it.x = it.tx; it.y = it.ty;
+      }
+    }
+  }
+
+  function frame() {
+    var w = window.innerWidth, h = window.innerHeight;
+    for (var id in items) {
+      var it = items[id];
+      if (!it.v || it.x === null) { it.el.classList.add('offscreen'); continue; }
+      it.x += (it.tx - it.x) * SMOOTH;
+      it.y += (it.ty - it.y) * SMOOTH;
+      it.el.classList.remove('offscreen');
+      it.el.style.transform = 'translate3d(' + (it.x * w).toFixed(2) + 'px,' + (it.y * h).toFixed(2) + 'px,0) translate(-50%,-50%)';
+    }
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+
+  window.addEventListener('message', function (e) {
+    var m = e.data || {};
+    if (m.action === 'meShow') show(m.id, m.text);
+    else if (m.action === 'meHide') hide(m.id);
+    else if (m.action === 'mePos') place(m.items || []);
+  });
+</script>
+</body>
+</html>

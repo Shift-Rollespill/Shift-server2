@@ -12,6 +12,7 @@
  *   FruitOS.captureEscape(true) – Esc går til appen i stedet for å gå fra
  *                      maskinen (appen bestemmer selv hva Esc gjør)
  *   FruitOS.notify(tekst, "error"?) – varsel øverst til høyre på skrivebordet
+ *   FruitOS.ready()  – appen er tegnet (kiosk viser ventebildet til da)
  *   FruitOS.zoom     – hvor mye appen er skalert (se under)
  * Tastetrykk sendes inn automatisk: til fokusert tekstfelt, ellers som
  * vanlig keydown-hendelse på document (f.eks. piltaster i spill).
@@ -38,7 +39,9 @@
         theme: "light",
         close: function () { if (window.parent !== window) window.parent.postMessage({ fruitosApp: "close" }, "*"); },
         captureEscape: function (on) { if (window.parent !== window) window.parent.postMessage({ fruitosApp: "captureEscape", on: on !== false }, "*"); },
-        notify: function (text, kind) { if (window.parent !== window) window.parent.postMessage({ fruitosApp: "notify", text: String(text || ""), kind: kind || "ok" }, "*"); }
+        notify: function (text, kind) { if (window.parent !== window) window.parent.postMessage({ fruitosApp: "notify", text: String(text || ""), kind: kind || "ok" }, "*"); },
+        // Appen er ferdig tegnet (brukes i kiosk: skjermen byttes fra ventebildet da).
+        ready: function () { if (window.parent !== window) window.parent.postMessage({ fruitosApp: "ready" }, "*"); }
     };
 
     FruitOS.zoom = 1;

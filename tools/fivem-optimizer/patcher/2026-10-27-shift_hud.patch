@@ -1,0 +1,130 @@
+diff --git prod/resources/[qbx]/shift_hud/client/client.lua dev/resources/[qbx]/shift_hud/client/client.lua
+index 69d40c9..a3b3a48 100644
+--- prod/resources/[qbx]/shift_hud/client/client.lua
++++ dev/resources/[qbx]/shift_hud/client/client.lua
+@@ -344,14 +344,10 @@ local function getPlayerStats()
+         return nil
+     end
+ 
+-    -- Ytelse: stamina og oksygen leses bare for modusen som faktisk gjelder.
++    -- Ytelse: stamina/oksygen sendes ikke lenger. Ingen del av UI-et tegner det, men
++    -- verdien endret seg hele tiden mens du lop eller svomte, sa hele UPDATE_STATS-
++    -- tabellen ble sendt til NUI 4 ganger i sekundet uten at noe pa skjermen endret seg.
+     local ped, playerId = cache.ped, cache.playerId
+-    local stamina
+-    if IsEntityInWater(ped) then
+-        stamina = IsPedSwimmingUnderWater(ped) and (GetPlayerUnderwaterTimeRemaining(playerId) * 10) or 100
+-    else
+-        stamina = 100 - GetPlayerSprintStaminaRemaining(playerId)
+-    end
+ 
+     return {
+         health = math.max(0, math.ceil(GetEntityHealth(ped) - 100)),
+@@ -361,7 +357,6 @@ local function getPlayerStats()
+         stress = LocalPlayer.state.stress or 0,
+         voice = playerState.proximity.distance or 0,
+         talking = GetPlayerVoiceMethod(playerId),
+-        stamina = stamina,
+     }
+ end
+ 
+@@ -383,7 +378,6 @@ local function updatePlayerStats()
+         stress = stats.stress,
+         voice = stats.voice,
+         talking = stats.talking,
+-        stamina = stats.stamina,
+     })
+ end
+ 
+@@ -433,9 +427,12 @@ local function getVehicleStats()
+     local fuel = math.ceil(GetVehicleFuelLevel(vehicle))
+     local engineHealth = math.ceil(GetVehicleEngineHealth(vehicle) / 10)
+     local nos = info.state.nitrous
+-    local pitch = isHelicopter and GetEntityPitch(vehicle) or 0
+-    local roll = isHelicopter and GetEntityRoll(vehicle) or 0
+-    local altitude = isHelicopter and GetEntityHeightAboveGround(vehicle) or 0
++    -- Ytelse: rundet (0,1 grad / 0,5 m). Rå flyttall endret seg hver gang, så
++    -- helikoptermåleren fikk en ny melding og en full SVG-rendring hvert 100. ms
++    -- selv når du sto stille i lufta. Fjærene i UI-et glatter ut trinnene.
++    local pitch = isHelicopter and math.floor(GetEntityPitch(vehicle) * 10 + 0.5) / 10 or 0
++    local roll = isHelicopter and math.floor(GetEntityRoll(vehicle) * 10 + 0.5) / 10 or 0
++    local altitude = isHelicopter and math.floor(GetEntityHeightAboveGround(vehicle) * 2 + 0.5) / 2 or 0
+ 
+     local hasHarness = false
+     if seatbeltStarted then
+@@ -536,11 +533,12 @@ function UpdateRoute()
+ 
+     local route, waypointRoute = routeStreet, routeWaypoint
+ 
++    -- Ytelse: `direction` (N/NO/O ...) er fjernet. UI-et leser det ikke, men hver
++    -- gang du snudde kameraet forbi en himmelretning ble hele tabellen sendt pa nytt.
+     updateCompass({
+         open = true,
+         currentStreet = route.streetName,
+         nextStreet = route.nextNearestStreet,
+-        direction = GetCamCardinalDirection(),
+         zone = route.zone,
+         routeActive = waypointRoute ~= nil,
+         routeDistance = waypointRoute and waypointRoute.distance or 0,
+@@ -753,7 +751,11 @@ CreateThread(function()
+     local lastHeading
+ 
+     while true do
+-        if shouldShowCompass() then
++        -- Ytelse: rosen sitter pa kartet, sa den oppdateres bare nar kartet vises.
++        -- Mens telefonen er oppe (kartet trukket inn) sendte den ellers opptil
++        -- 20 meldinger i sekundet til en rose ingen sa. lastHeading = nil under
++        -- gjor at riktig retning sendes med en gang kartet kommer tilbake.
++        if shouldShowMap() then
+             local heading = math.floor(GetCamHeadingDegrees() * 4 + 0.5) / 4
+             local difference = lastHeading and math.abs((heading - lastHeading + 180) % 360 - 180) or 360
+ 
+diff --git prod/resources/[qbx]/shift_hud/configs/config.lua dev/resources/[qbx]/shift_hud/configs/config.lua
+index 4ec45dc..0669fa9 100644
+--- prod/resources/[qbx]/shift_hud/configs/config.lua
++++ dev/resources/[qbx]/shift_hud/configs/config.lua
+@@ -31,6 +31,14 @@ return {
+         mask1g = true,      -- bytt også ut radarmask1g, ellers kan kartet bli firkantet i enkelte moduser
+         blipRadius = 0,     -- meter: blips lenger unna enn dette skjules på minikartet (0 = av)
+     },
++    -- GPS-linje tegnet av NUI (client/gpsroute.lua). AV: HUD-siden som lastes
++    -- (web/build/index.html) har ingen mottaker for UPDATE_ROUTE_*-meldingene, så
++    -- med denne på ble GTAs egen linje og veipunkt-blippen skjult uten at noen ny
++    -- linje ble tegnet, mens løkka gikk 30 ganger i sekundet. Av = GTAs vanlige linje.
++    -- Slås bare på igjen sammen med et UI-bygg som tegner linja.
++    gpsRoute = {
++        enabled = false,
++    },
+     lookAtPlayerWhileSpeaking = {
+         enabled = true,
+         distance = 20,
+diff --git prod/resources/[qbx]/shift_hud/web/src/components/Minimap/minimap.css dev/resources/[qbx]/shift_hud/web/src/components/Minimap/minimap.css
+index e3e3711..06baa4f 100644
+--- prod/resources/[qbx]/shift_hud/web/src/components/Minimap/minimap.css
++++ dev/resources/[qbx]/shift_hud/web/src/components/Minimap/minimap.css
+@@ -42,6 +42,9 @@
+   inset: 0;
+   transform: rotate(calc(-1 * var(--heading)));
+   transition: transform 50ms linear;
++  /* Ytelse: egne lag for rosen og bokstavene. Når kameraet snus roteres de ferdig
++     tegnede lagene, i stedet for å tegne tekst med kontur og skygge på nytt hver frame. */
++  will-change: transform;
+ }
+ 
+ .map-hud__direction {
+@@ -56,6 +59,7 @@
+   text-shadow: 0 1px 3px rgba(0, 0, 0, 0.75);
+   transform: translate(-50%, -50%) rotate(var(--heading));
+   transition: transform 50ms linear;
++  will-change: transform;
+ }
+ 
+ .map-hud__direction--north {
+@@ -77,6 +81,7 @@
+   transform: rotate(calc(-1 * var(--heading)));
+   transition: transform 50ms linear;
+   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
++  will-change: transform;
+ }
+ 
+ .map-hud__tick {

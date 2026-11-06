@@ -61,6 +61,20 @@ function OpenBarberShop()
     OpenShop(config, false, "barber")
 end
 
+-- Shift: «FRISYRER» at the barber (G). The same row as saved outfits, but it saves
+-- and puts on hair and beard only. Using a saved hairstyle is free.
+function OpenHairstylesMenu()
+    if client.getConfig() then return end
+    local config = GetDefaultConfig()
+    config.outfitsMenu = "hair"
+    config.maxOutfits = Config.MaxHairstyles or Config.MaxOutfits or 8
+    config.headOverlays = true
+    client.startPlayerCustomization(function(appearance)
+        if appearance then TriggerServerEvent("illenium-appearance:server:saveAppearance", appearance) end
+        Framework.CachePed()
+    end, config)
+end
+
 function OpenTattooShop()
     local config = GetDefaultConfig()
     config.tattoos = true

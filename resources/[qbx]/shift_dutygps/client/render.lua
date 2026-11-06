@@ -23,14 +23,14 @@ local function applyName(blip, name)
     EndTextCommandSetBlipName(blip)
 end
 
--- Er denne enheten "meg alene"? Gruppeblips med flere personer regnes aldri som egen,
--- for da representerer blippet hele patruljen og skal alltid vises.
+-- Er denne enheten meg? Kjoretoyet jeg sitter i regnes som mitt eget blip ogsa nar
+-- makkeren sitter pa (Trello: spilleren skal ikke se sin egen blip).
 local function isSelf(id, unit)
     myServerId = myServerId or GetPlayerServerId(PlayerId())
 
     if id == 'p' .. myServerId then return true end
 
-    if unit.count == 1 and cache.vehicle then
+    if cache.vehicle then
         local netId = VehToNet(cache.vehicle)
 
         if netId and netId ~= 0 and id == 'v' .. netId then return true end
@@ -240,6 +240,41 @@ function Blips.count()
     return unitCount
 end
 
+-- Er enheten (spilleren eller kjoretoyet) strommet inn hos oss, folger blippet den ekte
+-- posisjonen hver frame. Da henger det ikke etter i fart. Langt unna brukes serverens
+-- posisjoner med interpolering som for. Oppslaget gjores pa nytt hvert sekund.
+local function resolveEntity(id, unit, now)
+    if unit.entityCheck and now - unit.entityCheck < 1000 then return unit.entity end
+    unit.entityCheck = now
+    local kind, num = id:sub(1, 1), tonumber(id:sub(2))
+    local ent = 0
+    if num then
+        if kind == 'v' then
+            if NetworkDoesNetworkIdExist(num) then ent = NetToVeh(num) end
+        elseif kind == 'p' then
+            local player = GetPlayerFromServerId(num)
+            if player ~= -1 then ent = GetPlayerPed(player) end
+        end
+    end
+    unit.entity = ent ~= 0 and DoesEntityExist(ent) and ent or nil
+    return unit.entity
+end
+
+local function followEntity(unit, ent)
+    local c, heading = GetEntityCoords(ent), GetEntityHeading(ent)
+    unit.fx, unit.fy, unit.fh = c.x, c.y, heading
+    SetBlipCoords(unit.main, c.x, c.y, 0.0)
+    local rotation = math.floor(heading + 0.5) % 360
+    if rotation ~= unit.lastRotation then
+        unit.lastRotation = rotation
+        if Config.DirectionMode == 'native' then SetBlipRotation(unit.main, rotation) end
+    end
+    if unit.dir then
+        SetBlipCoords(unit.dir, c.x, c.y, 0.0)
+        SetBlipRotation(unit.dir, rotation)
+    end
+end
+
 -- Interpoleringsloop. Sover sa lenge det ikke finnes noe a tegne, og hopper over
 -- enheter som allerede star stille pa malet sitt.
 CreateThread(function()
@@ -258,6 +293,9 @@ CreateThread(function()
                     destroyBlips(unit)
                     units[id] = nil
                     unitCount = unitCount - 1
+                elseif unit.main and resolveEntity(id, unit, now) then
+                    followEntity(unit, unit.entity)
+                    unit.settled = false -- fortsett interpoleringen herfra hvis enheten strommes ut
                 elseif unit.main and unit.tx and not unit.settled then
                     local alpha = unit.dur > 0 and (now - unit.t0) / unit.dur or 1.0
 

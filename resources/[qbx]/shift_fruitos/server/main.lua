@@ -249,7 +249,13 @@ CreateThread(function()
             local leave = Config.MirrorDistance + 1.0
             for machineId, session in pairs(sessions) do
                 local machine = machines[machineId]
-                if machine and session.boot then
+                -- prop.mirror = false: ingen speiling (f.eks. NP4-skjermen, der
+                -- teksturen er felles og skrivebordet ville vist seg på alle like skjermer).
+                -- Maskinoppsett med mirror = false (f.eks. bilutleie-tablettene) speiles heller ikke.
+                local prop = machine and Config.Props[machine.prop]
+                local profile = machine and Config.Machines[machine.profile]
+                if machine and session.boot and not (prop and prop.mirror == false)
+                    and not (profile and profile.mirror == false) then
                     for _, id in ipairs(players) do
                         local src = tonumber(id)
                         if src ~= session.owner and not sessionByOwner[src] then
@@ -291,6 +297,10 @@ end)
 -- ---------------------------------------------------------------------------
 -- Admin: plassere, flytte og slette maskiner
 -- ---------------------------------------------------------------------------
+local MAX_EXTRA_HIDES = 30   -- props i veien per maskin
+local MAX_BULK_PLACE = 80    -- maskiner per /fruitos erstattalle
+local BULK_RANGE = 150.0     -- hvor langt unna admin de kan stå
+
 local function validPlacement(data)
     return type(data) == 'table' and Config.Props[data.prop] and Config.Machines[data.profile]
         and type(data.coords) == 'table' and tonumber(data.coords.x) and tonumber(data.coords.y) and tonumber(data.coords.z)
@@ -316,8 +326,56 @@ RegisterNetEvent('shift_fruitos:place', function(data)
     end
     syncAll()
     -- /fruitos erstatt: propen maskinen erstatter skjules for alle.
-    if data.hide and not data.id then addRemoved(src, data.hide, id) end
-    TriggerClientEvent('ox_lib:notify', src, { type = 'success', description = data.hide and not data.id and 'Propen er byttet ut med en FruitOS-maskin.' or 'Maskinen er lagret.' })
+    local machineId = id or tonumber(data.id)
+    if data.hide and not data.id then addRemoved(src, data.hide, id, nil, true) end
+    -- Props som står i veien for maskinen (tastatur, papir o.l.) skjules også.
+    local extra = 0
+    if type(data.extra) == 'table' then
+        for i = 1, math.min(#data.extra, MAX_EXTRA_HIDES) do
+            -- 40 m: skjermflate-modeller for et helt rom har nullpunktet midt i rommet.
+            if addRemoved(src, data.extra[i], machineId, 40.0, true) then extra = extra + 1 end
+        end
+    end
+    syncRemoved()
+    local text = data.hide and not data.id and 'Propen er byttet ut med en FruitOS-maskin.' or 'Maskinen er lagret.'
+    if extra > 0 then text = text .. (' %d prop%s i veien er fjernet.'):format(extra, extra == 1 and '' or 's') end
+    TriggerClientEvent('ox_lib:notify', src, { type = 'success', description = text })
+end)
+
+-- /fruitos erstattalle: mange like props byttes ut på én gang (f.eks. alle
+-- PC-skjermene i en MLO). items = { { coords, heading, hide, extra }, … }
+RegisterNetEvent('shift_fruitos:placeMany', function(data)
+    local src = source
+    if not isAdmin(src) or type(data) ~= 'table' or type(data.items) ~= 'table' then return end
+    if not Config.Props[data.prop] or not Config.Machines[data.profile] then return end
+    local ped = GetPlayerPed(src)
+    if not ped or ped == 0 then return end
+    local pos = GetEntityCoords(ped)
+    local placed, extra = 0, 0
+    for i = 1, math.min(#data.items, MAX_BULK_PLACE) do
+        local item = data.items[i]
+        local c = type(item) == 'table' and item.coords
+        if type(c) == 'table' and tonumber(c.x) and tonumber(c.y) and tonumber(c.z)
+            and #(pos - vec3(c.x, c.y, c.z)) <= BULK_RANGE then
+            local heading = (tonumber(item.heading) or 0.0) % 360.0
+            local id = MySQL.insert.await('INSERT INTO shift_fruitos_machines (prop, profile, x, y, z, heading, created_by) VALUES (?, ?, ?, ?, ?, ?, ?)',
+                { data.prop, data.profile, c.x, c.y, c.z, heading, GetPlayerName(src) })
+            if id then
+                machines[id] = { id = id, prop = data.prop, profile = data.profile, coords = vec3(c.x, c.y, c.z), heading = heading }
+                placed = placed + 1
+                if item.hide then addRemoved(src, item.hide, id, BULK_RANGE, true) end
+                if type(item.extra) == 'table' then
+                    for k = 1, math.min(#item.extra, MAX_EXTRA_HIDES) do
+                        if addRemoved(src, item.extra[k], id, BULK_RANGE, true) then extra = extra + 1 end
+                    end
+                end
+            end
+        end
+    end
+    syncAll()
+    syncRemoved()
+    TriggerClientEvent('ox_lib:notify', src, { type = 'success', duration = 8000,
+        description = ('%d props er byttet ut med FruitOS-maskiner (%d props i veien fjernet). /fruitos angre på en maskin angrer den.'):format(placed, extra) })
 end)
 
 RegisterNetEvent('shift_fruitos:delete', function(machineId)
@@ -335,18 +393,20 @@ end)
 -- Admin: fjerne props i verden (/fjernprop)
 -- ---------------------------------------------------------------------------
 -- Skjuler en prop i verden for alle. data = { model, x, y, z, radius? }
-addRemoved = function(src, data, machineId)
+-- maxDist: hvor langt unna spilleren propen kan stå (standard 25 m).
+-- noSync = true: kalleren sender removedSync selv (når mange legges til).
+addRemoved = function(src, data, machineId, maxDist, noSync)
     if type(data) ~= 'table' then return nil end
     local model, x, y, z = tonumber(data.model), tonumber(data.x), tonumber(data.y), tonumber(data.z)
     if math.type(model) ~= 'integer' or not x or not y or not z then return nil end
     local radius = math.min(math.max(tonumber(data.radius) or 0.3, 0.1), 5.0)
     local ped = GetPlayerPed(src)
-    if not ped or ped == 0 or #(GetEntityCoords(ped) - vec3(x, y, z)) > 25.0 then return nil end
+    if not ped or ped == 0 or #(GetEntityCoords(ped) - vec3(x, y, z)) > (maxDist or 25.0) then return nil end
     local id = MySQL.insert.await('INSERT INTO shift_fruitos_removed (model, x, y, z, radius, machine_id, created_by) VALUES (?, ?, ?, ?, ?, ?, ?)',
         { model, x, y, z, radius, machineId, GetPlayerName(src) })
     if not id then return nil end
     removed[id] = { id = id, model = model, x = x, y = y, z = z, radius = radius, machineId = machineId }
-    syncRemoved()
+    if not noSync then syncRemoved() end
     return id
 end
 
@@ -362,8 +422,14 @@ end)
 -- Lagres i et rutenett så oppslag rundt en spiller går raskt.
 local MLO_CELL = 32.0
 local mloGrid, mloNames = {}, {}
+local mloLoaded = false
 
-CreateThread(function()
+-- Ytelse: indeksen (2,6 MB JSON, ~53 000 props) bygges først når en admin bruker
+-- /fjernprop, ikke ved oppstart. Målt i FXServer: ~60 ms CPU og ~23 MB Lua-minne
+-- ved hver (re)start av ressursen, selv om ingen bruker /fjernprop.
+local function loadMloIndex()
+    if mloLoaded then return end
+    mloLoaded = true
     local raw = LoadResourceFile(GetCurrentResourceName(), 'data/mlo_props.json')
     if not raw then return end
     local ok, data = pcall(json.decode, raw)
@@ -381,21 +447,26 @@ CreateThread(function()
         count = count + 1
     end
     print(('[shift_fruitos] %d MLO-props lastet for /fjernprop.'):format(count))
-end)
+end
 
--- MLO-props innen 30 m fra spilleren: { m = modellhash, n = navn, x, y, z }
-lib.callback.register('shift_fruitos:mloPropsNear', function(src)
+-- MLO-props innen range (standard 30 m, maks BULK_RANGE) fra spilleren:
+-- { m = modellhash, n = navn, x, y, z, h }. model (valgfri): bare den modellen.
+lib.callback.register('shift_fruitos:mloPropsNear', function(src, range, model)
     if not isAdmin(src) then return {} end
+    loadMloIndex()
     local ped = GetPlayerPed(src)
     if not ped or ped == 0 then return {} end
     local pos = GetEntityCoords(ped)
+    range = math.min(math.max(tonumber(range) or 30.0, 1.0), BULK_RANGE)
+    model = tonumber(model)
     local out = {}
     local cx, cy = math.floor(pos.x / MLO_CELL), math.floor(pos.y / MLO_CELL)
-    for x = cx - 1, cx + 1 do
-        for y = cy - 1, cy + 1 do
+    local cells = math.ceil(range / MLO_CELL)
+    for x = cx - cells, cx + cells do
+        for y = cy - cells, cy + cells do
             for _, p in ipairs(mloGrid[x .. ':' .. y] or {}) do
                 local dx, dy, dz = p[2] - pos.x, p[3] - pos.y, p[4] - pos.z
-                if dx * dx + dy * dy + dz * dz <= 900.0 then
+                if dx * dx + dy * dy + dz * dz <= range * range and (not model or p[1] == model) then
                     out[#out + 1] = { m = p[1], n = mloNames[p[5] + 1], x = p[2], y = p[3], z = p[4], h = p[6] }
                 end
             end
@@ -409,36 +480,23 @@ RegisterNetEvent('shift_fruitos:undoReplace', function(machineId)
     local src = source
     machineId = tonumber(machineId)
     if not isAdmin(src) or not machineId or not machines[machineId] then return end
-    local entryId
+    -- Både propen den erstattet og props som stod i veien kommer tilbake.
+    local entryIds = {}
     for id, entry in pairs(removed) do
-        if entry.machineId == machineId then entryId = id break end
+        if entry.machineId == machineId then entryIds[#entryIds + 1] = id end
     end
-    if not entryId then
+    if #entryIds == 0 then
         TriggerClientEvent('ox_lib:notify', src, { type = 'error', description = 'Denne maskinen erstattet ingen prop. Bruk /fruitos slett.' })
         return
     end
     endSession(machineId)
     MySQL.update.await('DELETE FROM shift_fruitos_machines WHERE id = ?', { machineId })
-    MySQL.update.await('DELETE FROM shift_fruitos_removed WHERE id = ?', { entryId })
+    MySQL.update.await('DELETE FROM shift_fruitos_removed WHERE machine_id = ?', { machineId })
     machines[machineId] = nil
-    removed[entryId] = nil
+    for _, id in ipairs(entryIds) do removed[id] = nil end
     syncAll()
     syncRemoved()
-    TriggerClientEvent('ox_lib:notify', src, { type = 'success', description = 'Erstattingen er angret. Den opprinnelige propen er tilbake.' })
-end)
-
--- Andre ressurser (f.eks. katalogskjermene i shift_bilforhandler) kan skjule en
--- prop for alle via samme system: data = { model, x, y, z, radius? }.
--- Spilleren må stå innen 25 m. Returnerer id-en, eller nil.
-exports('HideProp', function(src, data) return addRemoved(src, data) end)
-
-exports('UnhideProp', function(id)
-    id = tonumber(id)
-    if not id or not removed[id] then return false end
-    MySQL.update.await('DELETE FROM shift_fruitos_removed WHERE id = ?', { id })
-    removed[id] = nil
-    syncRemoved()
-    return true
+    TriggerClientEvent('ox_lib:notify', src, { type = 'success', description = 'Erstattingen er angret. Propene som stod der er tilbake.' })
 end)
 
 -- Henter tilbake den nærmeste fjernede propen innen 10 m.

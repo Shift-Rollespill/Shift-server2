@@ -98,12 +98,12 @@ local function gradeUpdate(src, data)
     if not CanManageEmployee(actor, target) or not gradeAllowed(actor, grade) then
         return {ok=false, message='Du kan bare endre lavere rangerte ansatte i egen jobb og tildele grader under din egen.'}
     end
-    local previousSections = GetAllowedBossSections(data.cid, actor.PlayerData.job.name)
+    local oldLevel = tonumber(target.PlayerData.job.grade.level)
     local wasOnDuty = target.PlayerData.job.onduty
     if not exports.qbx_core:SetJob(data.cid, actor.PlayerData.job.name, grade) then
         return {ok=false, message='Graden kunne ikke oppdateres.'}
     end
-    SetAllowedBossSections(data.cid, actor.PlayerData.job.name, previousSections)
+    ApplyGradeChangeToBossSections(data.cid, actor.PlayerData.job.name, oldLevel, grade)
     if target.PlayerData.source then TriggerClientEvent('shift_management:client:accessChanged', target.PlayerData.source) end
     if target.PlayerData.source then exports.qbx_core:SetJobDuty(target.PlayerData.source, wasOnDuty) end
     return {ok=true, message='Grad oppdatert.'}
@@ -119,7 +119,7 @@ local function fireEmployee(src, cid)
         return {ok=false, message='Oppsigelsen kunne ikke lagres.'}
     end
     exports.qbx_core:SetPlayerPrimaryJob(cid, 'unemployed')
-    SetAllowedBossSections(cid, actor.PlayerData.job.name, {})
+    ClearBossSections(cid, actor.PlayerData.job.name)
     TriggerEvent('shift_management:server:employmentEnded', cid, actor.PlayerData.job.name)
     return {ok=true, message='Ansatt sagt opp.'}
 end
@@ -184,12 +184,18 @@ local function hireEmployee(src, recruit, grade)
         return {ok=false, message='Bedriften er konkurs og kan ikke ansette. Den må gjenåpnes av staten (admin).'}
     end
     local newEmployment = target.PlayerData.job.name ~= actor.PlayerData.job.name
-    local previousSections = target.PlayerData.job.name == actor.PlayerData.job.name and GetAllowedBossSections(target.PlayerData.citizenid, actor.PlayerData.job.name) or {}
+    local oldLevel = tonumber(target.PlayerData.job.grade.level)
     if not exports.qbx_core:SetJob(target.PlayerData.citizenid, actor.PlayerData.job.name, grade) then
         return {ok=false, message='Ansettelsen kunne ikke lagres.'}
     end
-    if newEmployment and RecordDutyEmploymentStart then RecordDutyEmploymentStart(target.PlayerData.citizenid, actor.PlayerData.job.name) end
-    SetAllowedBossSections(target.PlayerData.citizenid, actor.PlayerData.job.name, previousSections)
+    if newEmployment then
+        if RecordDutyEmploymentStart then RecordDutyEmploymentStart(target.PlayerData.citizenid, actor.PlayerData.job.name) end
+        -- Ny ansettelse starter blankt: gamle rader (fra oppsigelse eller konkurs) skal ikke
+        -- overstyre standarden for den nye graden.
+        ClearBossSections(target.PlayerData.citizenid, actor.PlayerData.job.name)
+    else
+        ApplyGradeChangeToBossSections(target.PlayerData.citizenid, actor.PlayerData.job.name, oldLevel, grade)
+    end
     TriggerClientEvent('shift_management:client:accessChanged', target.PlayerData.source)
     return {ok=true, message='Ansatt lagt til.'}
 end

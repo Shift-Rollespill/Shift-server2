@@ -65,7 +65,7 @@
 
                 <section id="page-rentals" class="page">
                     <div id="rentalList" class="stack"></div>
-                    <p class="note"><span data-icon="info"></span>Når en leie avsluttes fjernes kjøretøyet fra garasjen din.</p>
+                    <p class="note"><span data-icon="info"></span>Når en leie avsluttes fjernes kjøretøyet fra garasjen din. Lånebiler leveres ved å parkere dem i garasjen.</p>
                 </section>
 
                 <section id="page-history" class="page">
@@ -95,6 +95,12 @@
 
         <div id="toastContainer" class="toasts" aria-live="polite"></div>
     </main>
+
+    <!-- Vises i FruitOS til dataene kommer. -->
+    <section id="status" class="loading-screen" hidden>
+        <span class="status-spinner" aria-hidden="true"></span>
+        <p>Vent litt …</p>
+    </section>
 
     <!-- FruitOS-SDK (tema, tastatur, speiling) når bilkjøpet kjører som app. -->
     <script src="nui://shift_fruitos/html/sdk/fruitos-app.js"></script>

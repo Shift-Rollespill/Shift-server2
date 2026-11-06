@@ -184,7 +184,7 @@ local function declareBankrupt(job)
         local player = exports.qbx_core:GetPlayerByCitizenId(cid)
         if exports.qbx_core:RemovePlayerFromJob(cid, job) then
             removed = removed + 1
-            SetAllowedBossSections(cid, job, {})
+            ClearBossSections(cid, job)
             TriggerEvent('shift_management:server:employmentEnded', cid, job)
             if player then
                 notify(player.PlayerData.source, ('%s er slått konkurs. Du er ikke lenger ansatt der.'):format(label), 'error')

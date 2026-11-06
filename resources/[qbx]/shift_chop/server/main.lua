@@ -23,16 +23,11 @@ local function notify(src, kind, text)
     TriggerClientEvent('ox_lib:notify', src, { type = kind, title = Config.Name, description = text })
 end
 
--- Bilbilde fra uz_AutoShot (lastet opp til CDN). Appen faller tilbake til
--- FiveM sine bilder av vanlige GTA-biler, og til slutt en tegning.
-local photoIndex, photoLoadedAt = nil, 0
+-- Bilbilde: kun fra Vehicle Studio (jg-vehiclestudio). Uten bilde vises tegning.
 local function vehicleImage(model)
-    if not photoIndex or now() - photoLoadedAt > 60 then
-        local ok, data = pcall(json.decode, LoadResourceFile('uz_AutoShot', 'image-index.json') or '{}')
-        photoIndex = ok and type(data) == 'table' and data or {}
-        photoLoadedAt = now()
-    end
-    return photoIndex['vehicles/' .. model .. '.png']
+    if GetResourceState('jg-vehiclestudio') ~= 'started' then return nil end
+    local ok, url = pcall(function() return exports['jg-vehiclestudio']:getImage(model) end)
+    if ok and type(url) == 'string' and url ~= '' then return url end
 end
 
 -- ---------------------------------------------------------------------------
@@ -800,46 +795,37 @@ AddEventHandler('playerDropped', function()
 end)
 
 -- ---------------------------------------------------------------------------
--- Bilder av bilene (uz_AutoShot), som i bilkjøpet
+-- Bilder: /verkstedfoto viser bilene som mangler bilde fra Vehicle Studio
 -- ---------------------------------------------------------------------------
--- GTA-bilene har bilde fra FiveM (docs.fivem.net), så bare tilleggsbilene
--- trenger egne bilder.
 local function missingPhotos()
-    local missing = {}
+    local missing, seen = {}, {}
     for _, pool in ipairs(pools) do
         for _, vehicle in ipairs(pool) do
-            if not vehicle.addon then goto continue end
-            local key = 'vehicles/' .. vehicle.model .. '.png'
-            if not vehicleImage(vehicle.model) then
-                local file = LoadResourceFile('uz_AutoShot', 'shots/' .. key)
-                if not file or #file <= 32 then missing[#missing + 1] = vehicle.model end
+            if not seen[vehicle.model] and not vehicleImage(vehicle.model) then
+                seen[vehicle.model] = true
+                missing[#missing + 1] = vehicle.model
             end
-            ::continue::
         end
     end
     table.sort(missing)
     return missing
 end
 
--- /verkstedfoto          -> tilleggsbiler som mangler bilde
--- /verkstedfoto alle     -> alle bilene på nytt
--- /verkstedfoto <modell> -> én bil
-RegisterCommand('verkstedfoto', function(src, args)
-    local arg = args[1] and args[1]:lower()
-    local models
-    if arg == 'alle' then
-        models = {}
-        for _, pool in ipairs(pools) do for _, vehicle in ipairs(pool) do models[#models + 1] = vehicle.model end end
-    elseif arg then
-        models = { arg }
-    else
-        models = missingPhotos()
-    end
+-- Viser bilene som mangler bilde i chatten, så de kan fotograferes i Vehicle Studio (/vehiclestudio).
+local function showMissingPhotos(src, models)
     if src == 0 then
-        print(('[shift_chop] %d biler mangler bilde: %s'):format(#models, table.concat(models, ', ')))
+        print(('[Svartverkstedet] %d biler mangler bilde: %s'):format(#models, table.concat(models, ', ')))
         return
     end
-    if GetResourceState('uz_AutoShot') ~= 'started' then return notify(src, 'error', 'uz_AutoShot kjører ikke.') end
-    if #models == 0 then return notify(src, 'success', 'Alle bilene har allerede bilde.') end
-    TriggerClientEvent('shift_chop:capturePhotos', src, models)
+    if #models == 0 then
+        TriggerClientEvent('ox_lib:notify', src, { type = 'success', title = 'Svartverkstedet', description = 'Alle bilene har bilde fra Vehicle Studio.' })
+        return
+    end
+    TriggerClientEvent('chat:addMessage', src, { args = { 'Svartverkstedet', ('%d biler mangler bilde: %s'):format(#models, table.concat(models, ', ')) } })
+    TriggerClientEvent('ox_lib:notify', src, { type = 'inform', title = 'Svartverkstedet', duration = 10000,
+        description = ('%d biler mangler bilde (se chatten). Ta bilde av dem i Vehicle Studio.'):format(#models) })
+end
+
+RegisterCommand('verkstedfoto', function(src)
+    showMissingPhotos(src, missingPhotos())
 end, true)

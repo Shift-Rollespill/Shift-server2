@@ -263,6 +263,13 @@ return {
 			durability = 0.1,
 		},
 
+		-- shift_radar: håndholdt lasermåler (modell fra Luxart Pro Laser 4)
+		['WEAPON_PROLASER4'] = {
+			label = 'Lasermåler',
+			weight = 900,
+			durability = 0,
+		},
+
 		['WEAPON_GOLFCLUB'] = {
 			label = 'Golfkølle',
 			weight = 330,

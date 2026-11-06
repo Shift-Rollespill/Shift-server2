@@ -6,7 +6,7 @@ Config.AdminAce = 'command.fruitos'
 
 -- MIDLERTIDIG: false = alle spillere kan bruke /fruitos place og flytte/slette
 -- maskiner. Sett tilbake til true når plasseringen er ferdig.
-Config.RequireAdmin = false
+Config.RequireAdmin = true
 
 -- Avstand (meter, fra spilleren til kanten av propen) for «Bruk».
 Config.UseDistance = 1.2
@@ -27,6 +27,19 @@ Config.SpawnDistance = 75.0
 -- innenfor denne radiusen (meter) fra punktet du sikter på kan velges.
 Config.AimRadius = 0.5
 
+-- /fruitos erstattalle: alle props av samme modell innen så mange meter fra
+-- deg byttes ut (maks 150, serverens grense).
+Config.ReplaceAllRange = 80.0
+
+-- Skjermflater i egen modell (Lua-mønstre for modellnavn). Noen MLO-er har
+-- skjermbildene til alle PC-ene i et rom i én modell som ikke kan siktes på.
+-- Når en prop byttes ut med /fruitos erstatt(alle), skjules en slik modell også
+-- hvis den dekker originalen (hele rommets skjermbilder forsvinner da).
+-- NoPixel 4-stasjonen: sm_nve_op_lspd_int_ef_records_screens, …_jmain_screens osv.
+Config.ReplaceOverlays = {
+    '^sm_nve_op_lspd_int_.+_screens$'
+}
+
 -- Skjermprops. FruitOS tegnes på propens egen skjermtekstur (txd + txn):
 -- teksturen MÅ ligge i en .ytd. Egne props fra Blender: legg skjermteksturen i
 -- en egen .ytd.
@@ -37,7 +50,8 @@ Config.AimRadius = 0.5
 -- teksturbyttet alle kopier av modellen (bare hos den som bruker maskinen).
 --
 -- resW/resH: oppløsningen på skrivebordet. Høyere = skarpere, men tyngre.
--- 1920 er skarpt på vanlige skjermer.
+-- 1920 er skarpt på vanlige skjermer. resW = 'auto' (krever screen): like
+-- mange piksler som skjermflaten tar opp i bildet når kameraet er framme.
 --
 -- uv = { u0, v0, u1, v1 } (valgfri): hvis skjermflaten bare bruker en del av
 -- teksturen, tegnes skrivebordet bare der (resW/resH gjelder den delen).
@@ -53,6 +67,8 @@ Config.AimRadius = 0.5
 -- Uten screen brukes resW/resH og camera.distance/height/targetHeight.
 -- autostart = { id, fullscreen } (valgfri): app som åpnes når propen tas i
 -- bruk, hvis maskinoppsettet har den.
+-- mirror = false (valgfri): ingen speiling, ingen andre ser skjermen din,
+-- heller ikke de som står rett ved maskinen.
 --
 -- Sjekket og IKKE brukbare (skjermbildet ligger inni modellen):
 --   prop_monitor_01a, prop_monitor_04a, prop_monitor_li,
@@ -78,7 +94,7 @@ Config.Props = {
     -- stedet for inni modellen. Teksturbytte som på laptopen = full oppløsning.
     -- Skjermflaten er målt i modellen (0,593 × 0,329 m, emissive-shader).
     pc_ex = {
-        label = 'PC-skjerm',
+        label = 'PC-skjerm (med tastatur)',
         model = 'shift_monitor_01',
         txd = 'shift_monitor_01',
         txn = 'prop_trailer_desktop_01',
@@ -98,7 +114,7 @@ Config.Props = {
     -- gz_v_ct_airtraffic02 ligger i shift_monitor.ytd, men skjermflaten bruker
     -- bare øverste høyre fjerdedel av den (uv).
     pc_monitor = {
-        label = 'PC-skjerm 2',
+        label = 'PC-skjerm 2 (uten tastatur)',
         model = 'shift_monitor',
         txd = 'shift_monitor',
         txn = 'gz_v_ct_airtraffic02',
@@ -114,20 +130,48 @@ Config.Props = {
         camera = { axis = 'auto', fov = 40.0, margin = 1.55 }
     },
 
-    -- PC-skjerm 3 (shift_monitor_li.yft i shift_props/stream/fruitos), kopi av
-    -- prop_monitor_li. Skjermteksturen prop_life_screen_01 lå innebygd i .yft-en
-    -- (kunne ikke byttes); 2026-09-30 er den gjort om til ekstern referanse, så
-    -- den hentes fra shift_monitor_li.ytd (backup av originalene i scratchpad).
-    -- Skjermflaten målt i modellen: 0,472 × 0,316 m, heller ca. 5° bakover.
-    -- Bilforhandlerens katalogskjermer bruker en egen kopi (shift_monitor_li_kat).
     monitor_li = {
-        label = 'PC-skjerm 3',
+        label = 'PC-skjerm Lifeinvader (uten tastatur)',
         model = 'shift_monitor_li',
         txd = 'shift_monitor_li',
         txn = 'prop_life_screen_01',
         activeModel = 'shift_monitor_li_on',
-        screen = { width = 0.472, height = 0.316, center = vec3(-0.002, -0.065, 0.312), tilt = 5.0 },
+        -- Modellen er basert på prop_monitor_li og kan beholde den opprinnelige
+        -- teksturordboken i shaderen selv om YTD-en har fått nytt navn.
+        txdAliases = { 'shift_monitor_li', 'shift_monitor_li_on', 'prop_monitor_li' },
         resW = 1920,
+        resH = 1080,
+        -- Skjermflaten (meter), anslått fra skjermbilder i PDM: ca. 0,50 × 0,37 m,
+        -- nederste kant ca. 0,15 m over foten. Uten dette sikter kameraet på foten.
+        -- Ser du for mye/lite, juster center.z (opp/ned) eller margin (nær/langt).
+        screen = { width = 0.50, height = 0.37, center = vec3(0.0, 0.0, 0.33) },
+        -- 1.5: litt luft rundt skjermen, så tastebaren nede til høyre får plass.
+        camera = { axis = 'auto', fov = 40.0, margin = 1.5 },
+        -- ox_target-sirkelen litt under skjermmidten.
+        targetDrop = 0.035,
+        targetForward = 0.055,
+        targetRight = 0.005
+    },
+
+    fm_lsc_car_monitor_prop = {
+        label = 'Bilforhandler-skjerm (LSC)',
+        model = 'fm_lsc_car_monitor_prop',
+        txd = 'fm_lsc_textures',
+        txn = 'fm_lsc_logo',
+        resW = 1024,
+        resH = 1024,
+        uv = { 0.0, 0.0, 1.0, 1.0 },
+        camera = { axis = 'auto', fov = 40.0, margin = 1.55 }
+    },
+
+    kiiya_dealer_prop_infostand = {
+        label = 'Bilforhandler-infostand',
+        model = 'kiiya_dealer_prop_infostand',
+        txd = 'kiiya_deal_extratxd',
+        txn = 't_details',
+        resW = 1024,
+        resH = 1024,
+        uv = { 0.0, 0.0, 1.0, 1.0 },
         camera = { axis = 'auto', fov = 40.0, margin = 1.55 }
     },
 
@@ -145,13 +189,22 @@ Config.Props = {
         txd = 'kiiya_pillbox_main',
         txn = 'kiiya_pillbox_screen2',
         uv = { 0.0, 0.0, 1.0, 0.5 },
-        -- Skjermen heller bakover som en pult (tilt = grader fra loddrett);
-        -- mål og vinkel anslått fra skjermbilde i spillet.
-        screen = { width = 0.68, height = 0.34, center = vec3(0.0, 0.03, 0.19), tilt = 70.0 },
+        -- Skjermen heller bakover som en pult (tilt = grader fra loddrett).
+        -- Målene er regnet ut fra skjermbilde i spillet: flaten er 16:9-aktig
+        -- (0,543 × 0,309 m), ikke 2:1, ellers ble alt strukket i høyden.
+        screen = { width = 0.543, height = 0.309, center = vec3(0.0, 0.03, 0.19), tilt = 70.0 },
         -- Venstre kant av flaten ligger bak rammen (iFruit-logoen ble kuttet).
         inset = { 0.0, 0.0, 0.0, 0.025 },
-        resW = 1200,
-        camera = { axis = 'auto', fov = 40.0, margin = 1.35 },
+        -- 'auto': skrivebordet får like mange piksler som skjermen tar opp i
+        -- spillerens oppløsning. For lav = uskarpt, for høy = hakkete kanter
+        -- (teksturen krympes uten utjevning).
+        resW = 'auto',
+        -- margin 1.15: skjermen fyller nesten hele bildet (lettere å lese).
+        camera = { axis = 'auto', fov = 40.0, margin = 1.15 },
+        -- Skjermen lyses opp av rommet (ikke selvlysende): målt i spillet blir
+        -- en farge vist som ca. 1,7 × farge + 13. Uten dette ble mørke flater
+        -- grå og alt så utvasket ut. (Ulik justering per fargekanal ga brunt.)
+        display = { gain = 1.7, offset = 13 },
         -- Bilkjøp åpnes i fullskjerm når tabletten tas i bruk (maskinoppsettet
         -- må ha bilkjøp, f.eks. «ambulanse»).
         autostart = { id = 'bilkjop', fullscreen = true }
@@ -170,6 +223,13 @@ Config.Props = {
 --             Med public = true slipper alle inn i appen; job = {...} gir appen
 --             et eget jobbkrav.
 --   folders : faste mapper med dokumenter som kan leses i Finder
+--   idle    : valgfri { url = 'nui://…', width, range }. Side som vises på skjermen når
+--             ingen bruker maskinen (ventebilde). Får uv/inset/gain som i skrivebordet.
+--             width = oppløsning (standard 1280), range = meter (standard 35).
+--   mirror  : false = de som står ved siden av ser ikke økten (ingen speiling).
+--   autostart : valgfri { id, fullscreen, kiosk }. App som åpnes når maskinen
+--             tas i bruk. Går foran propens autostart. kiosk = true: bare appen
+--             vises, uten menylinje, dokk og vindusramme; lukkes den, går man fra maskinen.
 -- Finder, Spill og Søppel finnes alltid på alle maskiner og er åpne for alle.
 Config.Machines = {
     offentlig = {
@@ -187,6 +247,7 @@ Config.Machines = {
         job = { police = 0 },
         apps = {
             { id = 'bilkjop', params = { dealer = 'politi' } },
+            'resepsjon',
             'sjefsmeny'
         },
         folders = {
@@ -255,6 +316,74 @@ Config.Machines = {
             { id = 'bilkjop', params = { dealer = 'helse' } },
             'sjefsmeny'
         },
+        folders = {}
+    },
+
+    -- Kontormaskiner med sjefsmeny (shift_management) for bedriftene.
+    pizzathis = {
+        label = 'Pizzathis – Kontor',
+        job = { pizzathis = 0 },
+        apps = { 'sjefsmeny' },
+        folders = {}
+    },
+
+    kebab = {
+        label = 'Amir Kebab – Kontor',
+        job = { kebab = 0 },
+        apps = { 'sjefsmeny' },
+        folders = {}
+    },
+
+    dynasty8 = {
+        label = 'Dynasty 8 – Kontor',
+        job = { realestate = 0 },
+        apps = { 'sjefsmeny' },
+        folders = {}
+    },
+
+    mekaniker = {
+        label = 'Auto Bodyshop – Kontor',
+        job = { mechanic = 0 },
+        apps = { 'sjefsmeny' },
+        folders = {}
+    },
+
+    mekaniker2 = {
+        label = 'Auto Repairs – Kontor',
+        job = { mechanic2 = 0 },
+        apps = { 'sjefsmeny' },
+        folders = {}
+    },
+
+    -- Bilutleie (shift_bilutleie), åpen for alle spillere. Plasser med
+    -- /fruitos plasser (eller /fruitos erstatt): prop «Infotablett (Pillbox)»
+    -- og dette oppsettet. Utleien åpnes i fullskjerm når tabletten tas i bruk.
+    bilutleie = {
+        label = 'Bilutleie',
+        apps = { 'bilutleie' },
+        -- kiosk = true: bare appen vises (ingen menylinje, dokk eller vindusramme).
+        autostart = { id = 'bilutleie', fullscreen = true, kiosk = true },
+        -- Ventebilde på skjermen når ingen bruker tabletten. width = oppløsning
+        -- (lavere = lettere; 1024 er skarpt nok på tabletten), range = meter.
+        idle = { url = 'nui://shift_bilutleie/html/idle.html', width = 1024, range = 25.0 },
+        hints = false,
+        -- Ingen speiling: tablettene er samme modell og deler skjermteksturen, så
+        -- tilskuere ville sett én persons økt på begge tablettene.
+        mirror = false,
+        folders = {}
+    },
+
+    -- Butikkranet (shift_storerobbery): PC-en på bakrommet i 24/7 og LTD, åpen for alle.
+    -- PC-ene legges inn med /butikkpc import (eller plasser én med /fruitos plasser og
+    -- kopier til like butikker med /butikkpc <butikknr>). Etterpå: restart shift_fruitos.
+    -- Appen «Tresor Service» (safehacket) åpnes i fullskjerm.
+    butikkran = {
+        label = 'Butikk – safesystem',
+        apps = { { id = 'store_safe', public = true } },
+        autostart = { id = 'store_safe', fullscreen = true, kiosk = true },
+        -- Ventebilde (klokke + safestatus) når ingen bruker PC-en. Gjelder bare dette oppsettet.
+        idle = { url = 'nui://shift_storerobbery/html/safehack/idle.html' },
+        hints = false,
         folders = {}
     }
 }

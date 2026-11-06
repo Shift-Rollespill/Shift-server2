@@ -71,12 +71,14 @@ Config.Nicotine = {
             requiredLabel = 'Lighter',
             prop = 'prop_cigar_02',
 
+            -- Sigar-modellen ligger motsatt vei av sigaretten, så den snus 180
+            -- grader. Munn-verdiene er de samme som /e cigar i emotemenyen.
             handBone = 64097,
             handPos = vec3(0.020, 0.02, -0.008),
-            handRot = vec3(100.0, 0.0, 100.0),
+            handRot = vec3(100.0, 0.0, -80.0),
             mouthBone = 47419,
-            mouthPos = vec3(0.015, -0.009, 0.003),
-            mouthRot = vec3(55.0, 0.0, 110.0),
+            mouthPos = vec3(0.010, 0.0, 0.0),
+            mouthRot = vec3(50.0, 0.0, -80.0),
 
             introDict = 'amb@world_human_smoking@male@male_a@enter',
             introClip = 'enter',

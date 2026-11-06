@@ -29,4 +29,19 @@ assert(not shown(), 'Cinematic bars hide both')
 state.cinematicBarsActive = false
 state.isOpen = false
 assert(not shown(), 'Explicit HUD off hides both')
-print('PASS: minimap visibility follows HUD for phone, inventory, pause and cinematic modes')
+state.isOpen = true
+
+-- Telefonen (iFruit) trekker bare kartet inn; HUD-en blir.
+local mapBody = assert(source:match('(local function shouldShowMap%(%).-end)'))
+local phone = { telefonOpen = false }
+env.LocalPlayer = { state = phone }
+local mapShown = assert(load(body .. '\n' .. mapBody .. '\nreturn shouldShowMap()', 'map_visibility', 't', env))
+assert(mapShown(), 'Map is visible with the phone put away')
+phone.telefonOpen = true
+assert(not mapShown(), 'Open phone retracts the map')
+assert(shown(), 'Open phone keeps the rest of the HUD')
+phone.telefonOpen = false
+state.isInvOpen = true
+assert(not mapShown(), 'Inventory still hides the map')
+state.isInvOpen = false
+print('PASS: minimap visibility follows HUD for focus, inventory, pause and cinematic modes; the phone retracts only the map')

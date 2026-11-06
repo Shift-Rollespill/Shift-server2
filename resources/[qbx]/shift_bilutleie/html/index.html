@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="no">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Bilutleie</title>
+    <link rel="stylesheet" href="style.css?v=10">
+    <script src="nui://shift_fruitos/html/sdk/fruitos-app.js?v=2"></script>
+</head>
+<body>
+    <main class="app">
+        <header class="head">
+            <div class="head-title">
+                <small data-text="titleSmall">Kjøretøy</small>
+                <strong data-text="title">Utleie</strong>
+            </div>
+            <div class="head-band">
+                <div class="brand">
+                    <strong id="brand">Escalera</strong>
+                    <small id="brandSub">RENT-A-CAR</small>
+                </div>
+            </div>
+        </header>
+
+        <label class="search">
+            <svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.8-4.8"/></svg>
+            <input id="search" type="text" autocomplete="off" spellcheck="false" placeholder="Søk">
+        </label>
+
+        <section id="mine" class="mine" hidden></section>
+
+        <h2 class="section" data-text="section">Ledige kjøretøy</h2>
+
+        <section id="grid" class="grid"></section>
+        <p id="status" class="status"></p>
+
+        <!-- Kopi av shift_vehiclehints (web/index.html + app.js): samme oppbygning
+             (#bar > .item > .key + .label, .sep mellom), bare andre taster. -->
+        <footer class="hints"><div id="bar">
+            <div class="item"><span class="key arrows"><svg viewBox="0 0 20 20"><path fill="currentColor" d="M10 1.8 13.2 5.6H6.8zM10 18.2 6.8 14.4h6.4zM1.8 10 5.6 6.8v6.4zM18.2 10 14.4 13.2V6.8z"/></svg></span><span class="label" data-text="move">Flytt</span></div>
+            <div class="sep"></div>
+            <div class="item"><span class="key">ENTER</span><span class="label" data-text="select">Velg</span></div>
+            <div class="sep"></div>
+            <div class="item"><span class="key">ESC</span><span class="label" data-text="close">Lukk</span></div>
+        </div></footer>
+
+        <div id="modal" class="modal" hidden>
+            <div class="sheet">
+                <div class="card-head">
+                    <strong id="mName">–</strong>
+                    <span id="mPrice" class="tag"></span>
+                </div>
+                <div id="mImage" class="card-image sheet-image"></div>
+                <div class="row"><span data-text="days">Antall døgn</span>
+                    <div class="stepper">
+                        <button id="dayMinus" type="button">−</button>
+                        <b id="days">1</b>
+                        <button id="dayPlus" type="button">+</button>
+                    </div>
+                </div>
+                <div class="row small"><span data-text="rentCost">Leie</span><b id="rentCost">0</b></div>
+                <div class="row small"><span data-text="deposit">Depositum</span><b id="depositCost">0</b></div>
+                <div class="row"><span data-text="total">Totalt</span><b id="total" class="total">0</b></div>
+                <div class="pay" id="pay">
+                    <button type="button" data-pay="bank" class="active"><b data-text="bank">Bank</b><small id="balBank">0</small></button>
+                    <button type="button" data-pay="cash"><b data-text="cash">Kontant</b><small id="balCash">0</small></button>
+                </div>
+                <p id="mMessage" class="message"></p>
+                <div class="actions">
+                    <button id="cancel" class="btn ghost" type="button" data-text="cancel">Avbryt</button>
+                    <button id="confirm" class="btn" type="button" data-text="rent">Lei nå</button>
+                </div>
+            </div>
+        </div>
+    </main>
+    <script src="app.js?v=9"></script>
+</body>
+</html>

@@ -11,8 +11,8 @@ Config.Helipads = {
         requireDuty = true,
         stock = 2,
         model = 'aw139',
-        interaction = vec3(-592.374, -629.049, 45.062),
-        spawn = vec4(-592.374, -629.049, 45.062, 180.131)
+        interaction = vec3(476.73, -1003.39, 45.91),
+        spawn = vec4(476.73, -1003.39, 45.91, 92.15)
     },
 
     ambulance = {

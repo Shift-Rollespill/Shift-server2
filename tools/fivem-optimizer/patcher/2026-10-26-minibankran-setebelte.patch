@@ -1,0 +1,1023 @@
+--- a/resources/[qbx]/shift_minibankran/client/main.lua
++++ b/resources/[qbx]/shift_minibankran/client/main.lua
+@@ -256,6 +256,7 @@
+     local started = false
+     local cancelled = false
+     local lastJerk = GetGameTimer()
++    local nextCheck = 0
+ 
+     --- Tastehintet står alltid som "[E] TAP / [ESC] CLOSE".
+     local function markStarted()
+@@ -278,9 +279,13 @@
+             break
+         end
+ 
+-        if interrupted(atm, coords) then
+-            cancelled = true
+-            break
++        -- Ytelse: 7 natives; 10 ganger i sekundet er nok til å merke et avbrudd.
++        if now >= nextCheck then
++            nextCheck = now + 100
++            if interrupted(atm, coords) then
++                cancelled = true
++                break
++            end
+         end
+ 
+         if not layout and not smash and not drill then
+@@ -427,6 +432,14 @@
+ --]]
+ local zones = {} -- [key] = zoneId
+ 
++-- Ytelse: canInteract kjøres av ox_target hvert 150. ms for hver minibank
++-- innen 5 m, og hver GlobalState-lesing pakker ut hele tabellen. Hold en
++-- kopi som oppdateres når serveren endrer den.
++local lockedAtms = GlobalState.shiftMinibankLocked or {}
++AddStateBagChangeHandler('shiftMinibankLocked', 'global', function(_, _, value)
++    lockedAtms = value or {}
++end)
++
+ local function pryOption(key)
+     return {
+         name = 'shift_minibankran:pry',
+@@ -441,7 +454,7 @@
+             if collecting then return false end
+             if cache.vehicle then return false end
+             if Shared.open[key] then return false end
+-            if GlobalState.shiftMinibankLocked and GlobalState.shiftMinibankLocked[key] then return false end
++            if lockedAtms[key] then return false end
+             return true
+         end,
+         onSelect = function()
+--- a/resources/[qbx]/shift_minibankran/client/props.lua
++++ b/resources/[qbx]/shift_minibankran/client/props.lua
+@@ -346,8 +346,64 @@
+             stackAt[i] = math.floor(slot * (i - 1) + slot * (0.25 + entry.piles[i].rand() * 0.6))
+         end
+ 
++        -- Ytelse: sprutet varer i 2,5 min med 3 sedler per 70 ms. Før ble hver
++        -- seddel laget med CreateObject og slettet med en egen SetTimeout
++        -- (~6 400 objekter per ran), hos ALLE som hadde minibanken streamet inn,
++        -- uansett avstand. Nå lastes modellen én gang, sedlene gjenbrukes når
++        -- levetiden er ute (cfg.reuseNotes), og de sprutes bare for spillere
++        -- innenfor cfg.viewDistance. Målt i tests/ytelse.lua.
++        local noteModel = Config.props.note
++        local noteReady = noteModel and loadModel(noteModel)
++        local reuse = cfg.reuseNotes ~= false
++        local viewDist = cfg.viewDistance or 50.0
++        local life = cfg.noteLifeMs or 950
++        local reuseAge = life - cfg.intervalMs / 2
++        local live, first, last = {}, 1, 0 -- FIFO: { obj, born }
++
++        local function dropNote(n, now)
++            local wait = n.born + life - now
++            if wait <= 0 then
++                if DoesEntityExist(n.obj) then DeleteEntity(n.obj) end
++            else
++                SetTimeout(wait, function()
++                    if DoesEntityExist(n.obj) then DeleteEntity(n.obj) end
++                end)
++            end
++        end
++
++        --- Sedler som fortsatt er i lufta når sprutet slutter, forsvinner til vanlig tid.
++        local function flushNotes()
++            local now = GetGameTimer()
++            for i = first, last do dropNote(live[i], now) live[i] = nil end
++            first, last = 1, 0
++            if noteReady then SetModelAsNoLongerNeeded(noteModel) end
++        end
++
++        --- En seddel klar til å skytes ut fra sluket: en gammel som har levd ut, ellers en ny.
++        local function nextNote(now)
++            if first <= last and now - live[first].born >= reuseAge then
++                local n = live[first]
++                live[first] = nil
++                first = first + 1
++                if DoesEntityExist(n.obj) then
++                    SetEntityCoordsNoOffset(n.obj, disp.x, disp.y, disp.z, false, false, false)
++                    -- En ny seddel spinner ikke; nullstill spinnet fra forrige tur.
++                    if SetEntityAngularVelocity then SetEntityAngularVelocity(n.obj, 0.0, 0.0, 0.0) end
++                    ActivatePhysics(n.obj)
++                    return n.obj
++                end
++            end
++            local obj = CreateObjectNoOffset(noteModel, disp.x, disp.y, disp.z, false, false, false)
++            if obj == 0 then return end
++            SetEntityAsMissionEntity(obj, true, true)
++            SetEntityNoCollisionEntity(obj, cache.ped, false)
++            SetEntityDynamic(obj, true)
++            ActivatePhysics(obj)
++            return obj
++        end
++
+         while GetGameTimer() - startT < cfg.sprayMs do
+-            if Shared.open[key] ~= entry then return end
++            if Shared.open[key] ~= entry then flushNotes() return end
+             local now = GetGameTimer()
+             local t = now - startT
+ 
+@@ -367,8 +423,10 @@
+ 
+             -- Flere sedler om gangen i en tett søyle, i tilfeldig retning
+             -- innenfor vifta. Fortsetter selv om bunker er plukket opp.
+-            for _ = 1, cfg.notesPerTick do
+-                local obj = spawnLocal(Config.props.note, disp)
++            local inView = noteReady and #(GetEntityCoords(cache.ped) - disp) <= viewDist
++            for _ = 1, inView and cfg.notesPerTick or 0 do
++                local obj
++                if reuse then obj = nextNote(now) else obj = spawnLocal(noteModel, disp) end
+                 if obj then
+                     local a = math.rad((math.random() - 0.5) * cfg.fanDegrees)
+                     local ox, oy = geo.outward.x, geo.outward.y
+@@ -380,14 +438,28 @@
+                         dx * spread + (math.random() - 0.5) * 0.6,
+                         dy * spread + (math.random() - 0.5) * 0.6,
+                         cfg.upForce * (0.75 + math.random() * 0.5))
+-                    SetTimeout(cfg.noteLifeMs or 950, function()
+-                        if DoesEntityExist(obj) then DeleteEntity(obj) end
+-                    end)
++                    if reuse then
++                        last = last + 1
++                        live[last] = { obj = obj, born = now }
++                    else
++                        SetTimeout(life, function()
++                            if DoesEntityExist(obj) then DeleteEntity(obj) end
++                        end)
++                    end
+                 end
+             end
+ 
++            -- Sedler som har levd ut uten å bli gjenbrukt (spilleren gikk ut
++            -- av rekkevidde), forsvinner til vanlig tid.
++            while first <= last and now - live[first].born >= life do
++                dropNote(live[first], now)
++                live[first] = nil
++                first = first + 1
++            end
++
+             Wait(cfg.intervalMs)
+         end
++        flushNotes()
+ 
+         -- La alt lande, frys det der det ligger, og sett opp PICKUP på bunkene.
+         Wait(cfg.settleSeconds * 1000)
+@@ -1073,7 +1145,7 @@
+     local center = (f[1] + f[2] + f[3] + f[4]) / 4
+     local target = center + geo.right * (cfg.targetSide or 0.0) + vec3(0.0, 0.0, cfg.targetUp or 0.0)
+ 
+-    dr = { obj = obj, geo = geo, target = target, sparkAt = target, stage = 'start' }
++    dr = { obj = obj, geo = geo, target = target, sparkAt = target, stage = 'start', key = Shared.prying }
+ 
+     -- Rett inn i drillestillingen (ingen oppstartsanimasjon - den tok tid).
+     local into = -geo.outward
+@@ -1120,9 +1192,14 @@
+     if cfg.sound then
+         loadAudio()
+         dr.sound = GetSoundId()
+-        PlaySoundFromEntity(dr.sound, 'Drill', obj, 'DLC_HEIST_FLEECA_SOUNDSET', true, 0)
++        -- Drillen er et lokalt objekt, så lyden kan ikke sendes over nettet
++        -- herfra; de andre spiller den selv (RemoteDrill under).
++        PlaySoundFromEntity(dr.sound, 'Drill', obj, 'DLC_HEIST_FLEECA_SOUNDSET', false, 0)
+     end
+ 
++    -- De andre i nærheten skal se drillen i hånda og høre den.
++    if dr.key then TriggerServerEvent('shift_minibankran:drillState', dr.key, true) end
++
+     -- Hold animasjonen i gang.
+     CreateThread(function()
+         local me = dr
+@@ -1163,6 +1240,7 @@
+     if not dr then return end
+     local me = dr
+     dr = nil
++    if me.key then TriggerServerEvent('shift_minibankran:drillState', me.key, false) end
+     if me.sound then
+         StopSound(me.sound)
+         ReleaseSoundId(me.sound)
+@@ -1184,3 +1262,91 @@
+     if DoesEntityExist(dr.obj) then DeleteEntity(dr.obj) end
+     dr = nil
+ end)
++
++-- ===========================================================================
++--[[
++    Drillen hos de ANDRE spillerne (Trello #129: alle skal se det samme).
++
++    Drillen og lyden er lokale objekter hos raneren, så før så andre bare en
++    mann som sto med hendene framme. Animasjonen synkes av spillet selv, men
++    propen og lyden må hver klient lage selv: serveren sier fra når en
++    spiller begynner/slutter å drille, og alle innenfor Config.drill.syncDistance
++    fester sin egen lokale drill i hånda hans og spiller drillelyden fra den.
++--]]
++
++local remote = {} -- [serverId] = { obj, sound, ped, coords, untilAt }
++
++local function stopRemote(src)
++    local r = remote[src]
++    if not r then return end
++    remote[src] = nil
++    if r.sound then StopSound(r.sound) ReleaseSoundId(r.sound) end
++    if r.obj and DoesEntityExist(r.obj) then DeleteEntity(r.obj) end
++end
++
++local watcher = false
++
++--- Rydder opp hvis raneren forsvinner, går langt unna eller stopp-meldingen
++--- aldri kommer. Går bare mens noen andre faktisk driller.
++local function watchRemote()
++    if watcher then return end
++    watcher = true
++    CreateThread(function()
++        while next(remote) do
++            Wait(1000)
++            local now = GetGameTimer()
++            local myPos = GetEntityCoords(cache.ped)
++            for src, r in pairs(remote) do
++                if now > r.untilAt or not DoesEntityExist(r.ped)
++                    or #(myPos - r.coords) > (Config.drill.syncDistance or 60.0) + 20.0 then
++                    stopRemote(src)
++                end
++            end
++        end
++        watcher = false
++    end)
++end
++
++local function startRemote(src, coords)
++    local cfg = Config.drill
++    local player = GetPlayerFromServerId(src)
++    if player == -1 then return end -- ikke i nærheten (ikke streamet inn)
++    local ped = GetPlayerPed(player)
++    if ped == 0 or not DoesEntityExist(ped) then return end
++    if #(GetEntityCoords(cache.ped) - coords) > (cfg.syncDistance or 60.0) then return end
++    if not IsModelInCdimage(cfg.model) or not pcall(lib.requestModel, cfg.model, 5000) then return end
++
++    stopRemote(src)
++    local pos = GetEntityCoords(ped)
++    local obj = CreateObject(cfg.model, pos.x, pos.y, pos.z + 0.2, false, false, false)
++    SetEntityCollision(obj, false, false)
++    local o = cfg.offset
++    AttachEntityToEntity(obj, ped, GetPedBoneIndex(ped, cfg.bone), o.pos.x, o.pos.y, o.pos.z,
++        o.rot.x, o.rot.y, o.rot.z, true, true, false, true, 1, true)
++    SetModelAsNoLongerNeeded(cfg.model)
++
++    -- Et ran tar ca. 20-60 s; stopp-meldingen kommer normalt lenge før dette.
++    local r = { obj = obj, ped = ped, coords = coords, untilAt = GetGameTimer() + 180000 }
++    remote[src] = r
++    if cfg.sound then
++        loadAudio()
++        if remote[src] ~= r then return end -- stoppet mens lyden lastet
++        r.sound = GetSoundId()
++        PlaySoundFromEntity(r.sound, 'Drill', obj, 'DLC_HEIST_FLEECA_SOUNDSET', false, 0)
++    end
++    watchRemote()
++end
++
++RegisterNetEvent('shift_minibankran:client:drill', function(src, coords, on)
++    if src == cache.serverId then return end
++    if on then
++        startRemote(src, vec3(coords.x, coords.y, coords.z))
++    else
++        stopRemote(src)
++    end
++end)
++
++AddEventHandler('onResourceStop', function(resource)
++    if resource ~= cache.resource then return end
++    for src in pairs(remote) do stopRemote(src) end
++end)
+--- a/resources/[qbx]/shift_minibankran/client/minigame.lua
++++ b/resources/[qbx]/shift_minibankran/client/minigame.lua
+@@ -26,7 +26,7 @@
+ local dui, textureReady, duiSize, drawSize
+ local active, drawCoords = false, nil
+ local sweep, done, stages = 0.0, 0, 0
+-local lastSweep, lastDone, lastFull = -1, -1, 0
++local lastSweep, lastDone, lastFull, lastSend = -1, -1, 0, 0
+ 
+ Minigame = {}
+ 
+@@ -101,9 +101,15 @@
+ 
+     -- Send med en gang, ikke vent på tegnetråden. Da kommer endringen fram
+     -- i samme frame som E-trykket.
++    -- Ytelse: når ringen bare renner tilbake (ingen trykk), sendes den maks
++    -- ~30 ganger i sekundet i stedet for hvert bilde; siden tweener selv.
++    -- Trykk og ferdige trinn går fortsatt ut samme frame.
+     if active and (useNui() or textureReady) and (done ~= lastDone or math.abs(sweep - lastSweep) >= 0.002) then
+-        send({ sweep = sweep, done = done })
+-        lastSweep, lastDone = sweep, done
++        local now = GetGameTimer()
++        if done ~= lastDone or sweep > lastSweep or now - lastSend >= 33 then
++            send({ sweep = sweep, done = done })
++            lastSweep, lastDone, lastSend = sweep, done, now
++        end
+     end
+ end
+ 
+--- a/resources/[qbx]/shift_minibankran/client/witness.lua
++++ b/resources/[qbx]/shift_minibankran/client/witness.lua
+@@ -31,17 +31,22 @@
+     local pedPos = GetEntityCoords(ped)
+     local dist = #(myPos - pedPos)
+     if dist > c.radius then return false end
+-    if not HasEntityClearLosToEntity(ped, me, 17) then return false end
+ 
+-    if dist <= (c.hearRadius or 0.0) then return true end
++    -- Ytelse: synsfeltet sjekkes FØR siktlinja. HasEntityClearLosToEntity er
++    -- en stråletest, og NPC-er som ser en annen vei sjekkes på nytt hvert
++    -- 1,5 s. Samme svar som før, i en billigere rekkefølge.
++    if dist > (c.hearRadius or 0.0) then
++        -- Ser NPC-en mot deg? (innenfor synsfeltet hennes)
++        local fwd = GetEntityForwardVector(ped)
++        local to = myPos - pedPos
++        local len = math.sqrt(to.x * to.x + to.y * to.y)
++        if len >= 0.01 then
++            local cosAngle = (fwd.x * to.x + fwd.y * to.y) / len
++            if cosAngle < math.cos(math.rad((c.viewAngle or 140.0) / 2)) then return false end
++        end
++    end
+ 
+-    -- Ser NPC-en mot deg? (innenfor synsfeltet hennes)
+-    local fwd = GetEntityForwardVector(ped)
+-    local to = myPos - pedPos
+-    local len = math.sqrt(to.x * to.x + to.y * to.y)
+-    if len < 0.01 then return true end
+-    local cosAngle = (fwd.x * to.x + fwd.y * to.y) / len
+-    return cosAngle >= math.cos(math.rad((c.viewAngle or 140.0) / 2))
++    return HasEntityClearLosToEntity(ped, me, 17)
+ end
+ 
+ local function takeControl(ped)
+--- a/resources/[qbx]/shift_minibankran/client/visual.lua
++++ b/resources/[qbx]/shift_minibankran/client/visual.lua
+@@ -50,31 +50,46 @@
+ 
+ --- Hullet i fronten: mørk bakvegg, en litt lysere kant, og noen hyller
+ --- der kassettene satt.
+-local function drawHole(v, k)
++--- Ytelse: hullet står stille, så hjørnene regnes ut én gang (her) i stedet
++--- for hver frame; drawHole tegner bare de ferdige firkantene.
++local function bakeHole(v)
+     local f = v.face
+-    local c = Config.visual.colors
+     local out = v.outward * 0.002
++    local quads = {}
++    local function add(a, b, c, d, col) quads[#quads + 1] = { a, b, c, d, col } end
+ 
+-    quad(f[1], f[2], f[3], f[4], shade(c.hole, k))
++    add(f[1], f[2], f[3], f[4], 'hole')
+ 
+     -- Kant rundt hullet
+     local inset = 0.035
+     local function inner(p, dx, dz) return p + v.right * dx + vec3(0.0, 0.0, dz) + out end
+     local i1, i2 = inner(f[1], inset, inset), inner(f[2], -inset, inset)
+     local i3, i4 = inner(f[3], -inset, -inset), inner(f[4], inset, -inset)
+-    local edge = shade(c.holeEdge, k)
+-    quad(f[1] + out, f[2] + out, i2, i1, edge)
+-    quad(f[2] + out, f[3] + out, i3, i2, edge)
+-    quad(f[3] + out, f[4] + out, i4, i3, edge)
+-    quad(f[4] + out, f[1] + out, i1, i4, edge)
++    add(f[1] + out, f[2] + out, i2, i1, 'holeEdge')
++    add(f[2] + out, f[3] + out, i3, i2, 'holeEdge')
++    add(f[3] + out, f[4] + out, i4, i3, 'holeEdge')
++    add(f[4] + out, f[1] + out, i1, i4, 'holeEdge')
+ 
+     -- Hyller (tomme kassettspor)
+-    local shelf = shade(c.shelf, k)
+     for n = 1, 3 do
+         local t = n / 4
+         local a = lerp(i1, i4, t) + out
+         local b = lerp(i2, i3, t) + out
+-        quad(a, b, b + vec3(0.0, 0.0, 0.025), a + vec3(0.0, 0.0, 0.025), shelf)
++        add(a, b, b + vec3(0.0, 0.0, 0.025), a + vec3(0.0, 0.0, 0.025), 'shelf')
++    end
++    return quads
++end
++
++local function drawHole(v, k)
++    if v.holeK ~= k then
++        local c = Config.visual.colors
++        v.holeK = k
++        v.holeCols = { hole = shade(c.hole, k), holeEdge = shade(c.holeEdge, k), shelf = shade(c.shelf, k) }
++    end
++    local cols = v.holeCols
++    for i = 1, #v.hole do
++        local q = v.hole[i]
++        quad(q[1], q[2], q[3], q[4], cols[q[5]])
+     end
+ end
+ 
+@@ -149,6 +164,7 @@
+         drawPanel = Config.props.panel == 'draw',
+         drawHole = Config.visual.hole,
+     }
++    if v.drawHole then v.hole = bakeHole(v) end
+     entry.visual = v
+     active[entry] = v
+ end
+@@ -160,23 +176,31 @@
+ end
+ 
+ CreateThread(function()
++    local k, nextLight = 1.0, 0
+     while true do
+         if next(active) then
+             local ped = GetEntityCoords(cache.ped)
+-            local k = lightFactor()
+             local now = GetGameTimer()
++            -- Ytelse: klokka trengs bare av og til.
++            if now >= nextLight then k, nextLight = lightFactor(), now + 1000 end
+             local dur = Config.visual.fallMs
++            local near = false
+ 
+             for _, v in pairs(active) do
+                 if #(ped - v.center) < Config.visual.drawDistance then
+-                    if v.drawHole then drawHole(v, k) end
++                    near = true
++                    -- Ytelse: 32 DrawPoly per frame for hullet; hopp over når
++                    -- minibanken ikke er på skjermen.
++                    local c = v.center
++                    if v.drawHole and (not IsSphereVisible or IsSphereVisible(c.x, c.y, c.z, 1.0)) then drawHole(v, k) end
+                     if v.drawPanel then
+                         local t = v.start == 0 and 1.0 or math.min((now - v.start) / dur, 1.0)
+                         drawPanel(v, t, k)
+                     end
+                 end
+             end
+-            Wait(0)
++            -- Ytelse: ingen åpen minibank innen tegneavstand -> sjekk igjen om et halvt sekund.
++            Wait(near and 0 or 500)
+         else
+             Wait(500)
+         end
+--- a/resources/[qbx]/shift_minibankran/server/main.lua
++++ b/resources/[qbx]/shift_minibankran/server/main.lua
+@@ -360,6 +360,33 @@
+     end
+ end)
+ 
++--- Raneren har tatt fram / lagt bort drillen. Videresendes til alle, så de
++--- andre kan vise drillen i hånda hans og spille lyden (Trello #129).
++--- @param source number
++--- @param atm table
++--- @param on boolean
++local function broadcastDrill(source, atm, on)
++    TriggerClientEvent('shift_minibankran:client:drill', -1, source, atm.coords, on)
++end
++
++RegisterNetEvent('shift_minibankran:drillState', function(key, on)
++    local source = source
++    if not validKey(key) then return end
++    local atm = atms[key]
++    if not atm then return end
++
++    if on == true then
++        -- Bare den som faktisk driller denne minibanken nå, og bare én gang.
++        if atm.pryingBy ~= source or atm.openedAt or atm.drillBy == source then return end
++        if not nearby(source, atm.coords, 3.0) then return end
++        atm.drillBy = source
++        broadcastDrill(source, atm, true)
++    elseif atm.drillBy == source then
++        atm.drillBy = nil
++        broadcastDrill(source, atm, false)
++    end
++end)
++
+ RegisterNetEvent('shift_minibankran:requestSync', function()
+     local source = source
+     local payload = {}
+@@ -379,6 +406,10 @@
+     local source = source
+     for _, atm in pairs(atms) do
+         if atm.pryingBy == source then atm.pryingBy = nil end
++        if atm.drillBy == source then
++            atm.drillBy = nil
++            broadcastDrill(source, atm, false)
++        end
+     end
+ end)
+ 
+--- a/resources/[qbx]/shift_minibankran/shared/config.lua
++++ b/resources/[qbx]/shift_minibankran/shared/config.lua
+@@ -170,12 +170,14 @@
+ 
+ -- Det åpne hullet og det tegnede panelet (client/visual.lua).
+ Config.visual = {
+-    hole = false,           -- mørk, tom front når minibanken er åpnet (av)
++    -- Mørk, tom front når minibanken er åpnet: det klare tegnet på at den er
++    -- ranet (Trello #129). Vises for alle til minibanken nullstilles.
++    hole = true,
+     fallMs = 650,           -- hvor lang tid panelet bruker på å falle
+     panelThickness = 0.05,
+     panelGap = 0.35,        -- meter fra veggen til panelets hengselkant på bakken
+     panelRibs = 4,
+-    drawDistance = 45.0,
++    drawDistance = 30.0,    -- Ytelse: var 45; hullet er bare et par piksler lenger unna
+     nightFactor = 0.45,     -- DrawPoly er ulyst, så fargene dempes om natta
+     colors = {
+         hole = { 12, 12, 14 },
+@@ -228,6 +230,8 @@
+     sparks = nil,         -- ingen gnister
+     bigShake = 0,         -- ingen kamerarist
+     stepBack = 1.0,       -- hvor langt han går tilbake etter drillingen før pengene kommer (meter)
++    -- Andre spillere innenfor så mange meter ser drillen i hånda og hører den.
++    syncDistance = 60.0,
+ }
+ 
+ -- Slå opp minibanken med brekkjernet. Brekkjernet sitter i høyre hånd og
+@@ -316,6 +320,12 @@
+     notesPerTick = 3,    -- sedler per salve (mer = tettere sprut)
+     fanDegrees = 140,    -- hvor bred vifte pengene spruter i (grader)
+     noteLifeMs = 950,    -- sedlene forsvinner rett før de treffer bakken (kun bunkene blir liggende)
++    -- Ytelse: gjenbruk sedlene i stedet for å lage og slette en ny hver gang
++    -- (~45 objekter per ran i stedet for ~6 400). false = gammel oppførsel.
++    reuseNotes = true,
++    -- Sedlene sprutes bare for spillere innenfor så mange meter fra minibanken.
++    -- Bunkene og PLUKK OPP er der uansett.
++    viewDistance = 50.0,
+     spread = 2.0,        -- lengste avstand bunkene lander fra minibanken (meter)
+     spreadMin = 0.6,     -- korteste avstand
+     forwardForce = 1.1,  -- sedlenes fart utover
+--- a/resources/[qbx]/shift_seatbelt/config.lua
++++ b/resources/[qbx]/shift_seatbelt/config.lua
+@@ -1,239 +1,239 @@
+-Config = {}
+-
+-
+-Config.Debug = false -- Enable only when troubleshooting; disables most debug prints when false
+-
+-Config.VersionCheck = false -- Keep true to get important update and bug fix notifications
+-
+-Config.Seatbelt = {
+-    enabled = true, -- If false, only the seatbelt command works; no key/button toggles seatbelt
+-    type = "keymapping", -- "keymapping" (players can rebind in Settings > Key Bindings) or "control" (direct control ID check)
+-    key = "B", -- Default key for keymapping (e.g., "B", "F1", "G") - only used if type = "keymapping"
+-    controlId = 29, -- Control ID for B - only used if type = "control", Reference: https://docs.fivem.net/docs/game-references/controls/
+-    disableAnimation = false, -- If true, disables the seatbelt animation
+-    disableProp = false -- If true, disables the seatbelt prop (visual object)
+-}
+-
+-Config.BlockExitWhenBuckled = true -- If true: cannot exit while seatbelt on. If false: one F press unbuckles and exits
+-
+-Config.QuickExit = {
+-    enabled = true, -- Enable/disable double-F quick exit feature (only when Config.BlockExitWhenBuckled is true)
+-    timeWindow = 500, -- Time window in milliseconds for detecting double-F press (500ms = 0.5 seconds)
+-    exitKey = 75, -- Default: 75 (F key - Exit Vehicle), Reference for all control IDs: https://docs.fivem.net/docs/game-references/controls/
+-}
+-
+-Config.SeatbeltCommand = {
+-    enabled = false, -- Enable/disable seatbelt command
+-    name = "setebelte" -- Command name (e.g., "/setebelte" in chat)
+-}
+-
+-Config.SpeedUnit = "kmh" -- Speed unit options: "kmh" or "mph"
+-
+-Config.Notifications = {
+-    type = 'qbx', -- Options: 'ox_lib', 'esx', 'qb', 'qbx', 'wasabi', 'okok', 'custom', or 'none' ; Custom notification setup (scroll down here to add your custom notification code)
+-    title = 'Setebelte', -- Title for all notifications
+-    fasten = {
+-        text = 'Setebelte festet', -- Text for fasten notification
+-        duration = 3000, -- Duration in milliseconds
+-    },
+-    unfasten = {
+-        text = 'Setebelte løsnet', -- Text for unfasten notification
+-        duration = 3000, -- Duration in milliseconds
+-    },
+-    exitAttempt = {
+-        text = 'Du kan ikke gå ut av kjøretøyet mens du har på deg setebeltet', -- Text for exit attempt notification
+-        duration = 3000, -- Duration in milliseconds
+-    }
+-}
+-
+-Config.HUD = {
+-    enabled = false, -- Enable/disable HUD indicator when seatbelt is not fastened (shift_hud already shows its own seatbelt icon)
+-    minSpeed = 0.0, -- Minimum speed to show HUD indicator (KMH or MPH based on Config.SpeedUnit), 0.0 = always show when unfastened
+-    position = { -- Default position: right-centered
+-        top = "50%", -- Top position (CSS value: %, px, etc.)
+-        right = "5%", -- Right position (CSS value: %, px, etc.)
+-    },
+-    size = {
+-        width = "120px", -- Indicator width (CSS value: px, %, etc.)
+-        height = "120px", -- Indicator height (CSS value: px, %, etc.)
+-    }
+-}
+-
+--- Reference: https://docs.fivem.net/natives/?_0x29439776AAA00A62
+-Config.DisableSeatbeltsForVehicleClasses = {
+-    8,  -- Motorcycles
+-    13, -- Cycles
+-    14, -- Boats
+-    15 -- Helicopters
+-}
+-
+--- Find vehicle spawn codes here: https://forge.plebmasters.de/vehicles
+-Config.DisableSeatbeltsForVehicles = {
+-    "bmx", -- Bike
+-    "cruiser" -- Bike
+-}
+-
+--- █▀ █▀█ █░█ █▄░█ █▀▄ █▀
+--- ▄█ █▄█ █▄█ █░▀█ █▄▀ ▄█
+-
+--- Sounds: This script uses interact-sound resource for playing sounds
+--- interact-sound is not installed on this server, so all sounds are disabled below
+-Config.Sounds = {
+-    playForAllInVehicle = true, -- true = everyone in vehicle hears; false = individual: only you hear your fasten/unfasten, only unfastened players hear the alarm
+-    fasten = {
+-        enabled = true, -- Enable/disable fasten sound
+-        volume = 1.0, -- Volume for fasten sound (0.0 to 1.0)
+-    },
+-    unfasten = {
+-        enabled = true, -- Enable/disable unfasten sound
+-        volume = 1.0, -- Volume for unfasten sound (0.0 to 1.0)
+-    },
+-    alarm = {
+-        enabled = true, -- Enable/disable alarm sound
+-        volume = 1.0, -- Volume for alarm sound (0.0 to 1.0)
+-        speedThreshold = 30.0, -- Speed threshold for alarm
+-    }
+-}
+-
+--- █▀▀ ░░█ █▀▀ █▀▀ ▀█▀ █ █▀█ █▄░█
+--- ██▄ █▄█ ██▄ █▄▄ ░█░ █ █▄█ █░▀█
+-
+-Config.Ejection = {
+-    ejectDistance = 1.0, -- Forward distance for ejection position
+-    ejectHeight = 1.0, -- Height offset for ejection position
+-    ejectVelocityMultiplier = 1.0, -- Velocity multiplier for ejection force
+-    bodyDamageThreshold = 10.0, -- Minimum body damage (frameBodyChange) required to detect a collision (distinguishes collisions from hard braking)
+-
+-    -- Impact damage configuration based on collision speed (Note: With seatbelt you won't be ejected but still receive damage from collision)
+-    impactDamage = {
+-        low = {
+-            ejectChance = 40, -- Chance to eject when conditions are met (0-100)
+-            deathChance = 10, -- Chance to die on ejection (0-100), 0 = never die, 100 = always die
+-            speedThreshold = 80.0, -- Minimum speed for low impact category (KMH/MPH) - impacts at or above this speed are considered "low"
+-            minSpeedDrop = 65.0, -- Minimum absolute speed drop (KMH/MPH) required to trigger collision detection for this category
+-            ignoreRearCollisions = true, -- If true, rear collisions (hitting something with the back of the car) won't cause ejection for this category
+-            survivalDamage = {20, 40}, -- Random damage range if you survive: randomly picks a value between 20 and 40 (health loss amount)
+-            seatbeltDamage = {5, 15}, -- Random damage when wearing seatbelt (no ejection): picks value between 5-15 (set {0, 0} or nil to disable)
+-            stayDownAfterSurvival = true, -- Keep player down after surviving ejection
+-            stayDownDuration = 10000, -- Duration to stay down (ms)
+-            visualEffects = {
+-                enabled = true, -- Enable/disable visual effects for this impact level
+-                timecycleModifier = "Drunk", -- Timecycle modifier name (visual screen effect), find more timecycle modifiers here: https://forge.plebmasters.de/timecyclemods
+-                timecycleStrength = 0.5, -- Timecycle modifier strength (0.0 to 1.0, higher = stronger effect)
+-                cameraShake = "DRUNK_SHAKE", -- Camera shake type
+-                cameraShakeIntensity = 0.5, -- Camera shake intensity (0.0 to 1.0, higher = stronger shake)
+-                duration = 30000, -- Duration of visual effects in milliseconds
+-                movement = {
+-                    enabled = true, -- Enable/disable movement clipset
+-                    clipset = "move_m@drunk@slightlydrunk", -- Movement clipset name
+-                },
+-            },
+-        },
+-        medium = {
+-            ejectChance = 50, -- Chance to eject when conditions are met (0-100)
+-            deathChance = 35, -- Chance to die on ejection (0-100), 0 = never die, 100 = always die
+-            speedThreshold = 120.0, -- Minimum speed for medium impact category (KMH/MPH) - impacts at or above this speed are considered "medium"
+-            minSpeedDrop = 95.0, -- Minimum absolute speed drop (KMH/MPH) required to trigger collision detection for this category
+-            ignoreRearCollisions = true, -- If true, rear collisions (hitting something with the back of the car) won't cause ejection for this category
+-            survivalDamage = {20, 40}, -- Random damage range if you survive: randomly picks a value between 20 and 40 (health loss amount)
+-            seatbeltDamage = {15, 30}, -- Random damage when wearing seatbelt (no ejection): picks value between 15-30 (set {0, 0} or nil to disable)
+-            stayDownAfterSurvival = true, -- Keep player down after surviving ejection
+-            stayDownDuration = 15000, -- Duration to stay down (ms)
+-            visualEffects = {
+-                enabled = true, -- Enable/disable visual effects for this impact level
+-                timecycleModifier = "Drunk", -- Timecycle modifier name
+-                timecycleStrength = 0.7, -- Timecycle modifier strength (0.0 to 1.0)
+-                cameraShake = "DRUNK_SHAKE", -- Camera shake type
+-                cameraShakeIntensity = 0.7, -- Camera shake intensity (0.0 to 1.0)
+-                duration = 45000, -- Duration of visual effects in milliseconds
+-                movement = {
+-                    enabled = true, -- Enable/disable movement clipset
+-                    clipset = "move_m@drunk@moderatedrunk", -- Movement clipset name
+-                },
+-            },
+-        },
+-        high = {
+-            ejectChance = 100, -- Chance to eject when conditions are met (0-100)
+-            deathChance = 45, -- Chance to die on ejection (0-100), 0 = never die, 100 = always die
+-            speedThreshold = 160.0, -- Minimum speed for high impact category (KMH/MPH) - impacts at or above this speed are considered "high"
+-            minSpeedDrop = 110.0, -- Minimum absolute speed drop (KMH/MPH) required to trigger collision detection for this category
+-            ignoreRearCollisions = false, -- If true, rear collisions (hitting something with the back of the car) won't cause ejection for this category
+-            survivalDamage = {40, 70}, -- Random damage values taken if you survive (health loss amount)
+-            seatbeltDamage = {30, 50}, -- Random damage when wearing seatbelt (no ejection): picks value between 30-50 (set {0, 0} or nil to disable)
+-            stayDownAfterSurvival = true, -- Keep player down after surviving ejection
+-            stayDownDuration = 20000, -- Duration to stay down (ms)
+-            visualEffects = {
+-                enabled = true, -- Enable/disable visual effects for this impact level
+-                timecycleModifier = "player_transition", -- Timecycle modifier name
+-                timecycleStrength = 0.7, -- Timecycle modifier strength (0.0 to 1.0)
+-                cameraShake = "DRUNK_SHAKE", -- Camera shake type
+-                cameraShakeIntensity = 0.7, -- Camera shake intensity (0.0 to 1.0)
+-                duration = 45000, -- Duration of visual effects in milliseconds
+-                blackout = {
+-                    enabled = true, -- Enable/disable blackout effect (screen fades to black repeatedly)
+-                    duration = 25000, -- Total duration of blackout effect (ms) - how long the entire blackout sequence lasts
+-                    fadeDuration = 1000, -- Time to fade screen to black (ms) - transition time
+-                    blackDuration = 1500, -- Time to stay completely black (ms) - how long screen stays black
+-                    normalDuration = 1000, -- Time to stay normal before next blackout cycle (ms) - pause between blackouts
+-                    -- Cycle: fade to black → stay black → fade back → stay normal → repeat until duration ends
+-                },
+-                heartbeat = {
+-                    enabled = true, -- Enable/disable heartbeat sound
+-                    volume = 1.0, -- Volume for heartbeat sound (0.0 to 1.0)
+-                    duration = nil, -- Duration for heartbeat sound in milliseconds
+-                    -- nil = automatically uses visualEffects.duration (45000ms in this case)
+-                    -- Set a number (e.g., 10000) to override and use custom duration instead
+-                },
+-                movement = {
+-                    enabled = true, -- Enable/disable movement clipset
+-                    clipset = "move_m@drunk@moderatedrunk", -- Movement clipset name
+-                },
+-            },
+-        }
+-    }
+-}
+-
+--- █▀▀ █░█ █▄░█ █▀▀ ▀█▀ █ █▀█ █▄░█ █▀
+--- █▀░ █▄█ █░▀█ █▄▄ ░█░ █ █▄█ █░▀█ ▄█
+-
+-function ShowNotification(title, text, type, duration)
+-    if not Config.Notifications or not Config.Notifications.type or Config.Notifications.type == 'none' then
+-        return
+-    end
+-
+-    -- Skip the fasten/unfasten toasts (the HUD's seatbelt icon already shows this); keep e.g. the exit-blocked warning
+-    if text == Config.Notifications.fasten.text or text == Config.Notifications.unfasten.text then
+-        return
+-    end
+-
+-    local notificationType = Config.Notifications.type
+-    
+-    if notificationType == 'ox_lib' then
+-        lib.notify({
+-            title = title or 'Notification',
+-            description = text,
+-            type = type or 'info',
+-            duration = duration or 5000
+-        })
+-    elseif notificationType == 'esx' then
+-        if exports and exports['shift_seatbelt'] and exports['shift_seatbelt'].notifyESX then
+-            exports['shift_seatbelt']:notifyESX(title, text, type, duration)
+-        end
+-    elseif notificationType == 'qb' then
+-        if exports and exports['shift_seatbelt'] and exports['shift_seatbelt'].notifyQB then
+-            exports['shift_seatbelt']:notifyQB(text, type, duration)
+-        end
+-    elseif notificationType == 'qbx' then
+-        if exports and exports['shift_seatbelt'] and exports['shift_seatbelt'].notifyQBX then
+-            exports['shift_seatbelt']:notifyQBX(text, type, duration)
+-        end
+-    elseif notificationType == 'okok' then
+-        exports['okokNotify']:Alert(title or 'Notification', text, duration or 5000, type or 'info', false)
+-    elseif notificationType == 'wasabi' then
+-        exports.wasabi_notify:notify(title or 'Notification', text, duration or 5000, type or 'info', false, 'fas fa-bell')
+-    elseif notificationType == 'custom' then
+-        -- Note: Set Config.Notifications.type = 'custom' for this to work
+-        -- Add your custom notification code below this comment
+-        -- Example: exports['mst_notify']:Notify(title, text, type)
+-    end
++Config = {}
++
++
++Config.Debug = false -- Enable only when troubleshooting; disables most debug prints when false
++
++Config.VersionCheck = false -- Keep true to get important update and bug fix notifications
++
++Config.Seatbelt = {
++    enabled = true, -- If false, only the seatbelt command works; no key/button toggles seatbelt
++    type = "keymapping", -- "keymapping" (players can rebind in Settings > Key Bindings) or "control" (direct control ID check)
++    key = "B", -- Default key for keymapping (e.g., "B", "F1", "G") - only used if type = "keymapping"
++    controlId = 29, -- Control ID for B - only used if type = "control", Reference: https://docs.fivem.net/docs/game-references/controls/
++    disableAnimation = false, -- If true, disables the seatbelt animation
++    disableProp = true -- If true, disables the seatbelt prop (visual object). Shift: true (Trello #140, propen kostet opptil 3 % i resmon)
++}
++
++Config.BlockExitWhenBuckled = true -- If true: cannot exit while seatbelt on. If false: one F press unbuckles and exits
++
++Config.QuickExit = {
++    enabled = true, -- Enable/disable double-F quick exit feature (only when Config.BlockExitWhenBuckled is true)
++    timeWindow = 500, -- Time window in milliseconds for detecting double-F press (500ms = 0.5 seconds)
++    exitKey = 75, -- Default: 75 (F key - Exit Vehicle), Reference for all control IDs: https://docs.fivem.net/docs/game-references/controls/
++}
++
++Config.SeatbeltCommand = {
++    enabled = false, -- Enable/disable seatbelt command
++    name = "setebelte" -- Command name (e.g., "/setebelte" in chat)
++}
++
++Config.SpeedUnit = "kmh" -- Speed unit options: "kmh" or "mph"
++
++Config.Notifications = {
++    type = 'qbx', -- Options: 'ox_lib', 'esx', 'qb', 'qbx', 'wasabi', 'okok', 'custom', or 'none' ; Custom notification setup (scroll down here to add your custom notification code)
++    title = 'Setebelte', -- Title for all notifications
++    fasten = {
++        text = 'Setebelte festet', -- Text for fasten notification
++        duration = 3000, -- Duration in milliseconds
++    },
++    unfasten = {
++        text = 'Setebelte løsnet', -- Text for unfasten notification
++        duration = 3000, -- Duration in milliseconds
++    },
++    exitAttempt = {
++        text = 'Du kan ikke gå ut av kjøretøyet mens du har på deg setebeltet', -- Text for exit attempt notification
++        duration = 3000, -- Duration in milliseconds
++    }
++}
++
++Config.HUD = {
++    enabled = false, -- Enable/disable HUD indicator when seatbelt is not fastened (shift_hud already shows its own seatbelt icon)
++    minSpeed = 0.0, -- Minimum speed to show HUD indicator (KMH or MPH based on Config.SpeedUnit), 0.0 = always show when unfastened
++    position = { -- Default position: right-centered
++        top = "50%", -- Top position (CSS value: %, px, etc.)
++        right = "5%", -- Right position (CSS value: %, px, etc.)
++    },
++    size = {
++        width = "120px", -- Indicator width (CSS value: px, %, etc.)
++        height = "120px", -- Indicator height (CSS value: px, %, etc.)
++    }
++}
++
++-- Reference: https://docs.fivem.net/natives/?_0x29439776AAA00A62
++Config.DisableSeatbeltsForVehicleClasses = {
++    8,  -- Motorcycles
++    13, -- Cycles
++    14, -- Boats
++    15 -- Helicopters
++}
++
++-- Find vehicle spawn codes here: https://forge.plebmasters.de/vehicles
++Config.DisableSeatbeltsForVehicles = {
++    "bmx", -- Bike
++    "cruiser" -- Bike
++}
++
++-- █▀ █▀█ █░█ █▄░█ █▀▄ █▀
++-- ▄█ █▄█ █▄█ █░▀█ █▄▀ ▄█
++
++-- Sounds: This script uses interact-sound resource for playing sounds
++-- interact-sound is not installed on this server, so all sounds are disabled below
++Config.Sounds = {
++    playForAllInVehicle = true, -- true = everyone in vehicle hears; false = individual: only you hear your fasten/unfasten, only unfastened players hear the alarm
++    fasten = {
++        enabled = true, -- Enable/disable fasten sound
++        volume = 1.0, -- Volume for fasten sound (0.0 to 1.0)
++    },
++    unfasten = {
++        enabled = true, -- Enable/disable unfasten sound
++        volume = 1.0, -- Volume for unfasten sound (0.0 to 1.0)
++    },
++    alarm = {
++        enabled = true, -- Enable/disable alarm sound
++        volume = 1.0, -- Volume for alarm sound (0.0 to 1.0)
++        speedThreshold = 30.0, -- Speed threshold for alarm
++    }
++}
++
++-- █▀▀ ░░█ █▀▀ █▀▀ ▀█▀ █ █▀█ █▄░█
++-- ██▄ █▄█ ██▄ █▄▄ ░█░ █ █▄█ █░▀█
++
++Config.Ejection = {
++    ejectDistance = 1.0, -- Forward distance for ejection position
++    ejectHeight = 1.0, -- Height offset for ejection position
++    ejectVelocityMultiplier = 1.0, -- Velocity multiplier for ejection force
++    bodyDamageThreshold = 10.0, -- Minimum body damage (frameBodyChange) required to detect a collision (distinguishes collisions from hard braking)
++
++    -- Impact damage configuration based on collision speed (Note: With seatbelt you won't be ejected but still receive damage from collision)
++    impactDamage = {
++        low = {
++            ejectChance = 40, -- Chance to eject when conditions are met (0-100)
++            deathChance = 10, -- Chance to die on ejection (0-100), 0 = never die, 100 = always die
++            speedThreshold = 80.0, -- Minimum speed for low impact category (KMH/MPH) - impacts at or above this speed are considered "low"
++            minSpeedDrop = 65.0, -- Minimum absolute speed drop (KMH/MPH) required to trigger collision detection for this category
++            ignoreRearCollisions = true, -- If true, rear collisions (hitting something with the back of the car) won't cause ejection for this category
++            survivalDamage = {20, 40}, -- Random damage range if you survive: randomly picks a value between 20 and 40 (health loss amount)
++            seatbeltDamage = {5, 15}, -- Random damage when wearing seatbelt (no ejection): picks value between 5-15 (set {0, 0} or nil to disable)
++            stayDownAfterSurvival = true, -- Keep player down after surviving ejection
++            stayDownDuration = 10000, -- Duration to stay down (ms)
++            visualEffects = {
++                enabled = true, -- Enable/disable visual effects for this impact level
++                timecycleModifier = "Drunk", -- Timecycle modifier name (visual screen effect), find more timecycle modifiers here: https://forge.plebmasters.de/timecyclemods
++                timecycleStrength = 0.5, -- Timecycle modifier strength (0.0 to 1.0, higher = stronger effect)
++                cameraShake = "DRUNK_SHAKE", -- Camera shake type
++                cameraShakeIntensity = 0.5, -- Camera shake intensity (0.0 to 1.0, higher = stronger shake)
++                duration = 30000, -- Duration of visual effects in milliseconds
++                movement = {
++                    enabled = true, -- Enable/disable movement clipset
++                    clipset = "move_m@drunk@slightlydrunk", -- Movement clipset name
++                },
++            },
++        },
++        medium = {
++            ejectChance = 50, -- Chance to eject when conditions are met (0-100)
++            deathChance = 35, -- Chance to die on ejection (0-100), 0 = never die, 100 = always die
++            speedThreshold = 120.0, -- Minimum speed for medium impact category (KMH/MPH) - impacts at or above this speed are considered "medium"
++            minSpeedDrop = 95.0, -- Minimum absolute speed drop (KMH/MPH) required to trigger collision detection for this category
++            ignoreRearCollisions = true, -- If true, rear collisions (hitting something with the back of the car) won't cause ejection for this category
++            survivalDamage = {20, 40}, -- Random damage range if you survive: randomly picks a value between 20 and 40 (health loss amount)
++            seatbeltDamage = {15, 30}, -- Random damage when wearing seatbelt (no ejection): picks value between 15-30 (set {0, 0} or nil to disable)
++            stayDownAfterSurvival = true, -- Keep player down after surviving ejection
++            stayDownDuration = 15000, -- Duration to stay down (ms)
++            visualEffects = {
++                enabled = true, -- Enable/disable visual effects for this impact level
++                timecycleModifier = "Drunk", -- Timecycle modifier name
++                timecycleStrength = 0.7, -- Timecycle modifier strength (0.0 to 1.0)
++                cameraShake = "DRUNK_SHAKE", -- Camera shake type
++                cameraShakeIntensity = 0.7, -- Camera shake intensity (0.0 to 1.0)
++                duration = 45000, -- Duration of visual effects in milliseconds
++                movement = {
++                    enabled = true, -- Enable/disable movement clipset
++                    clipset = "move_m@drunk@moderatedrunk", -- Movement clipset name
++                },
++            },
++        },
++        high = {
++            ejectChance = 100, -- Chance to eject when conditions are met (0-100)
++            deathChance = 45, -- Chance to die on ejection (0-100), 0 = never die, 100 = always die
++            speedThreshold = 160.0, -- Minimum speed for high impact category (KMH/MPH) - impacts at or above this speed are considered "high"
++            minSpeedDrop = 110.0, -- Minimum absolute speed drop (KMH/MPH) required to trigger collision detection for this category
++            ignoreRearCollisions = false, -- If true, rear collisions (hitting something with the back of the car) won't cause ejection for this category
++            survivalDamage = {40, 70}, -- Random damage values taken if you survive (health loss amount)
++            seatbeltDamage = {30, 50}, -- Random damage when wearing seatbelt (no ejection): picks value between 30-50 (set {0, 0} or nil to disable)
++            stayDownAfterSurvival = true, -- Keep player down after surviving ejection
++            stayDownDuration = 20000, -- Duration to stay down (ms)
++            visualEffects = {
++                enabled = true, -- Enable/disable visual effects for this impact level
++                timecycleModifier = "player_transition", -- Timecycle modifier name
++                timecycleStrength = 0.7, -- Timecycle modifier strength (0.0 to 1.0)
++                cameraShake = "DRUNK_SHAKE", -- Camera shake type
++                cameraShakeIntensity = 0.7, -- Camera shake intensity (0.0 to 1.0)
++                duration = 45000, -- Duration of visual effects in milliseconds
++                blackout = {
++                    enabled = true, -- Enable/disable blackout effect (screen fades to black repeatedly)
++                    duration = 25000, -- Total duration of blackout effect (ms) - how long the entire blackout sequence lasts
++                    fadeDuration = 1000, -- Time to fade screen to black (ms) - transition time
++                    blackDuration = 1500, -- Time to stay completely black (ms) - how long screen stays black
++                    normalDuration = 1000, -- Time to stay normal before next blackout cycle (ms) - pause between blackouts
++                    -- Cycle: fade to black → stay black → fade back → stay normal → repeat until duration ends
++                },
++                heartbeat = {
++                    enabled = true, -- Enable/disable heartbeat sound
++                    volume = 1.0, -- Volume for heartbeat sound (0.0 to 1.0)
++                    duration = nil, -- Duration for heartbeat sound in milliseconds
++                    -- nil = automatically uses visualEffects.duration (45000ms in this case)
++                    -- Set a number (e.g., 10000) to override and use custom duration instead
++                },
++                movement = {
++                    enabled = true, -- Enable/disable movement clipset
++                    clipset = "move_m@drunk@moderatedrunk", -- Movement clipset name
++                },
++            },
++        }
++    }
++}
++
++-- █▀▀ █░█ █▄░█ █▀▀ ▀█▀ █ █▀█ █▄░█ █▀
++-- █▀░ █▄█ █░▀█ █▄▄ ░█░ █ █▄█ █░▀█ ▄█
++
++function ShowNotification(title, text, type, duration)
++    if not Config.Notifications or not Config.Notifications.type or Config.Notifications.type == 'none' then
++        return
++    end
++
++    -- Skip the fasten/unfasten toasts (the HUD's seatbelt icon already shows this); keep e.g. the exit-blocked warning
++    if text == Config.Notifications.fasten.text or text == Config.Notifications.unfasten.text then
++        return
++    end
++
++    local notificationType = Config.Notifications.type
++    
++    if notificationType == 'ox_lib' then
++        lib.notify({
++            title = title or 'Notification',
++            description = text,
++            type = type or 'info',
++            duration = duration or 5000
++        })
++    elseif notificationType == 'esx' then
++        if exports and exports['shift_seatbelt'] and exports['shift_seatbelt'].notifyESX then
++            exports['shift_seatbelt']:notifyESX(title, text, type, duration)
++        end
++    elseif notificationType == 'qb' then
++        if exports and exports['shift_seatbelt'] and exports['shift_seatbelt'].notifyQB then
++            exports['shift_seatbelt']:notifyQB(text, type, duration)
++        end
++    elseif notificationType == 'qbx' then
++        if exports and exports['shift_seatbelt'] and exports['shift_seatbelt'].notifyQBX then
++            exports['shift_seatbelt']:notifyQBX(text, type, duration)
++        end
++    elseif notificationType == 'okok' then
++        exports['okokNotify']:Alert(title or 'Notification', text, duration or 5000, type or 'info', false)
++    elseif notificationType == 'wasabi' then
++        exports.wasabi_notify:notify(title or 'Notification', text, duration or 5000, type or 'info', false, 'fas fa-bell')
++    elseif notificationType == 'custom' then
++        -- Note: Set Config.Notifications.type = 'custom' for this to work
++        -- Add your custom notification code below this comment
++        -- Example: exports['mst_notify']:Notify(title, text, type)
++    end
+ end
+\ No newline at end of file

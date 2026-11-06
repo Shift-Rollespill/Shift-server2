@@ -419,7 +419,14 @@ function api.getNearbyLocalEntities(coords, maxDistance)
         if opts[1] and DoesEntityExist(entity) then
             local distance = #(GetEntityCoords(entity) - coords)
 
-            if distance <= maxDistance then
+            -- Shift: et valg kan be om lengre markør-rekkevidde med `markerDistance`.
+            local limit = maxDistance
+            for i = 1, #opts do
+                local md = opts[i].markerDistance
+                if md and md > limit then limit = md end
+            end
+
+            if distance <= limit then
                 n += 1
                 nearby[n] = { entity = entity, options = opts, distance = distance }
             end
@@ -433,6 +440,110 @@ end
 ---@return OxTargetOption[]?
 function api.getLocalEntityOptions(entity)
     return localEntities[entity]
+end
+
+-- Shift: finnes det allerede et valg med denne teksten (fra en bestemt ressurs)
+-- på et objekt eller en sone i nærheten? Brukes av utility_jewelry for å ikke
+-- legge "Knus glass" to ganger på samme monter.
+---@param coords vector3
+---@param radius number
+---@param label string
+---@param resource? string
+---@param ignoreEntity? number
+---@return boolean
+function api.shiftHasOptionNear(coords, radius, label, resource, ignoreEntity)
+    local function match(opts)
+        for i = 1, #opts do
+            local o = opts[i]
+            if o.label == label and (not resource or o.resource == resource) and not o.shiftExtra then
+                return true
+            end
+        end
+        return false
+    end
+
+    for entity, opts in pairs(localEntities) do
+        if entity ~= ignoreEntity and opts[1] and DoesEntityExist(entity)
+            and #(GetEntityCoords(entity) - coords) <= radius and match(opts) then
+            return true
+        end
+    end
+
+    for _, zone in pairs(lib.zones.getAllZones()) do
+        if zone.options and zone.coords and #(zone.coords - coords) <= radius and match(zone.options) then
+            return true
+        end
+    end
+
+    return false
+end
+
+-- Shift: kjør et (skjult) valg med denne teksten fra en bestemt ressurs, på
+-- objektet/sonen nærmest coords. Brukes av utility_jewelry for at "Knus glass"
+-- på de høye montrene skal bruke scriptets egen knusing (samme animasjon og
+-- effekt). Returnerer true hvis et valg ble kjørt.
+---@param coords vector3
+---@param radius number
+---@param label string
+---@param resource string
+---@return boolean
+function api.shiftTriggerOptionNear(coords, radius, label, resource)
+    local best, bestDist, bestEntity, bestZone, bestCoords
+
+    local function consider(opts, dist, entity, zone, at)
+        if dist > radius or (best and dist >= bestDist) then return end
+        for i = 1, #opts do
+            local o = opts[i]
+            if o.label == label and o.resource == resource and not o.shiftExtra then
+                best, bestDist, bestEntity, bestZone, bestCoords = o, dist, entity, zone, at
+                return
+            end
+        end
+    end
+
+    for entity, opts in pairs(localEntities) do
+        if opts[1] and DoesEntityExist(entity) then
+            local at = GetEntityCoords(entity)
+            consider(opts, #(at - coords), entity, nil, at)
+        end
+    end
+
+    for _, zone in pairs(lib.zones.getAllZones()) do
+        if zone.options and zone.coords then
+            consider(zone.options, #(zone.coords - coords), 0, zone.id, zone.coords)
+        end
+    end
+
+    if not best then return false end
+
+    local response = table.clone(best)
+    response.entity = bestEntity or 0
+    response.zone = bestZone
+    response.coords = bestCoords
+    response.distance = #(GetEntityCoords(cache.ped) - bestCoords)
+    response.icon, response.groups, response.items, response.canInteract = nil, nil, nil, nil
+    response.onSelect, response.export, response.event, response.serverEvent, response.command = nil, nil, nil, nil, nil
+
+    if best.onSelect then
+        best.onSelect(best.qtarget and response.entity or response)
+    elseif best.export then
+        exports[best.resource][best.export](nil, response)
+    elseif best.event then
+        TriggerEvent(best.event, response)
+    elseif best.serverEvent then
+        if response.entity ~= 0 and NetworkGetEntityIsNetworked(response.entity) then
+            response.entity = NetworkGetNetworkIdFromEntity(response.entity)
+        else
+            response.entity = 0
+        end
+        TriggerServerEvent(best.serverEvent, response)
+    elseif best.command then
+        ExecuteCommand(best.command)
+    else
+        return false
+    end
+
+    return true
 end
 
 ---@param resource string

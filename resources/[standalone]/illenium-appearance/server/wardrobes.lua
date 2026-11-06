@@ -40,7 +40,7 @@ local function onDutyFor(p, job)
 end
 
 local function jobAllowed(job)
-    for _, wardrobe in ipairs(Config.Wardrobes or {}) do
+    for _, wardrobe in ipairs(GetWardrobes()) do -- server/wardrobe_setup.lua (wardrobes.json)
         if wardrobe.type == "job" and wardrobe.job == job then return true end
     end
     return false
@@ -90,6 +90,21 @@ lib.callback.register("illenium-appearance:server:putOnJobClothes", function(sou
     return { ok = true, outfit = saved }
 end)
 
+-- Shift: E «JOBBUNIFORMER». Checks that the player may wear this uniform (job, duty,
+-- grade) and hands it back; the client saves it as the normal clothes. Any old memory
+-- of "civilian clothes" from the earlier system is cleared, so nothing gets swapped back.
+lib.callback.register("illenium-appearance:server:putOnUniform", function(source, job, id, model)
+    local p = player(source)
+    if not p or type(job) ~= "string" or not jobAllowed(job) then return { ok = false, error = "job" } end
+    if not onDutyFor(p, job) then return { ok = false, error = "duty" } end
+    if type(model) ~= "string" then return { ok = false, error = "appearance" } end
+    local grade = p.PlayerData.job.grade and p.PlayerData.job.grade.level or 0
+    local uniform = Uniforms.find(job, model, grade, id)
+    if not uniform then return { ok = false, error = "noUniform" } end
+    if p.PlayerData.metadata.civilianClothes then exports.qbx_core:SetMetadata(source, "civilianClothes", nil) end
+    return { ok = true, outfit = { components = uniform.components, props = uniform.props } }
+end)
+
 -- «Bytt til sivile klær»: hand back exactly what was worn before and forget it.
 lib.callback.register("illenium-appearance:server:takeCivilianClothes", function(source)
     local p = player(source)
@@ -105,26 +120,25 @@ RegisterNetEvent("illenium-appearance:server:clearCivilianClothes", function()
     if p and p.PlayerData.metadata.civilianClothes then exports.qbx_core:SetMetadata(source, "civilianClothes", nil) end
 end)
 
--- Players always spawn in their saved clothes, so the memory ends at login.
+-- Shift: klærne man har på (også uniform) er de lagrede klærne, så ingenting byttes
+-- tilbake ved innlogging. Et gammelt «sivile klær»-minne fra før slettes.
+local function wornJobClothes(p)
+    -- Shift: clothes are no longer swapped back at login; clear any old memory.
+    if p and p.PlayerData.metadata.civilianClothes then
+        exports.qbx_core:SetMetadata(p.PlayerData.source, "civilianClothes", nil)
+    end
+    return nil
+end
+
 AddEventHandler("QBCore:Server:PlayerLoaded", function(p)
-    if p and p.PlayerData.metadata.civilianClothes then exports.qbx_core:SetMetadata(p.PlayerData.source, "civilianClothes", nil) end
+    wornJobClothes(p)
 end)
 
--- Job clothes must never become the character's normal clothes: whatever path saves
--- an appearance while job clothes are worn, the civilian clothes are saved instead.
+lib.callback.register("illenium-appearance:server:getWornJobClothes", function(source)
+    return wornJobClothes(player(source))
+end)
+
 function ProtectCivilianClothes(source, appearance)
-    local p = player(source)
-    local civ = p and p.PlayerData.metadata.civilianClothes
-    if not civ or type(appearance) ~= "table" or civ.model ~= appearance.model then return appearance end
-    local function merge(field, idKey, saved)
-        local byId = {}
-        for _, item in ipairs(saved or {}) do byId[item[idKey]] = item end
-        for i, item in ipairs(appearance[field] or {}) do
-            local keep = byId[item[idKey]]
-            if keep then appearance[field][i] = { [idKey] = item[idKey], drawable = keep.drawable, texture = keep.texture } end
-        end
-    end
-    merge("components", "component_id", civ.components)
-    merge("props", "prop_id", civ.props)
+    -- Shift: whatever is worn is what gets saved (uniform included).
     return appearance
 end

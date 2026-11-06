@@ -72,6 +72,34 @@
     // rammen på modellen; skrivebordet holder seg innenfor (svart kant utenfor).
     var UV = ((location.search.match(/[?&]uv=([^&]+)/) || [])[1] || "0,0,1,1").split(",").map(Number);
     var INSET = ((location.search.match(/[?&]inset=([^&]+)/) || [])[1] || "0,0,0,0").split(",").map(Number);
+    // gain/offset (prop.display): i spillet blir skjermen vist omtrent som
+    // gain × farge + offset (lyset i rommet legges på og alt blir lysere og
+    // grått). Vi gjør det motsatte på hele skrivebordet, så mørke flater blir
+    // mørke igjen: farge / gain − offset / gain. CSS-filtrene kjøres på GPU-en.
+    //
+    // Kvelds-/nattdempingen (melding «light») legges inn i det samme filteret
+    // (brightness ganges sammen), så hele skjermen bare filtreres én gang per
+    // bilde i stedet for to ganger (to filtre oppå hverandre koster dobbelt).
+    var filterK = 1, filterB = 1, lightLevel = 1, hasDisplayFilter = false;
+    (function () {
+        var gain = Number((location.search.match(/[?&]gain=([^&]+)/) || [])[1] || 1);
+        var offset = Number(((location.search.match(/[?&]offset=([^&]+)/) || [])[1] || "0").split(",")[0]) / 255;
+        if (!(gain > 0) || (gain === 1 && !offset)) return;
+        // contrast(k) brightness(b) gir b·k·x + b·(1−k)/2; løs for helning 1/gain
+        // og konstantledd −offset/gain.
+        var slope = 1 / gain, icept = -offset / gain;
+        filterK = 1 / (1 + 2 * icept / slope);
+        filterB = slope / filterK;
+        hasDisplayFilter = true;
+    })();
+    function applyFilter() {
+        var b = filterB * lightLevel;
+        var parts = [];
+        if (hasDisplayFilter) parts.push("contrast(" + filterK.toFixed(4) + ")");
+        if (Math.abs(b - 1) > 0.0005) parts.push("brightness(" + b.toFixed(4) + ")");
+        document.documentElement.style.filter = parts.join(" ");
+    }
+    applyFilter();
     function fit() {
         var fullW = window.innerWidth || W, fullH = window.innerHeight || H;
         var areaW = fullW * (UV[2] - UV[0]), areaH = fullH * (UV[3] - UV[1]);
@@ -216,6 +244,12 @@
 
         var w = { key: opts.key, appId: opts.appId || null, title: opts.title, el: el, body: el.querySelector(".window-body"), iframe: null, loaded: false, queue: [], recipe: opts.recipe || null };
         state.windows.push(w);
+        // Kiosk (maskinoppsettets autostart med kiosk = true): appen fyller hele
+        // skjermen uten ramme, og lukkes den, går man fra maskinen.
+        if (w.appId && state.boot && state.boot.kiosk === w.appId) {
+            w.kiosk = true;
+            el.classList.add("kiosk", "maximized");
+        }
 
         if (opts.url) {
             var iframe = document.createElement("iframe");
@@ -224,6 +258,9 @@
             iframe.src = opts.url + (opts.url.indexOf("?") === -1 ? "?" : "&") + extra;
             iframe.addEventListener("load", function () {
                 w.loaded = true;
+                // Appen sier selv fra når den er tegnet (FruitOS.ready()); gjør
+                // den ikke det, regnes den som klar litt etter at den er lastet.
+                if (w.kiosk) setTimeout(function () { if (state.windows.indexOf(w) !== -1) kioskReady(); }, 1200);
                 sendToApp(w, { fruitos: "theme", theme: state.prefs.theme });
                 var q = w.queue; w.queue = [];
                 q.forEach(function (m) { sendToApp(w, m); });
@@ -277,6 +314,7 @@
         state.windows = state.windows.filter(function (o) { return o !== w; });
         w.el.parentNode.removeChild(w.el);
         if (w.appId && !mirror()) post("appClosed", { app: w.appId });
+        if (w.kiosk && !mirror()) { post("close"); return; }
         changed();
         focusWindow(topWindow());
         renderDock();
@@ -666,10 +704,20 @@
     }
 
     // ------------------------------------------------------------------ Oppstart
+    // Kiosk: sier fra til spillet når appen er tegnet, så skjermen byttes fra
+    // ventebildet rett til appen (ikke til et tomt skrivebord først).
+    var kioskSent = null;
+    function kioskReady() {
+        if (kioskSent === state.boot || mirror()) return;
+        kioskSent = state.boot;
+        requestAnimationFrame(function () { requestAnimationFrame(function () { post("kioskReady"); }); });
+    }
+
     function boot(data, quiet) {
         state.boot = data;
         // Tilskuere får pekeren ~10 ganger i sekundet; den glir mellom punktene.
         document.body.classList.toggle("mirror", mirror());
+        document.body.classList.toggle("kiosk", !!data.kiosk);
         state.windows.forEach(function (w) { if (w.el.parentNode) w.el.parentNode.removeChild(w.el); });
         state.windows = [];
         state.prefs.theme = data.theme === "dark" ? "dark" : "light";
@@ -683,12 +731,22 @@
         b.classList.remove("fade", "run");
         void b.offsetWidth;
         if (quiet) { b.classList.add("fade"); return; }
-        b.classList.add("run");
-        setTimeout(function () { b.classList.add("fade"); }, 1100);
 
         // Maskiner/props kan starte en app automatisk (f.eks. bilkjøp i
         // fullskjerm på infotabletten), bare hvis appen finnes på maskinen.
         var auto = data.autostart;
+        if (data.kiosk) {
+            // Kiosk: ingen oppstartsanimasjon og ikke noe skrivebord å vise;
+            // appen lastes med en gang (ventebildet står på skjermen så lenge).
+            b.classList.add("fade");
+            var kw = auto && auto.id ? openApp(auto.id) : null;
+            if (kw && kw.el) { if (auto.fullscreen) kw.el.classList.add("maximized"); }
+            // Ingen app-vindu (f.eks. innlogging): skjermen er klar nå.
+            if (!kw || !kw.iframe) kioskReady();
+            return;
+        }
+        b.classList.add("run");
+        setTimeout(function () { b.classList.add("fade"); }, 1100);
         if (auto && auto.id) {
             setTimeout(function () {
                 if (state.boot !== data) return;
@@ -711,6 +769,7 @@
             var from = state.windows.filter(function (w) { return w.iframe && w.iframe.contentWindow === event.source; })[0];
             if (from && m.fruitosApp === "close") closeWindow(from);
             if (from && m.fruitosApp === "captureEscape") from.captureEsc = m.on === true;
+            if (from && m.fruitosApp === "ready" && from.kiosk) kioskReady();
             if (from && m.fruitosApp === "notify" && m.text) toast(String(m.text).slice(0, 120), m.kind);
             if (from && m.fruitosApp === "cursor") {
                 var frame = from.iframe;
@@ -726,6 +785,14 @@
         else if (m.type === "snapshot") { if (mirror()) applySnapshot(m.data); }
         else if (m.type === "mirrorWatch") { watching = m.on === true; if (watching) post("snapshot", snapshot()); }
         else if (m.type === "shutdown") shutdown();
+        else if (m.type === "light") {
+            // Kveld/natt: hele skjermen (også apper og musepekeren) dempes litt.
+            // Endres i små steg (2 %) uten overgang: en overgang tegnet hele
+            // skjermen på nytt hver frame i flere sekunder.
+            var l = Number(m.level);
+            lightLevel = l > 0 && l < 1 ? l : 1;
+            applyFilter();
+        }
         else if (m.type === "key") handleKey(m.data);
         else if (m.type === "app") {
             var hit = false;

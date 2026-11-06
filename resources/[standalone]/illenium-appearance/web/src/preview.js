@@ -18,6 +18,8 @@ const shopConfigs = {
   surgeon: { headBlend: true, faceFeatures: true, enableExit: true },
   job: { components: true, props: true, enableExit: true, freeCustomization: true, jobWardrobe: "police", jobLabel: "Politiet" },
   outfits: { outfitsMenu: true, maxOutfits: 8, enableExit: true },
+  hair: { outfitsMenu: "hair", maxOutfits: 8, headOverlays: true, enableExit: true },
+  uniform: { outfitsMenu: "uniform", uniformJob: "police", jobLabel: "Politiet", components: true, props: true, enableExit: true },
 };
 // &outfits=n preloads n saved outfits (default 5, like Figma 64:2).
 const outfitNames = ["Hverdag", "Jobb – verksted", "Dress", "Trening", "Vinter", "Fest", "Regn", "Tur", "Gammel", "Ekstra"];
@@ -28,6 +30,16 @@ let savedOutfits = Array.from({ length: Number(query.get("outfits") ?? 5) }, (_,
   components: [{ component_id: 11, drawable: i + 1, texture: 0 }],
   props: [],
 }));
+// &shop=uniform: ready job uniforms grouped by grade, «SIVILE KLÆR» first.
+if (shop === "uniform") {
+  const groups = [["PHS", ["Kortermet", "Langermet", "Vinter"]], ["Politibetjent og oppover", ["Trooper beige", "Trooper svart"]], ["Innsatspersonell", ["Innsats", "Innsats med hjelm"]]];
+  savedOutfits = [{ id: 0, name: "SIVILE KLÆR", model: "mp_m_freemode_01", civilian: true, components: [], props: [] }];
+  groups.forEach(([group, names], gi) =>
+    names.forEach((name, ui) =>
+      savedOutfits.push({ id: (gi + 1) * 1000 + ui + 1, group, name, model: "mp_m_freemode_01", components: [{ component_id: 11, drawable: gi * 3 + ui + 1, texture: 0 }], props: [] }),
+    ),
+  );
+}
 let nextOutfitId = 100;
 // Colours for a few textures so both swatch kinds show in the preview.
 window.previewCatalog = {

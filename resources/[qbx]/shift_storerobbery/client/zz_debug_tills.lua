@@ -1,0 +1,1 @@
+-- Midlertidig testfil, ikke i bruk lenger. Kan slettes.

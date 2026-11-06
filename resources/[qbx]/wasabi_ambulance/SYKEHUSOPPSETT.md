@@ -23,8 +23,8 @@ på Route 68 er foreløpige plasseringer som må kontrolleres i spillet.
 
 ## Tilgang
 
-`Config.ShiftHospitals.AdminOnly = false` gir alle tilgang under oppsett.
-Sett den til `true` før serveren åpner, og gi administratorgruppen ACE:
+`Config.ShiftHospitals.AdminOnly = true`: bare administratorer har tilgang.
+ACE-linjen ligger i `server.cfg`:
 
 ```cfg
 add_ace group.admin shift.hospital.setup allow
@@ -47,11 +47,15 @@ Innstillingene ligger i `game/configuration/shift_hospitals.lua`.
   eller tidligere dersom antallet på vakt faller til to eller færre.
 - Respawn kan velges etter ti minutter fra bevisstløshet. Serveren velger
   nærmeste sykehus, og pasienten venter hvis alle behandlingssengene er opptatt.
-- Alle kan bruke target på ledige senger for å legge seg uten betaling
-  eller behandling. Reis deg med X.
+- Target på sengene er midlertidig slått av (`BedTargets = false`). Sett den
+  til `true` for at alle igjen kan legge seg på ledige senger. Reis deg med X.
 - Helsepersonell på vakt kan velge «Legg pasient i seng» i radialmenyen.
   Stå nær pasienten og ønsket liggeplass.
-- `/sykehuskvitteringer` viser de siste 20 besøkene; samme valg finnes i resepsjonen.
+- Resepsjonen har bare «Sjekk inn». Kvitteringer og «Forlat ventekøen» er fjernet
+  fra menyen; kvitteringer lagres fortsatt i databasen for regnskapet.
+- Utstyrslageret (lager-punktet) har en ped (`StoragePed`). Både lageret og
+  jobbgarderoben (jobbantrekk fra illenium-appearance) har target for helsepersonell på vakt.
+  Pillbox: lager 316.79, -599.32, 43.26 og garderobe 319.956, -600.123, 43.26.
 
 Gjeld og kvitteringer lagres i tabellene `shift_hospital_debt` og
 `shift_hospital_receipts`, som opprettes automatisk.

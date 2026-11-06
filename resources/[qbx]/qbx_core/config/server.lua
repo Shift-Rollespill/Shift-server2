@@ -5,7 +5,7 @@ return {
         ---@alias MoneyType 'cash' | 'bank' | 'crypto'
         ---@alias Money {cash: number, bank: number, crypto: number}
         ---@type Money
-        moneyTypes = { cash = 0, bank = 0, crypto = 0 }, -- type = startamount - Add or remove money types for your server (for ex. blackmoney = 0), remember once added it will not be removed from the database!
+        moneyTypes = { cash = 3000, bank = 2500, crypto = 0 }, -- type = startamount (Shift: cash dekker klasse B hos shift_dmv 700+1540, bank dekker leiebil 500+1000 depositum) - Add or remove money types for your server (for ex. blackmoney = 0), remember once added it will not be removed from the database!
         dontAllowMinus = { 'cash', 'crypto' }, -- Money that is not allowed going in minus
         paycheckTimeout = 30, -- The time in minutes that it will give the paycheck (Shift: payment i jobs.lua er per 30 min)
         paycheckSociety = true -- If true paycheck will come from the society account that the player is employed at
@@ -157,8 +157,9 @@ return {
         end
 
         local message = ('%s Kr'):format(net)
-        if GetResourceState('lb-phone') == 'started' then
-            exports['lb-phone']:SendNotification(source, {
+        local phone = GetResourceState('shift_telefon') == 'started' and 'shift_telefon' or GetResourceState('lb-phone') == 'started' and 'lb-phone'
+        if phone then
+            exports[phone]:SendNotification(source, {
                 app = 'shift-faktura',
                 title = paycheckTitle,
                 content = message,

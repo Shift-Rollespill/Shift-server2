@@ -1,4 +1,3 @@
-local channels = {}
 local jammer = {}
 local batteryData = {}
 RadioItems.battery = function(id) return Shared.Battery.state and (batteryData[id] or 100) or 100 end
@@ -125,24 +124,6 @@ RegisterNetEvent('shift_radio:server:addallowedchannel', function(id, allowedCha
     end
 end)
 
-RegisterNetEvent('shift_radio:server:addToRadioChannel', function(channel, username)
-    local src = source
-    if not RadioItems.canUse(src, channel) then return end
-    if not channels[channel] then
-        channels[channel] = {}
-    end
-    channels[channel][tostring(src)] = {name = username, isTalking = false}
-    TriggerClientEvent('shift_radio:client:radioListUpdate', -1, channels[channel], channel)
-end)
-
-RegisterNetEvent('shift_radio:server:removeFromRadioChannel', function(channel)
-    local src = source
-
-    if not channels[channel] then return end
-    channels[channel][tostring(src)] = nil
-    TriggerClientEvent('shift_radio:client:radioListUpdate', -1, channels[channel], channel)
-end)
-
 AddEventHandler('onResourceStop', function(resourceName)
     if (GetCurrentResourceName() ~= resourceName) then return end
     for i=1, #jammer do
@@ -155,17 +136,6 @@ end)
 AddEventHandler('onResourceStart', function(resourceName)
     if (GetCurrentResourceName() ~= resourceName) then return end
     batteryData = json.decode(LoadResourceFile(GetCurrentResourceName(), 'battery.json')) or {}
-end)
-
-AddEventHandler("playerDropped", function()
-    local plyid = source
-    for id, channel in pairs (channels) do
-        if channel[tostring(plyid)] then
-            channels[id][tostring(plyid)] = nil
-            TriggerClientEvent('shift_radio:client:radioListUpdate', -1, channels[id], id)
-            break
-        end
-    end
 end)
 
 RegisterNetEvent("shift_radio:server:createdefaultjammer", function()
@@ -189,7 +159,7 @@ lib.callback.register('shift_radio:server:getradiodata', function(source, slot)
     if not metadata then return 0, nil end
     return RadioItems.battery(metadata.radioId), metadata.radioId,
         RadioSpeakerRules.channel(metadata.radioChannel or 0, Shared.MaxFrequency) or 0,
-        RadioSpeakerRules.volume(metadata.radioVolume)
+        RadioSpeakerRules.volume(metadata.radioVolume), RadioItems.rx(metadata)
 end)
 
 lib.callback.register('shift_radio:server:getjammer', function()

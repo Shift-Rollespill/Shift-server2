@@ -7,6 +7,7 @@ Config.ReactDirectEntry = true -- Open the React editor directly from clothing s
 -- with Config.UseTarget = false.
 Config.NewInterface = true
 Config.MaxOutfits = 8 -- saved outfits per character and model (existing outfits are never removed)
+Config.MaxHairstyles = 8 -- saved hairstyles per character and model (G «FRISYRER» at the barber)
 Config.ClothingSwapDuration = 5000 -- ms, «Bytt til jobbklær / sivile klær»
 
 Config.ClothingCost = 0
@@ -567,8 +568,10 @@ Config.Stores = {
 -- Wardrobes (v5). type = "job": locked to one job, only usable on duty; E customises
 -- the job outfit, G swaps between job and civilian clothes. type = "regular": not
 -- locked; E opens the wardrobe (Klær og Annet), G the saved outfits.
+-- Shift: brukes BARE første gang, til å lage wardrobes.json. Etter det settes garderobene
+-- opp i spillet med /klesoppsett (admin); endringer her har da ingen virkning.
 Config.Wardrobes = {
-    { type = "job", job = "police", coords = vector3(467.96, -1002.54, 29.69) },     -- 1 MRPD
+    { type = "job", job = "police", coords = vector3(475.17, -992.59, 30.69) },      -- MRPD (garderoben som brukes)
     { type = "regular", coords = vector3(-1022.49, -1359.73, 9.46) },                 -- 2
     { type = "regular", coords = vector3(-429.9, 6156.05, 31.48) },                   -- 3 Paleto
     { type = "job", job = "police", coords = vector3(-554.32, -632.53, 33.08) },     -- 4 Politistasjon Oslo
@@ -580,8 +583,6 @@ Config.Wardrobes = {
     { type = "job", job = "mechanic2", coords = vector3(1165.03, 2636.68, 36.81) },  -- 10 Harmony
     { type = "job", job = "ambulance", coords = vector3(1107.84, 2729.91, 38.71) },  -- 11 Route 68 sykehus
     { type = "job", job = "police", coords = vector3(1067.92, 2734.36, 37.66) },     -- 12 Hønefoss politistasjon
-    { type = "job", job = "police", coords = vector3(479.673, -1012.138, 31.149) },  -- 13 MRPD
-    { type = "job", job = "police", coords = vector3(472.077, -992.854, 30.689) },   -- 14 MRPD
 }
 Config.WardrobeRadius = 1.5
 

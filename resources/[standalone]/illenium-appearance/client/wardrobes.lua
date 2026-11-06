@@ -13,11 +13,10 @@ local function playerData()
     return exports.qbx_core:GetPlayerData()
 end
 
--- Wearing job clothes = the server remembers civilian clothes for this character.
+-- Shift: no more "job clothes" state. A uniform is put on like any other clothes and
+-- stays on until something else is put on, so nothing is ever locked or swapped back.
 function WearingJobClothes()
-    if not Config.NewInterface then return false end
-    local data = playerData()
-    return data ~= nil and data.metadata ~= nil and data.metadata.civilianClothes ~= nil
+    return false
 end
 
 -- Clothing shop, home wardrobe, ped menu and saved outfits refuse while job clothes are on,
@@ -47,6 +46,19 @@ end
 local function onDutyFor(job)
     local data = playerData()
     return data and data.job and data.job.name == job and data.job.onduty == true
+end
+
+-- Hvilken jobb uniformen som er på hører til (nil = egne klær).
+local function wornJob()
+    local data = playerData()
+    local civ = data and data.metadata and data.metadata.civilianClothes
+    return civ and civ.job or nil
+end
+
+-- Etter innlogging/restart: serveren sier om uniformen var på, og den legges på igjen
+-- over de vanlige klærne InitAppearance nettopp satte.
+function ReapplyJobClothes()
+    -- Shift: nothing to put back: the uniform (if any) is saved as the normal clothes.
 end
 
 -- «Tilpass jobbantrekk»: civilian clothes are remembered first, the saved job outfit
@@ -153,31 +165,133 @@ exports("openOutfits", function()
     if Config.NewInterface then OpenOutfitsMenu() else OpenMenu(nil, "outfit") end
 end)
 
+-- Shift: job wardrobe = E «JOBBUNIFORMER» (ready uniforms) / G «ANTREKK» (own saved outfits;
+-- uniforms come from Config.Outfits). The own job outfit editor is no longer used here.
+
+-- G at a job wardrobe: the player's own saved outfits, over whatever is worn now.
+local function openOutfitsAtJob()
+    OpenOutfitsMenu()
+end
+
+-- E at a job wardrobe: the list of ready uniforms for the job and grade. The chosen
+-- uniform is saved as the character's clothes, like an outfit (game/nui.lua).
+function OpenUniformMenu(wardrobe)
+    if client.getConfig() then return end
+    if not onDutyFor(wardrobe.job) then notify("Du må være på vakt.", "error") return end
+    local data = playerData()
+    local grade = data and data.job and data.job.grade and data.job.grade.level or 0
+    if #Uniforms.list(wardrobe.job, client.getPedModel(cache.ped), grade) == 0 then
+        notify("Det finnes ingen uniformer for jobben og graden din.", "error")
+        return
+    end
+    local config = GetDefaultConfig()
+    config.outfitsMenu = "uniform"
+    config.uniformJob = wardrobe.job
+    config.jobLabel = data and data.job and data.job.label or wardrobe.job
+    config.components = true
+    config.props = true
+    client.startPlayerCustomization(function(appearance)
+        if appearance then TriggerServerEvent("illenium-appearance:server:saveAppearance", appearance) end
+        Framework.CachePed()
+    end, config)
+end
+
 local function hintFor(wardrobe)
     if wardrobe.type == "job" then
-        if not onDutyFor(wardrobe.job) then return nil end -- not on duty: no hint, no keys
-        return WearingJobClothes() and "jobWorking" or "jobCivil"
+        if onDutyFor(wardrobe.job) then return "job" end
+        return nil -- not on duty: no hint, no keys
     end
     return "wardrobe"
 end
 
+-- Garderobene kommer fra serveren (wardrobes.json, /klesoppsett). mode "zone" = boks
+-- med E og G; mode "target" = ox_target-kule på punktet.
+local wardrobes = {}
+local targetZones = {}
+
+local function toVec(t) return vec3(t.x, t.y, t.z) end
+
+-- Er punktet inne i boksen (sentrum, størrelse, rotasjon rundt z)?
+function WardrobeZoneContains(wardrobe, point)
+    local d = point - wardrobe._coords
+    if #d > wardrobe._reach then return false end
+    local h = math.rad(-(wardrobe.heading or 0))
+    local c, s = math.cos(h), math.sin(h)
+    local lx, ly = d.x * c - d.y * s, d.x * s + d.y * c
+    local size = wardrobe.size
+    return math.abs(lx) <= size.x / 2 and math.abs(ly) <= size.y / 2 and math.abs(d.z) <= size.z / 2
+end
+
+local function targetOptions(wardrobe)
+    if wardrobe.type == "job" then
+        local function canUse() return not swapping and onDutyFor(wardrobe.job) end
+        return {
+            { name = "wardrobe_job_uniform", label = "Jobbuniformer", icon = "fa-solid fa-shirt", canInteract = canUse,
+              onSelect = function() OpenUniformMenu(wardrobe) end },
+            { name = "wardrobe_job_outfits", label = "Antrekk", icon = "fa-solid fa-layer-group", canInteract = canUse,
+              onSelect = openOutfitsAtJob },
+        }
+    end
+    return {
+        { name = "wardrobe_open", label = "Åpne garderobe", icon = "fa-solid fa-shirt", onSelect = openRegularWardrobe },
+        { name = "wardrobe_outfits", label = "Antrekk", icon = "fa-solid fa-layer-group", onSelect = OpenOutfitsMenu },
+    }
+end
+
+local function clearTargets()
+    for _, id in ipairs(targetZones) do exports.ox_target:removeZone(id, true) end
+    targetZones = {}
+end
+
+local function setWardrobes(list)
+    clearTargets()
+    wardrobes = {}
+    local hasTarget = GetResourceState("ox_target") == "started"
+    for _, w in ipairs(type(list) == "table" and list or {}) do
+        w._coords = toVec(w.coords)
+        if w.mode == "zone" then
+            w._reach = #(vec3(w.size.x, w.size.y, w.size.z)) / 2
+        elseif hasTarget then
+            targetZones[#targetZones + 1] = exports.ox_target:addSphereZone({
+                coords = w._coords, radius = w.radius or 0.5, debug = false, options = targetOptions(w),
+            })
+        end
+        wardrobes[#wardrobes + 1] = w
+    end
+end
+
+function GetWardrobeList()
+    return wardrobes
+end
+
+RegisterNetEvent("illenium-appearance:client:setWardrobes", setWardrobes)
+
+AddEventHandler("onResourceStop", function(name)
+    if name == GetCurrentResourceName() then clearTargets() end
+end)
+
+-- ox_target mister sonene sine når den restartes.
+AddEventHandler("onClientResourceStart", function(name)
+    if name == "ox_target" then targetZones = {} setWardrobes(wardrobes) end
+end)
+
 CreateThread(function()
     if not Config.NewInterface then return end
-    local radius = Config.WardrobeRadius or 1.5
+    setWardrobes(lib.callback.await("illenium-appearance:server:getWardrobes", false))
     while true do
         local sleep = 500
         local coords = GetEntityCoords(cache.ped)
-        for _, wardrobe in ipairs(Config.Wardrobes or {}) do
-            if #(coords - wardrobe.coords) < radius then
+        for _, wardrobe in ipairs(wardrobes) do
+            if wardrobe.mode == "zone" and not WardrobeSetupEditing and WardrobeZoneContains(wardrobe, coords) then
                 sleep = 0
                 local kind = not swapping and hintFor(wardrobe)
                 if kind then
                     ShowOpenHint(kind)
                     if OpenHintActive() then
                         if IsControlJustReleased(0, 38) then
-                            if wardrobe.type == "job" then customiseJobOutfit(wardrobe) else openRegularWardrobe() end
+                            if wardrobe.type == "job" then OpenUniformMenu(wardrobe) else openRegularWardrobe() end
                         elseif IsControlJustReleased(0, 47) then
-                            if wardrobe.type == "job" then swapClothes(wardrobe) else OpenOutfitsMenu() end
+                            if wardrobe.type == "job" then openOutfitsAtJob() else OpenOutfitsMenu() end
                         end
                     end
                 end

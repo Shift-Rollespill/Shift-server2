@@ -172,6 +172,60 @@ local function scan()
     }
 end
 
+-- ── hvem venter på strømming: peds med klær som aldri blir ferdige, kjøretøy uten modell/mods ──────────
+-- Klesnavnet (DLC-pakken) hentes med collection-natives (build 2699+), pcall i tilfelle de mangler.
+local function pedParts(ped)
+    local out = {}
+    for comp = 0, 11 do
+        local d = GetPedDrawableVariation(ped, comp)
+        if d > 0 then
+            local okN, coll = pcall(GetPedCollectionNameFromDrawable, ped, comp, d)
+            local okI, idx = pcall(GetPedCollectionLocalIndexFromDrawable, ped, comp, d)
+            out[#out + 1] = ('c%d:%d/%d%s'):format(comp, d, GetPedTextureVariation(ped, comp),
+                okN and coll and coll ~= '' and (' ' .. coll .. '#' .. tostring(okI and idx or '?')) or '')
+        end
+    end
+    for prop = 0, 7 do
+        local p = GetPedPropIndex(ped, prop)
+        if p >= 0 then
+            local okN, coll = pcall(GetPedCollectionNameFromProp, ped, prop, p)
+            out[#out + 1] = ('p%d:%d/%d%s'):format(prop, p, GetPedPropTextureIndex(ped, prop),
+                okN and coll and coll ~= '' and (' ' .. coll) or '')
+        end
+    end
+    return out
+end
+
+local function stuckStreaming()
+    local me = GetEntityCoords(PlayerPedId())
+    local peds, vehicles = {}, {}
+    for _, ped in ipairs(GetGamePool('CPed')) do
+        if #peds < 8 and #(GetEntityCoords(ped) - me) < 300.0 and not HaveAllStreamingRequestsCompleted(ped) then
+            local pl = NetworkGetPlayerIndexFromPed(ped)
+            peds[#peds + 1] = {
+                player = (pl ~= -1 and IsPedAPlayer(ped)) and GetPlayerServerId(pl) or nil,
+                model = GetEntityModel(ped), parts = pedParts(ped),
+            }
+        end
+    end
+    for _, veh in ipairs(GetGamePool('CVehicle')) do
+        if #vehicles < 8 and #(GetEntityCoords(veh) - me) < 300.0 then
+            local h = GetEntityModel(veh)
+            local modsDone = IsVehicleModLoadDone(veh)
+            if not modsDone or not HasModelLoaded(h) then
+                local a = assets[tostring(h)]
+                local driver = GetPedInVehicleSeat(veh, -1)
+                local pl = driver ~= 0 and NetworkGetPlayerIndexFromPed(driver) or -1
+                vehicles[#vehicles + 1] = {
+                    name = a and a[1] or GetDisplayNameFromVehicleModel(h), resource = a and a[3] or nil,
+                    mb = a and a[2] or nil, modsDone = modsDone, player = pl ~= -1 and GetPlayerServerId(pl) or nil,
+                }
+            end
+        end
+    end
+    return { peds = peds, vehicles = vehicles }
+end
+
 local function activeIpls()
     local out = {}
     for _, n in ipairs(IPLS) do if IsIplActive(n) then out[#out + 1] = n end end
@@ -205,6 +259,7 @@ local function snapshot()
         estMB = census.estMB, top = census.top, byResource = census.byResource, mission = census.mission,
         pedChanges10m = pedChangeCount(), ipls = activeIpls(), started = startedResources(),
         timeline = { table.unpack(timeline, math.max(1, #timeline - 14)) },
+        stuck = (function() local ok, r = pcall(stuckStreaming) return ok and r or { err = tostring(r) } end)(),
     }
 end
 
@@ -448,7 +503,7 @@ end
 
 local function showStatus()
     scan()
-    feed(('Strømmekø %d | test-last %s | tunge modeller i nærheten ~%.0f MB | fps %d'):format(
+    feed(('Strømmekø %d | test-last %s | tunge modeller i nærheten ca. %.0f MB | fps %d'):format(
         GetNumberOfStreamingRequests(), fmtProbe(probe.last), census.estMB, curFps()))
     print(('[strdebug] status: %d peds, %d kjøretøy, %d objekter, ~%.0f MB tunge modeller innen %dm'):format(
         census.peds, census.vehicles, census.objects, census.estMB, CFG.radius))
@@ -514,7 +569,7 @@ CreateThread(function()
             text(0.012, y, ('script-entiteter %d (langt unna %d)  spillermodell-bytter/10min %d  innlogget %s'):format(
                 census.mission.total, census.mission.far, pedChangeCount(), loginAt and (math.floor((t - loginAt) / 1000) .. 's') or 'nei'), 0.28); y = y + 0.026
             local col = census.estMB >= CFG.warnMB and { 255, 90, 90 } or census.estMB >= CFG.warnMB * 0.6 and { 255, 200, 80 } or { 120, 255, 140 }
-            text(0.012, y, ('egendefinert last innen %dm: ~%.0f MB'):format(CFG.radius, census.estMB), 0.3, col[1], col[2], col[3]); y = y + 0.026
+            text(0.012, y, ('egendefinert last innen %dm: ca. %.0f MB'):format(CFG.radius, census.estMB), 0.3, col[1], col[2], col[3]); y = y + 0.026
             for i, m in ipairs(census.top) do
                 if i > 8 then break end
                 text(0.012, y, ('%6.1f MB x%-2d %s [%s]'):format(m.mb, m.count, m.name, m.resource or '?'), 0.25); y = y + 0.019

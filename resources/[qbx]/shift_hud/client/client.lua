@@ -8,8 +8,12 @@ local VEHICLE_UPDATE_INTERVAL = 100
 local VEHICLE_IDLE_UPDATE_INTERVAL = 1000
 local HELICOPTER_UPDATE_INTERVAL = 100
 local HUD_VISIBILITY_INTERVAL = 100
-local COMPASS_HEADING_INTERVAL = 33
-local COMPASS_HEADING_DEADBAND = 0.25
+-- Ytelse: 20 Hz (var 30) og 0.5 grader dodsone (var 0.25). CSS-overgangen i
+-- minimap.css er like lang som intervallet, sa rosen glir like jevnt.
+local COMPASS_HEADING_INTERVAL = 50
+local COMPASS_HEADING_DEADBAND = 0.5
+-- Gate/sone/veipunkt i bil: 4 ganger i sekundet (var 10). Speedometeret har sin egen takt.
+local VEHICLE_ROUTE_INTERVAL = 250
 local HELICOPTER_VEHICLE_CLASS = 15
 local HUD_SETTINGS_KEY = 'hudSettings'
 
@@ -115,6 +119,12 @@ end
 
 local function shouldShowCompass()
     return shouldShowHud()
+end
+
+-- Kartet trekker seg inn mens telefonen (iFruit) er oppe; resten av HUD-en blir staende.
+-- shift_telefon setter LocalPlayer.state.telefonOpen nar telefonen apnes og lukkes.
+local function shouldShowMap()
+    return shouldShowHud() and not LocalPlayer.state.telefonOpen
 end
 
 local function sendNUIMessage(action, data)
@@ -255,11 +265,11 @@ local function updateCompassHeading(heading)
 end
 
 -- The map follows the same visibility rule as player/vehicle HUD components.
--- Opening a phone or another focused UI leaves them and the map visible.
+-- A focused UI leaves them and the map visible; the phone (iFruit) only retracts the map.
 CreateThread(function()
     local previous
     while true do
-        local visible = shouldShowHud()
+        local visible = shouldShowMap()
         if visible ~= previous then
             previous = visible
             SetMapHudVisible(visible)
@@ -417,7 +427,9 @@ local function getVehicleStats()
     end
 
     local speed = math.floor(rawSpeed * SPEED_MULTIPLIER)
-    local rpm = math.ceil(CovertRPM(GetVehicleCurrentRpm(vehicle)))
+    -- Ytelse: rundet til 5 % (RPM-ringen har 16 segmenter a 6.25 %), sa tomgangs-
+    -- skjelving ikke sender en ny NUI-melding hvert 100. ms.
+    local rpm = math.floor(CovertRPM(GetVehicleCurrentRpm(vehicle)) / 5 + 0.5) * 5
     local fuel = math.ceil(GetVehicleFuelLevel(vehicle))
     local engineHealth = math.ceil(GetVehicleEngineHealth(vehicle) / 10)
     local nos = info.state.nitrous
@@ -490,10 +502,11 @@ local function updateVehicleStats()
 end
 
 -- Ytelse: gate- og sonenavn (inkludert sander-test sitt polygonsok) slås bare
--- opp pa nytt når du har flyttet deg 5 m eller det har gått 3 s - ikke ved
--- hvert kall (4-10 ganger i sekundet). Hele feltsettet sendes som for, så
--- NUI far samme data; waypoint-badgen oppdateres hvert 250. ms.
-local ROUTE_MOVE_THRESHOLD_SQ = 5.0 * 5.0
+-- opp pa nytt når du har flyttet deg 15 m (og minst 1 s siden sist) eller det
+-- har gått 3 s. I bil skjedde det ellers flere ganger i sekundet. Hele feltsettet
+-- sendes som for, så NUI far samme data; waypoint-badgen oppdateres hvert 250. ms.
+local ROUTE_MOVE_THRESHOLD_SQ = 15.0 * 15.0
+local ROUTE_MIN_AGE = 1000
 local ROUTE_MAX_AGE = 3000
 local WAYPOINT_INTERVAL = 250
 local routeStreet, routeX, routeY, routeAt = nil, 0.0, 0.0, 0
@@ -509,7 +522,9 @@ function UpdateRoute()
     local now = GetGameTimer()
 
     local dx, dy = coords.x - routeX, coords.y - routeY
-    if not routeStreet or dx * dx + dy * dy > ROUTE_MOVE_THRESHOLD_SQ or now - routeAt > ROUTE_MAX_AGE then
+    local age = now - routeAt
+    if not routeStreet or age > ROUTE_MAX_AGE
+        or (age >= ROUTE_MIN_AGE and dx * dx + dy * dy > ROUTE_MOVE_THRESHOLD_SQ) then
         routeStreet = GetStreet(coords)
         routeX, routeY, routeAt = coords.x, coords.y, now
     end
@@ -557,7 +572,7 @@ local function handleVehicleLoop()
             -- round map uses SetupMinimap's own baseline zoom instead.
             SetBlipAlpha(GetNorthRadarBlip(), 0)
             vehicleInfo.handle = nil -- les kjoretoyinfo pa nytt ved hver motorstart
-            local nextRouteUpdate = GetGameTimer() + VEHICLE_UPDATE_INTERVAL
+            local nextRouteUpdate = GetGameTimer() + VEHICLE_ROUTE_INTERVAL
 
             while GetIsVehicleEngineRunning(cache.vehicle) do
                 if not shouldShowHud() then
@@ -571,7 +586,7 @@ local function handleVehicleLoop()
                 local now = GetGameTimer()
                 if now >= nextRouteUpdate then
                     UpdateRoute()
-                    nextRouteUpdate = now + VEHICLE_UPDATE_INTERVAL
+                    nextRouteUpdate = now + VEHICLE_ROUTE_INTERVAL
                 end
                 vehicleData.open = hudState.isOpen
                 local updateInterval = isHelicopter and HELICOPTER_UPDATE_INTERVAL
@@ -653,6 +668,8 @@ local function registerEnumSettingCallback(callbackName, settingKey, payloadKey,
         end
 
         saveHudSetting(settingKey, value)
+        -- shift_radar legger panelet sitt etter hvilket speedometer spilleren har valgt.
+        TriggerEvent('shift_hud:settingChanged', settingKey, value)
         cb({ status = 'ok' })
     end)
 end
@@ -788,6 +805,13 @@ end)
 
 exports('isVehicleHudVisible', function()
     return vehicleHudAnnounced
+end)
+-- 'circular' (rundt) eller 'linear'. Endringer sendes som 'shift_hud:settingChanged'.
+-- Leser KVP direkte i stedet for LoadHudSettings(), som også skriver tilbake.
+exports('getVehicleHudStyle', function()
+    local settings = LoadData(HUD_SETTINGS_KEY)
+    local style = type(settings) == 'table' and settings.vehicleHudStyle or nil
+    return VALID_VEHICLE_HUD_STYLES[style] and style or defaultVehicleHudStyle()
 end)
 exports('getHudState', function()
     return hudState

@@ -231,10 +231,10 @@ Config.AirAndWaterVehicleFueling = {
         [1] = {
             ['PolyZone'] = {
                 ['coords'] = {
-                    vector2(-580.13, -639.15),
-                    vector2(-602.47, -639.51),
-                    vector2(-602.33, -617.65),
-                    vector2(-581.28, -617.61),
+                    vector2(488.0, -1015.0),
+                    vector2(465.5, -1015.0),
+                    vector2(465.5, -992.0),
+                    vector2(488.0, -992.0),
                 },
                 ['minmax'] = {
                     ['min'] = 40,
@@ -252,7 +252,7 @@ Config.AirAndWaterVehicleFueling = {
             },
             ['prop'] = {
                 ['model'] = 'prop_gas_pump_1d',
-                ['coords'] = vector4(-579.67, -628.95, 44.06, 86.79),
+                ['coords'] = vector4(476.42, -1010.99, 44.91, 5.58),
             }
         },
         -- Pillbox Hospital

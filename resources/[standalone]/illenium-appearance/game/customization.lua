@@ -584,7 +584,9 @@ local callback
 function client.startPlayerCustomization(cb, conf)
     if config then return false end
     -- v5: clothing menus stay closed while job clothes are worn (client/wardrobes.lua).
-    if conf and not conf.jobWardrobe and (conf.components or conf.props or conf.outfitsMenu)
+    -- Shift: the job uniform menu (E «JOBBUNIFORMER») is where uniforms are changed and
+    -- taken off, so it is never blocked for wearing one; it never saves the character's clothes.
+    if conf and not conf.jobWardrobe and conf.outfitsMenu ~= "uniform" and (conf.components or conf.props or conf.outfitsMenu)
         and BlockedByJobClothes and BlockedByJobClothes() then
         return false
     end
@@ -647,16 +649,31 @@ function client.exitPlayerCustomization(appearance)
     if not config then return end
     if config.closing then return end
     config.closing = true
+    -- Shift: keepCamera = true (brukt av shift_multikarakter for nye
+    -- karakterer) gir kameraet videre til den som åpnet menyen i stedet for å
+    -- gli tilbake til spillkameraet. Kameraet sendes som andre argument til
+    -- callbacken, og den som tar imot det må selv fjerne det. Minimap/radar
+    -- blir også stående av.
+    local keepCamera = config.keepCamera == true
     SendNuiMessage(json.encode({type='appearance_closing'}))
-    RenderScriptCams(false, true, 600, true, true)
-    Wait(600)
+    if keepCamera then
+        Wait(300)
+    else
+        RenderScriptCams(false, true, 600, true, true)
+        Wait(600)
+    end
     editorGeneration = editorGeneration + 1
-    if cameraHandle and DoesCamExist(cameraHandle) then DestroyCam(cameraHandle, false) end
+    local handoffCam
+    if keepCamera and cameraHandle and DoesCamExist(cameraHandle) then
+        handoffCam = cameraHandle
+    elseif cameraHandle and DoesCamExist(cameraHandle) then
+        DestroyCam(cameraHandle, false)
+    end
     cameraHandle = nil
     ClearFocus()
     SetNuiFocus(false, false)
 
-    if Config.HideRadar then DisplayRadar(true) end
+    if Config.HideRadar and not keepCamera then DisplayRadar(true) end
     restoreShiftHud()
 
     ClearPedTasksImmediately(PlayerPedId())
@@ -701,7 +718,7 @@ function client.exitPlayerCustomization(appearance)
     reverseCamera = nil
 
     if cb then
-        local ok, cbErr = pcall(cb, appearance)
+        local ok, cbErr = pcall(cb, appearance, handoffCam)
         if not ok then print(("^1[illenium-appearance] exit callback failed: %s^7"):format(cbErr)) end
     end
 end

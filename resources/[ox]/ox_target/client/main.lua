@@ -201,6 +201,49 @@ local MARKER_SCAN_INTERVAL = 150
 local MARKER_UPDATE_INTERVAL = 0
 local MARKER_IDLE_INTERVAL = 250
 
+-- Shift: "Skjær glass" (utility_jewelry) skal bare kunne brukes inne i hvelvrommet.
+-- Hindrer at man kutter hvelvglasset gjennom veggen. Gjelder KUN dette ene valget.
+local SHIFT_VAULT_ROOM = -943075689
+-- Shift: "Knus glass" (utility_jewelry) vises alltid, men krever våpen i hånda for å utføres.
+local function shiftNeedsWeapon(option)
+    if option.label ~= 'Knus glass' then return false end
+    if option.resource and option.resource ~= 'utility_jewelry' then return false end
+    local weapon = GetSelectedPedWeapon(PlayerPedId())
+    if GetWeapontypeGroup(weapon) ~= `GROUP_UNARMED` then return false end
+    lib.notify({ description = 'Du må ta fram et våpen for å knuse glasset.', type = 'error' })
+    return true
+end
+
+-- Shift: minispillene i utility_jewelry bruker museknappene. ox_inventory slår av
+-- venstre museknapp når man har våpen framme uten å sikte, så da virker de ikke.
+-- Legg våpenet bort automatisk før disse valgene kjøres.
+local SHIFT_HOLSTER_LABELS = {
+    ['Skjær glass'] = true,
+    ['Start hvelv-minispill'] = true,
+    ['Hack elektrisk boks'] = true,
+}
+local function shiftHolsterFor(option)
+    if not SHIFT_HOLSTER_LABELS[option.label] then return end
+    if option.resource and option.resource ~= 'utility_jewelry' then return end
+    if GetSelectedPedWeapon(cache.ped) == `WEAPON_UNARMED` then return end
+
+    TriggerEvent('ox_inventory:disarm', false)
+    local timeout = GetGameTimer() + 2000
+    while GetSelectedPedWeapon(cache.ped) ~= `WEAPON_UNARMED` and GetGameTimer() < timeout do
+        Wait(50)
+    end
+    Wait(150)
+end
+
+local function shiftVaultGlassBlocked(option, entity)
+    if option.label ~= 'Skjær glass' then return false end
+    if option.resource and option.resource ~= 'utility_jewelry' then return false end
+    if not entity or entity <= 0 or not DoesEntityExist(entity) then return false end
+    -- Bare glass som står INNE i hvelvet berøres; montrene i butikken røres ikke.
+    if GetRoomKeyFromEntity(entity) ~= SHIFT_VAULT_ROOM then return false end
+    return GetRoomKeyFromEntity(PlayerPedId()) ~= SHIFT_VAULT_ROOM
+end
+
 ---@param option OxTargetOption
 ---@return boolean
 local function isOptionPermitted(option)
@@ -222,7 +265,7 @@ local function allowedOptions(optionList, entity, distance, coords)
 
     for i = 1, #optionList do
         local option = optionList[i]
-        local allowed = isOptionPermitted(option) and not option.openMenu
+        local allowed = isOptionPermitted(option) and not option.openMenu and not shiftVaultGlassBlocked(option, entity)
 
         if allowed and option.canInteract then
             local success, resp = pcall(option.canInteract, entity, distance, coords, option.name)
@@ -251,6 +294,14 @@ end
 local function zoneMarkerVisible(zone, playerCoords)
     if not zone.markerDistance then return true end
     return #(zone.coords - playerCoords) <= zone.markerDistance
+end
+
+local SHIFT_MERGE_LABELS = { ['Start hvelv-minispill'] = true }
+
+local function getLabelsForMerge(options)
+    local labels = {}
+    for i = 1, #options do labels[i] = tostring(options[i].label or '') end
+    return labels
 end
 
 ---@param playerCoords vector3
@@ -298,7 +349,36 @@ local function scanNearbyMarkers(playerCoords)
         end
     end
 
-    return results
+    -- Shift: utility_jewelry legger samme valg på flere deler av samme ting
+    -- (f.eks. øvre og nedre halvdel av hvelvdøra). Slå sammen markører fra den
+    -- ressursen med like valg innen 2.5 m til én markør midt mellom dem.
+    local merged = {}
+    local m = 0
+    for i = 1, n do
+        local r = results[i]
+        local res = r.resource or (r.options[1] and r.options[1].resource)
+        local dup = false
+        -- Kun hvelvdøra slås sammen. Montrene står tett med samme valg og skal ha hver sin markør.
+        if res == 'utility_jewelry' and SHIFT_MERGE_LABELS[r.options[1] and r.options[1].label] then
+            local key = table.concat(getLabelsForMerge(r.options), '|')
+            for j = 1, m do
+                local o = merged[j]
+                if o.mergeKey == key and #(o.coords - r.coords) <= 2.5 then
+                    o.midOffset = (r.coords - o.coords) / 2
+                    o.mergedWith = r
+                    dup = true
+                    break
+                end
+            end
+            r.mergeKey = key
+        end
+        if not dup then
+            m += 1
+            merged[m] = r
+        end
+    end
+
+    return merged
 end
 
 ---@param options OxTargetOption[]
@@ -378,6 +458,12 @@ end
 -- startTargeting()'s own thread below for NUI-focus gating.
 local hasNearbyMarkers = false
 
+-- Shift: er spilleren i en synkronisert scene (CTaskSynchronizedScene = 135)?
+-- Da er spilleren opptatt med et minispill/en animasjon, og ox_target holder seg unna.
+local function shiftInScene()
+    return GetIsTaskActive(cache.ped, 135)
+end
+
 -- id -> exactly what the NUI was last sent for that marker (options in key
 -- order, coords, entity), so a key press resolves to the option the player
 -- actually saw next to that key.
@@ -456,6 +542,29 @@ end)
 ---@param id string
 ---@param coords vector3
 ---@param promptOnly boolean
+-- Shift: vis bare markører man faktisk kan se. En sirkel bak en vegg (f.eks.
+-- inne i en campingvogn) skjules. Sjekkes med en siktlinje fra kameraet,
+-- maks hvert 250 ms per markør.
+local losCache = {}
+local function markerVisible(key, coords, ignore)
+    local now = GetGameTimer()
+    local c = losCache[key]
+    if c and now - c.t < 250 then return c.v end
+
+    local cam = GetFinalRenderedCamCoord()
+    local dir = coords - cam
+    local dist = #dir
+    local visible = true
+    if dist > 1.5 then
+        local stop = cam + dir * ((dist - 0.4) / dist)
+        local handle = StartExpensiveSynchronousShapeTestLosProbe(cam.x, cam.y, cam.z, stop.x, stop.y, stop.z, 1 | 16, ignore or cache.ped, 4)
+        local _, hit = GetShapeTestResult(handle)
+        visible = not (hit == true or hit == 1)
+    end
+    losCache[key] = { t = now, v = visible }
+    return visible
+end
+
 local function drawWorldMarker(id, coords, promptOnly, screenW, screenH)
     local showPrompt = id == activePromptId and activePromptRows ~= nil and state.isActive()
     if promptOnly and not showPrompt then return end
@@ -504,7 +613,9 @@ CreateThread(function()
         -- allocated/encoded/sent an empty marker list every rendered frame.
         -- disableTargeting (e.g. while using a FruitOS machine) hides the
         -- always-on markers too, not just the raycast targeting.
-        if state.isDisabled() or (not nearby[1] and not hasRaycastTarget) then
+        -- Shift: mens spilleren er i en synkronisert scene (f.eks. glasskjæringen
+        -- i juvelranet) skal ox_target ikke vise markører eller ta fokus/klikk.
+        if state.isDisabled() or shiftInScene() or (not nearby[1] and not hasRaycastTarget) then
             hasNearbyMarkers = false
             sentMarkers = {}
 
@@ -521,18 +632,47 @@ CreateThread(function()
         local n = 0
         local screenW, screenH = GetActiveScreenResolution()
 
+        -- Shift: hvis sikte-målets "E"-prompt vises, skal ingen sirkel tegnes
+        -- oppå den (f.eks. hvelv-minispillet som har både markør og sikte-mål).
+        local rcPromptActive, rcSx, rcSy = false, 0.0, 0.0
+        local pendingDraws = {}
+        if hasRaycastTarget and activePromptId == ('target:' .. targetEntity) then
+            local rc = getTargetPromptCoords(targetOptions[1], targetEntity, raycastTargetType)
+            local ok, x, y = GetScreenCoordFromWorldCoord(rc.x, rc.y, rc.z)
+            if ok then rcPromptActive, rcSx, rcSy = true, x, y end
+        end
+
         for i = 1, #nearby do
             local marker = nearby[i]
             local coords = marker.coords
 
             if marker.kind == 'entity' then
-                coords = DoesEntityExist(marker.id) and GetEntityCoords(marker.id) or nil
+                -- Shift: samme punkt som sikte-prompten (bryst for personer), så
+                -- markøren følger kroppen også når personen sitter/har animasjon.
+                coords = DoesEntityExist(marker.id)
+                    and getTargetPromptCoords(marker.options[1], marker.id, GetEntityType(marker.id)) or nil
+            end
+
+            -- Shift: sammenslått markør (se scanNearbyMarkers) tegnes midt mellom
+            -- der de to markørene ellers ville stått
+            if coords and marker.mergedWith then
+                local other = marker.mergedWith
+                local oc = other.coords
+                if other.kind == 'entity' then
+                    oc = DoesEntityExist(other.id)
+                        and getTargetPromptCoords(other.options[1], other.id, GetEntityType(other.id)) or nil
+                end
+                coords = oc and (coords + oc) / 2 or (coords + marker.midOffset)
             end
 
             local onScreen, sx, sy
 
             if coords then
                 onScreen, sx, sy = GetScreenCoordFromWorldCoord(coords.x, coords.y, coords.z)
+                if onScreen and not markerVisible(('%s:%s'):format(marker.kind, marker.id), coords,
+                    marker.kind == 'entity' and marker.id or nil) then
+                    onScreen = false
+                end
             end
 
             if onScreen then
@@ -555,7 +695,9 @@ CreateThread(function()
                     promptOnly = marker.options[1].promptOnly == true,
                 }
 
-                drawWorldMarker(id, coords, nuiMarkers[n].promptOnly, screenW, screenH)
+                -- Shift: tegnes etter løkka, så vi vet hvor en eventuell "E"-prompt står
+                pendingDraws[#pendingDraws + 1] = { id = id, coords = coords, promptOnly = nuiMarkers[n].promptOnly, sx = sx, sy = sy,
+                    entity = marker.kind == 'entity' and marker.id or nil }
 
                 markerData[id] = {
                     kind = marker.kind,
@@ -565,6 +707,30 @@ CreateThread(function()
                     zone = marker.kind == 'zone' and marker.id or nil,
                     resource = marker.resource,
                 }
+            end
+        end
+
+        -- Shift: finn hvor "E"-prompten står (en markør eller sikte-målet), og
+        -- ikke tegn sirkler fra andre markører rett oppå den.
+        local promptSx, promptSy = nil, nil
+        if rcPromptActive then
+            promptSx, promptSy = rcSx, rcSy
+        elseif activePromptId and state.isActive() then
+            for i = 1, #pendingDraws do
+                local p = pendingDraws[i]
+                if p.id == activePromptId then promptSx, promptSy = p.sx, p.sy break end
+            end
+        end
+
+        for i = 1, #pendingDraws do
+            local p = pendingDraws[i]
+            local hide = false
+            if promptSx and p.id ~= activePromptId then
+                hide = (rcPromptActive and p.entity and p.entity == targetEntity)
+                    or math.sqrt(((p.sx - promptSx) * screenW) ^ 2 + ((p.sy - promptSy) * screenH) ^ 2) < 60.0
+            end
+            if not hide then
+                drawWorldMarker(p.id, p.coords, p.promptOnly, screenW, screenH)
             end
         end
 
@@ -626,6 +792,10 @@ end)
 ---@param entityModel? number | false
 local function shouldHide(option, distance, endCoords, entityHit, entityType, entityModel)
     if option.menuName ~= currentMenu then
+        return true
+    end
+
+    if shiftVaultGlassBlocked(option, entityHit) then
         return true
     end
 
@@ -750,13 +920,19 @@ local function startTargeting()
             -- raycast-hit entity this loop's outer half detects - this
             -- thread just reads its hasNearbyMarkers result to decide NUI
             -- focus.
-            DisablePlayerFiring(cache.playerId, true)
-            DisableControlAction(0, 25, true)
-            DisableControlAction(0, 140, true)
-            DisableControlAction(0, 141, true)
-            DisableControlAction(0, 142, true)
+            local inScene = shiftInScene()
+            if not inScene then
+                DisablePlayerFiring(cache.playerId, true)
+                DisableControlAction(0, 25, true)
+                DisableControlAction(0, 140, true)
+                DisableControlAction(0, 141, true)
+                DisableControlAction(0, 142, true)
+            end
 
-            if state.isNuiFocused() then
+            if inScene then
+                -- Shift: slipp fokus så minispillet får alle tastetrykk og museklikk
+                if state.isNuiFocused() then state.setNuiFocus(false, false) end
+            elseif state.isNuiFocused() then
                 -- keyboard-only focus (no cursor) - block the prompt keys (E, G,
                 -- H, K) so the game doesn't also fire its own default action
                 -- while our own prompt is up; camera look (controls 1/2) is
@@ -1080,6 +1256,13 @@ RegisterNUICallback('select', function(data, cb)
 
         currentTarget.zone = zone?.id
 
+        if shiftNeedsWeapon(option) then
+            if IsNuiFocused() then state.setActive(false) end
+            return
+        end
+
+        shiftHolsterFor(option)
+
         if option.onSelect then
             option.onSelect(option.qtarget and currentTarget.entity or getResponse(option))
         elseif option.export then
@@ -1169,6 +1352,10 @@ RegisterNUICallback('selectMarker', function(data, cb)
         state.setActive(false)
         while targetingRunning do Wait(0) end
     end
+
+    if shiftNeedsWeapon(option) then return end
+
+    shiftHolsterFor(option)
 
     if option.onSelect then
         -- qtarget/qb-target compat options (client/compat/qtarget.lua) get

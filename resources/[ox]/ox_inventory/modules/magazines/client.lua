@@ -14,6 +14,26 @@ function M.cancel()
     if lib.progressActive() then lib.cancelProgress() end
 end
 
+-- GTA's own reload animation, as stock ox_inventory uses for ammo: the incoming rounds go in as
+-- reserve and the ped reloads them into the clip.
+local function playReload(weapon, ammo)
+    local ped = cache.ped
+    SetPedAmmo(ped, weapon.hash, ammo)
+    if cache.vehicle and cache.seat == -1 and not IsVehicleStopped(cache.vehicle) then
+        SetAmmoInClip(ped, weapon.hash, ammo)
+        return
+    end
+    SetAmmoInClip(ped, weapon.hash, 0)
+    Wait(100)
+    if cache.vehicle then TaskReloadWeapon(ped, true) else MakePedReload(ped) end
+    local started = GetGameTimer()
+    while not IsPedReloading(ped) and GetGameTimer() - started < 500 do Wait(0) end
+    while IsPedReloading(ped) and GetGameTimer() - started < 5000 do
+        DisableControlAction(0, 22, true)
+        Wait(0)
+    end
+end
+
 function M.run(kind, fromSlot, toSlot, count)
     if busy or lib.progressActive() or not PlayerData.loaded or PlayerData.dead or PlayerData.cuffed
         or client.player:get('invBusy') or IsPedCuffed(cache.ped) then return end
@@ -48,12 +68,22 @@ function M.run(kind, fromSlot, toSlot, count)
         if kind == 'fill' then
             prop = { model = 'w_pi_pistol_mag1', bone = 60309, pos = vec3(0.02, 0.01, 0.02), rot = vec3(0.0, 90.0, 0.0) }
         end
-        local completed = lib.progressBar({
-            duration = session.duration, label = label, canCancel = true,
-            disable = { move = true, car = true, combat = true },
-            anim = kind ~= 'reload' and { dict = 'amb@prop_human_parking_meter@male@idle_a', clip = 'idle_a', flag = 49 } or nil,
-            prop = prop,
-        })
+        local completed, previousAmmo
+        if kind == 'reload' then
+            local begun = GetGameTimer()
+            previousAmmo = GetAmmoInPedWeapon(cache.ped, weapon.hash)
+            playReload(weapon, session.ammo)
+            -- The server enforces a minimum swap time; wait out any remainder after the animation.
+            while not session.cancelled and GetGameTimer() - begun < session.duration do Wait(50) end
+            completed = not session.cancelled
+        else
+            completed = lib.progressBar({
+                duration = session.duration, label = label, canCancel = true,
+                disable = { move = true, car = true, combat = true },
+                anim = { dict = 'amb@prop_human_parking_meter@male@idle_a', clip = 'idle_a', flag = 49 },
+                prop = prop,
+            })
+        end
         local result, reason
         if not session.cancelled then
             result, reason = lib.callback.await('ox_inventory:magazineFinish', false, session.id, completed == true)
@@ -71,6 +101,10 @@ function M.run(kind, fromSlot, toSlot, count)
             SetPedAmmo(cache.ped, weapon.hash, result.ammo)
             SetAmmoInClip(cache.ped, weapon.hash, result.ammo)
             TriggerEvent('ox_inventory:currentWeapon', weapon)
+        elseif previousAmmo and M.getWeapon() == weapon then
+            -- Swap rejected: put back the rounds the weapon really has.
+            SetPedAmmo(cache.ped, weapon.hash, previousAmmo)
+            SetAmmoInClip(cache.ped, weapon.hash, previousAmmo)
         end
     end)
     if active then

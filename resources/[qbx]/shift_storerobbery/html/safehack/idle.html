@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="no" data-fruitos-scale="self">
+<head>
+<meta charset="utf-8">
+<title>Tresor Service – ventebilde</title>
+<!-- Ventebilde på butikk-PC-en (FruitOS-oppsettet «butikkran», idle.url).
+     Vises når ingen bruker maskinen. Samme Shift-stil som appen. -->
+<style>
+@font-face { font-family: "Shift Display"; src: url("fonts/BarlowCondensed-BoldItalic.ttf") format("truetype"); font-weight: 700 900; font-style: italic; }
+@font-face { font-family: "Shift Text"; src: url("fonts/BarlowCondensed-SemiBold.ttf") format("truetype"); font-weight: 400 600; font-style: normal; }
+:root { --bg: #0b0f15; --panel: #06080c; --cyan: #00b4d8; --grey: #b4bbc6; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 100%; height: 100%; background: #000; overflow: hidden; }
+#area { position: absolute; background: var(--bg); overflow: hidden; }
+#screen {
+    position: absolute; left: 0; top: 0;
+    transform-origin: 0 0;
+    padding: 28px 36px;
+    background: var(--bg);
+    color: #fff;
+    font-family: "Shift Text", "Barlow Condensed", sans-serif;
+}
+.d { font-family: "Shift Display", "Barlow Condensed", sans-serif; font-style: italic; text-transform: uppercase; letter-spacing: .06em; }
+header { display: flex; justify-content: space-between; align-items: flex-end; }
+.title { font-size: 32px; line-height: 1; }
+.title span { font-size: 17px; color: var(--grey); }
+.status { font-size: 17px; color: var(--grey); display: flex; align-items: center; gap: 8px; }
+/* Blinking styres av en klasse (blink) som byttes et par ganger i sekundet i stedet for
+   CSS-animasjoner: en uendelig animasjon tegner DUI-en på nytt hver frame (tungt). */
+.dot { width: 9px; height: 9px; background: var(--cyan); display: inline-block; }
+body.blink .dot { opacity: .25; }
+
+.middle { position: absolute; left: 36px; right: 36px; top: 0; bottom: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+#time { font-size: 190px; line-height: .9; }
+#date { font-size: 30px; color: var(--grey); margin-top: 10px; }
+
+.cards { display: flex; gap: 14px; margin-top: 46px; }
+.card { width: 230px; }
+.stripe { height: 28px; padding: 0 12px; background: #fff; color: #000; font-size: 15px; display: flex; align-items: center; }
+.val { background: var(--panel); padding: 12px 14px; font-size: 26px; border-left: 5px solid var(--cyan); }
+.val small { display: block; font-family: "Shift Text", "Barlow Condensed", sans-serif; font-style: normal; text-transform: none; letter-spacing: 0; font-size: 16px; color: var(--grey); margin-top: 2px; }
+
+#hint { position: absolute; right: 36px; bottom: 28px; height: 40px; display: flex; align-items: center; gap: 8px; padding: 0 14px; background: var(--panel); font-size: 16px; }
+#hint .k { background: #fff; color: #000; padding: 1px 7px; font-size: 14px; }
+#brand { position: absolute; left: 36px; bottom: 34px; font-size: 16px; color: var(--grey); }
+#hint .sep { color: var(--grey); font-style: normal; margin: 0 4px; }
+
+/* Alarm: safekoden er knekt i denne butikken */
+:root { --red: #ff004e; --red-bg: #14060a; }
+#alarmBand { display: none; }
+body.alarm #screen, body.alarm #area { background: var(--red-bg); }
+body.alarm .dot { background: var(--red); }
+body.alarm .status { color: var(--red); }
+body.alarm #time { color: var(--red); font-size: 150px; }
+body.alarm .val { border-left-color: var(--red); }
+body.alarm #hint .k, body.alarm #hint { color: #fff; }
+body.alarm #hint { background: var(--red); color: #000; }
+body.alarm #hint .sep { color: rgba(0, 0, 0, .55); }
+body.alarm #alarmBand {
+    display: block;
+    width: calc(100% + 72px);
+    margin: 0 -36px 30px;
+    padding: 18px 0;
+    background: var(--panel);
+    border-top: 3px solid var(--red);
+    border-bottom: 3px solid var(--red);
+    text-align: center;
+}
+#alarmBand .big { font-size: 64px; color: var(--red); line-height: 1; }
+#alarmBand .small { font-size: 20px; color: #fff; margin-top: 4px; }
+body.alarm.blink #alarmBand { border-color: rgba(255, 0, 78, .25); }
+</style>
+<!-- I appen (alarm) gir SDK-en musepekeren i FruitOS; i ventebildet gjør den ingenting -->
+<script src="nui://shift_fruitos/html/sdk/fruitos-app.js"></script>
+</head>
+<body>
+<div id="area">
+    <div id="screen">
+        <header>
+            <div class="title d">TRESOR SERVICE <span>/ SAFESYSTEM</span></div>
+            <div class="status d"><i class="dot"></i><span id="status">SYSTEM AKTIVT</span></div>
+        </header>
+        <div class="middle">
+            <div id="alarmBand">
+                <div class="big d">ALARM</div>
+                <div class="small d">SAFEKODEN ER HENTET UT / UAUTORISERT TILGANG</div>
+            </div>
+            <div id="time" class="d">00:00</div>
+            <div id="date" class="d"></div>
+            <div class="cards">
+                <div class="card"><div class="stripe d">SAFE</div><div id="c1" class="val d"></div></div>
+                <div class="card"><div class="stripe d">ALARM</div><div id="c2" class="val d"></div></div>
+                <div class="card"><div class="stripe d">SERVICE</div><div id="c3" class="val d"></div></div>
+            </div>
+        </div>
+        <div id="brand" class="d">BUTIKKSYSTEM / KONTOR</div>
+        <div id="hint" class="d"></div>
+    </div>
+</div>
+<script>
+(function () {
+    "use strict";
+    function param(name, def) {
+        var m = location.search.match(new RegExp("[?&]" + name + "=([^&]+)"));
+        return m ? decodeURIComponent(m[1]) : def;
+    }
+    // Samme mål som FruitOS-skrivebordet: uv (del av teksturen), inset (ramme) og
+    // fargejustering (gain/offset), så bildet passer skjermen og ikke blir utvasket.
+    var UV = param("uv", "0,0,1,1").split(",").map(Number);
+    var INSET = param("inset", "0,0,0,0").split(",").map(Number);
+    (function () {
+        var gain = Number(param("gain", 1));
+        var offset = Number(String(param("offset", "0")).split(",")[0]) / 255;
+        if (!(gain > 0) || (gain === 1 && !offset)) return;
+        var slope = 1 / gain, icept = -offset / gain;
+        var k = 1 / (1 + 2 * icept / slope), b = slope / k;
+        document.documentElement.style.filter = "contrast(" + k.toFixed(4) + ") brightness(" + b.toFixed(4) + ")";
+    })();
+
+    var area = document.getElementById("area"), screen = document.getElementById("screen");
+    function fit() {
+        var fw = window.innerWidth, fh = window.innerHeight;
+        if (!(fw > 0 && fh > 0)) return;
+        var aw = fw * (UV[2] - UV[0]), ah = fh * (UV[3] - UV[1]);
+        var x = fw * UV[0] + aw * INSET[3], y = fh * UV[1] + ah * INSET[0];
+        var w = aw * (1 - INSET[1] - INSET[3]), h = ah * (1 - INSET[0] - INSET[2]);
+        area.style.left = x + "px"; area.style.top = y + "px";
+        area.style.width = w + "px"; area.style.height = h + "px";
+        // Minst 1000 × 780 designpiksler: alarmen (bånd + klokke + bokser) trenger
+        // så mye høyde. Den lengste siden vokser, så alt får plass uansett format.
+        var s = Math.min(w / 1000, h / 780);
+        screen.style.width = (w / s) + "px";
+        screen.style.height = (h / s) + "px";
+        screen.style.transform = "scale(" + s + ")";
+    }
+    // Tegn bare om når størrelsen faktisk endres
+    var lastSize = "";
+    function refit() {
+        var size = window.innerWidth + "x" + window.innerHeight;
+        if (size !== lastSize) { lastSize = size; fit(); }
+    }
+    window.addEventListener("resize", refit);
+    setInterval(refit, 2000);
+    refit();
+
+    var DAYS = ["SØNDAG", "MANDAG", "TIRSDAG", "ONSDAG", "TORSDAG", "FREDAG", "LØRDAG"];
+    var MONTHS = ["JANUAR", "FEBRUAR", "MARS", "APRIL", "MAI", "JUNI", "JULI", "AUGUST", "SEPTEMBER", "OKTOBER", "NOVEMBER", "DESEMBER"];
+    // Klokka viser bare timer og minutter: skriv bare når teksten endres
+    var timeEl = document.getElementById("time"), dateEl = document.getElementById("date");
+    function tick() {
+        var d = new Date();
+        var t = ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2);
+        var ds = DAYS[d.getDay()] + " " + d.getDate() + ". " + MONTHS[d.getMonth()];
+        if (timeEl.textContent !== t) timeEl.textContent = t;
+        if (dateEl.textContent !== ds) dateEl.textContent = ds;
+    }
+    setInterval(tick, 5000);
+    tick();
+
+    // Blinking: rolig i normal drift, raskere ved alarm
+    (function blinkLoop() {
+        document.body.classList.toggle("blink");
+        setTimeout(blinkLoop, document.body.classList.contains("alarm") ? 450 : 800);
+    })();
+
+    // Tilstand fra shift_storerobbery (client/safehack.lua via SendIdleMessage)
+    var STATES = {
+        normal: {
+            status: "SYSTEM AKTIVT",
+            cards: [["LÅST", "Tidslås aktiv"], ["PÅ", "Koblet til sentralen"], ["LOGG INN", "Kun autorisert personell"]],
+            hint: 'LÅST <i class="sep">/</i> BRUK PC-EN FOR Å LOGGE INN'
+        },
+        locked: {
+            status: "SYSTEM SPERRET",
+            band: ["SPERRET", "FOR MANGE MISLYKKEDE TILKOBLINGER / SAFEN ER LÅST"],
+            cards: [["LÅST", "Servicemodus avvist"], ["UTLØST", "Sentralen er varslet"], ["SPERRET", "Ingen tilgang før tilbakestilling"]],
+            hint: 'SPERRET <i class="sep">/</i> KONTAKT SIKKERHETSSENTRALEN'
+        },
+        alarm: {
+            band: ["ALARM", "SAFEKODEN ER HENTET UT / UAUTORISERT TILGANG"],
+            status: "INNBRUDD OPPDAGET",
+            cards: [["KODE LEKKET", "Servicekode skrevet ut"], ["UTLØST", "Sentralen er varslet"], ["UKJENT BRUKER", "Servicemodus misbrukt"]],
+            hint: 'ALARM <i class="sep">/</i> KONTAKT SIKKERHETSSENTRALEN'
+        }
+    };
+    var current = null;
+    function setState(name) {
+        if (name === current) return;
+        current = name;
+        var st = STATES[name];
+        document.body.classList.toggle("alarm", name !== "normal");
+        if (st.band) {
+            document.querySelector("#alarmBand .big").textContent = st.band[0];
+            document.querySelector("#alarmBand .small").textContent = st.band[1];
+        }
+        document.getElementById("status").textContent = st.status;
+        st.cards.forEach(function (c, i) {
+            document.getElementById("c" + (i + 1)).innerHTML = c[0] + "<small>" + c[1] + "</small>";
+        });
+        document.getElementById("hint").innerHTML = st.hint;
+    }
+    var alarmParam = param("alarm", "0");
+    setState(alarmParam === "locked" ? "locked" : alarmParam === "1" ? "alarm" : "normal");
+
+    // Demp skjermen om kvelden/natta (ellers gløder den i spillet)
+    // To faktorer: butikken (LTD-skjermene lyser sterkere) og kveld/natt (fra FruitOS)
+    var storeLight = 1, nightLight = 1;
+    function clamp(level) { var l = Number(level); return l > 0 && l <= 1 ? l : 1; }
+    function applyLight() {
+        var l = storeLight * nightLight;
+        screen.style.filter = l < 1 ? "brightness(" + l.toFixed(3) + ")" : "brightness(1)";
+    }
+    function setLight(level) { storeLight = clamp(level); applyLight(); }
+    nightLight = clamp(param("night", "1"));
+    setLight(param("light", "1"));
+    screen.style.transition = "filter 4s linear"; // senere endringer glir over
+
+    window.addEventListener("message", function (e) {
+        var m = e.data;
+        if (typeof m === "string") { try { m = JSON.parse(m); } catch (err) { return; } }
+        if (m && m.type === "light") { nightLight = clamp(m.level); applyLight(); return; }
+        if (!m || m.action !== "state") return;
+        setState(STATES[m.mode] ? m.mode : m.breached ? "alarm" : "normal");
+        if (m.light !== undefined) setLight(m.light);
+    });
+})();
+</script>
+</body>
+</html>

@@ -7,8 +7,8 @@ function SendPhoneNotification(playerId, notificationTitle, notificationText)
             timeout = 3500,                                                              -- Default is 3000(optional).
             icon = 'https://r2.fivemanage.com/tQ3N61asBhnHrsT4FJakP/images/1138038.png', -- Default is the app icon, if you want custom don't send app(optional).
         }, 'source', playerId)
-    elseif Config.Phone == 'lb-phone' and GetResourceState('lb-phone') == 'started' then
-        exports['lb-phone']:SendNotification(playerId, {
+    elseif Config.Phone == 'lb-phone' and (GetResourceState('shift_telefon') == 'started' or GetResourceState('lb-phone') == 'started') then
+        exports[GetResourceState('shift_telefon') == 'started' and 'shift_telefon' or 'lb-phone']:SendNotification(playerId, {
             title = notificationTitle,
             content = notificationText,
             icon = 'https://cfx-nui-shift_banking/ui/build/fleeca-logo.png',

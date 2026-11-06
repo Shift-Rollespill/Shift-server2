@@ -1,332 +1,142 @@
--- Import på klienten: blips (lastebilen følger posisjonen), kobling av hengeren,
--- bilene festet på plassene sine (Config.TrailerSlots) og parkeringsfeltet på
--- bakken ved butikken (grått, grønt når hengeren står riktig -> E).
+-- Import på klienten: blips og GPS for de ansatte, hengeren som står klar ved
+-- havna (kobles på), bilene på hengeren (pynt hos alle spillere), «Kjør av bil»
+-- og lagersonen.
 
 local view, myDealerKey = nil, nil
 local blips = {}
-local truckPos = nil      -- siste posisjon fra serveren { x, y, z, h }
+local targetNet = nil
 local TRAILER = joaat(Config.Import.trailer)
 
 local function cfg() return myDealerKey and Config.Dealerships[myDealerKey] end
-local function entity(net) return net and NetworkDoesNetworkIdExist(net) and NetToVeh(net) or 0 end
-function ImportView() return view end
-function ImportTruckPos() return truckPos end
 
 -- ---------------------------------------------------------------------------
--- Plassene på hengeren
+-- Blips
 -- ---------------------------------------------------------------------------
---- Beinet en plass følger (indeks og posisjon i forhold til hengeren), eller roten.
-function TrailerSlotBone(trailer, slot)
-    if slot.bone then
-        local idx = GetEntityBoneIndexByName(trailer, slot.bone)
-        if idx ~= -1 then
-            return idx, GetOffsetFromEntityGivenWorldCoords(trailer, GetWorldPositionOfEntityBone(trailer, idx))
-        end
+local function clearBlips()
+    for _, b in pairs(blips) do if DoesBlipExist(b) then RemoveBlip(b) end end
+    blips = {}
+end
+
+-- Bare vanlig navigasjon: et vanlig GPS-punkt (samme strek som når man setter
+-- et punkt på kartet selv) til havna, og så tilbake til butikken.
+-- Punktet settes én gang per steg. GTA fjerner punktet selv når man kommer
+-- fram, så det settes ikke på nytt når man er nær målet (ellers hopper det).
+local navTarget, navKey = nil, nil
+local function routeTo(coords, key)
+    if navKey == key then return end
+    navKey, navTarget = key, coords
+    if #(GetEntityCoords(cache.ped).xy - vec2(coords.x, coords.y)) < 80.0 then return end
+    -- Punktet settes på nærmeste vei ved målet, så GPS-streken ender pent på
+    -- veien i stedet for å tegne en skrå strek inn på tomta.
+    local found, node = GetClosestVehicleNode(coords.x, coords.y, coords.z, 1, 3.0, 0)
+    if found and node and #(vec2(node.x, node.y) - vec2(coords.x, coords.y)) < 60.0 then
+        SetNewWaypoint(node.x, node.y)
+    else
+        SetNewWaypoint(coords.x, coords.y)
     end
-    return 0, vec3(0.0, 0.0, 0.0)
+end
+local function clearRoute()
+    if navTarget and IsWaypointActive() then SetWaypointOff() end
+    navTarget, navKey = nil, nil
 end
 
---- Punktet på dekket for en plass, i forhold til beinet (eller hengeren). Uten
---- offset i configen regnes det ut fra hengerens størrelse.
-function TrailerSlotPoint(trailer, slot)
-    if slot.offset then return slot.offset end
-    local tmin, tmax = GetModelDimensions(GetEntityModel(trailer))
-    local length, height = tmax.y - tmin.y, tmax.z - tmin.z
-    local point = vec3(0.0, (tmax.y + tmin.y) / 2 + (slot.y or 0.0) * length, tmin.z + (slot.z or 0.1) * height)
-    local _, boneLocal = TrailerSlotBone(trailer, slot)
-    return point - boneLocal
+-- GPS-punktet settes bare hos den som kjører lastebilen (ikke hos alle ansatte).
+local function routeTarget()
+    local c = cfg()
+    if not view or not c then return nil end
+    if view.stage == 'pickup' or view.stage == 'hitch' then return c.import.trailerSpot or c.import.pickup end
+    if view.stage == 'return' then return c.import.delivery end
 end
 
---- Fester en bil på en plass (bilens egen høyde legges til, så hjulene står på dekket).
-function AttachToSlot(car, trailer, slot)
-    local bone = TrailerSlotBone(trailer, slot)
-    local point = TrailerSlotPoint(trailer, slot)
-    local cmin = GetModelDimensions(GetEntityModel(car))
-    FreezeEntityPosition(car, false)
-    -- Uten kollisjon mot hengeren: med kollisjon presser fysikken bilen og hengeren
-    -- mot hverandre hele tiden, og alt rister.
-    AttachEntityToEntity(car, trailer, bone, point.x, point.y, point.z - cmin.z, slot.pitch or 0.0, 0.0, 0.0, false, false, false, false, 2, true)
-    SetEntityNoCollisionEntity(car, trailer, false)
-end
-
--- ---------------------------------------------------------------------------
--- Blips: lastebilen (følger posisjonen) og målet for steget man er på
--- ---------------------------------------------------------------------------
-local function setName(b, label)
+-- Blå blips: lastebilen (til man har satt seg i den) og hengeren ved havna
+-- (til den er koblet på). Samme ikoner som GTA bruker for lastebil og henger.
+local BLIP_COLOR = 3 -- blå
+local function addBlip(coords, sprite, label)
+    local b = AddBlipForCoord(coords.x, coords.y, coords.z)
+    SetBlipSprite(b, sprite)
+    SetBlipColour(b, BLIP_COLOR)
+    SetBlipScale(b, 0.7) -- samme størrelse som de andre blipsene
+    -- Over GPS-punktet, så ikonet ikke skjules når de står på samme sted.
+    SetBlipPriority(b, 12)
+    SetBlipAsShortRange(b, false)
     BeginTextCommandSetBlipName('STRING')
     AddTextComponentSubstringPlayerName(label)
     EndTextCommandSetBlipName(b)
-end
-
-local function removeBlip(key)
-    if blips[key] and DoesBlipExist(blips[key]) then RemoveBlip(blips[key]) end
-    blips[key] = nil
-end
-
-local function clearBlips()
-    for key in pairs(blips) do removeBlip(key) end
-end
-
-local function coordBlip(key, coords, label, sprite, color)
-    local b = AddBlipForCoord(coords.x, coords.y, coords.z)
-    SetBlipSprite(b, sprite)
-    SetBlipColour(b, color)
-    SetBlipScale(b, 0.85)
-    setName(b, label)
-    blips[key] = b
-    return b
-end
-
---- Målet for steget: havna (hengeren) eller parkeringen ved butikken.
-local function goal()
-    local c = cfg()
-    if not view or not c then return nil end
-    if view.stage == 'truck' or view.stage == 'pickup' then return 'trailer', c.import.trailer.xyz, 'Import: hengeren ved havna', 478, 47 end
-    if view.stage == 'transport' then return 'park', c.import.park.xyz, 'Import: parkering', 479, 2 end
+    blips[#blips + 1] = b
 end
 
 local function updateBlips()
-    if not view then clearBlips() return end
-    local key, coords, label, sprite, color = goal()
-    for _, k in ipairs({ 'trailer', 'park' }) do
-        if k ~= key then removeBlip(k) end
-    end
-    if key and not blips[key] then coordBlip(key, coords, label, sprite, color) end
-    -- Lastebilen: følger posisjonen (fra serveren, eller selve bilen når den er i nærheten).
-    if not blips.truck then
-        local b = AddBlipForCoord(0.0, 0.0, 0.0)
-        SetBlipSprite(b, Config.Import.blip.sprite)
-        SetBlipColour(b, Config.Import.blip.color)
-        SetBlipScale(b, Config.Import.blip.scale)
-        ShowHeadingIndicatorOnBlip(b, true)
-        SetBlipDisplay(b, truckPos and 2 or 0)
-        setName(b, 'Importlastebil')
-        blips.truck = b
-    end
-end
-
-local function moveTruckBlip(x, y, z, h)
-    local b = blips.truck
-    if not b or not DoesBlipExist(b) then return end
-    SetBlipCoords(b, x, y, z)
-    SetBlipRotation(b, math.floor(h + 0.5))
-    SetBlipDisplay(b, 2)
-end
-
-RegisterNetEvent('shift_bilforhandler:importPos', function(id, pos)
-    if not view or view.id ~= id then return end
-    truckPos = pos
-    if entity(view.truck) == 0 then moveTruckBlip(pos.x, pos.y, pos.z, pos.h) end
-end)
-
--- Når lastebilen er i nærheten, følger blipen den jevnt; GPS-ruten bare for sjåføren.
-CreateThread(function()
-    local routed = nil
-    while true do
-        local sleep = 1500
-        if view then
-            local truck = entity(view.truck)
-            if truck ~= 0 then
-                sleep = 400
-                local p = GetEntityCoords(truck)
-                moveTruckBlip(p.x, p.y, p.z, GetEntityHeading(truck))
-            end
-            local key = goal()
-            local driving = truck ~= 0 and cache.vehicle == truck and GetPedInVehicleSeat(truck, -1) == cache.ped
-            local want = driving and key or nil
-            if want ~= routed then
-                for _, k in ipairs({ 'trailer', 'park' }) do
-                    if blips[k] and DoesBlipExist(blips[k]) then
-                        SetBlipRoute(blips[k], k == want)
-                        if k == want then SetBlipRouteColour(blips[k], k == 'trailer' and 47 or 2) end
-                    end
-                end
-                routed = want
-            end
-        else
-            routed = nil
-        end
-        Wait(sleep)
-    end
-end)
-
--- Rampen (dørene på tr2), bare lokalt: brukes av /forhenger for å se om plassene
--- følger rampen.
-function ApplyTrailerRamp(trailer, down)
-    if trailer == 0 or not DoesEntityExist(trailer) then return end
-    for door = 0, 7 do
-        if GetIsDoorValid(trailer, door) then
-            if down then SetVehicleDoorOpen(trailer, door, false, false) else SetVehicleDoorShut(trailer, door, false) end
-        end
+    clearBlips()
+    if not routeTarget() then clearRoute() end
+    local c = cfg()
+    if not view or not c then return end
+    if view.stage == 'truck' then
+        addBlip(c.import.truckSpawn, 477, 'Lastebil (import)')
+    elseif view.stage == 'pickup' or view.stage == 'hitch' then
+        addBlip(c.import.trailerSpot or c.import.pickup, 479, 'Henger (import)')
     end
 end
 
 -- ---------------------------------------------------------------------------
--- Bilene på hengeren: klienten som eier en bil, fester den på plassen sin
+-- «Last av» på hengeren (ox_target)
 -- ---------------------------------------------------------------------------
-CreateThread(function()
-    while true do
-        local sleep = 1500
-        if view and view.trailer then
-            local trailer = entity(view.trailer)
-            if trailer ~= 0 then
-                sleep = 800
-                -- Sjåføren tar over bilene og hengeren, så alt simuleres hos én spiller.
-                -- Med ulike eiere hopper bilene litt hver gang posisjonen synkroniseres.
-                local truck = entity(view.truck)
-                local driving = truck ~= 0 and cache.vehicle == truck and GetPedInVehicleSeat(truck, -1) == cache.ped
-                if driving and not NetworkHasControlOfEntity(trailer) then NetworkRequestControlOfEntity(trailer) end
-                for _, c in ipairs(view.cars) do
-                    local car = c.status == 'loaded' and c.slot and entity(c.net) or 0
-                    local slot = car ~= 0 and Config.TrailerSlots[c.slot]
-                    if slot then
-                        if driving and not NetworkHasControlOfEntity(car) then NetworkRequestControlOfEntity(car) end
-                        if NetworkHasControlOfEntity(car) and not IsEntityAttachedToEntity(car, trailer) then
-                            AttachToSlot(car, trailer, slot)
-                        end
-                    end
-                end
+local function removeTarget()
+    if targetNet then
+        pcall(function() exports.ox_target:removeEntity(targetNet, 'shift_bilforhandler_unload') end)
+        targetNet = nil
+    end
+end
+
+local function unload()
+    local result = lib.callback.await('shift_bilforhandler:unload', false)
+    if result and result.ok then
+        -- Sett spilleren i bilen, klar til å kjøre den inn i butikken.
+        CreateThread(function()
+            local deadline = GetGameTimer() + 5000
+            while not NetworkDoesNetworkIdExist(result.netId) and GetGameTimer() < deadline do Wait(100) end
+            local car = NetworkDoesNetworkIdExist(result.netId) and NetToVeh(result.netId) or 0
+            if car ~= 0 then
+                SetVehicleDoorsLocked(car, 1)
+                TaskWarpPedIntoVehicle(cache.ped, car, -1)
             end
-        end
-        Wait(sleep)
-    end
-end)
-
--- ---------------------------------------------------------------------------
--- Parkeringsfeltet på bakken (som i Euro Truck Simulator)
--- ---------------------------------------------------------------------------
-local corners = {}  -- [nøkkel] = bakkehøyde per hjørne (regnes én gang)
-
-local function groundAt(x, y, z)
-    local found, gz = GetGroundZFor_3dCoord(x, y, z + 2.0, false)
-    return found and gz or nil
-end
-
-local function quad(a, b, c, d, r, g, bl, al)
-    -- Begge vindingsretninger, så flaten synes fra alle kanter.
-    DrawPoly(a.x, a.y, a.z, b.x, b.y, b.z, c.x, c.y, c.z, r, g, bl, al)
-    DrawPoly(c.x, c.y, c.z, b.x, b.y, b.z, a.x, a.y, a.z, r, g, bl, al)
-    DrawPoly(a.x, a.y, a.z, c.x, c.y, c.z, d.x, d.y, d.z, r, g, bl, al)
-    DrawPoly(d.x, d.y, d.z, c.x, c.y, c.z, a.x, a.y, a.z, r, g, bl, al)
-end
-
---- Størrelsen på feltet: hengerens fotavtrykk + litt luft.
-local function spotSize()
-    local tmin, tmax = GetModelDimensions(TRAILER)
-    local m = Config.Parking.margin
-    return (tmax.x - tmin.x) + m, (tmax.y - tmin.y) + m
-end
-
---- Tegner feltet: grått, eller grønt når hengeren står riktig. spot = vec4 (midten
---- av fotavtrykket + retningen hengeren skal peke).
-function DrawParkingSpot(spot, ok)
-    local w, l = spotSize()
-    local h = math.rad(spot.w)
-    local fwd, right = vec3(-math.sin(h), math.cos(h), 0.0), vec3(math.cos(h), math.sin(h), 0.0)
-    local key = ('%.2f:%.2f:%.2f:%.1f'):format(spot.x, spot.y, spot.z, spot.w)
-    local function point(sx, sy)
-        local p = spot.xyz + right * (sx * w / 2) + fwd * (sy * l / 2)
-        local ck = key .. sx .. ':' .. sy
-        -- Bakkehøyden huskes først når bakken er lastet inn.
-        corners[ck] = corners[ck] or groundAt(p.x, p.y, spot.z)
-        return vec3(p.x, p.y, (corners[ck] or spot.z) + 0.04)
-    end
-    -- Bakkehøyden mellom hjørnene interpoleres (feltet ligger på bakken i bakker).
-    local bl, br, fr, fl = point(-1, -1), point(1, -1), point(1, 1), point(-1, 1)
-    local function at(u, v) -- u: -1..1 (venstre-høyre), v: -1..1 (bak-frem)
-        local a = bl + (br - bl) * ((u + 1) / 2)
-        local b = fl + (fr - fl) * ((u + 1) / 2)
-        return a + (b - a) * ((v + 1) / 2)
-    end
-    local fill = ok and { 60, 220, 110, 95 } or { 190, 195, 205, 60 }
-    local line = ok and { 80, 255, 140, 235 } or { 235, 238, 245, 210 }
-    quad(bl, br, fr, fl, fill[1], fill[2], fill[3], fill[4])
-    -- Kantene (0,18 m brede striper).
-    local tw, tl = 0.18 / (w / 2), 0.18 / (l / 2)
-    quad(at(-1, -1), at(1, -1), at(1, -1 + tl), at(-1, -1 + tl), line[1], line[2], line[3], line[4])
-    quad(at(-1, 1 - tl), at(1, 1 - tl), at(1, 1), at(-1, 1), line[1], line[2], line[3], line[4])
-    quad(at(-1, -1), at(-1 + tw, -1), at(-1 + tw, 1), at(-1, 1), line[1], line[2], line[3], line[4])
-    quad(at(1 - tw, -1), at(1, -1), at(1, 1), at(1 - tw, 1), line[1], line[2], line[3], line[4])
-    -- Piler i midten: den veien hengeren skal peke (lastebilen står foran).
-    for i = 0, 2 do
-        local v = -0.35 + i * 0.3
-        local tip, back = v + 0.12, v - 0.04
-        quad(at(-0.55, back), at(-0.55, back + 0.035), at(0.0, tip + 0.035), at(0.0, tip), line[1], line[2], line[3], line[4])
-        quad(at(0.0, tip), at(0.0, tip + 0.035), at(0.55, back + 0.035), at(0.55, back), line[1], line[2], line[3], line[4])
+        end)
+        lib.notify({ type = 'success', title = 'Import', description = ('%s er kjørt av hengeren. Kjør den inn i butikken.'):format(result.name) })
+    elseif result and result.error then
+        lib.notify({ type = 'error', title = 'Import', description = result.error })
     end
 end
 
---- Står hengeren riktig i feltet? Gir også avstand og vinkel.
-function TrailerParkedIn(trailer, spot)
-    local tmin, tmax = GetModelDimensions(GetEntityModel(trailer))
-    local c = GetOffsetFromEntityInWorldCoords(trailer, (tmin.x + tmax.x) / 2, (tmin.y + tmax.y) / 2, 0.0)
-    local dist = #(vec3(c.x, c.y, 0.0) - vec3(spot.x, spot.y, 0.0))
-    local angle = math.abs((GetEntityHeading(trailer) - spot.w + 180.0) % 360.0 - 180.0)
-    return dist <= Config.Parking.position and angle <= Config.Parking.heading, dist, angle
+local function updateTarget()
+    local wanted = view and view.stage == 'unload' and view.cargo > 0 and view.trailer or nil
+    if wanted == targetNet then return end
+    removeTarget()
+    if not wanted then return end
+    targetNet = wanted
+    exports.ox_target:addEntity(wanted, {
+        {
+            name = 'shift_bilforhandler_unload',
+            icon = 'fa-solid fa-truck-ramp-box',
+            label = 'Kjør av bil',
+            distance = 6.0,
+            onSelect = unload,
+        },
+    })
 end
-
-local parking = false
-local function park(truck)
-    if parking then return end
-    parking = true
-    local r = lib.callback.await('shift_bilforhandler:park', false)
-    if r and r.ok then
-        lib.notify({ type = 'success', title = 'Import', description = ('Parkert! %d av %d biler er på lager.'):format(r.stored, r.total), duration = 8000 })
-        TaskLeaveVehicle(cache.ped, truck, 0)
-    elseif r and r.error then
-        lib.notify({ type = 'error', title = 'Import', description = r.error })
-    end
-    Wait(1000)
-    parking = false
-end
-
--- Feltet tegnes for alle ansatte i nærheten mens lasset er på vei hjem; sjåføren
--- trykker E når det er grønt.
-CreateThread(function()
-    local hint = nil
-    while true do
-        local sleep = 1000
-        local c = cfg()
-        local want = nil
-        if view and c and view.stage == 'transport' and c.import.park then
-            local spot = c.import.park
-            if #(GetEntityCoords(cache.ped) - spot.xyz) < Config.Parking.showDistance then
-                sleep = 0
-                local truck, trailer = entity(view.truck), entity(view.trailer)
-                local ok = false
-                if trailer ~= 0 and truck ~= 0 then
-                    ok = TrailerParkedIn(trailer, spot) and IsVehicleAttachedToTrailer(truck) and GetEntitySpeed(truck) <= Config.Parking.maxSpeed
-                end
-                DrawParkingSpot(spot, ok)
-                local driving = truck ~= 0 and cache.vehicle == truck and GetPedInVehicleSeat(truck, -1) == cache.ped
-                if driving then
-                    want = ok and 'ok' or 'reverse'
-                    if ok and IsControlJustPressed(0, 38) then CreateThread(function() park(truck) end) end
-                end
-            end
-        end
-        if want ~= hint then
-            if want == 'ok' then lib.showTextUI('[E] Parker hengeren', { icon = 'square-parking', style = { backgroundColor = '#1f8f4e', color = '#fff' } })
-            elseif want == 'reverse' then lib.showTextUI('Rygg hengeren inn i feltet', { icon = 'arrow-down' })
-            else lib.hideTextUI() end
-            hint = want
-        end
-        Wait(sleep)
-    end
-end)
 
 -- ---------------------------------------------------------------------------
 -- Tilstand fra serveren
 -- ---------------------------------------------------------------------------
 local function apply(dealer, newView)
-    if not newView or not view or newView.id ~= view.id then truckPos = nil clearBlips() end
     myDealerKey = dealer
     view = newView
     updateBlips()
+    updateTarget()
     AppMessage({ action = 'import', payload = view })
 end
 
 RegisterNetEvent('shift_bilforhandler:importUpdate', function(dealer, newView) apply(dealer, newView) end)
+
+function ImportView() return view end
 
 local function fetch()
     local v, dealer = lib.callback.await('shift_bilforhandler:importState', false)
@@ -337,70 +147,228 @@ RegisterNetEvent('QBCore:Client:OnJobUpdate', function() Wait(500) fetch() end)
 CreateThread(function() Wait(3000) fetch() end)
 
 -- ---------------------------------------------------------------------------
--- Kjøringen: hengeren ved havna og kobling
+-- Kjøringen: kobling, hentested og leveringssone
 -- ---------------------------------------------------------------------------
-local lastTry, started, busyNoted = 0, false, false
+local function entity(net) return net and NetworkDoesNetworkIdExist(net) and NetToVeh(net) or 0 end
+local lastTry, started = 0, false
 
 CreateThread(function()
     while true do
         local sleep = 1000
         local c = cfg()
-        local truck, trailer = view and entity(view.truck) or 0, view and entity(view.trailer) or 0
-        if view and c and truck ~= 0 and cache.vehicle == truck and GetPedInVehicleSeat(truck, -1) == cache.ped then
-            sleep = 0
-            local now = GetGameTimer()
-            if view.stage == 'truck' and not started then
-                started = true
-                TriggerServerEvent('shift_bilforhandler:importStarted')
-            end
-            if now - lastTry > 1500 then
-                lastTry = now
-                local pos = GetEntityCoords(truck)
-                if (view.stage == 'pickup' or view.stage == 'truck') and not view.trailerReady then
+        if view and c and view.stage ~= 'unload' then
+            local truck, trailer = entity(view.truck), entity(view.trailer)
+            local veh = cache.vehicle
+            if truck ~= 0 and veh == truck and GetPedInVehicleSeat(truck, -1) == cache.ped then
+                sleep = 300
+                local target = routeTarget()
+                if target then routeTo(target, (view.stage == 'return') and 'return' or 'harbor') end
+                if view.stage == 'truck' and not started then
+                    started = true
+                    TriggerServerEvent('shift_bilforhandler:importStarted')
+                end
+                local now = GetGameTimer()
+                -- Hengeren kobles på som vanlig i GTA: rygg lastebilen inn under den.
+                local slow = GetEntitySpeed(truck) < 1.5
+                if (view.stage == 'pickup' or view.stage == 'truck') and #(GetEntityCoords(truck) - c.import.pickup.xyz) <= 200.0 and now - lastTry > 3000 then
                     -- Nær havna: hengeren med bilene settes ut.
-                    if #(pos - c.import.trailer.xyz) <= Config.Import.spawnDistance then
-                        local r = lib.callback.await('shift_bilforhandler:nearTrailer', false)
-                        if r and r.busy and not busyNoted then
-                            busyNoted = true
-                            lib.notify({ type = 'error', title = 'Import', description = 'Det står et kjøretøy der hengeren skal stå ved havna. Den settes ut når plassen er fri.', duration = 8000 })
-                        end
+                    lastTry = now
+                    if lib.callback.await('shift_bilforhandler:arrivePickup', false) then
+                        lib.notify({ type = 'success', title = 'Import', description = 'Hengeren med bilene står klar ved havna. Rygg lastebilen inn under den for å koble på.' })
                     end
-                elseif view.stage == 'pickup' and trailer ~= 0 then
-                    -- Rygg inn til hengeren: den kobles på.
-                    if not IsVehicleAttachedToTrailer(truck) and GetEntitySpeed(truck) < 3.0 and #(GetEntityCoords(trailer) - pos) < Config.Import.hookDistance then
-                        NetworkRequestControlOfEntity(trailer)
-                        AttachVehicleToTrailer(truck, trailer, 1.1)
-                    end
-                    if IsVehicleAttachedToTrailer(truck) and lib.callback.await('shift_bilforhandler:hooked', false) then
-                        lib.notify({ type = 'success', title = 'Import', description = 'Hengeren er koblet på. Kjør tilbake og rygg den inn på parkeringsfeltet ved butikken.', duration = 8000 })
+                elseif view.stage == 'hitch' and trailer ~= 0 and IsVehicleAttachedToTrailer(truck) and now - lastTry > 2000 then
+                    lastTry = now
+                    if lib.callback.await('shift_bilforhandler:hitched', false) then
+                        lib.notify({ type = 'success', title = 'Import', description = 'Hengeren er koblet på. Kjør tilbake til butikken.' })
                     end
                 end
             end
         end
-        if not view then started, busyNoted = false, false end
+        if not view then started = false end
         Wait(sleep)
     end
 end)
 
--- Markør over hengeren ved havna.
+-- Én blå sirkel ved butikken, samme som i 17mov-jobbene (type 23: bred flat ring, 3 x 3 x 3,
+-- farge 0, 180, 200, 200). Kjør lastebilen inn i den og trykk E: bilene på
+-- hengeren settes på lager og oppdraget er ferdig.
+local DELIVER_RADIUS = 3.5
+local textShown, delivering = false, false
+local function hideText()
+    if textShown then textShown = false lib.hideTextUI() end
+end
+
 CreateThread(function()
     while true do
         local c = cfg()
-        local sleep = 1500
-        if view and c and view.stage == 'pickup' then
-            local trailer = entity(view.trailer)
-            local p = trailer ~= 0 and GetEntityCoords(trailer) or c.import.trailer.xyz
-            if #(GetEntityCoords(cache.ped) - p) < 120.0 then
+        local sleep = 1000
+        local inside = false
+        if view and c and view.stage == 'return' then
+            local spot = c.import.delivery
+            local pos = GetEntityCoords(cache.ped)
+            if #(pos - spot) < 90.0 then
                 sleep = 0
-                DrawMarker(2, p.x, p.y, p.z + 4.5, 0, 0, 0, 180.0, 0, 0, 1.2, 1.2, 1.2, 255, 181, 71, 200, true, true, 2, false, nil, nil, false)
+                DrawMarker(23, spot.x, spot.y, spot.z - 0.95, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 3.0, 3.0, 3.0, 0, 180, 200, 200, false, false, 2, false, nil, nil, false)
+                local truck = entity(view.truck)
+                if truck ~= 0 and cache.vehicle == truck and GetPedInVehicleSeat(truck, -1) == cache.ped
+                    and #(GetEntityCoords(truck).xy - spot.xy) <= DELIVER_RADIUS then
+                    inside = true
+                    if not textShown then textShown = true lib.showTextUI('[E] Lever bilene til lager', { position = 'left-center' }) end
+                    if not delivering and IsControlJustReleased(0, 38) then
+                        delivering = true
+                        hideText()
+                        local result = lib.callback.await('shift_bilforhandler:deliverAll', false)
+                        if result and not result.ok and result.error then
+                            lib.notify({ type = 'error', title = 'Import', description = result.error })
+                        end
+                        delivering = false
+                    end
+                end
             end
         end
+        if not inside then hideText() end
         Wait(sleep)
+    end
+end)
+
+-- ---------------------------------------------------------------------------
+-- Bilene på hengeren (lokal pynt hos alle spillere)
+-- ---------------------------------------------------------------------------
+local cargo = {}  -- [trailer] = { key, cars = {} }
+
+local function clearCargo(trailer)
+    local entry = cargo[trailer]
+    if not entry then return end
+    for _, car in ipairs(entry.cars) do if DoesEntityExist(car) then DeleteEntity(car) end end
+    cargo[trailer] = nil
+end
+
+--- Plassen på hengeren: offset (punktet på dekket) fra config, ellers regnet ut fra
+--- størrelsen. Bilens egen høyde legges til, så hjulene står på dekket.
+-- Dekkene på hengeren finnes med stråler rett ned gjennom den (midt i hengeren),
+-- så bilene står PÅ dekket og ikke gjennom det. Høyden og helningen huskes per
+-- modell og plass.
+local deckCache = {}
+local function deckHeights(trailer, ly, lx)
+    local tmin, tmax = GetModelDimensions(GetEntityModel(trailer))
+    local hits, z = {}, tmax.z + 1.0
+    for _ = 1, 6 do
+        local from = GetOffsetFromEntityInWorldCoords(trailer, lx, ly, z)
+        local to = GetOffsetFromEntityInWorldCoords(trailer, lx, ly, tmin.z - 0.5)
+        local ray = StartExpensiveSynchronousShapeTestLosProbe(from.x, from.y, from.z, to.x, to.y, to.z, 2, 0, 7)
+        local _, hit, pos, _, ent = GetShapeTestResult(ray)
+        if hit ~= 1 then break end
+        local l = GetOffsetFromEntityGivenWorldCoords(trailer, pos.x, pos.y, pos.z)
+        if ent == trailer then hits[#hits + 1] = l.z end
+        z = l.z - 0.25
+        if z < tmin.z then break end
+    end
+    return hits
+end
+
+-- Dekkene er to hjulspor med åpning i midten: det sjekkes under begge sporene.
+local function deckAt(trailer, ly, upper)
+    local best
+    for _, lx in ipairs({ 0.8, -0.8 }) do
+        local hits = deckHeights(trailer, ly, lx)
+        if #hits > 0 then
+            -- Øvre dekk = første treff ovenfra. Nedre dekk = første treff minst 1 m
+            -- under det (ikke rammen under hengeren), ellers det første treffet.
+            local z = hits[1]
+            if not upper then
+                for k = 2, #hits do if hits[k] < hits[1] - 1.0 then z = hits[k] break end end
+            end
+            if not best or (upper and z > best) or (not upper and z < best) then best = z end
+        end
+    end
+    return best
+end
+
+function TrailerSlotOffset(trailer, carHash, i)
+    local slot = Config.TrailerSlots[i]
+    if not slot then return nil end
+    local cmin = GetModelDimensions(carHash)
+    if slot.offset then return vec3(slot.offset.x, slot.offset.y, slot.offset.z - cmin.z), slot.pitch or 0.0 end
+    local tmin, tmax = GetModelDimensions(GetEntityModel(trailer))
+    local length, height = tmax.y - tmin.y, tmax.z - tmin.z
+    local centre = (tmax.y + tmin.y) / 2
+    local ly = centre + slot.y * length
+    local upper = slot.z > 0.35
+    local key = GetEntityModel(trailer) .. ':' .. i
+    local deck = deckCache[key]
+    if not deck then
+        local z = deckAt(trailer, ly, upper)
+        if z then
+            local zf, zb = deckAt(trailer, ly + 1.0, upper), deckAt(trailer, ly - 1.0, upper)
+            local pitch = (zf and zb) and math.deg(math.atan(zf - zb, 2.0)) or (slot.pitch or 0.0)
+            deck = { z = z, pitch = pitch }
+            deckCache[key] = deck
+        end
+    end
+    if deck then return vec3(0.0, ly, deck.z - cmin.z + 0.03), deck.pitch end
+    return vec3(0.0, ly, tmin.z + slot.z * height - cmin.z), slot.pitch or 0.0
+end
+
+local function buildCargo(trailer, models)
+    local key = table.concat(models, ',')
+    if cargo[trailer] and cargo[trailer].key == key then return end
+    clearCargo(trailer)
+    local entry = { key = key, cars = {} }
+    cargo[trailer] = entry
+    -- Hengerens kollisjon må være lastet før dekkene måles.
+    local deadline = GetGameTimer() + 4000
+    while DoesEntityExist(trailer) and not HasCollisionLoadedAroundEntity(trailer) and GetGameTimer() < deadline do Wait(100) end
+    local base = GetEntityCoords(trailer)
+    for i, model in ipairs(models) do
+        local hash = joaat(model)
+        if i <= #Config.TrailerSlots and IsModelInCdimage(hash) and lib.requestModel(hash, 5000) then
+            if not DoesEntityExist(trailer) or cargo[trailer] ~= entry then SetModelAsNoLongerNeeded(hash) return end
+            local car = CreateVehicle(hash, base.x, base.y, base.z + 5.0, 0.0, false, false)
+            SetModelAsNoLongerNeeded(hash)
+            SetEntityCollision(car, false, false)
+            SetEntityInvincible(car, true)
+            SetVehicleDoorsLocked(car, 2)
+            SetVehicleDirtLevel(car, 0.0)
+            local offset, pitch = TrailerSlotOffset(trailer, hash, i)
+            AttachEntityToEntity(car, trailer, 0, offset.x, offset.y, offset.z, pitch, 0.0, 0.0, false, false, false, false, 2, true)
+            entry.cars[#entry.cars + 1] = car
+        end
+    end
+end
+
+AddStateBagChangeHandler('shiftCargo', nil, function(bagName, _, value)
+    local trailer = GetEntityFromStateBagName(bagName)
+    if trailer == 0 then return end
+    CreateThread(function()
+        if type(value) == 'table' and #value > 0 then buildCargo(trailer, value) else clearCargo(trailer) end
+    end)
+end)
+
+-- Hengere som strømmes inn (eller ut) etter at lasset ble satt.
+-- Serveren teller hengere med last (GlobalState.shiftBfCargo); er det ingen,
+-- letes det ikke gjennom bilene i det hele tatt.
+CreateThread(function()
+    while true do
+        for trailer in pairs(cargo) do
+            if not DoesEntityExist(trailer) then clearCargo(trailer) end
+        end
+        if (GlobalState.shiftBfCargo or 0) > 0 then
+        local pos = GetEntityCoords(cache.ped)
+        for _, veh in ipairs(GetGamePool('CVehicle')) do
+            if GetEntityModel(veh) == TRAILER and not cargo[veh] and #(GetEntityCoords(veh) - pos) < 250.0 then
+                local models = Entity(veh).state.shiftCargo
+                if type(models) == 'table' and #models > 0 then buildCargo(veh, models) end
+            end
+        end
+        end
+        Wait((GlobalState.shiftBfCargo or 0) > 0 and 2000 or 5000)
     end
 end)
 
 AddEventHandler('onResourceStop', function(res)
     if res ~= GetCurrentResourceName() then return end
     clearBlips()
+    removeTarget()
+    for trailer in pairs(cargo) do clearCargo(trailer) end
     lib.hideTextUI()
 end)

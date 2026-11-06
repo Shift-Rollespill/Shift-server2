@@ -28,7 +28,7 @@ import {
 } from "./ui.jsx";
 import Clothing, { slotValues, step, visibleRows } from "./Clothing.jsx";
 import { FaceBody, FaceAdjust, Details, Hair, Tattoos, subTabsFor, tattooGroups } from "./panels.jsx";
-import { OutfitRow } from "./Outfits.jsx";
+import { OutfitRow, UniformList } from "./Outfits.jsx";
 import "./style.css";
 if (preview) await import("./preview");
 
@@ -40,11 +40,12 @@ const later = (ms) => new Promise((r) => setTimeout(r, ms));
 const hintKinds = {
   clothing: [["E", "hint_openClothing"], ["G", "hint_outfits"]],
   wardrobe: [["E", "hint_openWardrobe"], ["G", "hint_outfits"]],
-  barber: [["E", "hint_openBarber"]],
+  barber: [["E", "hint_openBarber"], ["G", "hint_hairstyles"]],
   tattoo: [["E", "hint_openTattoo"]],
   surgeon: [["E", "hint_openSurgeon"]],
   jobCivil: [["E", "hint_customiseJob"], ["G", "hint_toJob"]],
   jobWorking: [["E", "hint_customiseJob"], ["G", "hint_toCivil"]],
+  job: [["E", "hint_uniforms"], ["G", "hint_outfits"]],
 };
 const changeEvents = {
   headBlend: "appearance_change_head_blend",
@@ -106,6 +107,8 @@ function App() {
   const t = (key) => v5[context.locale === "en" ? "en" : "nb"][key] ?? base(key);
   const freemode = !data || ["mp_m_freemode_01", "mp_f_freemode_01"].includes(data.model);
   const outfitsMode = !!config.outfitsMenu;
+  const hairMode = config.outfitsMenu === "hair";
+  const uniformMode = config.outfitsMenu === "uniform";
   // Klær / Annet are hidden when none of their rows exist at this place.
   const enabled = availableTabs({
     ...config,
@@ -127,8 +130,11 @@ function App() {
     setToast(text);
     toastTimer.current = setTimeout(() => setToast(""), 6000);
   }
-  const modelOutfits = (list) =>
-    (Array.isArray(list) ? list : []).filter((o) => o.model === latest.current?.model).sort((a, b) => a.id - b.id);
+  const modelOutfits = (list) => {
+    const own = (Array.isArray(list) ? list : []).filter((o) => o.model === latest.current?.model);
+    // job uniforms come in the order of the config (grouped by grade)
+    return own.some((o) => o.group !== undefined || o.civilian) ? own : own.sort((a, b) => a.id - b.id);
+  };
 
   async function load() {
     const generation = ++session.current;
@@ -174,6 +180,7 @@ function App() {
       const available = availableTabs(a.config);
       setTab(available.includes("apparel") ? "apparel" : available[0] || "faceBody");
       if (a.config.outfitsMenu) {
+        if (a.config.outfitsMenu === "hair") nui("appearance_set_camera", "head").catch(console.error);
         const saved = await nui("appearance_get_outfits");
         if (generation === session.current) setOutfits(modelOutfits(saved));
       }
@@ -470,15 +477,45 @@ function App() {
   }
 
   // ---------- saved outfits ----------
-  const outfitItems = [...outfits.map((o) => o.id), ...(outfits.length < (config.maxOutfits || 8) ? ["save"] : [])];
+  const outfitItems = [...outfits.map((o) => o.id), ...(!uniformMode && outfits.length < (config.maxOutfits || 8) ? ["save"] : [])];
   const selected = outfits.find((o) => o.id === selectedOutfit);
+  // Job uniforms: moving fast (arrows or mouse) never drops a choice: while one preview
+  // is on its way, only the newest one waits and is shown next.
+  const uniformPending = useRef({ busy: false, next: null });
+  async function previewUniform(id) {
+    const q = uniformPending.current;
+    if (q.busy) {
+      q.next = id;
+      return;
+    }
+    q.busy = true;
+    try {
+      const result = await nui("appearance_preview_outfit", id);
+      if (result?.appearanceData)
+        commit({ ...latest.current, components: result.appearanceData.components, props: result.appearanceData.props });
+    } catch (e) {
+      console.error(e);
+    } finally {
+      q.busy = false;
+      if (q.next !== null && q.next !== id) {
+        const next = q.next;
+        q.next = null;
+        previewUniform(next);
+      } else q.next = null;
+    }
+  }
   function selectOutfit(id) {
     setSelectedOutfit(id);
     if (id === "save") return;
+    if (uniformMode) return previewUniform(id);
     action(async () => {
       const result = await nui("appearance_preview_outfit", id);
       if (!result?.appearanceData) throw new Error("Outfit unavailable");
-      commit({ ...latest.current, components: result.appearanceData.components, props: result.appearanceData.props });
+      commit(
+        hairMode && !uniformMode
+          ? { ...latest.current, hair: result.appearanceData.hair, headOverlays: result.appearanceData.headOverlays }
+          : { ...latest.current, components: result.appearanceData.components, props: result.appearanceData.props },
+      );
       setSettings(result.appearanceSettings);
     });
   }
@@ -499,7 +536,7 @@ function App() {
     setModal(kind);
   }
   const outfitError = (e) =>
-    t({ full: "outfitsFull", duplicate: "duplicateOutfit", name: "outfitNameInvalid", invalid: "invalidCode", own: "invalidCode" }[e] || "error");
+    t({ full: "outfitsFull", duplicate: hairMode ? "duplicateHairstyle" : "duplicateOutfit", name: "outfitNameInvalid", invalid: "invalidCode", own: "invalidCode" }[e] || "error");
   function submitOutfitBand() {
     action(async () => {
       let result;
@@ -547,18 +584,21 @@ function App() {
         if (e.key === "Escape") {
           e.preventDefault();
           leave();
-        } else if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+        } else if (e.key === "ArrowLeft" || e.key === "ArrowRight" || (uniformMode && (e.key === "ArrowUp" || e.key === "ArrowDown"))) {
           e.preventDefault();
           const i = outfitItems.indexOf(selectedOutfit);
-          const next = outfitItems[i < 0 ? 0 : Math.max(0, Math.min(outfitItems.length - 1, i + (e.key === "ArrowRight" ? 1 : -1)))];
+          const forward = e.key === "ArrowRight" || e.key === "ArrowDown";
+          const next = outfitItems[i < 0 ? 0 : Math.max(0, Math.min(outfitItems.length - 1, i + (forward ? 1 : -1)))];
           if (next !== undefined && next !== selectedOutfit) selectOutfit(next);
         } else if (e.key === "Enter") {
           e.preventDefault();
           if (selectedOutfit === "save") openOutfitBand("o_save");
           else if (selected) save();
+        } else if (uniformMode) {
+          // ready uniforms: only choose (arrows), put on (ENTER) and leave (ESC)
         } else if (e.code === "KeyR") openOutfitBand("o_rename");
-        else if (e.code === "KeyC") openOutfitBand("o_share");
-        else if (e.code === "KeyV") openOutfitBand("o_import");
+        else if (e.code === "KeyC" && !hairMode) openOutfitBand("o_share");
+        else if (e.code === "KeyV" && !hairMode) openOutfitBand("o_import");
         else if (e.key === "Delete" && selected) {
           setBandError("");
           setModal("o_delete");
@@ -680,7 +720,20 @@ function App() {
     <main className={`appearance ${entering ? "opening" : ""} ${closing ? "closing" : ""}`}>
       {/* Mouse camera: drag = turn and height, scroll = zoom. */}
       {cameraSurface}
-      {data && outfitsMode && (
+      {data && uniformMode && (
+        <UniformList
+          outfits={outfits}
+          selected={selectedOutfit}
+          onSelect={(id) => id !== selectedOutfit && selectOutfit(id)}
+          onConfirm={() => {
+            setBandError("");
+            setModal("u_wear");
+          }}
+          t={t}
+          sub={(config.jobLabel || "").toUpperCase()}
+        />
+      )}
+      {data && outfitsMode && !uniformMode && (
         <OutfitRow
           outfits={outfits}
           max={config.maxOutfits || 8}
@@ -688,6 +741,9 @@ function App() {
           onSelect={selectOutfit}
           onSave={() => openOutfitBand("o_save")}
           t={t}
+          hair={hairMode}
+          uniform={uniformMode}
+          sub={(config.jobLabel || "").toUpperCase()}
         />
       )}
       {data && !outfitsMode && (
@@ -766,19 +822,19 @@ function App() {
       )}
       {!waiting && (modal === "o_save" || modal === "o_rename" || modal === "o_import") && (
         <FieldBand
-          title={t(modal === "o_save" ? "saveOutfitTitle" : modal === "o_rename" ? "renameTitle" : "importTitle")}
+          title={t(modal === "o_save" ? (hairMode ? "saveHairstyleTitle" : "saveOutfitTitle") : modal === "o_rename" ? "renameTitle" : "importTitle")}
           text={
             modal === "o_save"
-              ? fill("saveOutfitText", { n: outfits.length + 1 })
+              ? fill(hairMode ? "saveHairstyleText" : "saveOutfitText", { n: outfits.length + 1 })
               : modal === "o_rename"
-                ? t("renameText")
+                ? t(hairMode ? "renameHairstyleText" : "renameText")
                 : t("importText")
           }
           error={bandError}
           busy={busy}
           value={bandValue}
           onChange={setBandValue}
-          placeholder={t(modal === "o_import" ? "codePlaceholder" : "namePlaceholder")}
+          placeholder={t(modal === "o_import" ? "codePlaceholder" : hairMode ? "hairstylePlaceholder" : "namePlaceholder")}
           primary={{ label: t(modal === "o_import" ? "import" : "save"), key: "ENTER", onClick: submitOutfitBand }}
           secondary={{ label: t("cancel"), key: "ESC", onClick: back }}
         />
@@ -795,9 +851,19 @@ function App() {
           secondary={{ label: t("close"), key: "ESC", onClick: back }}
         />
       )}
+      {!waiting && modal === "u_wear" && selected && (
+        <ConfirmBand
+          title={t("wearUniformTitle")}
+          text={fill("wearUniformText", { name: selected.name })}
+          error={bandError}
+          busy={busy}
+          primary={{ label: t("wear"), key: "ENTER", onClick: save }}
+          secondary={{ label: t("cancel"), key: "ESC", onClick: back }}
+        />
+      )}
       {!waiting && modal === "o_delete" && selected && (
         <ConfirmBand
-          title={t("deleteTitle")}
+          title={t(hairMode ? "deleteHairstyleTitle" : "deleteTitle")}
           text={fill("deleteText", { name: selected.name })}
           error={bandError}
           busy={busy}

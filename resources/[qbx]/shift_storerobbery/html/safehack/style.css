@@ -1,0 +1,239 @@
+/* Tresor Service – safehack på PC-en i butikken (shift_storerobbery).
+   Shift-stil, samme språk som illenium-appearance og shift_garages:
+   Barlow Condensed, versaler i fet kursiv for overskrifter/knapper og SemiBold for tekst,
+   null hjørneradius, ingen skygger, mørke bokser #090C11, hvite tittelstriper med svart
+   tekst, markert = hvit med cyan kantlinje, cyan #00B4D8 bare som detalj,
+   tastestripe nederst til høyre. */
+
+@font-face {
+    font-family: "Shift Display";
+    src: url("fonts/BarlowCondensed-BoldItalic.ttf") format("truetype");
+    font-weight: 700 900;
+    font-style: italic;
+}
+@font-face {
+    font-family: "Shift Text";
+    src: url("fonts/BarlowCondensed-SemiBold.ttf") format("truetype");
+    font-weight: 400 600;
+    font-style: normal;
+}
+
+:root {
+    --bg: #0b0f15;
+    --panel: #06080c;
+    --cyan: #00b4d8;
+    --cyan-soft: rgba(0, 180, 216, 0.16);
+    --text: rgba(255, 255, 255, 0.88);
+    --grey: #b4bbc6;
+    --dim: rgba(255, 255, 255, 0.08);
+    --amber: #ffc24a;
+    --red: #ff004e;
+    --display: "Shift Display", "Barlow Condensed", sans-serif;
+    --body: "Shift Text", "Barlow Condensed", sans-serif;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+    width: 100%;
+    height: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--body);
+    overflow: hidden;
+    user-select: none;
+}
+
+/* Laget for 1200 × 600 (laptopskjermen) og skaleres av app.js */
+#screen {
+    position: absolute;
+    left: 0; top: 0;
+    width: 1200px; height: 600px;
+    transform-origin: 0 0;
+    padding: 28px 36px;
+    background: var(--bg); /* jevn flate: toninger blir trappete på skjermen i spillet */
+}
+
+.hidden { display: none !important; }
+
+.title, .heading, .stripe, .bandTitle, .cell, .key, #keys, .primary, .rule, .lrow b, .finalCode, .status {
+    font-family: var(--display);
+    font-style: italic;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+}
+
+.panel { background: var(--panel); }
+
+.stripe {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    height: 28px;
+    padding: 0 12px;
+    background: #fff;
+    color: #000;
+    font-size: 15px;
+    flex: none;
+}
+.stripe span { color: #000; opacity: .6; }
+
+/* Topp */
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-bottom: 20px;
+}
+.title { font-size: 32px; color: #fff; line-height: 1; }
+.title span { font-size: 17px; color: var(--grey); }
+.status { font-size: 17px; color: var(--grey); display: flex; align-items: center; gap: 8px; }
+.status .sep { font-style: normal; margin: 0 2px; }
+/* Blinker med klassen «blink» (app.js) i stedet for en uendelig CSS-animasjon (lettere for DUI-en) */
+.dot { width: 9px; height: 9px; background: var(--cyan); display: inline-block; }
+body.blink .dot { opacity: .25; }
+.dot.off { background: var(--red); }
+
+.view { position: absolute; left: 36px; right: 36px; top: 86px; bottom: 74px; }
+.center { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; }
+.cols { display: flex; gap: 14px; height: 100%; }
+
+/* Bånd (laster / låst / alarm) */
+.band {
+    /* går helt ut til kantene av skjermen (visningen har 36 px marg) */
+    position: absolute; left: -36px; right: -36px; top: 50%;
+    transform: translateY(-50%);
+    padding: 34px 0;
+    background: var(--panel);
+    border-top: 3px solid #fff;
+    border-bottom: 3px solid #fff;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+.band.alarm { border-color: var(--red); }
+.band.alarm .bandTitle { color: var(--red); }
+.bandTitle { font-size: 44px; color: #fff; }
+.bandText { font-size: 19px; color: var(--grey); margin-top: 6px; text-align: center; max-width: 760px; }
+.band .primary { margin-top: 18px; }
+
+/* Briefing */
+#intro { display: flex; flex-direction: column; justify-content: center; }
+#intro .cols { height: auto; }
+.step { flex: 1; display: flex; flex-direction: column; }
+.legendStep { flex: 0 0 360px; }
+.stepBody { flex: 1; padding: 14px 16px; font-size: 18px; line-height: 1.4; color: var(--text); }
+.stepBody p + p { margin-top: 8px; }
+.stepBody b { color: #fff; font-weight: 600; }
+.rule { color: #fff; margin-top: 12px; font-size: 18px; }
+.rule i { color: var(--grey); font-style: normal; margin: 0 4px; }
+.legend { display: flex; flex-direction: column; gap: 12px; justify-content: center; }
+.lrow { display: flex; align-items: center; gap: 14px; }
+.lrow b { display: block; font-size: 19px; color: #fff; }
+.lrow small { display: block; font-size: 16px; color: var(--grey); }
+.introFoot { display: flex; flex-direction: column; align-items: center; gap: 10px; margin-top: 22px; }
+
+.primary {
+    font-size: 24px; height: 54px; padding: 0 46px; border: 0; border-radius: 0; cursor: pointer;
+    background: #fff; color: #000; border-left: 5px solid var(--cyan);
+}
+.primary:hover { background: var(--cyan); }
+
+/* Kodesjekk */
+.main { flex: 1; display: flex; flex-direction: column; }
+.board { flex: 1; padding: 10px 14px; display: flex; align-items: center; justify-content: center; }
+#rows { display: flex; flex-direction: column; gap: 4px; }
+.row { display: flex; align-items: center; gap: 4px; }
+.row .no { width: 42px; font-family: var(--display); font-style: italic; font-size: 16px; color: var(--grey); }
+.row .verdict { width: 200px; white-space: nowrap; padding-left: 14px; font-family: var(--display); font-style: italic; font-size: 16px; color: var(--grey); letter-spacing: .06em; }
+
+.cell {
+    width: 50px; height: 50px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 30px;
+    background: var(--dim);
+    color: rgba(255, 255, 255, .35);
+}
+.cell.typed { background: rgba(255, 255, 255, .14); color: #fff; border-left: 2px solid #fff; }
+.cell.cursor { border-bottom: 4px solid var(--cyan); }
+.cell.hit { background: #fff; color: #000; border-left: 5px solid var(--cyan); }
+.cell.near { background: var(--amber); color: #000; }
+.cell.miss { background: rgba(255, 255, 255, .06); color: rgba(255, 255, 255, .4); text-decoration: line-through; }
+.row.current .no { color: #fff; }
+.row.shake { animation: shake .3s; }
+@keyframes shake { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+
+.side { width: 320px; display: flex; flex-direction: column; gap: 3px; }
+#timer { height: 14px; margin-bottom: 11px; padding: 0; flex: none; }
+#timerFill { height: 100%; width: 100%; background: var(--cyan); transition: width 1s linear, background .3s; }
+#timerFill.low { background: var(--red); }
+
+#pad { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; padding: 10px; margin-bottom: 11px; flex: none; }
+.key {
+    height: 44px; display: flex; align-items: center; justify-content: center;
+    font-size: 24px; color: #fff; background: rgba(255, 255, 255, .14); cursor: pointer;
+}
+.key:hover { background: #fff; color: #000; }
+.key.hit { background: #fff; color: #000; border-left: 4px solid var(--cyan); }
+.key.near { background: var(--amber); color: #000; }
+.key.miss { background: transparent; color: rgba(255, 255, 255, .22); text-decoration: line-through; }
+.key.wide { grid-column: span 5; font-size: 18px; height: 40px; }
+.key.del { grid-column: span 2; font-size: 18px; }
+.key.test { grid-column: span 3; font-size: 18px; background: #fff; color: #000; border-left: 5px solid var(--cyan); }
+.key.test:hover { background: var(--cyan); }
+
+#log {
+    flex: 1;
+    padding: 10px 12px;
+    font-size: 17px;
+    line-height: 1.45;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+}
+#log div { white-space: nowrap; }
+#log .ok { color: #fff; }
+#log .bad { color: var(--amber); }
+#log .err { color: var(--red); }
+
+/* Ferdig */
+.heading { font-size: 36px; color: #fff; }
+.heading span { font-size: 19px; color: var(--grey); }
+.finalCode { display: flex; gap: 6px; }
+.finalCode .cell { width: 84px; height: 84px; font-size: 54px; }
+
+/* Tastestripe nederst til høyre */
+#keys {
+    position: absolute;
+    right: 36px; bottom: 28px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 14px;
+    background: var(--panel);
+    font-size: 16px;
+    color: #fff;
+}
+#keys .k { background: #fff; color: #000; padding: 1px 7px; font-size: 14px; font-style: italic; }
+#keys i { color: var(--grey); font-style: normal; margin: 0 4px; }
+
+/* Alarm (koden er knekt i denne butikken) – samme uttrykk som ventebildet */
+body.alarm #screen { background: #14060a; }
+body.alarm .status { color: var(--red); }
+body.alarm .dot, body.alarm .dot.off { background: var(--red); }
+#alarm .alarmBand { top: 38%; border-color: var(--red); }
+#alarm .alarmBand .bandTitle { color: var(--red); font-size: 72px; line-height: 1; }
+#alarm .alarmBand .bandText { color: #fff; font-family: var(--display); font-style: italic; letter-spacing: .06em; font-size: 20px; }
+body.alarm.blink #alarm .alarmBand { border-color: rgba(255, 0, 78, .25); }
+.alarmCards { position: absolute; left: 0; right: 0; top: 68%; display: flex; justify-content: center; gap: 14px; }
+.alarmCards .card { width: 250px; }
+.alarmCards .val {
+    background: var(--panel); padding: 12px 14px; border-left: 5px solid var(--red);
+    font-family: var(--display); font-style: italic; text-transform: uppercase; letter-spacing: .06em; font-size: 24px; color: #fff;
+}
+.alarmCards .val small { display: block; font-family: var(--body); font-style: normal; text-transform: none; letter-spacing: 0; font-size: 15px; color: var(--grey); margin-top: 2px; }
+body.alarm #keys { background: var(--red); color: #000; }
+body.alarm #keys i { color: rgba(0, 0, 0, .55); }

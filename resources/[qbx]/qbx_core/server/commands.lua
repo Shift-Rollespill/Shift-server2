@@ -331,9 +331,86 @@ lib.addCommand('setgang', {
     assert(success, json.encode(errorResult))
 end)
 
+-- ============================================================
+-- Admin-lås for UAK / LUAK
+-- /stengchat [uak|luak|alle]  - stenger valgt chat (standard: alle)
+-- /åpnechat [uak|luak|alle]  - åpner valgt chat (standard: alle)
+--            (/apnechat virker også, i tilfelle æøå ikke fungerer)
+-- Når en chat er stengt kan INGEN skrive i den (heller ikke admins).
+-- ============================================================
+local chatLocked = { uak = false, luak = false }
+
+--- Returnerer true hvis spilleren blir blokkert (og sier ifra til spilleren)
+local function isChatBlocked(source, chatName)
+    if chatLocked[chatName] then
+        TriggerClientEvent('chat:addMessage', source, {
+            color = { 255, 0, 0 },
+            args = { 'System', ('%s-chatten er stengt av en administrator.'):format(chatName:upper()) }
+        })
+        return true
+    end
+    return false
+end
+
+local function setChatLock(source, target, locked)
+    target = target and target:lower() or 'alle'
+    local targets
+    if target == 'alle' or target == 'all' then
+        targets = { 'uak', 'luak' }
+    elseif chatLocked[target] ~= nil then
+        targets = { target }
+    else
+        TriggerClientEvent('chat:addMessage', source, {
+            color = { 255, 0, 0 },
+            args = { 'System', 'Ugyldig valg. Bruk: uak, luak eller alle.' }
+        })
+        return
+    end
+
+    for _, name in ipairs(targets) do
+        chatLocked[name] = locked
+    end
+
+    local names = table.concat(targets, ' og '):upper()
+    TriggerClientEvent('chat:addMessage', -1, {
+        color = locked and { 255, 80, 80 } or { 80, 255, 120 },
+        args = { 'System', ('%s-chatten er nå %s av en administrator.'):format(names, locked and 'stengt' or 'åpnet') }
+    })
+
+    logger.log({
+        source = 'qbx_core',
+        webhook = 'ooc',
+        event = locked and 'ChatStengt' or 'ChatApnet',
+        color = locked and 'red' or 'green',
+        tags = config.logging.role,
+        message = ('**%s** (ID: %s) %s %s-chatten'):format(GetPlayerName(source), source, locked and 'stengte' or 'åpnet', names)
+    })
+end
+
+lib.addCommand('stengchat', {
+    help = 'Steng UAK/LUAK-chatten (admin)',
+    params = {
+        { name = 'chat', help = 'uak, luak eller alle (standard: alle)', type = 'string', optional = true }
+    },
+    restricted = 'group.admin'
+}, function(source, args)
+    setChatLock(source, args.chat, true)
+end)
+
+lib.addCommand({ 'åpnechat', 'apnechat' }, {
+    help = 'Åpne UAK/LUAK-chatten (admin)',
+    params = {
+        { name = 'chat', help = 'uak, luak eller alle (standard: alle)', type = 'string', optional = true }
+    },
+    restricted = 'group.admin'
+}, function(source, args)
+    setChatLock(source, args.chat, false)
+end)
+
 lib.addCommand('uak', {
     help = locale('command.ooc.help')
 }, function(source, args)
+    if isChatBlocked(source, 'uak') then return end
     local message = table.concat(args, ' ')
     local players = GetPlayers()
     local player = GetPlayer(source)
@@ -385,6 +462,7 @@ end)
 lib.addCommand('luak', {
     help = 'Send en lokal uak melding (10 meter)'
 }, function(source, args)
+    if isChatBlocked(source, 'luak') then return end
     local message = table.concat(args, ' ')
     local player = exports.qbx_core:GetPlayer(source)
     if not player then return end

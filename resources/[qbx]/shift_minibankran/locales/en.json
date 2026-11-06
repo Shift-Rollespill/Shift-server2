@@ -1,0 +1,30 @@
+{
+  "pry": "DRILL OPEN",
+  "pickup": "PICKUP",
+  "hint": {
+    "tap": "TAP",
+    "close": "CLOSE",
+    "stop": "STOP DRILLING"
+  },
+  "notify": {
+    "cancelled": "You let go of the ATM."
+  },
+  "error": {
+    "generic": "That did not work.",
+    "too-far": "You are too far away.",
+    "busy": "Someone else is already working on that ATM.",
+    "already-open": "That ATM is already open.",
+    "cooldown-atm": "This ATM has been emptied recently.",
+    "cooldown-player": "You need to lie low for a while.",
+    "cooldown-global": "Too much heat in the city right now.",
+    "no-police": "Not enough police on duty.",
+    "missing-item": "You need a drill.",
+    "full": "You cannot carry any more."
+  },
+  "dispatch": {
+    "title": "ATM Robbery",
+    "witness": "A witness reports someone drilling open an ATM.",
+    "started": "Alarm: someone is drilling an ATM.",
+    "opened": "Alarm: an ATM has been broken open."
+  }
+}

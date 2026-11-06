@@ -11,13 +11,22 @@ IsPedCuffed = function() return false end
 GetMaxAmmoInClip = function() return 12 end
 GetAmmoInPedWeapon = function() return 3 end
 GetGameTimer = function() return now end
-Wait = function(ms) now = now + ms end
+Wait = function(ms) now = now + math.max(ms, 1) end
 vec3 = function(...) return { ... } end
 TriggerServerEvent = function(name) calls[#calls + 1] = name end
 TriggerEvent = function(name) if name == 'ox_inventory:disarm' then weapon = nil end end
 SendNUIMessage = function(data) calls[#calls + 1] = data end
 SetPedAmmo = function(_, _, count) calls.pedAmmo = count end
 SetAmmoInClip = function(_, _, count) calls.clipAmmo = count end
+IsVehicleStopped = function() return true end
+DisableControlAction = function() end
+TaskReloadWeapon = function() end
+MakePedReload = function()
+    assert(shared.isActive() and state.invBusy and calls.pedAmmo == 12 and calls.clipAmmo == 0)
+    calls.nativeReload = true
+    if cancel then shared.cancel() end
+end
+IsPedReloading = function() return false end
 client = { player = {
     get = function(_, key) return state[key] end,
     set = function(_, key, value) state[key] = value end,
@@ -31,7 +40,7 @@ lib = {
     print = { error = function(error) assert(fail, error) end },
     callback = { await = function(name, _, kind)
         calls[#calls + 1] = name
-        if name == 'ox_inventory:magazineBegin' then return { id = 1, duration = 2200, slots = { 2, 3 }, kind = kind } end
+        if name == 'ox_inventory:magazineBegin' then return { id = 1, duration = 1000, slots = { 2, 3 }, kind = kind, ammo = kind == 'reload' and 12 or nil } end
         if name == 'ox_inventory:magazineFinish' then return { ammo = 12, durability = 90, loadedMagazine = { name = 'test' } } end
         return true
     end },
@@ -54,11 +63,11 @@ reset()
 local original = weapon
 M.run('reload')
 assert(weapon == original and weapon.metadata.ammo == 12)
-assert(calls.pedAmmo == 12 and calls.clipAmmo == 12 and not state.invBusy and not M.isActive())
-print('PASS reload updates the actual equipped weapon, both native ammo counters and releases busy state')
+assert(calls.nativeReload and calls.pedAmmo == 12 and calls.clipAmmo == 12 and not state.invBusy and not M.isActive())
+print('PASS reload plays the native reload animation, updates both native ammo counters and releases busy state')
 reset() cancel = true M.run('reload')
-assert(weapon.metadata.ammo == 3 and not calls.pedAmmo and not state.invBusy and not M.isActive())
-print('PASS cancellation does not install ammunition and releases busy state')
+assert(weapon.metadata.ammo == 3 and calls.pedAmmo == 3 and calls.clipAmmo == 3 and not state.invBusy and not M.isActive())
+print('PASS cancellation restores the real ammunition and releases busy state')
 reset() fail = true M.run('fill', 2, 3)
 assert(not state.invBusy and not M.isActive())
 fail = false M.run('box', 2)

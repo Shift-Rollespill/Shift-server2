@@ -22,6 +22,10 @@ local function RemoveZones()
     end
 end
 
+function GetCurrentAppearanceZone()
+    return currentZone
+end
+
 local function lookupZoneIndexFromID(zones, id)
     for i = 1, #zones do
         if zones[i].id == id then
@@ -146,19 +150,19 @@ local function SetupZone(store, onEnter, onExit)
 end
 
 local function SetupStoreZones()
-    for _, v in pairs(Config.Stores) do
+    for _, v in ipairs(Config.Stores) do
         Zones.Store[#Zones.Store + 1] = SetupZone(v, onStoreEnter, onZoneExit)
     end
 end
 
 local function SetupClothingRoomZones()
-    for _, v in pairs(Config.ClothingRooms) do
+    for _, v in ipairs(Config.ClothingRooms) do
         Zones.ClothingRoom[#Zones.ClothingRoom + 1] = SetupZone(v, onClothingRoomEnter, onZoneExit)
     end
 end
 
 local function SetupPlayerOutfitRoomZones()
-    for _, v in pairs(Config.PlayerOutfitRooms) do
+    for _, v in ipairs(Config.PlayerOutfitRooms) do
         Zones.PlayerOutfitRoom[#Zones.PlayerOutfitRoom + 1] = SetupZone(v, onPlayerOutfitRoomEnter, onZoneExit)
     end
 end
@@ -183,6 +187,8 @@ local function ZonesLoop()
                 -- hint hidden (editor, menu, vehicle …): keys do nothing here
             elseif currentZone.name == "clothing" and IsControlJustReleased(0, 47) then
                 TriggerEvent("illenium-appearance:client:openOutfitMenu")
+            elseif currentZone.name == "barber" and IsControlJustReleased(0, 47) then
+                OpenHairstylesMenu()
             elseif IsControlJustReleased(0, 38) then
                 if currentZone.name == "clothingRoom" then
                     local clothingRoom = Config.ClothingRooms[currentZone.index]

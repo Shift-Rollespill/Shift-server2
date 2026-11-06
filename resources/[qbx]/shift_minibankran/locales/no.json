@@ -1,0 +1,30 @@
+{
+  "pry": "DRILL OPP",
+  "pickup": "PLUKK OPP",
+  "hint": {
+    "tap": "TRYKK",
+    "close": "LUKK",
+    "stop": "STOPP"
+  },
+  "notify": {
+    "cancelled": "Du slapp minibanken."
+  },
+  "error": {
+    "generic": "Det gikk ikke.",
+    "too-far": "Du står for langt unna.",
+    "busy": "Noen andre holder på med den minibanken.",
+    "already-open": "Minibanken står allerede åpen.",
+    "cooldown-atm": "Denne minibanken er nylig tømt.",
+    "cooldown-player": "Du må ligge lavt en stund.",
+    "cooldown-global": "Det er for mye politi i gatene akkurat nå.",
+    "no-police": "For få politi på vakt.",
+    "missing-item": "Du trenger en drill.",
+    "full": "Du klarer ikke bære mer."
+  },
+  "dispatch": {
+    "title": "Minibankran",
+    "witness": "Et vitne melder om en person som driller opp en minibank.",
+    "started": "Alarm: noen driller på en minibank.",
+    "opened": "Alarm: en minibank er brutt opp."
+  }
+}

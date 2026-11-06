@@ -1,0 +1,515 @@
+/* Samme uttrykk som illenium-appearance / shift_garages:
+   Barlow Condensed (fet kursiv, store bokstaver), mørke paneler, hvit aktiv rad,
+   cyan/grønn aksent, skarpe hjørner. */
+@font-face {
+  font-family: ShiftDisplay;
+  src: url("./fonts/BarlowCondensed-BoldItalic.ttf") format("truetype");
+  font-weight: 700;
+  font-style: italic;
+}
+@font-face {
+  font-family: ShiftText;
+  src: url("./fonts/BarlowCondensed-SemiBold.ttf") format("truetype");
+  font-weight: 600;
+}
+
+:root {
+  --black: rgba(8, 12, 18, 0.94);
+  --black-soft: rgba(8, 12, 18, 0.78);
+  --white: #fff;
+  --ink: #0b0d0b;
+  --grey: #b9b9af;
+  --cyan: #00b4c8;
+  --mint: #00a379;
+  --danger: #ff004e;
+  --unit: calc(100vw / 1920);
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  background: transparent;
+  overflow: hidden;
+  user-select: none;
+  color: #fff;
+  font-family: ShiftDisplay, "Arial Narrow", sans-serif;
+  font-weight: 700;
+  font-style: italic;
+}
+
+.hidden { display: none !important; }
+
+kbd {
+  font: inherit;
+  font-style: normal;
+  background: #fff;
+  color: #181b18;
+  padding: 0 0.25em;
+  border-radius: 1px;
+  line-height: 1.1;
+  display: inline-block;
+}
+
+/* ---------- Dialog ---------- */
+.dialog {
+  position: fixed;
+  left: 2.344vw;
+  top: 47vh;
+  width: calc(640 * var(--unit));
+  display: flex;
+  flex-direction: column;
+  gap: calc(12 * var(--unit));
+  font-size: calc(23 * var(--unit));
+  animation: in 220ms ease-out;
+}
+
+@keyframes in {
+  from { opacity: 0; transform: translateX(calc(-20 * var(--unit))); }
+  to { opacity: 1; transform: none; }
+}
+
+.dialog-head {
+  position: relative;
+  flex-direction: row !important;
+  justify-content: space-between;
+  align-items: flex-end;
+  display: flex;
+  flex-direction: column;
+  gap: calc(4 * var(--unit));
+}
+
+.dialog-head h1 {
+  margin: 0;
+  font-size: calc(64 * var(--unit));
+  line-height: 0.95;
+  color: var(--grey);
+  text-transform: uppercase;
+  text-shadow: 1px 2px 2px #0007;
+}
+
+.tag {
+  align-self: flex-start;
+  background: var(--cyan);
+  color: #050a08;
+  padding: 0 0.45em;
+  font-size: calc(18 * var(--unit));
+  text-transform: uppercase;
+}
+
+.speech {
+  background: var(--black);
+  border-left: calc(3 * var(--unit)) solid var(--cyan);
+  padding: calc(18 * var(--unit)) calc(22 * var(--unit));
+  font-family: ShiftText, "Arial Narrow", sans-serif;
+  font-style: normal;
+  font-weight: 600;
+  font-size: calc(24 * var(--unit));
+  line-height: 1.25;
+}
+
+/* Boksen er akkurat så høy som teksten, uten scrolling */
+.speech {
+  overflow: visible;
+  font-size: calc(22 * var(--unit)) !important;
+}
+
+/* Det du nettopp sa */
+.you {
+  align-self: flex-end;
+  max-width: 85%;
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--ink);
+  padding: calc(8 * var(--unit)) calc(16 * var(--unit));
+  font-family: ShiftText, "Arial Narrow", sans-serif;
+  font-style: normal;
+  font-size: calc(20 * var(--unit));
+}
+
+#options.hidden { display: none; }
+
+/* Ekstra innhold: stegliste, tilbud, belønning */
+.extra:empty { display: none; }
+
+/* Pris/steg ligger til høyre for samtalen, så dialogen holder samme høyde */
+.extra {
+  position: absolute;
+  left: calc(100% + 14 * var(--unit));
+  top: calc(99 * var(--unit));
+  width: calc(420 * var(--unit));
+  background: var(--black);
+  padding: calc(18 * var(--unit)) calc(22 * var(--unit));
+}
+
+.extra h2 {
+  margin: 0 0 calc(12 * var(--unit));
+  font-size: calc(26 * var(--unit));
+  text-transform: uppercase;
+}
+
+.steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: calc(10 * var(--unit));
+  counter-reset: step;
+  font-family: ShiftText, "Arial Narrow", sans-serif;
+  font-style: normal;
+  font-size: calc(21 * var(--unit));
+}
+
+.steps li {
+  counter-increment: step;
+  display: flex;
+  align-items: center;
+  gap: calc(12 * var(--unit));
+  line-height: 1.2;
+}
+
+.steps li::before {
+  content: counter(step);
+  flex: none;
+  width: calc(26 * var(--unit));
+  height: calc(26 * var(--unit));
+  border-radius: 50%;
+  background: #fff;
+  color: var(--ink);
+  display: grid;
+  place-items: center;
+  font-family: ShiftDisplay, sans-serif;
+  font-style: italic;
+  font-size: calc(17 * var(--unit));
+}
+
+.steps li.done { opacity: 0.45; }
+.steps li.current::before { background: var(--cyan); color: #050a08; }
+.steps li.current { color: #fff; }
+
+.offers {
+  display: flex;
+  flex-direction: column;
+  gap: calc(10 * var(--unit));
+}
+
+.offer b {
+  display: block;
+  text-transform: uppercase;
+  font-size: calc(24 * var(--unit));
+}
+
+.offer span,
+.reward span {
+  font-family: ShiftText, "Arial Narrow", sans-serif;
+  font-style: normal;
+  font-size: calc(20 * var(--unit));
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.reward {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: calc(8 * var(--unit)) 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  text-transform: uppercase;
+}
+
+.reward b { color: var(--mint); font-size: calc(26 * var(--unit)); }
+
+.reward .price {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  line-height: 1.05;
+}
+
+.reward small {
+  font-family: ShiftText, "Arial Narrow", sans-serif;
+  font-style: normal;
+  font-size: calc(17 * var(--unit));
+  color: rgba(255, 255, 255, 0.6);
+  text-transform: none;
+}
+
+.reward.missing b { color: var(--danger); }
+
+/* Valg - samme som menu-list i illenium-appearance */
+.menu-list {
+  display: flex;
+  flex-direction: column;
+  gap: calc(3 * var(--unit));
+}
+
+.menu-list button {
+  height: calc(55 * var(--unit));
+  display: flex;
+  align-items: center;
+  gap: calc(18 * var(--unit));
+  text-align: left;
+  border: 0;
+  border-radius: 0;
+  border-left: calc(3 * var(--unit)) solid #fff;
+  padding: 0 calc(22 * var(--unit));
+  background: var(--black);
+  color: #fff;
+  font: inherit;
+  font-size: calc(25 * var(--unit));
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+
+.menu-list button.selected {
+  background: #fff;
+  color: var(--ink);
+}
+
+/* Talltastene i menyen ser ut som tastene i hjelpebaren */
+.menu-list button kbd {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: calc(26 * var(--unit));
+  height: calc(26 * var(--unit));
+  padding: 0;
+  border-radius: 1px;
+  background: #fafcfe;
+  color: #17181c;
+  font-family: 'Shift Condensed', 'Arial Narrow', sans-serif;
+  font-weight: 600;
+  font-style: normal;
+  font-size: calc(19 * var(--unit));
+  line-height: 1;
+}
+
+/* Valgt rad er hvit, så tasten blir lys grå (uten kant) for å synes */
+.menu-list button.selected kbd {
+  background: #dfe1e5;
+  color: #17181c;
+}
+
+.menu-list button.primary { border-left-color: var(--cyan); }
+.menu-list button.danger { border-left-color: var(--danger); }
+
+.hints {
+  display: flex;
+  gap: calc(22 * var(--unit));
+  background: var(--black-soft);
+  padding: calc(10 * var(--unit)) calc(16 * var(--unit));
+  font-size: calc(18 * var(--unit));
+  text-transform: uppercase;
+}
+
+.hints span { display: flex; align-items: center; gap: 0.35em; }
+
+/* ---------- Jobb-oversikt (øverst i midten, samme som 17mov-jobbene) ---------- */
+.tracker {
+  position: fixed;
+  top: 25px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: calc(300 * var(--unit));
+  min-width: 220px;
+  background: rgba(8, 12, 18, 0.8);
+  border-left: calc(3 * var(--unit)) solid var(--cyan);
+  padding: calc(6 * var(--unit)) calc(10 * var(--unit)) calc(7 * var(--unit));
+  display: flex;
+  flex-direction: column;
+  gap: calc(4 * var(--unit));
+  font-size: calc(16 * var(--unit));
+  pointer-events: none;
+}
+
+.tracker-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1em;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  line-height: 1.1;
+}
+
+.tracker-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tracker-title small {
+  margin-left: 0.5em;
+  font-size: calc(13 * var(--unit));
+  color: rgba(255, 255, 255, 0.6);
+}
+.tracker-title small:empty { display: none; }
+
+.tracker-head strong {
+  font-size: calc(18 * var(--unit));
+  color: var(--cyan);
+}
+
+.tracker-step {
+  display: flex;
+  align-items: center;
+  gap: calc(6 * var(--unit));
+  font-family: ShiftText, "Arial Narrow", sans-serif;
+  font-style: normal;
+  font-size: calc(15 * var(--unit));
+  line-height: 1.15;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.tracker-step b {
+  flex: none;
+  width: calc(16 * var(--unit));
+  height: calc(16 * var(--unit));
+  border-radius: 50%;
+  background: var(--cyan);
+  color: #050a08;
+  display: grid;
+  place-items: center;
+  font-family: ShiftDisplay, sans-serif;
+  font-style: italic;
+  font-size: calc(11 * var(--unit));
+}
+
+.tracker .bar {
+  height: calc(3 * var(--unit));
+  min-height: 2px;
+  margin-top: calc(1 * var(--unit));
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.tracker .bar div {
+  height: 100%;
+  width: 0;
+  background: linear-gradient(90deg, var(--cyan), var(--mint));
+  transition: width 0.5s ease;
+}
+
+.head-left { display: flex; flex-direction: column; gap: calc(4 * var(--unit)); }
+.head-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: calc(8 * var(--unit));
+  max-width: 60%;
+}
+.head-right .hints {
+  background: none;
+  padding: 0;
+  gap: calc(14 * var(--unit));
+  font-size: calc(15 * var(--unit));
+}
+.you { align-self: flex-end; max-width: 100%; }
+.menu-list button { height: calc(50 * var(--unit)); }
+
+/* ---------- Tastehjelp (kopi av shift_vehiclehints) ---------- */
+@font-face {
+  font-family: 'Shift Condensed';
+  src: url('./fonts/BarlowCondensed-BoldItalic.ttf') format('truetype');
+  font-weight: 700;
+  font-style: italic;
+}
+@font-face {
+  font-family: 'Shift Condensed';
+  src: url('./fonts/BarlowCondensed-SemiBold.ttf') format('truetype');
+  font-weight: 600;
+  font-style: normal;
+}
+
+.keyhints {
+  --s: 0.8;
+  position: fixed;
+  right: 2.4vw;
+  bottom: 3.4vh;
+  pointer-events: none;
+  font-family: 'Shift Condensed', 'Arial Narrow', sans-serif;
+  font-stretch: condensed;
+  animation: kh-in 550ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes kh-in {
+  from { transform: translate3d(0, 160%, 0); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+
+.kh-bar {
+  display: flex;
+  align-items: center;
+  height: max(calc(24px * var(--s)), calc(4.03vh * var(--s)));
+  padding: 0 max(calc(8px * var(--s)), calc(1.55vh * var(--s))) 0 max(calc(10px * var(--s)), calc(2vh * var(--s)));
+  box-sizing: border-box;
+  background: linear-gradient(180deg, rgba(28, 28, 34, 0.66) 0%, rgba(36, 36, 44, 0.66) 100%);
+  box-shadow: 0 calc(0.3vh * var(--s)) calc(1vh * var(--s)) rgba(0, 0, 0, 0.3);
+  overflow: hidden;
+}
+
+.kh-item {
+  display: flex;
+  align-items: center;
+  gap: max(calc(4px * var(--s)), calc(0.76vh * var(--s)));
+  padding: 0 max(calc(8px * var(--s)), calc(2.33vh * var(--s)));
+}
+.kh-item:first-child { padding-left: 0; }
+.kh-item:last-child { padding-right: 0; }
+
+.kh-key {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: max(calc(13px * var(--s)), calc(2.08vh * var(--s)));
+  height: max(calc(13px * var(--s)), calc(2.08vh * var(--s)));
+  padding: 0 max(calc(2px * var(--s)), calc(0.35vh * var(--s)));
+  box-sizing: border-box;
+  border-radius: 1px;
+  background: #fafcfe;
+  color: #17181c;
+  font-size: max(calc(9px * var(--s)), calc(1.5vh * var(--s)));
+  font-weight: 600;
+  font-style: normal;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+/* Ikon-tast: helt kvadratisk, ikonet midt i */
+.kh-key.kh-icon {
+  width: max(calc(13px * var(--s)), calc(2.08vh * var(--s)));
+  min-width: 0;
+  padding: 0;
+}
+.kh-key.kh-icon svg {
+  display: block;
+  width: 68%;
+  height: 68%;
+  fill: #17181c;
+}
+
+.kh-label {
+  font-size: max(calc(10px * var(--s)), calc(1.68vh * var(--s)));
+  font-weight: 700;
+  font-style: italic;
+  line-height: 1;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: #f2f2f4;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+}
+
+.kh-sep {
+  flex: none;
+  width: max(calc(1px * var(--s)), calc(0.1vh * var(--s)));
+  height: max(calc(10px * var(--s)), calc(1.5vh * var(--s)));
+  background: rgba(255, 255, 255, 0.24);
+  transform: skewX(-28deg);
+}
+
+/* Ingen synlige scrollbarer noe sted (FiveM-nettleseren ignorerer scrollbar-width) */
+::-webkit-scrollbar { width: 0; height: 0; display: none; }
+
+/* Luft mellom siste linje og steglisten */
+.reward + .steps { margin-top: calc(16 * var(--unit)); }
+
+/* Lik luft over og under i prispanelet: ingen strek/luft etter siste rad */
+.extra { padding: calc(20 * var(--unit)) calc(22 * var(--unit)); }
+.extra > :last-child { margin-bottom: 0; }
+.extra > .reward:last-child { border-bottom: 0; padding-bottom: 0; }
+.extra h2 { line-height: 1; }

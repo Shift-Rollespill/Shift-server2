@@ -248,3 +248,18 @@ CreateThread(function()
         end
     end
 end)
+
+-- shift_radio viser kallesignal og farge i kanallistene. Leser bare fra cachen (yielder
+-- aldri); en kald nokkel blir varmet av oppfrisker-traden og er klar ved neste kall.
+---@return { callsign: string, colour: number }|nil
+exports('getCallsignInfo', function(src)
+    local player = exports.qbx_core:GetPlayer(tonumber(src) or src)
+    local data = player and player.PlayerData
+    local department = data and data.job and Config.MDTDepartments[data.job.name]
+    if not department or not data.citizenid then return nil end
+
+    local callsign = Callsign.peek(data.citizenid, department)
+    if not callsign then return nil end
+
+    return { callsign = callsign, colour = Callsign.colour(callsign) }
+end)

@@ -73,6 +73,40 @@ function SetAllowedBossSections(citizenid, jobName, sections)
     ]], { citizenid, jobName, json.encode(filtered) })
 end
 
+--- Delegert liste fra databasen, eller nil når personen bare følger gradens standard.
+local function storedBossSections(citizenid, jobName)
+    Citizen.Await(ready)
+    local row = MySQL.single.await('SELECT sections FROM shift_management_boss_access WHERE citizenid = ? AND job = ?', { citizenid, jobName })
+    if not row then return nil end
+    local ok, decoded = pcall(json.decode, row.sections)
+    return ok and type(decoded) == 'table' and decoded or {}
+end
+
+--- Fjerner delegerte tilganger, slik at personen igjen følger standarden for graden sin.
+function ClearBossSections(citizenid, jobName)
+    Citizen.Await(ready)
+    MySQL.update.await('DELETE FROM shift_management_boss_access WHERE citizenid = ? AND job = ?', { citizenid, jobName })
+end
+
+--- Kalles etter at graden er endret. Standardtilganger lagres aldri, de følger alltid graden.
+--- Degradering fjerner også delegerte tilganger. Forfremmelse beholder dem, og blir personen
+--- sjef, legges sjefsgradens standard til.
+function ApplyGradeChangeToBossSections(citizenid, jobName, oldLevel, newLevel)
+    local stored = storedBossSections(citizenid, jobName)
+    if not stored or newLevel == oldLevel then return end
+    ClearBossSections(citizenid, jobName)
+    if newLevel < oldLevel then return end
+
+    local player = playerById(citizenid)
+    if not player or player.PlayerData.job.name ~= jobName or not player.PlayerData.job.isboss then
+        SetAllowedBossSections(citizenid, jobName, stored)
+        return
+    end
+    local merged = { table.unpack(stored) }
+    for _, key in ipairs(GetAllowedBossSections(citizenid, jobName)) do merged[#merged + 1] = key end
+    SetAllowedBossSections(citizenid, jobName, merged)
+end
+
 exports('GetAllowedBossSections', GetAllowedBossSections)
 exports('HasBossPermission', function(source, section)
     return HasBossPermission(QBCore.Functions.GetPlayer(source), section)
@@ -97,17 +131,29 @@ local function setSections(source, targetCitizenid, sections)
     if type(sections) ~= 'table' or #sections > #Config.BossSections then
         return { ok = false, message = 'Ugyldige tilganger.' }
     end
+    local jobName = actor.PlayerData.job.name
+    local actorHas = {}
+    for _, key in ipairs(GetAllowedBossSections(actor.PlayerData.citizenid, jobName)) do actorHas[key] = true end
+    local selected, final = {}, {}
     for _, key in ipairs(sections) do
-        if type(key) ~= 'string' or not HasBossPermission(actor, key) then
+        if type(key) ~= 'string' or not actorHas[key] then
             return { ok = false, message = 'Du kan bare delegere rettigheter du selv har.' }
         end
+        selected[key] = true
+        final[#final + 1] = key
     end
-    local selected = {}
-    for _, key in ipairs(sections) do selected[key] = true end
+    -- Faner aktøren selv ikke har, vises ikke for aktøren og skal derfor ikke røres:
+    -- de beholdes slik en høyere sjef satte dem.
+    for _, key in ipairs(GetAllowedBossSections(targetCitizenid, jobName)) do
+        if not actorHas[key] and not selected[key] then
+            selected[key] = true
+            final[#final + 1] = key
+        end
+    end
     if selected.manage_access and not selected.employees then
         return {ok=false, message='Velg også Ansatte for å kunne administrere sjefsmenytilganger.'}
     end
-    SetAllowedBossSections(targetCitizenid, actor.PlayerData.job.name, sections)
+    SetAllowedBossSections(targetCitizenid, jobName, final)
     if target.PlayerData.source then TriggerClientEvent('shift_management:client:accessChanged', target.PlayerData.source) end
     return { ok = true, message = 'Sjefsmenytilganger lagret.' }
 end

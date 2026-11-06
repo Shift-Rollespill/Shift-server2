@@ -146,7 +146,10 @@ lib.callback.register('ox_inventory:magazineBegin', function(source, kind, fromS
     sessions[source], inv.magazineAction = session, session.id
     if kind == 'fill' then SetTimeout(M.config.roundDuration, function() fillRound(source, session) end) end
     SetTimeout(duration + 5000, function() stop(source, session.id) end)
-    return { id = session.id, duration = duration, slots = { from.slot, target and target.slot }, kind = kind }
+    return {
+        id = session.id, duration = duration, slots = { from.slot, target and target.slot }, kind = kind,
+        ammo = kind == 'reload' and from.metadata.ammo or nil,
+    }
 end)
 
 lib.callback.register('ox_inventory:magazineFinish', function(source, id, completed)
@@ -199,6 +202,41 @@ lib.callback.register('ox_inventory:magazineFinish', function(source, id, comple
     stop(source, id)
     return result
 end)
+
+-- Eject the loaded magazine with its remaining rounds. Returns nil for weapons that do not use
+-- magazines (or carry special ammo) so the caller falls back to removing loose rounds.
+function M.unload(inv, slot)
+    local weapon = inv.items[slot]
+    local def = weapon and M.weapons[weapon.name]
+    if not def or weapon.metadata.specialAmmo then return end
+    local ammo = weapon.metadata.ammo or 0
+    if ammo < 1 and not weapon.metadata.loadedMagazine then return false end
+    local loaded = math.min(ammo, def.capacity)
+    local metadata = weapon.metadata.loadedMagazine and copy(weapon.metadata.loadedMagazine.metadata) or {}
+    metadata.ammo = loaded
+    local changes, free = {}, {}
+    for i = 1, inv.slots do
+        if not inv.items[i] then free[#free + 1] = i end
+    end
+    if not free[1] then return false end
+    changes[free[1]] = itemSlot(def.name, 1, metadata, free[1])
+    -- Legacy weapons may hold more than a standard magazine; the surplus comes back as loose rounds.
+    if ammo > loaded then
+        local destination
+        for _, item in pairs(inv.items) do
+            if item.name == def.ammo and not next(item.metadata) then destination = item.slot break end
+        end
+        destination = destination or free[2]
+        if not destination then return false end
+        local count = inv.items[destination] and inv.items[destination].count or 0
+        changes[destination] = itemSlot(def.ammo, count + ammo - loaded, {}, destination)
+    end
+    local updated = copy(weapon)
+    updated.metadata.loadedMagazine = nil
+    updated.metadata.ammo = 0
+    changes[slot] = updated
+    return commit(inv, changes)
+end
 
 RegisterNetEvent('ox_inventory:magazineCancel', function(id) stop(source, id) end)
 AddEventHandler('playerDropped', function() stop(source) end)

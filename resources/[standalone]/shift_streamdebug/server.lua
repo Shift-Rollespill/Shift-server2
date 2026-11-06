@@ -75,6 +75,23 @@ RegisterNetEvent('shift_streamdebug:incident', function(snap, kind)
     print(('[strdebug] hendelse fra %s (%s): %s, estimert %.0f MB, kø %s, test-last %s ms%s'):format(
         GetPlayerName(src), kind, table.concat(snap.reasons or {}, ','), tonumber(snap.estMB) or 0, tostring(snap.reqs), tostring(snap.probeMs),
         ex and (ex.recovered and ' | ClearFocus HJALP' or ' | ClearFocus hjalp ikke') or ''))
+
+    -- hvem i nærheten venter på strømming (klær/kjøretøy som aldri blir ferdige)
+    local st = sane(snap.stuck) and snap.stuck or {}
+    local function who(id)
+        local n = tonumber(id) and GetPlayerName(tonumber(id))
+        if n then snap.stuckNames = snap.stuckNames or {}; snap.stuckNames[tostring(id)] = n end
+        return n or (id and ('id ' .. tostring(id))) or 'NPC'
+    end
+    for _, p in ipairs(sane(st.peds) and st.peds or {}) do
+        print(('[strdebug]   venter: ped %s (%s) %s'):format(who(p.player), tostring(p.model),
+            table.concat(sane(p.parts) and p.parts or {}, ' | ')))
+    end
+    for _, v in ipairs(sane(st.vehicles) and st.vehicles or {}) do
+        print(('[strdebug]   venter: kjøretøy %s [%s] %s MB, mods ferdig: %s, fører %s'):format(tostring(v.name),
+            tostring(v.resource or 'vanilla?'), tostring(v.mb or '?'), tostring(v.modsDone), who(v.player)))
+    end
+    if snap.stuckNames then save() end
 end)
 
 AddEventHandler('playerDropped', function() lastFrom[source] = nil end)

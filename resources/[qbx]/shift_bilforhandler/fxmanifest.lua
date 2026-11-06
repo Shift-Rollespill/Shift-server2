@@ -18,7 +18,6 @@ shared_scripts {
 }
 
 client_scripts {
-    'client/blips.lua',
     'client/app.lua',
     'client/offers.lua',
     'client/import.lua',
@@ -40,6 +39,8 @@ server_scripts {
     'server/kiosk.lua'
 }
 
+ui_page 'html/hints/index.html' -- tastehjelpen nede i høyre hjørne (katalogen)
+
 files {
     'html/app/index.html',
     'html/app/app.css',
@@ -47,10 +48,14 @@ files {
     'html/kiosk/index.html',
     'html/kiosk/kiosk.css',
     'html/kiosk/kiosk.js',
-    'html/shared/*.js',
-    'html/shared/*.css',
-    'html/img/*.png',
-    'html/fonts/*.woff2'
+    'html/hints/index.html',
+    'html/hints/style.css',
+    'html/hints/app.js',
+    -- Bare filene sidene faktisk bruker (spillerne laster ned alt som står her).
+    'html/shared/icons.js',
+    'html/img/logo_pdm.png',
+    'html/img/logo_r68.png',
+    'html/fonts/barlow-condensed-*.woff2'
 }
 
 dependencies {

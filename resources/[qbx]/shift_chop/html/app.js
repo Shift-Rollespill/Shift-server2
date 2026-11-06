@@ -23,13 +23,10 @@
             .then(function (r) { return r.json(); }).catch(function () { return null; });
     }
 
-    // Bilbilde: uz_AutoShot (egne bilder) -> FiveM sine bilder av GTA-biler -> tegning.
+    // Bilbilde: kun fra Vehicle Studio. Uten bilde vises tegning.
     function carImage(o) {
-        var list = [];
-        if (o.image) list.push("uz|" + o.image);
-        list.push("docs|https://docs.fivem.net/vehicles/" + encodeURIComponent(o.model) + ".webp");
-        var first = list.shift().split("|");
-        return '<img class="' + first[0] + '" src="' + esc(first.slice(1).join("|")) + '" data-next="' + esc(list.join(",")) + '" alt="">';
+        if (!o.image) return CAR_SVG;
+        return '<img class="uz" src="' + esc(o.image) + '" data-next="" alt="">';
     }
     document.addEventListener("error", function (e) {
         var img = e.target;

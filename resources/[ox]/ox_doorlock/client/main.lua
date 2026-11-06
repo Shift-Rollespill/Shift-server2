@@ -32,6 +32,8 @@ local function createDoor(door)
 end
 
 local nearbyDoors = {}
+-- Ytelse: når neste avstandsskanning kjører, så tegne-løkka kan sove til da.
+local nextDoorScan = 0
 local Entity = Entity
 
 lib.callback('ox_doorlock:getDoors', false, function(data)
@@ -110,6 +112,7 @@ lib.callback('ox_doorlock:getDoors', false, function(data)
             end
         end
 
+        nextDoorScan = GetGameTimer() + 500
         Wait(500)
     end
 end)
@@ -157,14 +160,16 @@ RegisterNetEvent('ox_doorlock:setState', function(id, state, source, data)
             DoorSystemSetHoldOpen(double[1].hash, door.state == 0)
             DoorSystemSetHoldOpen(double[2].hash, door.state == 0)
         end
-
-        while door.state == 1 and (not IsDoorClosed(double[1].hash) or not IsDoorClosed(double[2].hash)) do Wait(0) end
     else
         DoorSystemSetDoorState(door.hash, door.state, false, false)
 
         if door.holdOpen then DoorSystemSetHoldOpen(door.hash, door.state == 0) end
-        while door.state == 1 and not IsDoorClosed(door.hash) do Wait(0) end
     end
+
+    -- Ytelse: upstream ventet her hver frame (Wait(0)) til døra var lukket når den ble
+    -- låst, for å spille låse-lyden. Her spilles bare opplåsings-lyd (state == 0 under),
+    -- så ventingen hadde ingen effekt - men den kjørte hos alle spillere for hver dør som
+    -- ble låst hvor som helst på kartet. Legges låse-lyden tilbake, må ventingen også det.
 
     if door.state == state and door.distance and door.distance < 20 and state == 0 then
         if Config.NativeAudio then
@@ -371,6 +376,10 @@ local function getLeafCentre(leaf)
     return GetOffsetFromEntityInWorldCoords(entity, centre.x, centre.y, centre.z)
 end
 
+-- Weak keys: door tables replaced by editDoorlock/setState are dropped by GC.
+-- Kept outside the door tables so nothing extra is sent to the NUI/server.
+local singleLeaves = setmetatable({}, { __mode = 'k' })
+
 local function getPromptCoords(door)
     local double = door.doors
 
@@ -391,7 +400,23 @@ local function getPromptCoords(door)
 
     -- Single doors: door.coords is the closed-door centre, door.hash/model/
     -- entity describe the leaf. The original coords are needed for lookup.
-    local c = getLeafCentre({ entity = door.entity, model = door.model, coords = door.coords })
+    -- Ytelse: én gjenbrukt leaf-tabell per dør i stedet for en ny hver frame, og
+    -- et oppslått dør-objekt huskes, så GetClosestObjectOfType ikke kjøres hver
+    -- frame når door.entity er utdatert. door.entity brukes fortsatt når den finnes.
+    local leaf = singleLeaves[door]
+
+    if not leaf then
+        leaf = {}
+        singleLeaves[door] = leaf
+    end
+
+    leaf.model, leaf.coords = door.model, door.coords
+
+    if door.entity and DoesEntityExist(door.entity) then
+        leaf.entity = door.entity
+    end
+
+    local c = getLeafCentre(leaf)
     return c or door.coords
 end
 
@@ -437,6 +462,10 @@ CreateThread(function()
 
     while true do
         local num = #nearbyDoors
+        -- Ytelse: true når denne framen tegnet noe eller må lytte etter E. Ellers
+        -- kan ingenting endre seg før neste avstandsskanning (avstandene oppdateres
+        -- bare der), så løkka sover til da i stedet for å kjøre hver frame.
+        local active = false
 
         if num > 0 then
             for i = 1, num do
@@ -454,6 +483,9 @@ CreateThread(function()
             if usePrompt then
                 refreshPromptLabels()
                 screenW, screenH = GetActiveScreenResolution()
+            elseif targetStyle then
+                -- DUI-teksturene lastes fortsatt: sjekk hver frame som før.
+                active = true
             end
 
             for i = 1, num do
@@ -463,8 +495,10 @@ CreateThread(function()
                     if usePrompt then
                         if door.distance < math.max(promptDistance, door.maxDistance) then
                             drawPrompt(door, screenW, screenH)
+                            active = true
                         end
                     elseif drawSprite and door.distance < door.maxDistance then
+                        active = true
                         local sprite = drawSprite[door.state]
 
                         if sprite then
@@ -481,6 +515,8 @@ CreateThread(function()
         end
 
         if ClosestDoor and ClosestDoor.distance < ClosestDoor.maxDistance then
+            active = true
+
             if Config.DrawTextUI and not ClosestDoor.hideUi and ClosestDoor.state ~= showUI then
                 lib.showTextUI(ClosestDoor.state == 0 and lockDoor or unlockDoor)
                 showUI = ClosestDoor.state
@@ -494,7 +530,13 @@ CreateThread(function()
             showUI = nil
         end
 
-        Wait(num > 0 and 0 or 500)
+        if active then
+            Wait(0)
+        elseif num > 0 then
+            Wait(math.max(0, nextDoorScan - GetGameTimer()))
+        else
+            Wait(500)
+        end
     end
 end)
 

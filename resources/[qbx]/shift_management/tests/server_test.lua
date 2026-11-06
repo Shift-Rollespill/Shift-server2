@@ -15,7 +15,7 @@ local function byCid(cid) for _,p in pairs(players) do if p.PlayerData.citizenid
 local core={Functions={GetPlayer=function(src) return players[src] end, GetPlayerByCitizenId=byCid,GetOfflinePlayerByCitizenId=byCid,CreateCallback=function(name,fn) callbacks[name]=fn end,GetPlayers=function() local ids={} for src in pairs(players) do if type(src)=='number' then ids[#ids+1]=src end end return ids end}}
 local grades={} for i=0,10 do grades[i]={name='Grade '..i} end
 local jobChanges=0
-local qbx={GetCoreObject=function() return core end,GetJob=function() return {grades=grades} end,GetPlayer=function(_,src)return players[src]end,GetPlayerByCitizenId=function(_,cid)return byCid(cid)end,GetOfflinePlayer=function(_,cid)return byCid(cid)end,SetJob=function(_,cid,job,grade) jobChanges=jobChanges+1 local p=byCid(cid) p.PlayerData.job.name=job p.PlayerData.job.grade.level=grade return true end,SetJobDuty=function()end,RemovePlayerFromJob=function(_,cid) byCid(cid).PlayerData.job.name='unemployed' return true end,SetPlayerPrimaryJob=function() return true end,GetJobs=function() return {} end,GetGroupMembers=function() return {} end}
+local qbx={GetCoreObject=function() return core end,GetJob=function() return {grades=grades} end,GetPlayer=function(_,src)return players[src]end,GetPlayerByCitizenId=function(_,cid)return byCid(cid)end,GetOfflinePlayer=function(_,cid)return byCid(cid)end,SetJob=function(_,cid,job,grade) jobChanges=jobChanges+1 local p=byCid(cid) p.PlayerData.job.name=job p.PlayerData.job.grade.level=grade p.PlayerData.job.isboss=grade>=8 return true end,SetJobDuty=function()end,RemovePlayerFromJob=function(_,cid) byCid(cid).PlayerData.job.name='unemployed' return true end,SetPlayerPrimaryJob=function() return true end,GetJobs=function() return {} end,GetGroupMembers=function() return {} end}
 local bankSuccess=false
 exports=setmetatable({['qb-core']=qbx,qbx_core=qbx,ox_inventory={RegisterStash=function()end,registerHook=function()end},['Renewed-Banking']={getAccountMoney=function()return 100000 end,addAccountMoney=function()return bankSuccess end,removeAccountMoney=function()return bankSuccess end}}, {__call=function(_,name,fn) exported[name]=fn end})
 promise={new=function() return {resolve=function(self,value)self.value=value self.resolved=true end} end}
@@ -34,7 +34,7 @@ local vecmt={__sub=function(a,b)return setmetatable({v=a.v-b.v},getmetatable(a))
 GetEntityCoords=function()return setmetatable({v=0},vecmt)end
 json={encode=function(v)return v end,decode=function(v)if v=='broken' then error('json')end return v end}
 Config={BossSections={'dashboard','employees','transactions','accesscard','settings','manage_access'},DutyTracking={enabled=true},Dashboard={chartDays=7},SocietyPayment='bank'}
-MySQL={ready=function(fn)fn()end,query={await=function()return {}end},single={await=function(_,args)return stored[args[1]..':'..args[2]]end},update={await=function(_,args)stored[args[1]..':'..args[2]]={sections=args[3]} return 1 end}}
+MySQL={ready=function(fn)fn()end,query={await=function()return {}end},single={await=function(_,args)return stored[args[1]..':'..args[2]]end},update={await=function(sql,args)stored[args[1]..':'..args[2]]=not sql:find('DELETE') and {sections=args[3]} or nil return 1 end}}
 local function callable(fn) return setmetatable({await=fn},{__call=function(_,...)return fn(...)end}) end
 MySQL.insert=callable(function() return 0 end) -- ingen bedriftskonto: innskudd og uttak feiler
 dofile('resources/[qbx]/shift_management/server/sv_permissions.lua')
@@ -83,6 +83,33 @@ check(call('shift_management:server:setBossSections',1,'delegate',{}).ok,'revoke
 check(not call('shift_management:server:canOpenBossMenu',2),'revoked player cannot open')
 stored['delegate:police']={sections='broken'}
 check(not HasBossPermission(delegate),'invalid stored permission fails closed')
+
+-- Gradendringer: standardtilganger følger graden og lagres aldri; degradering fjerner delegeringer.
+local chief=player(6,'chief','police',8,true)
+check(HasBossPermission(chief,'transactions'),'boss grade has default access')
+check(call('qb-bossmenu:server:GradeUpdate',1,{cid='chief',grade=2}).ok,'director demotes boss')
+check(not HasBossPermission(chief,'transactions'),'demoted boss loses default access')
+eq(stored['chief:police'],nil,'demotion stores nothing')
+local rookie=player(7,'rookie','police',2,false)
+check(call('qb-bossmenu:server:GradeUpdate',1,{cid='rookie',grade=8}).ok,'director promotes to boss grade')
+check(HasBossPermission(rookie,'transactions'),'promoted boss gets default access')
+local helper=player(8,'helper','police',2,false)
+check(call('shift_management:server:setBossSections',1,'helper',{'accesscard'}).ok,'delegate to helper')
+check(call('qb-bossmenu:server:GradeUpdate',1,{cid='helper',grade=3}).ok,'promote helper')
+check(HasBossPermission(helper,'accesscard'),'promotion keeps delegation')
+check(call('qb-bossmenu:server:GradeUpdate',1,{cid='helper',grade=1}).ok,'demote helper')
+check(not HasBossPermission(helper,'accesscard'),'demotion clears delegation')
+check(call('qb-bossmenu:server:FireEmployee',1,'helper').ok,'fire helper')
+eq(stored['helper:police'],nil,'dismissal clears row')
+
+-- En mellomleder skal ikke kunne fjerne faner hen ikke selv ser.
+local mid=player(9,'mid','police',6,false)
+local low=player(10,'low','police',2,false)
+check(call('shift_management:server:setBossSections',1,'mid',{'employees','manage_access'}).ok,'grant mid')
+check(call('shift_management:server:setBossSections',1,'low',{'employees','transactions'}).ok,'grant low')
+check(call('shift_management:server:setBossSections',9,'low',{}).ok,'mid edits low')
+check(HasBossPermission(low,'transactions'),'hidden section kept')
+check(not HasBossPermission(low,'employees'),'visible section removed')
 
 -- Duty: repeated duty events, midnight, job switch, reconnect, and cross-job isolation.
 local actualTime,actualDate=os.time,os.date
@@ -154,5 +181,5 @@ RecordDutyEmploymentStart('junior','police')
 stats=call('shift_management:server:getDutyStats',1,'junior')
 eq(stats.employmentStart,'2026-09-10','rehire starts new calendar')
 eq(stats.employmentStartSource,'hired','real hire date is recorded')
-print(('PASS: %d assertions (permissions, ranks, money failures, duty lifecycle)'):format(assertions))
+print(('PASS: %d assertions (permissions, ranks, grade changes, money failures, duty lifecycle)'):format(assertions))
 

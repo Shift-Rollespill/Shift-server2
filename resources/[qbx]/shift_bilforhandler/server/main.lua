@@ -1,14 +1,10 @@
 -- Appens data: katalog, lager, saldo og oversikt for sjefer.
 
--- Bilbilder fra uz_AutoShot (tilleggsbiler). GTA-biler har bilde fra docs.fivem.net.
-local photoIndex, photoLoadedAt = nil, 0
+-- Bilbilder: kun fra Vehicle Studio (jg-vehiclestudio). Uten bilde vises plassholder.
 function VehicleImage(model)
-    if not photoIndex or os.time() - photoLoadedAt > 60 then
-        local ok, data = pcall(json.decode, LoadResourceFile('uz_AutoShot', 'image-index.json') or '{}')
-        photoIndex = ok and type(data) == 'table' and data or {}
-        photoLoadedAt = os.time()
-    end
-    return photoIndex['vehicles/' .. model .. '.png']
+    if GetResourceState('jg-vehiclestudio') ~= 'started' then return nil end
+    local ok, url = pcall(function() return exports['jg-vehiclestudio']:getImage(model) end)
+    if ok and type(url) == 'string' and url ~= '' then return url end
 end
 
 local function withImages(list)
@@ -119,7 +115,7 @@ lib.callback.register('shift_bilforhandler:getOverview', function(src, range)
         commission = totals.commission or 0,
         tradeins = totals.tradeins or 0,
         perDay = perDay,
-        goal = { target = cfg.weeklyGoal or 20, sold = weekSold, dayOfWeek = (tonumber(os.date('%w')) + 6) % 7 + 1 }, -- 1 = mandag (%u finnes ikke i Windows-Lua)
+        goal = { target = cfg.weeklyGoal or 20, sold = weekSold, dayOfWeek = (tonumber(os.date('%w')) + 6) % 7 + 1 },
         sellers = sellers,
         recent = recent,
         orders = orders,
@@ -128,32 +124,31 @@ lib.callback.register('shift_bilforhandler:getOverview', function(src, range)
 end)
 
 -- ---------------------------------------------------------------------------
--- Bilder av tilleggsbiler (uz_AutoShot), som i bilkjøp og Svartverkstedet
+-- Bilder: /forhandlerfoto viser bilene i katalogen som mangler bilde
 -- ---------------------------------------------------------------------------
--- Appen melder fra når en bil verken har uz_AutoShot-bilde eller bilde på
--- docs.fivem.net (= tilleggsbil uten bilde).
-local missingImages = {}
-RegisterNetEvent('shift_bilforhandler:imageMissing', function(model)
-    if type(model) == 'string' and Config.vehicles[model] and not VehicleImage(model) then missingImages[model] = true end
-end)
+RegisterNetEvent('shift_bilforhandler:imageMissing', function() end)
 
--- /forhandlerfoto                    -> biler appen har meldt uten bilde
--- /forhandlerfoto <modell> [modell …] -> de bilene (også biler som ikke er i katalogen)
-RegisterCommand('forhandlerfoto', function(src, args)
+-- Viser bilene som mangler bilde i chatten, så de kan fotograferes i Vehicle Studio (/vehiclestudio).
+local function showMissingPhotos(src, models)
+    if src == 0 then
+        print(('[Bilforhandler] %d biler mangler bilde: %s'):format(#models, table.concat(models, ', ')))
+        return
+    end
+    if #models == 0 then
+        TriggerClientEvent('ox_lib:notify', src, { type = 'success', title = 'Bilforhandler', description = 'Alle bilene har bilde fra Vehicle Studio.' })
+        return
+    end
+    TriggerClientEvent('chat:addMessage', src, { args = { 'Bilforhandler', ('%d biler mangler bilde: %s'):format(#models, table.concat(models, ', ')) } })
+    TriggerClientEvent('ox_lib:notify', src, { type = 'inform', title = 'Bilforhandler', duration = 10000,
+        description = ('%d biler mangler bilde (se chatten). Ta bilde av dem i Vehicle Studio.'):format(#models) })
+end
+
+RegisterCommand('forhandlerfoto', function(src)
     if not Access.isAdmin(src) then return end
     local models = {}
-    if args[1] then
-        for _, a in ipairs(args) do models[#models + 1] = a:lower() end
-    else
-        for model in pairs(missingImages) do
-            if not VehicleImage(model) then models[#models + 1] = model end
-        end
-        table.sort(models)
-        if #models == 0 and src ~= 0 then
-            return Access.notify(src, 'inform', 'Ingen biler mangler bilde (åpne appen og bla i katalogen først, så merker den bilene uten bilde).')
-        end
+    for model in pairs(Config.vehicles) do
+        if not VehicleImage(model) then models[#models + 1] = model end
     end
-    if src == 0 then return print(('[shift_bilforhandler] %d biler: %s'):format(#models, table.concat(models, ', '))) end
-    if GetResourceState('uz_AutoShot') ~= 'started' then return Access.notify(src, 'error', 'uz_AutoShot kjører ikke.') end
-    TriggerClientEvent('shift_bilforhandler:capturePhotos', src, models)
+    table.sort(models)
+    showMissingPhotos(src, models)
 end, false)

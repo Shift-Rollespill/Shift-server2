@@ -4,6 +4,11 @@ return {
     description = 'En gul lapp med en håndskrevet kode.',
     client = { export = 'shift_storerobbery.readSafeNote' },
 },
+['store_shutter_key'] = {
+    label = 'Portnøkkel', weight = 10, stack = false, close = true,
+    description = 'Nøkkelen til porten foran butikken.',
+    client = { image = 'handcuffkey.png' },
+},
 ['sandwich'] = {
     label = 'Smørbrød',
     weight = 350,
@@ -103,11 +108,11 @@ return {
     description = "Hvem la ost på min pepperoni?",
     client = {
         status = { hunger = 170000 },
-        anim = { dict = 'mp_player_inteat@burger', clip = 'mp_player_int_eat_burger_fp' },
-        prop = { model = 'knjgh_pizzaslice5',
-        pos = vec3(0.0500, -0.0300, -0.0700),
-        rot = vec3(300.0, -10.0, 160.0),
-        bone = 60309 },
+        anim = { dict = 'mp_player_inteat@burger', clip = 'mp_player_int_eat_burger' },
+        prop = { model = `mxc_kitchen_prop_pizza_cooked_slice`,
+        pos = vec3(0.15, 0.05, 0.03),
+        rot = vec3(-220.0, -40.0, 7.0),
+        bone = 18905 },
         usetime = 7500,
     },
 },
@@ -120,11 +125,11 @@ return {
     description = "Er det nok ost? Nei",
     client = {
         status = { hunger = 170000 },
-        anim = { dict = 'mp_player_inteat@burger', clip = 'mp_player_int_eat_burger_fp' },
-        prop = { model = 'knjgh_pizzaslice4',
-        pos = vec3(0.0500, -0.0300, -0.0700),
-        rot = vec3(300.0, -10.0, 160.0),
-        bone = 60309 },
+        anim = { dict = 'mp_player_inteat@burger', clip = 'mp_player_int_eat_burger' },
+        prop = { model = `mxc_kitchen_prop_pizza_cooked_slice`,
+        pos = vec3(0.15, 0.05, 0.03),
+        rot = vec3(-220.0, -40.0, 7.0),
+        bone = 18905 },
         usetime = 7500,
     },
 },
@@ -137,11 +142,11 @@ return {
     description = "Sopp på pizzaen? Hvem kom på dette?",
     client = {
         status = { hunger = 170000 },
-        anim = { dict = 'mp_player_inteat@burger', clip = 'mp_player_int_eat_burger_fp' },
-        prop = { model = 'knjgh_pizzaslice3',
-        pos = vec3(0.0500, -0.0300, -0.0700),
-        rot = vec3(300.0, -10.0, 160.0),
-        bone = 60309 },
+        anim = { dict = 'mp_player_inteat@burger', clip = 'mp_player_int_eat_burger' },
+        prop = { model = `mxc_kitchen_prop_pizza_cooked_slice`,
+        pos = vec3(0.15, 0.05, 0.03),
+        rot = vec3(-220.0, -40.0, 7.0),
+        bone = 18905 },
         usetime = 7500,
     },
 },
@@ -154,11 +159,11 @@ return {
     description = "Jeg vet, jeg trodde også det var alkoholpizza",
     client = {
         status = { hunger = 170000 },
-        anim = { dict = 'mp_player_inteat@burger', clip = 'mp_player_int_eat_burger_fp' },
-        prop = { model = 'knjgh_pizzaslice2',
-        pos = vec3(0.0500, -0.0300, -0.0700),
-        rot = vec3(300.0, -10.0, 160.0),
-        bone = 60309 },
+        anim = { dict = 'mp_player_inteat@burger', clip = 'mp_player_int_eat_burger' },
+        prop = { model = `mxc_kitchen_prop_pizza_cooked_slice`,
+        pos = vec3(0.15, 0.05, 0.03),
+        rot = vec3(-220.0, -40.0, 7.0),
+        bone = 18905 },
         usetime = 7500,
     },
 },
@@ -171,11 +176,11 @@ return {
     description = "Når én type kjøtt ikke er nok, og tre er for mye",
     client = {
         status = { hunger = 170000 },
-        anim = { dict = 'mp_player_inteat@burger', clip = 'mp_player_int_eat_burger_fp' },
-        prop = { model = 'knjgh_pizzaslice1',
-        pos = vec3(0.0500, -0.0300, -0.0700),
-        rot = vec3(300.0, -10.0, 160.0),
-        bone = 60309 },
+        anim = { dict = 'mp_player_inteat@burger', clip = 'mp_player_int_eat_burger' },
+        prop = { model = `mxc_kitchen_prop_pizza_cooked_slice`,
+        pos = vec3(0.15, 0.05, 0.03),
+        rot = vec3(-220.0, -40.0, 7.0),
+        bone = 18905 },
         usetime = 7500,
     },
 },
@@ -466,6 +471,13 @@ return {
     stack = true,
     close = true,
     description = "Godt norsk vann",
+    client = {
+        status = { thirst = 250000 },
+        anim = { dict = 'mp_player_intdrink', clip = 'loop_bottle' },
+        prop = { model = 'prop_ld_flow_bottle',
+        pos = vec3(0.03, 0.03, 0.02), rot = vec3(0.0, 0.0, -1.5) },
+        usetime = 5000,
+    },
 },
 
 -- KAFFER
@@ -478,9 +490,9 @@ return {
     description = "Så svart som fargesirkelen tillater",
     client = {
         status = { thirst = 280000 },
-        anim = { dict = 'mp_player_intdrink', clip = 'loop_bottle' },
-        prop = { model = 'ng_proc_coffee_01a', 
-        pos = vec3(0.008, 0.0, -0.05), rot = vec3(0.0, 0.0, -40.0) },
+        anim = { dict = 'amb@world_human_drinking@coffee@male@idle_a', clip = 'idle_c' },
+        prop = { model = 'p_amb_coffeecup_01', bone = 28422,
+        pos = vec3(0.0, 0.0, 0.0), rot = vec3(0.0, 0.0, 0.0) },
         usetime = 7500,
     },
 },
@@ -493,9 +505,9 @@ return {
     description = "Hva er egentlig en mocha?",
     client = {
         status = { thirst = 180000 },
-        anim = { dict = 'mp_player_intdrink', clip = 'loop_bottle' },
-        prop = { model = 'ng_proc_coffee_01a', 
-        pos = vec3(0.008, 0.0, -0.05), rot = vec3(0.0, 0.0, -40.0) },
+        anim = { dict = 'amb@world_human_drinking@coffee@male@idle_a', clip = 'idle_c' },
+        prop = { model = 'p_amb_coffeecup_01', bone = 28422,
+        pos = vec3(0.0, 0.0, 0.0), rot = vec3(0.0, 0.0, 0.0) },
         usetime = 7500,
     },
 },
@@ -508,9 +520,9 @@ return {
     description = "Dette kan kanskje vekke deg litt",
     client = {
         status = { thirst = 170000 },
-        anim = { dict = 'mp_player_intdrink', clip = 'loop_bottle' },
-        prop = { model = 'ng_proc_coffee_01a', 
-        pos = vec3(0.008, 0.0, -0.05), rot = vec3(0.0, 0.0, -40.0) },
+        anim = { dict = 'amb@world_human_drinking@coffee@male@idle_a', clip = 'idle_c' },
+        prop = { model = 'p_amb_coffeecup_01', bone = 28422,
+        pos = vec3(0.0, 0.0, 0.0), rot = vec3(0.0, 0.0, 0.0) },
         usetime = 7500,
     },
 },
@@ -523,9 +535,9 @@ return {
     description = "Amerikansk kaffe, med en o",
     client = {
         status = { thirst = 180000 },
-        anim = { dict = 'mp_player_intdrink', clip = 'loop_bottle' },
-        prop = { model = 'ng_proc_coffee_01a', 
-        pos = vec3(0.008, 0.0, -0.05), rot = vec3(0.0, 0.0, -40.0) },
+        anim = { dict = 'amb@world_human_drinking@coffee@male@idle_a', clip = 'idle_c' },
+        prop = { model = 'p_amb_coffeecup_01', bone = 28422,
+        pos = vec3(0.0, 0.0, 0.0), rot = vec3(0.0, 0.0, 0.0) },
         usetime = 7500,
     },
 },
@@ -538,6 +550,28 @@ return {
     stack = true,
     close = true,
     description = "Hei, det er brus i kokainen min",
+    client = {
+        status = { thirst = 210000 },
+        anim = { dict = 'mp_player_intdrink', clip = 'loop_bottle' },
+        prop = { model = 'prop_ecola_can', bone = 18905,
+        pos = vec3(0.12, 0.008, 0.03), rot = vec3(240.0, -60.0, 0.0) },
+        usetime = 5000,
+    },
+},
+
+['ecolalight'] = { -- selges i brusautomatene på Burgershot og Pizza This
+    label = 'eCola Light',
+    weight = 350,
+    stack = true,
+    close = true,
+    description = "Samme brus, null sukker, like mye kokain",
+    client = {
+        status = { thirst = 210000 },
+        anim = { dict = 'mp_player_intdrink', clip = 'loop_bottle' },
+        prop = { model = 'prop_ecola_can', bone = 18905,
+        pos = vec3(0.12, 0.008, 0.03), rot = vec3(240.0, -60.0, 0.0) },
+        usetime = 5000,
+    },
 },
 
 ['sprunk'] = { -- Karbonisert sirup er godt for sjelen
@@ -546,6 +580,28 @@ return {
     stack = true,
     close = true,
     description = "Det smaker som om vann slo deg i halsen",
+    client = {
+        status = { thirst = 210000 },
+        anim = { dict = 'mp_player_intdrink', clip = 'loop_bottle' },
+        prop = { model = 'v_res_tt_can03', bone = 18905,
+        pos = vec3(0.12, 0.008, 0.03), rot = vec3(240.0, -60.0, 0.0) },
+        usetime = 5000,
+    },
+},
+
+['sprunklight'] = { -- selges i brusautomatene på Burgershot og Pizza This
+    label = 'Sprunk Light',
+    weight = 350,
+    stack = true,
+    close = true,
+    description = "Som Sprunk, bare lettere",
+    client = {
+        status = { thirst = 210000 },
+        anim = { dict = 'mp_player_intdrink', clip = 'loop_bottle' },
+        prop = { model = 'v_res_tt_can03', bone = 18905,
+        pos = vec3(0.12, 0.008, 0.03), rot = vec3(240.0, -60.0, 0.0) },
+        usetime = 5000,
+    },
 },
 
 ['orangotang'] = { -- Karbonisert sirup er godt for sjelen
@@ -556,9 +612,9 @@ return {
     description = "Jeg visste ikke engang at folk ville ha dette",
     client = {
         status = { thirst = 210000 },
-        anim = { dict = 'mp_player_intdrink', clip = 'loop_bottle' },
-        prop = { model = 'prop_orang_can_01', 
-        pos = vec3(0.0, 0.0, 0.0), rot = vec3(0.0, 0.0, 130.0) },
+        anim = { dict = 'amb@world_human_drinking@coffee@male@idle_a', clip = 'idle_a' },
+        prop = { model = `mxc_vend_prop_item_cansoda2`, bone = 57005,
+        pos = vec3(0.14, 0.01, -0.04), rot = vec3(-64.96, 36.0, -3.0) },
         usetime = 5000,
     },
 },
@@ -569,6 +625,13 @@ return {
     stack = true,
     close = true,
     description = "Å drikke for mye av dette vil nok ikke drepe deg. Tror jeg.",
+    client = {
+        status = { thirst = 200000 },
+        anim = { dict = 'amb@world_human_drinking@coffee@male@idle_a', clip = 'idle_a' },
+        prop = { model = `mxc_vend_prop_item_cansoda3`, bone = 57005,
+        pos = vec3(0.14, 0.01, -0.04), rot = vec3(-64.96, 36.0, -3.0) },
+        usetime = 5000,
+    },
 },
 
 ----------------------------------------------------------------------------------------------------
@@ -616,6 +679,68 @@ return {
         anim = { dict = 'mp_player_intdrink', clip = 'loop_bottle' },
         prop = { model = 'prop_beer_patriot', 
         pos = vec3(0.01, -0.02, -0.15), rot = vec3(5.0, 5.0, -180.5) },
+        usetime = 7500,
+    },
+},
+
+-- selges på Polet (Liquor i shops.lua), manglet som item
+['ambeer'] = {
+    label = 'A.M. Beer',
+    weight = 290,
+    stack = true,
+    close = true,
+    description = "Øl til frokost, for de som tør",
+    client = {
+        status = { drunk = 120000 },
+        anim = { dict = 'mp_player_intdrink', clip = 'loop_bottle' },
+        prop = { model = 'prop_beer_am',
+        pos = vec3(0.01, -0.02, -0.15), rot = vec3(5.0, 5.0, -180.5) },
+        usetime = 7500,
+    },
+},
+
+['blarny_beer'] = {
+    label = 'Blarneys Beer',
+    weight = 290,
+    stack = true,
+    close = true,
+    description = "Irsk øl, på godt og vondt",
+    client = {
+        image = 'can_blarneys.png',
+        status = { drunk = 120000 },
+        anim = { dict = 'mp_player_intdrink', clip = 'loop_bottle' },
+        prop = { model = 'prop_beer_blr',
+        pos = vec3(0.01, -0.02, -0.15), rot = vec3(5.0, 5.0, -180.5) },
+        usetime = 7500,
+    },
+},
+
+['logger'] = {
+    label = 'Logger Beer',
+    weight = 290,
+    stack = true,
+    close = true,
+    description = "Lett øl for tunge dager",
+    client = {
+        status = { drunk = 120000 },
+        anim = { dict = 'mp_player_intdrink', clip = 'loop_bottle' },
+        prop = { model = 'prop_beer_logger',
+        pos = vec3(0.01, -0.02, -0.15), rot = vec3(5.0, 5.0, -180.5) },
+        usetime = 7500,
+    },
+},
+
+['dusche'] = { -- Polet selger også dusche_beer, se rapporten
+    label = 'Dusche',
+    weight = 290,
+    stack = true,
+    close = true,
+    description = "Godt gammelt importert øl fra Tyskland",
+    client = {
+        status = { drunk = 120000 },
+        anim = { dict = 'mp_player_intdrink', clip = 'loop_bottle' },
+        prop = { model = 'prop_beerdusche',
+        pos = vec3(0.01, -0.01, -0.12), rot = vec3(5.0, 5.0, -180.5) },
         usetime = 7500,
     },
 },
@@ -1686,11 +1811,6 @@ return {
     weight = 200,
 },
 
-['coffee'] = {
-    label = 'Kaffe',
-    weight = 200,
-},
-
 ['vodka'] = {
     label = 'Vodka',
     weight = 500,
@@ -2065,7 +2185,7 @@ return {
     stack = false,
     consume = 0,
     client = {
-        export = "lb-phone.UsePhoneItem"
+        export = "shift_telefon.UsePhoneItem"
     }
 },
 
@@ -2076,6 +2196,17 @@ return {
     stack = false,
     close = true,
     description = "Et eksportert dokument fra MDT-en",
+},
+
+-- shift_radar: utskrift av en fartsmåling (metadata.radar). Bruk = arket åpnes.
+["radarutskrift"] = {
+    label = "Radarutskrift",
+    weight = 10,
+    stack = false,
+    close = true,
+    client = {
+        export = "shift_radar.usePaper",
+    },
 },
 
 -- Ambulanse
@@ -2694,7 +2825,7 @@ return {
 		label = "Klokke",
         description = "",
 		weight = 100,
-		stack = false,
+		stack = true,
 	},
 
 	["bag"] = {
@@ -3567,6 +3698,44 @@ goldpan = { label = "Gullvaskepanne", weight = 10, stack = true, close = false, 
 	},
 
 
+-- Shift: items til shift_dialog (Nicklas-jobbene)
+["job_box"] = {
+    label = "Eske",
+    weight = 500,
+    stack = false,
+    close = true,
+    description = "En pappeske. Bruk den for å legge ting oppi.",
+    client = { image = 'job_box.png' },
+},
+["copper_coil"] = {
+    label = "Kobberkveil",
+    weight = 3000,
+    stack = true,
+    description = "Kobberkabler kuttet ut av et strømskap.",
+    client = { image = 'copper_coil.png' },
+},
+["firework_crate"] = {
+    label = "Fyrverkerikasse",
+    weight = 3000,
+    stack = true,
+    description = "En kasse med fyrverkeri fra havna.",
+    client = { image = 'firework_crate.png' },
+},
+["circuit_board"] = {
+    label = "Kretskort",
+    weight = 1500,
+    stack = true,
+    description = "Kretskort skrudd ut av en telefonkiosk.",
+    client = { image = 'circuit_board.png' },
+},
+
+-- Juvelran (utility_jewelry)
+["jewels"] = {
+    label = "Smykker",
+    weight = 50,
+    stack = true,
+    description = "En neve stjålne smykker.",
+},
 ["ruby"] = {
     label = "Red Ruby",
     weight = 1,
@@ -3721,11 +3890,11 @@ goldpan = { label = "Gullvaskepanne", weight = 10, stack = true, close = false, 
 },
 
 ['gunpowder'] = {
-    label = 'gunpowder',
+    label = 'Krutt',
     weight = 1,
     stack = true,
     close = true,
-    description = 'gunpowder'
+    description = 'Krutt. Hold det unna åpen flamme.'
 },
 ['order_receipt'] = {
     label = 'Kvittering',
@@ -3897,12 +4066,12 @@ goldpan = { label = "Gullvaskepanne", weight = 10, stack = true, close = false, 
 	stack = true,
 	client = {
 		status = { thirst = 200000 },
-		anim = { dict = "mp_player_intdrink", clip = "loop_bottle" },
+		anim = { dict = "amb@world_human_drinking@coffee@male@idle_a", clip = "idle_c" },
 		prop = {
-			model = 'v_res_mcofcup',
-			bone = 18905,
-			pos = vec3(0.14, 0.0, 0.07),
-			rot = vec3(-119.7, -54.56, 7.22)
+			model = 'p_amb_coffeecup_01',
+			bone = 28422,
+			pos = vec3(0.0, 0.0, 0.0),
+			rot = vec3(0.0, 0.0, 0.0)
 		},
 		usetime = 6500,
 	}

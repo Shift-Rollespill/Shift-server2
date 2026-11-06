@@ -559,7 +559,7 @@ end
 --- @return string|nil
 local function resolvePhoneNumber(source, citizenid)
     local ok, number = pcall(function()
-        return exports['lb-phone']:GetEquippedPhoneNumber(source)
+        return exports[GetResourceState('shift_telefon') == 'started' and 'shift_telefon' or 'lb-phone']:GetEquippedPhoneNumber(source)
     end)
     if ok and number then return number end
 
@@ -578,10 +578,11 @@ end)
 --- @param title string
 --- @param content string
 local function sendPhoneNotification(playerId, title, content)
-    if not playerId or GetResourceState('lb-phone') ~= 'started' then return end
+    local phone = GetResourceState('shift_telefon') == 'started' and 'shift_telefon' or GetResourceState('lb-phone') == 'started' and 'lb-phone'
+    if not playerId or not phone then return end
 
     pcall(function()
-        exports['lb-phone']:SendNotification(playerId, {
+        exports[phone]:SendNotification(playerId, {
             app = 'Messages', -- gir varselet Meldinger-appens eget ikon i stedet for et generisk ikon
             title = title,
             content = content,

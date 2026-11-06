@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<title>Resepsjon</title>
+<link rel="stylesheet" href="terminal.css">
+</head>
+<body>
+<div class="app">
+    <aside class="side">
+        <div class="brand">
+            <span class="badge"><svg viewBox="0 0 24 24"><path d="M12 3 5 6v5.5c0 4.2 2.9 7.6 7 9.5 4.1-1.9 7-5.3 7-9.5V6z"/></svg></span>
+            <div><b>Politiet</b><small>Resepsjonsterminal</small></div>
+        </div>
+        <button class="nav active" data-page="reports">
+            <svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg>
+            <span>Anmeldelser</span><em id="reportCount">0</em>
+        </button>
+        <button class="nav" data-page="interviews">
+            <svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/></svg>
+            <span>Intervjutider</span><em id="interviewCount">0</em>
+        </button>
+        <button class="nav" data-page="newInterview">
+            <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+            <span>Nytt intervju</span>
+        </button>
+        <button class="refresh" id="refresh">Oppdater</button>
+    </aside>
+    <main class="main" id="main"></main>
+</div>
+<script src="nui://shift_fruitos/html/sdk/fruitos-app.js"></script>
+<script src="terminal.js"></script>
+</body>
+</html>

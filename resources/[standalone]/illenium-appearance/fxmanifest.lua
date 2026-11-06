@@ -9,6 +9,7 @@ version "v5.7.0"
 lua54 "yes"
 
 client_scripts {
+  "client/cache_sync.lua",
   "game/constants.lua",
   "game/util.lua",
   "game/camera_math.lua",
@@ -20,6 +21,7 @@ client_scripts {
   "client/common.lua",
   "client/hints.lua",
   "client/wardrobes.lua",
+  "client/wardrobe_setup.lua",
   "client/zones.lua",
   "client/framework/framework.lua",
   "client/framework/qb/compatibility.lua",
@@ -67,7 +69,9 @@ server_scripts {
   "server/util.lua",
   "server/server.lua",
   "server/react_checkout.lua",
+  "server/wardrobe_setup.lua",
   "server/wardrobes.lua",
+  "server/hairstyles.lua",
   "server/permissions.lua",
   "server/photo_studio.lua",
 }
@@ -75,6 +79,8 @@ server_scripts {
 shared_scripts {
   "shared/config.lua",
   "shared/commerce.lua",
+  "shared/jobuniforms.lua",
+  "shared/uniforms.lua",
   "shared/blacklist.lua",
   "shared/peds.lua",
   "shared/tattoos.lua",

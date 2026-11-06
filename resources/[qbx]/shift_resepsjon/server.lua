@@ -79,7 +79,23 @@ local function parseTime(value)
     return hour, minute
 end
 
+-- Godtar DD.MM.YYYY (FruitOS-appen), YYYY-MM-DD og millisekunder (ox_lib date-input).
 local function formatDateFromMs(value)
+    if type(value) == 'string' then
+        local day, month, year = value:match('^%s*(%d%d?)%.(%d%d?)%.(%d%d%d%d)%s*$')
+        if not day then
+            year, month, day = value:match('^%s*(%d%d%d%d)%-(%d%d?)%-(%d%d?)%s*$')
+        end
+
+        day, month, year = tonumber(day), tonumber(month), tonumber(year)
+        if day then
+            if month < 1 or month > 12 or day < 1 then return nil end
+            local lastDay = os.date('*t', os.time({ year = year, month = month + 1, day = 0, hour = 12 })).day
+            if day > lastDay then return nil end
+            return ('%04d-%02d-%02d'):format(year, month, day)
+        end
+    end
+
     local timestamp = tonumber(value)
     if not timestamp then return nil end
 
@@ -529,11 +545,18 @@ lib.callback.register('shift_resepsjon:buyLicense', function(source, item, payme
     }
 end)
 
-RegisterNetEvent('QBCore:Server:PlayerLoaded', function(player)
-    if not player or not player.PlayerData then return end
+-- Serverintern hendelse fra qbx_core: AddEventHandler (ikke RegisterNetEvent), ellers kunne en klient
+-- sendt et falskt player-objekt og nullstilt førerkortene til en vilkårlig spiller. Leser dessuten
+-- den ekte spillerdataen i stedet for å stole på tabellen som ble sendt med.
+AddEventHandler('QBCore:Server:PlayerLoaded', function(player)
+    local src = type(player) == 'table' and type(player.PlayerData) == 'table' and tonumber(player.PlayerData.source)
+    if not src then return end
 
-    local licences = player.PlayerData.metadata and player.PlayerData.metadata.licences
+    local real = exports.qbx_core:GetPlayer(src)
+    if not real or not real.PlayerData then return end
+
+    local licences = real.PlayerData.metadata and real.PlayerData.metadata.licences
     if type(licences) ~= 'table' then
-        exports.qbx_core:SetMetadata(player.PlayerData.source, 'licences', {})
+        exports.qbx_core:SetMetadata(src, 'licences', {})
     end
 end)

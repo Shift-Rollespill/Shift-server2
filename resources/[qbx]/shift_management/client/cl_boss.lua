@@ -320,24 +320,11 @@ RegisterNUICallback('vehicleSearchPlayers', function(data, cb)
     end, tostring(data.query or ''))
 end)
 
-RegisterNUICallback('vehicleSavePlayerAccess', function(data, cb)
-    TriggerServerEvent('shift_bilkjop:savePlayerAccess', data.target, data.categories)
-    cb('ok')
-end)
-
-RegisterNUICallback('vehicleSaveVehicleAccess', function(data, cb)
-    TriggerServerEvent('shift_bilkjop:saveVehicleAccess', data.target, data.vehicles)
-    cb('ok')
-end)
-
-RegisterNUICallback('vehicleSaveDepartmentAdmins', function(data, cb)
-    TriggerServerEvent('shift_bilkjop:saveDepartmentAdmins', data.target, data.departments)
-    cb('ok')
-end)
-
-RegisterNUICallback('vehicleSaveDepartmentAccess', function(data, cb)
-    TriggerServerEvent('shift_bilkjop:saveDepartmentAccess', data.target, data.departments)
-    cb('ok')
+-- kind = categories | vehicles | departmentAdmins; svarer { ok, message, record }
+RegisterNUICallback('vehicleSaveAccess', function(data, cb)
+    QBCore.Functions.TriggerCallback('shift_bilkjop:saveAccess', function(result)
+        cb(result or { ok = false })
+    end, data.kind, data.target, data.payload)
 end)
 
 -- MAIN THREAD (uendret trigger-logikk, bare NUI i stedet for qb-menu)

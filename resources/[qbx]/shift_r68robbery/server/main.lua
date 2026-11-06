@@ -25,28 +25,110 @@ AddEventHandler('playerDropped', function()
     rewardThrottle[source] = nil
 end)
 
+-- Webhook ligger kun på serveren (shared/config.lua sendes til alle klienter).
+local WEBHOOK_URL = "https://discord.com/api/webhooks/1452638159845462168/y1cGvMOReTAPOohrW6HNEykL-CWFz365ezIGW-MdzBRCc5e8XRdlUbm2B5OX9_0Moy_B"
+
+-- Hvem som startet ranet (brukes for å hindre at andre kan nullstille cooldown)
+local robberSrc = nil
+local robId = 0 -- øker for hvert nytt ran, så en gammel nedtelling ikke nullstiller et nytt ran
+
+-- Tak på hvor mye som kan hentes ut per ran (hindrer spam av belønnings-events)
+local BANK_CENTER = vector3(985.0, 2650.0, 39.7)
+local MAX_REWARD_DISTANCE = 60.0
+local claims = { trolley = 0, box = 0, vitrine = 0 }
+local function resetClaims()
+    claims = { trolley = 0, box = 0, vitrine = 0 }
+end
+
+local function nearBank(src)
+    local ped = GetPlayerPed(src)
+    if not ped or ped == 0 then return false end
+    return #(GetEntityCoords(ped) - BANK_CENTER) <= MAX_REWARD_DISTANCE
+end
+
+local function canClaim(kind, max)
+    if claims[kind] >= max then return false end
+    claims[kind] = claims[kind] + 1
+    return true
+end
+
+---------------------------------------------------------------------------
+-- Bankdørene (402-411) styres nå av dette scriptet selv (client/doors.lua),
+-- ikke av estrp-DoorSystem. Serveren husker hvilke dører som er åpne og
+-- sender det til alle spillere. Alt som ikke står her er LÅST.
+---------------------------------------------------------------------------
+local DoorState = {} -- ['406'] = true betyr åpen
+
+-- Hvilke dører hvert steg i ranet åpner
+local SyncDoors = {
+    doortovault = { 406 },
+    tomanagers = { 407 },
+    enablepanel3 = { 408 },
+    togarage = { 403, 404, 405 },
+    firstmelted = { 410 },
+    secondmelted = { 411 },
+    openvault = { 409 },
+    vaultblown = { 409 },
+}
+
+local function broadcastDoors()
+    TriggerClientEvent('estrp-r68robbery:client:doors', -1, DoorState)
+end
+
+local function lockBankDoors()
+    DoorState = {}
+    broadcastDoors()
+    TriggerClientEvent('estrp-r68robbery:client:lockdoors', -1)
+end
+
+QBCore.Functions.CreateCallback('estrp-r68robbery:server:getDoors', function(source, cb)
+    cb(DoorState)
+end)
+
+local function resetRobbery()
+    lockBankDoors()
+    start = false
+    robberSrc = nil
+    resetClaims()
+    -- NB: lastrob nullstilles IKKE her, ellers blir Config.cooldown ignorert
+    TriggerClientEvent('estrp-r68robbery:client:synced', -1, "finishheist")
+end
+
 RegisterNetEvent('estrp-r68robbery:server:bankrefresh', function()
-    local xPlayer = QBCore.Functions.GetPlayer(source)
+    if not start then return end
     if itemdelete == false then
-    itemdelete = true 
-        timer = Config.Bankclear * 60000
+    itemdelete = true
+        local myId = robId
+        local timer = Config.Bankclear * 60000
         while timer > 0 do
             Wait(1000)
             timer = timer - 1000
-            if timer == 0 then
-                RemoveGuards()
-                TriggerEvent('estrp-r68robbery:server:reset')
-                itemdelete = false 
-                guardsspawned = false
-            end 
+            if robId ~= myId then break end -- et nytt ran har startet
         end
+        if robId == myId then
+            RemoveGuards()
+            resetRobbery()
+            guardsspawned = false
+        end
+        itemdelete = false
     end
 end)
 
-RegisterNetEvent('estrp-r68robbery:server:reset', function()
-    start = false
-    lastrob = 0
-       TriggerClientEvent('estrp-r68robbery:client:synced', -1, "finisshheist")
+-- Kun lokal (ikke net-event), så klienter ikke kan nullstille ranet selv
+AddEventHandler('estrp-r68robbery:server:reset', function()
+    resetRobbery()
+end)
+
+QBCore.Functions.CreateCallback('estrp-r68robbery:server:isActive', function(source, cb)
+    cb(start)
+end)
+
+-- Lås dørene når scriptet starter (f.eks. etter serverrestart)
+AddEventHandler('onResourceStart', function(res)
+    if res ~= GetCurrentResourceName() then return end
+    SetTimeout(5000, function()
+        if not start then lockBankDoors() end
+    end)
 end)
 
 RegisterNetEvent('estrp-r68robbery:server:spawnguards', function()
@@ -112,7 +194,9 @@ RegisterNetEvent('estrp-r68robbery:server:rewardItem', function()
     local src = source
     local xPlayer = QBCore.Functions.GetPlayer(src)
     if not xPlayer then return end
-    if not canClaimReward(src, 'box', 1) then return end
+    if not nearBank(src) then return end
+    if not canClaimReward(src, 'box', 10) then return end
+    if not canClaim('box', #Config.Targets) then return end
 
     local citizenID = xPlayer.PlayerData.citizenid  -- Assuming citizenid is stored here
     local characterName = xPlayer.PlayerData.charinfo.firstname .. " " .. xPlayer.PlayerData.charinfo.lastname
@@ -150,7 +234,9 @@ AddEventHandler('estrp-r68robbery:server:rewardItemtrolley', function()
     local src = source
     local xPlayer = QBCore.Functions.GetPlayer(src)
     if not xPlayer then return end
-    if not canClaimReward(src, 'trolley', 1) then return end
+    if not nearBank(src) then return end
+    if not canClaimReward(src, 'trolley', 30) then return end
+    if not canClaim('trolley', Config.MaxTrolleys) then return end
 
     local citizenID = xPlayer.PlayerData.citizenid  -- Assuming citizenid is stored here
     local characterName = xPlayer.PlayerData.charinfo.firstname .. " " .. xPlayer.PlayerData.charinfo.lastname
@@ -185,10 +271,13 @@ AddEventHandler('estrp-r68robbery:rewardCash', function()
     local _source = source
     local xPlayer = QBCore.Functions.GetPlayer(_source)
     if not xPlayer then return end
-    if not canClaimReward(_source, 'cash', 1) then return end
+    if not nearBank(_source) then return end
+    if not canClaimReward(_source, 'trolley', 30) then return end
+    if not canClaim('trolley', Config.MaxTrolleys) then return end
 
     local reward
     local markedreward
+    local discordColor = 16711680
     
     if Config.Marked then
         markedreward = {worth = math.random(Config.Trollymin, Config.Trollymax)}
@@ -291,7 +380,9 @@ AddEventHandler('estrp-r68robbery:server:CutrewardItem', function(reward, count,
     local src = source
     local xPlayer = QBCore.Functions.GetPlayer(src)
     if not xPlayer then return end
-    if not canClaimReward(src, 'cut_' .. tostring(reward), 1) then return end
+    if not nearBank(src) then return end
+    if not canClaimReward(src, 'cut', 10) then return end
+    if not canClaim('vitrine', 1) then return end
     local whitelistItems = {}
     local sourcePed = GetPlayerPed(src)
     local sourceCoords = GetEntityCoords(sourcePed)
@@ -361,7 +452,8 @@ end
 
        -- Check if the player's job is in the police jobs list
        for _, policeJob in ipairs(Config.PoliceJobs) do
-        if xPlayer and xPlayer.PlayerData and xPlayer.PlayerData.job then
+        local job = xPlayer and xPlayer.PlayerData and xPlayer.PlayerData.job
+        if job and job.name == policeJob and job.onduty then
             copcount = copcount + 1
                 
                 -- If enough police are found, trigger callback and return early
@@ -386,18 +478,28 @@ QBCore.Functions.CreateCallback('estrp-r68robbery:server:checkTime', function(so
         local seconds = Config.cooldown - (os.time() - lastrob)
        NotifiServ(src, { title = Config.title, text = Text('vaultrobbery') .. " " .. math.floor(seconds / 60) .. '' .. Text('minutes'), icon = 'key', color = '#ff0000' })
         cb(false)
+    elseif start then
+        -- Et ran pågår allerede
+        NotifiServ(src, { title = Config.title, text = Text('cantdo'), icon = 'key', color = '#ff0000' })
+        cb(false)
     else
         lastrob = os.time()
         start = true
+        robId = robId + 1
+        robberSrc = src
+        resetClaims()
         cb(true)
     end
 end)
 
---- On robbery fail
+--- On robbery fail (kun den som startet ranet kan avbryte det)
 RegisterServerEvent("estrp-r68robbery:server:failedrobbery")
-AddEventHandler("estrp-r68robbery:server:failedrobbery", function(source)
-        lastrob = 0
-        start = false
+AddEventHandler("estrp-r68robbery:server:failedrobbery", function()
+    local src = source
+    if src ~= robberSrc then return end
+    lastrob = 0
+    start = false
+    robberSrc = nil
 end)
 
 QBCore.Functions.CreateCallback('estrp-r68robbery:getitem', function(source, cb, itemName)
@@ -452,7 +554,7 @@ AddEventHandler('estrp-r68robbery:server:removedrill', function(item)
     local player = QBCore.Functions.GetPlayer(src)
 
     if player then
-        player.Functions.RemoveItem("large_drill", 1)
+        player.Functions.RemoveItem("drill", 1)
     end
 end)
 
@@ -472,7 +574,7 @@ AddEventHandler('estrp-r68robbery:server:removecutter', function(item)
     local player = QBCore.Functions.GetPlayer(src)
 
     if player then
-        player.Functions.RemoveItem("cutter", 1)
+        player.Functions.RemoveItem("glass_cutter", 1)
     end
 end)
 
@@ -486,12 +588,21 @@ end)
 RegisterNetEvent('estrp-r68robbery:server:syncopen', function(doorCoords)
     TriggerClientEvent('estrp-r68robbery:client:Syncopen', -1, doorCoords)
     local xPlayer = QBCore.Functions.GetPlayer(source)
+    if not xPlayer then return end
     local discordColor = 762640
-    sendToDiscord(Text("Identifier") .. xPlayer.getIdentifier() .. "\n" ..Text("Name") .. xPlayer.getName() .. "\n" .. Text("hasstarted"), discordColor)
+    local name = xPlayer.PlayerData.charinfo.firstname .. " " .. xPlayer.PlayerData.charinfo.lastname
+    sendToDiscord(Text("Citizenid") .. xPlayer.PlayerData.citizenid .. "\n" ..Text("Name") .. name .. "\n" .. Text("hasstarted"), discordColor)
 end)
 
 RegisterServerEvent('estrp-r68robbery:server:synced')
 AddEventHandler('estrp-r68robbery:server:synced', function(syncevent, index, index2)
+    local doors = SyncDoors[syncevent]
+    if doors then
+        -- Dører kan bare åpnes mens et ran pågår
+        if not start then return end
+        for _, id in ipairs(doors) do DoorState[tostring(id)] = true end
+        broadcastDoors()
+    end
     TriggerClientEvent('estrp-r68robbery:client:synced', -1, syncevent, index, index2)
 end)
 
@@ -518,7 +629,7 @@ end)
 
 
 function sendToDiscord(message, color, imageUrl)
-    local webHook = Config.URL
+    local webHook = WEBHOOK_URL
     local embedData = {
         {
             ["title"] = "estrp-r68robbery",

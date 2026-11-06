@@ -1,7 +1,10 @@
 (function () {
-  const RESOURCE = window.GetParentResourceName ? GetParentResourceName() : 'shift_management';
   // FruitOS: menyen vises som app på en skjerm i spillet (iframe på nui://).
   const FRUITOS = document.documentElement.classList.contains('fruitos');
+  // Shift: i FruitOS gir GetParentResourceName() 'shift_fruitos' (vinduet ligger inni
+  // FruitOS), så kallene gikk til feil ressurs og menyen sa alltid «Ingen tilgang».
+  const RESOURCE = FRUITOS ? 'shift_management'
+    : (window.GetParentResourceName ? GetParentResourceName() : 'shift_management');
   const IS_GAME = typeof window.invokeNative === 'function' || (FRUITOS && location.protocol === 'nui:');
 
   const state = {
@@ -31,6 +34,12 @@
     vehicles: '<path d="M3 13l1.5-4.5A2 2 0 0 1 6.4 7h11.2a2 2 0 0 1 1.9 1.5L21 13"/><rect x="3" y="13" width="18" height="6" rx="2"/><circle cx="7.5" cy="19" r="1.5"/><circle cx="16.5" cy="19" r="1.5"/>',
     settings: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
     search: '<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>',
+    user: '<circle cx="12" cy="8" r="4"/><path d="M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1"/>',
+    door: '<path d="M5 21V4a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v17"/><path d="M3 21h18"/><circle cx="15" cy="12" r="1"/>',
+    camera: '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
+    target: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/>',
+    warn: '<path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/>',
+    plus: '<path d="M12 5v14M5 12h14"/>',
     accesscard: '<rect x="2" y="5" width="20" height="14" rx="2"/><circle cx="8" cy="12" r="2"/><path d="M13 10h6M13 14h4"/>',
   };
 
@@ -75,9 +84,13 @@
   // I FruitOS lukkes menyen med vinduets egne knapper; knappen nederst i
   // sidemenyen åpner da Innstillinger i stedet for å logge ut.
   document.getElementById('btn-close').addEventListener('click', () => (FRUITOS ? goTo('settings') : closeApp()));
+  // Escape lukker det øverste laget først: nedtrekk, så bekreftelse, så vindu, så menyen.
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape') return;
-    if (document.querySelector('.modal-overlay')) closeModal();
+    const confirmBox = document.querySelector('.confirm-overlay');
+    if (openDropdown) closeDropdown();
+    else if (confirmBox) confirmBox.querySelector('#confirm-no').click();
+    else if (el.modalRoot.querySelector('.modal-overlay')) closeModal();
     else if (!FRUITOS) closeApp();
   });
 
@@ -205,7 +218,7 @@
   function confirmDialog({ title, message, confirmLabel = 'Ja', confirmClass = 'btn-primary', withReason = false, reasonLabel = 'Begrunnelse' }) {
     return new Promise((resolve) => {
       const overlay = document.createElement('div');
-      overlay.className = 'modal-overlay';
+      overlay.className = 'modal-overlay confirm-overlay';
       overlay.style.zIndex = '2500';
       overlay.innerHTML = `
         <div class="modal" style="width:min(420px,100%);">
@@ -397,7 +410,6 @@
       });
     }
     draw();
-    requestAnimationFrame(() => { if (container.isConnected) container.scrollIntoView({block:'nearest', inline:'nearest'}); });
   }
 
   // ---------------------------------------------------------------- nav
@@ -428,7 +440,7 @@
       btn.type = 'button';
       btn.className = 'nav-btn' + (state.page === p.id ? ' active' : '');
       btn.title = p.label;
-      btn.innerHTML = `<svg viewBox="0 0 24 24" class="icon">${ICONS[p.icon]}</svg>`;
+      btn.innerHTML = `<svg viewBox="0 0 24 24" class="icon">${ICONS[p.icon]}</svg><span>${esc(p.label)}</span>`;
       btn.addEventListener('click', () => goTo(p.id));
       el.nav.appendChild(btn);
     });
@@ -437,12 +449,18 @@
       bottom.hidden = !isSectionAllowed('settings');
       bottom.className = 'nav-btn' + (state.page === 'settings' ? ' active' : '');
       bottom.title = 'Innstillinger';
-      bottom.innerHTML = `<svg viewBox="0 0 24 24" class="icon">${ICONS.settings}</svg>`;
+      bottom.innerHTML = `<svg viewBox="0 0 24 24" class="icon">${ICONS.settings}</svg><span>Innstillinger</span>`;
     }
   }
 
+  // Hver navigasjon får et nytt nummer. En side som fortsatt venter på data når brukeren har
+  // byttet fane, skal ikke tegne over den nye siden.
+  let navSeq = 0;
+  const stillOn = (page, seq) => state.page === page && seq === navSeq;
+
   function goTo(page) {
     if (!isSectionAllowed(page)) page = firstAllowedPage();
+    navSeq++;
     if (!page) { el.content.innerHTML = '<div class="empty-state">Ingen tilgjengelige sider. Be ledelsen om tilgang.</div>'; return; }
     if (page !== 'accesscard') stopAcRefresh();
     state.page = page;
@@ -457,7 +475,9 @@
   // ---------------------------------------------------------------- dashboard
 
   async function renderDashboard() {
+    const seq = navSeq;
     const data = await nui('getDashboard');
+    if (!stillOn('dashboard', seq)) return;
     if (!data) { el.content.innerHTML = '<div class="empty-state">Ingen tilgang.</div>'; return; }
 
     const chart = data.chart || [];
@@ -556,7 +576,7 @@
     const amount = Number(input.value);
     if (!amount || amount <= 0) { toast('Skriv inn et gyldig beløp.', 'error'); return; }
     const result = await nui(action, { amount });
-    if (result && result.ok) { toast(result.message, 'success'); renderDashboard(); }
+    if (result && result.ok) { toast(result.message, 'success'); if (state.page === 'dashboard') renderDashboard(); }
     else toast((result && result.message) || 'Noe gikk galt.', 'error');
   }
 
@@ -565,13 +585,16 @@
   let employeesCache = [];
 
   async function renderEmployees() {
+    const seq = navSeq;
     const employees = await nui('getEmployees');
+    if (!stillOn('employees', seq)) return;
     employeesCache = employees || [];
 
     const total = employeesCache.length;
     const avgSalary = total ? Math.round(employeesCache.reduce((s, e) => s + (e.payment || 0), 0) / total) : 0;
     const citizenids = employeesCache.map((e) => e.citizenid);
     const avgSecondsPerDay = citizenids.length ? await nui('getDutyAverage', { citizenids }) : 0;
+    if (!stillOn('employees', seq)) return;
 
     el.content.innerHTML = `
       <div class="stat-grid">
@@ -617,7 +640,9 @@
   }
 
   async function openAddEmployeeModal() {
+    const seq = navSeq;
     const [nearby, grades] = await Promise.all([nui('getNearbyPlayers'), nui('getGrades')]);
+    if (!stillOn('employees', seq)) return;
 
     const targetItems = (nearby || []).map((p) => ({ value: p.id, label: `${p.name} (${p.citizenid})` }));
     const gradeItems = (grades || []).map((g) => ({ value: g.level, label: `${g.name} (grad ${g.level})` }));
@@ -656,11 +681,13 @@
     const isSelf = !!state.citizenid && citizenid === state.citizenid;
     const canEdit = !isSelf && Number(emp.grade?.level) < Number(state.job?.grade?.level);
     const canDelegate = canEdit && state.allowedSections.includes('manage_access');
+    const seq = navSeq;
     const [grades, duty, allowedSections] = await Promise.all([
       nui('getGrades'),
       nui('getDutyStats', { citizenid }),
       nui('getBossSections', { citizenid }),
     ]);
+    if (!stillOn('employees', seq)) return;
     const gradeItems = (grades || []).map((g) => ({ value: g.level, label: `${g.name} (grad ${g.level})` }));
     const currentGrade = emp.grade ? emp.grade.level : null;
     const empSections = Array.isArray(allowedSections) ? allowedSections : [];
@@ -784,7 +811,9 @@
   }
 
   async function renderApplications() {
+    const seq = navSeq;
     const apps = await nui('getApplications');
+    if (!stillOn('applications', seq)) return;
     applicationsCache = apps || [];
     applicationsPage = 1;
     renderApplicationsView();
@@ -938,7 +967,9 @@
   }
 
   async function loadTransactionsPage() {
+    const seq = navSeq;
     const result = await nui('getTransactions', { page: txPage });
+    if (!stillOn('transactions', seq)) return;
     if (!result) { el.content.innerHTML = '<div class="empty-state">Ingen tilgang.</div>'; return; }
 
     const totalPages = Math.max(1, Math.ceil(result.total / (result.pageSize || 10)));
@@ -974,9 +1005,19 @@
   }
 
   // ---------------------------------------------------------------- vehicles (police only)
+  // Master–detalj etter Figma «Shift Sjefsmeny – Kjøretøy redesign»: personell til venstre
+  // (deg selv alltid øverst), tilganger til høyre med én felles Lagre/Angre.
+
+  const VEH_SECTIONS = [
+    { kind: 'categories', title: 'Kategorier', sub: 'Hvilke kategorier som kan kjøpes fra' },
+    { kind: 'vehicles', title: 'Enkeltkjøretøy', sub: 'Tilgang uansett kategori' },
+    { kind: 'departmentAdmins', title: 'Avdelingsadmin', sub: 'Admin-rettigheter for en avdeling' },
+  ];
 
   async function renderVehicles() {
+    const seq = navSeq;
     const [context, categories] = await Promise.all([nui('vehicleGetAccessContext'), nui('vehicleGetCategories')]);
+    if (!stillOn('vehicles', seq)) return;
 
     if (!context || !context.isAdmin) {
       el.content.innerHTML = '<div class="empty-state">Du har ikke administratortilgang til kjøretøy-systemet.</div>';
@@ -984,108 +1025,167 @@
     }
 
     if (!context.isFullAdmin) {
-      el.content.innerHTML = '<div class="empty-state">Begrenset admintilgang. Fullstendig kjøretøy-administrasjon krever politimester-grad.</div>';
+      el.content.innerHTML = '<div class="empty-state">Begrenset admintilgang. Fullstendig kjøretøy-administrasjon krever kjøretøy-tilgang i sjefsmenyen.</div>';
       return;
     }
 
+    const options = {
+      categories: (categories || []).map((c) => ({ key: c.key, label: c.label })),
+      vehicles: (context.adminVehicles || []).map((v) => ({ key: v.vehicle, label: v.label })),
+      departmentAdmins: Object.entries(context.departmentGroups || {}).map(([key, label]) => ({ key, label })),
+    };
+    const me = context.citizenid ? { citizenid: context.citizenid, name: context.name || context.citizenid, rank: context.rank, self: true } : null;
+    const state = { results: [], selected: null, saved: null, draft: null, saving: false };
+
     el.content.innerHTML = `
-      <div class="panel">
-        <div class="panel__head"><div><h3>Søk etter spiller</h3><p>Søk på navn eller citizenid for å administrere tilgang</p></div></div>
-        <div class="search" style="max-width:100%;"><svg viewBox="0 0 24 24" class="icon" style="width:14px;height:14px;">${ICONS.search}</svg><input id="veh-search" placeholder="Søk etter spiller (min. 2 tegn)..." /></div>
-        <div id="veh-results" style="margin-top:10px;"></div>
+      <div class="veh">
+        <div class="panel veh__people">
+          <div class="panel__head"><div><h3>Personell</h3><p>Velg deg selv eller en ansatt</p></div></div>
+          <div class="search" style="max-width:100%;"><svg viewBox="0 0 24 24" class="icon">${ICONS.search}</svg><input id="veh-search" placeholder="Søk på navn eller citizenid …" /></div>
+          <div class="veh__list" id="veh-list"></div>
+        </div>
+        <div class="panel veh__editor" id="veh-editor"></div>
       </div>
-      <div id="veh-editor"></div>
     `;
+    const listBox = document.getElementById('veh-list');
+    const editor = document.getElementById('veh-editor');
+
+    const recordOf = (cid) => (context.records && context.records[cid]) || {};
+    const grantCount = (cid) => {
+      const r = recordOf(cid);
+      return VEH_SECTIONS.reduce((n, { kind }) => n + Object.values(r[kind] || {}).filter((v) => v === true).length, 0);
+    };
+    const snapshot = (cid) => {
+      const r = recordOf(cid);
+      const out = {};
+      VEH_SECTIONS.forEach(({ kind }) => {
+        out[kind] = {};
+        options[kind].forEach((o) => { out[kind][o.key] = !!(r[kind] && r[kind][o.key] === true); });
+      });
+      return out;
+    };
+    const changedKinds = () => VEH_SECTIONS.map((s) => s.kind)
+      .filter((kind) => options[kind].some((o) => state.draft[kind][o.key] !== state.saved[kind][o.key]));
+    const changeCount = () => VEH_SECTIONS.reduce((n, { kind }) => n + options[kind].filter((o) => state.draft[kind][o.key] !== state.saved[kind][o.key]).length, 0);
+
+    const personRow = (p) => {
+      const count = grantCount(p.citizenid);
+      const badge = p.self ? '<span class="badge badge-cyan">Deg</span>'
+        : p.locked ? '<span class="badge badge-gray">Låst</span>'
+        : count ? `<span class="badge badge-gray">${count} ${count === 1 ? 'tilgang' : 'tilganger'}</span>` : '';
+      const sub = [p.citizenid, p.rank].filter(Boolean).map(esc).join(' · ');
+      const selected = state.selected && state.selected.citizenid === p.citizenid;
+      const cls = ['veh-person', p.self ? 'is-self' : '', p.locked ? 'is-locked' : '', selected ? 'is-selected' : ''].filter(Boolean).join(' ');
+      return `<div class="${cls}" data-cid="${esc(p.citizenid)}"${p.locked ? ' title="Du kan bare endre deg selv eller lavere rangerte ansatte."' : ''}>
+        <span class="veh-person__avatar"><svg viewBox="0 0 24 24" class="icon">${ICONS.user}</svg></span>
+        <span class="veh-person__text"><b>${esc(p.name)}</b><small>${sub}</small></span>${badge}</div>`;
+    };
+
+    const renderList = () => {
+      const others = state.results.filter((r) => !me || r.citizenid !== me.citizenid);
+      const query = document.getElementById('veh-search').value.trim();
+      const results = query.length < 2
+        ? '<div class="veh__hint">Søk etter en ansatt for å endre tilgangene deres.</div>'
+        : `<div class="veh__group">Søkeresultat · ${others.length}</div>${others.length ? others.map(personRow).join('') : '<div class="veh__hint">Ingen treff.</div>'}`;
+      listBox.innerHTML = `${me ? `<div class="veh__group">Deg selv</div>${personRow(me)}` : ''}${results}`;
+      listBox.querySelectorAll('.veh-person:not(.is-locked)').forEach((row) => {
+        row.addEventListener('click', () => {
+          const cid = row.dataset.cid;
+          select(me && cid === me.citizenid ? me : state.results.find((r) => r.citizenid === cid));
+        });
+      });
+    };
+
+    const renderEditor = () => {
+      const p = state.selected;
+      if (!p) {
+        editor.innerHTML = '<div class="empty-state">Velg en person til venstre.</div>';
+        return;
+      }
+      const dirty = changeCount();
+      const canAct = dirty > 0 && !state.saving;
+      editor.innerHTML = `
+        <div class="veh-who">
+          <div>
+            <div class="veh-who__name"><h2>${esc(p.name)}</h2>${p.self ? '<span class="badge badge-cyan">Deg selv</span>' : ''}</div>
+            <p>${[p.citizenid, p.rank].filter(Boolean).map(esc).join(' · ')}${p.self ? ' · Endringer gjelder neste gang du åpner kjøretøyutsalget' : ''}</p>
+          </div>
+          <div class="veh-who__actions">
+            ${dirty ? `<span class="veh-dirty">${dirty} ${dirty === 1 ? 'ulagret endring' : 'ulagrede endringer'}</span>` : ''}
+            <button type="button" class="btn" id="veh-undo" ${canAct ? '' : 'disabled'}>Angre</button>
+            <button type="button" class="btn btn-primary" id="veh-save" ${canAct ? '' : 'disabled'}>${state.saving ? 'Lagrer …' : 'Lagre'}</button>
+          </div>
+        </div>
+        ${VEH_SECTIONS.filter(({ kind }) => options[kind].length).map(({ kind, title, sub }) => {
+          const on = options[kind].filter((o) => state.draft[kind][o.key]).length;
+          return `<div class="veh-sec">
+            <div class="veh-sec__head"><h4>${esc(title)}</h4><span class="badge badge-cyan">${on} / ${options[kind].length}</span><p>${esc(sub)}</p></div>
+            <div class="access-grid">${options[kind].map((o) => {
+              const checked = state.draft[kind][o.key];
+              const changed = checked !== state.saved[kind][o.key];
+              return `<label class="access-toggle${checked ? ' is-on' : ''}${changed ? ' is-changed' : ''}"><span class="access-toggle__label">${esc(o.label)}</span>
+                <span class="switch"><input type="checkbox" data-kind="${kind}" data-key="${esc(o.key)}" ${checked ? 'checked' : ''}><span class="track"></span></span></label>`;
+            }).join('')}</div>
+          </div>`;
+        }).join('')}
+      `;
+
+      editor.querySelectorAll('input[type=checkbox]').forEach((input) => {
+        input.addEventListener('change', () => {
+          state.draft[input.dataset.kind][input.dataset.key] = input.checked;
+          renderEditor();
+        });
+      });
+      document.getElementById('veh-undo').addEventListener('click', () => {
+        state.draft = JSON.parse(JSON.stringify(state.saved));
+        renderEditor();
+      });
+      document.getElementById('veh-save').addEventListener('click', save);
+    };
+
+    const select = (person) => {
+      if (!person || state.saving) return;
+      state.selected = person;
+      state.saved = snapshot(person.citizenid);
+      state.draft = JSON.parse(JSON.stringify(state.saved));
+      renderList();
+      renderEditor();
+    };
+
+    async function save() {
+      const p = state.selected;
+      const kinds = changedKinds();
+      if (!p || !kinds.length || state.saving) return;
+      state.saving = true;
+      renderEditor();
+
+      let failed = null;
+      for (const kind of kinds) {
+        const result = await nui('vehicleSaveAccess', { kind, target: p.citizenid, payload: state.draft[kind] });
+        if (!result || !result.ok) { failed = (result && result.message) || 'Kunne ikke lagre tilgangene.'; break; }
+        context.records = context.records || {};
+        context.records[p.citizenid] = result.record || {};
+        state.saved[kind] = JSON.parse(JSON.stringify(state.draft[kind]));
+      }
+
+      state.saving = false;
+      toast(failed || (p.self ? 'Dine tilganger er lagret.' : `Tilgangene til ${p.name} er lagret.`), failed ? 'error' : 'success');
+      renderList();
+      renderEditor();
+    }
 
     let searchTimer;
     document.getElementById('veh-search').addEventListener('input', (e) => {
       clearTimeout(searchTimer);
-      const q = e.target.value;
+      const q = e.target.value.trim();
       searchTimer = setTimeout(async () => {
-        if (q.length < 2) { document.getElementById('veh-results').innerHTML = ''; return; }
-        const results = await nui('vehicleSearchPlayers', { query: q });
-        renderVehicleSearchResults(results || [], categories || [], context);
+        state.results = q.length < 2 ? [] : ((await nui('vehicleSearchPlayers', { query: q })) || []);
+        renderList();
       }, 250);
     });
-  }
 
-  function renderVehicleSearchResults(results, categories, context) {
-    const box = document.getElementById('veh-results');
-    if (!results.length) { box.innerHTML = '<div class="empty-state">Ingen treff.</div>'; return; }
-    box.innerHTML = results.map((r) => `<div class="btn" style="display:block;margin-bottom:6px;text-align:left;cursor:pointer;" data-cid="${esc(r.citizenid)}" data-name="${esc(r.name)}">${esc(r.name)} <span style="color:var(--text-dim)">(${esc(r.citizenid)})</span></div>`).join('');
-    box.querySelectorAll('[data-cid]').forEach((row) => {
-      row.addEventListener('click', () => renderVehicleEditor(row.dataset.cid, row.dataset.name, categories, context));
-    });
-  }
-
-  function renderVehicleEditor(citizenid, label, categories, context) {
-    const record = (context.records && context.records[citizenid]) || {};
-    const currentCategories = record.categories || {};
-    const currentVehicles = record.vehicles || {};
-    const departmentEntries = Object.entries(context.departmentGroups || {});
-    const currentDepartmentAdmins = record.departmentAdmins || {};
-
-    const box = document.getElementById('veh-editor');
-    box.innerHTML = `
-      <div class="panel">
-        <div class="panel__head"><div><h3>Kategori-tilgang — ${esc(label)}</h3><p>Hvilke kjøretøy-kategorier spilleren kan kjøpe fra</p></div>
-          <button type="button" class="btn btn-primary" id="veh-save-categories">Lagre</button></div>
-        <div class="access-grid" id="veh-cat-grid">
-          ${categories.length ? categories.map((c) => `
-            <label class="access-toggle">${esc(c.label)}
-              <span class="switch"><input type="checkbox" data-key="${esc(c.key)}" ${currentCategories[c.key] ? 'checked' : ''}><span class="track"></span></span>
-            </label>`).join('') : '<div class="empty-state">Ingen tildelbare kategorier konfigurert.</div>'}
-        </div>
-      </div>
-
-      ${context.adminVehicles && context.adminVehicles.length ? `
-      <div class="panel">
-        <div class="panel__head"><div><h3>Kjøretøy-spesifikk tilgang</h3><p>Gi tilgang til enkeltkjøretøy uansett kategori</p></div>
-          <button type="button" class="btn btn-primary" id="veh-save-vehicles">Lagre</button></div>
-        <div class="access-grid" id="veh-vehicle-grid">
-          ${context.adminVehicles.map((v) => `
-            <label class="access-toggle">${esc(v.label)}
-              <span class="switch"><input type="checkbox" data-key="${esc(v.vehicle)}" ${currentVehicles[v.vehicle] ? 'checked' : ''}><span class="track"></span></span>
-            </label>`).join('')}
-        </div>
-      </div>` : ''}
-
-      ${departmentEntries.length ? `
-      <div class="panel">
-        <div class="panel__head"><div><h3>Avdelingsadmin</h3><p>Gi denne spilleren admin-rettigheter for en avdeling</p></div>
-          <button type="button" class="btn btn-primary" id="veh-save-depts">Lagre</button></div>
-        <div class="access-grid" id="veh-dept-grid">
-          ${departmentEntries.map(([key, deptLabel]) => `
-            <label class="access-toggle">${esc(deptLabel)}
-              <span class="switch"><input type="checkbox" data-key="${esc(key)}" ${currentDepartmentAdmins[key] ? 'checked' : ''}><span class="track"></span></span>
-            </label>`).join('')}
-        </div>
-      </div>` : ''}
-    `;
-
-    const collectChecked = (gridId) => {
-      const result = {};
-      box.querySelectorAll(`#${gridId} input[type=checkbox]`).forEach((input) => { result[input.dataset.key] = input.checked; });
-      return result;
-    };
-
-    const catBtn = document.getElementById('veh-save-categories');
-    if (catBtn) catBtn.addEventListener('click', async () => {
-      await nui('vehicleSavePlayerAccess', { target: citizenid, categories: collectChecked('veh-cat-grid') });
-      toast('Kategori-tilgang lagret.', 'success');
-    });
-
-    const vehBtn = document.getElementById('veh-save-vehicles');
-    if (vehBtn) vehBtn.addEventListener('click', async () => {
-      await nui('vehicleSaveVehicleAccess', { target: citizenid, vehicles: collectChecked('veh-vehicle-grid') });
-      toast('Kjøretøy-tilgang lagret.', 'success');
-    });
-
-    const deptBtn = document.getElementById('veh-save-depts');
-    if (deptBtn) deptBtn.addEventListener('click', async () => {
-      await nui('vehicleSaveDepartmentAdmins', { target: citizenid, departments: collectChecked('veh-dept-grid') });
-      toast('Avdelingsadmin lagret.', 'success');
-    });
+    renderList();
+    if (me) select(me); else renderEditor();
   }
 
   // ---------------------------------------------------------------- settings
@@ -1113,6 +1213,8 @@
   // Bygget mot shift_accesscard sine server-callbacks via client/cl_accesscard.lua sin bro
   // (accesscard_* NUI-callbacks). Se den filen og shift_accesscard/client/dashboard.lua for
   // hvordan kallene faktisk naar shift_accesscard sin egen server.
+  // Oppsett etter Figma «Shift Sjefsmeny – Kjøretøy redesign» (AK 01–04): Mitt kort, Ansatte,
+  // Kortregister og Dører – de to siste som liste + detalj i stedet for modaler.
 
   const AC_STATUS_LABEL = { active: 'Aktivt', inactive: 'Deaktivert', expired: 'Utløpt' };
   const AC_STATUS_BADGE = { active: 'badge-green', inactive: 'badge-red', expired: 'badge-yellow' };
@@ -1121,17 +1223,25 @@
     ['EMPLOYMENT_TERMINATED', 'Sluttet i jobben'], ['DAMAGED', 'Ødelagt'],
     ['SECURITY_INCIDENT', 'Sikkerhetshendelse'], ['OTHER', 'Annet'],
   ];
+  const AC_PERMISSION_LABELS = {evidence_room:'Bevisrom', armory:'Våpenlager', holding_cells:'Arrestceller', server_room:'Serverrom'};
+  const AC_EVENT_LABELS = {access_granted:'Adgang godkjent', access_denied:'Adgang avvist', card_issued:'Kort utstedt', card_deactivated:'Kort deaktivert', card_reactivated:'Kort reaktivert', card_expired:'Kort utløpt', card_unit_changed:'Avdeling endret', card_permissions_changed:'Spesialtilganger endret', card_access_level_changed:'Tilgangsnivå endret', photo_taken:'Bilde oppdatert'};
+  const AC_TABS = [
+    { id: 'mine', label: 'Mitt kort', icon: 'accesscard' },
+    { id: 'staff', label: 'Ansatte', icon: 'user', needs: 'canManage' },
+    { id: 'register', label: 'Kortregister', icon: 'search', needs: 'canManage' },
+    { id: 'doors', label: 'Dører', icon: 'door', needs: 'canAdminDoors' },
+  ];
 
-  let acTab = 'profile';
+  let acTab = 'mine';
   let acContext = null;
-  let acSearchResults = [];
   let acRefreshTimer = null;
+  let acRegister = { results: [], selected: null };
+  let acDoors = { list: [], selectedId: null, filter: '' };
 
   // Live-oppdatering: adgangskort/dør-data kan endres av andre (en annen supervisor utsteder et
-  // kort, en dør konfigureres om) mens man selv star pa fanen - denne polleren fanger det opp uten
-  // at man manuelt ma navigere vekk og tilbake. Hopper over en tick hvis en dialog star apen, slik
-  // at man aldri mister ulagrede endringer under seg. Startes/restartes av renderAccessCard(),
-  // stoppes av goTo() nar man forlater siden.
+  // kort, en dør konfigureres om) mens man selv star pa fanen. Pollen oppdaterer bare lister -
+  // aldri et skjema man holder pa a fylle ut - og hopper over en tick hvis en dialog er apen.
+  // Startes/restartes av renderAccessCard(), stoppes av goTo() nar man forlater siden.
   const AC_REFRESH_MS = 8000;
 
   function stopAcRefresh() {
@@ -1143,12 +1253,10 @@
     acRefreshTimer = setInterval(() => {
       if (state.page !== 'accesscard') { stopAcRefresh(); return; }
       if (document.querySelector('.modal-overlay')) return;
+      if (!document.getElementById('ac-panel')) return;
 
-      const panel = document.getElementById('ac-panel');
-      if (!panel) return;
-
-      if (acTab === 'profile') renderAcMyCards();
-      else if (acTab === 'doors') renderAcDoors(panel);
+      if (acTab === 'mine') renderAcMyCards();
+      else if (acTab === 'doors') refreshAcDoors();
     }, AC_REFRESH_MS);
   }
 
@@ -1163,8 +1271,42 @@
     return result;
   }
 
+  const acResultToast = (result) => toast((result && result.message) || 'Ingen svar.', result && result.ok ? 'success' : 'error');
+  const acStatusBadge = (status) => `<span class="badge ${AC_STATUS_BADGE[status] || 'badge-gray'}">${esc(AC_STATUS_LABEL[status] || status)}</span>`;
+  const acDept = (key) => (acContext.departments || []).find((d) => d.key === key);
+  const acDeptLabel = (key) => (acDept(key) || {}).label || key;
+  const acUnitLabel = (deptKey, unitKey) => {
+    const unit = ((acDept(deptKey) || {}).units || []).find((u) => u.key === unitKey);
+    return unit ? unit.label : unitKey;
+  };
+  const acPermLabel = (key) => AC_PERMISSION_LABELS[key] || key;
+  const acIcon = (name) => `<svg viewBox="0 0 24 24" class="icon">${ICONS[name]}</svg>`;
+
+  // Et nytt kort deaktiverer det gamle som «Erstattet», og det kan ikke reaktiveres.
+  const confirmIssue = (who) => confirmDialog({
+    title: 'Skriv ut nytt kort',
+    message: `Skrive ut nytt adgangskort til ${who}? Et eventuelt aktivt kort blir deaktivert som «Erstattet» og kan ikke reaktiveres.`,
+    confirmLabel: 'Skriv ut',
+  });
+
+  // Samme regel som ReactivateCard i shift_accesscard/server/cards.lua.
+  const AC_NO_REACTIVATE = { REPLACED: 'erstattet av et nyere kort', EMPLOYMENT_TERMINATED: 'deaktivert fordi personen sluttet' };
+  const acParseDate = (text) => {
+    const m = String(text || '').match(/(\d+)\.(\d+)\.(\d+)(?: (\d+):(\d+))?/);
+    return m ? new Date(+m[3], +m[2] - 1, +m[1], +(m[4] || 0), +(m[5] || 0)) : null;
+  };
+  const acWhyNotReactivatable = (card) => {
+    if (card.status === 'expired') return 'utløpt';
+    const expires = acParseDate(card.expiresAt);
+    if (expires && expires <= new Date()) return 'utløpt';
+    return AC_NO_REACTIVATE[card.deactivationReason] || null;
+  };
+
   async function renderAccessCard() {
-    acContext = (await ac('getMenuContext')) || {};
+    const seq = navSeq;
+    const context = (await ac('getMenuContext')) || {};
+    if (!stillOn('accesscard', seq)) return;
+    acContext = context;
 
     if (acContext.ok === false) {
       stopAcRefresh();
@@ -1178,23 +1320,14 @@
       return;
     }
 
-    const tabs = [
-      { id: 'profile', label: 'Min profil' },
-      { id: 'certificate', label: 'Tjenestebevis' },
-    ];
-    if (acContext.canManage) {
-      tabs.push({ id: 'manage', label: 'Administrer' });
-    }
-    if (acContext.canAdminDoors) {
-      tabs.push({ id: 'doors', label: 'Dører' });
-    }
-    if (!tabs.find((t) => t.id === acTab)) acTab = 'profile';
+    const tabs = AC_TABS.filter((t) => !t.needs || acContext[t.needs]);
+    if (!tabs.find((t) => t.id === acTab)) acTab = 'mine';
 
     el.content.innerHTML = `
       <div class="ac-tabs">
-        ${tabs.map((t) => `<button type="button" class="btn ac-tab${acTab === t.id ? ' active' : ''}" data-actab="${t.id}">${t.label}</button>`).join('')}
+        ${tabs.map((t) => `<button type="button" class="ac-tab${acTab === t.id ? ' active' : ''}" data-actab="${t.id}">${acIcon(t.icon)}${esc(t.label)}</button>`).join('')}
       </div>
-      <div id="ac-panel"></div>
+      <div id="ac-panel" class="ac-body"></div>
     `;
 
     el.content.querySelectorAll('[data-actab]').forEach((btn) => {
@@ -1202,402 +1335,472 @@
     });
 
     const panel = document.getElementById('ac-panel');
-    if (acTab === 'profile') renderAcProfile(panel);
-    else if (acTab === 'certificate') renderAcCertificate(panel);
-    else if (acTab === 'manage') renderAcManage(panel);
+    if (acTab === 'mine') renderAcMine(panel);
+    else if (acTab === 'staff') renderAcStaff(panel);
+    else if (acTab === 'register') renderAcRegister(panel);
     else if (acTab === 'doors') renderAcDoors(panel);
 
     startAcRefresh();
   }
 
-  async function renderAcProfile(panel) {
+  // ---- Mitt kort
+
+  function renderAcMine(panel) {
     panel.innerHTML = `
-      <div class="grid-2">
-        <div class="stack">
-          <div class="panel">
-            <div class="panel__head"><div><h3>Ta bilde</h3><p>Brukes automatisk på neste kort som skrives ut.</p></div></div>
-            <div class="btn-row">
-              <button type="button" class="btn btn-primary btn-block" id="ac-photo-self">Ta bilde av meg selv</button>
-              ${acContext.canManage ? '<button type="button" class="btn btn-block" id="ac-photo-nearby">Ta bilde av ansatt i nærheten</button>' : ''}
-            </div>
-            <div id="ac-photo-nearby-list"></div>
+      <div class="ac-split">
+        <div class="panel ac-side">
+          <div class="panel__head"><div><h3>Tjenestebevis</h3><p>Ditt aktive adgangskort</p></div></div>
+          <div id="ac-cert"><div class="empty-state">Laster …</div></div>
+          <div class="ac-actions">
+            <button type="button" class="btn btn-primary" id="ac-cert-show" disabled>${acIcon('accesscard')}Vis fysisk</button>
+            <button type="button" class="btn" id="ac-photo-self">${acIcon('camera')}Ta nytt bilde</button>
           </div>
-
-          <div class="panel">
-            <div class="panel__head"><h3>Skriv ut kort</h3></div>
-            <div class="btn-row">
-              ${acContext.canIssue ? '<button type="button" class="btn btn-primary btn-block" id="ac-issue-self">Skriv ut mitt kort</button>' : ''}
-              ${acContext.canManage ? '<button type="button" class="btn btn-block" id="ac-issue-employee">Skriv ut kort til ansatt</button>' : ''}
-            </div>
-            <div id="ac-issue-employee-list"></div>
-          </div>
+          <p class="ac-hint">Nytt bilde brukes automatisk på neste kort som skrives ut.</p>
         </div>
-
-        <div class="panel">
-          <div class="panel__head"><h3>Mine kort</h3></div>
-          <div id="ac-my-cards"><div class="empty-state">Laster...</div></div>
+        <div class="panel ac-main">
+          <div class="panel__head"><div><h3>Mine kort</h3><p>Alle adgangskort som er utstedt til deg</p></div>
+            ${acContext.canIssue ? '<button type="button" class="btn btn-primary" id="ac-issue-self">Skriv ut nytt kort</button>' : ''}</div>
+          <div id="ac-my-cards" class="ac-list"><div class="empty-state">Laster …</div></div>
         </div>
       </div>
     `;
 
+    document.getElementById('ac-cert-show').addEventListener('click', () => nui('accesscard_showCertificate'));
     document.getElementById('ac-photo-self').addEventListener('click', async () => {
-      toast('Tar bilde...');
-      const result = await nui('accesscard_takePhotoSelf');
-      toast(result && result.message, result && result.ok ? 'success' : 'error');
+      toast('Tar bilde …');
+      acResultToast(await nui('accesscard_takePhotoSelf'));
     });
-
-    if (acContext.canManage) {
-      document.getElementById('ac-photo-nearby').addEventListener('click', async () => {
-        const listEl = document.getElementById('ac-photo-nearby-list');
-        listEl.innerHTML = '<div class="empty-state">Søker...</div>';
-        const employees = (await nui('accesscard_nearbyEmployees')) || [];
-        listEl.innerHTML = employees.length ? employees.map((e) => `
-          <div class="ac-row clickable" data-server-id="${e.serverId}">
-            <span>${esc(e.name)}</span>
-            <span class="badge badge-gray">${esc(e.departmentLabel)} · ${esc(e.rankLabel)}</span>
-          </div>`).join('') : '<div class="empty-state">Ingen ansatte i nærheten.</div>';
-
-        listEl.querySelectorAll('[data-server-id]').forEach((row) => {
-          row.addEventListener('click', async () => {
-            toast('Tar bilde...');
-            const result = await nui('accesscard_takePhotoNearby', { serverId: Number(row.dataset.serverId) });
-            toast(result && result.message, result && result.ok ? 'success' : 'error');
-            listEl.innerHTML = '';
-          });
-        });
-      });
-
-      document.getElementById('ac-issue-employee').addEventListener('click', async () => {
-        const listEl = document.getElementById('ac-issue-employee-list');
-        listEl.innerHTML = '<div class="empty-state">Laster...</div>';
-        const employees = (await ac('getOnlineDepartmentEmployees', [acContext.department])) || [];
-        listEl.innerHTML = employees.length ? employees.map((e) => `
-          <div class="ac-row clickable" data-cid="${esc(e.citizenid)}">
-            <span>${esc(e.name)}</span>
-            <span class="badge badge-gray">${esc(e.rankLabel)}</span>
-          </div>`).join('') : '<div class="empty-state">Ingen pålogget.</div>';
-
-        listEl.querySelectorAll('[data-cid]').forEach((row) => {
-          row.addEventListener('click', async () => {
-            const result = await ac('issueCard', [row.dataset.cid]);
-            toast(result && result.message, result && result.ok ? 'success' : 'error');
-            listEl.innerHTML = '';
-            renderAcMyCards();
-          });
-        });
-      });
-    }
-
-    if (acContext.canIssue) {
-      document.getElementById('ac-issue-self').addEventListener('click', async () => {
-        const result = await ac('issueCard');
-        toast(result && result.message, result && result.ok ? 'success' : 'error');
-        renderAcMyCards();
-      });
-    }
+    const issueBtn = document.getElementById('ac-issue-self');
+    if (issueBtn) issueBtn.addEventListener('click', async () => {
+      if (!(await confirmIssue('deg selv'))) return;
+      issueBtn.disabled = true;
+      acResultToast(await ac('issueCard'));
+      issueBtn.disabled = false;
+      renderAcMine(panel);
+    });
 
     renderAcMyCards();
   }
 
   async function renderAcMyCards() {
+    const [cards, cert] = await Promise.all([ac('getMyCards'), ac('getServiceCertificate')]);
     const holder = document.getElementById('ac-my-cards');
-    if (!holder) return;
-    const cards = (await ac('getMyCards')) || [];
-    holder.innerHTML = cards.length ? cards.map((c) => `
-      <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border-soft);font-size:12.5px;">
-        <div>
-          <div style="font-weight:700;">${esc(c.serial)}</div>
-          <div style="color:var(--text-dim);font-size:11px;">${esc(c.departmentLabel)} · Utstedt ${esc(c.issuedAt || '?')}${c.expiresAt ? ' · Gyldig til ' + esc(c.expiresAt) : ''}</div>
-        </div>
-        <span class="badge ${AC_STATUS_BADGE[c.status] || 'badge-gray'}">${AC_STATUS_LABEL[c.status] || c.status}</span>
-      </div>`).join('') : '<div class="empty-state">Ingen adgangskort ennå.</div>';
-  }
+    const certBox = document.getElementById('ac-cert');
+    if (!holder || !certBox) return;
+    const list = Array.isArray(cards) ? cards : [];
 
-  async function renderAcCertificate(panel) {
-    panel.innerHTML = '<div class="empty-state">Laster...</div>';
-    const result = await ac('getServiceCertificate');
+    holder.innerHTML = list.length ? list.map((c) => {
+      const active = c.status === 'active';
+      const when = c.status === 'inactive' && c.deactivationReason
+        ? (AC_REASONS.find(([k]) => k === c.deactivationReason) || [null, c.deactivationReason])[1]
+        : (c.expiresAt ? 'Gyldig til ' + c.expiresAt : 'Ikke tidsbegrenset');
+      const sub = [c.departmentLabel, c.unitLabel, c.issuedAt && 'Utstedt ' + c.issuedAt, when].filter(Boolean).map(esc).join(' · ');
+      return `<div class="ac-item"><span class="ac-item__icon${active ? ' is-active' : ''}">${acIcon('accesscard')}</span>
+        <span class="ac-item__text"><b class="mono">${esc(c.serial)}</b><small>${sub}</small></span>${acStatusBadge(c.status)}</div>`;
+    }).join('') : '<div class="empty-state">Ingen adgangskort ennå.</div>';
 
-    if (!result || !result.ok) {
-      panel.innerHTML = `<div class="empty-state">${esc((result && result.message) || 'Fant ikke tjenestebevis.')}</div>`;
+    const showBtn = document.getElementById('ac-cert-show');
+    if (!cert || !cert.ok) {
+      certBox.innerHTML = `<div class="ac-card is-empty"><div class="ac-card__top"><span class="ac-card__brand">${acIcon('accesscard')}Tjenestebevis</span></div>
+        <div class="ac-card__none">${esc((cert && cert.message) || 'Fant ikke tjenestebevis.')}</div></div>`;
+      if (showBtn) showBtn.disabled = true;
       return;
     }
 
-    const cert = result.certificate;
-    panel.innerHTML = `
-      <div class="panel ac-cert-panel">
-        <div class="ac-cert">
-          <div class="ac-cert__photo">${cert.photoUrl ? `<img src="${esc(cert.photoUrl)}" alt="" />` : ''}</div>
-          <div class="ac-cert__field"><span>Etternavn</span><b>${esc(cert.lastName || '-')}</b></div>
-          <div class="ac-cert__field"><span>Fornavn</span><b>${esc(cert.firstName || '-')}</b></div>
-          <div class="ac-cert__field"><span>Født</span><b>${esc(cert.birthdate || 'Ukjent')}</b></div>
-          <div class="ac-cert__field"><span>Avdeling</span><b>${esc(cert.departmentLabel || '-')}</b></div>
-          <div class="ac-cert__field"><span>Utstedt</span><b>${esc(cert.issuedAt || '-')}</b></div>
-          <div class="ac-cert__field"><span>Gyldig til</span><b>${esc(cert.expiresAt || 'Ikke tidsbegrenset')}</b></div>
-          <div class="ac-cert__serial">${esc(cert.serial)}</div>
+    const c = cert.certificate;
+    const card = list.find((x) => x.serial === c.serial) || {};
+    const field = (label, value) => `<div class="ac-card__field"><span>${label}</span><b>${esc(value || '-')}</b></div>`;
+    certBox.innerHTML = `
+      <div class="ac-card">
+        <div class="ac-card__top"><span class="ac-card__brand">${acIcon('accesscard')}${esc(c.departmentLabel || '')} · Tjenestebevis</span>${acStatusBadge('active')}</div>
+        <div class="ac-card__mid">
+          <div class="ac-card__photo">${c.photoUrl ? `<img src="${esc(c.photoUrl)}" alt="" />` : acIcon('user')}</div>
+          <div class="ac-card__fields">
+            ${field('Etternavn', c.lastName)}${field('Fornavn', c.firstName)}
+            ${field('Født', c.birthdate || 'Ukjent')}${field('Avdeling', card.unitLabel || c.departmentLabel)}
+            ${field('Utstedt', c.issuedAt)}${field('Gyldig til', c.expiresAt || 'Ikke tidsbegrenset')}
+          </div>
         </div>
-        <button type="button" class="btn btn-primary btn-block" id="ac-cert-show">Vis fysisk</button>
-      </div>
-    `;
-
-    document.getElementById('ac-cert-show').addEventListener('click', () => nui('accesscard_showCertificate'));
+        <div class="ac-card__foot"><span class="mono">${esc(c.serial)}</span><span>${esc(card.rankLabel || (c.serviceNumber ? 'Tjenestenr. ' + c.serviceNumber : ''))}</span></div>
+      </div>`;
+    if (showBtn) showBtn.disabled = false;
   }
 
-  async function renderAcManage(panel) {
-    panel.innerHTML = `
-      <div class="panel">
-        <div class="panel__head"><div><h3>Søk etter kort</h3><p>Navn, citizenid eller serienummer.</p></div></div>
-        <div class="search"><input type="text" id="ac-search-input" placeholder="Søk og trykk Enter..." /></div>
-        <div class="table-wrap" style="margin-top:10px;">
-          <table class="table">
-            <thead><tr><th>Serienummer</th><th>Navn</th><th>Avdeling</th><th>Status</th></tr></thead>
-            <tbody id="ac-search-results"><tr class="empty-row"><td colspan="4">Søk for å se resultater.</td></tr></tbody>
-          </table>
-        </div>
-      </div>
+  // ---- Ansatte (ta bilde / skriv ut kort for andre)
 
-      <div class="panel">
-        <div class="panel__head"><h3>Meld kort mistet</h3><p>Deaktiverer raskt med årsak "Mistet".</p></div>
-        <div class="field"><input type="text" id="ac-lost-serial" placeholder="Serienummer" /></div>
-        <button type="button" class="btn btn-warning" id="ac-lost-btn">Meld mistet</button>
+  function renderAcStaff(panel) {
+    panel.innerHTML = `
+      <div class="ac-split ac-split--even">
+        <div class="panel">
+          <div class="panel__head"><div><h3>I nærheten</h3><p>Ta bilde av en ansatt til neste kort</p></div>
+            <button type="button" class="btn btn-sm" id="ac-near-refresh">${acIcon('target')}Søk på nytt</button></div>
+          <div id="ac-near" class="ac-list"><div class="empty-state">Søker …</div></div>
+        </div>
+        <div class="panel">
+          <div class="panel__head"><div><h3>Pålogget i etaten</h3><p>Skriv ut adgangskort til en ansatt</p></div><span class="ac-count" id="ac-online-count"></span></div>
+          <div id="ac-online" class="ac-list"><div class="empty-state">Laster …</div></div>
+        </div>
       </div>
     `;
 
+    const person = (name, sub, action) => `<div class="ac-item"><span class="ac-item__icon">${acIcon('user')}</span>
+      <span class="ac-item__text"><b>${esc(name)}</b><small>${sub}</small></span>${action}</div>`;
+
+    const loadNearby = async () => {
+      const box = document.getElementById('ac-near');
+      box.innerHTML = '<div class="empty-state">Søker …</div>';
+      const employees = (await nui('accesscard_nearbyEmployees')) || [];
+      if (!document.getElementById('ac-near')) return;
+      box.innerHTML = employees.length ? employees.map((e) => person(e.name, [e.departmentLabel, e.rankLabel].filter(Boolean).map(esc).join(' · '),
+        `<button type="button" class="btn btn-sm" data-photo="${Number(e.serverId)}">${acIcon('camera')}Ta bilde</button>`)).join('')
+        : '<div class="empty-state">Ingen ansatte i nærheten.</div>';
+      box.querySelectorAll('[data-photo]').forEach((b) => b.addEventListener('click', async () => {
+        b.disabled = true;
+        toast('Tar bilde …');
+        acResultToast(await nui('accesscard_takePhotoNearby', { serverId: Number(b.dataset.photo) }));
+        b.disabled = false;
+      }));
+    };
+
+    const loadOnline = async () => {
+      const employees = (await ac('getOnlineDepartmentEmployees', [acContext.department])) || [];
+      const box = document.getElementById('ac-online');
+      if (!box) return;
+      const list = Array.isArray(employees) ? employees : [];
+      document.getElementById('ac-online-count').textContent = `${list.length} pålogget`;
+      box.innerHTML = list.length ? list.map((e) => person(e.name, esc(e.rankLabel || ''),
+        `<button type="button" class="btn btn-sm" data-issue="${esc(e.citizenid)}">${acIcon('accesscard')}Skriv ut</button>`)).join('')
+        : '<div class="empty-state">Ingen pålogget du kan skrive ut kort til.</div>';
+      box.querySelectorAll('[data-issue]').forEach((b) => b.addEventListener('click', async () => {
+        const person = list.find((e) => e.citizenid === b.dataset.issue);
+        if (!(await confirmIssue(person ? person.name : 'den ansatte'))) return;
+        b.disabled = true;
+        acResultToast(await ac('issueCard', [b.dataset.issue]));
+        b.disabled = false;
+      }));
+    };
+
+    document.getElementById('ac-near-refresh').addEventListener('click', loadNearby);
+    loadNearby();
+    loadOnline();
+  }
+
+  // ---- Kortregister
+
+  function renderAcRegister(panel) {
+    panel.innerHTML = `
+      <div class="ac-split">
+        <div class="panel ac-side">
+          <div class="panel__head"><div><h3>Kortregister</h3><p>Navn, citizenid eller serienummer</p></div></div>
+          <div class="search" style="max-width:100%;">${acIcon('search')}<input type="text" id="ac-search-input" placeholder="Søk og trykk Enter …" /></div>
+          <div id="ac-search-results" class="ac-list"></div>
+          <div class="ac-lost">
+            <div class="ac-lost__title">Meld kort mistet</div>
+            <div class="ac-lost__row"><input type="text" id="ac-lost-serial" class="mono" placeholder="POL-…" /><button type="button" class="btn btn-warning" id="ac-lost-btn">Meld mistet</button></div>
+          </div>
+        </div>
+        <div class="panel ac-main" id="ac-card-detail"></div>
+      </div>
+    `;
+
+    const input = document.getElementById('ac-search-input');
+    input.value = acRegister.query || '';
+    const renderResults = () => {
+      const box = document.getElementById('ac-search-results');
+      if (!acRegister.query) { box.innerHTML = '<div class="ac-hint">Søk for å se kort.</div>'; return; }
+      box.innerHTML = `<div class="ac-group">Treff · ${acRegister.results.length}</div>` + (acRegister.results.length ? acRegister.results.map((c) => `
+        <div class="ac-item is-clickable${acRegister.selected === c.serial ? ' is-selected' : ''}" data-serial="${esc(c.serial)}">
+          <span class="ac-item__text"><b class="mono">${esc(c.serial)}</b><small>${[c.fullName, c.unitLabel || c.departmentLabel].filter(Boolean).map(esc).join(' · ')}</small></span>${acStatusBadge(c.status)}</div>`).join('')
+        : '<div class="ac-hint">Ingen treff.</div>');
+      box.querySelectorAll('[data-serial]').forEach((row) => row.addEventListener('click', () => {
+        acRegister.selected = row.dataset.serial;
+        renderResults();
+        renderAcCardDetail(renderResults);
+      }));
+    };
+
     const runSearch = async () => {
-      const query = document.getElementById('ac-search-input').value.trim();
-      const tbody = document.getElementById('ac-search-results');
-      if (!query) { tbody.innerHTML = '<tr class="empty-row"><td colspan="4">Søk for å se resultater.</td></tr>'; return; }
+      acRegister.query = input.value.trim();
+      acRegister.results = acRegister.query ? ((await ac('searchCards', [acRegister.query])) || []) : [];
+      if (!Array.isArray(acRegister.results)) acRegister.results = [];
+      if (!acRegister.results.find((c) => c.serial === acRegister.selected)) acRegister.selected = null;
+      renderResults();
+      renderAcCardDetail(renderResults);
+    };
+    input.addEventListener('keydown', (e) => { if (e.key === 'Enter') runSearch(); });
 
-      acSearchResults = (await ac('searchCards', [query])) || [];
-      tbody.innerHTML = acSearchResults.length ? acSearchResults.map((c) => `
-        <tr class="clickable" data-serial="${esc(c.serial)}">
-          <td>${esc(c.serial)}</td>
-          <td>${esc(c.fullName)}</td>
-          <td>${esc(c.departmentLabel)}</td>
-          <td><span class="badge ${AC_STATUS_BADGE[c.status] || 'badge-gray'}">${AC_STATUS_LABEL[c.status] || c.status}</span></td>
-        </tr>`).join('') : '<tr class="empty-row"><td colspan="4">Ingen treff.</td></tr>';
+    document.getElementById('ac-lost-btn').addEventListener('click', async () => {
+      const lost = document.getElementById('ac-lost-serial');
+      const serial = lost.value.trim();
+      if (!serial) { toast('Skriv inn et serienummer.', 'error'); return; }
+      const result = await ac('deactivateCard', [serial, 'LOST']);
+      acResultToast(result);
+      if (result && result.ok) { lost.value = ''; if (acRegister.query) runSearch(); }
+    });
 
-      tbody.querySelectorAll('[data-serial]').forEach((row) => {
-        row.addEventListener('click', () => openAcCardModal(row.dataset.serial));
+    renderResults();
+    renderAcCardDetail(renderResults);
+  }
+
+  function renderAcCardDetail(onChanged) {
+    const box = document.getElementById('ac-card-detail');
+    if (!box) return;
+    const card = acRegister.results.find((c) => c.serial === acRegister.selected);
+    if (!card) { box.innerHTML = '<div class="empty-state">Velg et kort til venstre.</div>'; return; }
+
+    // "Avdeling" her er Kripos/Patrulje/osv. (kolonnen heter "unit" internt) - IKKE etaten
+    // (politi/ambulanse), som er fast. Tilgangsnivaet endres bevisst ikke herfra.
+    const unitItems = [{ value: '', label: 'Ingen' }]
+      .concat(((acDept(card.department) || {}).units || []).map((u) => ({ value: u.key, label: u.label })));
+    const reasonItems = AC_REASONS.map(([v, l]) => ({ value: v, label: l }));
+    const saved = { unit: card.unit || '', perms: [...(card.permissions || [])].sort() };
+    const draft = { unit: saved.unit, perms: [...saved.perms] };
+
+    const render = () => {
+      const dirty = (draft.unit !== saved.unit ? 1 : 0)
+        + (acContext.knownPermissions || []).filter((p) => draft.perms.includes(p) !== saved.perms.includes(p)).length;
+      const perms = acContext.knownPermissions || [];
+      box.innerHTML = `
+        <div class="ac-head">
+          <div>
+            <div class="ac-head__title"><h2 class="mono">${esc(card.serial)}</h2>${acStatusBadge(card.status)}</div>
+            <p>${[card.fullName, card.ownerCitizenid, card.departmentLabel, card.rankLabel].filter(Boolean).map(esc).join(' · ')}</p>
+          </div>
+          <div class="ac-head__actions">
+            ${dirty ? `<span class="veh-dirty">${dirty} ${dirty === 1 ? 'ulagret endring' : 'ulagrede endringer'}</span>` : ''}
+            <button type="button" class="btn" id="ac-card-undo" ${dirty ? '' : 'disabled'}>Angre</button>
+            <button type="button" class="btn btn-primary" id="ac-card-save" ${dirty ? '' : 'disabled'}>Lagre</button>
+          </div>
+        </div>
+        <div class="ac-detail">
+          <div class="ac-detail__main">
+            <div class="field"><label>Avdeling</label>${buildDropdown('ac-card-unit', unitItems, draft.unit)}</div>
+            <div class="ac-sec">
+              <div class="veh-sec__head"><h4>Spesialtilganger</h4><span class="badge badge-cyan">${draft.perms.filter((p) => perms.includes(p)).length} / ${perms.length}</span></div>
+              <div class="access-grid">${perms.length ? perms.map((p) => {
+                const on = draft.perms.includes(p);
+                return `<label class="access-toggle${on ? ' is-on' : ''}${on !== saved.perms.includes(p) ? ' is-changed' : ''}"><span class="access-toggle__label">${esc(acPermLabel(p))}</span>
+                  <span class="switch"><input type="checkbox" value="${esc(p)}" ${on ? 'checked' : ''}><span class="track"></span></span></label>`;
+              }).join('') : '<div class="ac-hint">Ingen spesialtilganger definert.</div>'}</div>
+            </div>
+            ${card.status === 'active' ? `
+              <div class="ac-danger">
+                <div class="ac-danger__title">Deaktiver kort</div>
+                <div class="ac-danger__row">${buildDropdown('ac-card-reason', reasonItems, reasonItems[0].value)}<button type="button" class="btn btn-danger" id="ac-card-deactivate">Deaktiver</button></div>
+              </div>` : `
+              ${acWhyNotReactivatable(card)
+                ? `<div class="ac-revive is-final"><span>Kortet er ${esc(acWhyNotReactivatable(card))} og kan ikke reaktiveres. Skriv ut et nytt kort under Ansatte.</span></div>`
+                : `<div class="ac-revive"><span>Kortet er ${esc((AC_STATUS_LABEL[card.status] || card.status).toLowerCase())}.</span><button type="button" class="btn btn-success" id="ac-card-reactivate">Reaktiver</button></div>`}`}
+          </div>
+          <div class="ac-detail__side">
+            <h4 class="ac-sec__title">Historikk</h4>
+            <div id="ac-card-history" class="card-history">Laster …</div>
+          </div>
+        </div>
+      `;
+
+      wireDropdown('ac-card-unit', unitItems, (value) => { draft.unit = value || ''; render(); });
+      box.querySelectorAll('.access-grid input[type=checkbox]').forEach((cb) => cb.addEventListener('change', () => {
+        draft.perms = cb.checked ? [...draft.perms, cb.value] : draft.perms.filter((p) => p !== cb.value);
+        render();
+      }));
+      document.getElementById('ac-card-undo').addEventListener('click', () => { draft.unit = saved.unit; draft.perms = [...saved.perms]; render(); });
+      document.getElementById('ac-card-save').addEventListener('click', async () => {
+        const calls = [];
+        if (draft.unit !== saved.unit) calls.push(ac('setCardUnit', [card.serial, draft.unit]));
+        if (draft.perms.slice().sort().join() !== saved.perms.join()) calls.push(ac('setCardPermissions', [card.serial, draft.perms]));
+        const results = await Promise.all(calls);
+        const failed = results.find((r) => !r || !r.ok);
+        if (failed) { toast((failed && failed.message) || 'Noe feilet under lagring.', 'error'); return; }
+        toast('Kortet er oppdatert.', 'success');
+        card.unit = draft.unit;
+        card.unitLabel = draft.unit ? acUnitLabel(card.department, draft.unit) : null;
+        card.permissions = [...draft.perms];
+        saved.unit = draft.unit;
+        saved.perms = [...draft.perms].sort();
+        onChanged();
+        render();
+      });
+
+      if (card.status === 'active') {
+        wireDropdown('ac-card-reason', reasonItems);
+        document.getElementById('ac-card-deactivate').addEventListener('click', async () => {
+          const reason = ddValue('ac-card-reason');
+          const confirmed = await confirmDialog({ title: 'Deaktiver kort', message: `Deaktivere ${card.serial} (${(AC_REASONS.find(([k]) => k === reason) || [])[1] || reason})?`, confirmLabel: 'Deaktiver', confirmClass: 'btn-danger' });
+          if (!confirmed) return;
+          const result = await ac('deactivateCard', [card.serial, reason]);
+          acResultToast(result);
+          if (result && result.ok) { card.status = 'inactive'; card.deactivationReason = reason; onChanged(); render(); }
+        });
+      } else if (document.getElementById('ac-card-reactivate')) {
+        document.getElementById('ac-card-reactivate').addEventListener('click', async () => {
+          const confirmed = await confirmDialog({ title: 'Reaktiver kort', message: `Reaktivere ${card.serial}?`, confirmClass: 'btn-success' });
+          if (!confirmed) return;
+          const result = await ac('reactivateCard', [card.serial]);
+          acResultToast(result);
+          if (result && result.ok) { card.status = 'active'; onChanged(); render(); }
+        });
+      }
+
+      ac('getCardHistory', [card.serial]).then((history) => {
+        const histEl = document.getElementById('ac-card-history');
+        if (!histEl) return;
+        histEl.innerHTML = (Array.isArray(history) && history.length)
+          ? history.map((h) => `<div class="card-history__row"><time>${esc(h.createdAt)}</time><span>${esc(AC_EVENT_LABELS[h.eventType] || h.eventType)}${h.reason ? ' · ' + esc((AC_REASONS.find(([key]) => key === h.reason) || [null, h.reason])[1]) : ''}</span></div>`).join('')
+          : 'Ingen hendelser.';
       });
     };
 
-    document.getElementById('ac-search-input').addEventListener('keydown', (e) => { if (e.key === 'Enter') runSearch(); });
-
-    document.getElementById('ac-lost-btn').addEventListener('click', async () => {
-      const input = document.getElementById('ac-lost-serial');
-      const serial = input.value.trim();
-      if (!serial) { toast('Skriv inn et serienummer.', 'error'); return; }
-      const result = await ac('deactivateCard', [serial, 'LOST']);
-      toast(result && result.message, result && result.ok ? 'success' : 'error');
-      input.value = '';
-    });
+    render();
   }
 
-  const AC_PERMISSION_LABELS = {evidence_room:'Bevisrom', armory:'Våpenlager', holding_cells:'Arrestceller', server_room:'Serverrom'};
-  const AC_EVENT_LABELS = {access_granted:'Adgang godkjent', access_denied:'Adgang avvist', card_issued:'Kort utstedt', card_deactivated:'Kort deaktivert', card_reactivated:'Kort reaktivert', card_expired:'Kort utløpt', card_unit_changed:'Avdeling endret', card_permissions_changed:'Spesialtilganger endret', card_access_level_changed:'Tilgangsnivå endret', photo_taken:'Bilde oppdatert'};
+  // ---- Dører
 
-  function openAcCardModal(serial) {
-    const card = acSearchResults.find((c) => c.serial === serial);
-    if (!card) return;
-
-    const departments = acContext.departments || [];
-    const currentDept = departments.find((d) => d.key === card.department);
-
-    // "Avdeling" her er Kripos/Patrulje/osv. (kolonnen heter fortsatt "unit" internt) - IKKE
-    // etaten (politi/ambulanse), som er fast og ikke lenger kan endres fra denne modalen.
-    // Tilgangsnivaet er bevisst fjernet fra denne visningen (ba om a bli fjernet) - kortet
-    // beholder sitt eksisterende niva i databasen (settes til 1 ved utstedelse), det er bare
-    // ikke lenger noe man endrer herfra.
-    const unitItems = [{ value: '', label: 'Ingen' }]
-      .concat(((currentDept && currentDept.units) || []).map((u) => ({ value: u.key, label: u.label })));
-
-    // access-grid/.switch (samme komponent som brukes for kjoretoy-tilganger) i stedet for rene
-    // <input type=checkbox> - native avkrysningsbokser rendres feil (driver diagonalt utover) inni
-    // laptop-skjermens 3D-vippe-transform (perspective/rotateX), et kjent CEF/Chromium-avvik for
-    // native skjemakontroller i en 3D-transformert forelder. .switch skjuler selve
-    // checkbox-inputen (opacity/0-storrelse) og tegner det synlige "true/false"-toggle-uttrykket
-    // med rene CSS-pseudo-elementer, som ikke har dette problemet.
-    const permToggles = (acContext.knownPermissions || []).map((p) => `
-      <label class="access-toggle"><span class="access-toggle__label">${esc(AC_PERMISSION_LABELS[p] || p)}</span>
-        <span class="switch"><input type="checkbox" value="${esc(p)}" ${card.permissions && card.permissions.includes(p) ? 'checked' : ''}><span class="track"></span></span>
-      </label>`).join('');
-
-    const body = `
-      <div class="field"><label>Eier</label><div>${esc(card.fullName)} (${esc(card.ownerCitizenid)})</div></div>
-      <div class="field-row">
-        <div class="field"><label>Status</label><div><span class="badge ${AC_STATUS_BADGE[card.status] || 'badge-gray'}">${AC_STATUS_LABEL[card.status] || card.status}</span></div></div>
-        <div class="field"><label>Etat</label><div>${esc(card.departmentLabel)}</div></div>
-      </div>
-      <div class="field"><label>Avdeling</label>${buildDropdown('ac-modal-unit', unitItems, card.unit || '')}</div>
-      <div class="field"><label>Spesialtilganger</label><div class="access-grid card-permissions">${permToggles || '<div class="empty-state">Ingen definert.</div>'}</div></div>
-      <div class="field"><label>Historikk</label><div id="ac-modal-history" class="card-history">Laster...</div></div>
-    `;
-
-    const foot = `
-      <button type="button" class="btn btn-primary" id="ac-modal-save">Lagre</button>
-      ${card.status === 'active'
-        ? '<button type="button" class="btn btn-danger" id="ac-modal-deactivate">Deaktiver</button>'
-        : '<button type="button" class="btn btn-success" id="ac-modal-reactivate">Reaktiver</button>'}
-    `;
-
-    const overlay = openModal(card.serial, body, foot, true);
-    wireDropdown('ac-modal-unit', unitItems);
-
-    // Én samlet lagreknapp i stedet for én per felt - avdeling og tilganger lagres sammen.
-    overlay.querySelector('#ac-modal-save').addEventListener('click', async () => {
-      const unit = ddValue('ac-modal-unit') || '';
-      const selectedPerms = Array.from(overlay.querySelectorAll('input[type=checkbox]:checked')).map((c) => c.value);
-
-      const [unitResult, permsResult] = await Promise.all([
-        ac('setCardUnit', [card.serial, unit]),
-        ac('setCardPermissions', [card.serial, selectedPerms]),
-      ]);
-
-      const allOk = unitResult && unitResult.ok && permsResult && permsResult.ok;
-      if (allOk) {
-        toast('Kortet er oppdatert.', 'success');
-        card.unit = unit;
-        card.permissions = selectedPerms;
-      } else {
-        const failMsg = [unitResult, permsResult].find((r) => r && !r.ok);
-        toast((failMsg && failMsg.message) || 'Noe feilet under lagring.', 'error');
-      }
-    });
-
-    if (card.status === 'active') {
-      overlay.querySelector('#ac-modal-deactivate').addEventListener('click', () => {
-        const reasonItems = AC_REASONS.map(([v, l]) => ({ value: v, label: l }));
-        const reasonBody = `<div class="field"><label>Årsak</label>${buildDropdown('ac-deactivate-reason', reasonItems, reasonItems[0] && reasonItems[0].value)}</div>`;
-        const reasonFoot = '<button type="button" class="btn" id="ac-deactivate-cancel">Avbryt</button><button type="button" class="btn btn-danger" id="ac-deactivate-confirm">Deaktiver</button>';
-        const reasonOverlay = openModal('Deaktiver ' + card.serial, reasonBody, reasonFoot);
-        wireDropdown('ac-deactivate-reason', reasonItems);
-
-        reasonOverlay.querySelector('#ac-deactivate-cancel').addEventListener('click', closeModal);
-        reasonOverlay.querySelector('#ac-deactivate-confirm').addEventListener('click', async () => {
-          const reason = ddValue('ac-deactivate-reason');
-          const result = await ac('deactivateCard', [card.serial, reason]);
-          toast(result && result.message, result && result.ok ? 'success' : 'error');
-          closeModal();
-        });
-      });
-    } else {
-      overlay.querySelector('#ac-modal-reactivate').addEventListener('click', async () => {
-        const confirmed = await confirmDialog({ title: 'Reaktiver kort', message: `Reaktivere ${card.serial}?`, confirmClass: 'btn-success' });
-        if (!confirmed) return;
-        const result = await ac('reactivateCard', [card.serial]);
-        toast(result && result.message, result && result.ok ? 'success' : 'error');
-        closeModal();
-      });
-    }
-
-    ac('getCardHistory', [card.serial]).then((history) => {
-      const histEl = document.getElementById('ac-modal-history');
-      if (!histEl) return;
-      histEl.innerHTML = (history && history.length)
-        ? history.map((h) => `<div class="card-history__row"><time>${esc(h.createdAt)}</time><span>${esc(AC_EVENT_LABELS[h.eventType] || h.eventType)}${h.reason ? ' · ' + esc((AC_REASONS.find(([key]) => key === h.reason) || [null,h.reason])[1]) : ''}</span></div>`).join('')
-        : 'Ingen hendelser.';
-    });
-  }
+  const acReqText = (r) => [
+    r.min_unit ? 'Minimum ' + acUnitLabel(r.department, r.min_unit) : 'Alle avdelinger',
+    r.required_permission ? 'Krever ' + acPermLabel(r.required_permission) : null,
+  ].filter(Boolean).join(' · ');
+  const acReqShort = (r) => [acDeptLabel(r.department), r.min_unit && 'min. ' + acUnitLabel(r.department, r.min_unit), r.required_permission && acPermLabel(r.required_permission)].filter(Boolean).join(' · ');
 
   async function renderAcDoors(panel) {
     if (!acContext.canAdminDoors) { panel.innerHTML = '<div class="empty-state">Bare administratorer kan endre dører.</div>'; return; }
-    panel.innerHTML = '<div class="empty-state">Laster dører...</div>';
-    const doors = (await ac('listAllDoors')) || [];
-
     panel.innerHTML = `
-      <div class="panel">
-        <div class="panel__head">
-          <div><h3>Dører</h3><p>Klikk en dør for å legge til eller fjerne adgangskort-krav.</p></div>
-          <button type="button" class="btn" id="ac-find-nearest">Finn nærmeste dør</button>
+      <div class="ac-split">
+        <div class="panel ac-side">
+          <div class="panel__head"><div><h3>Dører</h3><p>Fra ox_doorlock</p></div>
+            <button type="button" class="btn btn-sm" id="ac-find-nearest">${acIcon('target')}Nærmeste</button></div>
+          <div class="search" style="max-width:100%;">${acIcon('search')}<input type="text" id="ac-door-filter" placeholder="Søk på dør, etat, avdeling …" /></div>
+          <div class="ac-group" id="ac-door-count"></div>
+          <div id="ac-door-list" class="ac-list ac-list--scroll"><div class="empty-state">Laster dører …</div></div>
         </div>
-        <div class="table-wrap">
-          <table class="table">
-            <thead><tr><th>Dør</th><th>Krav</th><th></th></tr></thead>
-            <tbody>
-              ${doors.length ? doors.map((d) => `
-                <tr class="clickable" data-door-id="${d.id}">
-                  <td>${esc(d.name)}</td>
-                  <td>${d.existing.length ? d.existing.map((r) => `<span class="badge badge-cyan">${esc(r.department)}${r.min_unit ? ' · min. ' + esc(r.min_unit) : ''}${r.required_permission ? ' · ' + esc(r.required_permission) : ''}</span>`).join(' ') : '<span class="badge badge-gray">Ingen</span>'}</td>
-                  <td>${d.hasConflict ? '<span class="badge badge-red" title="Døren har characters/groups/items satt i ox_doorlock - ALLE som matcher det (f.eks. hele politiet) kommer inn uten kort, uansett hva som står over">⚠ Omgår kortsjekk</span>' : ''}</td>
-                </tr>`).join('') : '<tr class="empty-row"><td colspan="3">Ingen dører funnet i ox_doorlock.</td></tr>'}
-            </tbody>
-          </table>
+        <div class="panel ac-main" id="ac-door-detail"></div>
+      </div>
+    `;
+
+    const filter = document.getElementById('ac-door-filter');
+    filter.value = acDoors.filter;
+    filter.addEventListener('input', () => { acDoors.filter = filter.value; renderAcDoorList(); });
+    document.getElementById('ac-find-nearest').addEventListener('click', async () => {
+      const result = await ac('findNearestDoor');
+      if (!result || !result.ok) { toast((result && result.message) || 'Fant ingen dør i nærheten.', 'error'); return; }
+      const known = acDoors.list.find((d) => d.id === result.id);
+      if (!known) acDoors.list.push({ id: result.id, name: result.name, existing: result.existing || [], hasConflict: result.hasConflict });
+      acDoors.selectedId = result.id;
+      acDoors.filter = '';
+      filter.value = '';
+      renderAcDoorList();
+      renderAcDoorDetail();
+    });
+
+    await refreshAcDoors(true);
+  }
+
+  async function refreshAcDoors(full) {
+    const doors = await ac('listAllDoors');
+    if (!document.getElementById('ac-door-list')) return;
+    const next = Array.isArray(doors) ? doors : [];
+    // Pollen tegner ingenting på nytt når dørene er uendret - da blir scroll og valg stående.
+    if (!full && JSON.stringify(next) === JSON.stringify(acDoors.list)) return;
+    acDoors.list = next;
+    if (!acDoors.list.find((d) => d.id === acDoors.selectedId)) acDoors.selectedId = acDoors.list[0] ? acDoors.list[0].id : null;
+    renderAcDoorList();
+    // Bare kravlisten oppdateres av pollen - skjemaet for nytt krav beholder det man har valgt.
+    if (full || !document.getElementById('ac-door-reqs')) renderAcDoorDetail();
+    else renderAcDoorReqs();
+  }
+
+  function renderAcDoorList() {
+    const box = document.getElementById('ac-door-list');
+    if (!box) return;
+    // Søket treffer navn, dør-ID og kravene (etat/avdeling/spesialtilgang), alle ordene må passe.
+    const words = acDoors.filter.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    const haystack = (d) => [d.name, '#' + d.id, d.existing.length ? d.existing.map(acReqShort).join(' ') : 'ingen krav', d.hasConflict ? 'omgår' : '']
+      .join(' ').toLowerCase();
+    const doors = acDoors.list.filter((d) => words.every((w) => haystack(d).includes(w)));
+    const count = document.getElementById('ac-door-count');
+    if (count) count.textContent = words.length ? `${doors.length} av ${acDoors.list.length}` : `${acDoors.list.length} dører`;
+    // Bevar scroll både i listen og på siden når listen tegnes på nytt.
+    const listTop = box.scrollTop;
+    const pageTop = el.content.scrollTop;
+    box.innerHTML = doors.length ? doors.map((d) => `
+      <div class="ac-item is-clickable${d.id === acDoors.selectedId ? ' is-selected' : ''}" data-door-id="${d.id}">
+        <span class="ac-item__icon${d.id === acDoors.selectedId ? ' is-active' : ''}">${acIcon('door')}</span>
+        <span class="ac-item__text"><b>${esc(d.name || 'Dør #' + d.id)}</b><small>${d.existing.length ? esc(d.existing.map(acReqShort).join(' / ')) : 'Ingen krav'}</small></span>
+        ${d.hasConflict ? '<span class="badge badge-red" title="Døren omgår kortsjekken i ox_doorlock">Omgår</span>' : ''}
+      </div>`).join('') : `<div class="empty-state">${acDoors.list.length ? 'Ingen dører matcher søket.' : 'Ingen dører funnet i ox_doorlock.'}</div>`;
+    box.scrollTop = listTop;
+    el.content.scrollTop = pageTop;
+    box.querySelectorAll('[data-door-id]').forEach((row) => row.addEventListener('click', () => {
+      acDoors.selectedId = Number(row.dataset.doorId);
+      renderAcDoorList();
+      renderAcDoorDetail();
+    }));
+  }
+
+  function renderAcDoorReqs() {
+    const box = document.getElementById('ac-door-reqs');
+    const door = acDoors.list.find((d) => d.id === acDoors.selectedId);
+    if (!box || !door) return;
+    document.getElementById('ac-door-req-count').textContent = door.existing.length;
+    box.innerHTML = door.existing.length ? door.existing.map((r) => `
+      <div class="ac-item"><span class="ac-item__icon is-active">${acIcon('accesscard')}</span>
+        <span class="ac-item__text"><b>${esc(acDeptLabel(r.department))}</b><small>${esc(acReqText(r))}</small></span>
+        <button type="button" class="btn btn-sm btn-danger" data-remove="${esc(r.department)}">Fjern</button></div>`).join('')
+      : '<div class="ac-hint">Ingen krav – døren styres bare av ox_doorlock.</div>';
+    box.querySelectorAll('[data-remove]').forEach((b) => b.addEventListener('click', async () => {
+      const result = await ac('removeDoorRequirement', [door.id, b.dataset.remove]);
+      acResultToast(result);
+      if (result && result.ok) refreshAcDoors();
+    }));
+  }
+
+  function renderAcDoorDetail() {
+    const box = document.getElementById('ac-door-detail');
+    if (!box) return;
+    const door = acDoors.list.find((d) => d.id === acDoors.selectedId);
+    if (!door) { box.innerHTML = '<div class="empty-state">Velg en dør til venstre.</div>'; return; }
+
+    const deptItems = (acContext.departments || []).map((d) => ({ value: d.key, label: d.label }));
+    const permItems = [{ value: '', label: 'Ingen' }].concat((acContext.knownPermissions || []).map((p) => ({ value: p, label: acPermLabel(p) })));
+    // Rekkefolgen i units ER hierarkiet (forste = lavest, f.eks. "Patrulje") - et krav satt til
+    // den forste enheten er derfor apent for ALLE enheter i etaten, se server/doorhook.lua.
+    const unitItemsFor = (deptKey) => [{ value: '', label: 'Ingen (alle avdelinger)' }]
+      .concat(((acDept(deptKey) || {}).units || []).map((u) => ({ value: u.key, label: u.label })));
+    const initialDept = deptItems[0] && deptItems[0].value;
+
+    box.innerHTML = `
+      <div class="ac-head"><div class="ac-head__title"><h2>${esc(door.name || 'Dør')}</h2><span class="mono ac-faint">#${esc(door.id)}</span></div></div>
+      ${door.hasConflict ? `<div class="ac-warning">${acIcon('warn')}<div><b>Døren omgår kortsjekken</b>
+        <span>Characters/Groups/Items (eller Passcode) er satt i ox_doorlock – alle som matcher kommer inn uten kort, og kravene under blir virkningsløse. Tøm feltene med /doorlock.</span></div></div>` : ''}
+      <div class="ac-sec">
+        <div class="veh-sec__head"><h4>Krav</h4><span class="badge badge-cyan" id="ac-door-req-count">${door.existing.length}</span></div>
+        <div id="ac-door-reqs" class="ac-list"></div>
+      </div>
+      <div class="ac-sec">
+        <div class="veh-sec__head"><h4>Legg til / oppdater krav</h4></div>
+        <p class="ac-hint">Ett krav per etat – et nytt krav for samme etat erstatter det gamle.</p>
+        <div class="ac-form-row">
+          <div class="field"><label>Etat</label>${buildDropdown('ac-door-dept', deptItems, initialDept)}</div>
+          <div class="field" id="ac-door-unit-field"><label>Minimum avdeling</label>${buildDropdown('ac-door-unit', unitItemsFor(initialDept), '')}</div>
+          <div class="field"><label>Spesialtilgang</label>${buildDropdown('ac-door-perm', permItems, '')}</div>
+          <button type="button" class="btn btn-primary" id="ac-door-save">${acIcon('plus')}Legg til</button>
         </div>
       </div>
     `;
 
-    panel.querySelectorAll('[data-door-id]').forEach((row) => {
-      row.addEventListener('click', () => {
-        const door = doors.find((d) => String(d.id) === row.dataset.doorId);
-        if (door) openAcDoorModal(door);
-      });
-    });
-
-    document.getElementById('ac-find-nearest').addEventListener('click', async () => {
-      const result = await ac('findNearestDoor');
-      if (!result || !result.ok) { toast((result && result.message) || 'Fant ingen dør i nærheten.', 'error'); return; }
-      openAcDoorModal(result);
-    });
-  }
-
-  function openAcDoorModal(door) {
-    const deptItems = (acContext.departments || []).map((d) => ({ value: d.key, label: d.label }));
-    const permItems = [{ value: '', label: 'Ingen spesialtilgang' }]
-      .concat((acContext.knownPermissions || []).map((p) => ({ value: p, label: p })));
-
-    // Rekkefolgen i units ER hierarkiet (forste = lavest, f.eks. "Patrulje") - et krav satt til
-    // den forste enheten er derfor apent for ALLE enheter i etaten, se server/doorhook.lua.
-    function unitItemsFor(deptKey) {
-      const dept = (acContext.departments || []).find((d) => d.key === deptKey);
-      const units = (dept && dept.units) || [];
-      return [{ value: '', label: 'Ingen (alle avdelinger)' }].concat(units.map((u) => ({ value: u.key, label: u.label })));
-    }
-
-    const existingHtml = (door.existing || []).length ? door.existing.map((r) => `
-      <div class="ac-row">
-        <span>${esc(r.department)}${r.min_unit ? ' · min. ' + esc(r.min_unit) : ''}${r.required_permission ? ' · ' + esc(r.required_permission) : ''}</span>
-        <button type="button" class="btn btn-danger" data-remove-btn="${esc(r.department)}">Fjern</button>
-      </div>`).join('') : '<div class="empty-state">Ingen krav satt.</div>';
-
-    const initialDept = deptItems[0] && deptItems[0].value;
-
-    const body = `
-      ${door.hasConflict ? '<div style="background:var(--danger-soft);border:1px solid rgba(255,0,78,0.4);border-radius:8px;padding:10px 12px;margin-bottom:12px;color:var(--danger);font-size:12px;line-height:1.5;"><b>⚠ Denne døren har characters/groups/items satt i selve ox_doorlock.</b><br>Det betyr at ALLE som matcher den regelen (f.eks. hele politiet, uansett kort) kommer rett inn - kravene under blir da virkningsløse. Åpne /doorlock på denne døren og tøm feltene Characters/Groups/Items (og Passcode om satt) for at kortsjekken skal bety noe.</div>' : ''}
-      <div class="field"><label>Eksisterende krav</label>${existingHtml}</div>
-      <div class="field"><label>Etat</label>${buildDropdown('ac-door-dept', deptItems, initialDept)}</div>
-      <div class="field"><label>Minimum avdeling</label>${buildDropdown('ac-door-unit', unitItemsFor(initialDept), '')}</div>
-      <div class="field"><label>Krevd spesialtilgang</label>${buildDropdown('ac-door-perm', permItems, '')}</div>
-    `;
-
-    const foot = '<button type="button" class="btn btn-primary" id="ac-door-save">Legg til/oppdater</button>';
-
-    const overlay = openModal(door.name || ('Dør #' + door.id), body, foot, true);
+    renderAcDoorReqs();
     wireDropdown('ac-door-dept', deptItems, (newDept) => {
-      const unitField = overlay.querySelector('#ac-door-unit');
-      if (!unitField) return;
-      unitField.outerHTML = buildDropdown('ac-door-unit', unitItemsFor(newDept), '');
+      const unitField = document.getElementById('ac-door-unit-field');
+      unitField.innerHTML = `<label>Minimum avdeling</label>${buildDropdown('ac-door-unit', unitItemsFor(newDept), '')}`;
       wireDropdown('ac-door-unit', unitItemsFor(newDept));
     });
     wireDropdown('ac-door-unit', unitItemsFor(initialDept));
     wireDropdown('ac-door-perm', permItems);
 
-    overlay.querySelectorAll('[data-remove-btn]').forEach((btn) => {
-      btn.addEventListener('click', async () => {
-        const result = await ac('removeDoorRequirement', [door.id, btn.dataset.removeBtn]);
-        toast(result && result.message, result && result.ok ? 'success' : 'error');
-        closeModal();
-        renderAccessCard();
-      });
-    });
-
-    overlay.querySelector('#ac-door-save').addEventListener('click', async () => {
-      const department = ddValue('ac-door-dept');
-      const minUnit = ddValue('ac-door-unit') || '';
-      const permission = ddValue('ac-door-perm');
-      const result = await ac('setDoorRequirement', [door.id, department, minUnit, permission]);
-      toast(result && result.message, result && result.ok ? 'success' : 'error');
-      closeModal();
-      renderAccessCard();
+    document.getElementById('ac-door-save').addEventListener('click', async () => {
+      const result = await ac('setDoorRequirement', [door.id, ddValue('ac-door-dept'), ddValue('ac-door-unit') || '', ddValue('ac-door-perm') || '']);
+      acResultToast(result);
+      if (result && result.ok) refreshAcDoors();
     });
   }
 
@@ -1619,6 +1822,9 @@
   if (FRUITOS && IS_GAME) {
     const blocked = (title, text) => {
       el.app.classList.remove('hidden');
+      // Uten tilgang finnes det ikke noe navn/rolle å vise oppe til høyre.
+      const user = document.querySelector('.main__user');
+      if (user) user.style.display = 'none';
       el.content.innerHTML = `<div class="fruitos-blocked"><strong>${esc(title)}</strong><span>${esc(text)}</span></div>`;
     };
     if (window.FruitOS && window.FruitOS.mirror) {
@@ -1672,9 +1878,19 @@
         { id: 21, name: 'Sasw Sdas', status: 'rejected', reviewed_by: 'Mrr Groot', notes: 'Nope', submitted_at: new Date().toISOString(), info: [] },
       ]),
       getTransactions: () => ({ transactions: [{ id: 95, type: 'withdraw', amount: 50, date: new Date().toISOString(), note: 'TEST' }], total: 1, page: 1, pageSize: 10 }),
-      vehicleGetAccessContext: () => ({ isAdmin: true, isFullAdmin: true, adminVehicles: [{ vehicle: 'vsstreiters', label: 'Streiter Sivil' }], departmentGroups: {}, records: {} }),
-      vehicleGetCategories: () => ([{ key: 'sivil', label: 'Sivil' }, { key: 'hund', label: 'Hundepatrulje' }]),
-      vehicleSearchPlayers: () => ([{ citizenid: 'ABC123', name: 'Mrr Groot' }]),
+      vehicleGetAccessContext: () => ({
+        isAdmin: true, isFullAdmin: true, citizenid: 'ABC123', name: 'Mrr Groot', rank: 'Politimester',
+        adminVehicles: [{ vehicle: 'vsstreiters', label: 'Streiter Sivil' }, { vehicle: 'helapol', label: 'Helapol' }, { vehicle: 'xc90', label: 'Volvo XC90' }],
+        departmentGroups: { phs: 'Politihøgskolen', kripos: 'Kripos' },
+        records: { ABC123: { categories: { sivil: true } }, DEF456: { categories: { sivil: true, up: true }, vehicles: { helapol: true } } },
+      }),
+      vehicleGetCategories: () => ([{ key: 'sivil', label: 'Sivil' }, { key: 'hund', label: 'Hundepatrulje' }, { key: 'up', label: 'Utrykningspolitiet' }]),
+      vehicleSearchPlayers: () => ([
+        { citizenid: 'ABC123', name: 'Mrr Groot', rank: 'Politimester', self: true },
+        { citizenid: 'DEF456', name: 'Kari Berg', rank: 'Politioverbetjent' },
+        { citizenid: 'MNO345', name: 'Per Hansen', rank: 'Politimester', locked: true },
+      ]),
+      vehicleSaveAccess: (body) => ({ ok: true, message: 'OK (mock)', record: { [body.kind]: body.payload } }),
       accesscard_call: (body) => {
         const fn = body.fn;
         if (fn === 'getMenuContext') return {
@@ -1685,7 +1901,10 @@
             { key: 'ambulance', label: 'Ambulansetjenesten', units: [{ key: 'ambulanse', label: 'Ambulanse' }] },
           ],
         };
-        if (fn === 'getMyCards') return [{ serial: 'POL-2026-048213', departmentLabel: 'Politiet', status: 'active', issuedAt: '13.11.2015', expiresAt: '28.12.2026' }];
+        if (fn === 'getMyCards') return [
+          { serial: 'POL-2026-048213', departmentLabel: 'Politiet', unitLabel: 'Kripos', rankLabel: 'Politioverbetjent', status: 'active', issuedAt: '13.11.2025', expiresAt: '28.12.2026' },
+          { serial: 'POL-2025-771902', departmentLabel: 'Politiet', unitLabel: 'Patrulje', status: 'inactive', deactivationReason: 'REPLACED', issuedAt: '02.03.2025' },
+        ];
         if (fn === 'issueCard') return { ok: true, message: 'Adgangskort POL-2026-991122 er skrevet ut.' };
         if (fn === 'getServiceCertificate') return { ok: true, certificate: { serial: 'POL-2026-048213', firstName: 'Ola', lastName: 'Nordmann', birthdate: '12.04.1990', departmentLabel: 'Politiet', issuedAt: '13.11.2015', expiresAt: '28.12.2026', photoUrl: '' } };
         if (fn === 'searchCards') return [{ serial: 'POL-2026-048213', fullName: 'Ola Nordmann', ownerCitizenid: 'ABC123', department: 'police', departmentLabel: 'Politiet', unit: 'kripos', status: 'active', permissions: ['evidence_room'] }];
@@ -1695,7 +1914,7 @@
           { id: 1, name: 'MRPD - Bevisrom', existing: [{ department: 'police', min_unit: 'kripos', required_permission: 'evidence_room' }], hasConflict: false },
           { id: 2, name: 'MRPD - Baklager', existing: [], hasConflict: true },
           { id: 3, name: 'MRPD - Inngangsdør', existing: [{ department: 'police', min_unit: 'patrulje' }], hasConflict: false },
-        ];
+        ].concat(Array.from({ length: 18 }, (_, i) => ({ id: 10 + i, name: `Pillbox - Rom ${i + 1}`, existing: i % 3 ? [] : [{ department: 'ambulance' }], hasConflict: false })));
         if (fn === 'findNearestDoor') return { ok: true, id: 1, name: 'MRPD - Bevisrom', distance: 2.4, existing: [{ department: 'police', min_unit: 'kripos', required_permission: 'evidence_room' }], hasConflict: false };
         return { ok: true, message: 'OK (mock)' };
       },

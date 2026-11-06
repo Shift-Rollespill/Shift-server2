@@ -12,6 +12,7 @@ end
 
 RegisterNetEvent("mka-lasers:save")
 AddEventHandler("mka-lasers:save", function(laser)
+  if not IsPlayerAceAllowed(source, 'admin') then return end
   local resname = GetCurrentResourceName()
   local txt = LoadResourceFile(resname, "lasers.txt") or ""
   local newTxt = txt .. parseLaser(laser)

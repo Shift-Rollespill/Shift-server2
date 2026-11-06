@@ -1,0 +1,193 @@
+[
+    {
+        "model": "shutter_247",
+        "coords": {
+            "y": -1349.2127685546876,
+            "x": 29.10269927978515,
+            "z": 29.1095962524414
+        },
+        "store": 1,
+        "label": "24/7 front",
+        "id": 1,
+        "heading": 179.97888793945305
+    },
+    {
+        "model": "shutter_247",
+        "coords": {
+            "y": 589.5252904588575,
+            "x": -3038.5791341816468,
+            "z": 7.51556348800659
+        },
+        "copiedFrom": 1,
+        "store": 2,
+        "label": "24/7 front (kopi til butikk 2)",
+        "id": 2,
+        "heading": 287.7813185729738
+    },
+    {
+        "model": "shutter_247",
+        "coords": {
+            "y": 1004.4301522948624,
+            "x": -3239.973914936498,
+            "z": 12.44839572906494
+        },
+        "copiedFrom": 1,
+        "store": 3,
+        "label": "24/7 front (kopi til butikk 3)",
+        "id": 3,
+        "heading": 264.9240167183765
+    },
+    {
+        "model": "shutter_247",
+        "coords": {
+            "y": 6411.470450486035,
+            "x": 1731.1739365660442,
+            "z": 34.63682746887207
+        },
+        "copiedFrom": 1,
+        "store": 4,
+        "label": "24/7 front (kopi til butikk 4)",
+        "id": 4,
+        "heading": 153.67627335225354
+    },
+    {
+        "model": "shutter_247",
+        "coords": {
+            "y": 3740.679504512316,
+            "x": 1965.0493327320856,
+            "z": 31.96673011779785
+        },
+        "copiedFrom": 1,
+        "store": 6,
+        "label": "24/7 front (kopi til butikk 6)",
+        "id": 5,
+        "heading": 209.86079917126117
+    },
+    {
+        "model": "shutter_247",
+        "coords": {
+            "y": 2672.618590710247,
+            "x": 544.2249012968268,
+            "z": 41.78329658508301
+        },
+        "copiedFrom": 1,
+        "store": 7,
+        "label": "24/7 front (kopi til butikk 7)",
+        "id": 6,
+        "heading": 7.42892708058761
+    },
+    {
+        "model": "shutter_247",
+        "coords": {
+            "y": 3282.5252643359669,
+            "x": 2681.956580493753,
+            "z": 54.87722969055176
+        },
+        "copiedFrom": 1,
+        "store": 8,
+        "label": "24/7 front (kopi til butikk 8)",
+        "id": 7,
+        "heading": 240.7943180759538
+    },
+    {
+        "model": "shutter_247",
+        "coords": {
+            "y": 385.3710117050862,
+            "x": 2559.286323098987,
+            "z": 108.2316722869873
+        },
+        "copiedFrom": 1,
+        "store": 9,
+        "label": "24/7 front (kopi til butikk 9)",
+        "id": 8,
+        "heading": 267.6155485275579
+    },
+    {
+        "model": "shutter_247",
+        "coords": {
+            "y": 323.4473896514637,
+            "x": 376.58712849248345,
+            "z": 103.18946647644045
+        },
+        "copiedFrom": 1,
+        "store": 10,
+        "label": "24/7 front (kopi til butikk 10)",
+        "id": 9,
+        "heading": 165.78106546384309
+    },
+    {
+        "model": "shutter_ltd",
+        "coords": {
+            "y": -1756.9039306640626,
+            "x": -52.54703140258789,
+            "z": 29.83533477783203
+        },
+        "store": 12,
+        "label": "LTD front",
+        "id": 10,
+        "heading": 140.0869171142568
+    },
+    {
+        "model": "shutter_ltd",
+        "coords": {
+            "y": 4928.65673828125,
+            "x": 1698.5494384765626,
+            "z": 42.44349670410156
+        },
+        "store": 5,
+        "label": "LTD front (kopi til butikk 5)",
+        "id": 11,
+        "heading": 54.96386337874634
+    },
+    {
+        "model": "shutter_ltd",
+        "coords": {
+            "y": 788.7098942169646,
+            "x": -1821.8332180001292,
+            "z": 138.58830451965333
+        },
+        "copiedFrom": 12,
+        "store": 11,
+        "label": "LTD front (kopi til butikk 11)",
+        "id": 12,
+        "heading": 223.1904121543182
+    },
+    {
+        "model": "shutter_ltd",
+        "coords": {
+            "y": -916.5012138616509,
+            "x": -711.1954111574418,
+            "z": 19.6346321105957
+        },
+        "copiedFrom": 12,
+        "store": 13,
+        "label": "LTD front (kopi til butikk 13)",
+        "id": 13,
+        "heading": 180.2211369224643
+    },
+    {
+        "model": "shutter_ltd",
+        "coords": {
+            "y": -326.4545327413658,
+            "x": 1160.2364457346685,
+            "z": 69.62986183166504
+        },
+        "copiedFrom": 12,
+        "store": 14,
+        "label": "LTD front (kopi til butikk 14)",
+        "id": 14,
+        "heading": 190.3422650066551
+    },
+    {
+        "model": "shutter_247",
+        "coords": {
+            "y": 2654.48291015625,
+            "x": 1200.795166015625,
+            "z": 37.67088317871094
+        },
+        "store": 15,
+        "label": "Kiiya R68 24/7 front",
+        "id": 15,
+        "heading": 135.0470153808595
+    }
+]

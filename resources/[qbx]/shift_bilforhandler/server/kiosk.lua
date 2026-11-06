@@ -1,30 +1,19 @@
--- Katalogskjermene (se Config.KioskProps): /forskjerm erstatt skjuler en prop (FruitOS
--- sin /fjernprop-liste) og setter forhandlerens katalogskjerm inn på samme sted.
--- Katalogen er bare til visning og lik for alle.
+-- Katalogskjermene. Spilleren sikter på skjermen i spillet (/forskjerm plasser), og
+-- punktet + retningen lagres. Katalogen (bare visning) er lik for alle.
 local kiosks = {}
 
-local function row2kiosk(row)
-    local k = { id = row.id, dealer = row.dealer, model = row.model, kind = row.kind,
-        coords = vec3(row.x, row.y, row.z), normal = vec3(row.nx, row.ny, row.nz), heading = row.heading or 0.0, hideId = row.hide_id }
-    if row.base_x then k.base = vec3(row.base_x, row.base_y, row.base_z) end
-    return k
-end
-
-local function sync(target) TriggerClientEvent('shift_bilforhandler:kiosks', target or -1, kiosks) end
-
 AddEventHandler('shift_bilforhandler:dbReady', function()
-    -- Gammelt oppsett: skjermer som byttet tekstur på MLO-props (alle kopier i hele
-    -- bygget fikk katalogen) fjernes, og props som er byttet ut flyttes til den nye.
-    local removed = MySQL.update.await("DELETE FROM shift_bilforhandler_kiosks WHERE kind IS NULL OR kind <> 'erstatt'") or 0
-    if removed > 0 then print(('[shift_bilforhandler] %d gamle teksturskjermer er fjernet (bruk /forskjerm erstatt).'):format(removed)) end
-    for old, new in pairs(Config.KioskRename or {}) do
-        MySQL.update.await('UPDATE shift_bilforhandler_kiosks SET model = ? WHERE model = ?', { new, old })
+    -- Faste stativer fra config (kioskSpots): coords er nullpunktet til propen i
+    -- MLO-en. Klienten finner skjermen og retningen selv (auto = true).
+    for dealer, cfg in pairs(Config.Dealerships) do
+        for i, spot in ipairs(cfg.kioskSpots or {}) do
+            kiosks[#kiosks + 1] = { id = ('cfg_%s_%d'):format(dealer, i), dealer = dealer, model = cfg.kiosks and cfg.kiosks[1] or '', coords = spot, auto = true }
+        end
     end
-    kiosks = {}
     for _, row in ipairs(MySQL.query.await('SELECT * FROM shift_bilforhandler_kiosks') or {}) do
-        if Config.KioskProps[row.model] and row.base_x then kiosks[#kiosks + 1] = row2kiosk(row) end
+        kiosks[#kiosks + 1] = { id = row.id, dealer = row.dealer, model = row.model, coords = vec3(row.x, row.y, row.z), normal = vec3(row.nx, row.ny, row.nz) }
     end
-    sync()
+    TriggerClientEvent('shift_bilforhandler:kiosks', -1, kiosks)
 end)
 
 lib.callback.register('shift_bilforhandler:getKiosks', function()
@@ -48,54 +37,27 @@ lib.callback.register('shift_bilforhandler:kioskCatalogue', function(_, dealer)
     return data
 end)
 
-local function isVec3(v) return type(v) == 'vector3' end
-
-local function insert(src, k)
+lib.callback.register('shift_bilforhandler:placeKiosk', function(src, dealer, model, coords, normal)
+    if not Access.isAdmin(src) then return { ok = false, error = 'Kun for admin.' } end
+    if not Config.Dealerships[dealer] or type(coords) ~= 'vector3' or type(normal) ~= 'vector3' then return { ok = false, error = 'Ugyldig.' } end
     local player = exports.qbx_core:GetPlayer(src)
-    k.id = MySQL.insert.await([[
-        INSERT INTO shift_bilforhandler_kiosks (dealer, model, kind, x, y, z, nx, ny, nz, heading, base_x, base_y, base_z, hide_id, created_by)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-    ]], { k.dealer, k.model, k.kind, k.coords.x, k.coords.y, k.coords.z, k.normal.x, k.normal.y, k.normal.z, k.heading or 0.0,
-        k.base and k.base.x, k.base and k.base.y, k.base and k.base.z, k.hideId, player and player.PlayerData.citizenid })
-    kiosks[#kiosks + 1] = k
-    sync()
-    return k.id
-end
-
--- data = { base, heading, screen, normal, hide = { model, x, y, z } }
-lib.callback.register('shift_bilforhandler:replaceKiosk', function(src, dealer, model, data)
-    if not Access.isAdmin(src) then return { ok = false, error = 'Bare admin.' } end
-    local prop = Config.KioskProps[model]
-    if not Config.Dealerships[dealer] or not prop or type(data) ~= 'table'
-        or not isVec3(data.base) or not isVec3(data.screen) or not isVec3(data.normal) then
-        return { ok = false, error = 'Ugyldig.' }
-    end
-    local ped = GetPlayerPed(src)
-    if ped == 0 or #(GetEntityCoords(ped) - data.base) > 25.0 then return { ok = false, error = 'Du står for langt unna.' } end
-    local hideId
-    if type(data.hide) == 'table' then
-        if GetResourceState('shift_fruitos') ~= 'started' then return { ok = false, error = 'shift_fruitos kjører ikke (trengs for å skjule propen).' } end
-        hideId = exports.shift_fruitos:HideProp(src, { model = data.hide.model, x = data.hide.x, y = data.hide.y, z = data.hide.z, radius = 0.3 })
-        if not hideId then return { ok = false, error = 'Kunne ikke skjule propen.' } end
-    end
-    local id = insert(src, { dealer = dealer, model = model, kind = 'erstatt', coords = data.screen, normal = data.normal,
-        heading = tonumber(data.heading) or 0.0, base = data.base, hideId = hideId })
+    local id = MySQL.insert.await('INSERT INTO shift_bilforhandler_kiosks (dealer, model, x, y, z, nx, ny, nz, created_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
+        { dealer, tostring(model or ''), coords.x, coords.y, coords.z, normal.x, normal.y, normal.z, player and player.PlayerData.citizenid })
+    kiosks[#kiosks + 1] = { id = id, dealer = dealer, model = tostring(model or ''), coords = coords, normal = normal }
+    TriggerClientEvent('shift_bilforhandler:kiosks', -1, kiosks)
     return { ok = true, id = id }
 end)
 
 lib.callback.register('shift_bilforhandler:removeKiosk', function(src, id)
-    if not Access.isAdmin(src) then return { ok = false, error = 'Bare admin.' } end
+    if not Access.isAdmin(src) then return { ok = false } end
     for i, k in ipairs(kiosks) do
         if k.id == id then
+            if k.auto then return { ok = false } end -- faste stativer styres i config (kioskSpots)
             table.remove(kiosks, i)
             MySQL.query('DELETE FROM shift_bilforhandler_kiosks WHERE id = ?', { id })
-            -- Den skjulte propen kommer tilbake.
-            if k.hideId and GetResourceState('shift_fruitos') == 'started' then exports.shift_fruitos:UnhideProp(k.hideId) end
-            sync()
+            TriggerClientEvent('shift_bilforhandler:kiosks', -1, kiosks)
             return { ok = true }
         end
     end
-    return { ok = false, error = 'Fant ikke skjermen.' }
+    return { ok = false }
 end)
-
-lib.callback.register('shift_bilforhandler:isAdmin', function(src) return Access.isAdmin(src) end)

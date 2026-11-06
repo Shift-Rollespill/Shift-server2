@@ -17,6 +17,27 @@ return {
 		weight = 70000,
 		groups = shared.police
 	},
+	-- MRPD (NoPixel 4): samme personlige skap som over, to steder i stasjonen
+	{
+		coords = vec3(483.36, -1008.47, 30.69),
+		target = { loc = vec3(483.36, -1008.47, 30.69), length = 1.2, width = 1.2, heading = 0, minZ = 29.69, maxZ = 32.19, label = 'Åpne personlig lager' },
+		name = 'policelocker',
+		label = 'Personlig lager',
+		owner = true,
+		slots = 70,
+		weight = 70000,
+		groups = shared.police
+	},
+	{
+		coords = vec3(473.14, -994.74, 30.69),
+		target = { loc = vec3(473.14, -994.74, 30.69), length = 1.2, width = 1.2, heading = 0, minZ = 29.69, maxZ = 32.19, label = 'Åpne personlig lager' },
+		name = 'policelocker',
+		label = 'Personlig lager',
+		owner = true,
+		slots = 70,
+		weight = 70000,
+		groups = shared.police
+	},
 -- 	{
 -- 		coords = vec3(844.98, -1286.56, 28.24),
 -- 		target = {

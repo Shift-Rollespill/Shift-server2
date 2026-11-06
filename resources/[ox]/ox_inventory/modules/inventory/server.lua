@@ -80,16 +80,26 @@ local Vehicles = lib.load('data.vehicles')
 local RegisteredStashes = {}
 
 for _, stash in pairs(lib.load('data.stashes') or {}) do
-	RegisteredStashes[stash.name] = {
-		name = stash.name,
-		label = stash.label,
-		owner = stash.owner,
-		slots = stash.slots,
-		maxWeight = stash.weight,
-		groups = stash.groups or stash.jobs,
-		coords = shared.target and stash.target?.loc or stash.coords,
-        distance = stash.distance or 10
-	}
+	local coords = shared.target and stash.target?.loc or stash.coords
+	local existing = RegisteredStashes[stash.name]
+
+	-- Shift: samme navn flere steder = samme lager på alle plassene (f.eks. politiets
+	-- personlige skap). Avstandssjekken godtar en liste med posisjoner.
+	if existing and coords then
+		if type(existing.coords) ~= 'table' then existing.coords = { existing.coords } end
+		existing.coords[#existing.coords + 1] = coords
+	else
+		RegisteredStashes[stash.name] = {
+			name = stash.name,
+			label = stash.label,
+			owner = stash.owner,
+			slots = stash.slots,
+			maxWeight = stash.weight,
+			groups = stash.groups or stash.jobs,
+			coords = coords,
+			distance = stash.distance or 10
+		}
+	end
 end
 
 local GetVehicleNumberPlateText = GetVehicleNumberPlateText
@@ -2706,7 +2716,13 @@ lib.callback.register('ox_inventory:removeAmmoFromWeapon', function(source, slot
 
 	local slotData = inventory.items[slot]
 
-	if not slotData or not slotData.metadata.ammo or slotData.metadata.ammo < 1 then return end
+	if not slotData then return end
+
+	-- Magazine weapons drop the whole magazine (with its rounds) instead of loose ammo.
+	local unloaded = require('modules.magazines.server').unload(inventory, slot)
+	if unloaded ~= nil then return unloaded end
+
+	if not slotData.metadata.ammo or slotData.metadata.ammo < 1 then return end
 
 	local item = Items(slotData.name)
 

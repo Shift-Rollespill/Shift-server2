@@ -141,11 +141,10 @@ Figma `88:2`. Vises når spilleren står ved et sted som åpner systemet.
 
 | Sted | Hint |
 | --- | --- |
-| Jobbgarderobe, i jobbklær | `E` TILPASS JOBBANTREKK / `G` BYTT TIL SIVILE KLÆR |
-| Jobbgarderobe, i sivile klær | `E` TILPASS JOBBANTREKK / `G` BYTT TIL JOBBKLÆR |
+| Jobbgarderobe (på vakt, eller i uniform) | `E` JOBBUNIFORMER (ferdige uniformer fra shared/jobuniforms.lua, etter jobb og grad; uniformen lagres som vanlige klær og er på til man tar på noe annet) / `G` ANTREKK (egne lagrede antrekk) |
 | Klesbutikk | `E` ÅPNE KLESBUTIKK / `G` ANTREKK |
 | Garderobe i bolig | `E` ÅPNE GARDEROBE / `G` ANTREKK |
-| Frisør | `E` ÅPNE FRISØR |
+| Frisør | `E` ÅPNE FRISØR / `G` FRISYRER (lagrede frisyrer: hår og skjegg) |
 | Tatovør | `E` ÅPNE TATOVØR |
 | Plastisk kirurg | `E` ÅPNE PLASTISK KIRURG |
 

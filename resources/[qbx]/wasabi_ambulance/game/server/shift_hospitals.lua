@@ -63,10 +63,10 @@ local function defaultLayout()
         end
         local reception = config.CheckIn.Target.locationsArray[1]
         layout[id].reception = { coords = { x = reception.coords.x, y = reception.coords.y, z = reception.coords.z + 0.95 }, heading = reception.heading }
-        local coords = id == 'route68' and vec3(1101.15, 2735.0, 38.39) or vec3(306.63, -601.44, 43.28)
-        layout[id].storage = { coords = { x = coords.x, y = coords.y, z = coords.z }, heading = 0 }
-        coords = id == 'route68' and vec3(1105.69, 2735.0, 38.39) or vec3(308.58, -595.31, 43.28)
-        layout[id].wardrobe = { coords = { x = coords.x, y = coords.y, z = coords.z }, heading = 0 }
+        local coords = id == 'route68' and vec4(1101.15, 2735.0, 38.39, 0.0) or vec4(316.79, -599.32, 43.26, 309.393)
+        layout[id].storage = { coords = { x = coords.x, y = coords.y, z = coords.z }, heading = coords.w }
+        coords = id == 'route68' and vec4(1105.69, 2735.0, 38.39, 0.0) or vec4(319.956, -600.123, 43.26, 19.959)
+        layout[id].wardrobe = { coords = { x = coords.x, y = coords.y, z = coords.z }, heading = coords.w }
     end
 end
 
@@ -280,12 +280,6 @@ lib.callback.register('wasabi_ambulance:shiftLieDown', function(src, hospital, i
     publish()
     TriggerClientEvent('wasabi_ambulance:shiftLieDown', target, hospital, index)
     return true
-end)
-
-lib.callback.register('wasabi_ambulance:shiftReceipts', function(src)
-    local player = exports.qbx_core:GetPlayer(src)
-    if not ready or not player then return {} end
-    return MySQL.query.await('SELECT * FROM shift_hospital_receipts WHERE citizenid = ? ORDER BY id DESC LIMIT 20', { player.PlayerData.citizenid })
 end)
 
 lib.callback.register('wasabi_ambulance:shiftSetupAllowed', function(src)

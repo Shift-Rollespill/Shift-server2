@@ -1,7 +1,9 @@
 -- Shift: felles oppsett for kiiya_pillbox og kiiya_r68.
 -- /sykehusoppsett lagrer punkter i hospital_layout.json i denne ressursen.
 Config.ShiftHospitals = {
-    AdminOnly = false, -- Sett true før åpning. Krever ACE: shift.hospital.setup.
+    AdminOnly = true, -- Krever ACE: shift.hospital.setup (gitt til group.admin i server.cfg).
+    BedTargets = false, -- Midlertidig av: ingen «Legg deg»-target på sengene.
+    StoragePed = 's_m_m_paramedic_01', -- Ped ved ambulansens utstyrslager.
     Price = 1200,
     TreatmentDuration = 30000,
     EMSLimit = 2,

@@ -49,6 +49,13 @@ return {
     ---@param crime string
     ---@param vehicle number entity
     alertPolice = function(crime, vehicle)
+        -- Shift: var tom, så tyveri-varsler kom aldri fra nøkkelscriptet.
+        if GetResourceState('ps-dispatch') ~= 'started' then return end
+        if crime == 'carjack' then
+            exports['ps-dispatch']:CarJacking(vehicle)
+        else
+            exports['ps-dispatch']:VehicleTheft(vehicle)
+        end
     end,
 
     vehicleAlarmDuration = 10000,

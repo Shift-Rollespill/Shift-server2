@@ -1,5 +1,6 @@
 RegisterNetEvent("polyzone:printPoly")
 AddEventHandler("polyzone:printPoly", function(zone)
+  if not IsPlayerAceAllowed(source, 'admin') then return end
   local created_zones = LoadResourceFile(GetCurrentResourceName(), "polyzone_created_zones.txt") or ""
   local output = created_zones .. parsePoly(zone)
   SaveResourceFile(GetCurrentResourceName(), "polyzone_created_zones.txt", output, -1)
@@ -7,6 +8,7 @@ end)
 
 RegisterNetEvent("polyzone:printCircle")
 AddEventHandler("polyzone:printCircle", function(zone)
+  if not IsPlayerAceAllowed(source, 'admin') then return end
   local created_zones = LoadResourceFile(GetCurrentResourceName(), "polyzone_created_zones.txt") or ""
   local output = created_zones .. parseCircle(zone)
   SaveResourceFile(GetCurrentResourceName(), "polyzone_created_zones.txt", output, -1)
@@ -14,6 +16,7 @@ end)
 
 RegisterNetEvent("polyzone:printBox")
 AddEventHandler("polyzone:printBox", function(zone)
+  if not IsPlayerAceAllowed(source, 'admin') then return end
   local created_zones = LoadResourceFile(GetCurrentResourceName(), "polyzone_created_zones.txt") or ""
   local output = created_zones .. parseBox(zone)
   SaveResourceFile(GetCurrentResourceName(), "polyzone_created_zones.txt", output, -1)

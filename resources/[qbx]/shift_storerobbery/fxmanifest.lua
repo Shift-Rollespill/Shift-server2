@@ -13,6 +13,7 @@ client_scripts {
 }
 
 server_scripts {
+    '@oxmysql/lib/MySQL.lua',
     'config/server.lua',
     'bridge/server.lua',
     'server/*.lua'
@@ -27,7 +28,9 @@ shared_scripts {
 
 files {
     'web/note.html',
-    'locales/*.json'
+    'locales/*.json',
+    'html/safehack/*',
+    'html/safehack/fonts/*.ttf'
 }
 
 ui_page 'web/note.html'

@@ -7,6 +7,16 @@ description 'Politiresepsjon laget for shift'
 
 shared_scripts { '@ox_lib/init.lua', 'config.lua' }
 client_scripts { 'client.lua' }
+ui_page 'html/nui.html'
+
+files {
+    'html/nui.html',
+    'html/terminal.html',
+    'html/terminal.css',
+    'html/terminal.js',
+    'html/icon.svg'
+}
+
 server_scripts {
     '@oxmysql/lib/MySQL.lua',
     'server.lua'

@@ -218,7 +218,9 @@ local function findTradeIn(dealer)
     if not cfg.tradeIn then return nil end
     for _, veh in ipairs(GetAllVehicles()) do
         local pos = GetEntityCoords(veh)
-        if #(pos - cfg.tradeIn.coords) <= cfg.tradeIn.radius then
+        -- Leiebiler (shift_bilutleie) står som eide biler mens leien varer, men
+        -- kan ikke byttes inn.
+        if #(pos - cfg.tradeIn.coords) <= cfg.tradeIn.radius and not Entity(veh).state.bilutleie then
             local plate = qbx.string.trim(GetVehicleNumberPlateText(veh))
             local vehicleId = Entity(veh).state.vehicleid or exports.shift_vehicles:GetVehicleIdByPlate(plate)
             local row = vehicleId and exports.shift_vehicles:GetPlayerVehicle(vehicleId)

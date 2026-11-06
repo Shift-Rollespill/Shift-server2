@@ -586,7 +586,9 @@ end
 
 local function removeMachineEntity(id)
     local entity = machineEntities[id]
-    if entity and DoesEntityExist(entity) then
+    if type(entity) == 'table' then
+        exports.ox_target:removeZone(entity.zone)
+    elseif entity and DoesEntityExist(entity) then
         exports.ox_target:removeLocalEntity(entity, {
             'mw_wash_' .. id,
             'mw_pickup_' .. id,
@@ -610,16 +612,22 @@ local function createMachineEntity(machine)
 
     local id = machine.id
     local cfg = isFixed and Config.FixedWashers or Config.PortableWasher
-    local model = type(cfg.propModel) == 'string' and joaat(cfg.propModel) or cfg.propModel
-    if not loadModel(model) then return end
-
     local c = machine.coords
-    local entity = CreateObject(model, c.x, c.y, c.z - 1.0, false, true, false)
-    SetEntityHeading(entity, c.w or 0.0)
-    FreezeEntityPosition(entity, true)
-    SetModelAsNoLongerNeeded(model)
+    -- Maskinen står allerede i MLO-et: bare en target-sone, ingen prop.
+    local zoneOnly = isFixed and not cfg.propModel
+    local entity
 
-    machineEntities[id] = entity
+    if not zoneOnly then
+        local model = type(cfg.propModel) == 'string' and joaat(cfg.propModel) or cfg.propModel
+        if not loadModel(model) then return end
+
+        entity = CreateObject(model, c.x, c.y, c.z - 1.0, false, true, false)
+        SetEntityHeading(entity, c.w or 0.0)
+        FreezeEntityPosition(entity, true)
+        SetModelAsNoLongerNeeded(model)
+
+        machineEntities[id] = entity
+    end
 
     local options = {
         {
@@ -730,6 +738,17 @@ local function createMachineEntity(machine)
                 TriggerServerEvent('shift_moneywash:server:pickupMachine', id)
             end,
         }
+    end
+
+    if zoneOnly then
+        machineEntities[id] = {
+            zone = exports.ox_target:addSphereZone({
+                coords = vec3(c.x, c.y, c.z - 0.2),
+                radius = cfg.zoneRadius or 0.8,
+                options = options,
+            }),
+        }
+        return
     end
 
     exports.ox_target:addLocalEntity(entity, options)

@@ -67,6 +67,8 @@ function InitAppearance()
         if Config.PersistUniforms then
             LoadPlayerUniform()
         end
+        -- Shift: hadde spilleren uniformen på (relogg/restart), tas den på igjen.
+        CreateThread(ReapplyJobClothes)
     end)
     ResetBlips()
     if Config.BossManagedOutfits then
@@ -691,9 +693,12 @@ RegisterNetEvent("illenium-appearance:client:changeOutfit", function(data)
         appearanceDB = client.getPedAppearance(cache.ped)
     end
     if appearanceDB then
-        client.setPedComponents(cache.ped, data.components)
-        client.setPedProps(cache.ped, data.props)
-        client.setPedHair(cache.ped, appearanceDB.hair, appearanceDB.tattoos)
+        -- Shift: PlayerPedId(), not cache.ped: after a model swap cache.ped can still
+        -- point at the old ped, and reading that one saved an empty outfit.
+        local ped = PlayerPedId()
+        client.setPedComponents(ped, data.components)
+        client.setPedProps(ped, data.props)
+        client.setPedHair(ped, appearanceDB.hair, appearanceDB.tattoos)
 
         if data.disableSave then
             TriggerServerEvent("illenium-appearance:server:syncUniform", {
@@ -701,7 +706,7 @@ RegisterNetEvent("illenium-appearance:client:changeOutfit", function(data)
                 name = data.name
             }) -- Is a uniform
         else
-            local appearance = client.getPedAppearance(cache.ped)
+            local appearance = client.getPedAppearance(ped)
             TriggerServerEvent("illenium-appearance:server:saveAppearance", appearance)
         end
         Framework.CachePed()

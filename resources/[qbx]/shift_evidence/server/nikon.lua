@@ -266,6 +266,75 @@ Config.Functions.RegisterCallback('nikon:GetWebhook', function(source, cb, uploa
 end)
 
 -----------------------------------------------------------------------------------------------------------
+------------------------------------   Fivemanage og lb-tablet       ---------------------------------------
+-----------------------------------------------------------------------------------------------------------
+
+-- Bildene lastes opp til Fivemanage (Discord-lenker slutter a virke etter et dogn). Nokkelen blir pa
+-- serveren: kameraet far en engangsadresse. Nokkel: set shift_evidence_fivemanage "..." i instans.cfg,
+-- ellers brukes telefonens (shift_telefon_fivemanage).
+local FIVEMANAGE = 'https://api.fivemanage.com/api/v3/file/presigned-url'
+local PHOTO_HOSTS = { 'fivemanage.com', 'fmfile.com' }
+local uploadTimes = {}
+
+Config.Functions.RegisterCallback('nikon:GetUploadUrl', function(source, cb, uploadPath)
+    local src = source
+    if not uploadPath or not Config.Camera[uploadPath] then cb(false) return end
+    local key = GetConvar('shift_evidence_fivemanage', '')
+    if key == '' then key = GetConvar('shift_telefon_fivemanage', '') end
+    if key == '' then print('^3[nikon]^7 Mangler Fivemanage-nokkel: set shift_evidence_fivemanage "..." i instans.cfg.') cb(false) return end
+
+    -- Hoyst 12 bilder i minuttet per spiller.
+    local now, recent = os.time(), {}
+    for _, t in ipairs(uploadTimes[src] or {}) do if now - t < 60 then recent[#recent + 1] = t end end
+    if #recent >= 12 then uploadTimes[src] = recent cb(false) return end
+    recent[#recent + 1] = now
+    uploadTimes[src] = recent
+
+    local answered = false
+    local function done(v) if not answered then answered = true cb(v) end end
+    SetTimeout(10000, function() done(false) end)
+    PerformHttpRequest(FIVEMANAGE, function(status, body)
+        if status ~= 200 and status ~= 201 then print(('^1[nikon]^7 Fivemanage ga ingen opplastingsadresse (%s).'):format(status)) return done(false) end
+        local ok, res = pcall(json.decode, body or '')
+        local url = ok and type(res) == 'table' and type(res.data) == 'table' and res.data.presignedUrl
+        done(type(url) == 'string' and url:match('^https://') and url or false)
+    end, 'GET', '', { Authorization = key, ['User-Agent'] = 'shift_evidence' })
+end)
+
+local function photoHostOk(url)
+    if type(url) ~= 'string' or #url > 500 then return false end
+    local host = url:match('^https://([%w%.%-]+)/[^%s\'"<>]*$')
+    if not host then return false end
+    host = host:lower()
+    for _, allowed in ipairs(PHOTO_HOSTS) do
+        if host == allowed or host:sub(-(#allowed + 1)) == '.' .. allowed then return true end
+    end
+    return false
+end
+
+-- Send til nettbrett: legges i Bilder pa lb-tablet (tabletten til spilleren har citizenid som id).
+RegisterNetEvent('nikon:server:toTablet', function(url)
+    local src = source
+    if GetResourceState('lb-tablet') ~= 'started' then return end
+    if not photoHostOk(url) then Config.Functions.ServerNotify(src, 'Dette bildet kan ikke sendes til nettbrettet.', 'error') return end
+    local player = exports.qbx_core:GetPlayer(src)
+    local cid = player and player.PlayerData.citizenid
+    if not cid then return end
+    if not MySQL.scalar.await('SELECT 1 FROM lbtablet_tablets WHERE id = ?', { cid }) then
+        Config.Functions.ServerNotify(src, 'Du har ikke satt opp et nettbrett ennå.', 'error')
+        return
+    end
+    if MySQL.scalar.await('SELECT 1 FROM lbtablet_photos WHERE tablet_id = ? AND link = ?', { cid, url }) then
+        Config.Functions.ServerNotify(src, 'Bildet ligger allerede på nettbrettet.', 'error')
+        return
+    end
+    MySQL.insert.await('INSERT INTO lbtablet_photos (tablet_id, link, size) VALUES (?, ?, 0)', { cid, url })
+    Config.Functions.ServerNotify(src, 'Bildet er sendt til Bilder på nettbrettet.', 'success')
+end)
+
+AddEventHandler('playerDropped', function() uploadTimes[source] = nil end)
+
+-----------------------------------------------------------------------------------------------------------
 ------------------------------------           Threads              ---------------------------------------
 -----------------------------------------------------------------------------------------------------------
 

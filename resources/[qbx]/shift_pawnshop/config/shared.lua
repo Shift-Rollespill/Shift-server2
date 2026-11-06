@@ -292,6 +292,18 @@ return {
 
 -- Bank
 {
+    item = 'gold_bar',
+    price = math.random(600, 1000)
+},
+{
+    item = 'necklace',
+    price = math.random(2000, 3500)
+},
+{
+    item = 'watch',
+    price = math.random(1500, 3000)
+},
+{
     item = 'goldbar',
     price = math.random(7000, 17000)
 },
@@ -302,10 +314,6 @@ return {
 {
     item = 'pinkdiamond',
     price = math.random(120000, 160000)
-},
-{
-    item = 'panther',
-    price = math.random(220000, 300000)
 },
 {
     item = 'pnecklace',

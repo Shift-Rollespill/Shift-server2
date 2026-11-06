@@ -262,19 +262,27 @@ end
 function TakePhoto()
     if deviceSettings.flashEnabled then Wait(50) end
 
-    Config.Functions.TriggerCallback('nikon:GetWebhook', function(webhook)
-        exports['screenshot-basic']:requestScreenshotUpload(webhook, 'files[]', {encoding = 'jpg'}, function(data)
-            local resp = json.decode(data)
+    -- Opplasting til Fivemanage med en engangsadresse fra serveren (Discord-lenker slutter a virke etter et dogn).
+    Config.Functions.TriggerCallback('nikon:GetUploadUrl', function(webhook)
+        if type(webhook) ~= 'string' or not webhook:match('^https://') then
+            Config.Functions.Notify('Kunne ikke lagre bildet akkurat na, prov igjen.', 'error')
+            PlaySoundFrontend(-1, "5_SEC_WARNING", "HUD_MINI_GAME_SOUNDSET", false)
+            return
+        end
+        exports['screenshot-basic']:requestScreenshotUpload(webhook, 'file', {encoding = 'jpg'}, function(data)
+            local decoded, resp = pcall(json.decode, data or '')
+            resp = decoded and type(resp) == 'table' and resp or nil
+            local link = resp and type(resp.data) == 'table' and type(resp.data.url) == 'string' and resp.data.url or nil
             local photodata = {}
 
             if cameraErrors[webhook] then Config.Functions.Notify('Please contact your image space administrator or Nikoff customer support!', 'error') Config.Functions.Notify(cameraErrors[webhook].notify, 'error') print((cameraErrors[webhook].print):format(deviceSettings.uploadPath)) PlaySoundFrontend(-1, "5_SEC_WARNING", "HUD_MINI_GAME_SOUNDSET", false) return end
 
-            if resp and resp.attachments then
+            if link then
                 PlaySoundFrontend(-1, "Camera_Shoot", "Phone_Soundset_Franklin", false)
 
                 photodata = {
-                    url = resp.attachments[1].url, 
-                    id = resp.attachments[1].id,
+                    url = link,
+                    id = resp.data.id or tostring(ostime),
                     time = ostime,
                     uploadPath = deviceSettings.uploadPath,
                     exif = {
@@ -305,8 +313,7 @@ function TakePhoto()
                     TriggerServerEvent('evidence:server:updateimagespace', photodata)
                 end                  
             else
-                if not resp then print('Did not recieve a response from requestScreenshotUpload(), please check your webhook to see if it is correct', webhook, data) end
-                if not resp and not resp.attachments then print('Recieved response that did not contain attachment, please check your webhook to see if it is correct') end
+                print('[nikon] Fivemanage svarte ikke med en bildelenke:', data)
                 Config.Functions.Notify('Unable to save photo, please check your settings or contact Nikoff customer support!', 'error') 
                 PlaySoundFrontend(-1, "5_SEC_WARNING", "HUD_MINI_GAME_SOUNDSET", false)
             end
@@ -793,6 +800,21 @@ function ManagePhoto(photo)
         }
     end
 
+    -- Send til nettbrett: bildet havner i Bilder pa lb-tablet og kan legges ved MDT-rapporter.
+    if GetResourceState('lb-tablet') == 'started' then
+        nikoffMenu[#nikoffMenu+1] = {
+            header = 'Send til nettbrett',
+            title = 'Send til nettbrett',
+            params = {
+                isAction = true,
+                event = SendToTablet,
+                args = photo,
+            },
+            onSelect = SendToTablet,
+            args = photo,
+        }
+    end
+
     nikoffMenu[#nikoffMenu+1] = {
         header = "<- Back",
         title = "<- Back",
@@ -807,6 +829,11 @@ function ManagePhoto(photo)
         args = {imageSpace = curImageSpace, page = curPage, amount = curAmount or 20},
     }
     OpenContext(nikoffMenu, ('nikoff_%s.jpg'):format(photo.id))
+end
+
+function SendToTablet(photo)
+    TriggerServerEvent('nikon:server:toTablet', photo.url)
+    ManagePhoto(photo)
 end
 
 function UpdateMDT(data)

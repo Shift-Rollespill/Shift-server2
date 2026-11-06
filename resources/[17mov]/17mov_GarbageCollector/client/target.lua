@@ -33,6 +33,11 @@ function AddDumpstersToTarget(dumpstersModels)
             icon = "fa-solid fa-trash-can-arrow-up",
             label = _L("Job.Gameplay.SearchDumpster"),
             distance = 2,
+            -- Shift: ox_inventory legger også «Søk i søppelkasse» på de samme
+            -- søppelkassene. Uten prioritet fikk inventaret tasten E og jobben
+            -- G, så E åpnet inventaret i stedet for å ta ut søppel. Nå får
+            -- jobben E mens du er på jobb.
+            targetPriority = 20,
             canInteract = function()
                 return OnDuty and not Functions.IsInAnim
             end,
@@ -48,6 +53,7 @@ function AddModelsToTarget(models)
             icon = "fa-solid fa-trash-can-arrow-up",
             label = _L("Job.Gameplay.Pick"),
             distance = 2,
+            targetPriority = 20,
             canInteract = function()
                 return OnDuty
             end,
@@ -148,3 +154,67 @@ local _SetEntityDrawOutlineColor = SetEntityDrawOutlineColor
 SetEntityDrawOutlineColor = function(r, g, b, a)
     return _SetEntityDrawOutlineColor(0, 180, 200, a or 255)
 end
+
+
+-- ===========================================================================
+-- Shift: sikkerhetsnett for kartblipen
+-- Blipen lages i den låste delen av scriptet (client.lua). Hvis den ikke
+-- finnes på kartet etter oppstart, lager vi den her fra Config.Blips. Dukker
+-- scriptets egen blip opp senere, fjernes vår, så det aldri blir to.
+-- ===========================================================================
+local fallbackBlips = {}
+
+local function CountBlipsNear(sprite, pos)
+    local count = 0
+    local blip = GetFirstBlipInfoId(sprite)
+    while DoesBlipExist(blip) do
+        local c = GetBlipInfoIdCoord(blip)
+        if #(vector2(c.x, c.y) - vector2(pos.x, pos.y)) < 3.0 then
+            count = count + 1
+        end
+        blip = GetNextBlipInfoId(sprite)
+    end
+    return count
+end
+
+local function PlayerMaySeeBlip()
+    if not Config.RestrictBlipToRequiredJob or Config.RequiredJob == "none" then return true end
+    local ok, data = pcall(GetPlayerData)
+    return ok and data and data.job and data.job.name == Config.RequiredJob
+end
+
+CreateThread(function()
+    Wait(15000) -- gi scriptet tid til å lage sin egen blip først
+    while true do
+        for i, b in pairs(Config.Blips or {}) do
+            local ours = fallbackBlips[i]
+            local count = CountBlipsNear(b.Sprite, b.Pos)
+
+            if ours and DoesBlipExist(ours) then
+                if count >= 2 or not PlayerMaySeeBlip() then
+                    RemoveBlip(ours)
+                    fallbackBlips[i] = nil
+                end
+            elseif count == 0 and PlayerMaySeeBlip() then
+                local blip = AddBlipForCoord(b.Pos.x, b.Pos.y, b.Pos.z)
+                SetBlipSprite(blip, b.Sprite)
+                SetBlipDisplay(blip, 4)
+                SetBlipScale(blip, b.Scale or 0.8)
+                SetBlipColour(blip, b.Color or 0)
+                SetBlipAsShortRange(blip, true)
+                BeginTextCommandSetBlipName("STRING")
+                AddTextComponentSubstringPlayerName(b.Label or "Søppel jobb")
+                EndTextCommandSetBlipName(blip)
+                fallbackBlips[i] = blip
+            end
+        end
+        Wait(30000)
+    end
+end)
+
+AddEventHandler("onResourceStop", function(resource)
+    if resource ~= GetCurrentResourceName() then return end
+    for _, blip in pairs(fallbackBlips) do
+        if DoesBlipExist(blip) then RemoveBlip(blip) end
+    end
+end)

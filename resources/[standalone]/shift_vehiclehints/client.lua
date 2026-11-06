@@ -167,6 +167,8 @@ local function hide()
     visible = false
     signature = ''
     SendNUIMessage({ action = 'hide' })
+    -- shift_radar flytter radarpanelet ned igjen når baren forsvinner.
+    TriggerEvent('shift_vehiclehints:visible', false)
 end
 
 ---@param vehicle number
@@ -196,6 +198,10 @@ local function show(vehicle, isDriver)
         SendNUIMessage({ action = 'hud', hud = hud })
     end
 
+    if not visible then
+        -- shift_radar flytter radarpanelet opp over baren mens den vises.
+        TriggerEvent('shift_vehiclehints:visible', true)
+    end
     visible = true
 end
 
@@ -260,6 +266,11 @@ end, false)
 exports('SetEnabled', function(state)
     enabled = state and true or false
     if not enabled then hide() end
+end)
+
+--- Om baren vises akkurat nå (brukes av shift_radar for å legge seg over den).
+exports('IsVisible', function()
+    return visible
 end)
 
 --- Viser baren på nytt i `duration` ms (eller Config.DisplayTime).

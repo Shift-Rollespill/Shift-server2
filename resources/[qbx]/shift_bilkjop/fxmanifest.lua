@@ -9,7 +9,6 @@ author 'Sandeeer'
 description 'Bilkjøp for bedrifter'
 version '1.0.0'
 
-
 shared_scripts {
     'config.lua'
 }
@@ -26,7 +25,6 @@ server_scripts {
     'server/sv_main.lua'
 }
 
-
 -- Bilkjøpet er en app i FruitOS (shift_fruitos).
 files {
     'html/nui.html',
@@ -36,10 +34,8 @@ files {
     'html/assets/*.png',
     'html/assets/*.svg',
     'html/assets/fonts/*.woff2',
-    'html/assets/vehicles/*.png',
-    'html/assets/vehicles/*.jpg',
-    'html/assets/vehicles/*.jpeg',
-    'html/assets/vehicles/*.webp'
+    -- Bilbilder: legg png/jpg/jpeg/webp i html/assets/vehicles/ (placeholder.png holder glob-en i live)
+    'html/assets/vehicles/*'
 }
 
 escrow_ignore {

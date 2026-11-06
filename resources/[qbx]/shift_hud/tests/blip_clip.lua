@@ -14,7 +14,7 @@ local function add(sprite, x, y, display, entity)
     return nextId
 end
 
-package.preload['configs.config'] = function() return { mapClip = { blipRadius = 100, pauseTrip = false } } end
+package.preload['configs.config'] = function() return { debug = true, mapClip = { blipRadius = 100, pauseTrip = false } } end
 cache = { ped = 7 }
 lib = { notify = function() end }
 function print() end

@@ -97,8 +97,16 @@ const InventoryContext: React.FC = () => {
         {isPlayerItem && <MenuItem onClick={() => handleClick({ action: 'use' })} label={Locale.ui_use || 'Use'} />}
         {isPlayerItem && <MenuItem onClick={() => handleClick({ action: 'give' })} label={Locale.ui_give || 'Give'} />}
         <MenuItem onClick={() => handleClick({ action: 'drop' })} label={Locale.ui_drop || 'Drop'} />
-        {item && item.metadata?.ammo > 0 && (
-          <MenuItem onClick={() => handleClick({ action: 'removeAmmo' })} label={Locale.ui_remove_ammo} />
+        {item && (item.metadata?.ammo > 0 || item.metadata?.loadedMagazine) && (
+          <MenuItem
+            onClick={() => handleClick({ action: 'removeAmmo' })}
+            label={
+              !item.metadata?.specialAmmo &&
+              Items[`magazine_${item.name.replace('WEAPON_', '').toLowerCase()}`]
+                ? Locale.ui_remove_magazine || 'Ta ut magasin'
+                : Locale.ui_remove_ammo
+            }
+          />
         )}
         {item && item.metadata?.serial && (
           <MenuItem

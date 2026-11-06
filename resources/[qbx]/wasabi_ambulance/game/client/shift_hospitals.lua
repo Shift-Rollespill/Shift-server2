@@ -20,25 +20,20 @@ local function cleanupTargets()
     zones, peds = {}, {}
 end
 
-local function receipts()
-    local rows = lib.callback.await('wasabi_ambulance:shiftReceipts', false)
-    local options = {}
-    for _, row in ipairs(rows or {}) do
-        options[#options + 1] = {
-            title = ('Kvittering #%s – %s'):format(row.id, Config.ShiftHospitals.Hospitals[row.hospital].label),
-            description = ('Pris: %s kr | Betalt: %s kr | Gjeld etter besøket: %s kr'):format(row.cost, row.paid, row.debt),
-            metadata = { { label = 'Bank', value = row.bank_paid .. ' kr' }, { label = 'Kontanter', value = row.cash_paid .. ' kr' } }
-        }
-    end
-    if #options == 0 then options[1] = { title = 'Ingen kvitteringer ennå', disabled = true } end
-    lib.registerContext({ id = 'shift_hospital_receipts', title = 'Mine sykehuskvitteringer', options = options })
-    lib.showContext('shift_hospital_receipts')
+local function spawnPed(model, point)
+    lib.requestModel(model)
+    local ped = CreatePed(4, joaat(model), point.coords.x, point.coords.y, point.coords.z - 0.95, point.heading, false, true)
+    FreezeEntityPosition(ped, true)
+    SetEntityInvincible(ped, true)
+    SetBlockingOfNonTemporaryEvents(ped, true)
+    SetModelAsNoLongerNeeded(joaat(model))
+    peds[#peds + 1] = ped
 end
 
 function ShiftRequestCheckIn(hospital, respawn)
     if pending or ShiftHospitalAdmission or lying then return end
     pending = true
-    if respawn or lib.progressCircle({ duration = 3000, label = 'Registrerer innsjekking', canCancel = true,
+    if respawn or lib.progressBar({ duration = 3000, label = 'Registrerer innsjekking', canCancel = true,
         useWhileDead = true, disable = { move = true, car = true, combat = true },
         anim = { dict = 'missheistdockssetup1clipboard@base', clip = 'base' } }) then
         lib.callback.await('wasabi_ambulance:shiftCheckIn', false, hospital, respawn == true)
@@ -55,27 +50,19 @@ local function refreshTargets()
         local reception = data.reception
         Config.Locations[id].RespawnPoint.coords = coords(reception.coords)
         Config.Locations[id].RespawnPoint.heading = reception.heading
-        lib.requestModel('s_m_m_doctor_01')
-        local ped = CreatePed(4, joaat('s_m_m_doctor_01'), reception.coords.x, reception.coords.y, reception.coords.z - 0.95,
-            reception.heading, false, true)
-        FreezeEntityPosition(ped, true)
-        SetEntityInvincible(ped, true)
-        SetBlockingOfNonTemporaryEvents(ped, true)
-        peds[#peds + 1] = ped
+        spawnPed('s_m_m_doctor_01', reception)
         zones[#zones + 1] = exports.ox_target:addSphereZone({ coords = coords(reception.coords), radius = 1.4,
             options = {
                 { name = 'shift_checkin_' .. id, label = 'Sjekk inn – 1 200 kr', icon = 'fa-solid fa-stethoscope', distance = 2.5,
                     canInteract = function() return not lying and not ShiftHospitalAdmission and not pending end,
-                    onSelect = function() ShiftRequestCheckIn(id, false) end },
-                { name = 'shift_receipts_' .. id, label = 'Se mine kvitteringer', icon = 'fa-solid fa-receipt', onSelect = receipts },
-                { name = 'shift_cancel_' .. id, label = 'Forlat ventekøen', icon = 'fa-solid fa-xmark',
-                    onSelect = function() TriggerServerEvent('wasabi_ambulance:shiftRelease') notify('Du har forlatt ventekøen.') end }
+                    onSelect = function() ShiftRequestCheckIn(id, false) end }
             } })
-        zones[#zones + 1] = exports.ox_target:addSphereZone({ coords = coords(data.storage.coords), radius = 1.0,
-            options = { { name = 'shift_storage_' .. id, label = 'Åpne sykehuslager', icon = 'fa-solid fa-box',
+        zones[#zones + 1] = exports.ox_target:addSphereZone({ coords = coords(data.wardrobe.coords), radius = 1.0,
+            options = { { name = 'shift_wardrobe_' .. id, label = 'Jobbgarderobe', icon = 'fa-solid fa-shirt',
                 groups = { ambulance = 0 }, canInteract = medic,
-                onSelect = function() exports.ox_inventory:openInventory('stash', 'shift_hospital_' .. id) end } } })
-        for index, bed in ipairs(data.beds) do
+                -- Jobbantrekk fra illenium-appearance (Config.Outfits.ambulance), etter grad.
+                onSelect = function() TriggerEvent('illenium-apearance:client:outfitsCommand', true) end } } })
+        for index, bed in ipairs(Config.ShiftHospitals.BedTargets and data.beds or {}) do
             local bedIndex = index
             zones[#zones + 1] = exports.ox_target:addBoxZone({ coords = coords(bed.coords), size = vec3(1.1, 2.2, 1.2),
                 rotation = bed.heading, options = { {
@@ -92,7 +79,6 @@ local function refreshTargets()
                 } } })
         end
     end
-    SetModelAsNoLongerNeeded(joaat('s_m_m_doctor_01'))
 end
 
 RegisterNetEvent('wasabi_ambulance:shiftLieDown', function(hospital, index)
@@ -296,8 +282,6 @@ RegisterCommand('sykehusoppsett', function()
     lib.registerContext({ id = 'shift_hospital_setup', title = 'Sykehusoppsett', options = options })
     lib.showContext('shift_hospital_setup')
 end, false)
-
-RegisterCommand('sykehuskvitteringer', receipts, false)
 
 AddStateBagChangeHandler('ShiftHospitalLayout', 'global', function()
     SetTimeout(250, refreshTargets)

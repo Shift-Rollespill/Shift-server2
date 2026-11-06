@@ -1771,10 +1771,11 @@ if Config.Debug.DebugCommand then
         local src = source
 
         TriggerClientEvent('evidence:client:debugmenu', src)
-    end)
+    end, 'admin')
 end
 
 RegisterNetEvent('evidence:server:SetServerDebugVariable', function(data)
+    if not IsPlayerAceAllowed(source, 'admin') then return end
     Config.Debug[data.var].enabled = not data.bool
     
     TriggerClientEvent('evidence:client:setdebugvariable', -1, data)

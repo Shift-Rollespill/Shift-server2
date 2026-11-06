@@ -1,0 +1,32 @@
+diff --git a/resources/[qbx]/qbx_core/html/me.html b/resources/[qbx]/qbx_core/html/me.html
+index 6f6d2dc46..fe132eaf2 100644
+--- a/resources/[qbx]/qbx_core/html/me.html
++++ b/resources/[qbx]/qbx_core/html/me.html
+@@ -69,6 +69,7 @@
+     clearTimeout(it.rm);
+     it.el.textContent = text;
+     requestAnimationFrame(function () { it.el.classList.add('shown'); });
++    startLoop();
+   }
+ 
+   function hide(id) {
+@@ -104,9 +105,18 @@
+       it.el.classList.remove('offscreen');
+       it.el.style.transform = 'translate3d(' + (it.x * w).toFixed(2) + 'px,' + (it.y * h).toFixed(2) + 'px,0) translate(-50%,-50%)';
+     }
++    // Ytelse: løkka går bare mens det finnes /me-tekster. Før gikk den 60 ganger
++    // i sekundet hele tiden (målt hodeløst: ~7,6 ms CPU/s helt uten tekst).
++    for (var any in items) { requestAnimationFrame(frame); return; }
++    running = false;
++  }
++
++  var running = false;
++  function startLoop() {
++    if (running) return;
++    running = true;
+     requestAnimationFrame(frame);
+   }
+-  requestAnimationFrame(frame);
+ 
+   window.addEventListener('message', function (e) {
+     var m = e.data || {};

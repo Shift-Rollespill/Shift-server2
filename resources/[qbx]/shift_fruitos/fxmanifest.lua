@@ -26,6 +26,7 @@ ui_page 'html/keys.html'
 
 files {
     'html/keys.html',
+    'html/hints/*',
     'html/os.html',
     'html/os.css',
     'html/os.js',

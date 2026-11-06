@@ -333,9 +333,14 @@ html.fruitos, html.fruitos body { background: var(--bg); }
     background: radial-gradient(ellipse at 50% 60%, #1d2b36, #0a0f16 75%);
 }
 .thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
-/* uz_AutoShot rammer inn bilen med mye luft; zoom den inn i visningen. */
-.thumb img.shot, .hero img.shot { transform: scale(1.55); }
+/* Vehicle Studio-bildene er allerede tett beskåret, så de vises uten zoom. */
 .thumb svg { width: 20px; height: 20px; opacity: .25; }
+
+/* Lasting før dataene er kommet (bare i FruitOS). */
+.loading-screen { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; background: var(--bg); }
+.loading-screen p { color: var(--muted); font-size: 15px; font-weight: 500; }
+.status-spinner { width: 38px; height: 38px; border: 3px solid var(--line); border-top-color: var(--primary); border-radius: 50%; animation: status-spin .8s linear infinite; }
+@keyframes status-spin { to { transform: rotate(360deg); } }
 
 .list-hint { flex: none; padding: 10px 4px 0; color: var(--faint); font-size: 12px; font-weight: 500; }
 
@@ -455,6 +460,10 @@ html.fruitos, html.fruitos body { background: var(--bg); }
 .btn-primary:disabled { color: rgba(255, 255, 255, .45); background: rgba(255, 255, 255, .08); }
 .btn-ghost { min-width: 140px; border: 1px solid var(--line); color: rgba(255, 255, 255, .85); font-size: 14px; font-weight: 600; background: var(--surface-2); }
 .btn-ghost:hover { border-color: rgba(255, 255, 255, .25); }
+.btn-loan { padding: 0 18px; border: 1px solid var(--primary-line); color: #66dbeb; font-size: 14px; font-weight: 600; }
+.btn-loan:hover:not(:disabled) { background: var(--primary-soft); }
+.btn-loan:disabled { border-color: var(--line); color: rgba(255, 255, 255, .45); }
+.btn-loan + .btn-primary { min-width: 0; }
 .btn-danger { height: 38px; padding: 0 14px; border: 1px solid rgba(255, 59, 107, .5); color: var(--danger-text); font-size: 13px; font-weight: 600; border-radius: 8px; }
 .btn-danger:hover:not(:disabled) { background: rgba(255, 59, 107, .1); }
 .btn-danger.armed { color: #fff; border-color: var(--danger); background: var(--danger); }
@@ -520,6 +529,8 @@ html.fruitos, html.fruitos body { background: var(--bg); }
 .status::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--positive); }
 .status.ended { color: var(--muted); background: rgba(255, 255, 255, .06); }
 .status.ended::before { background: var(--faint); }
+.status.loan { color: #66dbeb; background: var(--primary-soft); }
+.status.loan::before { background: var(--primary); }
 
 .note { display: flex; align-items: center; gap: 8px; margin-top: 12px; color: var(--muted); font-size: 12px; }
 .note svg { width: 16px; height: 16px; opacity: .7; }

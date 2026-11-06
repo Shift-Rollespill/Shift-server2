@@ -11,7 +11,7 @@ return {
     stationBlips = {
         {
             enabled = true,
-            coords = vec3(-598.777, -632.282, 32.558),
+            coords = vec3(446.01, -982.41, 30.69),
             sprite = 60,
             color = 38,
             scale = 0.8,

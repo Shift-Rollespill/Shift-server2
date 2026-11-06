@@ -1,0 +1,753 @@
+@charset "UTF-8";
+/* ===========================================================================
+   Shift-tema for shift_banking
+   ---------------------------------------------------------------------------
+   shift_banking er TGG Advanced Banking, escrow-beskyttet: ui/build er en
+   ferdig bygget React-bundle (styled-components + antd) uten kildekode. Derfor
+   ligger temaet i dette stilarket, som lastes ETTER bundelen fra
+   ui/build/index.html, og som overstyrer bundelens egne CSS-variabler og de
+   stabile tgg-*-klassene i stedet for å endre bundelen. En oppdatering av
+   ressursen kan legges rett oppå -- bare index.html må få lenka hit tilbake.
+
+   Samme designspråk som shift_garages (web/dist/shift-theme.css) og
+   illenium-appearance (web/src/style.css):
+
+     * Paletten er serverens delte designsystem i
+       resources/[ox]/ox_lib/web/src/theme/tokens.ts (token-navn i
+       kommentarene under :root).
+     * Én skrift: Barlow Condensed. BoldItalic = display-stilen (kursiv,
+       versaler, sperret) for titler, knapper, menyer, etiketter og tall.
+       SemiBold stående = tekstsnittet for løpende tekst og skjemafelt.
+     * Null hjørneradius. Mørke flater; cyan er reservert primærhandlingen og
+       valgt tilstand.
+
+   Primær-/sekundærfargen og tekstfargene settes av bundelen fra
+   config/config.style.lua (inline på <html>), så de står der og ikke her.
+   =========================================================================== */
+
+/* ── Skrifter ──
+   Bundelen bruker fire familier: Satoshi, Satoshi-M, Satoshi-S og Satoshi-B. I stedet for å
+   jakte på hver eneste selektor redefineres de tre familiene her til Barlow
+   Condensed -- en senere @font-face med samme navn vinner. size-adjust
+   kompenserer for at Barlow Condensed er smalere og lavere enn Satoshi, så
+   bundelens faste pikselstørrelser fortsatt gir lesbar tekst. */
+@font-face {
+  font-family: "Satoshi";
+  src: url("./fonts/BarlowCondensed-SemiBold.ttf") format("truetype");
+  size-adjust: 112%;
+  font-display: block;
+}
+@font-face {
+  font-family: "Satoshi-M";
+  src: url("./fonts/BarlowCondensed-SemiBold.ttf") format("truetype");
+  size-adjust: 112%;
+  font-display: block;
+}
+@font-face {
+  font-family: "Satoshi-S";
+  src: url("./fonts/BarlowCondensed-SemiBold.ttf") format("truetype");
+  size-adjust: 112%;
+  font-display: block;
+}
+@font-face {
+  font-family: "Satoshi-B";
+  src: url("./fonts/BarlowCondensed-BoldItalic.ttf") format("truetype");
+  size-adjust: 112%;
+  font-display: block;
+}
+@font-face {
+  font-family: "Shift Display";
+  src: url("./fonts/BarlowCondensed-BoldItalic.ttf") format("truetype");
+  font-weight: 700 900;
+  font-style: italic;
+  size-adjust: 112%;
+  font-display: block;
+}
+@font-face {
+  font-family: "Shift Text";
+  src: url("./fonts/BarlowCondensed-SemiBold.ttf") format("truetype");
+  font-weight: 400 600;
+  size-adjust: 112%;
+  font-display: block;
+}
+
+:root {
+  /* Palett -- ox_lib tokens.ts */
+  --shift-ink: #080c12;                         /* bg */
+  --shift-panel: rgba(8, 12, 18, 0.94);         /* panel */
+  --shift-panel-solid: #0c1119;                 /* panelSolid */
+  --shift-raised: #111822;                      /* flate et hakk over panelet */
+  --shift-border: rgba(55, 58, 64, 0.8);        /* border */
+  --shift-hairline: rgba(255, 255, 255, 0.08);  /* borderSubtle */
+
+  --shift-accent: #00b4c8;                      /* accent */
+  --shift-accent-deep: #00818f;                 /* accentDeep */
+  --shift-accent-soft: rgba(0, 180, 200, 0.14); /* accentSoft */
+  --shift-accent-bright: #19d7ec;
+
+  --shift-success: #00a379;                     /* success */
+  --shift-success-soft: rgba(0, 163, 121, 0.14);
+  --shift-danger: #ff004e;                      /* danger */
+  --shift-danger-soft: rgba(255, 0, 78, 0.14);
+  --shift-warning: #e8a93d;                     /* warning */
+
+  --shift-text: #ffffff;                        /* text */
+  --shift-muted: rgba(255, 255, 255, 0.6);      /* textMuted */
+
+  --shift-display: "Shift Display", "Barlow Condensed", "Arial Narrow", sans-serif;
+  --shift-body: "Shift Text", "Barlow Condensed", "Arial Narrow", sans-serif;
+  --shift-hair: 1px;
+  --shift-stroke: 3px;
+
+  /* Bundelens egne flatevariabler. */
+  --primary-bg-color: var(--shift-panel-solid);
+  --secondary-bg-color: var(--shift-ink);
+  --primary-container-bg-color: var(--shift-raised);
+  --fields-bg-color: rgba(0, 0, 0, 0.35);
+}
+
+/* Felt og knapper arver ikke skrift av seg selv. */
+.tgg-main-container input,
+.tgg-main-container textarea,
+.tgg-main-container button,
+.ant-select-dropdown,
+.ant-picker-dropdown,
+.ant-modal,
+.ant-tooltip,
+.ant-message,
+.ant-notification {
+  font-family: var(--shift-body) !important;
+}
+
+/* ── Null radius overalt ──
+   Unntak: brytere, sliderhåndtak og radioknapper, der formen bærer betydning. */
+.tgg-main-container *,
+.tgg-main-container *::before,
+.tgg-main-container *::after,
+.ant-select-dropdown *,
+.ant-picker-dropdown *,
+.ant-modal *,
+.ant-dropdown *,
+.ant-popover *,
+.ant-select-dropdown,
+.ant-picker-dropdown,
+.ant-dropdown,
+.ant-popover-inner {
+  border-radius: 0 !important;
+}
+.tgg-main-container .ant-switch,
+.tgg-main-container .ant-switch-handle,
+.tgg-main-container .ant-switch-handle::before,
+.tgg-main-container .ant-slider-handle,
+.tgg-main-container .ant-slider-handle::before,
+.tgg-main-container .ant-slider-handle::after,
+.tgg-main-container .ant-radio-inner,
+.ant-modal .ant-switch,
+.ant-modal .ant-switch-handle,
+.ant-modal .ant-switch-handle::before {
+  border-radius: 999px !important;
+}
+
+/* ── Rammen rundt hele appen ──
+   Mørkt panel, hårstrek rundt og cyan strek langs overkanten -- samme grep som
+   modalen i shift_garages. */
+.tgg-application-container,
+.tgg-atm-application-container {
+  background-color: var(--shift-panel-solid) !important;
+  border: var(--shift-hair) solid var(--shift-border);
+  box-shadow: 0 1.4rem 3.5rem rgba(0, 0, 0, 0.55);
+  overflow: hidden;
+}
+.tgg-application-container::before,
+.tgg-atm-application-container::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: var(--shift-stroke);
+  background: var(--shift-accent);
+  z-index: 50;
+  pointer-events: none;
+}
+.tgg-tab-wrapper,
+.chakra-offset-slide {
+  background-color: var(--shift-ink) !important;
+}
+
+/* ── Sidemenyen ──
+   Samme logikk som menylista i illenium-appearance: rader med mørk flate,
+   valgt rad blir hvit. Den buede SVG-kanten bundelen tegner rundt aktiv rad
+   passer ikke med null radius og fjernes; en ren hårstrek skiller menyen fra
+   innholdet. */
+.tgg-sidebar {
+  background: var(--shift-panel-solid) !important;
+  border-right: var(--shift-hair) solid var(--shift-hairline);
+}
+.tgg-sidebar .tgg-banking-logo {
+  padding: 1.1em 1.4em 0.9em !important;
+  border-bottom: var(--shift-hair) solid var(--shift-hairline);
+  margin-bottom: 0.6em;
+}
+.tgg-sidebar .tgg-borders,
+.tgg-sidebar .tgg-right-border,
+.tgg-sidebar .tgg-sidebar-border,
+.tgg-sidebar .tgg-menu-item::after {
+  display: none !important;
+}
+.tgg-sidebar .tgg-menu-items {
+  gap: 3px;
+  padding: 0 0.45em;
+}
+.tgg-sidebar .tgg-menu-item {
+  border-left: var(--shift-stroke) solid transparent;
+  background: rgba(255, 255, 255, 0.03);
+  padding: 0.42em 0 0.42em 0.6em !important;
+  gap: 0.4em !important;
+  transition: background-color 0.16s ease, color 0.16s ease;
+}
+.tgg-sidebar .tgg-menu-item .tgg-item-label {
+  font-family: var(--shift-display) !important;
+  font-style: italic;
+  font-weight: 700 !important;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-size: 0.5em !important;
+  color: var(--shift-text) !important;
+}
+.tgg-sidebar .tgg-menu-item .tgg-icon,
+.tgg-sidebar .tgg-menu-item .tgg-icon-svg,
+.tgg-sidebar .tgg-menu-item svg {
+  color: rgba(255, 255, 255, 0.7) !important;
+}
+.tgg-sidebar .tgg-menu-item:not(.tgg-disabled):not(.tgg-active):hover {
+  background: rgba(255, 255, 255, 0.09) !important;
+  border-left-color: rgba(255, 255, 255, 0.5);
+}
+.tgg-sidebar .tgg-menu-item.tgg-active {
+  background: var(--shift-text) !important;
+  border-left-color: var(--shift-accent);
+}
+.tgg-sidebar .tgg-menu-item.tgg-active .tgg-item-label,
+.tgg-sidebar .tgg-menu-item.tgg-active .tgg-icon,
+.tgg-sidebar .tgg-menu-item.tgg-active .tgg-icon-svg,
+.tgg-sidebar .tgg-menu-item.tgg-active svg {
+  color: var(--shift-ink) !important;
+}
+.tgg-sidebar .tgg-menu-item.tgg-active path {
+  fill: var(--shift-ink) !important;
+}
+
+/* ── Seksjonsoverskrifter ── */
+.tgg-sub-header-container .tgg-title,
+.tgg-recent-transfers-wrapper > .tgg-title {
+  font-family: var(--shift-display) !important;
+  font-style: italic;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.045em;
+  color: var(--shift-text) !important;
+}
+.tgg-sub-header-container .tgg-sub-title {
+  font-family: var(--shift-body) !important;
+  color: var(--shift-muted) !important;
+  letter-spacing: 0.02em;
+}
+/* Info-ikonet ved titlene: firkantet chip i accentSoft. */
+.tgg-info-icon {
+  background: var(--shift-accent-soft) !important;
+  border: var(--shift-hair) solid rgba(0, 180, 200, 0.35);
+}
+.tgg-info-icon svg,
+.tgg-info-icon path {
+  color: var(--shift-accent) !important;
+}
+
+/* ── Boksene ──
+   Bundelen tegner en gradientkant med «fade»-biter som skal se ut som en buet
+   ramme. Den byttes ut med en ren hårstrek på alle fire sider. */
+.tgg-box-layout-container {
+  background-color: rgba(255, 255, 255, 0.025) !important;
+  border: var(--shift-hair) solid var(--shift-hairline);
+}
+.tgg-box-layout-container > .tgg-border {
+  border: 0 !important;
+  border-image: none !important;
+}
+.tgg-box-layout-container > .tgg-border::before,
+.tgg-box-layout-container > .tgg-border > .tgg-fade-left,
+.tgg-box-layout-container > .tgg-border > .tgg-fade-right {
+  display: none !important;
+}
+
+/* ── Kontoboksen på oversikten ── */
+.tgg-your-account-container .tgg-box-layout-container {
+  background-color: var(--shift-raised) !important;
+  border-left: var(--shift-stroke) solid var(--shift-accent);
+}
+.tgg-account-name {
+  font-family: var(--shift-display) !important;
+  font-style: italic;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.tgg-your-balance .tgg-label,
+.tgg-label {
+  font-family: var(--shift-display) !important;
+  font-style: italic;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+.tgg-your-balance .tgg-label { color: var(--shift-muted) !important; }
+.tgg-balance,
+.tgg-t-amount,
+.tgg-amount {
+  font-family: var(--shift-display) !important;
+  font-style: italic;
+  letter-spacing: 0.02em;
+  font-variant-numeric: tabular-nums;
+}
+/* IBAN-stripa nederst: aksentflate med mørk tekst. */
+.tgg-account-select-wrapper .tgg-label-wrapper,
+.tgg-account-select-wrapper .ant-select,
+.tgg-account-select-wrapper .ant-select-selector {
+  background-color: var(--shift-accent) !important;
+}
+.tgg-account-select-wrapper *,
+.tgg-account-select-wrapper .ant-select-selection-item {
+  color: var(--shift-ink) !important;
+}
+.tgg-account-select-wrapper .ant-select-selector {
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+/* ── Skjemafelt ── */
+.tgg-main-container .tgg-input,
+.tgg-main-container input[type="text"],
+.tgg-main-container input[type="number"],
+.tgg-main-container textarea,
+.ant-modal input[type="text"],
+.ant-modal input[type="number"],
+.ant-modal textarea {
+  background-color: rgba(0, 0, 0, 0.35) !important;
+  border: var(--shift-hair) solid var(--shift-border) !important;
+  color: var(--shift-text) !important;
+  font-size: 15px;
+  letter-spacing: 0.02em;
+  transition: border-color 0.16s ease, background-color 0.16s ease;
+}
+.tgg-main-container .tgg-input::placeholder,
+.tgg-main-container input::placeholder,
+.ant-modal input::placeholder {
+  color: rgba(255, 255, 255, 0.35) !important;
+}
+.tgg-main-container .tgg-input:focus,
+.tgg-main-container input:focus,
+.tgg-main-container textarea:focus,
+.ant-modal input:focus {
+  outline: 0;
+  border-color: var(--shift-accent) !important;
+  background-color: rgba(0, 0, 0, 0.5) !important;
+  box-shadow: none !important;
+}
+
+/* ── Knapper ──
+   Display-stilen. Cyan fylt = primærhandling, rød kontur = uttak/fare,
+   dempet flate med hårstrek = nøytral. */
+.tgg-main-container button,
+.ant-modal button {
+  font-family: var(--shift-display) !important;
+  font-style: italic;
+  font-weight: 700 !important;
+  text-transform: uppercase;
+  letter-spacing: 0.085em;
+  transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+}
+.tgg-action-btn {
+  box-shadow: none !important;
+}
+.tgg-action-btn.tgg-primary {
+  background: var(--shift-accent) !important;
+  border: var(--shift-hair) solid var(--shift-accent) !important;
+  color: var(--shift-ink) !important;
+}
+.tgg-action-btn.tgg-primary:hover:not(:disabled) {
+  background: var(--shift-accent-bright) !important;
+  border-color: var(--shift-accent-bright) !important;
+}
+.tgg-action-btn.tgg-secondary,
+.tgg-action-btn.tgg-danger {
+  background: transparent !important;
+  border: var(--shift-hair) solid rgba(255, 0, 78, 0.55) !important;
+  color: var(--shift-danger) !important;
+}
+.tgg-action-btn.tgg-secondary:hover:not(:disabled),
+.tgg-action-btn.tgg-danger:hover:not(:disabled) {
+  background: var(--shift-danger) !important;
+  border-color: var(--shift-danger) !important;
+  color: var(--shift-text) !important;
+}
+.tgg-action-btn.tgg-default {
+  background: rgba(255, 255, 255, 0.06) !important;
+  border: var(--shift-hair) solid var(--shift-border) !important;
+  color: var(--shift-text) !important;
+}
+.tgg-action-btn.tgg-default:hover:not(:disabled) {
+  background: var(--shift-text) !important;
+  border-color: var(--shift-text) !important;
+  color: var(--shift-ink) !important;
+}
+.tgg-action-btn span { color: inherit !important; }
+
+/* ── Transaksjonslister ── */
+.tgg-t-type,
+.tgg-name {
+  font-family: var(--shift-display) !important;
+  font-style: italic;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.tgg-t-timestamp { color: var(--shift-muted) !important; letter-spacing: 0.03em; }
+.tgg-t-container {
+  border-bottom: var(--shift-hair) solid var(--shift-hairline);
+}
+.tgg-t-container .tgg-icon {
+  background: rgba(255, 255, 255, 0.05) !important;
+  border: var(--shift-hair) solid var(--shift-hairline);
+}
+
+/* ── Dato- og nedtrekksvelgere (antd) ── */
+.tgg-main-container .ant-picker,
+.tgg-main-container .ant-select:not(.tgg-select-box) .ant-select-selector {
+  background: rgba(0, 0, 0, 0.35) !important;
+  border: var(--shift-hair) solid var(--shift-border) !important;
+  box-shadow: none !important;
+}
+.tgg-main-container .ant-picker input {
+  background: transparent !important;
+  border: 0 !important;
+  font-family: var(--shift-body) !important;
+}
+.tgg-main-container .ant-picker-active-bar { background: var(--shift-accent) !important; }
+.ant-select-dropdown,
+.ant-picker-dropdown .ant-picker-panel-container,
+.ant-dropdown .ant-dropdown-menu,
+.ant-popover-inner {
+  background: var(--shift-panel-solid) !important;
+  border: var(--shift-hair) solid var(--shift-border);
+  box-shadow: 0 1rem 2.5rem rgba(0, 0, 0, 0.55) !important;
+}
+.ant-select-item-option-selected:not(.ant-select-item-option-disabled) {
+  background: var(--shift-accent-soft) !important;
+  color: var(--shift-accent) !important;
+}
+.ant-select-item-option-active:not(.ant-select-item-option-disabled) {
+  background: rgba(255, 255, 255, 0.06) !important;
+}
+.ant-picker-cell-in-view.ant-picker-cell-selected .ant-picker-cell-inner,
+.ant-picker-cell-in-view.ant-picker-cell-range-start .ant-picker-cell-inner,
+.ant-picker-cell-in-view.ant-picker-cell-range-end .ant-picker-cell-inner {
+  background: var(--shift-accent) !important;
+  color: var(--shift-ink) !important;
+}
+
+/* ── Tabeller (lån, administrasjon) ── */
+.tgg-main-container .ant-table,
+.tgg-main-container .ant-table-container,
+.tgg-main-container .ant-table-thead > tr > th,
+.tgg-main-container .ant-table-tbody > tr > td {
+  background: transparent !important;
+}
+.tgg-main-container .ant-table-thead > tr > th {
+  font-family: var(--shift-display) !important;
+  font-style: italic;
+  font-weight: 700 !important;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--shift-muted) !important;
+  border-bottom: var(--shift-hair) solid var(--shift-border) !important;
+}
+.tgg-main-container .ant-table-thead > tr > th::before { display: none; }
+.tgg-main-container .ant-table-tbody > tr > td {
+  border-bottom: var(--shift-hair) solid var(--shift-hairline) !important;
+  font-variant-numeric: tabular-nums;
+}
+.tgg-main-container .ant-table-tbody > tr:hover > td {
+  background: rgba(255, 255, 255, 0.04) !important;
+}
+
+/* ── Modaler (antd) ── */
+.ant-modal .ant-modal-content {
+  position: relative;
+  background: var(--shift-panel-solid) !important;
+  border: var(--shift-hair) solid var(--shift-border);
+  box-shadow: 0 1.4rem 3.5rem rgba(0, 0, 0, 0.55) !important;
+}
+.ant-modal .ant-modal-content::before {
+  content: "";
+  position: absolute;
+  inset: -1px -1px auto -1px;
+  height: var(--shift-stroke);
+  background: var(--shift-accent);
+}
+.ant-modal .ant-modal-header { background: transparent !important; }
+.ant-modal .ant-modal-title {
+  font-family: var(--shift-display) !important;
+  font-style: italic;
+  text-transform: uppercase;
+  letter-spacing: 0.045em;
+  color: var(--shift-text) !important;
+}
+.ant-modal-mask { background: rgba(8, 12, 18, 0.78) !important; }
+
+/* Deaktiverte knapper (for eksempel før et beløp er fylt inn): samme form,
+   bare dempet -- så det fortsatt er tydelig hvilken knapp som er hva. */
+.tgg-action-btn:disabled,
+.tgg-action-btn[disabled] {
+  opacity: 0.45;
+  cursor: default;
+}
+
+/* ── Lån ── */
+.tgg-current-credits-header,
+.tgg-credit-info .tgg-title,
+.tgg-credits .tgg-title {
+  font-family: var(--shift-display) !important;
+  font-style: italic;
+  text-transform: uppercase;
+  letter-spacing: 0.045em;
+}
+.tgg-table-header,
+.tgg-table-pre-header {
+  font-family: var(--shift-display) !important;
+  font-style: italic;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}
+.tgg-table-icon-container {
+  background: var(--shift-accent-soft) !important;
+  border: var(--shift-hair) solid rgba(0, 180, 200, 0.35);
+}
+.tgg-credit-info-wrapper,
+.tgg-credit-info {
+  border-color: var(--shift-hairline) !important;
+}
+
+/* ── Minibanken ──
+   PIN-tastaturet: firkantede taster med hårstrek, cyan ved hover -- som
+   flisene i illenium-appearance. */
+/* Skillestreken under kortinfoen står midt mellom kortnummeret og
+   «Skriv inn PIN»-teksten: lik luft over og under. */
+.tgg-atm-application-container .tgg-header {
+  border-bottom: var(--shift-hair) solid var(--shift-hairline);
+  padding-bottom: 2px !important;
+  margin-bottom: 18px !important;
+}
+.tgg-atm-application-container .tgg-pin-display {
+  margin-top: 0 !important;
+}
+.tgg-atm-application-container .tgg-player-name {
+  font-family: var(--shift-display) !important;
+  font-style: italic;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.tgg-atm-application-container .tgg-card-number {
+  letter-spacing: 0.14em;
+  font-variant-numeric: tabular-nums;
+}
+.tgg-pin-display {
+  font-family: var(--shift-display) !important;
+  font-style: italic;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--shift-muted) !important;
+}
+.tgg-pin-keypad-container .tgg-key:not(.tgg-empty) {
+  background: rgba(255, 255, 255, 0.04) !important;
+  border: var(--shift-hair) solid var(--shift-border) !important;
+  font-family: var(--shift-display) !important;
+  font-style: italic;
+  transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+}
+.tgg-pin-keypad-container .tgg-key:not(.tgg-empty):hover {
+  background: var(--shift-accent) !important;
+  border-color: var(--shift-accent) !important;
+  color: var(--shift-ink) !important;
+}
+
+/* ── Minibanken etter innlogging ──
+   Rammen har fast høyde (bredde × 11/16), og bundelens knapper er målt i
+   sideforhold, så med Barlow-skriften ble menyen høyere enn rammen og de
+   nederste knappene ble kuttet. Her får knappene faste høyder og jevn luft,
+   slik at alt får plass med marg i bunnen. */
+.tgg-atm-application-container .tgg-banking-logo {
+  width: 4.5em !important;
+  margin-bottom: 0.35em !important;
+}
+.tgg-atm-application-container .tgg-authorized {
+  padding: 18px 30px 26px !important;
+}
+
+/* Hovedmenyen: Uttak / Innskudd / Saldo + Endre PIN / Ta ut kortet. */
+/* Innholdet under streken fyller resten av rammen og står midt i den, i
+   stedet for å klumpe seg i bunnen. */
+.tgg-atm-application-container .tgg-authorized > :not(.tgg-header) {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  row-gap: 22px;
+}
+.tgg-atm-dashboard-container .tgg-actions-container {
+  row-gap: 14px !important;
+}
+.tgg-atm-dashboard-container .tgg-actions-container > .tgg-action-btn,
+.tgg-atm-dashboard-container .tgg-actions-container > .tgg-other-actions {
+  width: 100% !important;
+  aspect-ratio: auto !important;
+  height: 100px;
+}
+.tgg-atm-dashboard-container .tgg-actions-container > .tgg-other-actions {
+  height: 84px;
+}
+.tgg-atm-dashboard-container .tgg-actions-container > .tgg-action-btn {
+  row-gap: 6px !important;
+}
+.tgg-atm-dashboard-container .tgg-other-actions {
+  gap: 12px !important;
+}
+
+/* Underveisvisningene (beløpsvalg, eget beløp, PIN-endring). */
+.tgg-atm-operations-container .tgg-options-container {
+  flex: 1 1 auto;
+  align-items: center;
+  padding: 0 30px;
+  gap: 18px;
+  margin-bottom: 18px !important;
+}
+.tgg-atm-operations-container .tgg-option-btn {
+  width: 180px !important;
+  max-width: none !important;
+  aspect-ratio: auto !important;
+  height: 60px;
+}
+.tgg-atm-application-container .tgg-other-actions-wrapper {
+  padding: 0 !important;
+}
+.tgg-atm-application-container .tgg-other-actions-wrapper .tgg-other-actions {
+  width: 100% !important;
+  aspect-ratio: auto !important;
+  height: 72px;
+  gap: 12px !important;
+}
+.tgg-atm-application-container .tgg-other-actions .tgg-action-btn {
+  row-gap: 6px !important;
+}
+.tgg-atm-application-container .tgg-authorized .tgg-pin-keypad-container {
+  row-gap: 10px !important;
+}
+.tgg-atm-application-container .tgg-authorized .tgg-pin-keypad-container .tgg-row {
+  gap: 10px !important;
+}
+.tgg-atm-application-container .tgg-authorized .tgg-key {
+  width: 62px !important;
+}
+.tgg-atm-application-container .tgg-authorized .tgg-pin-display,
+.tgg-atm-application-container .tgg-amount-display {
+  margin-bottom: 10px !important;
+  font-size: 0.6em !important;
+}
+.tgg-atm-application-container .tgg-amount-display {
+  font-family: var(--shift-display) !important;
+  font-style: italic;
+  font-size: 0.85em !important;
+  color: var(--shift-text) !important;
+}
+
+/* Farger: alle valg er nøytrale flater med hårstrek. Hover = cyan flate med
+   mørk tekst, samme primærtilstand som ellers på serveren. Den røde
+   «Innskudd»-knappen fra TGG er borte -- rødt betyr fare her, ikke innskudd. */
+.tgg-atm-application-container .tgg-action-btn,
+.tgg-atm-operations-container .tgg-option-btn {
+  background: rgba(255, 255, 255, 0.04) !important;
+  border: var(--shift-hair) solid var(--shift-border) !important;
+  cursor: pointer;
+  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease !important;
+}
+.tgg-atm-dashboard-container .tgg-actions-container > .tgg-action-btn {
+  border-left: var(--shift-stroke) solid var(--shift-accent) !important;
+}
+.tgg-atm-application-container .tgg-action-btn .tgg-label,
+.tgg-atm-operations-container .tgg-option-btn .tgg-value {
+  font-family: var(--shift-display) !important;
+  font-style: italic;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em !important;
+  color: var(--shift-text) !important;
+}
+/* «Egendefinert» er lengre enn beløpene og må få plass i knappen. */
+.tgg-atm-operations-container .tgg-option-btn .tgg-value {
+  font-size: 0.64em !important;
+  white-space: nowrap;
+  letter-spacing: 0.03em !important;
+}
+.tgg-atm-operations-container .tgg-option-btn svg { flex-shrink: 0; }
+.tgg-atm-application-container .tgg-other-actions .tgg-action-btn .tgg-label {
+  font-size: 1.1em !important;
+  color: rgba(255, 255, 255, 0.8) !important;
+}
+.tgg-atm-application-container .tgg-action-btn .tgg-sub-label {
+  font-family: var(--shift-body) !important;
+  color: var(--shift-muted) !important;
+  letter-spacing: 0.02em;
+}
+.tgg-atm-application-container .tgg-action-btn svg {
+  stroke: rgba(255, 255, 255, 0.7) !important;
+  color: rgba(255, 255, 255, 0.7) !important;
+}
+.tgg-atm-application-container .tgg-action-btn:hover,
+.tgg-atm-operations-container .tgg-option-btn:hover {
+  background: var(--shift-accent) !important;
+  border-color: var(--shift-accent) !important;
+}
+.tgg-atm-application-container .tgg-action-btn:hover .tgg-label,
+.tgg-atm-application-container .tgg-action-btn:hover .tgg-sub-label,
+.tgg-atm-operations-container .tgg-option-btn:hover .tgg-value,
+.tgg-atm-operations-container .tgg-option-btn:hover svg {
+  color: var(--shift-ink) !important;
+}
+.tgg-atm-application-container .tgg-action-btn:hover svg {
+  stroke: var(--shift-ink) !important;
+  color: var(--shift-ink) !important;
+}
+.tgg-atm-application-container .tgg-action-btn.tgg-confirm-amount svg {
+  fill: rgba(255, 255, 255, 0.7) !important;
+  stroke: none !important;
+}
+.tgg-atm-application-container .tgg-action-btn.tgg-confirm-amount:hover svg {
+  fill: var(--shift-ink) !important;
+}
+
+/* ── Rullefelt: smalt og firkantet ── */
+.tgg-main-container ::-webkit-scrollbar { width: 6px; height: 6px; }
+.tgg-main-container ::-webkit-scrollbar-track { background: rgba(255, 255, 255, 0.04); }
+.tgg-main-container ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.28); border: 0; }
+.tgg-main-container ::-webkit-scrollbar-thumb:hover { background: var(--shift-accent); }
+
+/* Tall skal ikke danse. */
+.tgg-main-container { font-variant-numeric: tabular-nums; }
+
+/* ── Åpning: rolig innglidning nedenfra, som i shift_garages ── */
+@keyframes shift-bank-in {
+  from { opacity: 0; translate: 0 14px; }
+  to { opacity: 1; translate: 0 0; }
+}
+.tgg-application-container,
+.tgg-atm-application-container {
+  animation: shift-bank-in 0.32s cubic-bezier(0.2, 0.8, 0.25, 1) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .tgg-application-container,
+  .tgg-atm-application-container { animation-duration: 1ms; }
+}

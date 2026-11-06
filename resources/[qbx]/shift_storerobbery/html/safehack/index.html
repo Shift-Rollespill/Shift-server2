@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="no" data-fruitos-scale="self">
+<head>
+<meta charset="utf-8">
+<title>Tresor Service</title>
+<link rel="stylesheet" href="style.css">
+<script src="nui://shift_fruitos/html/sdk/fruitos-app.js"></script>
+</head>
+<body>
+<div id="screen">
+    <header>
+        <div class="title">TRESOR SERVICE <span>/ SAFEDIAGNOSE</span></div>
+        <div class="status"><i class="dot"></i><span id="link">SAFE TILKOBLET</span><i class="sep">/</i><span id="clock"></span></div>
+    </header>
+
+    <!-- Briefing -->
+    <section id="intro" class="view hidden">
+        <div class="cols">
+            <div class="step">
+                <div class="stripe">SERVICEMODUS <span>KODESJEKK</span></div>
+                <div class="stepBody panel">
+                    <p>PC-en er koblet til <b>safens elektroniske lås</b>. I servicemodus kan du teste en
+                    firesifret kode mot låsen.</p>
+                    <p>Etter hver test svarer låsen for <b>hvert siffer</b> om det står på riktig plass,
+                    om det finnes i koden på en annen plass, eller om det ikke er med.</p>
+                    <p>Koden har <b>fire ulike sifre</b>. Bruk svarene til å snevre inn koden.</p>
+                    <p class="rule">6 TESTER <i>/</i> 90 SEKUNDER <i>/</i> <span id="introFails">3</span> TILKOBLINGER</p>
+                </div>
+            </div>
+            <div class="step legendStep">
+                <div class="stripe">SVAR FRA LÅSEN</div>
+                <div class="stepBody panel legend">
+                    <div class="lrow"><span class="cell hit">5</span><div><b>RIKTIG</b><small>Riktig siffer på riktig plass</small></div></div>
+                    <div class="lrow"><span class="cell near">5</span><div><b>FEIL PLASS</b><small>Sifferet er i koden, men et annet sted</small></div></div>
+                    <div class="lrow"><span class="cell miss">5</span><div><b>IKKE I KODEN</b><small>Sifferet er ikke med i koden</small></div></div>
+                </div>
+            </div>
+        </div>
+        <div class="introFoot">
+            <button id="startBtn" class="primary">KOBLE TIL SAFEN</button>
+            <div class="bandText">Bruker du opp testene eller tiden, låser safen seg en stund. Skjer det for mange ganger, går alarmen.</div>
+        </div>
+    </section>
+
+    <!-- Laster / låst / feil -->
+    <section id="msg" class="view">
+        <div class="band">
+            <div id="msgTitle" class="bandTitle">KOBLER TIL</div>
+            <div id="msgText" class="bandText"></div>
+            <button id="msgBtn" class="primary hidden"></button>
+        </div>
+    </section>
+
+    <!-- Kodesjekk -->
+    <section id="crack" class="view hidden">
+        <div class="cols">
+            <div class="main">
+                <div class="stripe">KODESJEKK <span id="guessCount">0 / 6</span></div>
+                <div class="panel board">
+                    <div id="rows"></div>
+                </div>
+            </div>
+            <aside class="side">
+                <div class="stripe">TID <span id="timeLeft">90 S</span></div>
+                <div id="timer" class="panel"><div id="timerFill"></div></div>
+                <div class="stripe">SIFRE <span>KLIKK ELLER TAST</span></div>
+                <div id="pad" class="panel"></div>
+                <div class="stripe">LOGG</div>
+                <div id="log" class="panel"></div>
+            </aside>
+        </div>
+    </section>
+
+    <!-- Ferdig -->
+    <section id="done" class="view hidden">
+        <div class="center">
+            <div class="heading">SAFEKODE FUNNET <span>/ SERVICELAPP</span></div>
+            <div id="finalCode" class="finalCode"></div>
+            <div id="printText" class="bandText">Skriver ut servicelapp …</div>
+            <button id="printBtn" class="primary hidden">SKRIV UT PÅ NYTT</button>
+        </div>
+    </section>
+
+    <!-- Alarm: koden er allerede knekt i denne butikken -->
+    <section id="alarm" class="view hidden">
+        <div class="band alarmBand">
+            <div class="bandTitle">ALARM</div>
+            <div class="bandText">SAFEKODEN ER HENTET UT / UAUTORISERT TILGANG</div>
+        </div>
+        <div class="alarmCards">
+            <div class="card"><div class="stripe">SAFE</div><div class="val">KODE LEKKET<small>Servicekode skrevet ut</small></div></div>
+            <div class="card"><div class="stripe">ALARM</div><div class="val">UTLØST<small>Sentralen er varslet</small></div></div>
+            <div class="card"><div class="stripe">SERVICEMODUS</div><div class="val">SPERRET<small>Ingen tilgang før systemet er tilbakestilt</small></div></div>
+        </div>
+    </section>
+
+    <!-- Tastestripe -->
+    <footer id="keys"></footer>
+</div>
+<script src="app.js"></script>
+</body>
+</html>

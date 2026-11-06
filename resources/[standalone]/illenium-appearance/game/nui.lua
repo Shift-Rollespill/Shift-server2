@@ -150,6 +150,25 @@ RegisterNUICallback("appearance_save", function(data, cb)
     local appearance = data.appearance or data
     local config = client.getConfig()
     if not config then cb({ok=false,error='session'}) return end
+    -- Shift: G «JOBBUNIFORMER». ENTER puts on the shown uniform (or «SIVILE KLÆR»); the
+    -- character's own clothes are never saved here, only remembered on the server.
+    if config.outfitsMenu == 'uniform' then
+        -- Shift: the shown uniform is checked on the server (job, duty, grade) and then
+        -- saved as the character's clothes by the menu's callback, like any outfit.
+        local id = UniformPreview
+        if type(id) ~= 'number' then cb({ok=false,error='appearance'}) return end
+        local success, result = pcall(lib.callback.await, 'illenium-appearance:server:putOnUniform', false, config.uniformJob, id, client.getPedModel(PlayerPedId()))
+        if not success or type(result) ~= 'table' or not result.ok then
+            cb(success and type(result) == 'table' and result or {ok=false,error='save'})
+            return
+        end
+        client.setPedComponents(PlayerPedId(), result.outfit.components)
+        client.setPedProps(PlayerPedId(), result.outfit.props)
+        UniformPreview = nil
+        client.exitPlayerCustomization(client.getPedAppearance(PlayerPedId()))
+        cb({ok=true})
+        return
+    end
     -- v5 job wardrobe: «Lagre» stores the job outfit only, never the character's clothes.
     if config.jobWardrobe then
         local clothes = { model = appearance.model, components = appearance.components, props = appearance.props }

@@ -118,8 +118,8 @@ SendDistressSignal = function() -- Edit distress signal to implement custom disp
 		local jobs = Config.ambulanceJobs or Config.ambulanceJob
 		if jobs and type(jobs) == 'table' then
 			for i = 1, #jobs do
-				exports["lb-phone"]:SendCompanyMessage(jobs[i], 'Unconscious person')
-				exports["lb-phone"]:SendCompanyCoords(jobs[i])
+				exports[GetResourceState("shift_telefon") == "started" and "shift_telefon" or "lb-phone"]:SendCompanyMessage(jobs[i], 'Unconscious person')
+				exports[GetResourceState("shift_telefon") == "started" and "shift_telefon" or "lb-phone"]:SendCompanyCoords(jobs[i])
 			end
 		end
 	elseif Config.phoneDistress == 'yseries' then

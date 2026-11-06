@@ -71,6 +71,7 @@ end)
 
 -- Register a command to change the setup
 RegisterCommand("changesetup", function(source, args, rawCommand)
+    if not LocalPlayer.state.shiftAdmin then return end
     local newSetup = args[1]
     if newSetup then
         switchSetup(newSetup)

@@ -88,6 +88,7 @@ GetPlayerName = function() return 'Admin' end
 json = { encode = function() return '{}' end }
 print = function() end
 SetAllowedBossSections = function() end
+ClearBossSections = function() end
 local clock = 1000000
 os.time = function() return clock end
 

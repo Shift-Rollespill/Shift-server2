@@ -515,8 +515,9 @@ lib.callback.register('ox_inventory:buyItems', function(source, data)
 	if actualBankCharge > 0 then
 		server.removeBankMoney(playerInv, actualBankCharge, ('shop:%s'):format(shop.label))
 
-		if GetResourceState('lb-phone') == 'started' then
-			exports['lb-phone']:SendNotification(source, {
+		local phone = GetResourceState('shift_telefon') == 'started' and 'shift_telefon' or GetResourceState('lb-phone') == 'started' and 'lb-phone'
+		if phone then
+			exports[phone]:SendNotification(source, {
 				title = 'Bank',
 				content = ('Betalt %s kr %s'):format(math.groupdigits(actualBankCharge), shop.label),
 				icon = 'https://cfx-nui-shift-faktura/ui/bank.jpg',
@@ -528,7 +529,11 @@ lib.callback.register('ox_inventory:buyItems', function(source, data)
 	local taxableTotal = (currencyTotals.money or 0) + actualBankCharge + actualBusinessCharge
 
 	if taxableTotal > 0 then
-		distributeShopTax(math.floor(taxableTotal * (ShopTax.rate or 0)))
+		-- Ytelse: fordelingen er ~2 DB-spørringer per bedrift i data/tax.lua (20 i dag), kjørt
+		-- etter hverandre. Den kjøres nå i egen tråd så kjøpet svarer klienten med en gang;
+		-- samme beløp havner på samme kontoer, bare noen millisekunder etter kvitteringen.
+		local taxAmount = math.floor(taxableTotal * (ShopTax.rate or 0))
+		CreateThread(function() distributeShopTax(taxAmount) end)
 	end
 
 	if server.syncInventory then server.syncInventory(playerInv) end

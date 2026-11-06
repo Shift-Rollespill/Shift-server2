@@ -35,7 +35,7 @@ cfg.cooldowns = {
 cfg.enableMultiplePersonRobbing = true
 
 cfg.jobSearchDuration = 5000              --ms
-cfg.requiredPoliceCount = 0
+cfg.requiredPoliceCount = 1
 cfg.enableOldMethodForPoliceCount = false -- not recommended, all players' jobs are checked one by one
 cfg.fallbackExitCoord = vec4(156.42, -1065.71, 30.05, 159.85)
 cfg.robberyDuration = 30                  -- minute -- when the time expires, the robbery is over, the house is deleted

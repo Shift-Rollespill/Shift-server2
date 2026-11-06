@@ -3,14 +3,16 @@
 -- without focus. Callers ask for it while the player stands at a place, either
 -- once per tick or every frame; it hides itself when nobody has asked for a while.
 local client = client
-local kinds = { clothing = true, wardrobe = true, barber = true, tattoo = true, surgeon = true, jobCivil = true, jobWorking = true }
+local kinds = { clothing = true, wardrobe = true, barber = true, tattoo = true, surgeon = true, jobCivil = true, jobWorking = true, job = true }
 local HIDE_AFTER = 300 -- ms without a request
+local RESEND_EVERY = 1000 -- ms: the NUI page may have missed a message (still loading, reloaded)
 
-local shown, wanted, requestedAt = nil, nil, 0
+local shown, wanted, requestedAt, sentAt = nil, nil, 0, 0
 
-local function send(kind)
-    if shown == kind then return end
+local function send(kind, force)
+    if shown == kind and not force then return end
     shown = kind
+    sentAt = GetGameTimer()
     SendNuiMessage(json.encode({
         type = "appearance_hint",
         kind = kind,
@@ -18,12 +20,12 @@ local function send(kind)
     }))
 end
 
--- Nothing else on screen should compete with the hint, and it must never show
--- over the editor, a menu with focus, the pause menu, a vehicle or a dead player.
+-- Never over our own editor, the pause menu, a vehicle or a dead player.
+-- Shift: other resources' NUI focus no longer counts - a phone or HUD that kept
+-- focus hid the hint (and E/G) in every shop.
 local function blocked()
     local ped = cache.ped
     return client.getConfig() ~= nil
-        or IsNuiFocused()
         or IsPauseMenuActive()
         or cache.vehicle
         or IsEntityDead(ped)
@@ -52,7 +54,7 @@ CreateThread(function()
         if wanted and GetGameTimer() - requestedAt > HIDE_AFTER then
             HideOpenHint()
         elseif wanted then
-            send(not blocked() and wanted or nil)
+            send(not blocked() and wanted or nil, shown ~= nil and GetGameTimer() - sentAt > RESEND_EVERY)
         end
     end
 end)
@@ -71,7 +73,9 @@ RegisterCommand("klesdiag", function()
         age and (age .. " ms siden") or "aldri - ingen sone/garderobe har sett deg"))
     print(("  hint vist:   %s"):format(tostring(shown)))
     print(("  editor/meny åpen (config): %s"):format(yes(client.getConfig() ~= nil)))
-    print(("  NUI-fokus (en ressurs):    %s"):format(yes(IsNuiFocused())))
+    print(("  NUI-fokus (en ressurs):    %s (skjuler ikke hintet lenger)"):format(yes(IsNuiFocused())))
+    local zone = GetCurrentAppearanceZone and GetCurrentAppearanceZone()
+    print(("  butikksone:                %s"):format(zone and (zone.name .. " #" .. tostring(zone.index)) or "ingen"))
     print(("  pausemeny:                 %s"):format(yes(IsPauseMenuActive())))
     print(("  i kjøretøy (cache):        %s"):format(yes(cache.vehicle)))
     print(("  død/skadet:                %s"):format(yes(IsEntityDead(ped) or IsPedFatallyInjured(ped))))
